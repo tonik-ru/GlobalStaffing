@@ -21,6 +21,7 @@
   export let modalTitle : string = "";
   export let modalText : string = "";
   export let modalData : Array<object> = [];
+  export let className : string = ''
 
   if (modal) {
     href = "javascript:void(0)";
@@ -40,7 +41,7 @@
 
 
 <a
-  class="bbLink text-{linkColor}"
+  class="bbLink text-{linkColor} {className}"
   {href}
   {target}
   on:click|preventDefault={modal ? ()=>handleModal() : undefined}

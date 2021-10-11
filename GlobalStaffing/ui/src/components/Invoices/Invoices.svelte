@@ -3,7 +3,7 @@
 	import fetch from '../../services/utilities/fetch'
 	import {Dates} from '../../services/utilities/dates'
 	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, Table, SvgIcon, Label, Link} from './../../services/elements'
+	import {Button,Context, DataGrid, SvgIcon, Label, Link} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
@@ -136,7 +136,7 @@ Public Enum eInvoiceStatus As Integer
 	{#if hasIncoming && incomingInvoices.length > 0 && !editInvoice}
 		<h5 class="mb-3">Received Invoices</h5>
 		<div class="mb-4 dt w100">
-		<Table id="invoiceList" search>
+		<DataGrid id="invoiceList" search>
 			<thead>
 				<tr>
 					<th>Invoice Date</th>
@@ -157,7 +157,7 @@ Public Enum eInvoiceStatus As Integer
 					<td><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/> </td>
 					<td>{invoice["recipient"]["company"]}</td>
 					<td>{FormatString.Currency(invoice["totalValue"])}</td>
-					<td><Link linkColor="default" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></td>
+					<td><Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></td>
 					<td class="action">
 						<div class="d-flex gap-1">
 							<div class="d-flex gap-1 opacity0">
@@ -170,7 +170,7 @@ Public Enum eInvoiceStatus As Integer
 				</tr>
 				{/each}
 			</tbody>
-		</Table>
+		</DataGrid>
 		</div>
 	{/if}
 
@@ -179,7 +179,7 @@ Public Enum eInvoiceStatus As Integer
 	{#if !editInvoice}
 	{#if hasOutgoing && outgoingInvoices.length > 0}
 		<h5 class="mb-3">Your Invoices</h5>	
-			<Table id="invoiceList" search>
+			<DataGrid id="invoiceList" search>
 				<thead>
 					<tr>
 						<th>Invoice Date</th>
@@ -197,7 +197,7 @@ Public Enum eInvoiceStatus As Integer
 						<td><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/> </td>
 						<td>{invoice["recipient"]["company"]}</td>
 						<td>{FormatString.Currency(invoice["totalValue"])}</td>
-						<td><Link linkColor="default" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></td>
+						<td><Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></td>
 						<td class="action">
 							<div class="d-flex gap-1">
 								<div class="d-flex gap-1 opacity0">
@@ -217,7 +217,7 @@ Public Enum eInvoiceStatus As Integer
 					</tr>
 					{/each}
 				</tbody>
-			</Table>
+			</DataGrid>
 			<br><br><br>
 		{:else}
 			<svelte:component this={missingData} title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={()=>loadInvoice()}/>

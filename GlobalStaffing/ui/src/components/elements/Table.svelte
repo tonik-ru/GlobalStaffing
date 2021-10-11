@@ -137,23 +137,22 @@ import { onDestroy } from 'svelte';
 </script>
 
 
-<div class="grid_regular borderRadius shadow-normal">
-  {#if search && id}
-    <!-- id is mendatory for search feature -->
-    <div class="recSearchWrp mt-4">
-      <span>
-        {#if isSearching}
-          <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
-        {:else}
-          <SvgIcon icon="search-find" fill="grey" className="svg-16" />
-        {/if}
-      </span>
-      <input type="text" id="recSearchA" class="recSearch form-control" bind:value={searchString} on:keyup="{searchTable}" on:paste="{searchTable}" placeholder="Search..." autocomplete="off">
-    </div>
-  {/if}
 
-  <table {id} class="cell-valignMiddle {tableIsTiny} {className}">
-    <slot {gridToggleRow}/>
-  </table>
-</div>
+{#if search && id}
+  <!-- id is mendatory for search feature -->
+  <div class="recSearchWrp mt-4">
+    <span>
+      {#if isSearching}
+        <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
+      {:else}
+        <SvgIcon icon="search-find" fill="grey" className="svg-16" />
+      {/if}
+    </span>
+    <input type="text" id="recSearchA" class="recSearch form-control" bind:value={searchString} on:keyup="{searchTable}" on:paste="{searchTable}" placeholder="Search..." autocomplete="off">
+  </div>
+{/if}
+
+<table {id} class="cell-valignMiddle {tableIsTiny} {className} styled">
+  <slot {gridToggleRow}/>
+</table>
 

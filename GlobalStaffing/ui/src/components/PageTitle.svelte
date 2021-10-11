@@ -1,8 +1,9 @@
 <script lang="ts">
-    // import {Button} from './../services/elements'
+    import {Device} from './../services/elements'
     export let title = "";
 </script>
 
+<Device type="desktop">
 <div class="container-fluid pageTitleBar bg-white d-flex w100 mb-5">
 	<div class="container">
         <div class="pageTB_c d-flex justify-content-between i-vc w100 mb-4 mt-4">
@@ -15,6 +16,10 @@
         <slot name="tabs"/>
 	</div>
 </div>
+</Device>
+<Device type="mobile">
+    <slot name="tabs"/>
+</Device>
 
 <style>
     .pageTB_c {min-height: 45px;}

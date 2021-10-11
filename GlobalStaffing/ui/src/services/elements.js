@@ -9,9 +9,14 @@ import Toggle from './../components/elements/Toggle.svelte';
 import SvgIcon from '../components/elements/SvgIcon.svelte';
 import Link from '../components/elements/Link.svelte';
 import Modal from './../components/elements/Modal.svelte';
-import Table from './../components/elements/Table.svelte';
 import Tabs from './../components/elements/Tabs.svelte';
 import Ticket from './../components/elements/Ticket.svelte';
 import Label from './../components/elements/Label.svelte';
 
-export { Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, Toggle, SvgIcon, Link, Table, Tabs, Ticket, Label };
+import Table from './../components/elements/Table.svelte';
+import DataGrid from './../components/elements/DataGrid.svelte';
+
+// HELPERS
+import Device from './../components/helpers/Device.svelte';
+
+export { Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, Toggle, SvgIcon, Link, Table, Tabs, Ticket, Label, Device, DataGrid };
