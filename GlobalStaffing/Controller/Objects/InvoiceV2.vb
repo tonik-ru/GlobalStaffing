@@ -18,6 +18,7 @@ Public Class InvoiceV2
     Public Property totalValue As Decimal
     Public Property totalPaid As Decimal
     Public Property recipient As Address.AddressView1
+    Public Property toCustomer As Address.AddressView1
 
     Public Sub New()
     End Sub
@@ -40,6 +41,14 @@ Public Class InvoiceV2
             publicInvoiceID = Guid.NewGuid.ToString ' Convert.ToBase64String(key)
             publicURL = Common.Encrypt(publicInvoiceID)
 
+            toCustomer = New Address.AddressView1() With {.address1 = ActiveCustomer.address1,
+                                                    .address2 = ActiveCustomer.address2,
+                                                    .city = ActiveCustomer.city,
+                                                    .state = ActiveCustomer.state,
+                                                    .zip = ActiveCustomer.zip,
+                                                    .country = ActiveCustomer.country,
+                                                    .company = ActiveCustomer.company,
+                                                    .phone = ActiveCustomer.phone}
 
             paymentMethods = ActiveCustomer.AllCoins.Where(Function(x) x.Value.isBBNetwork = False AndAlso x.Value.isTronBlockchain = False).Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
             isOwner = True
@@ -90,6 +99,15 @@ Public Class InvoiceV2
             recipient = New Address.AddressView1(SessionBasket.Addresses(Me.toCustomerID).Select("id=" & R("addressID"))(0))
         End If
 
+        Dim rC = R.GetParentRow("Customer")
+        toCustomer = New Address.AddressView1() With {.address1 = rC("address1").ToString,
+                                                    .address2 = rC("address2").ToString,
+                                                    .city = rC("city").ToString,
+                                                    .state = rC("state").ToString,
+                                                    .zip = rC("zip").ToString,
+                                                    .country = rC("country").ToString,
+                                                    .company = rC("company").ToString,
+                                                    .phone = rC("phone").ToString}
 
         If totalPaid >= totalValue Then
             Me.invoiceStatus = eInvoiceStatus.Paid

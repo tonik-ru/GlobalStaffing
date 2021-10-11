@@ -42,9 +42,11 @@ Public Class restTransactions
             DS.Tables(1).TableName = "Item"
             DS.Tables(2).TableName = "Method"
             DS.Tables(3).TableName = "Payment"
+            DS.Tables(4).TableName = "Customer"
             DS.Relations.Add(New DataRelation("Items", DS.Tables("Invoice").Columns("id"), DS.Tables("Item").Columns("invoiceID")))
             DS.Relations.Add(New DataRelation("Methods", DS.Tables("Invoice").Columns("id"), DS.Tables("Method").Columns("invoiceID")))
             DS.Relations.Add(New DataRelation("Payments", DS.Tables("Invoice").Columns("id"), DS.Tables("Payment").Columns("externalPrivateInvoiceID")))
+            DS.Relations.Add(New DataRelation("Customer", DS.Tables("Customer").Columns("id"), DS.Tables("Invoice").Columns("customerID")))
 
             For Each R As DataRow In DS.Tables("Invoice").Rows
                 Dim x As New InvoiceV2(R, ActiveCustomer, (id > 0 OrElse publicInvoiceID <> ""))

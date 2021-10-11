@@ -86,6 +86,7 @@
         Public Property country As String
         Public Property name As String
         Public Property email As String
+        Public Property phone As String
         Public Property linkedCustomerID As Integer
 
         Public Sub New()
