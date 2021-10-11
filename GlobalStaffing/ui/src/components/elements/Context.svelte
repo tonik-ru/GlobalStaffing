@@ -48,13 +48,37 @@
         }
     }
 
+    const setMenuTopPosition = (context, position) => {
+
+        position -= 5; // adding 5px for showing shadow
+        context.style.top = position + "px";                   
+    }
+
+    const handleOpen = (target) => {
+
+        open = ref.contains(target) ? !open : false;
+
+        if(open){
+            setTimeout( () => {
+                let context = target.querySelector(".gs_cmw");
+                let contextPosition = context.getBoundingClientRect();
+
+                if((window.innerHeight) < (contextPosition.top + context.offsetHeight)){
+                    // let topPosition = (window.innerHeight + window.scrollY) - (contextPosition.top + context.offsetHeight);
+                    let topPosition = (window.innerHeight) - (contextPosition.top + context.offsetHeight);
+                    setMenuTopPosition(context, topPosition);
+                }
+            }, 50);
+        }
+    }
+
 </script>
 
 <div
     bind:this="{ref}"
     class="gsContextMenu{className != "" ? " " + className : ""}"
     class:active="{open}"
-    on:click|self="{({ target }) => {open = ref.contains(target) ? !open : false;}}"
+    on:click|self="{({ target }) => { handleOpen(target)}}"
     {...$$restProps}
     >
     {#if open}
