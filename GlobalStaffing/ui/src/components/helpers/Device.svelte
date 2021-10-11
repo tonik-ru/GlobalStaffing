@@ -13,6 +13,7 @@
         'mobile': '(max-width: 991px)',
         'tablet': '(max-width: 991px)',
         'desktop': '(min-width: 992px)',
+        'desktop, tablet': '(min-width: 600px)',
     }
 
   onMount(() => {
