@@ -275,6 +275,11 @@
     
             /* Save previous items to compare if different to reset selected value */ 
             prevItems = items; 
+
+            // // reassign error on reinit if there
+            // if (required && ref && ref.classList.contains("error")) {
+            //     error = true;
+            // }
         }
 
     }
@@ -384,9 +389,9 @@
         class:disabled="{disabled != undefined && disabled != false }"
         class:active="{open}"
         class:error="{error}"
-        aria-required="{required}"
+        aria-required={required}
         aria-selected="{pass}"
-        data-selected="{selectedValue}"
+        data-selected={selectedValue}
         data-sequential={sequential != "" ? sequential : undefined}
         on:click|self="{({ target }) => {ddClickOpen(target)}}"
         {...$$restProps}

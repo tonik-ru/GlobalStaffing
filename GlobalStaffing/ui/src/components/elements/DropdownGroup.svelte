@@ -6,7 +6,7 @@
 
 <script lang="ts">
   import {setContext} from 'svelte'
-
+  
   export const items = [];
   export let sharedItems = undefined;
   export let className : string = "";

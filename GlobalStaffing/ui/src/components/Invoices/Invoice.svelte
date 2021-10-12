@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {Unformat, FormatString} from '../../services/utilities/format';
-	import {Dropdown, Input, TextArea, Button, Toggle, SvgIcon, Link, Label} from './../../services/elements'
+	import {Dropdown, Input, TextArea, Button, Toggle, ToggleGroup, SvgIcon, Link, Label} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import InvoiceStatus from './InvoiceStatus.svelte';
 
@@ -130,7 +130,7 @@
 
 <!-- ##################### -->
 
-<div class="container">
+<div id="invoice" class="container">
 
 	{#if workingData != null && active}
 
@@ -145,7 +145,7 @@
 		</div>
 		{/if}
 
-		<div class="row mb-3 g-5">
+		<div class="row mb-3 g-4">
 			<div class="col-lg-6">
 				<div class="d-flex align-items-end mb-3 gap-1">
 					<Dropdown items={workingData["recipient"]} required placeholder="Select {_.GetLabel("Recipient")}" label="{_.GetLabel("Recipient")}" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
@@ -170,16 +170,15 @@
 			<div class="col-lg-6">
 				{#each workingData["invoices"] as invoice}
 					<div class="d-flex gap-3 mb-4">
-						<Input label="{_.GetLabel("Invoice Date")}" type="date" placeholder="Invoice Date..." bind:value={invoice["invoiceDate"]} />
-						<Input label="{_.GetLabel("Due Date")}" type="date" placeholder="Due Date..." bind:value={invoice["dueDate"]} />
-						<Input label="{_.GetLabel("Expiration Date")}" type="date" placeholder="Expiration Date..." bind:value={invoice["expirationDate"]} />
+						<Input required label="{_.GetLabel("Invoice Date")}" type="date" placeholder="Invoice Date..." bind:value={invoice["invoiceDate"]} />
+						<Input required label="{_.GetLabel("Due Date")}" type="date" placeholder="Due Date..." bind:value={invoice["dueDate"]} />
+						<Input required label="{_.GetLabel("Expiration Date")}" type="date" max={invoice["invoiceDate"]} placeholder="Expiration Date..." bind:value={invoice["expirationDate"]} />
 					</div>
 				{/each}
 				<div class="accCoins mb-4">
-					<span class="form-label db">Accepting Currencies</span>
-					<div class="d-flex gap-2 {invoiceId > -1 ? "disabled" : ""}">
+					<Label text="Accepting Currencies"/>
+					<ToggleGroup required disabled={invoiceId > -1 ? "disabled" : ""}>
 						{#each workingData["invoices"][0]["paymentMethods"] as coin, i}
-
 						<Toggle
 							size="lg"
 							checked={coin["status"] == 1 || coin["status"] == 2}
@@ -193,9 +192,9 @@
 							<SvgIcon showCoinCode coinCode={coin["coinCode"]} size="xs" />
 						</Toggle>
 						{/each}
-					</div>
+					</ToggleGroup>
 				</div>
-				<Dropdown items={workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
+				<Dropdown required items={workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
 			</div>
 		</div>
 		<div class="bg-white p-3">
@@ -209,13 +208,13 @@
 										<div class="flex-1">
 											<div class="row g-0">
 												<div class="col-md-8">
-													<Input label="{_.GetLabel("ItmN")}" className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item["item"]} />
+													<Input required label="{_.GetLabel("ItmN")}" className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item["item"]} />
 												</div>
 												<div class="col-md-2">
-													<Input label="{_.GetLabel("Quantity")}" className="w100" componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3" type="number" bind:value={item["qty"]} onInput={calcTotalAll} />
+													<Input required label="{_.GetLabel("Quantity")}" className="w100" componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3" type="number" bind:value={item["qty"]} onInput={calcTotalAll} />
 												</div>
 												<div class="col-md-2">
-													<Input label="{_.GetLabel("Amount")}" className="w100" format="currency" componentClass="btl0 bbl0 bbr0 p-r focus-z3" bind:value={item["price"]} onInput={calcTotalAll} />
+													<Input required label="{_.GetLabel("Amount")}" className="w100" format="currency" componentClass="btl0 bbl0 bbr0 p-r focus-z3" bind:value={item["price"]} onInput={calcTotalAll} />
 												</div>
 											</div>
 											<div class="d-flex flex-row">
@@ -228,7 +227,7 @@
 											<div class="bg-lightgrey h-100 p-3 b-r-t-r b-r-b-r">
 												<span class="t-6 float-end text-end">{calcItemTotal(item["qty"], item["price"])}</span>
 												{#if i > 0}
-												<Button className="cb float-end" text="Delete Item" kind="link" size="xs" onClick={()=> invoice["items"][i]["status"] = 4} />
+												<Link className="cb float-end" linkColor="danger" iconSize="xxs" icon="trash-o" text="Delete Item" onClick={()=> invoice["items"][i]["status"] = 4} />
 												{/if}
 											</div>
 										</div>
@@ -254,6 +253,7 @@
 
 		
 		<div class="invoicePM mb-5">
+			{#if workingData["invoices"][0].invoiceStatus != 3 && workingData["invoices"][0].invoiceStatus != 5} <!-- not expired or partially paid expired-->
 			{#each workingData["invoices"][0]["paymentMethods"] as method,i}
 				{#if method["walletAddress"]}
 					{#if i == 0}
@@ -276,12 +276,14 @@
 					</div>
 				{/if}
 			{/each}
+			{/if}
 		</div>
 					
 		<div class="d-flex gap-2">
 			<Button
 				size="lg"
 				text="Save Invoice"
+				validate="invoice"
 				postURL={"transactionsSaveInvoiceV2"}
 				postJSON={[workingData["invoices"][0],initialData["invoices"][0]]}
 				on:submit={invoiceSaved}

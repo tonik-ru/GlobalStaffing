@@ -6,6 +6,7 @@ import Dropdown from './../components/elements/Dropdown.svelte';
 import DropdownGroup from './../components/elements/DropdownGroup.svelte';
 import TextArea from './../components/elements/TextArea.svelte';
 import Toggle from './../components/elements/Toggle.svelte';
+import ToggleGroup from './../components/elements/ToggleGroup.svelte';
 import SvgIcon from '../components/elements/SvgIcon.svelte';
 import Link from '../components/elements/Link.svelte';
 import Modal from './../components/elements/Modal.svelte';
@@ -19,4 +20,4 @@ import DataGrid from './../components/elements/DataGrid.svelte';
 // HELPERS
 import Device from './../components/helpers/Device.svelte';
 
-export { Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, Toggle, SvgIcon, Link, Table, Tabs, Ticket, Label, Device, DataGrid };
+export { Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, Toggle, ToggleGroup, SvgIcon, Link, Table, Tabs, Ticket, Label, Device, DataGrid };

@@ -601,7 +601,7 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .row.med > .col, .row.med > div[class*='col'] { padding-left: 6px; padding-right: 6px; }
 .row.med > .row { margin-left: -12px; margin-right: -12px; }
 
-.form-control.error, .form-select.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error { border: 2px solid var(--color-danger) !important; }
+.form-control.error, .form-select.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error { outline-width: 2px; outline-color: var(--color-danger); outline-offset: -2px; outline-style: solid; border-radius: var(--border-radius); }
 .form-control.small-text, .form-select.small-text { font-size:13px;}
 
 /*.fg:last-of-type { margin-bottom:0;}*/
@@ -747,7 +747,7 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 .gsContextMenu[data-dropdown] { width: 100%; position: relative; height: auto; }
 .gsContextMenu[data-dropdown] > span { display: block; padding: 10px 30px 10px 20px; border: 1px solid #DCE1E8; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
 html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
-.gsContextMenu[data-dropdown] > span:after { position: absolute; display: block; content: ""; top: 0; right: 0; width: 26px; height: 100%; background: white; z-index: 1; }
+.gsContextMenu[data-dropdown] > span:after {background: #fff;content: "";display: block;height: 96%;position: absolute;right: 1px;top: 1px;width: 26px;z-index: 1; }
 .gsContextMenu[data-dropdown]:before { background: none; width: 0; height: 0; z-index: 10; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 3px); }
 .gsContextMenu[data-dropdown]:after { right: 7px; left: auto; z-index:11; width: 16px; height: 16px; top: calc(50% - 8px); }
 .gsContextMenu[data-dropdown] .gs_cmw, .gsContextMenu[data-search] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); position: absolute !important; width: 100%; min-width: 200px; max-height: 250px; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select: none; overflow: hidden !important; }

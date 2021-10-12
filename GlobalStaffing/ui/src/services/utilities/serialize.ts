@@ -32,9 +32,8 @@ export function Serialize(form) {
             throw 'You must supply a form element';
         }
 
-        //let BBAInputs = form.querySelectorAll(Selectors.BBAInputs);
-        let BBADropdowns = form.querySelectorAll(Selectors.BBADropdowns);
-        let BBElements = [...BBADropdowns];
+        let bbDD = form.querySelectorAll(Selectors.bbDD);
+        let BBElements = [...bbDD];
 
         for (let ele of BBElements) {
             if (ele.nodeName == "INPUT") addNameValue(ele.name, ele.value);

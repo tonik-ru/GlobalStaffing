@@ -1,17 +1,28 @@
 <script lang="ts">
+    import {getContext} from 'svelte'
+    import { createEventDispatcher } from 'svelte';
+import App from '../App.svelte';
+
 	export let text: any = "";
-    export let onClick: any = [];
+    export let onClick: any = undefined;
     export let kind:any = "button";
     export let size:string = "";
     export let className : string = "";
     export let checked = false;
+    export let required = false;
+
+    const dispatch = createEventDispatcher();
+
+    let group = getContext("ToggleGroup");
 
 </script>
 
 <div
-    class="BBToggle {kind} {kind == "button" ? checked ? "btn btn-primary" : "btn btn-default s__3" : ""} {className} {size != "" ? "btn-"+size :""}"
+    class="bbToggle {kind} {kind == "button" ? checked ? "btn btn-primary" : "btn btn-default s__3" : ""} {className} {size != "" ? "btn-"+size :""}"
     class:active={checked}
     on:click|preventDefault={onClick}
+    aria-required={required || undefined}
+    aria-checked={required && checked || undefined}
     {...$$restProps}
     >
     <slot/>{text}

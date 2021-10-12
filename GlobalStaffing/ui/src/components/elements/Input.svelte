@@ -33,6 +33,7 @@
     export let onInput = undefined;
     export let ref = null;
     export let required = undefined;
+    export let max = undefined; // will be used for max number, max date (for expiration date fields)
     /* End element options */
 
     let error= false;
@@ -99,6 +100,7 @@
             value = ref.value;
         },300);
     }
+
 </script>
 
 <div class="bbInput {className != "" ? " " + className : ""}">
@@ -121,6 +123,7 @@
     placeholder="{placeholder}"
     aria-current={isDate?"date": undefined}
     aria-required={required}
+    aria-valuemax={max || undefined}
     {...$$restProps}
     />
 </div>

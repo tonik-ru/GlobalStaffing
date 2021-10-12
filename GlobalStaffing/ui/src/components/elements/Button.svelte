@@ -21,9 +21,11 @@
     export let coinCode : string = ""; 
     export let showCoinCode = false;
     export let clipboard : string = "";
-
+    export let validate : string = ""; // pass id or class of parent that wraps fields to validate before save
+    let valid = true; // default set to valid unless validate function returns false
 
     let postFunction : any = undefined;
+    let validateFunction = undefined;
     let modalComponent;
     let modalOpen = false;
     let modalProps = {};
@@ -35,6 +37,13 @@
 
     // if icon_only is true then no margin issue. also default icon_align is left
     //$: icon_align = icon_only ? '' : icon_align == '' ? 'left' : icon_align;
+
+    // VALIDATE
+    if (validate) {
+        import('../../services/utilities/validate').then(validator => {
+            validateFunction = validator.Validate;
+        });
+    }
 
     if (postURL != "" && postForm != "") {
         postFunction = event => {
@@ -85,7 +94,13 @@
             
         }
     } else if(postURL != "" && (postData != undefined)) {
-        postFunction = event => {
+        postFunction = async event => {
+
+            if (validateFunction) {
+                valid = await validateFunction(validate);
+                if (!valid) return;
+            }
+
             let processData;
             if (typeof postData == "string") {
                 // Expected serialized string, example: ?id=1&value=100 // ? at the beginning is optional and will be added automatically if missing
@@ -108,6 +123,12 @@
         }
     } else if (postURL != "" && postJSON != undefined) {
         postFunction = async () =>  {
+            
+            if (validateFunction) {
+                valid = await validateFunction(validate);
+                if (!valid) return;
+            }
+
             const save = await fetch.SAVEJSON(postURL,postJSON);
             
             let resp = await save;

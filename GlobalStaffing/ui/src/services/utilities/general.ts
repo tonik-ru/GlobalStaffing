@@ -19,8 +19,11 @@ export class StoreSettings {
 }
 
 export const Selectors = {
-    BBAInputs: ".bbInput > input",
-    BBADropdowns: ".bbDD > .gsContextMenu"
+    bbInput: ".bbInput > input",
+    bbDD: ".bbDD > .gsContextMenu",
+    bbToggle: ".bbToggle",
+    bbToggleGroup: ".bbToggleGroup"
+    
 };
 
 export function device() {

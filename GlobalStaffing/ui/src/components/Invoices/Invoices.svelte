@@ -8,6 +8,7 @@
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
+import App from '../App.svelte';
 
 /* 
 Public Enum eInvoiceStatus As Integer
@@ -122,7 +123,7 @@ Public Enum eInvoiceStatus As Integer
 
 <!-- ##################### -->
 
-<PageTitle title="{!editInvoice?"Invoices":"New Invoice"}">
+<PageTitle title="{!editInvoice ? "Invoices" : (!invoiceId || invoiceId == -1 ? "New Invoice" : "Invoice #" + invoiceId)}">
 	<svelte:fragment slot="button">
 		{#if !editInvoice}
 			<Button text="New Invoice" size="lg" className="btn-glow btn-wide" icon="plus" onClick={()=>loadInvoice()}/>
@@ -250,22 +251,24 @@ Public Enum eInvoiceStatus As Integer
 				</div>
 			</div>
 			<hr>
-			<Label className="mt-4" text="Payment Addresses" />
-			{#each pm["paymentMethods"] as payment}
-				{#if payment["walletAddress"]}
-				<div class="row mb-2 pb-1 g-2 bb-lightgrey">
-					<div class="col-2 pe-3">
-						<SvgIcon coinCode={payment["coinCode"]} size="xs" />
+			{#if pm.invoiceStatus != 3 && pm.invoiceStatus != 5} <!-- not expired or partially paid expired-->
+				<Label className="mt-4" text="Payment Addresses" />
+				{#each pm["paymentMethods"] as payment}
+					{#if payment["walletAddress"]}
+					<div class="row mb-2 pb-1 g-2 bb-lightgrey">
+						<div class="col-2 pe-3">
+							<SvgIcon coinCode={payment["coinCode"]} size="xs" />
+						</div>
+						<div class="col-9 justify-content-center align-self-center ps-2">
+							<span class="walletAddress t-6 fs80 nowrap lh-1">{payment["walletAddress"]}</span>
+						</div>
+						<div class="col-1">
+							<Button icon="clipboard" size="sm" kind="default" clipboard={payment["walletAddress"]} />
+						</div>
 					</div>
-					<div class="col-9 justify-content-center align-self-center ps-2">
-						<span class="walletAddress t-6 fs80 nowrap lh-1">{payment["walletAddress"]}</span>
-					</div>
-					<div class="col-1">
-						<Button icon="clipboard" size="sm" kind="default" clipboard={payment["walletAddress"]} />
-					</div>
-				</div>
-				{/if}
-			{/each}
+					{/if}
+				{/each}
+			{/if}
 		</svelte:component>
 	{/if}
 

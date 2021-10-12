@@ -1343,6 +1343,7 @@
     <Content Include="ui\src\components\helpers\Device.svelte" />
     <Content Include="ui\src\components\Invoices\InvoiceSaveConfirm.svelte" />
     <Content Include="ui\src\components\elements\DataGrid.svelte" />
+    <Content Include="ui\src\components\elements\ToggleGroup.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -1391,6 +1392,7 @@
   <ItemGroup>
     <TypeScriptCompile Include="ui\src\components\loaders\FullpageLoader.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\regex.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\validate.ts" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

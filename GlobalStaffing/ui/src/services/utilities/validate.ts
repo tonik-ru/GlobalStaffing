@@ -1,0 +1,65 @@
+import { Selectors } from './general';
+import { Unformat } from './format';
+
+export function Validate(parent) {
+    let valid = true;
+    let parentWrap = document.getElementById(parent);
+    if (!parentWrap) parentWrap = document.querySelector("." + parent);
+    if (parentWrap) {
+        let s = Selectors;
+        let sObj = Object.values(s);
+        
+        for (let element of sObj) {
+            let elements = parentWrap.querySelectorAll(element);
+            for (let el of elements) {
+                if (!el.ariaRequired) continue;
+                let elParent = el.parentElement;
+                let elParentClass;
+                if (elParent) {
+                    elParentClass = elParent.classList;
+                    
+                    if (elParentClass.contains("bbInput")) { // INPUT
+                        if (el["value"] == "") {
+                            el.classList.add("error");
+                            valid = false;
+                            continue;
+                        }
+                        if (el["value"] != "" && el.ariaValueMax && el.ariaCurrent == "date") { // DATE
+                            let valueDate = Unformat.Date(el["value"]);
+                            let maxDate = Unformat.Date(el.ariaValueMax);
+                            if (valueDate < maxDate) {
+                                el.classList.add("error");
+                                valid = false;
+                                continue;
+                            }
+                        }
+                    } else if (elParentClass.contains("bbDD")) { // DROPDOWN
+                        if (!el.ariaSelected || el.ariaSelected == "false") {
+                            el.classList.add("error");
+                            valid = false;
+                            continue;
+                        }
+                    } else if (el.classList.contains("bbToggle")) { // TOGGLE
+                        if (!el.ariaChecked || el.ariaChecked == "false") {
+                            el.classList.add("error");
+                            valid = false;
+                            continue;
+                        }
+                    } else if (el.classList.contains("bbToggleGroup")) { // TOGGLE GROUP
+                         if (!el.ariaChecked || el.ariaChecked == "false") {
+                            el.classList.add("error");
+                            valid = false;
+                            continue;
+                        }
+                        
+                    }
+
+                }
+            }
+        }
+        if (!valid) {
+            parentWrap.scrollIntoView({behavior: 'smooth'});
+        }
+    }
+    return valid;
+}

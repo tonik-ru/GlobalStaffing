@@ -70,4 +70,9 @@ export class Unformat {
         }
         return string;
     }
+    static Date(string) {
+        let ticks = Number(new Date(string).getTime());
+        if (ticks) string = ticks;
+        return string;
+    }
 }
