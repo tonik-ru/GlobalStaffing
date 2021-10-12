@@ -78,6 +78,7 @@
     let error= false;
     let pass= required != undefined? !required : true;
     let searchString = '';
+    let dd = null; // dropdown ref for getting all text from dropdown
 
     /* code specific for DropdownGroup parent wrapper */
     sharedItems = getContext("DDGroup-sharedItems");
@@ -213,7 +214,7 @@
             // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
             if (selectedValue != "" && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
                 //selectedIndex = 0;
-                debugger
+                // debugger
                 selectedValue = items[0][itemValueKey];    
             }
     
@@ -345,8 +346,22 @@
         }
     }
 
+    const handleSearch = () => {
+        let items = dd.querySelectorAll('.gs_cm_item');
+        setTimeout(() => {
+            items.forEach( element => {
+                if (element.textContent.toLowerCase().indexOf(searchString.toLowerCase()) >= 0){
+                    element.style.display = '';
+                }else{
+                    element.style.display = 'none'
+                }
+            });
+        }, 100)
+    }
+
     function ddClickOpen(target) {
         open = ref.contains(target) ? !open : false
+        if(searchBar) searchString = ''; // resetting search value
     }
 
     onDestroy(() => {
@@ -386,10 +401,10 @@
             </span>
             {/if}
             {#if open}
-            <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
+            <div class="gs_cmw" bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
                 {#if searchBar}
                     <span class="search_item">
-                        <input class="form-control search" bind:value="{searchString}" placeholder="Search..." on:click="{() => open = true}"/>
+                        <input class="form-control search" bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
                     </span>
                 {/if}
                 {#each items as item, i}
