@@ -91,7 +91,7 @@
 </div>
 
 <style>
-    @media only screen and (max-width: 600px) {
+    @media only screen and (max-width: 767px) {
         .gs_cmw {
             left: 199vw !important; 
             width: 99vw !important;
