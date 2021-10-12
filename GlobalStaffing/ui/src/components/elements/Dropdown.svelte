@@ -60,7 +60,7 @@
 
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
-    export let searchBar = false;
+    export let search = false;
 
     /* variables used in items/options loop */
     let itemTextKey = "text"
@@ -361,7 +361,7 @@
 
     function ddClickOpen(target) {
         open = ref.contains(target) ? !open : false
-        if(searchBar) searchString = ''; // resetting search value
+        if(search) searchString = ''; // resetting search value
     }
 
     onDestroy(() => {
@@ -402,7 +402,7 @@
             {/if}
             {#if open}
             <div class="gs_cmw" bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
-                {#if searchBar}
+                {#if search}
                     <span class="search_item">
                         <input class="form-control search" bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
                     </span>
@@ -437,6 +437,12 @@
         color: #212529;
         font-size: 14px !important;
         padding: .275rem .8rem !important;
+    }
+    
+    @media only screen and (max-width: 767px) {
+        .gs_cmw {
+            left: 199vw !important;
+        }
     }
     
 </style>
