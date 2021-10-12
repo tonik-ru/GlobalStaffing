@@ -5,10 +5,11 @@
     Example of use:
       	let row = []; //for referencing rows
 
-        <Table search={true} id="accountsTable" let:gridToggleRow={gridToggleRow}>
+        <Table search={true} id="accountsTable" mobHead={ ['Address'] } let:gridToggleRow={gridToggleRow}>
           <thead>
             <tr>
-              <th>Name</th>
+              <th>Name</th>          
+    					<th class="d-none d-lg-table-cell">Address</th>
             </tr>
           </thead>
 			
@@ -16,27 +17,28 @@
             {#each sample_data as item, index}
               <tr class="gridRow" bind:this={row[index]} on:click|preventDefault={() => gridToggleRow(row[index])}>
                 <td>{item.name}</td>
+                <td class="d-none d-lg-table-cell">{item.address}</td>
               </tr>
             {/each}
           </tbody>
         </Table>
 -->
 <script lang="ts">
-import { onDestroy } from 'svelte';
+  import { onDestroy } from 'svelte';
 
   import {SvgIcon} from '../../services/elements';
   import { isMobile } from '../../services/tools';
-
-
 
   export let tiny : boolean = false;
   export let search : boolean = false;
   export let id : string = '';
   export let className : string = '';
+  export let mobHead = []; // column name those are hidden on mobile
 
   let searchString = '';
   let isSearching = false;
   let recSearchTmr;
+  let isToggled = false;
 
   onDestroy(()=> {
    
@@ -132,7 +134,41 @@ import { onDestroy } from 'svelte';
     }
   }
 
-  $: tableIsTiny = tiny ? 'noAction styled tiny' : ''
+  function mobGridToggleRow(row) {
+    if (isMobile && row) {
+      isToggled = !isToggled;
+      
+        if(isToggled){
+          row.classList.add("gridRowToggled");
+          let thCount = mobHead.length;
+          let hid = row.querySelectorAll('td');
+          let con = "<table class='grid_extraFieldsWrap'>";
+          let index = 0, headIndex = 0;
+
+          for (let item of hid) {
+              if(hid[index].classList.contains('d-none')){
+                con += "<tr class='grid_extra_line'>";
+                con += "<td><b>" + mobHead[headIndex] + ": </b></td>";
+                con += "<td><span>" + row.cells[index].textContent + "</span></td>";
+                con += "</tr>";
+                headIndex++;
+              }
+              index++;
+          }
+
+          con += "</table>";
+          let htmlDOM = '<tr class="tempTR" id="tempTR"> <td colspan="' + thCount + '">' + con + '</td> </tr>';
+          row.insertAdjacentHTML('afterend', htmlDOM);
+        }else{
+          row.classList.remove("gridRowToggled");
+          if (document.getElementById('tempTR')) {
+              document.getElementById('tempTR').remove();
+          }
+        }
+      }
+  }
+
+  $: tableIsTiny = tiny ? 'noAction tiny' : ''
 
 </script>
 
@@ -152,7 +188,7 @@ import { onDestroy } from 'svelte';
   </div>
 {/if}
 
-<table {id} class="cell-valignMiddle {tableIsTiny} {className} styled">
-  <slot {gridToggleRow}/>
+<table {id} class="cell-valignMiddle {tableIsTiny} {className} styled {isToggled ? 'tbl_row_focused' : ''}" >
+  <slot {gridToggleRow} {mobGridToggleRow}/>
 </table>
 
