@@ -13,7 +13,7 @@
     import { fade, scale } from 'svelte/transition';
     import {expoOut} from 'svelte/easing';
     import _ from '../../services/utilities/languages';
-    import { onDestroy, onMount } from 'svelte';
+    import { onDestroy, onMount  } from 'svelte';
     import { Button, SvgIcon } from './../../services/elements';
     import { createEventDispatcher } from 'svelte';
 
@@ -104,9 +104,10 @@
     let modalWidth;
     let modalHeight;
     let modalH_gt_windowH = false;
+    let setTopPosition = 0;
     $: if(modalBox != null) {
-        modalHeight = modalBox.offsetHeight;
-        modalWidth = modalBox.offsetWidth;
+        //modalHeight = modalBox.offsetHeight;
+        //modalWidth = modalBox.offsetWidth;
         
         if (modalHeight > windowHeight) {
             modalH_gt_windowH = true;
@@ -115,6 +116,18 @@
         }
         sizeSet = true;
     }
+
+    $: modalBox ? modalHeight = modalHeight + (parseInt(window.getComputedStyle(modalBox).paddingTop) * 2) : undefined;
+    
+    let mounted = false;
+    let mTmr;
+    onMount(()=> {
+        clearTimeout(mTmr)
+        mTmr = setTimeout(() => {
+            mounted = true;
+        }, 500);
+    });
+
     /* End Modal Size Logic */
 
 </script>
@@ -128,14 +141,17 @@
         class="OBoxWrapper df jc-c i-vc p15{className != "" ? " " + className : ""}"
         class:widget={widget}
         class:opacity0={!sizeSet}
+        class:mounted={mounted}
         class:fixed={!modalH_gt_windowH}
         style="width:100%; max-width:{width}px;
             {modalWidth < windowWidth && windowWidth > 767 ? "left:calc(50% - " + modalWidth / 2 +"px)" : "left:0;" };
-            {modalHeight < windowHeight ? "top:calc(50% - " + modalHeight / 2 +"px)" : "top:0;" };"
+            {modalHeight < windowHeight ? "top:calc(50% - " + modalHeight / 2 +"px)" : "top:"+ setTopPosition +"px;" };"
         >
             <div
             in:scale="{{start: 0.7, duration: 300, easing:expoOut}}"
             class="OBox df flex-wrap flex-dc b-r shadow_l w100"
+            bind:offsetWidth={modalWidth}
+            bind:offsetHeight={modalHeight}
             >
                 {#if icon != ""}
                 <div class="OBIcons">
@@ -184,6 +200,7 @@
 <style>
     .OBBG {position:fixed; top:0; left:0; right:0; bottom:0px; background:#050a1396; z-index: 1001;}
     .OBoxWrapper {z-index: 1002; position:absolute; top: 0;}
+    .OBoxWrapper.mounted {transition:top 0.2s ease;}
     .OBoxWrapper.fixed {position:fixed;}
     .OBox {background-color: white;}
     .OBIcons {padding: 25px;}
@@ -197,6 +214,6 @@
     :global(.widget .OBFoot button:last-child) {margin-bottom: 0;}
 </style>
 
-<svelte:window bind:innerHeight={windowHeight} bind:innerWidth={windowWidth} on:resize={()=>modalWidth = modalBox.offsetWidth}/>
+<svelte:window bind:innerHeight={windowHeight} bind:innerWidth={windowWidth} on:resize={()=>{modalWidth = modalBox.offsetWidth; setTopPosition = window.scrollY}}/>
 
 <svelte:options accessors={true}/>

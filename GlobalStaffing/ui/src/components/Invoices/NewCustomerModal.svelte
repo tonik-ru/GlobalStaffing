@@ -3,6 +3,7 @@
 	import fetch from '../../services/utilities/fetch'
     import {Modal, Button, Input, Dropdown, Tabs} from '../../services/elements';
     import { createEventDispatcher, onDestroy } from 'svelte';
+    import {Validate} from './../../services/utilities/validate';
 
     export let open = false;
     export let title = "New Customer";
@@ -32,6 +33,8 @@
     }
 
     const saveRecipient = async () => {
+        let valid = await Validate("newCustomer");
+        if (!valid) return false; 
         await fetch.SAVEJSON('recipientSave', recipient).then(res=>{
             if (res.ok) {
                 open = false;
@@ -61,96 +64,98 @@
         bind:activeComponent
     />
 
-    <div class="row w100 {activeComponent == "Contact" ? "" : "dn"}">
-        <div class="col-12 col-lg-6">
-            <div class="mb-3">
-                <Input bind:value={recipient.name} required label="Name" />
+    <div id="newCustomer">
+        <div class="row w100 {activeComponent == "Contact" ? "" : "dn"}">
+            <div class="col-12 col-lg-6">
+                <div class="mb-3">
+                    <Input bind:value={recipient.name} required label="Name" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.emailAddress} type="email" required label="Email Address" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.company} required label="Company or Full Name" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.phone} label="Phone" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.ein} label="EIN" />
+                </div>
             </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.emailAddress} type="email" required label="Email Address" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.company} required label="Company or Full Name" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.phone} label="Phone" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.ein} label="EIN" />
-            </div>
-        </div>
-        <div class="col-12 col-lg-6">
-            <div class="mb-3">
-                <Dropdown required label="Country" bind:selectedValue={recipient.country} placeholder="{_.GetLabel("Choose a country")}" items={fullRecipient.countryList} on:select={()=>getStates(recipient.country)} itemsConstructor="text:Value,value:ID" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.address1} required label="Address 1" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.address2} label="Address 2" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.city} required label="City" />
-            </div>
-            <div class="mb-3">
-                <Dropdown required label="State" items={states} bind:selectedValue={recipient.state} placeholder="Choose a state" itemsConstructor="text:Value,value:ID" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.zip} required label="Zip" />
-            </div>
-        </div>
-    </div>
-
-    <div class="row w100 {activeComponent == "Banking"?"":"dn"}">
-        <div class="col-12 col-lg-6">
-            <div class="mb-3">
-                <Dropdown label="Wire Type" bind:selectedValue={recipient.bankCompanyType} items={fullRecipient.bankCompanyType} itemsConstructor="text:Value,value:ID" />
-            </div>
-            <div class="mb-3">
-                <Dropdown label="Account Type" bind:selectedValue={recipient.bankAccountType} items={fullRecipient.bankAccountType} itemsConstructor="text:Value,value:ID" />
-            </div>
-            <div class="mb-3">
-                <Dropdown required label="Currency" bind:selectedValue={recipient.bankCurrency} items={fullRecipient.bankCurrency} itemsConstructor="text:Value,value:ID" />
-                
-            </div>
-            <div class="mb-3">
-                <Dropdown label="Country" bind:selectedValue={recipient.country} items={fullRecipient.countryList} placeholder="{_.GetLabel("Choose a country")}" itemsConstructor="text:Value,value:ID" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.bankFirstName} label="First Name" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.bankLastName} label="Last Name" />
+            <div class="col-12 col-lg-6">
+                <div class="mb-3">
+                    <Dropdown required label="Country" bind:selectedValue={recipient.country} placeholder="{_.GetLabel("Choose a country")}" items={fullRecipient.countryList} on:select={()=>getStates(recipient.country)} itemsConstructor="text:Value,value:ID" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.address1} required label="Address 1" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.address2} label="Address 2" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.city} required label="City" />
+                </div>
+                <div class="mb-3">
+                    <Dropdown required label="State" items={states} bind:selectedValue={recipient.state} placeholder="Choose a state" itemsConstructor="text:Value,value:ID" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.zip} required label="Zip" />
+                </div>
             </div>
         </div>
-        <div class="col-12 col-lg-6">
-            <div class="mb-3">
-                <Input bind:value={recipient.bankAccountNum} label="Account Number" />
+    
+        <div class="row w100 {activeComponent == "Banking"?"":"dn"}">
+            <div class="col-12 col-lg-6">
+                <div class="mb-3">
+                    <Dropdown label="Wire Type" bind:selectedValue={recipient.bankCompanyType} items={fullRecipient.bankCompanyType} itemsConstructor="text:Value,value:ID" />
+                </div>
+                <div class="mb-3">
+                    <Dropdown label="Account Type" bind:selectedValue={recipient.bankAccountType} items={fullRecipient.bankAccountType} itemsConstructor="text:Value,value:ID" />
+                </div>
+                <div class="mb-3">
+                    <Dropdown required label="Currency" bind:selectedValue={recipient.bankCurrency} items={fullRecipient.bankCurrency} itemsConstructor="text:Value,value:ID" />
+                    
+                </div>
+                <div class="mb-3">
+                    <Dropdown label="Country" bind:selectedValue={recipient.country} items={fullRecipient.countryList} placeholder="{_.GetLabel("Choose a country")}" itemsConstructor="text:Value,value:ID" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.bankFirstName} label="First Name" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.bankLastName} label="Last Name" />
+                </div>
             </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.address1} label="Routing Number" />
-            </div>
-            <div class="mb-3">
-                <Input bind:value={recipient.bankSwiftBic} label="Swift" />
+            <div class="col-12 col-lg-6">
+                <div class="mb-3">
+                    <Input bind:value={recipient.bankAccountNum} label="Account Number" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.address1} label="Routing Number" />
+                </div>
+                <div class="mb-3">
+                    <Input bind:value={recipient.bankSwiftBic} label="Swift" />
+                </div>
             </div>
         </div>
-    </div>
-
-    <div class="row w100 {activeComponent == "Accounting"?"":"dn"}">
-        <div class="col-12 col-lg-6">
-            <div class="mb-3">
-                <Dropdown label="Category" bind:selectedValue={recipient.categoryID} items={fullRecipient.addressCategories} itemsConstructor="text:Value,value:ID" />
+    
+        <div class="row w100 {activeComponent == "Accounting"?"":"dn"}">
+            <div class="col-12 col-lg-6">
+                <div class="mb-3">
+                    <Dropdown label="Category" bind:selectedValue={recipient.categoryID} items={fullRecipient.addressCategories} itemsConstructor="text:Value,value:ID" />
+                </div>
+                <div class="mb-3">
+                    <Dropdown label="Agreement" bind:selectedValue={recipient.triggerID} items={fullRecipient.aggreementTrigger} itemsConstructor="text:Value,value:ID" />
+                </div>
             </div>
-            <div class="mb-3">
-                <Dropdown label="Agreement" bind:selectedValue={recipient.triggerID} items={fullRecipient.aggreementTrigger} itemsConstructor="text:Value,value:ID" />
-            </div>
-        </div>
-        <div class="col-12 col-lg-6">
-            <div class="mb-3">
-                <Dropdown label="QBO Vendor" bind:selectedValue={recipient.accountingVendor} items={fullRecipient.accountingVendor} itemsConstructor="text:Value,value:ID" />
-            </div>
-            <div class="mb-3">
-                <Dropdown label="QBO Category" bind:selectedValue={recipient.accountingCategory} items={fullRecipient.accountingCategory} itemsConstructor="text:Value,value:ID" />
+            <div class="col-12 col-lg-6">
+                <div class="mb-3">
+                    <Dropdown label="QBO Vendor" bind:selectedValue={recipient.accountingVendor} items={fullRecipient.accountingVendor} itemsConstructor="text:Value,value:ID" />
+                </div>
+                <div class="mb-3">
+                    <Dropdown label="QBO Category" bind:selectedValue={recipient.accountingCategory} items={fullRecipient.accountingCategory} itemsConstructor="text:Value,value:ID" />
+                </div>
             </div>
         </div>
     </div>
