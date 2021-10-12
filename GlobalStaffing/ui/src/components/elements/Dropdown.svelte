@@ -29,6 +29,7 @@
     import {device,arraysEqual} from '../../services/utilities/general'
 
     const dispatch = createEventDispatcher();
+    let randomN = Math.floor(Math.random() * 10000);
 
     /* Element options */
     //export let items = [];
@@ -36,7 +37,6 @@
     export let forceDefault = []; // insert item on first position by adding forceDefault={[{name: "User", id: "0"}, {name: "User2", id: "1"}]} 
     export let itemsConstructor : string = ""; // adjust keys of response array keys if not matching the element construct
     export let keepOpen = false; // if true it will keep context menu open when item is clicked
-    let randomN = Math.floor(Math.random() * 10000);
     export let id = "bbDD-" + randomN;
     //export let name = "bbDD-" + randomN;
     export const selected = false;
@@ -60,6 +60,7 @@
 
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
+    export let searchBar = false;
 
     /* variables used in items/options loop */
     let itemTextKey = "text"
@@ -76,6 +77,7 @@
 
     let error= false;
     let pass= required != undefined? !required : true;
+    let searchString = '';
 
     /* code specific for DropdownGroup parent wrapper */
     sharedItems = getContext("DDGroup-sharedItems");
@@ -385,6 +387,11 @@
             {/if}
             {#if open}
             <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
+                {#if searchBar}
+                    <span class="search_item">
+                        <input class="form-control search" bind:value="{searchString}" placeholder="Search..." on:click="{() => open = true}"/>
+                    </span>
+                {/if}
                 {#each items as item, i}
                     <span
                         class="gs_cm_item"
@@ -407,6 +414,16 @@
 
 <style>
     .bbDD {width:100%;}
+    .search_item{
+        display: block;
+        padding: 5px 10px !important;
+    }
+    .search {
+        color: #212529;
+        font-size: 14px !important;
+        padding: .275rem .8rem !important;
+    }
+    
 </style>
 
 <svelte:options immutable={false} accessors={true}/>
