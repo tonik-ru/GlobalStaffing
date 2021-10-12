@@ -82,10 +82,19 @@
     {...$$restProps}
     >
     {#if open}
-    <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}">
+    <div class="gs_cmw animated animated-fast" transition:fade="{{duration:250, easing:cubicInOut}}" >
         {#each items as item}
             <span class="gs_cm_item" value="{item.value}" on:click="{item.onClick || undefined}">{item.text}</span>
         {/each}
     </div>
     {/if}
 </div>
+
+<style>
+    @media only screen and (max-width: 600px) {
+        .gs_cmw {
+            left: 199vw !important; 
+            width: 99vw !important
+        }
+    }
+</style>
