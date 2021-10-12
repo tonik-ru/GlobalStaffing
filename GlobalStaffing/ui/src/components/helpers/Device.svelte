@@ -10,7 +10,7 @@
   let matches = false;
 
   let sizes = { // we can modify here
-        'mobile': '(max-width: 991px)',
+        'mobile': '(max-width: 480px)',
         'tablet': '(max-width: 991px)',
         'desktop': '(min-width: 992px)',
         'desktop, tablet': '(min-width: 600px)',
