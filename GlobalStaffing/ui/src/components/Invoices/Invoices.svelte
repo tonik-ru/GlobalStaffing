@@ -135,7 +135,7 @@ Public Enum eInvoiceStatus As Integer
 	
 
 	{#if hasIncoming && incomingInvoices.length > 0 && !editInvoice}
-		<h5 class="mb-3">Received Invoices</h5>
+		<h6 class="mb-3">Received Invoices</h6>
 		<div class="mb-4 dt w100">
 		<DataGrid id="invoiceList" search>
 			<thead>
@@ -179,7 +179,7 @@ Public Enum eInvoiceStatus As Integer
 
 	{#if !editInvoice}
 	{#if hasOutgoing && outgoingInvoices.length > 0}
-		<h5 class="mb-3">Your Invoices</h5>	
+		<h6 class="mb-3">Outgoing Invoices</h6>
 			<DataGrid id="invoiceList" search mobileColumnsIndex="0,1,2">
 				<thead>
 					<tr>
