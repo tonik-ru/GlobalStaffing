@@ -5,7 +5,7 @@
     Example of use:
       	let row = []; //for referencing rows
 
-        <Table search={true} id="accountsTable" mobHead={ ['Address'] } let:gridToggleRow={gridToggleRow}>
+        <Table search={true} id="accountsTable">
           <thead>
             <tr>
               <th>Name</th>          
@@ -15,7 +15,7 @@
 			
           <tbody>
             {#each sample_data as item, index}
-              <tr class="gridRow" bind:this={row[index]} on:click|preventDefault={() => gridToggleRow(row[index])}>
+              <tr class="gridRow">
                 <td>{item.name}</td>
                 <td class="d-none d-lg-table-cell">{item.address}</td>
               </tr>
@@ -26,7 +26,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
 
-  import {SvgIcon} from '../../services/elements';
+  import { SvgIcon } from '../../services/elements';
   import { isMobile } from '../../services/tools';
 
   export let tiny : boolean = false;
@@ -111,30 +111,35 @@
     // console.log(tHeads)
     if (target) {
       let parentTR = target.closest("tr");
+      let mTable = target.closest("table");
       let tData = parentTR.querySelectorAll('td');
       // console.log(tData)
 
-      if (parentTR.classList.contains("active")) {
-        parentTR.classList.remove("active");
+      if (parentTR.classList.contains("gridRowToggled")) {
+        parentTR.classList.remove("gridRowToggled");
+        mTable.classList.remove('tbl_row_focused');
         ref.querySelector(".tempTR").remove();
       } else {
         if (parentTR.classList.contains("tempTR")) return;
         
         if (ref.querySelector(".tempTR")) {
           ref.querySelector(".tempTR").remove();
-          if (ref.querySelector("tr.active")) {
-            ref.querySelector("tr.active").classList.remove("active");
+          if (ref.querySelector("tr.gridRowToggled")) {
+            ref.querySelector("tr.gridRowToggled").classList.remove("gridRowToggled");
           }
         }
-        parentTR.classList.add("active");
+        mTable.classList.add('tbl_row_focused');
+        parentTR.classList.add("gridRowToggled");
         let _table = "<table  class='grid_extraFieldsWrap'>"
         tData.forEach((element, i) => {
           if( !mobileColumnsIndex.includes(i.toString() )){
             // console.log(element.textContent)
-            _table += "<tr class='grid_extra_line'>";
-            _table += "<td><b>" + tHeads[i].textContent +": </b></td>";
-            _table += "<td><span>" + element.textContent + "</span></td>";
-            _table += "</tr>";
+            if(!tHeads[i].classList.contains('action')){
+              _table += "<tr class='grid_extra_line'>";
+              _table += "<td><b>" + tHeads[i].textContent +": </b></td>";
+              _table += "<td><span>" + element.textContent + "</span></td>";
+              _table += "</tr>";
+            }
           }
         });
         _table += "</table>"
@@ -170,7 +175,7 @@
 </div>
 
 <style>
-  :global(table.mobileTable > thead th, table.mobileTable > tbody > tr > td) {display:none;}
+  :global(table.mobileTable > thead th:not(.action), table.mobileTable > tbody > tr > td:not(.action)) {display:none;}
   :global(table.mobileTable.mc-0 > thead > tr > th:nth-child(1), table.mobileTable.mc-0 > tbody > tr > td:nth-child(1)) {display:table-cell;}
   :global(table.mobileTable.mc-1 > thead > tr > th:nth-child(2), table.mobileTable.mc-1 > tbody > tr > td:nth-child(2)) {display:table-cell;}
   :global(table.mobileTable.mc-2 > thead > tr > th:nth-child(3), table.mobileTable.mc-2 > tbody > tr > td:nth-child(3)) {display:table-cell;}
