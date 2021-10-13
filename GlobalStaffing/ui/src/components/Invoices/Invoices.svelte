@@ -220,7 +220,7 @@ Public Enum eInvoiceStatus As Integer
 				</tbody>
 			</Table>
 
-			<DataGrid>
+			<!-- <DataGrid>
 				<div class="d-flex grid-header">
 					<div class="flex-column flex-05">Invoice Date</div>
 					<div class="flex-column">ID</div>
@@ -254,7 +254,7 @@ Public Enum eInvoiceStatus As Integer
 					</div>
 				</div>
 				{/each}
-			</DataGrid>
+			</DataGrid> -->
 			<br><br><br>
 		{:else}
 			<svelte:component this={missingData} title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={()=>loadInvoice()}/>
