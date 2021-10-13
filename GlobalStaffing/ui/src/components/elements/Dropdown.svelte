@@ -418,7 +418,7 @@
             </span>
             {/if}
             {#if open}
-                <div class="gs_cmw" class:search={"search"} class:settingsPage bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
+                <div class="gs_cmw" class:search={search} class:settingsPage bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
                 {#if search}
                     <span class="search_item">
                         <input class="form-control search" bind:this={searchBar} bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
