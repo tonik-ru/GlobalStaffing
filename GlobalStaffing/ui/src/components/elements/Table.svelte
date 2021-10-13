@@ -35,7 +35,7 @@
   export let className : string = '';
   export let mobileColumnsIndex = undefined;
 
-  if (mobileColumnsIndex.indexOf(",") > -1) {
+  if (mobileColumnsIndex && mobileColumnsIndex.indexOf(",") > -1) {
     mobileColumnsIndex = mobileColumnsIndex.split(",");
   }
   let mobileColumnsClass = "";
@@ -45,8 +45,10 @@
   let isSearching = false;
   let recSearchTmr;
 
-  for (let col of mobileColumnsIndex) {
-    mobileColumnsClass += " mc-" + col
+  if (mobileColumnsIndex) {
+    for (let col of mobileColumnsIndex) {
+      mobileColumnsClass += " mc-" + col
+    }
   }
   
   onDestroy(()=> {
@@ -112,7 +114,7 @@
         ref.querySelector(".tempTR").remove();
       } else {
         if (parentTR.classList.contains("tempTR")) return;
-        
+
         if (ref.querySelector(".tempTR")) {
           ref.querySelector(".tempTR").remove();
           if (ref.querySelector("tr.active")) {
@@ -131,24 +133,25 @@
 </script>
 
 
-
-{#if search && id}
-  <!-- id is mendatory for search feature -->
-  <div class="recSearchWrp mt-4">
-    <span>
-      {#if isSearching}
-        <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
-      {:else}
-        <SvgIcon icon="search-find" fill="grey" className="svg-16" />
-      {/if}
-    </span>
-    <input type="text" id="recSearchA" class="recSearch form-control" bind:value={searchString} on:keyup="{searchTable}" on:paste="{searchTable}" placeholder="Search..." autocomplete="off">
-  </div>
-{/if}
-
-<table {id} bind:this={ref} on:click={isMobile ? handleTableClick : undefined} class:mobileTable={isMobile && mobileColumnsIndex} class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}" >
-  <slot />
-</table>
+<div class="grid_regular borderRadius shadow-normal">
+  {#if search && id}
+    <!-- id is mendatory for search feature -->
+    <div class="recSearchWrp mt-4">
+      <span>
+        {#if isSearching}
+          <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
+        {:else}
+          <SvgIcon icon="search-find" fill="grey" className="svg-16" />
+        {/if}
+      </span>
+      <input type="text" id="recSearchA" class="recSearch form-control" bind:value={searchString} on:keyup="{searchTable}" on:paste="{searchTable}" placeholder="Search..." autocomplete="off">
+    </div>
+  {/if}
+  
+  <table {id} bind:this={ref} on:click={isMobile ? handleTableClick : undefined} class:mobileTable={isMobile && mobileColumnsIndex} class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}" >
+    <slot />
+  </table>
+</div>
 
 <style>
   :global(table.mobileTable > thead th, table.mobileTable > tbody > tr > td) {display:none;}
