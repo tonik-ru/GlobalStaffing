@@ -2,7 +2,7 @@
     BBA SvgIcon
     Developers: Kawsar Ahmed, Nejc Fleimisch Bezlaj
     Example of use:
-        <Icon icon="close-white" size="md" fill="blue" />
+        <SvgIcon icon="close-white" size="md" fill="blue" />
 -->
 
 <script lang="ts">
