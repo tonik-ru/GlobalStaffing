@@ -3,7 +3,7 @@
 	import fetch from '../../services/utilities/fetch'
 	import {Dates} from '../../services/utilities/dates'
 	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, DataGrid, SvgIcon, Label, Link, Table} from './../../services/elements'
+	import {Button,Context, DataGrid, SvgIcon, Label, Link, Table, Device} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
@@ -180,69 +180,31 @@ Public Enum eInvoiceStatus As Integer
 	{#if !editInvoice}
 	{#if hasOutgoing && outgoingInvoices.length > 0}
 		<h6 class="mb-3">Outgoing Invoices</h6>
-			<Table id="invoiceList" search mobileColumnsIndex="0,1,2">
-				<thead>
-					<tr>
-						<th>Invoice Date</th>
-						<th>ID</th>
-						<th>Client</th>
-						<th>Amount</th>
-						<th>Status</th>
-						<th></th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each outgoingInvoices as invoice}
-					<tr on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
-						<td>{FormatString.Date(invoice["invoiceDate"])}</td>
-						<td><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/> </td>
-						<td>{invoice["recipient"]["company"]}</td>
-						<td>{FormatString.Currency(invoice["totalValue"])}</td>
-						<td><Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></td>
-						<td class="action">
-							<div class="d-flex gap-1">
-								<div class="d-flex gap-1 opacity0">
-									<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
-									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
-									<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>loadInvoice(invoice["id"])} />
-								</div>
-								<Context
-									items={[
-										{text:"Edit Invoice", onClick: ()=>loadInvoice(invoice["id"])},
-										{text:"View Invoice", onClick: ()=>viewInvoice(invoice["publicURL"])},
-										{text:"Payment Methods", onClick: ()=>showPaymentMehods(invoice["id"])},
-										{text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}
-									]}/>
-							</div>
-						</td>
-					</tr>
-					{/each}
-				</tbody>
-			</Table>
-
-			<!-- <DataGrid>
-				<div class="d-flex grid-header">
-					<div class="flex-column flex-05">Invoice Date</div>
-					<div class="flex-column">ID</div>
-					<div class="flex-column">Client</div>
-					<div class="flex-column">Amount</div>
-					<div class="flex-column">Status</div>
-					<div class="flex-column"></div>
+			<DataGrid search>
+				<div class="grid-header">
+					<div class="grid-column">Invoice Date</div>
+					<div class="grid-column">ID</div>
+					<div class="grid-column">Client</div>
+					<div class="grid-column">Amount</div>
+					<div class="grid-column">Status</div>
+					<div class="grid-column action"></div>
 				</div>
 				{#each outgoingInvoices as invoice}
-				<div class="d-flex grid-row" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
-					<div class="flex-column flex-05">{FormatString.Date(invoice["invoiceDate"])}</div>
-					<div class="flex-column"><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/></div>
-					<div class="flex-column">{invoice["recipient"]["company"]}</div>
-					<div class="flex-column">{FormatString.Currency(invoice["totalValue"])}</div>
-					<div class="flex-column"><Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></div>
-					<div class="flex-column action">
+				<div class="grid-row" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
+					<div class="grid-column">{FormatString.Date(invoice["invoiceDate"])}</div>
+					<div class="grid-column"><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/></div>
+					<div class="grid-column">{invoice["recipient"]["company"]}</div>
+					<div class="grid-column">{FormatString.Currency(invoice["totalValue"])}</div>
+					<div class="grid-column"><Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></div>
+					<div class="grid-column action">
 						<div class="d-flex gap-1 justify-content-end">
+								<Device type="desktop">
 								<div class="d-flex gap-1 opacity0">
 									<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
 									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
 									<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>loadInvoice(invoice["id"])} />
 								</div>
+								</Device>
 								<Context
 									items={[
 										{text:"Edit Invoice", onClick: ()=>loadInvoice(invoice["id"])},
@@ -254,7 +216,7 @@ Public Enum eInvoiceStatus As Integer
 					</div>
 				</div>
 				{/each}
-			</DataGrid> -->
+			</DataGrid>
 			<br><br><br>
 		{:else}
 			<svelte:component this={missingData} title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={()=>loadInvoice()}/>
