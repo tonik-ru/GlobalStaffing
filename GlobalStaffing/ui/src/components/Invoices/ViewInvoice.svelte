@@ -106,34 +106,36 @@
         </div>
 
 
-        <div class="mb-4">
-            <h6 class="t-6">Payment Methods</h6>
-            <p>You can pay the invoice with the following currencies with generated wallet address for each method.</p>
-        </div>
+        {#if invoice["invoices"][0].invoiceStatus != 3 && invoice["invoices"][0].invoiceStatus != 5} <!-- not expired or partially paid expired-->
+            <div class="mb-4">
+                <h6 class="t-6">Payment Methods</h6>
+                <p>You can pay the invoice with the following currencies with generated wallet address for each method.</p>
+            </div>
 
-        <div class="mmaxw100 maxw60 tmaxw100 mb-5">
-            {#each invoice["invoices"][0]["paymentMethods"] as method,i}
-                {#if method["walletAddress"]}
-                    <div class="d-flex bg-white p20 b-r gap-3 mb-3 shadow_m">
-                        <div class="me-2 invoiceQR_sm">
-                            <QR value="{method["walletAddress"]}"/>
-                        </div>
-                        <div class="minw10">
-                            <Label text="Currency"/>
-                            <SvgIcon coinCode={method["coinCode"]} size="xxs" />
-                        </div>
-                        <div>
-                            <Label text="Payment Address"/>
-                            <div class="d-flex i-vc">
-                                <span class="walletAddress t-6 fs80 nowrap lh-1 me-2">{method["walletAddress"]}</span>
-                                <Button icon="clipboard" data-tip="Copy to Clipboard" size="sm" kind="default" clipboard={method["walletAddress"]} />
+            <div class="mmaxw100 maxw60 tmaxw100 mb-5">
+                {#each invoice["invoices"][0]["paymentMethods"] as method,i}
+                    {#if method["walletAddress"]}
+                        <div class="d-flex bg-white p20 b-r gap-3 mb-3 shadow_m">
+                            <div class="me-2 invoiceQR_sm">
+                                <QR value="{method["walletAddress"]}"/>
                             </div>
-                            
+                            <div class="minw10">
+                                <Label text="Currency"/>
+                                <SvgIcon coinCode={method["coinCode"]} size="xxs" />
+                            </div>
+                            <div>
+                                <Label text="Payment Address"/>
+                                <div class="d-flex i-vc">
+                                    <span class="walletAddress t-6 fs80 nowrap lh-1 me-2">{method["walletAddress"]}</span>
+                                    <Button icon="clipboard" data-tip="Copy to Clipboard" size="sm" kind="default" clipboard={method["walletAddress"]} />
+                                </div>
+                                
+                            </div>
                         </div>
-                    </div>
-                {/if}
-            {/each}
-        </div>
+                    {/if}
+                {/each}
+            </div>
+        {/if}
     {/if}
 </div>
 
