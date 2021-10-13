@@ -24,7 +24,7 @@
         </Table>
 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
 
   import {SvgIcon} from '../../services/elements';
   import { isMobile } from '../../services/tools';
@@ -33,16 +33,33 @@
   export let search : boolean = false;
   export let id : string = '';
   export let className : string = '';
-  export let mobHead = []; // column name those are hidden on mobile
+  export let mobileColumnsIndex = undefined;
 
+  if (mobileColumnsIndex.indexOf(",") > -1) {
+    mobileColumnsIndex = mobileColumnsIndex.split(",");
+  }
+  let mobileColumnsClass = "";
+
+  let ref;
   let searchString = '';
   let isSearching = false;
   let recSearchTmr;
-  let isToggled = false;
 
+  for (let col of mobileColumnsIndex) {
+    mobileColumnsClass += " mc-" + col
+  }
+  
   onDestroy(()=> {
    
   })
+
+  onMount(()=> {
+    // if (ref) {
+    //   ref.querySelectorAll("thead > th").classList.add("dn")
+    //   console.log(mobileColumnsIndex);
+      
+    // }
+  });
 
   function searchTable(){
     // console.log("searching table data", searchString)
@@ -85,90 +102,31 @@
     }, 250);
   }
 
-  function gridToggleRow(row) {
-    if (isMobile && row) {
-        console.log("is mobile")
-
-        let tbl = row.closest("table");
-
-        if (row.classList.contains("gridRowToggled")) {
-            row.classList.remove("gridRowToggled");
-            tbl.classList.remove("tbl_row_focused");
-
-            if (document.getElementById('tempTR')) {
-                document.getElementById('tempTR').remove();
-            }
-        } else {
-            let hid = tbl.querySelector("thead > tr").getElementsByTagName('th');
-
-            let thCount = 0;
-            for (let item of hid) {
-                if (!item.classList.contains('d-none')) { // checking via class, which should be visible or hidden
-                    thCount++;
-                }
-            }
-            tbl.querySelector("tr").classList.remove("gridRowToggled");
-            if (document.getElementById('tempTR')) {
-                document.getElementById('tempTR').remove();
-            }
-
-            row.classList.add("gridRowToggled");
-            tbl.classList.add("tbl_row_focused");
-            let con = "<table class='grid_extraFieldsWrap'>";
-            let index = 0;
-
-            for (let item of hid) {
-                if (item.classList.contains('d-none')) {
-                    con += "<tr class='grid_extra_line'>";
-                    con += "<td><b>" + item.textContent + ": </b></td>";
-                    con += "<td><span>" + row.cells[index].textContent + "</span></td>";
-                    con += "</tr>";
-                }
-                index++;
-            }
-
-            con += "</table>";
-            let htmlDOM = '<tr class="tempTR" id="tempTR"> <td colspan="' + thCount + '">' + con + '</td> </tr>';
-            row.insertAdjacentHTML('afterend', htmlDOM);
-        }
-    }
-  }
-
-  function mobGridToggleRow(row) {
-    if (isMobile && row) {
-      isToggled = !isToggled;
-      
-        if(isToggled){
-          row.classList.add("gridRowToggled");
-          let thCount = mobHead.length;
-          let hid = row.querySelectorAll('td');
-          let con = "<table class='grid_extraFieldsWrap'>";
-          let index = 0, headIndex = 0;
-
-          for (let item of hid) {
-              if(hid[index].classList.contains('d-none')){
-                con += "<tr class='grid_extra_line'>";
-                con += "<td><b>" + mobHead[headIndex] + ": </b></td>";
-                con += "<td><span>" + row.cells[index].textContent + "</span></td>";
-                con += "</tr>";
-                headIndex++;
-              }
-              index++;
-          }
-
-          con += "</table>";
-          let htmlDOM = '<tr class="tempTR" id="tempTR"> <td colspan="' + thCount + '">' + con + '</td> </tr>';
-          row.insertAdjacentHTML('afterend', htmlDOM);
-        }else{
-          row.classList.remove("gridRowToggled");
-          if (document.getElementById('tempTR')) {
-              document.getElementById('tempTR').remove();
+  const handleTableClick = event => {
+    let target = event.target;
+    let colCount = ref.querySelectorAll("thead th").length;
+    if (target) {
+      let parentTR = target.closest("tr");
+      if (parentTR.classList.contains("active")) {
+        parentTR.classList.remove("active");
+        ref.querySelector(".tempTR").remove();
+      } else {
+        if (parentTR.classList.contains("tempTR")) return;
+        
+        if (ref.querySelector(".tempTR")) {
+          ref.querySelector(".tempTR").remove();
+          if (ref.querySelector("tr.active")) {
+            ref.querySelector("tr.active").classList.remove("active");
           }
         }
+        parentTR.classList.add("active");
+        parentTR.insertAdjacentHTML("afterEnd", "<tr class='tempTR'><td colspan='"+ colCount +"'>APPEND HERE</td></tr>")
+        console.log(target);
       }
+      
+    }
+    
   }
-
-  $: tableIsTiny = tiny ? 'noAction tiny' : ''
 
 </script>
 
@@ -188,7 +146,23 @@
   </div>
 {/if}
 
-<table {id} class="cell-valignMiddle {tableIsTiny} {className} styled {isToggled ? 'tbl_row_focused' : ''}" >
-  <slot {gridToggleRow} {mobGridToggleRow}/>
+<table {id} bind:this={ref} on:click={isMobile ? handleTableClick : undefined} class:mobileTable={isMobile && mobileColumnsIndex} class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}" >
+  <slot />
 </table>
+
+<style>
+  :global(table.mobileTable > thead th, table.mobileTable > tbody > tr > td) {display:none;}
+  :global(table.mobileTable.mc-0 > thead > tr > th:nth-child(1), table.mobileTable.mc-0 > tbody > tr > td:nth-child(1)) {display:table-cell;}
+  :global(table.mobileTable.mc-1 > thead > tr > th:nth-child(2), table.mobileTable.mc-1 > tbody > tr > td:nth-child(2)) {display:table-cell;}
+  :global(table.mobileTable.mc-2 > thead > tr > th:nth-child(3), table.mobileTable.mc-2 > tbody > tr > td:nth-child(3)) {display:table-cell;}
+  :global(table.mobileTable.mc-3 > thead > tr > th:nth-child(4), table.mobileTable.mc-3 > tbody > tr > td:nth-child(4)) {display:table-cell;}
+  :global(table.mobileTable.mc-4 > thead > tr > th:nth-child(5), table.mobileTable.mc-4 > tbody > tr > td:nth-child(5)) {display:table-cell;}
+  :global(table.mobileTable.mc-5 > thead > tr > th:nth-child(6), table.mobileTable.mc-5 > tbody > tr > td:nth-child(6)) {display:table-cell;}
+  :global(table.mobileTable.mc-6 > thead > tr > th:nth-child(7), table.mobileTable.mc-6 > tbody > tr > td:nth-child(7)) {display:table-cell;}
+  :global(table.mobileTable.mc-7 > thead > tr > th:nth-child(8), table.mobileTable.mc-7 > tbody > tr > td:nth-child(8)) {display:table-cell;}
+  :global(table.mobileTable.mc-8 > thead > tr > th:nth-child(9), table.mobileTable.mc-8 > tbody > tr > td:nth-child(9)) {display:table-cell;}
+  :global(table.mobileTable.mc-9 > thead > tr > th:nth-child(10), table.mobileTable.mc-9 > tbody > tr > td:nth-child(10)) {display:table-cell;}
+  :global(table.mobileTable.mc-10 > thead > tr > th:nth-child(11), table.mobileTable.mc-10 > tbody > tr > td:nth-child(11)) {display:table-cell;}
+  :global(table.mobileTable.mc-11 > thead > tr > th:nth-child(12), table.mobileTable.mc-11 > tbody > tr > td:nth-child(12)) {display:table-cell;}
+</style>
 

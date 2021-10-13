@@ -180,7 +180,7 @@ Public Enum eInvoiceStatus As Integer
 	{#if !editInvoice}
 	{#if hasOutgoing && outgoingInvoices.length > 0}
 		<h5 class="mb-3">Your Invoices</h5>	
-			<DataGrid id="invoiceList" search>
+			<DataGrid id="invoiceList" search mobileColumnsIndex="0,1,2">
 				<thead>
 					<tr>
 						<th>Invoice Date</th>
