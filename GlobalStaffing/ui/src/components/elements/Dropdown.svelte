@@ -61,7 +61,8 @@
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
     export let search = false;
-
+    export let settingsPage = false;
+    
     /* variables used in items/options loop */
     let itemTextKey = "text"
     let itemValueKey = "value";
@@ -406,7 +407,7 @@
             </span>
             {/if}
             {#if open}
-            <div class="gs_cmw" bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
+            <div class="gs_cmw" class:settingsPage bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
                 {#if search}
                     <span class="search_item">
                         <input class="form-control search" bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
@@ -446,7 +447,11 @@
     
     @media only screen and (max-width: 767px) {
         .gs_cmw {
-            left: 199vw !important;
+            left: 100vw !important;
+        }
+        /* for settings page only, temporary fix */
+        .settingsPage {
+            left: 200vw !important; 
         }
     }
     
