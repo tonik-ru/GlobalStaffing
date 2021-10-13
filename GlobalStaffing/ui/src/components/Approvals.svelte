@@ -116,7 +116,7 @@
 {:then data}
 	<h5>Custom Outgoin Rules</h5>
 	<p>All outgoing payments will require Admin to confirm via SMS</p>
-	<Button kind="primary" size="lg" text="Add a Rule" onClick="{() => addRule()}"/>
+	<Button kind="primary" size="lg" icon="plus" text="Add New Rule" onClick="{() => addRule()}"/>
 	{#if NewRule}
 	<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
@@ -147,12 +147,13 @@
 			</div>
 			<Button
 				text="Save Rule"
+				size="lg"
 				postURL="usersSaveCustomerApprovalRule"
 				postForm='appRuleCont_i'
 				successMessage="Approval rule created successfully."
 				on:submit={()=>{NewRule = false;$getData=null;appRules = appDataLoad();}}
 			/>
-			<Button text="{_.GetLabel("cancel")}" kind="default" onClick={() => NewRule = false}/>
+			<Button size="lg" text="{_.GetLabel("cancel")}" kind="default" onClick={() => NewRule = false}/>
 	</div>
 	{/if}
 
@@ -160,7 +161,7 @@
 	{#if Object.values(data["rules"]).length > 0 && !NewRule}
 		<h6 class="t-6 mt-4" class:dn-i={cVisRules == 0}>Approval Rules</h6>
 		{#each Object.values(data["rules"]) as rule,index }
-			<div in:scale="{{duration:150 + (index > 10 ? 400 : index*100) , start: 0.95}}" class="appRule df flex-wrap w100 bg-white p15 b-r b-1 mt-2" data-id="{rule['id']}">
+			<div in:scale="{{duration:150 + (index > 10 ? 400 : index*100) , start: 0.95}}" class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m" data-id="{rule['id']}">
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
 					<span class="fs90">{rule['TriggerBy']['name']}</span>
