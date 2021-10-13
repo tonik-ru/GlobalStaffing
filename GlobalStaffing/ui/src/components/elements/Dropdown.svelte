@@ -286,9 +286,15 @@
     }
 
     let firstOpen = false;
+    let searchBar;
     $: if (open) {
         document.addEventListener('click', documentClick, true);
         firstOpen = true;
+        if (searchBar) {
+            setTimeout(() => {
+                searchBar.focus();
+            }, 100);
+        }
     } else if (!open && firstOpen) {
         document.removeEventListener('click', documentClick, true);
     }
@@ -352,9 +358,11 @@
         }
     }
 
+    let searchTmr;
     const handleSearch = () => {
         let items = dd.querySelectorAll('.gs_cm_item');
-        setTimeout(() => {
+        clearTimeout(searchTmr);
+        searchTmr = setTimeout(() => {
             items.forEach( element => {
                 if (element.textContent.toLowerCase().indexOf(searchString.toLowerCase()) >= 0){
                     element.style.display = '';
@@ -362,6 +370,9 @@
                     element.style.display = 'none'
                 }
             });
+            if (scrollBar) {
+                scrollBar.scrollTo(0, 0, 0)
+            }
         }, 100)
     }
 
@@ -407,10 +418,10 @@
             </span>
             {/if}
             {#if open}
-            <div class="gs_cmw" class:settingsPage bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
+                <div class="gs_cmw" class:search={"search"} class:settingsPage bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
                 {#if search}
                     <span class="search_item">
-                        <input class="form-control search" bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
+                        <input class="form-control search" bind:this={searchBar} bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
                     </span>
                 {/if}
                 {#each items as item, i}
@@ -434,17 +445,18 @@
 </div>
 
 <style>
+    .gs_cmw.search {padding-top:50px;}
     .bbDD {width:100%;}
     .search_item{
-        display: block;
-        padding: 5px 10px !important;
+        display:block;
+        position: absolute;
+        top:-50px;
+        left:0;
+        z-index: 5;
+        width:100%;
+        clear:both;
     }
-    .search {
-        color: #212529;
-        font-size: 14px !important;
-        padding: .275rem .8rem !important;
-    }
-    
+    .search_item input {height: 45px;}
     @media only screen and (max-width: 767px) {
         .gs_cmw {
             left: 100vw !important;

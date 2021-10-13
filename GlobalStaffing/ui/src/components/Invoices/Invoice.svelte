@@ -148,7 +148,7 @@
 		<div class="row mb-3 g-4">
 			<div class="col-lg-6">
 				<div class="d-flex align-items-end mb-3 gap-1">
-					<Dropdown items={workingData["recipient"]} required placeholder="Select {_.GetLabel("Recipient")}" label="{_.GetLabel("Recipient")}" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
+					<Dropdown search items={workingData["recipient"]} required placeholder="Select {_.GetLabel("Recipient")}" label="{_.GetLabel("Recipient")}" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
 					<div class="df gap-1">
 						{#if recipient != null}
 							<Button kind="default" icon="pencil-square-o" size="lg" text="{_.GetLabel("Edit")}" onClick={()=>addNewRecipient(recipient.id)}/>
