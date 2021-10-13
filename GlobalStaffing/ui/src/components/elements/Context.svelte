@@ -12,6 +12,7 @@
 <script lang="ts">
     import { fade } from 'svelte/transition';
     import {cubicInOut} from 'svelte/easing';
+    import {SvgIcon} from '../../services/elements';
     
     /* Element options */
     export let items = [];
@@ -25,6 +26,8 @@
 
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
+
+    export let settingsPage = false;
 
     $: if (open) {
         document.addEventListener('click', documentClick, true);
@@ -82,9 +85,12 @@
     {...$$restProps}
     >
     {#if open}
-    <div class="gs_cmw animated animated-fast" transition:fade="{{duration:250, easing:cubicInOut}}" >
+    <div class="gs_cmw animated animated-fast" class:settingsPage transition:fade="{{duration:250, easing:cubicInOut}}" >
         {#each items as item}
-            <span class="gs_cm_item" value="{item.value}" on:click="{item.onClick || undefined}">{item.text}</span>
+            <span class="gs_cm_item" value="{item.value}" on:click="{item.onClick || undefined}">
+                {#if item.icon} <SvgIcon icon="{item.icon}" size="xs" /> {/if}
+                {item.text}
+            </span>
         {/each}
     </div>
     {/if}
@@ -95,6 +101,10 @@
         .gs_cmw {
             left: 100vw !important; 
             width: 98vw !important;
+        }
+        /* for settings page only, temporary fix */
+        .settingsPage {
+            left: 200vw !important; 
         }
     }
 </style>
