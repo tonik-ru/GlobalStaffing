@@ -1,6 +1,7 @@
 ﻿<script lang="ts">
 
   import {Table,Device,SvgIcon} from './../../services/elements'
+  import {isMobile} from './../../services/tools'
 
   let randomN = Math.floor(Math.random() * 10000);
   export let id : string = 'dg-' + randomN;
@@ -49,7 +50,7 @@
 
 </script>
 
-<div id={id} class="grid_regular borderRadius shadow-normal">
+<div id={id} class="{!isMobile ? "grid_regular borderRadius shadow-normal" : ""}">
   {#if search && id}
     <!-- id is mendatory for search feature -->
     <div class="recSearchWrp mt-4">
