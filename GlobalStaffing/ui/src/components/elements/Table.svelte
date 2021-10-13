@@ -106,15 +106,20 @@
 
   const handleTableClick = event => {
     let target = event.target;
-    let colCount = ref.querySelectorAll("thead th").length;
+    let tHeads = ref.querySelectorAll("thead th");
+    let colCount = tHeads.length;
+    // console.log(tHeads)
     if (target) {
       let parentTR = target.closest("tr");
+      let tData = parentTR.querySelectorAll('td');
+      // console.log(tData)
+
       if (parentTR.classList.contains("active")) {
         parentTR.classList.remove("active");
         ref.querySelector(".tempTR").remove();
       } else {
         if (parentTR.classList.contains("tempTR")) return;
-
+        
         if (ref.querySelector(".tempTR")) {
           ref.querySelector(".tempTR").remove();
           if (ref.querySelector("tr.active")) {
@@ -122,8 +127,19 @@
           }
         }
         parentTR.classList.add("active");
-        parentTR.insertAdjacentHTML("afterEnd", "<tr class='tempTR'><td colspan='"+ colCount +"'>APPEND HERE</td></tr>")
-        console.log(target);
+        let _table = "<table  class='grid_extraFieldsWrap'>"
+        tData.forEach((element, i) => {
+          if( !mobileColumnsIndex.includes(i.toString() )){
+            // console.log(element.textContent)
+            _table += "<tr class='grid_extra_line'>";
+            _table += "<td><b>" + tHeads[i].textContent +": </b></td>";
+            _table += "<td><span>" + element.textContent + "</span></td>";
+            _table += "</tr>";
+          }
+        });
+        _table += "</table>"
+        parentTR.insertAdjacentHTML("afterEnd", "<tr class='tempTR'><td colspan='"+ colCount +"'>"+ _table +"</td></tr>")
+        // console.log(target);
       }
       
     }
