@@ -122,7 +122,7 @@
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
 				<input hidden id="appID" name="id" value={appID}>
 				<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
-				<Dropdown id="toType" label="To Account Type" disabled={isEdit} hideSelectedFromList bind:selectedValue={toType} items={[
+				<Dropdown search id="toType" label="To Account Type" disabled={isEdit} hideSelectedFromList bind:selectedValue={toType} items={[
 					{text: "Any", value: "0"},
 					{text: "Gift Cards", value: "1"},
 					{text: "Account", value: "2"},
@@ -130,7 +130,7 @@
 				]} />
 				<Dropdown id="toID" label="To Account" disabled={isEdit} items={toAccountsList} forceDefault={fdef} bind:selectedValue={toID} itemsConstructor="{itemConst}"/>
 				<div class="flex-break mb-2"></div>
-				<Dropdown id="fromID" label="From Account" disabled={isEdit} items={data["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
+				<Dropdown search id="fromID" label="From Account" disabled={isEdit} items={data["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
 				<Dropdown id="triggerBy" label="Trigger By" disabled={isEdit} items={data["users"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:name,value:id"/>
 				<div class="flex-break mb-2"></div>
 				<Input id="amountFiat" type="text" bind:value={amountFiat} label="Trigger Amount" format="currency" />

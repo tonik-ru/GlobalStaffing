@@ -176,7 +176,7 @@
 					</div>
 				{/each}
 				<div class="accCoins mb-4">
-					<Label text="Accepting Currencies"/>
+					<Label text="Accepting Assets"/>
 					<ToggleGroup required disabled={invoiceId > -1 ? "disabled" : ""}>
 						{#each workingData["invoices"][0]["paymentMethods"] as coin, i}
 						<Toggle

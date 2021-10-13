@@ -450,13 +450,14 @@
     .search_item{
         display:block;
         position: absolute;
-        top:-50px;
+        top:0;
         left:0;
         z-index: 5;
         width:100%;
         clear:both;
     }
     .search_item input {height: 45px;}
+    :global(.scroll-content .search_item) {top:-50px !important;}
     @media only screen and (max-width: 767px) {
         .gs_cmw {
             left: 100vw !important;

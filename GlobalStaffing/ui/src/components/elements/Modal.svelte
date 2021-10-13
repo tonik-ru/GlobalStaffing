@@ -159,7 +159,7 @@
                 </div>
                 {/if}
                 {#if title != ""}
-                <div class="OBTitle df w100 mb-3" class:p0={icon != ""} class:flex-jc={widget}>
+                <div class="OBTitle df w100" class:p0={icon != ""} class:flex-jc={widget}>
                     {#if widget}
                         <h3 class="mSleek_title text-center">{title}</h3>
                     {:else}

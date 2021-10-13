@@ -117,10 +117,10 @@
                     {#if method["walletAddress"]}
                         <div class="d-flex bg-white p20 b-r gap-3 mb-3 shadow_m">
                             <div class="me-2 invoiceQR_sm">
-                                <QR value="{method["walletAddress"]}"/>
+                                <QR value="{method["walletAddress"]}" title="Payment Address" text="Asset: <b>{method["coinCode"]}</b><br><div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {method["coinCode"]} to this wallet address!</div>"/>
                             </div>
                             <div class="minw10">
-                                <Label text="Currency"/>
+                                <Label text="Asset"/>
                                 <SvgIcon coinCode={method["coinCode"]} size="xxs" />
                             </div>
                             <div>
