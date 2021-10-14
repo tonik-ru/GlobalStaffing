@@ -25,6 +25,7 @@
     export let type : string = "text";
     export let value :any = null;
     export let label = "";
+    export let size : string = ""; //lg
     export let className : string = "";
     export let componentClass : string = "";
     export let placeholder : string = "";
@@ -114,7 +115,7 @@
     use:setType
     on:focus={highlightOnFocus || undefined}
     on:blur={errorOnBlur || undefined}
-    class="form-control{componentClass != "" ? " " + componentClass : ""}"
+    class="form-control{componentClass != "" ? " " + componentClass : ""} {size}"
     class:error={error}
     bind:this={ref}
     bind:value="{value}"

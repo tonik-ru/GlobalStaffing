@@ -32,7 +32,8 @@
 
     export let keepOpen = false;
     export let className : string = "";
-    export let icon = "";
+    export let icon : string = "";
+    export let iconSize : string = "lg";
     /* End element options */
 
     export let ref = null; /** Obtain a reference to the button HTML element */
@@ -41,6 +42,7 @@
 
     let modalBox = null;
     let sizeSet = false;
+    let fullSize = false;
     
 	const dispatch = createEventDispatcher();
     
@@ -66,6 +68,9 @@
     
     onDestroy(()=> {
         document.removeEventListener('click', documentClick, true);
+        if (body && !bodyScroll) {
+            body.classList.remove("hideScrollBar");
+        }
     });    
     
     if (kind == "success") {
@@ -89,6 +94,9 @@
         message = true;
         kind = "primary round"; // resets kind into primary so action button is primary color
         actionText = "Close";
+    } else if (kind == "full") {
+        fullSize = true;
+        kind = "primary round";
     }
 
     /* document event to detect clicks outside element, will close context menu */
@@ -105,7 +113,7 @@
     let modalHeight;
     let modalH_gt_windowH = false;
     let setTopPosition = 0;
-    $: if(modalBox != null) {
+    $: if(!fullSize && modalBox != null) {
         //modalHeight = modalBox.offsetHeight;
         //modalWidth = modalBox.offsetWidth;
         
@@ -117,7 +125,7 @@
         sizeSet = true;
     }
 
-    $: modalBox ? modalHeight = modalHeight + (parseInt(window.getComputedStyle(modalBox).paddingTop) * 2) : undefined;
+    $: !fullSize && modalBox ? modalHeight = modalHeight + (parseInt(window.getComputedStyle(modalBox).paddingTop) * 2) : undefined;
     
     let mounted = false;
     let mTmr;
@@ -128,38 +136,49 @@
         }, 500);
     });
 
+    let body = window ? window["body"] : undefined;
+    let bodyScroll = true;
+    if (fullSize && body) {
+        body.classList.add("hideScrollBar");
+        bodyScroll = false;
+    }
+
     /* End Modal Size Logic */
 
 </script>
 
 {#if open}
     <div class="bbModal" bind:this="{ref}">
-        <div class="OBBG" in:fade="{{duration:500, easing:expoOut}}"></div>
+        <div class="OBBG" class:full={fullSize} in:fade="{{duration:500, easing:expoOut}}"></div>
         <div
         in:fade="{{duration:100}}"
         bind:this="{modalBox}"
         class="OBoxWrapper df jc-c i-vc p15{className != "" ? " " + className : ""}"
         class:widget={widget}
-        class:opacity0={!sizeSet}
+        class:opacity0={!fullSize && !sizeSet}
+        class:full={fullSize}
         class:mounted={mounted}
         class:fixed={!modalH_gt_windowH}
         style="width:100%; max-width:{width}px;
-            {modalWidth < windowWidth && windowWidth > 767 ? "left:calc(50% - " + modalWidth / 2 +"px)" : "left:0;" };
-            {modalHeight < windowHeight ? "top:calc(50% - " + modalHeight / 2 +"px)" : "top:"+ setTopPosition +"px;" };"
+            {!fullSize && modalWidth < windowWidth && windowWidth > 767 ? "left:calc(50% - " + modalWidth / 2 +"px)" : "left:0;" };
+            {!fullSize ? (modalHeight < windowHeight ? "top:calc(50% - " + modalHeight / 2 +"px)" : "top:"+ setTopPosition +"px;") : "top:0px" };"
         >
             <div
             in:scale="{{start: 0.7, duration: 300, easing:expoOut}}"
-            class="OBox df flex-wrap flex-dc b-r shadow_l w100"
+            class="OBox df flex-wrap flex-row flex-dc {!fullSize ? "b-r shadow_l" : ""} w100"
+            class:justify-content-center={fullSize}
+            class:align-items-center={fullSize}
             bind:offsetWidth={modalWidth}
             bind:offsetHeight={modalHeight}
             >
+                <!-- OB TITLE AND ICON -->
                 {#if icon != ""}
                 <div class="OBIcons">
-                    <SvgIcon icon="{icon}" className="AlignCenter" size="lg" />
+                    <SvgIcon icon={icon} className="AlignCenter" size={iconSize} />
                 </div>
                 {/if}
                 {#if title != ""}
-                <div class="OBTitle df w100" class:p0={icon != ""} class:flex-jc={widget}>
+                <div class="OBTitle df w100" class:mb-4={!text && !hasSlots} class:p0={icon != ""} class:flex-jc={widget} class:justify-content-center={fullSize}>
                     {#if widget}
                         <h3 class="mSleek_title text-center">{title}</h3>
                     {:else}
@@ -168,7 +187,13 @@
                 </div>
                 {/if}
                 {#if text != "" || hasSlots}
-                <div class="OBContent df w100" class:pt0="{title != "" || (title == "" && icon != "")}" class:flex-jc={widget}>
+                <!-- OB CONTENT -->
+                <div
+                    class="OBContent df w100"
+                    class:pt0="{title != "" || (title == "" && icon != "")}"
+                    class:flex-jc={widget}
+                    class:my-4={fullSize}
+                    >
                     <form class="w100">
                         {#if text != ""}
                         <div class="fs110" class:mb-3="{hasSlots}" class:text-center={widget}>
@@ -179,17 +204,24 @@
                     </form>
                 </div>
                 {/if}
-                <div class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r" class:flex-dc={widget}>
+                <!-- OB FOOT -->
+                <div class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? "gap-2" : "gap-1"}" class:flex-dc={widget || fullSize}>
                     <Button
                         kind={kind}
                         text={actionText}
+                        size="lg"
                         onClick={postURL == "" ? message ? close : submit : undefined}
                         postURL={postURL || undefined}
                         postData={postData || undefined}
                         on:submit={submit}
                     />
                     {#if !singleAction}
-                    <Button kind="default" text="Cancel" onClick="{close}"/>
+                    <Button
+                        kind="default"
+                        className={fullSize ? "round" : ""}
+                        size={fullSize ? "sm" : "lg"}
+                        text="Cancel"
+                        onClick="{close}"/>
                     {/if}
                 </div>
             </div>
@@ -203,17 +235,30 @@
     .OBoxWrapper.mounted {transition:top 0.2s ease;}
     .OBoxWrapper.fixed {position:fixed;}
     .OBox {background-color: white;}
+    .OBoxWrapper.full .OBox {width: 100%; height:100%;}
     .OBIcons {padding: 25px;}
     .OBTitle {padding: 25px;}
     .OBTitle h2, .OBTitle h3 {margin:0 !important;}
     .OBContent {padding:25px;}
-    .OBFoot {padding:25px; background-color: #f3f3f3;}
+    .OBoxWrapper:not(.full) .OBFoot {padding:25px; background-color: #f3f3f3;}
     .widget .OBFoot {background-color: none;}
-    :global(.OBFoot button) {font-size: 14px; font-weight: 600; padding: 10px 20px; margin:0 3px; border-width: 2px; min-width: 100px;}
+    :global(.OBFoot button) {font-size: 14px; font-weight: 600; margin:0 3px; border-width: 2px; min-width: 100px;}
     :global(.widget .OBFoot button) {margin-bottom: 5px;}
     :global(.widget .OBFoot button:last-child) {margin-bottom: 0;}
+    
+    /* full page modal version */
+    .OBBG.full {background: white; opacity:1;}
+    .OBoxWrapper.full { z-index: 1002; position:fixed; top: 0; width:100vw !important; height:100vh !important; max-width:100% !important; max-height:100% !important; padding:0 !important; margin:0 !important;}
+    .OBoxWrapper.full .OBox {max-width:600px; max-height: 80vh !important; height:auto !important;}
+    .OBoxWrapper.full .OBContent {box-shadow: var(--shadow-l); border-radius: var(--border-radius);}
+    :global(.OBoxWrapper.full .OBFoot button.btn-primary) {width:100%; max-width: 350px;}
+    
 </style>
 
-<svelte:window bind:innerHeight={windowHeight} bind:innerWidth={windowWidth} on:resize={()=>{modalWidth = modalBox.offsetWidth; setTopPosition = window.scrollY}}/>
+<svelte:window
+    bind:innerHeight={windowHeight}
+    bind:innerWidth={windowWidth}
+    on:resize={()=>{modalWidth = modalBox.offsetWidth; setTopPosition = window.scrollY}}
+/>
 
 <svelte:options accessors={true}/>
