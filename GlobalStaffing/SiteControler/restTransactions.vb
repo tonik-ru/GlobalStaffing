@@ -328,7 +328,7 @@ Public Class restTransactions
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim response = client.CreateExchangeTaskForInvoice(xx)
 
-        Dim output As New List(Of InvoiceCurrency)
+        Dim output As New List(Of InvoiceCoin)
         Dim allCoins = Threading.Tasks.Task.Run(Async Function() Await SessionBasket.AllCoins).GetAwaiter.GetResult
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -364,7 +364,13 @@ Public Class restTransactions
             params.Add(New SqlParameter("@amount", x.ExactAmount))
             DT = DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
 
-            output.Add(New InvoiceCurrency With {
+            Dim coin = output.FirstOrDefault(Function(z) z.coinCode = C.CoinCode)
+            If coin Is Nothing Then
+                coin = New InvoiceCoin With {.coinCode = C.CoinCode, .currencies = New List(Of InvoiceCurrency)}
+                output.Add(coin)
+            End If
+
+            coin.currencies.Add(New InvoiceCurrency With {
                                 .coinCode = C.CoinCode,
                                 .amount = x.ExactAmount,
                                 .amountFormatted = x.ExactAmount / CDec(Math.Pow(10, C.Decimals)),
