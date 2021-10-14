@@ -1,27 +1,32 @@
 ﻿
+
 <!--
     BBA Table
     Developer: Kawsar Ahmed
     Example of use:
-      	let row = []; //for referencing rows
 
-        <Table search={true} id="accountsTable">
-          <thead>
-            <tr>
-              <th>Name</th>          
-    					<th class="d-none d-lg-table-cell">Address</th>
+      <Table search id="accountsTable" search mobileColumnsIndex="0,1">
+        <thead>
+          <tr>
+            <th>Name</th>          
+            <th>Address</th>
+            <th>Phone</th>
+            <th class="action"></th>
+          </tr>
+        </thead>
+    
+        <tbody>
+          {#each sample_data as item}
+            <tr class="gridRow">
+              <td>{item.name}</td>
+              <td>{item.address}</td>
+              <td>{item.phone}</td>
+              <td class="action"></td>
+
             </tr>
-          </thead>
-			
-          <tbody>
-            {#each sample_data as item, index}
-              <tr class="gridRow">
-                <td>{item.name}</td>
-                <td class="d-none d-lg-table-cell">{item.address}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </Table>
+          {/each}
+        </tbody>
+      </Table>
 -->
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
