@@ -371,6 +371,7 @@
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
       <xs:element minOccurs="0" name="AmountUserWillReceive" nillable="true" type="tns:TaskResultAmount" />
       <xs:element minOccurs="0" name="CoinsSentToDestination" type="xs:boolean" />
+      <xs:element minOccurs="0" name="DepositAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="DonePercent" type="xs:double" />
       <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
@@ -1127,4 +1128,56 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ArrayOfExchangeDepositDto" nillable="true" type="tns:ArrayOfExchangeDepositDto" />
+  <xs:complexType name="CreateExchangeTaskForInvoiceRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeRequest" nillable="true" type="tns:CreateExchangeTaskRequestV2" />
+      <xs:element minOccurs="0" name="ExternalInvoice" nillable="true" type="tns:ExternalInvoice" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="CreateExchangeTaskForInvoiceRequest" nillable="true" type="tns:CreateExchangeTaskForInvoiceRequest" />
+  <xs:complexType name="ExternalInvoice">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AmountSuffix" type="xs:int" />
+      <xs:element minOccurs="0" name="AvailableCurrencies" nillable="true" type="tns:ArrayOfInvoiceCurrency" />
+      <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ExternalInvoice" nillable="true" type="tns:ExternalInvoice" />
+  <xs:complexType name="ArrayOfInvoiceCurrency">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="InvoiceCurrency" nillable="true" type="tns:InvoiceCurrency" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfInvoiceCurrency" nillable="true" type="tns:ArrayOfInvoiceCurrency" />
+  <xs:complexType name="InvoiceCurrency">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AmountSuffixDigits" type="xs:int" />
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="tns:AssetInfo" />
+      <xs:element minOccurs="0" name="ExpireDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="ExtraChargePercent" type="xs:double" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="InvoiceCurrency" nillable="true" type="tns:InvoiceCurrency" />
+  <xs:complexType name="CreateExchangeTaskForInvoiceResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Currencies" nillable="true" type="tns:ArrayOfInvoiceTaskCurrency" />
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="CreateExchangeTaskForInvoiceResult" nillable="true" type="tns:CreateExchangeTaskForInvoiceResult" />
+  <xs:complexType name="ArrayOfInvoiceTaskCurrency">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="InvoiceTaskCurrency" nillable="true" type="tns:InvoiceTaskCurrency" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfInvoiceTaskCurrency" nillable="true" type="tns:ArrayOfInvoiceTaskCurrency" />
+  <xs:complexType name="InvoiceTaskCurrency">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="tns:AssetInfo" />
+      <xs:element minOccurs="0" name="DepositAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ExactAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="InvoiceTaskCurrency" nillable="true" type="tns:InvoiceTaskCurrency" />
 </xs:schema>

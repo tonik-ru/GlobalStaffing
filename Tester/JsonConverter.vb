@@ -63,5 +63,8 @@ Public Class JsonConverter
 
         Clipboard.SetText(Newtonsoft.Json.JsonConvert.SerializeObject(invoice))
         Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(invoice))
+
+        Dim paymentRequest As New RequestInvoicePaymentInput With {.publicID = "yBQr5swGp3VF6nwm5D3hWsNJq/Q1CBmlUtNg9FOYCuadiSCW03ghf1qigPwoZSto", .amountFiat = 1000}
+        Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(paymentRequest))
     End Sub
 End Class

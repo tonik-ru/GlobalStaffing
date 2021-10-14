@@ -9,6 +9,9 @@ Public Class WalletConsolidationConfirmationHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Return
+
+
             Await RunAsyncImp()
         Catch ex As Exception
             Logger.Log("WalletConsolidationConfirmationHandler.RunAsync", ex)

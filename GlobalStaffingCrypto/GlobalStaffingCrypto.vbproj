@@ -285,6 +285,9 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.CreateBurnTokensTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskForInvoiceResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>

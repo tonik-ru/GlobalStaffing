@@ -1651,6 +1651,39 @@ Public Class SessionBasket
         Return types
     End Function
 
+    Public Shared Async Function AllCoins() As Task(Of List(Of GlobalStaffingCrypto.CryptoCoin))
+        Dim key As String = "AllCoins"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim output As List(Of GlobalStaffingCrypto.CryptoCoin) = CType(cache.Retrieve(key, False), List(Of GlobalStaffingCrypto.CryptoCoin))
+
+        If output Is Nothing Then
+            Dim doPoll As Boolean = False
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    Dim dt = Await DB.ExecuteDTAsync(CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
+                    output = dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network").ToString}).ToList()
+
+                    cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                doPoll = True
+            Catch ex As Exception
+                Throw New Exception("Error getting ProfileTypes", ex)
+            End Try
+            If doPoll Then output = TryCast(Await PollForCachedObjAsync(key), List(Of GlobalStaffingCrypto.CryptoCoin))
+        End If
+
+        Return output
+    End Function
+
 
     Public Shared Function Intervals() As List(Of KeyValuePair(Of Integer, String))
         Dim list As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("Intervals"), List(Of KeyValuePair(Of Integer, String)))

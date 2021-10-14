@@ -989,8 +989,10 @@
     <Compile Include="Controller\Objects\Dto\GetInvoicesResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\RequestInvoicePaymentInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveSelectedInvoicePaymentInput.vb" />
     <Compile Include="Controller\Objects\Dto\StatesByCountryInput.vb" />
     <Compile Include="Controller\Objects\Dto\StatesByCountryResult.vb" />
     <Compile Include="Controller\Objects\GiftCard.vb" />
@@ -1004,6 +1006,7 @@
     <Compile Include="Controller\DataItem.vb" />
     <Compile Include="Controller\GasMgr.vb" />
     <Compile Include="Controller\Objects\Invoice.vb" />
+    <Compile Include="Controller\Objects\InvoiceCurrency.vb" />
     <Compile Include="Controller\Objects\InvoicePaymentMethod.vb" />
     <Compile Include="Controller\Objects\InvoiceTransaction.vb" />
     <Compile Include="Controller\Objects\InvoiceV2.vb" />

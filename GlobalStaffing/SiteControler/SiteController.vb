@@ -522,6 +522,18 @@ Public Class SiteController
         Return restTransactions.SaveInvoice(Request, Invoice)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.OpenAuthAttribute>
+    Public Function RequestInvoicePayment(<FromBody> req As RequestInvoicePaymentInput) As HttpResponseMessage
+        Return restTransactions.RequestInvoicePayment(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.OpenAuthAttribute>
+    Public Function SaveSelectedInvoicePayment(<FromBody> req As SaveSelectedInvoicePaymentInput) As HttpResponseMessage
+        Return restTransactions.SaveSelectedInvoicePayment(Request, req)
+    End Function
+
 #End Region
 
 #Region "Transfer"

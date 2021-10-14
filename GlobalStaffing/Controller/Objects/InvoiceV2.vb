@@ -7,7 +7,7 @@ Public Class InvoiceV2
     Public Property fromCustomerID As Integer
     Public Property toCustomerID As Integer
     Public Property toAccountID As Integer
-    Public Property paymentMethods As List(Of InvoicePaymentMethod)
+    'Public Property paymentMethods As List(Of InvoicePaymentMethod)
     Public Property payments As List(Of InvoiceTransaction)
     Public Overloads Property items As List(Of InvoiceV2Item)
     <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property publicInvoiceID As String
@@ -19,6 +19,10 @@ Public Class InvoiceV2
     Public Property totalPaid As Decimal
     Public Property recipient As Address.AddressView1
     Public Property toCustomer As Address.AddressView1
+
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toWalletAddress As String
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toCoinCode As String
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toNetwork As String
 
     Public Sub New()
     End Sub
@@ -50,7 +54,7 @@ Public Class InvoiceV2
                                                     .company = ActiveCustomer.company,
                                                     .phone = ActiveCustomer.phone}
 
-            paymentMethods = ActiveCustomer.AllCoins.Where(Function(x) x.Value.isBBNetwork = False AndAlso x.Value.isTronBlockchain = False).Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
+            'paymentMethods = ActiveCustomer.AllCoins.Where(Function(x) x.Value.isBBNetwork = False AndAlso x.Value.isTronBlockchain = False).Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
             isOwner = True
 
             payments = New List(Of InvoiceTransaction)
@@ -108,6 +112,9 @@ Public Class InvoiceV2
                                                     .country = rC("country").ToString,
                                                     .company = rC("company").ToString,
                                                     .phone = rC("phone").ToString}
+        toWalletAddress = rC("bankID").ToString
+        toCoinCode = rC("bankName").ToString
+        toNetwork = rC("network").ToString
 
         If totalPaid >= totalValue Then
             Me.invoiceStatus = eInvoiceStatus.Paid
@@ -119,6 +126,8 @@ Public Class InvoiceV2
             End If
         ElseIf Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
             Me.invoiceStatus = eInvoiceStatus.Expired
+        ElseIf rC("taskID").ToString <> "" AndAlso Common.ConvertDate(rC("taskCreateDate").ToString).AddHours(2) > now Then
+            Me.invoiceStatus = eInvoiceStatus.WaitingPayment
         Else
             Me.invoiceStatus = eInvoiceStatus.NotPaid
         End If
@@ -138,15 +147,15 @@ Public Class InvoiceV2
                 Me.items.Add(item)
             Next
 
-            paymentMethods = New List(Of InvoicePaymentMethod)
-            For Each rP As DataRow In R.GetChildRows("Methods")
-                paymentMethods.Add(New InvoicePaymentMethod() With {.id = rP("id"),
-                                                        .coinCode = rP("coinCode").ToString,
-                                                        .network = rP("network").ToString,
-                                                        .walletAddress = rP("walletAddress").ToString,
-                                                        .secretKeyID = rP("secretKeyID").ToString,
-                                                        .status = eStatus.Existing})
-            Next
+            'paymentMethods = New List(Of InvoicePaymentMethod)
+            'For Each rP As DataRow In R.GetChildRows("Methods")
+            '    paymentMethods.Add(New InvoicePaymentMethod() With {.id = rP("id"),
+            '                                            .coinCode = rP("coinCode").ToString,
+            '                                            .network = rP("network").ToString,
+            '                                            .walletAddress = rP("walletAddress").ToString,
+            '                                            .secretKeyID = rP("secretKeyID").ToString,
+            '                                            .status = eStatus.Existing})
+            'Next
 
             payments = New List(Of InvoiceTransaction)
             For Each rP As DataRow In R.GetChildRows("Payments")
@@ -165,5 +174,6 @@ Public Class InvoiceV2
         Expired = 3
         PartialPaid = 4
         ExpiredPartialPaid = 5
+        WaitingPayment = 6
     End Enum
 End Class

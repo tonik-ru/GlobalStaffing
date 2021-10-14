@@ -463,4 +463,18 @@
       <xs:sequence />
     </xs:complexType>
   </xs:element>
+  <xs:element name="CreateExchangeTaskForInvoice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q48="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q48:CreateExchangeTaskForInvoiceRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateExchangeTaskForInvoiceResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q49="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="CreateExchangeTaskForInvoiceResult" nillable="true" type="q49:CreateExchangeTaskForInvoiceResult" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

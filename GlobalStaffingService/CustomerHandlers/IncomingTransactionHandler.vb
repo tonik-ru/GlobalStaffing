@@ -224,7 +224,7 @@ Public Class IncomingTransactionHandler
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
                     End If
 
-                    If InvoiceForward IsNot Nothing Then
+                    If InvoiceForward IsNot Nothing AndAlso oldID = -1 Then
                         dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
                         Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
                         Dim Profile = New DestinationProfile(rows(0))
@@ -234,6 +234,7 @@ Public Class IncomingTransactionHandler
                         params.Add(New SqlParameter("@customerID", Customer.ID))
                         params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ForwardIncoming))
                         params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                        params.Add(New SqlParameter("@parentTransactionID", newID))
                         params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
                         params.Add(New SqlParameter("@toWallet", InvoiceForward.toWallet))
 
