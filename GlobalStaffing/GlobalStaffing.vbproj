@@ -520,6 +520,7 @@
     <Content Include="ui\src\content\icons\angle-double-down.svg" />
     <Content Include="ui\src\content\icons\angle-down.svg" />
     <Content Include="ui\src\content\icons\animated-warning.svg" />
+    <Content Include="ui\src\content\icons\arrow-up.svg" />
     <Content Include="ui\src\content\icons\at.svg" />
     <Content Include="ui\src\content\icons\bank.svg" />
     <Content Include="ui\src\content\icons\bars.svg" />

@@ -108,12 +108,18 @@
     let target = event.target;
     let tHeads = ref.querySelectorAll("thead th");
     let colCount = tHeads.length;
-    // console.log(tHeads)
+
     if (target) {
       let parentTR = target.closest("tr");
       let mTable = target.closest("table");
       let tData = parentTR.querySelectorAll('td');
-      // console.log(tData)
+
+      // removing .toggled from untracked element
+      mTable.querySelectorAll('tbody tr').forEach(element => {
+        if(element.classList.contains('toggled')){
+          element.classList.remove('toggled');
+        }
+      });
 
       if (parentTR.classList.contains("gridRowToggled")) {
         parentTR.classList.remove("gridRowToggled");
@@ -124,16 +130,18 @@
         
         if (ref.querySelector(".tempTR")) {
           ref.querySelector(".tempTR").remove();
+
           if (ref.querySelector("tr.gridRowToggled")) {
             ref.querySelector("tr.gridRowToggled").classList.remove("gridRowToggled");
           }
         }
         mTable.classList.add('tbl_row_focused');
         parentTR.classList.add("gridRowToggled");
+        parentTR.classList.add("toggled"); // for change icon
+
         let _table = "<table  class='grid_extraFieldsWrap'>"
         tData.forEach((element, i) => {
           if( !mobileColumnsIndex.includes(i.toString() )){
-            // console.log(element.textContent)
             if(!tHeads[i].classList.contains('action')){
               _table += "<tr class='grid_extra_line'>";
               _table += "<td><b>" + tHeads[i].textContent +": </b></td>";
@@ -144,13 +152,11 @@
         });
         _table += "</table>"
         parentTR.insertAdjacentHTML("afterEnd", "<tr class='tempTR'><td colspan='"+ colCount +"'>"+ _table +"</td></tr>")
-        // console.log(target);
       }
       
     }
     
   }
-
 
 </script>
 
@@ -185,6 +191,17 @@
     height: 14px;
     margin-right: 7px;
   }
+  :global(table.mobileTable > tbody > tr.toggled:not(.tempTR) > td:nth-child(1):before) { 
+    content: '';
+    display: inline-block;
+    background: url('/ui/src/content/icons/arrow-up.svg') no-repeat;
+    background-position: 0px 3px;
+    width: 13px;
+    height: 14px;
+    margin-right: 7px;
+    /* transform: rotateX(180deg); */
+  }
+
   :global(table.mobileTable > thead th:not(.action), table.mobileTable > tbody > tr > td:not(.action)) {display:none;}
   :global(table.mobileTable.mc-0 > thead > tr > th:nth-child(1), table.mobileTable.mc-0 > tbody > tr > td:nth-child(1)) {display:table-cell;}
   :global(table.mobileTable.mc-1 > thead > tr > th:nth-child(2), table.mobileTable.mc-1 > tbody > tr > td:nth-child(2)) {display:table-cell;}
