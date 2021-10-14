@@ -190,7 +190,7 @@
                 <!-- OB CONTENT -->
                 <div
                     class="OBContent df w100"
-                    class:pt0="{title != "" || (title == "" && icon != "")}"
+                    class:pt0="{!fullSize && (title != "" || (title == "" && icon != ""))}"
                     class:flex-jc={widget}
                     class:my-4={fullSize}
                     >
@@ -249,7 +249,8 @@
     /* full page modal version */
     .OBBG.full {background: white; opacity:1;}
     .OBoxWrapper.full { z-index: 1002; position:fixed; top: 0; width:100vw !important; height:100vh !important; max-width:100% !important; max-height:100% !important; padding:0 !important; margin:0 !important;}
-    .OBoxWrapper.full .OBox {max-width:600px; max-height: 80vh !important; height:auto !important;}
+    .OBoxWrapper.full .OBox {max-width:600px; max-height: 90vh !important; height:auto !important;}
+    .OBoxWrapper.full .OBIcons {padding-top:0;}
     .OBoxWrapper.full .OBContent {box-shadow: var(--shadow-l); border-radius: var(--border-radius);}
     :global(.OBoxWrapper.full .OBFoot button.btn-primary) {width:100%; max-width: 350px;}
     

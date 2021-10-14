@@ -21,7 +21,7 @@
 
 {#if open}
 <svelte:component bind:open={open} this={Modal} title={title} width="600" kind="success" text={text} on:close={()=> dispatch("close")}>
-    {#each data["invoice"]["paymentMethods"] as method,i}
+    <!-- {#each data["invoice"]["paymentMethods"] as method,i}
 				{#if method["walletAddress"]}
 					{#if i == 0}
 						<div class="row mt-5 mb-2">
@@ -42,6 +42,6 @@
 						</div>
 					</div>
 				{/if}
-			{/each}
+			{/each} -->
 </svelte:component>
 {/if}

@@ -1,7 +1,6 @@
 <script lang="ts">
     import {getContext} from 'svelte'
     import { createEventDispatcher } from 'svelte';
-import App from '../App.svelte';
 
 	export let text: any = "";
     export let onClick: any = undefined;
@@ -18,7 +17,7 @@ import App from '../App.svelte';
 </script>
 
 <div
-    class="bbToggle {kind} {kind == "button" ? checked ? "btn btn-primary" : "btn btn-default s__3" : ""} {className} {size != "" ? "btn-"+size :""}"
+    class="bbToggle {kind} {kind == "button" ? checked ? "btn btn-primary" : "btn btn-default s__3" : ""} {kind == "pill" ? checked ? "btn btn-primary round" : "btn btn-default round" : ""} {className} {size != "" ? "btn-"+size :""}"
     class:active={checked}
     on:click|preventDefault={onClick}
     aria-required={required || undefined}

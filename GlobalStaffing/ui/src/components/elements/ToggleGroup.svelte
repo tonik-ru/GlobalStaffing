@@ -1,8 +1,11 @@
 <script lang="ts">
+    import { Label } from "../../services/elements";
+
     export let onClick: any = undefined;
     export let className : string = "";
     export let required = false;
     export let disabled = undefined;
+    export let label : string = "";
     
     let group = "";
     let randomN = Math.floor(Math.random() * 10000);
@@ -34,6 +37,9 @@
 
 </script>
 
+{#if label}
+<Label text={label}/>
+{/if}
 <div
     bind:this={ref}
     id={group}

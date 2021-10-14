@@ -1,7 +1,7 @@
 <script lang="ts">
     import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch';
-    import {Label,SvgIcon,Button} from '../../services/elements';
+    import {Label,Button} from '../../services/elements';
     import InvoiceStatus from './InvoiceStatus.svelte';
     import QR from './QR.svelte';
     import {FormatString} from '../../services/utilities/format';
@@ -22,6 +22,23 @@
     }
 
     loadInvoice();
+
+    let modalComponent;
+    let modalOpen;
+    let passData;
+
+    const payInvoice = async () => {
+        const response = await fetch.POSTJSON("RequestInvoicePayment", {publicID:invoice.invoices[0].publicURL});
+        if (response.ok) {
+            let payObject = await response.json();
+            import('./../modals/InvoicePay.svelte').then(component => {
+                modalComponent = component.default;
+                modalOpen = true;
+                passData = {invoice:invoice.invoices[0], payment:payObject}
+            });
+        }
+        
+    }
 
 </script>
 
@@ -88,9 +105,7 @@
             {/each}
         </div>
 
-        
-
-        <div class="row mb-5">
+        <div class="row mb-4">
             <div class="col-6">
                 {#if invoice.invoices[0]["memo"]}
                     <Label text="Additional Note"/>
@@ -106,14 +121,16 @@
         </div>
 
 
-        {#if invoice["invoices"][0].invoiceStatus != 3 && invoice["invoices"][0].invoiceStatus != 5} <!-- not expired or partially paid expired-->
+        {#if invoice["invoices"][0].invoiceStatus != 3 && invoice["invoices"][0].invoiceStatus != 5 && invoice["invoices"][0].invoiceStatus == 6} <!-- not expired or partially paid expired or not waiting payment-->
             <div class="mb-4">
-                <h6 class="t-6">Payment Methods</h6>
-                <p>You can pay the invoice with the following currencies with generated wallet address for each method.</p>
+                <h6 class="t-6">Unpaid Invoice</h6>
+                <p>Please pay the invoice by {FormatString.Date(invoice["invoices"][0].dueDate)}.</p>
+                <Button text="Pay Now" size="lg" onClick={()=>payInvoice()}/>
+                <Button text="Close" size="lg" kind="default" onClick={()=> window.close()}/>
             </div>
 
             <div class="mmaxw100 maxw60 tmaxw100 mb-5">
-                {#each invoice["invoices"][0]["paymentMethods"] as method,i}
+                <!-- {#each invoice["invoices"][0]["paymentMethods"] as method,i}
                     {#if method["walletAddress"]}
                         <div class="d-flex bg-white p20 b-r gap-3 mb-3 shadow_m">
                             <div class="me-2 invoiceQR_sm">
@@ -133,12 +150,25 @@
                             </div>
                         </div>
                     {/if}
-                {/each}
+                {/each} -->
             </div>
         {/if}
     {/if}
 </div>
 
+{#if modalOpen}
+    <svelte:component
+        this={modalComponent}
+        bind:open={modalOpen}
+        data={passData}
+    />
+{/if}
+        
+        <!-- data={passData}
+        bind:passAction={passAction}
+        on:newRecipient={()=>addNewRecipient()}
+        on:save={()=>reloadRecipients()}
+        on:close={typeof modalCloseEvent == "function" ? ()=>modalCloseEvent() : undefined} -->
 <style>
     :global(.invoiceQR_sm img) {max-width:50px;}
 </style>

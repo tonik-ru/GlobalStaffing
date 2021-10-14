@@ -57,6 +57,16 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
     flex-shrink: 0;
     height: 90px;
   }
+  .xl {
+    width: 120px;
+    flex-shrink: 0;
+    height: 120px;
+  }
+   .xxl {
+    width: 160px;
+    flex-shrink: 0;
+    height: 160px;
+  }
 
   .button-xs {width:auto; max-width: 19px; height: 19px; min-width: 19px;}
   .button-sm {width:auto; max-width: 15px; height: 15px; min-width: 15px;}

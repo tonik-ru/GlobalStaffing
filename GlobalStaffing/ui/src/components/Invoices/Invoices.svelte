@@ -227,7 +227,7 @@ Public Enum eInvoiceStatus As Integer
 
 
 	{#if modalOpen && pm}
-		<svelte:component this={modalComponent} title="Payment Methods" width="650" bind:open={modalOpen}  kind="noaction">
+		<svelte:component this={modalComponent} title="Invoice Status" width="550" bind:open={modalOpen}  kind="noaction">
 			<Label text="Recipient Information" />
 			<div class="row g-3 mb-4">
 				<div class="col-12 col-lg-6">
@@ -248,8 +248,7 @@ Public Enum eInvoiceStatus As Integer
 					<span class="db fs90">Due Date: {FormatString.Date(pm["dueDate"])}</span>
 				</div>
 			</div>
-			<hr>
-			{#if pm.invoiceStatus != 3 && pm.invoiceStatus != 5} <!-- not expired or partially paid expired-->
+			<!-- {#if pm.invoiceStatus != 3 && pm.invoiceStatus != 5}
 				<Label className="mt-4" text="Payment Addresses" />
 				{#each pm["paymentMethods"] as payment}
 					{#if payment["walletAddress"]}
@@ -266,7 +265,7 @@ Public Enum eInvoiceStatus As Integer
 					</div>
 					{/if}
 				{/each}
-			{/if}
+			{/if} -->
 		</svelte:component>
 	{/if}
 

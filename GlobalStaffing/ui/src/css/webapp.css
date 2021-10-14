@@ -518,6 +518,7 @@ html.no-touch .btn.white.wire:hover { background: white; border-color: white; co
 
 .btn-lg {height: 45px;}
 
+.btn-white {background: white; color: var(--text-color);}
 .btn-default { background: var(--bg-default); color: var(--text-color); }
 .btn-default:hover {background: var(--bg-default-hover);}
 
