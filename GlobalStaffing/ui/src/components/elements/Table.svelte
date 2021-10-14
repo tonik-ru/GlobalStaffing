@@ -63,7 +63,7 @@
     // }
   });
 
-  function searchTable(){
+  const searchTable = () => {
     // console.log("searching table data", searchString)
 
     clearTimeout(recSearchTmr);
@@ -151,6 +151,7 @@
     
   }
 
+
 </script>
 
 
@@ -175,6 +176,15 @@
 </div>
 
 <style>
+  :global(table.mobileTable > tbody > tr:not(.tempTR) > td:nth-child(1):before) { 
+    content: '';
+    display: inline-block;
+    background: url('/ui/src/content/icons/arrow-down.svg') no-repeat;
+    background-position: 0px 3px;
+    width: 13px;
+    height: 14px;
+    margin-right: 7px;
+  }
   :global(table.mobileTable > thead th:not(.action), table.mobileTable > tbody > tr > td:not(.action)) {display:none;}
   :global(table.mobileTable.mc-0 > thead > tr > th:nth-child(1), table.mobileTable.mc-0 > tbody > tr > td:nth-child(1)) {display:table-cell;}
   :global(table.mobileTable.mc-1 > thead > tr > th:nth-child(2), table.mobileTable.mc-1 > tbody > tr > td:nth-child(2)) {display:table-cell;}
