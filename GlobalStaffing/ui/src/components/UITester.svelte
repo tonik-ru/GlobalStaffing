@@ -5,7 +5,7 @@
     import Button from '../components/elements/Button.svelte';
     import jsonViewer from '../services/utilities/jsonViewer'
 
-    let APIType="POST"
+    let APIType="POSTJSON"
     let APIUrl = "usersTransactionApprovalRules";
     let APIParameters = "id=1&something=2";
     let APIres = Promise.resolve(null);
@@ -25,8 +25,13 @@
     }
 
     async function APIPost() {
-        if (APIType == "POST") {
-            fetch.POSTJSON(APIUrl,APIParameters).then(res=> {
+        if (APIType == "POSTJSON") {
+            let object = JSON.parse(APIParameters);
+            fetch.POSTJSON(APIUrl,object).then(res=> {
+                APIres = res.json();
+            });
+        } else if (APIType == "POST") {
+            fetch.POST(APIUrl,APIParameters).then(res=> {
                 APIres = res.json();
             });
         } else {
@@ -87,8 +92,9 @@
     <div class="row tight">
         <div class="col-2">
             <Dropdown className="w100" componentClass="tiny" bind:selectedValue={APIType} items={[
-                    {text: "POST", value: "POST", selected: true},
-                    {text: "GET", value: "GET" }
+                {text: "POSTJSON", value: "POSTJSON", selected: true},
+                {text: "POST", value: "POST"},
+                {text: "GET", value: "GET" }
             ]}/>
         </div>
         <div class="col-3">

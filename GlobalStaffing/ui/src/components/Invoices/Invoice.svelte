@@ -175,7 +175,7 @@
 						<Input required label="{_.GetLabel("Expiration Date")}" type="date" max={invoice["invoiceDate"]} placeholder="Expiration Date..." bind:value={invoice["expirationDate"]} />
 					</div>
 				{/each}
-				<div class="accCoins mb-4">
+				<!-- <div class="accCoins mb-4">
 					<Label text="Accepting Assets"/>
 					<ToggleGroup required disabled={invoiceId > -1 ? "disabled" : ""}>
 						{#each workingData["invoices"][0]["paymentMethods"] as coin, i}
@@ -193,7 +193,7 @@
 						</Toggle>
 						{/each}
 					</ToggleGroup>
-				</div>
+				</div> -->
 				<Dropdown required items={workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
 			</div>
 		</div>
@@ -254,7 +254,7 @@
 		
 		<div class="invoicePM mb-5">
 			{#if workingData["invoices"][0].invoiceStatus != 3 && workingData["invoices"][0].invoiceStatus != 5} <!-- not expired or partially paid expired-->
-			{#each workingData["invoices"][0]["paymentMethods"] as method,i}
+			<!-- {#each workingData["invoices"][0]["paymentMethods"] as method,i}
 				{#if method["walletAddress"]}
 					{#if i == 0}
 						<div class="row mt-5 mb-2">
@@ -275,7 +275,7 @@
 						</div>
 					</div>
 				{/if}
-			{/each}
+			{/each} -->
 			{/if}
 		</div>
 					
