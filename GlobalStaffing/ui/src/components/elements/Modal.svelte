@@ -168,6 +168,7 @@
             class="OBox df flex-wrap flex-row flex-dc {!fullSize ? "b-r shadow_l" : ""} w100"
             class:justify-content-center={fullSize}
             class:align-items-center={fullSize}
+            style={fullSize ? "max-width:"+ width+ "px" : undefined}
             bind:offsetWidth={modalWidth}
             bind:offsetHeight={modalHeight}
             >
@@ -186,6 +187,7 @@
                     {/if}
                 </div>
                 {/if}
+                <slot name="subtitle"/>
                 {#if text != "" || hasSlots}
                 <!-- OB CONTENT -->
                 <div
@@ -248,8 +250,8 @@
     
     /* full page modal version */
     .OBBG.full {background: white; opacity:1;}
-    .OBoxWrapper.full { z-index: 1002; position:fixed; top: 0; width:100vw !important; height:100vh !important; max-width:100% !important; max-height:100% !important; padding:0 !important; margin:0 !important;}
-    .OBoxWrapper.full .OBox {max-width:600px; max-height: 90vh !important; height:auto !important;}
+    .OBoxWrapper.full {overflow-y:auto; z-index: 1002; position:fixed; top: 0; width:100vw !important; height:100vh !important; max-width:100% !important; max-height:100% !important; padding:0 !important; margin:0 !important;}
+    .OBoxWrapper.full .OBox { max-height: 90vh !important; height:auto !important;}
     .OBoxWrapper.full .OBIcons {padding-top:0;}
     .OBoxWrapper.full .OBContent {box-shadow: var(--shadow-l); border-radius: var(--border-radius);}
     :global(.OBoxWrapper.full .OBFoot button.btn-primary) {width:100%; max-width: 350px;}

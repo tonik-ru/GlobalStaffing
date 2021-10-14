@@ -306,9 +306,12 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 .fs90 { font-size: 90% !important; }
 .fs80 { font-size: 80% !important; }
 .fs70 { font-size: 70% !important; }
+.fs60 { font-size: 60% !important; }
+.fs50 { font-size: 50% !important; }
 
 .t-4 {font-weight:400 !important;}
 .t-6 { font-weight: 600 !important; }
+.t-8 { font-weight: 800 !important; }
 .h-t-4:hover { font-weight: 400 !important; }
 .h-t-6:hover { font-weight: 600 !important; }
 
