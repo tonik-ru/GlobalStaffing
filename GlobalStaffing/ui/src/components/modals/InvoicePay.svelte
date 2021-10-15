@@ -112,10 +112,10 @@
 
     {#if asset != "" && network != "" && depositInfo}
         <Label text="Payment Amount"/>
-        <h2 class="d-flex align-items-center gap-2">{depositInfo.amount}<span class="muted fs50 ns pa">{asset}</span></h2>
+        <h2 class="d-flex align-items-center gap-2">{depositInfo.amountFormatted}<span class="muted fs50 ns pa">{asset}</span></h2>
         <Label text="Payment Address"/>
         <div class="d-flex gap-3 align-items-center mb-3">
-            <QR size="80" value="{depositInfo["depositAddress"]}" title="Payment Address" text="Asset: <b>{depositInfo["coinCode"]}</b><br><div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {depositInfo["coinCode"]} to this wallet address!</div>"/>
+            <QR size="80" value="{depositInfo["depositAddress"]}?amount={depositInfo.amountFormatted}" title="Payment Address" text="Asset: <b>{depositInfo["coinCode"]}</b><br><div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {depositInfo["coinCode"]} to this wallet address!</div>"/>
             <div class="d-flex gap-2 align-items-center">
                 <span class="walletAddress t-6 fs100 nowrap lh-1">{depositInfo["depositAddress"]}</span>
                 <Button icon="clipboard" size="sm" kind="default" clipboard={depositInfo["depositAddress"]} />

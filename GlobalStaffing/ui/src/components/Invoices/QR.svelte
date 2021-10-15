@@ -1,6 +1,5 @@
 <script lang="ts">
     import _ from '../../services/utilities/languages';
-	import fetch from '../../services/utilities/fetch'
     import {Modal, Link} from '../../services/elements';
     import QrCode from "svelte-qrcode";
     import { createEventDispatcher } from 'svelte';

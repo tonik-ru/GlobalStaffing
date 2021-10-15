@@ -9,6 +9,10 @@
         </Context>
 -->
 
+<script context="module">
+    let modals = 0;
+</script>
+
 <script lang="ts">
     import { fade, scale } from 'svelte/transition';
     import {expoOut} from 'svelte/easing';
@@ -48,7 +52,12 @@
     
     let hasSlots = $$slots.default != undefined ? true : false;
 
+    modals += 1;
+
+    console.log(modals);
+
     const close = async () => {
+        modals -= 1;
         open = false;
         dispatch('close');  
     }
@@ -148,7 +157,7 @@
 </script>
 
 {#if open}
-    <div class="bbModal" bind:this="{ref}">
+    <div class="bbModal {fullSize ? "full" : ""}" bind:this="{ref}" data-count={modals}>
         <div class="OBBG" class:full={fullSize} in:fade="{{duration:500, easing:expoOut}}"></div>
         <div
         in:fade="{{duration:100}}"
@@ -232,6 +241,14 @@
 {/if}
 
 <style>
+    .bbModal {position:relative; z-index: 500;}
+    .bbModal[data-count="2"]{z-index: 502;}
+    .bbModal[data-count="3"]{z-index: 503;}
+
+    .bbModal.full + .bbModal[data-count="2"] .OBBG, .bbModal.full + .bbModal[data-count="3"] + .bbModal[data-count="3"] .OBBG{ -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);background: hsl(0deg 0% 96% / 83%);}
+    .bbModal.full + .bbModal[data-count="2"] .OBox, .bbModal.full + .bbModal[data-count="2"] + .bbModal[data-count="3"] .OBox {box-shadow: var(--shadow-xl);}
+
+
     .OBBG {position:fixed; top:0; left:0; right:0; bottom:0px; background:#050a1396; z-index: 1001;}
     .OBoxWrapper {z-index: 1002; position:absolute; top: 0;}
     .OBoxWrapper.mounted {transition:top 0.2s ease;}
