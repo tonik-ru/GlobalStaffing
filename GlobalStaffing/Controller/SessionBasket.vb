@@ -307,7 +307,7 @@ Public Class SessionBasket
         Get
             Dim DT As DataTable = Nothing
             If Web.HttpContext.Current IsNot Nothing Then
-                DT = CType(Web.HttpContext.Current.Items("_Addresses"), DataTable)
+                DT = CType(Web.HttpContext.Current.Items("_Addresses" & CurrentVisitor.ActiveCustomer.ID), DataTable)
                 If DT IsNot Nothing Then
                     Return DT
                 End If
@@ -316,7 +316,7 @@ Public Class SessionBasket
             DT = Addresses(CurrentVisitor.ActiveCustomer.ID)
 
             If Web.HttpContext.Current IsNot Nothing Then
-                Web.HttpContext.Current.Items("_Addresses") = DT
+                Web.HttpContext.Current.Items("_Addresses" & CurrentVisitor.ActiveCustomer.ID) = DT
             End If
 
             Return DT
@@ -325,7 +325,7 @@ Public Class SessionBasket
             If value Is Nothing Then
                 Addresses(CurrentVisitor.ActiveCustomer.ID) = Nothing
                 If Web.HttpContext.Current IsNot Nothing Then
-                    Web.HttpContext.Current.Items("_Addresses") = Nothing
+                    Web.HttpContext.Current.Items("_Addresses" & CurrentVisitor.ActiveCustomer.ID) = Nothing
                 End If
             End If
         End Set
@@ -333,7 +333,7 @@ Public Class SessionBasket
 
     Public Shared Property Addresses(CustomerID As Integer) As DataTable
         Get
-            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Addresses"), DataTable)
+            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Addresses" & CustomerID), DataTable)
             If DT IsNot Nothing Then
                 Return DT
             End If
@@ -369,7 +369,7 @@ Public Class SessionBasket
                 End Try
             End If
 
-            Web.HttpContext.Current.Items("_Addresses") = DT
+            Web.HttpContext.Current.Items("_Addresses" & CustomerID) = DT
             Return DT
         End Get
         Set(value As DataTable)
@@ -380,7 +380,7 @@ Public Class SessionBasket
             Else
                 cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
             End If
-            Web.HttpContext.Current.Items("_Addresses") = value
+            Web.HttpContext.Current.Items("_Addresses" & CustomerID) = value
         End Set
     End Property
 
