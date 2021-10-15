@@ -1,12 +1,9 @@
 <!--
-    BBA Input
+    BBA TextArea
     Developer: Nejc Fleimisch Bezlaj
     Example of use:
-        <Context items={[
-            {name: "Edit", value: "1", click: () => functionName(optionalArg) },
-            {name: "Remove", value: "0" }
-            ]}>
-        </Context>
+        <TextArea placeholder="" className="" componentClass="" bind:value={propName} />
+
 -->
 
 <script lang="ts">

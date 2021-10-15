@@ -1,12 +1,18 @@
 <!--
-    BBA Context Menu (left mouse click and tap)
+    BBA Modal
     Developer: Nejc Fleimisch Bezlaj
     Example of use:
-        <Context items={[
-            {name: "Edit", value: "1", click: () => functionName(optionalArg) },
-            {name: "Remove", value: "0" }
-            ]}>
-        </Context>
+        <Modal
+            bind:open={openProp}
+            on:submit={()=> functionName()}
+            on:open={()=>console.log("open from outside")}
+            on:close={()=>console.log("close from outside")}
+            title="Are you sure?"
+            text="Normal Text description"
+            actionText="Remove"
+            postURL=""
+            postData="{}"
+        </Modal>
 -->
 
 <script context="module">

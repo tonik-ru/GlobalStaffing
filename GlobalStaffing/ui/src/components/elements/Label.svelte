@@ -1,8 +1,8 @@
 ﻿<!--
-    BBA Link
+    BBA Label
     Developer: Nejc Fleimisch Bezlaj
     Example of use:
-        <Link url="https://google.com" icon="close-white" iconAlign="right" text="Click here to visit" />
+        <Label text="Label Text" LabelFor="" />
 -->
 
 <script lang="ts">
