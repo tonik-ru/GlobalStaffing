@@ -102,6 +102,7 @@
         
         let process = true;
         let dispatchSelect = true;
+        let ignoreSearch = false;
         
         if (currentValue && currentValue == selectedValue && selectedItem) {
             process = false;
@@ -148,11 +149,7 @@
 
             items = items && Object.values(items).length > 0 ? Object.values(items) : []; 
             isArray = Array.isArray(items);
-            
-            // DISABLE Search if too little items
-            if (search && items.length < 10) {
-                search = false;
-            }
+        
 
             /* Read custom items contructor string and change variable/keys to match the items object */
             if (itemsConstructor != "") {
@@ -436,9 +433,9 @@
             </span>
             {/if}
             {#if open}
-            <div class="gs_cmw" class:search={search} class:settingsPage bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
+            <div class="gs_cmw" class:search={search && items.length > 10} class:settingsPage bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
                 
-                {#if search}
+                {#if search && items.length > 10}
                     <span class="search_item">
                         <input class="form-control search" bind:this={searchBar} bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
                     </span>

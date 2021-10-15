@@ -85,7 +85,7 @@
             </div>
             <div class="col-12 col-lg-6">
                 <div class="mb-3">
-                    <Dropdown required label="Country" bind:selectedValue={recipient.country} placeholder="{_.GetLabel("Choose a country")}" items={fullRecipient.countryList} on:select={()=>getStates(recipient.country)} itemsConstructor="text:Value,value:ID" />
+                    <Dropdown required search label="Country" bind:selectedValue={recipient.country} placeholder="{_.GetLabel("Choose a country")}" items={fullRecipient.countryList} on:select={()=>getStates(recipient.country)} itemsConstructor="text:Value,value:ID" />
                 </div>
                 <div class="mb-3">
                     <Input bind:value={recipient.address1} required label="Address 1" />
@@ -97,7 +97,7 @@
                     <Input bind:value={recipient.city} required label="City" />
                 </div>
                 <div class="mb-3">
-                    <Dropdown required label="State" items={states} bind:selectedValue={recipient.state} placeholder="Choose a state" itemsConstructor="text:Value,value:ID" />
+                    <Dropdown required search label="State" items={states} bind:selectedValue={recipient.state} placeholder="Choose a state" itemsConstructor="text:Value,value:ID" />
                 </div>
                 <div class="mb-3">
                     <Input bind:value={recipient.zip} required label="Zip" />
@@ -118,7 +118,7 @@
                     
                 </div>
                 <div class="mb-3">
-                    <Dropdown label="Country" bind:selectedValue={recipient.country} items={fullRecipient.countryList} placeholder="{_.GetLabel("Choose a country")}" itemsConstructor="text:Value,value:ID" />
+                    <Dropdown search label="Country" bind:selectedValue={recipient.country} items={fullRecipient.countryList} placeholder="{_.GetLabel("Choose a country")}" itemsConstructor="text:Value,value:ID" />
                 </div>
                 <div class="mb-3">
                     <Input bind:value={recipient.bankFirstName} label="First Name" />
