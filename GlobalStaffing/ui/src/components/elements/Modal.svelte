@@ -174,7 +174,7 @@
             >
                 <!-- OB TITLE AND ICON -->
                 {#if icon != ""}
-                <div class="OBIcons">
+                <div class="OBIcons AlignCenter">
                     <SvgIcon icon={icon} className="AlignCenter" size={iconSize} />
                 </div>
                 {/if}
