@@ -28,6 +28,8 @@
 	let modalOpen = false;
 	let passData;
 
+	let warnEditAwaitPayment = false;
+
 	async function loadNewInvoice() {
 		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
 		if (response.ok) {
@@ -49,10 +51,14 @@
 	loadNewInvoice();
 
 	const reloadRecipients = async () => {
+		console.log("reload recipients");
+		let rememberRecipient = selectedClient;
 		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1});
 		if (response.ok) {
 			let rr = await response.json();
 			workingData.recipient = rr.recipient;
+			await recipientSelect();
+			selectedClient = rememberRecipient;
 		}
 	}
 	
@@ -63,8 +69,12 @@
 			for (let item of workingData.invoices[0].items) {
 				itemsTotal = (Number(Unformat.Currency(item["price"])) * item["qty"]) + Number(itemsTotal);
 			}
+			if (workingData.invoices[0].invoiceStatus == 6) {
+				warnEditAwaitPayment = true
+			}
 		}
 		itemsTotal = FormatString.Currency(itemsTotal);
+
 	}
 
 	const calcItemTotal = (qty,price) => {
@@ -73,6 +83,7 @@
 	}
 
 	const recipientSelect = () => {	
+		console.log("select recipients");
 		workingData["invoices"][0]["addressID"] = selectedClient;
 		recipient = workingData["recipient"].find(a => a.id == selectedClient);
 		if (!recipient) return;
@@ -148,7 +159,7 @@
 		<div class="row mb-3 g-4">
 			<div class="col-lg-6">
 				<div class="d-flex align-items-end mb-3 gap-1">
-					<Dropdown search items={workingData["recipient"]} required placeholder="Select {_.GetLabel("Recipient")}" label="{_.GetLabel("Recipient")}" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
+					<Dropdown id="invoiceRecipient" search items={workingData["recipient"]} disabled={workingData.invoices[0].invoiceStatus == 6} required placeholder="Select {_.GetLabel("Recipient")}" label="{_.GetLabel("Recipient")}" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
 					<div class="df gap-1">
 						{#if recipient != null}
 							<Button kind="default" icon="pencil-square-o" size="lg" text="{_.GetLabel("Edit")}" onClick={()=>addNewRecipient(recipient.id)}/>
@@ -194,7 +205,7 @@
 						{/each}
 					</ToggleGroup>
 				</div> -->
-				<Dropdown required items={workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
+				<Dropdown id="toAccountDD" disabled={workingData.invoices[0].invoiceStatus == 6} required items={workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
 			</div>
 		</div>
 		<div class="bg-white p-3">
@@ -247,6 +258,11 @@
 				<div class="col-9">
 					<span class="fr cr t-6">{_.GetLabel("Total")}: {itemsTotal}</span>
 					<span class="muted f-i fr cr fs80">Total excluding possible fees.</span>
+					{#if warnEditAwaitPayment}
+						<div class="alert alert-warning fs80 fr cb p5 mt-2" style="max-width: 250px;">
+							Invoice payment processing. Changing amount won't show on recipients' invoice.
+						</div>
+					{/if}
 				</div>
 			</div>
 		</div>

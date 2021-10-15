@@ -27,10 +27,10 @@
         let recipient = data.recipient;
         recipient["status"] = 3;
         recipient["linkedCustomerID"] = ticketValue;
-        console.log(recipient);
         await fetch.POSTJSON('recipientSave', recipient).then(res=>{
             if (res.ok) {
                 open = false;
+                dispatch("save");
             } else {
                 alert("Error saving customer");
             }

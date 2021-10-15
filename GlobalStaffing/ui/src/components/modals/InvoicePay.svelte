@@ -93,7 +93,7 @@
 
             <div class="d-flex align-items-end flex-column">
                 <h6 class="fs90">Pay within 15 minutes</h6>
-                <Countdown className="invoiceTimer" countdown="900" circle={false} on:done={()=> alert("Timeout Expired")}/>
+                <Countdown className="invoiceTimer" countdown="900" circle={false} on:done={()=> open = false}/>
             </div>
         </div>
         <div class="d-flex flex-wrap"></div>

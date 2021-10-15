@@ -96,14 +96,21 @@
 
     let deselectedItem = undefined;
     let currentValue = ""
-
+    
+    let dispatchTmr;
     $: {
-
+        
         let process = true;
+        let dispatchSelect = true;
         
         if (currentValue && currentValue == selectedValue && selectedItem) {
             process = false;
         }
+       
+        // if (id =="toAccountDD") {
+        //     debugger
+
+        // }
        
         // if (!currentValue && !selectedValue && !selectedItem) {
         //     process = false;
@@ -114,7 +121,7 @@
             selectedValue = currentValue;
             console.log("dd cvupdate");
         }
-
+        
         /* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
         if (prevItems && prevItems.length > 0 && items && items.length > 0 && ((prevItems.length != items.length) || !arraysEqual(prevItems, items))) {
             process = true;
@@ -173,20 +180,20 @@
             if (forceDefault.length == 1) {
                 if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
                     items.unshift(forceDefault[0]);
-                    if ((selectedValue == "" || selectedValue == null) && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
+                    if (!selectedValue && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
                 }
                 
             } else if (forceDefault.length > 1) {
                 for (let f of forceDefault) {
                     if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
                         items.unshift(f);
-                        if ((selectedValue == "" || selectedValue == null) && placeholder == "") selectedValue = f[itemValueKey];
+                        if (!selectedValue && placeholder == "") selectedValue = f[itemValueKey];
                     }
                 }
             }
     
             // IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
-            if ((selectedValue == "" || selectedValue == null) && placeholder == "" && items.length > 0) {
+            if (!selectedValue && placeholder == "" && items.length > 0) {
                 selectedValue = items[0][itemValueKey];
             }
     
@@ -194,7 +201,7 @@
             let findItemInList;
             if (isArray) {
                 let sItem = items.findIndex(i => {
-                    if (selectedValue != "") {
+                    if (selectedValue) {
                         if (i[itemValueKey] == selectedValue) {
                             return true;
                         }
@@ -218,9 +225,7 @@
             }
             
             // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
-            if (selectedValue != "" && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
-                //selectedIndex = 0;
-                // debugger
+            if (selectedValue && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
                 selectedValue = items[0][itemValueKey];    
             }
     
@@ -243,7 +248,7 @@
                 }
             }
     
-            if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
+            if ( required != undefined && (!selectedValue || selectedValue == "-1" || selectedValue == "0")) {
                 if (forceDefault.length > 0) {
                     let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? true : false;
                     pass = hasValueof0;
@@ -265,16 +270,24 @@
             }
     
             if (pass && sequential == sharedItemsGroup && sharedItemsObj[selectedValue] == undefined) {
-                if (sharedItems != undefined && selectedValue != null && selectedValue != "" && selectedValue != "-1" && selectedValue != "0") {
+                if (sharedItems != undefined && selectedValue && selectedValue != "-1" && selectedValue != "0") {
                     sharedItemsObj[selectedValue] = selectedValue;
                 } 
             }
             
             /* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
-            if (selectedValue || currentValue ||selectedItem) {
-                setTimeout(() => {
+            // if (id =="invoiceRecipient") {
+            //     debugger
+            // }
+            
+            if (!selectedValue && !selectedItem) dispatchSelect = false;
+            if (dispatchSelect && (selectedValue || currentValue || selectedItem)) {
+                clearTimeout(dispatchTmr)
+                dispatchTmr = setTimeout(() => {
+                    console.log("dispatch " + id);
+                    
                     dispatch('select');
-                }, 1);
+                }, 10);
             }
             
             //if (pass == true ) error = false;
@@ -318,7 +331,7 @@
     
                 setTimeout(() => {
     
-                    if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1")) {
+                    if ( required != undefined && (!selectedValue || selectedValue == "-1")) {
                         if (forceDefault.length > 0) {
                             let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? false : true;
                             error = hasValueof0;
@@ -343,7 +356,7 @@
                     module.default.attachStyle();
                     scrollBar = new module.default(node, {alwaysShowTracks:true});
                     if (items.length > 8) {
-                        if (selectedValue != "" && selectedValue != null ) {
+                        if (selectedValue) {
                             let scrollC = ref.querySelector(".scroll-content");
                             let activeItem = scrollC.querySelector(".active");
                             if (activeItem) {

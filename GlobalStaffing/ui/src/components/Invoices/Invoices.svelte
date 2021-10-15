@@ -156,7 +156,7 @@ Public Enum eInvoiceStatus As Integer
 						<span class="fs90 muted nowrap db">{Dates.DueDays(invoice["invoiceDate"],invoice["dueDate"])}</span>
 					</td>
 					<td><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/> </td>
-					<td>{invoice["recipient"]["company"]}</td>
+					<td>{invoice["toCustomer"]["company"]}</td>
 					<td>{FormatString.Currency(invoice["totalValue"])}</td>
 					<td><Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></td>
 					<td class="action">

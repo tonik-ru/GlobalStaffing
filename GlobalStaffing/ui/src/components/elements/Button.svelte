@@ -123,7 +123,6 @@
         }
     } else if (postURL != "" && postJSON != undefined) {
         postFunction = async () =>  {
-            
             if (validateFunction) {
                 valid = await validateFunction(validate);
                 if (!valid) return;
