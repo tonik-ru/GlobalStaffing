@@ -2759,6 +2759,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .dcolumns-count2 { column-count: 2; -webkit-column-count: 2; }
     .dcolumns-count3 { column-count: 3; -webkit-column-count: 3; }
 
+    .mainCont, .main_hdrInr { height:100%;}
+
     /* HEADER */
     .main_hdr { display: table; width: 100%; box-shadow: 0 3px 30px rgba(4,38,83,0.2); margin-bottom: 0; height: 65px; }
     header .userSettingsPopup { position: absolute; top: 100%; left: calc(50% - 75px + 35px); background: white; padding: 15px; width: 150px; box-shadow: 0 3px 40px rgba(0,0,0,0.2); z-index: 100; border-radius: 5px; }

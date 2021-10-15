@@ -236,7 +236,7 @@ Public Class SiteMaster
             End If
 
             headerHTML.Append("<header Class='main_hdr " & hdrCls & "'>")
-            headerHTML.Append("     <div Class='container'>")
+            headerHTML.Append("     <div Class='container mainCont'>")
             headerHTML.Append("         <div Class='main_hdrInr'>")
             If isMobile Then
                 If Page.Title = "Dashboard" OrElse Page.Title = "Home Page" Then
