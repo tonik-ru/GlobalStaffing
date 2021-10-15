@@ -121,7 +121,7 @@
         </div>
 
 
-        {#if invoice["invoices"][0].invoiceStatus != 3 && invoice["invoices"][0].invoiceStatus != 5 && invoice["invoices"][0].invoiceStatus != 6} <!-- not expired or partially paid expired or not waiting payment-->
+        {#if invoice["invoices"][0].invoiceStatus != 3 && invoice["invoices"][0].invoiceStatus != 5 } <!-- not expired or partially paid expired or not waiting payment-->
             <div class="mb-4">
                 <h6 class="t-6">Unpaid Invoice</h6>
                 <p>Please pay the invoice by {FormatString.Date(invoice["invoices"][0].dueDate)}.</p>
