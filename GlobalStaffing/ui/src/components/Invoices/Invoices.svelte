@@ -8,7 +8,6 @@
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
-import App from '../App.svelte';
 
 /* 
 Public Enum eInvoiceStatus As Integer
@@ -64,10 +63,7 @@ Public Enum eInvoiceStatus As Integer
 					hasIncoming = true;
 				}
 			}
-			
 			console.log(invoicesListData);
-			
-
 		}
 	}
 
@@ -164,7 +160,6 @@ Public Enum eInvoiceStatus As Integer
 							<div class="d-flex gap-1 opacity0">
 								<Button size="sm" text="Pay" kind="primary" data-tip="Pay Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
 								<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
-								<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>loadInvoice(invoice["id"])} />
 							</div>
 						</div>
 					</td>

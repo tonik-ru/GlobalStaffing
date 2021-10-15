@@ -128,7 +128,7 @@ Public Class InvoiceV2
             End If
         ElseIf Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
             Me.invoiceStatus = eInvoiceStatus.Expired
-        ElseIf r("taskID").ToString <> "" AndAlso Common.ConvertDate(r("taskCreateDate").ToString).AddHours(2) > now AndAlso selectedPayment IsNot Nothing Then
+        ElseIf R("taskID").ToString <> "" AndAlso Common.ConvertDate(R("taskCreateDate").ToString).AddHours(2) > Now AndAlso selectedPayment IsNot Nothing Then
             Me.invoiceStatus = eInvoiceStatus.WaitingPayment
         Else
             Me.invoiceStatus = eInvoiceStatus.NotPaid

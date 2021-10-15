@@ -28,7 +28,7 @@
     let passData;
 
     const payInvoice = async () => {
-        const response = await fetch.POSTJSON("RequestInvoicePayment", {publicID:invoice.invoices[0].publicURL});
+        const response = await fetch.POSTJSON("RequestInvoicePayment", {publicID:invoice.invoices[0].publicURL, amountFiat: invoice.invoices[0].totalValue});
         if (response.ok) {
             let payObject = await response.json();
             import('./../modals/InvoicePay.svelte').then(component => {
@@ -53,13 +53,15 @@
         <div class="w100 d-flex gap-5 justify-content-between mb-4">
             <div class="d-flex align-items-start flex-column">
                 <Label text="Invoice Information"/>
-                <div>{invoice.invoices[0].recipient.company}</div>
-                <div>{invoice.invoices[0].recipient.address1}</div>
-                {#if invoice.invoices[0].recipient.state}
-                    <div>{invoice.invoices[0].recipient.city} {invoice.invoices[0].recipient.state} {invoice.invoices[0].recipient.zip}</div>
+                <div>{invoice.invoices[0].toCustomer.company}</div>
+                <div>{invoice.invoices[0].toCustomer.address1}</div>
+                {#if invoice.invoices[0].toCustomer.state}
+                    <div>{invoice.invoices[0].toCustomer.city} {invoice.invoices[0].toCustomer.state} {invoice.invoices[0].toCustomer.zip}</div>
                 {/if}
-                <div>{invoice.invoices[0].recipient.country}</div>
-                <div>{invoice.invoices[0].recipient.email}</div>
+                <div>{invoice.invoices[0].toCustomer.country}</div>
+                {#if invoice.invoices[0].toCustomer.email}
+                    <div>{invoice.invoices[0].toCustomer.email}</div>
+                {/if}
             </div>
             <div class="d-flex align-items-end flex-column">
                 <span class="db fr cb wa"><span class="muted">Due Date:</span> {FormatString.Date(invoice.invoices[0].dueDate)}</span>
