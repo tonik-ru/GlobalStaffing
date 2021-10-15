@@ -117,7 +117,7 @@ Public Class restTransactions
             Invoice.id = -1
         End If
 
-        If Invoice.status <> eStatus.Existing Then
+        If Invoice.status <> eStatus.Existing AndAlso Invoice.status <> eStatus.Deleted Then
             If Invoice.items Is Nothing OrElse Invoice.items.Count = 0 Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Items missing"})
             Else
@@ -264,6 +264,11 @@ Public Class restTransactions
 
     Public Shared Function RequestInvoicePayment(Request As HttpRequestMessage, req As RequestInvoicePaymentInput) As HttpResponseMessage
         Dim inv = LoadInvoices(0, req.publicID)(0)
+        Dim errors As New List(Of DataItem)
+
+        If inv.totalValue < req.amountFiat OrElse req.amountFiat <= 0 Then
+            Throw New gsException("Invalid Amount")
+        End If
 
         Dim r As New ExchangeService.CreateExchangeTaskRequestV2 With {
             .Addresses = Nothing,
@@ -380,6 +385,7 @@ Public Class restTransactions
                                 .expireInSeconds = 15 * 60
                         })
         Next
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

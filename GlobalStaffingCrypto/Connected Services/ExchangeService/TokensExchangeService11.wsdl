@@ -245,6 +245,12 @@
   <wsdl:message name="ITokensExchangeService_CreateExchangeTaskForInvoice_OutputMessage">
     <wsdl:part name="parameters" element="tns:CreateExchangeTaskForInvoiceResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetExchangeTaskStatuses_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetExchangeTaskStatuses" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetExchangeTaskStatuses_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetExchangeTaskStatusesResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -385,6 +391,10 @@
     <wsdl:operation name="CreateExchangeTaskForInvoice">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskForInvoice" message="tns:ITokensExchangeService_CreateExchangeTaskForInvoice_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskForInvoiceResponse" message="tns:ITokensExchangeService_CreateExchangeTaskForInvoice_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExchangeTaskStatuses">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatuses" message="tns:ITokensExchangeService_GetExchangeTaskStatuses_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusesResponse" message="tns:ITokensExchangeService_GetExchangeTaskStatuses_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -698,6 +708,15 @@
     </wsdl:operation>
     <wsdl:operation name="CreateExchangeTaskForInvoice">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskForInvoice" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExchangeTaskStatuses">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatuses" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

@@ -477,4 +477,18 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="GetExchangeTaskStatuses">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q50="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q50:GetTaskStatusListRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetExchangeTaskStatusesResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q51="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetExchangeTaskStatusesResult" nillable="true" type="q51:TaskStatusListResult" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

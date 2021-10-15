@@ -197,6 +197,7 @@
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
     <Compile Include="CommonHandlers\BatchHandler.vb" />
     <Compile Include="CommonHandlers\GasStationCollectionHandler.vb" />
+    <Compile Include="CommonHandlers\InvoicePaymentMapper.vb" />
     <Compile Include="CommonHandlers\StorageWalletBalanceHandler.vb" />
     <Compile Include="CommonHandlers\CommissionHandler.vb" />
     <Compile Include="AddressChangeAttackException.vb" />

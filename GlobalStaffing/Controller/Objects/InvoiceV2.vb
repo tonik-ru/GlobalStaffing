@@ -92,9 +92,9 @@ Public Class InvoiceV2
         isOwner = ActiveCustomer IsNot Nothing AndAlso ActiveCustomer?.ID = toCustomerID
 
         totalPaid = R.GetChildRows("Payments").Sum(Function(x) x("amountFiat"))
-        totalValue = R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat"))) + tax + shipping - discount
+        totalValue = R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat")) * x("qty")) + tax + shipping - discount
         If exchangeFee > 0 Then
-            totalValue += Math.Floor((exchangeFee / 100D * Total()) * 100D) / 100D + networkFee
+            totalValue += Math.Floor((exchangeFee / 100D * totalValue) * 100D) / 100D + networkFee
         Else
             totalValue += networkFee
         End If
@@ -116,6 +116,8 @@ Public Class InvoiceV2
         toCoinCode = rC("bankName").ToString
         toNetwork = rC("network").ToString
 
+        Dim selectedPayment = R.GetChildRows("Methods").Where(Function(x) x("selectedByUser").ToString <> "").FirstOrDefault
+
         If totalPaid >= totalValue Then
             Me.invoiceStatus = eInvoiceStatus.Paid
         ElseIf totalPaid > 0 Then
@@ -126,7 +128,7 @@ Public Class InvoiceV2
             End If
         ElseIf Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
             Me.invoiceStatus = eInvoiceStatus.Expired
-        ElseIf r("taskID").ToString <> "" AndAlso Common.ConvertDate(r("taskCreateDate").ToString).AddHours(2) > now Then
+        ElseIf r("taskID").ToString <> "" AndAlso Common.ConvertDate(r("taskCreateDate").ToString).AddHours(2) > now AndAlso selectedPayment IsNot Nothing Then
             Me.invoiceStatus = eInvoiceStatus.WaitingPayment
         Else
             Me.invoiceStatus = eInvoiceStatus.NotPaid

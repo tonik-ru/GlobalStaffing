@@ -8525,6 +8525,100 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetTaskStatusListRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetTaskStatusListRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TaskIdsField() As Integer
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TaskIds() As Integer()
+            Get
+                Return Me.TaskIdsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TaskIdsField, value) <> true) Then
+                    Me.TaskIdsField = value
+                    Me.RaisePropertyChanged("TaskIds")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="TaskStatusListResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class TaskStatusListResult
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ResultField() As ExchangeService.ExchangeTaskStatus
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Result() As ExchangeService.ExchangeTaskStatus()
+            Get
+                Return Me.ResultField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ResultField, value) <> true) Then
+                    Me.ResultField = value
+                    Me.RaisePropertyChanged("Result")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -8740,6 +8834,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskForInvoice", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskForInvoiceResponse")>  _
         Function CreateExchangeTaskForInvoiceAsync(ByVal req As ExchangeService.CreateExchangeTaskForInvoiceRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateExchangeTaskForInvoiceResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatuses", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusesResponse")>  _
+        Function GetExchangeTaskStatuses(ByVal req As ExchangeService.GetTaskStatusListRequest) As ExchangeService.TaskStatusListResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatuses", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusesResponse")>  _
+        Function GetExchangeTaskStatusesAsync(ByVal req As ExchangeService.GetTaskStatusListRequest) As System.Threading.Tasks.Task(Of ExchangeService.TaskStatusListResult)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -9051,6 +9151,14 @@ Namespace ExchangeService
         
         Public Function CreateExchangeTaskForInvoiceAsync(ByVal req As ExchangeService.CreateExchangeTaskForInvoiceRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateExchangeTaskForInvoiceResult) Implements ExchangeService.ITokensExchangeService.CreateExchangeTaskForInvoiceAsync
             Return MyBase.Channel.CreateExchangeTaskForInvoiceAsync(req)
+        End Function
+        
+        Public Function GetExchangeTaskStatuses(ByVal req As ExchangeService.GetTaskStatusListRequest) As ExchangeService.TaskStatusListResult Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatuses
+            Return MyBase.Channel.GetExchangeTaskStatuses(req)
+        End Function
+        
+        Public Function GetExchangeTaskStatusesAsync(ByVal req As ExchangeService.GetTaskStatusListRequest) As System.Threading.Tasks.Task(Of ExchangeService.TaskStatusListResult) Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusesAsync
+            Return MyBase.Channel.GetExchangeTaskStatusesAsync(req)
         End Function
     End Class
 End Namespace
