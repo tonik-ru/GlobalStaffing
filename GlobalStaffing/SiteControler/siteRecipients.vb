@@ -335,6 +335,7 @@ Public Class siteRecipients
             Id = DT.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Addresses = Nothing
+            SessionBasket.Profiles = Nothing 'carries wire information from receipients
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             If Not Delete Then 'not delete

@@ -20,6 +20,8 @@ Public Class SiteController
             Return func()
         Catch ex As gsException
             Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        Catch ex As Exception When ex.Message.Contains("TES: ")
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
         Catch ex As Exception
             Dim errID As Integer = LogError(ex.ToString)
 

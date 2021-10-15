@@ -376,6 +376,7 @@ Public Class restTransactions
                                 .amountFormatted = x.ExactAmount / CDec(Math.Pow(10, C.Decimals)),
                                 .depositAddress = x.DepositAddress,
                                 .network = x.Network,
+                                .networkName = x.NetworkName,
                                 .expireInSeconds = 15 * 60
                         })
         Next

@@ -1177,6 +1177,7 @@
       <xs:element minOccurs="0" name="DepositAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ExactAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="NetworkName" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="InvoiceTaskCurrency" nillable="true" type="tns:InvoiceTaskCurrency" />

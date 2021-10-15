@@ -8437,6 +8437,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private NetworkField As String
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworkNameField As String
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -8495,6 +8498,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.NetworkField, value) <> true) Then
                     Me.NetworkField = value
                     Me.RaisePropertyChanged("Network")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property NetworkName() As String
+            Get
+                Return Me.NetworkNameField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworkNameField, value) <> true) Then
+                    Me.NetworkNameField = value
+                    Me.RaisePropertyChanged("NetworkName")
                 End If
             End Set
         End Property

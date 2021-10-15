@@ -58,9 +58,7 @@ Public MustInherit Class HandlerBase
                 If CustomerID > 0 Then
                     params.Add(New SqlParameter("@id", CustomerID))
                 End If
-                If T.Name = "IncomingTransactionHandler" OrElse T.Name = "PendingTransactionHandler" Then
-                    params.Add(New SqlParameter("@invoiceWallets", 1))
-                End If
+
                 ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)
 
                 ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
@@ -203,7 +201,7 @@ Public MustInherit Class HandlerBase
         'RefundWalletBTCLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletBTCLastBlock"))
         reserveID = GlobalStaffing.Common.ConvertLong(R("reserveID"))
         ThemeURL = GlobalStaffing.Common.ConvertString(R("themeURL"))
-        Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"), R.GetChildRows("invoiceWallets"))
+        Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
 
         Dim ds = GlobalStaffing.SessionBasket.Plaids(CustomerID)
         Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()

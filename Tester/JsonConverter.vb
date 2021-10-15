@@ -42,19 +42,19 @@ Public Class JsonConverter
         invoice.FromCustomerID = 1
 
 
-        invoice.PaymentMethods = New List(Of InvoicePaymentMethod)
-        invoice.paymentMethods.Add(New InvoicePaymentMethod() With {.coinCode = "USDC",
-                                                                .network = "ETH",
-                                                                .walletAddress = "",
-                                                                .secretKeyID = "",
-                                                                .id = -1,
-                                                                .status = eStatus.NewAdded})
-        invoice.paymentMethods.Add(New InvoicePaymentMethod() With {.coinCode = "BTC",
-                                                                .network = "BTC",
-                                                                .walletAddress = "",
-                                                                .secretKeyID = "",
-                                                                .id = -1,
-                                                                .status = eStatus.NewAdded})
+        'invoice.PaymentMethods = New List(Of InvoicePaymentMethod)
+        'invoice.paymentMethods.Add(New InvoicePaymentMethod() With {.coinCode = "USDC",
+        '                                                        .network = "ETH",
+        '                                                        .walletAddress = "",
+        '                                                        .secretKeyID = "",
+        '                                                        .id = -1,
+        '                                                        .status = eStatus.NewAdded})
+        'invoice.paymentMethods.Add(New InvoicePaymentMethod() With {.coinCode = "BTC",
+        '                                                        .network = "BTC",
+        '                                                        .walletAddress = "",
+        '                                                        .secretKeyID = "",
+        '                                                        .id = -1,
+        '                                                        .status = eStatus.NewAdded})
         invoice.Payments = New List(Of InvoiceTransaction)
         invoice.Payments.Add(New InvoiceTransaction() With {.ID = 1,
                                                     .AmountCoin = "100",

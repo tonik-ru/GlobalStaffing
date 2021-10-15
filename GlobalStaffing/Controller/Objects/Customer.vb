@@ -111,7 +111,7 @@ Public Class Customer
 
     Public Sub New()
     End Sub
-    Public Sub New(R As DataRow, coinsRows As DataRow(), accountRows As DataRow(), invoiceWalletRows As DataRow())
+    Public Sub New(R As DataRow, coinsRows As DataRow(), accountRows As DataRow())
         With Me
             .ID = R.Item("id")
             .Name = R.Item("name").ToString
@@ -274,22 +274,22 @@ Public Class Customer
                 Me.Accounts.Sort()
             End If
 
-            If invoiceWalletRows IsNot Nothing Then
-                Me.InvoiceForwardWallets = invoiceWalletRows.Select(Function(x)
-                                                                        Return New InvoicePaymentMethod With {
-                                                                            .coinCode = x("coinCode").ToString,
-                                                                            .customerID = x("customerID"),
-                                                                            .invoiceID = x("invoiceID"),
-                                                                            .network = x("network").ToString,
-                                                                            .walletAddress = x("walletAddress").ToString,
-                                                                            .secretKeyID = x("secretKeyID").ToString,
-                                                                            .toAccountID = x("toAccountID"),
-                                                                            .toWallet = x("toWallet").ToString,
-                                                                            .toCoinCode = x("toCoinCode").ToString,
-                                                                            .toNetwork = x("toNetwork").ToString
-                                                                        }
-                                                                    End Function).ToList
-            End If
+            'If invoiceWalletRows IsNot Nothing Then
+            '    Me.InvoiceForwardWallets = invoiceWalletRows.Select(Function(x)
+            '                                                            Return New InvoicePaymentMethod With {
+            '                                                                .coinCode = x("coinCode").ToString,
+            '                                                                .customerID = x("customerID"),
+            '                                                                .invoiceID = x("invoiceID"),
+            '                                                                .network = x("network").ToString,
+            '                                                                .walletAddress = x("walletAddress").ToString,
+            '                                                                .secretKeyID = x("secretKeyID").ToString,
+            '                                                                .toAccountID = x("toAccountID"),
+            '                                                                .toWallet = x("toWallet").ToString,
+            '                                                                .toCoinCode = x("toCoinCode").ToString,
+            '                                                                .toNetwork = x("toNetwork").ToString
+            '                                                            }
+            '                                                        End Function).ToList
+            'End If
 
             .IsMaster = Common.ConvertBoolean(R("masterCustomerID"))
             .NewProfilesCount = Common.ConvertInteger(R("newProfiles"))
