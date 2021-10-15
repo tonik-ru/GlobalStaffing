@@ -399,7 +399,7 @@ Public Class restTransactions
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@invoicePublicID", publicInvoiceID))
+        params.Add(New SqlParameter("@publicInvoiceID", publicInvoiceID))
         params.Add(New SqlParameter("@coinCode", req.coinCode))
         params.Add(New SqlParameter("@network", req.network))
         DB.ExecuteDT(CN, "spSaveInvoiceSelectedPaymentMethod", params.ToArray)
