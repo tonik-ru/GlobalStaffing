@@ -1320,20 +1320,30 @@ Public Class EthBase
             ret.To = T.To
             If T.Input.Length > 4 Then
                 If T.To.ToLower = coin.ContractAddress.ToLower Then ' ERC20 token transfer
-                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(False)
+                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
                     Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
                     T.Value = New HexBigInteger(New BigInteger(valBytes))
                     ret.ContractAddress = coin.ContractAddress
                 ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H6C7ACD0D AndAlso T.Input.Length > 100 Then 'multisig token transfer
                     ret.ContractAddress = T.Input.HexToByteArray().Skip(80).Take(20).ToArray.ToHex(True).ToLower
                     T.From = T.To
-                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(False)
+                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
                     Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
                     T.Value = New HexBigInteger(New BigInteger(valBytes))
                 ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H15521239 AndAlso T.Input.Length > 100 Then 'multisig eth transfer
                     ret.ContractAddress = ""
                     T.From = T.To
-                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(False)
+                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
+                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    T.Value = New HexBigInteger(New BigInteger(valBytes))
+                ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H190FC140 AndAlso T.Input.Length = 138 Then 'BB mint token
+                    ret.ContractAddress = T.To
+                    T.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
+                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    T.Value = New HexBigInteger(New BigInteger(valBytes))
+                ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H9067CC79 AndAlso T.Input.Length = 138 Then 'BB burn coin
+                    ret.ContractAddress = T.To
+                    T.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
                     Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
                     T.Value = New HexBigInteger(New BigInteger(valBytes))
                 End If
@@ -1445,23 +1455,22 @@ Public Class EthBase
         Dim maxGasPrice = If(String.IsNullOrEmpty(maxGasSpeed), 0, RecommendedGasPrice(maxGasSpeed))
         If TE.GasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso TE.GasPrice < 550000000000) Then
             newGasSpeed = "Adjust" + TE.TxID
-
-            If maxGasPrice = 0 OrElse CDec(maxGasPrice) >= CDec(TE.GasPrice) Then
-                _RecommendedGasPrice(newGasSpeed) = CDec(TE.GasPrice) * 1.1D
+            Dim newGasPrice As BigInteger = CDec(TE.GasPrice) * 1.1D
+            Dim nextBlock = _RecommendedGasPrice("average")
+            If nextBlock > newGasPrice Then
+                newGasPrice = nextBlock
+            End If
+            If maxGasPrice > 0 AndAlso newGasPrice > maxGasPrice AndAlso TE.GasPrice < maxGasPrice Then
+                newGasPrice = maxGasPrice
+            End If
+            If newGasPrice > TE.GasPrice Then
+                _RecommendedGasPrice(newGasSpeed) = newGasPrice
             Else
                 Return New TransferEvent(coin, TE.TxID)
             End If
-
-            '_RecommendedGasPrice(newGasSpeed) = details.gasPrice + 2 * Math.Pow(10, 9) ' add +2 GWei, Wei to GWei conversion is multiply by 1e9
         Else
             Return New TransferEvent(coin, TE.TxID)
         End If
-        'Dim levels = _RecommendedGasPrice.Where(Function(x) x.Value > details.gasPrice AndAlso Not x.Key.StartsWith("Adjust") AndAlso (maxGasPrice = 0 OrElse x.Value <= maxGasPrice)).OrderBy(Function(y) y.Value)
-        'If levels.Count() = 0 Then
-
-        'Else
-        '    newGasSpeed = levels.First.Key
-        'End If
 
         If String.IsNullOrEmpty(signerKey) Then
             TE = Await PrepareSendAsync(TE.From, privateKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, New HexBigInteger(TE.Nonce)).ConfigureAwait(False)
@@ -1470,9 +1479,6 @@ Public Class EthBase
         End If
 
         Return (Await SendTransaction(privateKey, TE).ConfigureAwait(False))
-
-
-        'Return (Await SendAsync(details.From, privateKey, details.To, coin, CDec(details.amount), newGasSpeed, 3, details.Nonce).ConfigureAwait(False))
     End Function
 
     Public Async Function LoadBlock(number As BigInteger) As Task(Of BlockWithTransactions)
