@@ -462,6 +462,8 @@ Public Class Bitcoin
             End Try
             Dim inputs = tx.Transaction.Inputs.Select(Function(x) x.ScriptSig.GetSignerAddress(Network.Main)).Distinct.ToList
             Dim outputs = tx.Transaction.Outputs.Where(Function(x) Not inputs.Contains(x.ScriptPubKey.GetDestinationAddress(Network.Main)))
+            Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.ScriptPubKey.GetDestinationAddress(Network.Main).ToString, .Amount = x.Value.ToDecimal(MoneyUnit.Satoshi)})
+            ret.btcOutputs = ou.ToArray
             ret.amount = outputs.Sum(Function(x) x.Value.ToDecimal(MoneyUnit.Satoshi))
             ret.coinCode = coin.CoinCode
             ret.Confirmations = tx.Confirmations
@@ -480,7 +482,7 @@ Public Class Bitcoin
             ret.gasUsed = tx.Transaction.GetFee(coins).ToDecimal(MoneyUnit.Satoshi)
             ret.Nonce = 0
             ret.To = String.Join(",", outputs.Select(Function(x) x.ScriptPubKey.GetDestinationAddress(Network.Main)))
-            ret.txID = tx.Hash.ToString()
+            ret.txID = tx.TransactionId.ToString()
         Catch ex As Exception
             Return Nothing
         End Try
