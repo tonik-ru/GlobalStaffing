@@ -456,6 +456,7 @@ Public Class Crypto
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim status = Await ec.GetExchangeTaskStatusAsync(exchangeTaskID).ConfigureAwait(False)
         Dim ret As New ExchangeTaskResult
+        ret.DepositAddress = status.DepositAddress
         ret.TaskID = status.ExchangeTaskId
         ret.EstimatedFinishDate = status.EstimatedFinishDate
         ret.PercentDone = status.DonePercent
