@@ -23,6 +23,7 @@ Public Class InvoiceV2
     <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toWalletAddress As String
     <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toCoinCode As String
     <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toNetwork As String
+    Public Property markPaidDate As DateTime
 
     Public Sub New()
     End Sub
@@ -116,7 +117,8 @@ Public Class InvoiceV2
         toCoinCode = rC("bankName").ToString
         toNetwork = rC("network").ToString
 
-        Dim selectedPayment = R.GetChildRows("Methods").Where(Function(x) x("selectedByUser").ToString <> "").FirstOrDefault
+        Dim selectedPayment = R.GetChildRows("Methods").Where(Function(x) x("selectedByUser").ToString <> "").OrderByDescending(Function(x) x("selectedByUser")).FirstOrDefault
+
 
         If totalPaid >= totalValue Then
             Me.invoiceStatus = eInvoiceStatus.Paid
@@ -128,12 +130,12 @@ Public Class InvoiceV2
             End If
         ElseIf Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
             Me.invoiceStatus = eInvoiceStatus.Expired
-        ElseIf R("taskID").ToString <> "" AndAlso Common.ConvertDate(R("taskCreateDate").ToString).AddHours(2) > Now AndAlso selectedPayment IsNot Nothing Then
+        ElseIf R("taskID").ToString <> "" AndAlso selectedPayment IsNot Nothing AndAlso Common.ConvertDate(selectedPayment("selectedByUser")).AddHours(3) > now Then
+            Me.markPaidDate = selectedPayment("selectedByUser")
             Me.invoiceStatus = eInvoiceStatus.WaitingPayment
         Else
             Me.invoiceStatus = eInvoiceStatus.NotPaid
         End If
-
 
         If LoadFull Then
             Me.items = New List(Of InvoiceV2Item)

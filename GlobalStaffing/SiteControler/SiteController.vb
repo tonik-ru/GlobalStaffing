@@ -25,7 +25,7 @@ Public Class SiteController
         Catch ex As Exception
             Dim errID As Integer = LogError(ex.ToString)
 
-            If HttpContext.Current.Request.IsLocal Then
+            If SessionBasket.IsLocalAccess Then
                 Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Unexpected error occured. Error reference Code - " & errID, ex)
             Else
                 Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Unexpected error occured. Error reference Code - " & errID)
@@ -76,43 +76,51 @@ Public Class SiteController
 #Region "Common"
 
     <HttpPost> <ActionName("availbalance")>
+    <Controller.Auth.SessionAuth>
     Public Function AvailableBalance() As HttpResponseMessage
-        Return SafeFunction(Function() siteCommon.AvailableBalance(Request))
+        Return siteCommon.AvailableBalance(Request)
     End Function
 
     <HttpPost> <ActionName("gasHeatmap")>
+    <Controller.Auth.SessionAuth>
     Public Function GasHeatmap() As HttpResponseMessage
-        Return SafeFunction(Function() siteCommon.GasHeatmap(Request))
+        Return siteCommon.GasHeatmap(Request)
     End Function
 
     <HttpGet> <ActionName("qrimg")>
+    <Controller.Auth.SessionAuth>
     Public Function QRImg() As HttpResponseMessage
-        Return SafeFunction(Function() siteCommon.QRImg(Request))
+        Return siteCommon.QRImg(Request)
     End Function
 
-    <HttpPost> <ActionName("checkProxy")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function checkProxy() As HttpResponseMessage
-        Return SafeFunction(Function() siteCommon.CheckProxy(Request))
+        Return siteCommon.CheckProxy(Request)
     End Function
     <HttpPost> <ActionName("checkAppAPI")>
+    <Controller.Auth.SessionAuth>
     Public Function CheckAppAPI() As HttpResponseMessage
-        Return SafeFunction(Function() siteCommon.CheckAppAPI(Request))
+        Return siteCommon.CheckAppAPI(Request)
     End Function
 
 
-    <HttpPost> <ActionName("GetWallet")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function GetWallet() As HttpResponseMessage
-        Return SafeFunction(Function() siteCommon.GetWallet(Request))
+        Return siteCommon.GetWallet(Request)
     End Function
 
     <HttpPost> <ActionName("availableFee")>
+    <Controller.Auth.SessionAuth>
     Public Function AvailableFees() As HttpResponseMessage
-        Return SafeFunction(Function() siteCommon.AvailableFees(Request))
+        Return siteCommon.AvailableFees(Request)
     End Function
 
     <HttpPost> <ActionName("getDictionary")>
+    <Controller.Auth.SessionAuth>
     Public Function GetDictionary() As HttpResponseMessage
-        Return SafeFunction(Function() siteCommon.GetDictionary(Request))
+        Return siteCommon.GetDictionary(Request)
     End Function
 
     '<HttpPost> <ActionName("2fa")>
@@ -122,247 +130,287 @@ Public Class SiteController
 #End Region
 
 #Region "Billing"
-    <HttpPost> <ActionName("billingEditFeeReplenish")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function billingEditFeeReplenish() As HttpResponseMessage
-        Return SafeFunction(Function() siteBilling.EditFeeReplenish(Request))
+        Return siteBilling.EditFeeReplenish(Request)
     End Function
 
-    <HttpPost> <ActionName("billingSaveFeeReplenish")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function billingSaveFeeReplenish() As HttpResponseMessage
-        Return SafeFunction(Function() siteBilling.SaveFeeReplenish(Request))
+        Return siteBilling.SaveFeeReplenish(Request)
     End Function
 
     <HttpPost> <ActionName("billingSaveFeeReplenishAmount")>
     Public Function billingSaveFeeReplenishAmount() As HttpResponseMessage
-        Return SafeFunction(Function() siteBilling.SaveFeeReplenishAmount(Request))
+        Return siteBilling.SaveFeeReplenishAmount(Request)
     End Function
 
     <HttpPost> <ActionName("billingGetFeeDetails")>
     Public Function billingGetFeeDetails() As HttpResponseMessage
-        Return SafeFunction(Function() siteBilling.GetFeeDetails(Request))
+        Return siteBilling.GetFeeDetails(Request)
     End Function
 
 #End Region
 
 #Region "Wallets"
 
-    <HttpPost> <ActionName("walletSort")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function walletSort() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.walletSort(Request))
+        Return siteWallets.walletSort(Request)
     End Function
 
-    <HttpPost> <ActionName("walletForceBalanceRefresh")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function walletForceBalanceRefresh() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.ForceBalanceRefresh(Request))
+        Return siteWallets.ForceBalanceRefresh(Request)
     End Function
 
-    <HttpPost> <ActionName("walletPrepareFundCard")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function walletPrepareFundCard() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.PrepareFundCard(Request))
+        Return siteWallets.PrepareFundCard(Request)
     End Function
 
-    <HttpPost> <ActionName("walletInitiateFundCard")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function walletInitiateFundCard() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.InitiateFundCard(Request))
+        Return siteWallets.InitiateFundCard(Request)
     End Function
 
-    <HttpPost> <ActionName("walletCalcTransferAmount")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function walletCalcTransferAmount() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.CalcTransferAmount(Request))
+        Return siteWallets.CalcTransferAmount(Request)
     End Function
 
-    <HttpPost> <ActionName("walletPrepareTransfer")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function walletPrepareTransfer() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.PrepareTransfer(Request))
+        Return siteWallets.PrepareTransfer(Request)
     End Function
 
-    <HttpPost> <ActionName("walletStartTransferValidate")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function walletStartTransferValidate() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.StartTransferValidate(Request))
+        Return siteWallets.StartTransferValidate(Request)
     End Function
 
-    <HttpPost> <ActionName("walletStartTransfer")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function walletStartTransfer() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.StartTransfer(Request))
+        Return siteWallets.StartTransfer(Request)
     End Function
 
-
-    <HttpPost> <ActionName("walletGetRecent")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function walletGetRecent() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.GetRecent(Request))
+        Return siteWallets.GetRecent(Request)
     End Function
 #End Region
 
 #Region "Accounts"
 
-    <HttpPost> <ActionName("accountsSearch")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function accountsSearch() As HttpResponseMessage
-        Return SafeFunction(Function() siteAccounts.Search(Request))
+        Return siteAccounts.Search(Request)
     End Function
 
-    <HttpPost> <ActionName("accountsEdit")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function accountsEdit() As HttpResponseMessage
-        Return SafeFunction(Function() siteAccounts.Edit(Request))
+        Return siteAccounts.Edit(Request)
     End Function
 
-    <HttpPost> <ActionName("accountsSave")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function accountsSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteAccounts.Save(Request))
+        Return siteAccounts.Save(Request)
     End Function
 
-    <HttpPost> <ActionName("accountsRemove")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function accountsRemove() As HttpResponseMessage
-        Return SafeFunction(Function() siteAccounts.Remove(Request))
+        Return siteAccounts.Remove(Request)
     End Function
 
-    <HttpPost> <ActionName("accountsBankAccount")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function accountsBankAccount() As HttpResponseMessage
-        Return SafeFunction(Function() siteAccounts.BankAccount(Request))
+        Return siteAccounts.BankAccount(Request)
     End Function
 
-    <HttpPost> <ActionName("accountsWyreBank")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function accountsWyreBank() As HttpResponseMessage
-        Return SafeFunction(Function() siteAccounts.WyreBank(Request))
+        Return siteAccounts.WyreBank(Request)
     End Function
 
-    <HttpPost> <ActionName("accountsExport")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function accountsExport() As HttpResponseMessage
-        Return SafeFunction(Function() siteAccounts.Export(Request))
+        Return siteAccounts.Export(Request)
     End Function
 
-    <HttpPost> <ActionName("accountsGetBitPayCode")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function accountsGetBitPayCode() As HttpResponseMessage
-        Return SafeFunction(Function() siteAccounts.GetBitPayCode(Request))
+        Return siteAccounts.GetBitPayCode(Request)
     End Function
 
-    <HttpPost> <ActionName("accountsGetArchiveWallets")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function accountsGetArchiveWallets() As HttpResponseMessage
-        Return SafeFunction(Function() siteAccounts.GetArchiveWallets(Request))
+        Return siteAccounts.GetArchiveWallets(Request)
     End Function
 
 #End Region
 
 #Region "Deposits"
-    <HttpPost> <ActionName("depositWyreDepositList")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositWyreDepositList() As HttpResponseMessage
-        Return SafeFunction(Function() siteDeposits.WyreDepositList(Request))
+        Return siteDeposits.WyreDepositList(Request)
     End Function
 
-    <HttpPost> <ActionName("deposiBuildWyreDepositBox")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function deposiBuildWyreDepositBox() As HttpResponseMessage
-        Return SafeFunction(Function() siteDeposits.BuildWyreDepositBox(Request))
+        Return siteDeposits.BuildWyreDepositBox(Request)
     End Function
 
-    <HttpPost> <ActionName("depositSaveWyreDeposit")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositSaveWyreDeposit() As HttpResponseMessage
-        Return SafeFunction(Function() siteDeposits.SaveWyreDeposit(Request))
+        Return siteDeposits.SaveWyreDeposit(Request)
     End Function
 
-    <HttpPost> <ActionName("depositsSearch")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositsSearch() As HttpResponseMessage
-        Return SafeFunction(Function() siteDeposits.Search(Request))
+        Return siteDeposits.Search(Request)
     End Function
 
-    <HttpPost> <ActionName("depositsRenderhtml")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositsRenderhtml() As HttpResponseMessage
-        Return SafeFunction(Function() siteDeposits.Renderhtml(Request))
+        Return siteDeposits.Renderhtml(Request)
     End Function
 #End Region
 
 #Region "DepositSchedule"
-    <HttpPost> <ActionName("depositScheduleSearch")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositScheduleSearch() As HttpResponseMessage
-        Return SafeFunction(Function() siteDepositSchedule.Search(Request))
+        Return siteDepositSchedule.Search(Request)
     End Function
 
-    <HttpPost> <ActionName("depositScheduleEdit")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositScheduleEdit() As HttpResponseMessage
-        Return SafeFunction(Function() siteDepositSchedule.Edit(Request))
+        Return siteDepositSchedule.Edit(Request)
     End Function
 
-    <HttpPost> <ActionName("depositScheduleSave")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositScheduleSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteDepositSchedule.Save(Request, False))
+        Return siteDepositSchedule.Save(Request, False)
     End Function
 
-    <HttpPost> <ActionName("depositScheduleRemove")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositScheduleRemove() As HttpResponseMessage
-        Return SafeFunction(Function() siteDepositSchedule.Save(Request, True))
+        Return siteDepositSchedule.Save(Request, True)
     End Function
 
-    <HttpPost> <ActionName("depositScheduleActiveFlag")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositScheduleActiveFlag() As HttpResponseMessage
-        Return SafeFunction(Function() siteDepositSchedule.ActiveFlag(Request))
+        Return siteDepositSchedule.ActiveFlag(Request)
     End Function
 
-    <HttpPost> <ActionName("depositScheduleSingleTransfer")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function depositScheduleSingleTransfer() As HttpResponseMessage
-        Return SafeFunction(Function() siteDepositSchedule.ScheduleSingleTransfer(Request))
+        Return siteDepositSchedule.ScheduleSingleTransfer(Request)
     End Function
 
 
 #End Region
 
 #Region "Gift Cards"
-    <HttpPost> <ActionName("giftCardGetCard")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function giftCardGetCard() As HttpResponseMessage
-        Return SafeFunction(Function() siteGiftCards.GetCard(Request))
+        Return siteGiftCards.GetCard(Request)
     End Function
 
-    <HttpPost> <ActionName("giftCardGetFees")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function giftCardGetFees() As HttpResponseMessage
-        Return SafeFunction(Function() siteGiftCards.GetFees(Request))
+        Return siteGiftCards.GetFees(Request)
     End Function
 
-    <HttpPost> <ActionName("giftCardInititate")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function giftCardInititate() As HttpResponseMessage
-        Return SafeFunction(Function() siteGiftCards.Inititate(Request))
+        Return siteGiftCards.Inititate(Request)
     End Function
 
-    <HttpPost> <ActionName("giftCardSearch")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function giftCardSearch() As HttpResponseMessage
-        Return SafeFunction(Function() siteGiftCards.Search(Request))
+        Return siteGiftCards.Search(Request)
     End Function
 
-    <HttpPost> <ActionName("giftCardMark")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function giftCardMark() As HttpResponseMessage
-        Return SafeFunction(Function() siteGiftCards.Mark(Request))
+        Return siteGiftCards.Mark(Request)
     End Function
 
-    <HttpPost> <ActionName("giftCarEdit")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function giftCarEdit() As HttpResponseMessage
-        Return SafeFunction(Function() siteGiftCards.Edit(Request))
+        Return siteGiftCards.Edit(Request)
     End Function
 
-    <HttpPost> <ActionName("giftCarSave")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function giftCarSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteGiftCards.Save(Request))
+        Return siteGiftCards.Save(Request)
     End Function
 
-    <HttpPost> <ActionName("giftCardGetList")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function giftCardGetList() As HttpResponseMessage
-        Return SafeFunction(Function() siteGiftCards.GetCards(Request))
+        Return siteGiftCards.GetCards(Request)
     End Function
-    <HttpPost> <ActionName("giftCardGetFilters")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function giftCardGetFilters() As HttpResponseMessage
-        Return SafeFunction(Function() siteGiftCards.GetFilters(Request))
+        Return siteGiftCards.GetFilters(Request)
     End Function
 #End Region
 
 #Region "Profiles"
-    <HttpPost> <ActionName("profilesEdit")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function profilesEdit() As HttpResponseMessage
-        Return SafeFunction(Function() siteProfiles.Edit(Request))
+        Return siteProfiles.Edit(Request)
     End Function
 
-    <HttpPost> <ActionName("profilesSave")>
+    <HttpPost>
     Public Function profilesSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteProfiles.Save(Request, False))
+        Return siteProfiles.Save(Request, False)
     End Function
 
-    <HttpPost> <ActionName("profilesRemove")>
+    <HttpPost>
     Public Function profilesRemove() As HttpResponseMessage
-        Return SafeFunction(Function() siteProfiles.Save(Request, True))
+        Return siteProfiles.Save(Request, True)
     End Function
 
     '<HttpPost> <ActionName("profilesBankAccount")>
@@ -370,42 +418,49 @@ Public Class SiteController
     '    Return SafeFunction(Function() siteProfiles.BankAccount(Request))
     'End Function
 
-    <HttpPost> <ActionName("profilesQBURL")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function profilesQBURL() As HttpResponseMessage
-        Return SafeFunction(Function() siteProfiles.QbURL(Request))
+        Return siteProfiles.QbURL(Request)
     End Function
 
-    <HttpPost> <ActionName("profilesActiveFlag")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function profilesActiveFlag() As HttpResponseMessage
-        Return SafeFunction(Function() siteProfiles.ActiveFlag(Request))
+        Return siteProfiles.ActiveFlag(Request)
     End Function
 
-    <HttpPost> <ActionName("profilesAvailableNetwork")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function profilesAvailableNetwork() As HttpResponseMessage
-        Return SafeFunction(Function() siteProfiles.AvailableNetwork(Request))
+        Return siteProfiles.AvailableNetwork(Request)
     End Function
 #End Region
 
 
 #Region "Recipients"
-    <HttpPost> <ActionName("recipientsEdit")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function recipientsEdit() As HttpResponseMessage
-        Return SafeFunction(Function() siteRecipients.Edit(Request))
+        Return siteRecipients.Edit(Request)
     End Function
 
-    <HttpPost> <ActionName("recipientsSave")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function recipientsSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteRecipients.Save(Request, False))
+        Return siteRecipients.Save(Request, False)
     End Function
 
-    <HttpPost> <ActionName("recipientsRemove")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function recipientsRemove() As HttpResponseMessage
-        Return SafeFunction(Function() siteRecipients.Save(Request, True))
+        Return siteRecipients.Save(Request, True)
     End Function
 
-    <HttpPost> <ActionName("recipientsGetQBlookup")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function recipientsGetQBlookup() As HttpResponseMessage
-        Return SafeFunction(Function() siteRecipients.GetQBLookup(Request))
+        Return siteRecipients.GetQBLookup(Request)
     End Function
 
     <HttpPost>
@@ -414,7 +469,7 @@ Public Class SiteController
         Return restRecipients.GetRecipients(Request, req)
     End Function
 
-    <HttpPost> <ActionName("recipientSave")>
+    <HttpPost>
     <Controller.Auth.SessionAuth>
     Public Function recipientSave(<FromBody> Recipient As Address) As HttpResponseMessage
         Return restRecipients.SaveRecipient(Request, Recipient)
@@ -435,81 +490,96 @@ Public Class SiteController
 #End Region
 
 #Region "Schedule"
-    <HttpPost> <ActionName("scheduleEdit")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function scheduleEdit() As HttpResponseMessage
-        Return SafeFunction(Function() siteSchedule.Edit(Request))
+        Return siteSchedule.Edit(Request)
     End Function
 
-    <HttpPost> <ActionName("scheduleSave")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function scheduleSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteSchedule.Save(Request, False))
+        Return siteSchedule.Save(Request, False)
     End Function
 
-    <HttpPost> <ActionName("scheduleRemove")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function scheduleRemove() As HttpResponseMessage
-        Return SafeFunction(Function() siteSchedule.Remove(Request))
+        Return siteSchedule.Remove(Request)
     End Function
 #End Region
 
 #Region "Transactions"
-    <HttpPost> <ActionName("transactionsSearch")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsSearch() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.Search(Request))
+        Return siteTransactions.Search(Request)
     End Function
 
-    <HttpPost> <ActionName("transactionsRenderInvoice")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsRenderInvoice() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.RenderInvoice(Request))
+        Return siteTransactions.RenderInvoice(Request)
     End Function
 
-    <HttpPost> <ActionName("transactionsSavenote")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsSavenote() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.SaveNote(Request))
+        Return siteTransactions.SaveNote(Request)
     End Function
 
-    <HttpPost> <ActionName("transactionsSaveInvoice")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsSaveInvoice() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.SaveInvoice(Request))
+        Return siteTransactions.SaveInvoice(Request)
     End Function
 
-    <HttpPost> <ActionName("transactionsInvoiceID")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsInvoiceID() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.InvoiceID(Request))
+        Return siteTransactions.InvoiceID(Request)
     End Function
 
-    <HttpPost> <ActionName("transactionsResetInvoiceID")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsResetInvoiceID() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.ResetInvoiceID(Request))
+        Return siteTransactions.ResetInvoiceID(Request)
     End Function
 
-    <HttpPost> <ActionName("transactionsCancelInvoiceID")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsCancelInvoiceID() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.CancelInvoiceID(Request))
+        Return siteTransactions.CancelInvoiceID(Request)
     End Function
 
-    <HttpPost> <ActionName("transactionsMissingTransactions")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsMissingTransactions() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.MissingTransactions(Request))
+        Return siteTransactions.MissingTransactions(Request)
     End Function
 
-    <HttpPost> <ActionName("transactionsMapMissingTransactions")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsMapMissingTransactions() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.MapMissingTransactions(Request))
+        Return siteTransactions.MapMissingTransactions(Request)
     End Function
 
-    <HttpPost> <ActionName("transactionsTransferStatus")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transactionsTransferStatus() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.TransferStatus(Request))
+        Return siteTransactions.TransferStatus(Request)
     End Function
 
     <HttpPost> <ActionName("transactionsTransactionState")>
+    <Controller.Auth.SessionAuth>
     Public Function TransactionsTransactionState() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.TransactionState(Request))
+        Return siteTransactions.TransactionState(Request)
     End Function
 
     <HttpPost> <ActionName("transactionsSaveQBStatus")>
+    <Controller.Auth.SessionAuth>
     Public Function TransactionsSaveQBStatus() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.SaveQBStatus(Request))
+        Return siteTransactions.SaveQBStatus(Request)
     End Function
 
     <HttpPost>
@@ -539,293 +609,363 @@ Public Class SiteController
 #End Region
 
 #Region "Transfer"
-    <HttpGet> <ActionName("transferRenderInvoice")>
+    <HttpGet>
+    <Controller.Auth.SessionAuth>
     Public Function transferRenderInvoice() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransfer.RenderInvoice(Request))
+        Return siteTransfer.RenderInvoice(Request)
     End Function
 
-    <HttpPost> <ActionName("transferRenderLastInvoice")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transferRenderLastInvoice() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransfer.RenderLastInvoice(Request))
+        Return siteTransfer.RenderLastInvoice(Request)
     End Function
 
-    <HttpPost> <ActionName("transferSave")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transferSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransfer.Save(Request))
+        Return siteTransfer.Save(Request)
     End Function
 
-    <HttpPost> <ActionName("transferInitiate")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transferInitiate() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransfer.Initiate(Request))
+        Return siteTransfer.Initiate(Request)
     End Function
 
-    <HttpPost> <ActionName("transferInitiateQuickPay")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transferInitiateQuickPay() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransfer.InitiateQuickPay(Request))
+        Return siteTransfer.InitiateQuickPay(Request)
     End Function
 
-    <HttpPost> <ActionName("transferTransferETA")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transferTransferETA() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransfer.TransferETA(Request, True))
+        Return siteTransfer.TransferETA(Request, True)
     End Function
 
-    <HttpPost> <ActionName("transferEstimateTotal")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transferEstimateTotal() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransfer.TransferETA(Request, False))
+        Return siteTransfer.TransferETA(Request, False)
     End Function
 
-    <HttpPost> <ActionName("transferPrepareQuickpay")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function transferPrepareQuickpay() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransfer.PrepareQuickpay(Request))
+        Return siteTransfer.PrepareQuickpay(Request)
     End Function
 
 #End Region
 
 
 #Region "Users"
-    <HttpPost> <ActionName("usersEdit")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersEdit() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.Edit(Request))
+        Return siteUsers.Edit(Request)
     End Function
 
-    <HttpPost> <ActionName("usersSave")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.Save(Request))
+        Return siteUsers.Save(Request)
     End Function
 
-    <HttpPost> <ActionName("usersPassword")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersPassword() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.Password(Request))
+        Return siteUsers.Password(Request)
     End Function
 
-    <HttpPost> <ActionName("usersResetPin")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersResetPin() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.ResetPin(Request))
+        Return siteUsers.ResetPin(Request)
     End Function
 
-    <HttpPost> <ActionName("usersReset2fa")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersReset2fa() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.Reset2fa(Request))
+        Return siteUsers.Reset2fa(Request)
     End Function
 
-    <HttpPost> <ActionName("usersSaveNotifications")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersSaveNotifications() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.SaveNotifications(Request))
+        Return siteUsers.SaveNotifications(Request)
     End Function
 
-    <HttpPost> <ActionName("usersSaveConfirmPayment")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersSaveConfirmPayment() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.SaveConfirmPayment(Request))
+        Return siteUsers.SaveConfirmPayment(Request)
     End Function
 
 
-    <HttpPost> <ActionName("usersRemopve")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersRemopve() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.Remove(Request))
+        Return siteUsers.Remove(Request)
     End Function
 
-    <HttpPost> <ActionName("usersChangeMaster")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersChangeMaster() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.ChangeMaster(Request))
+        Return siteUsers.ChangeMaster(Request)
     End Function
 
-    <HttpPost> <ActionName("usersChangeGroup")>
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute>
     Public Function usersChangeGroup() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.ChangeGroup(Request))
+        Return siteUsers.ChangeGroup(Request)
     End Function
 
-    <HttpPost> <ActionName("usersPinCustomer")>
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute>
     Public Function usersPinCustomer() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.PinCustomer(Request))
+        Return siteUsers.PinCustomer(Request)
     End Function
 
-    <HttpPost> <ActionName("usersAvailableCompanies")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersAvailableCompanies() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.AvailableCompanies(Request))
+        Return siteUsers.AvailableCompanies(Request)
     End Function
 
-    <HttpPost> <ActionName("usersInvalidateDevice")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersInvalidateDevice() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.InvalidateDevice(Request))
+        Return siteUsers.InvalidateDevice(Request)
     End Function
 
-    <HttpPost> <ActionName("usersUnblock")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersUnblock() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.Unblock(Request))
+        Return siteUsers.Unblock(Request)
     End Function
 
-    <HttpPost> <ActionName("usersEditUserProfiles")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersEditUserProfiles() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.EditUserProfiles(Request))
+        Return siteUsers.EditUserProfiles(Request)
     End Function
 
-    <HttpPost> <ActionName("usersSaveUserProfiles")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersSaveUserProfiles() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.SaveUserProfiles(Request))
+        Return siteUsers.SaveUserProfiles(Request)
     End Function
 
-    <HttpPost> <ActionName("userSaveDevice")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function userSaveDevice() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.SaveDevice(Request))
+        Return siteUsers.SaveDevice(Request)
     End Function
 
-    <HttpPost> <ActionName("usersSendInvite")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersSendInvite() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.SendInvite(Request))
+        Return siteUsers.SendInvite(Request)
     End Function
 
-    <HttpPost> <ActionName("usersUserLookup")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersUserLookup() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.UserLookup(Request))
+        Return siteUsers.UserLookup(Request)
     End Function
 
-    <HttpPost> <ActionName("usersTransactionApprovalRules")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersTransactionApprovalRules() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.TransactionApprovalRules(Request))
+        Return siteUsers.TransactionApprovalRules(Request)
     End Function
 
-    <HttpPost> <ActionName("usersSaveCustomerApprovalRule")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersSaveCustomerApprovalRule() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.SaveCustomerApprovalRule(Request))
+        Return siteUsers.SaveCustomerApprovalRule(Request)
     End Function
 
-    <HttpPost> <ActionName("usersTransactionApproval")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersTransactionApproval() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.TransactionApproval(Request))
+        Return siteUsers.TransactionApproval(Request)
     End Function
-    <HttpPost> <ActionName("usersSaveTransactionApproval")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersSaveTransactionApproval() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.SaveTransactionApproval(Request))
+        Return siteUsers.SaveTransactionApproval(Request)
     End Function
 
-    <HttpPost> <ActionName("usersGenerateMerchantAPI")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersGenerateMerchantAPI() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.GenerateMerchantAPI(Request))
+        Return siteUsers.GenerateMerchantAPI(Request)
     End Function
 
-    <HttpPost> <ActionName("usersPrepareMerchantCard")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersPrepareMerchantCard() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.PrepareMerchantCard(Request))
+        Return siteUsers.PrepareMerchantCard(Request)
     End Function
 
-    <HttpPost> <ActionName("usersSaveMerchantCard")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersSaveMerchantCard() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.SaveMerchantCard(Request))
+        Return siteUsers.SaveMerchantCard(Request)
     End Function
 #End Region
 
 
 #Region "KYC"
-    <HttpPost> <ActionName("kycSearch")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycSearch() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.Search(Request))
+        Return siteKyc.Search(Request)
     End Function
-    <HttpPost> <ActionName("kycSaveKYCStatus")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycSaveKYCStatus() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.SaveKYCStatus(Request))
+        Return siteKyc.SaveKYCStatus(Request)
     End Function
-    <HttpPost> <ActionName("kycUpload")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycUpload() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.ProcessUploads(Request))
+        Return siteKyc.ProcessUploads(Request)
     End Function
+
     <HttpPost> <ActionName("kycVerify")>
+    <Controller.Auth.SessionAuth>
     Public Function kycVerifyStart() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.VerifyStart(Request))
+        Return siteKyc.VerifyStart(Request)
     End Function
-    <HttpPost> <ActionName("kycValidate")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycValidate() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.VerifyValidate(Request))
+        Return siteKyc.VerifyValidate(Request)
     End Function
-    <HttpPost> <ActionName("kycCountryStates")>
+
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute>
     Public Function kycCountryStates() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.CountryStates(Request))
+        Return siteKyc.CountryStates(Request)
     End Function
-    <HttpPost> <ActionName("kycDetails")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycDetails() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.Details(Request))
+        Return siteKyc.Details(Request)
     End Function
-    <HttpPost> <ActionName("kycMonitorAlerts")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycMonitorAlerts() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.GetMonitorAlerts(Request))
+        Return siteKyc.GetMonitorAlerts(Request)
     End Function
-    <HttpPost> <ActionName("kycBuildRequestTierBox")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycBuildRequestTierBox() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.BuildRequestTierBox(Request))
+        Return siteKyc.BuildRequestTierBox(Request)
     End Function
-    <HttpPost> <ActionName("kycRequestTierSave")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycRequestTierSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.RequestTierSave(Request))
+        Return siteKyc.RequestTierSave(Request)
     End Function
-    <HttpPost> <ActionName("kycDocMark")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycDocMark() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.DocumentSave(Request))
+        Return siteKyc.DocumentSave(Request)
     End Function
-    <HttpPost> <ActionName("kycStatusChange")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycStatusChange() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.StatusChange(Request))
+        Return siteKyc.StatusChange(Request)
     End Function
-    <HttpPost> <ActionName("kycTierChange")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycTierChange() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.TierChange(Request))
+        Return siteKyc.TierChange(Request)
     End Function
-    <HttpPost> <ActionName("kycRuleSave")>
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function kycRuleSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.RuleSave(Request))
+        Return siteKyc.RuleSave(Request)
     End Function
 
 #End Region
 
 
 #Region "Cashflow"
-    <HttpPost> <ActionName("cashflowSearch")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function cashflowSearch() As HttpResponseMessage
-        Return SafeFunction(Function() siteCashflow.Search(Request))
+        Return siteCashflow.Search(Request)
     End Function
 
-    <HttpPost> <ActionName("cashflowSearchSuggest")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function cashflowSearchSuggest() As HttpResponseMessage
-        Return SafeFunction(Function() siteCashflow.SearchSuggest(Request))
+        Return siteCashflow.SearchSuggest(Request)
     End Function
 #End Region
 
 
 #Region "Proxy"
-    <HttpPost> <ActionName("proxySearch")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function proxySearch() As HttpResponseMessage
-        Return SafeFunction(Function() siteProxy.Search(Request))
+        Return siteProxy.Search(Request)
     End Function
 
-    <HttpPost> <ActionName("proxySaveItem")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function proxySaveItem() As HttpResponseMessage
-        Return SafeFunction(Function() siteProxy.SaveItem(Request))
+        Return siteProxy.SaveItem(Request)
     End Function
 
-    <HttpPost> <ActionName("proxyCheckProxy")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function proxyCheckProxy() As HttpResponseMessage
-        Return SafeFunction(Function() siteProxy.CheckProxy(Request))
+        Return siteProxy.CheckProxy(Request)
     End Function
 
-    <HttpPost> <ActionName("proxyRemove")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function proxyRemove() As HttpResponseMessage
-        Return SafeFunction(Function() siteProxy.Remove(Request))
+        Return siteProxy.Remove(Request)
     End Function
 
-    <HttpPost> <ActionName("proxyCreateZone")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function proxyCreateZone() As HttpResponseMessage
-        Return SafeFunction(Function() siteProxy.CreateZone(Request))
+        Return siteProxy.CreateZone(Request)
     End Function
 
-    <HttpPost> <ActionName("proxyCreateProxy")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function proxyCreateProxy() As HttpResponseMessage
-        Return SafeFunction(Function() siteProxy.CreateProxy(Request))
+        Return siteProxy.CreateProxy(Request)
     End Function
 
 #End Region
 
 #Region "Reserves"
-    <HttpPost> <ActionName("reserveSendFunds")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function reserveSendFunds() As HttpResponseMessage
-        Return SafeFunction(Function() siteReserves.SendFunds(Request))
+        Return siteReserves.SendFunds(Request)
     End Function
 #End Region
 

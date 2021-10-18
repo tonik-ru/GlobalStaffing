@@ -4199,7 +4199,7 @@ Public Class SessionBasket
     Public Shared Function IsLocalAccess() As Boolean
         Dim x As String = CType(Web.HttpContext.Current.Items("IsLocalAccess"), String)
         If String.IsNullOrEmpty(x) Then
-            If Web.HttpContext.Current.Request.ServerVariables("REMOTE_ADDR") = "::1" OrElse Web.HttpContext.Current.Request.Url.Host = "www.globaltest.com" Then
+            If HttpContext.Current.Request.IsLocal OrElse Web.HttpContext.Current.Request.ServerVariables("REMOTE_ADDR") = "::1" OrElse Web.HttpContext.Current.Request.Url.Host = "www.globaltest.com" Then
                 x = "1"
             Else
                 x = "0"

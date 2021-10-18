@@ -24,6 +24,10 @@ Namespace Controller.Auth
             ElseIf CInt(Web.HttpContext.Current.Items("sessionExpire")) = 1 Then
                 context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired"))
                 Return
+            ElseIf SessionBasket.CurrentVisitor.IsLoggedIn = False Then
+                context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired"))
+                SessionBasket.Visitor.RecordLogoff()
+                Return
             End If
 
             Dim statusResponse As HttpResponseMessage = Nothing

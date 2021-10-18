@@ -270,6 +270,10 @@ Public Class restTransactions
             Throw New gsException("Invalid Amount")
         End If
 
+        If inv.invoiceStatus = InvoiceV2.eInvoiceStatus.WaitingPayment Then
+            Throw New gsException("Waiting for payment")
+        End If
+
         Dim r As New ExchangeService.CreateExchangeTaskRequestV2 With {
             .Addresses = Nothing,
             .ClientId = inv.toCustomerID,
@@ -325,7 +329,7 @@ Public Class restTransactions
             .ExchangeRequest = r,
             .ExternalInvoice = New ExchangeService.ExternalInvoice With {
                 .AvailableCurrencies = coins.ToArray,
-                .Id = inv.id,
+                .Id = If(SessionBasket.IsLocalAccess, "test", "") & inv.id,
                 .AmountSuffix = inv.id
                 }
         }

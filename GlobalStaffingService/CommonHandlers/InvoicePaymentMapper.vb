@@ -18,7 +18,7 @@ Public Class InvoicePaymentMapper
 
             For Each rIncoming As DataRow In DS.Tables("Incoming").Rows
                 Dim rInvoice = rIncoming.GetParentRow("Incoming")
-                If rIncoming("coinCode") = rInvoice("toCoinCode") AndAlso rIncoming("network") = rInvoice("network") Then
+                If rIncoming("coinCode") = rInvoice("toCoinCode") AndAlso rIncoming("network") = rInvoice("toNetwork") Then
                     'check blockchain for exact amount
                     simpleTransfers.Add(rIncoming)
                 Else
@@ -53,7 +53,7 @@ Public Class InvoicePaymentMapper
                     Dim coins As New List(Of CryptoCoin)
                     coins.Add((Await GetCoinList.ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode = rInvoice("toCoinCode") AndAlso x.Network = rInvoice("toNetwork")))
                     Try
-                        trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(New String() {rInvoice("toWallet")}, coins, CDate(rInvoice("taskCreateDate")).ToUniversalTime, 0, getOutgoing:=False).ConfigureAwait(False)
+                        trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(New String() {rInvoice("toWallet")}, coins, CDate(rInvoice("taskCreateDate")), 0, getOutgoing:=False).ConfigureAwait(False)
 
                         If trans IsNot Nothing AndAlso trans.Count > 0 Then
                             For Each T In trans

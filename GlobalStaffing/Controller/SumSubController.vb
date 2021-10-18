@@ -11,6 +11,7 @@ Public Class SumSubController
 
     <Http.HttpPost>
     <Http.ActionName("ApplicantReviewed")>
+    <Controller.Auth.OpenAuth>
     Public Function ApplicantReviewed() As HttpResponseMessage
         Try
             Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -60,6 +61,7 @@ Public Class SumSubController
 
     <Http.HttpPost>
     <Http.ActionName("ApplicantPending")>
+    <Controller.Auth.OpenAuth>
     Public Function ApplicantPending() As HttpResponseMessage
         Try
             Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -106,6 +108,7 @@ Public Class SumSubController
 
     <Http.HttpPost>
     <Http.ActionName("ApplicantCreated")>
+    <Controller.Auth.OpenAuth>
     Public Function ApplicantCreated() As HttpResponseMessage
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
@@ -115,6 +118,7 @@ Public Class SumSubController
 
     <Http.HttpPost>
     <Http.ActionName("ApplicantPersonalInfoChanged")>
+    <Controller.Auth.OpenAuth>
     Public Function ApplicantPersonalInfoChanged() As HttpResponseMessage
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
@@ -127,6 +131,7 @@ Public Class SumSubController
 
     <Http.HttpPost>
     <Http.ActionName("ApplicantDeleted")>
+    <Controller.Auth.OpenAuth>
     Public Function ApplicantDeleted() As HttpResponseMessage
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
@@ -136,6 +141,7 @@ Public Class SumSubController
 
     <Http.HttpPost>
     <Http.ActionName("ApplicantPrechecked")>
+    <Controller.Auth.OpenAuth>
     Public Function ApplicantPrechecked() As HttpResponseMessage
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
