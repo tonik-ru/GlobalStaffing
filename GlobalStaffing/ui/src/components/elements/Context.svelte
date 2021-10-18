@@ -4,7 +4,7 @@
     Example of use:
         <Context items={[
             {name: "Edit", value: "1", onclick: () => functionName(optionalArg) },
-            {name: "Remove", value: "0" }
+            {name: "Remove", value: "0", icon: 'cross' }
             ]}>
         </Context>
 -->
