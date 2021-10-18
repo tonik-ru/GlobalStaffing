@@ -18,6 +18,7 @@ Public Class BlockchainDetail
     Public Property [To] As String
     Public Property ConfirmStatus As Integer
     Public Property ContractAddress As String
+    Public Property btcOutputs As BtcOutput()
 
     Public ReadOnly Property gasUsedEth As Decimal
         Get
@@ -30,4 +31,9 @@ Public Class BlockchainDetail
             Return CDec(gasUsed) / 100000000D
         End Get
     End Property
+
+    Public Class BtcOutput
+        Public Property Address As String
+        Public Property Amount As BigInteger
+    End Class
 End Class
