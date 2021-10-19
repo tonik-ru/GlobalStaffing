@@ -122,27 +122,27 @@
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
 				<input hidden id="appID" name="id" value={appID}>
 				<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
-				<Dropdown search id="toType" label="To Account Type" disabled={isEdit} hideSelectedFromList bind:selectedValue={toType} items={[
+				<Dropdown search settingsPage id="toType" label="To Account Type" disabled={isEdit} hideSelectedFromList bind:selectedValue={toType} items={[
 					{text: "Any", value: "0"},
 					{text: "Gift Cards", value: "1"},
 					{text: "Account", value: "2"},
 					{text: "Profile", value: "3" }
 				]} />
-				<Dropdown id="toID" label="To Account" disabled={isEdit} items={toAccountsList} forceDefault={fdef} bind:selectedValue={toID} itemsConstructor="{itemConst}"/>
+				<Dropdown settingsPage id="toID" label="To Account" disabled={isEdit} items={toAccountsList} forceDefault={fdef} bind:selectedValue={toID} itemsConstructor="{itemConst}"/>
 				<div class="flex-break mb-2"></div>
-				<Dropdown search id="fromID" label="From Account" disabled={isEdit} items={data["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
-				<Dropdown id="triggerBy" label="Trigger By" disabled={isEdit} items={data["users"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:name,value:id"/>
+				<Dropdown search settingsPage id="fromID" label="From Account" disabled={isEdit} items={data["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
+				<Dropdown settingsPage id="triggerBy" label="Trigger By" disabled={isEdit} items={data["users"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:name,value:id"/>
 				<div class="flex-break mb-2"></div>
 				<Input id="amountFiat" type="text" bind:value={amountFiat} label="Trigger Amount" format="currency" />
 				<Input id="dayInterval" name="dayInterval" type="number" bind:value={dayInterval} label="Day Interval" />
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 				
 				<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:name,value:id">
-					<Dropdown id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={app1a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={app1a==0 || app1a==null} bind:selectedValue={app2a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={app2a==0} bind:selectedValue={app3} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={app3==0} bind:selectedValue={app4} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={app4==0} bind:selectedValue={app5} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown settingsPage id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={app1a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown settingsPage id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={app1a==0 || app1a==null} bind:selectedValue={app2a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown settingsPage id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={app2a==0} bind:selectedValue={app3} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown settingsPage id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={app3==0} bind:selectedValue={app4} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown settingsPage id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={app4==0} bind:selectedValue={app5} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
 				</DropdownGroup>
 			</div>
 			<Button
@@ -184,7 +184,7 @@
 				</div>
 
 				<div class="wa">
-					<Context items={[
+					<Context settingsPage items={[
 						{text: "Edit", value: rule["id"], onClick:()=>{editApp(rule["id"])} },
 						{text: "Remove", value: rule["id"], onClick: ()=>{OBAppROpen=true; appID=rule["id"]} }
 					]}/>
