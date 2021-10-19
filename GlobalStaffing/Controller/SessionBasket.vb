@@ -101,6 +101,25 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property SessionData(Key As String) As Object
+        Get
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim id As String = "session" & Web.HttpContext.Current.Session.SessionID & "-" & Key
+
+            Return cache(id)
+        End Get
+        Set(value As Object)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim id As String = "session" & Web.HttpContext.Current.Session.SessionID & "-" & Key
+
+            If value Is Nothing Then
+                cache.Remove(id)
+            Else
+                cache.Insert(id, value, New CreatePolicy(30, True), True, False)
+            End If
+        End Set
+    End Property
+
     Public Shared Property Visitor() As Visitor
         Get
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)

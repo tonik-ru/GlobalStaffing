@@ -620,4 +620,52 @@ Public Class Visitor
         End If
         IO.File.AppendAllText("c:\log\webError.txt", Now & " " & Location & ": " & userID & " " & customerID & " -> " & errText & vbCrLf & "--------------------------" & vbCrLf)
     End Sub
+
+
+    Public Function Render2faCode() As twoFA
+        Dim output As New twoFA
+
+        If Me.User.TwoFactorKeyID = "" Then
+            output.exists = True
+
+            Dim R As Random = New Random(Now.Millisecond)
+
+            Dim i As Integer
+            Dim pharse As String = ""
+            Dim LetterCode As Integer = 0
+
+            For i = 1 To 7
+                If R.Next(1, 3) = 1 Then
+                    LetterCode = Math.Min(R.Next(65, 91), 90)
+                Else
+                    LetterCode = Math.Min(R.Next(48, 58), 57)
+                End If
+
+                If pharse <> "" Then
+                    If Asc(Right(pharse, 1)) = LetterCode OrElse Chr(LetterCode) = "O" Then
+                        i = i - 1
+                    Else
+                        pharse &= Chr(LetterCode)
+                    End If
+                Else
+                    pharse = Chr(LetterCode)
+                End If
+            Next
+
+            Me.User.TwoFactorKey = pharse
+            Me.IsDirty = True
+            SessionBasket.Visitor = Me
+
+        End If
+
+        Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
+        Dim result As Google.Authenticator.SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "GlobalStaffing", Me.User.TwoFactorKey, 300, 300)
+
+        If output.exists Then
+            output.url = result.QrCodeSetupImageUrl
+            output.entryKey = result.ManualEntryKey
+        End If
+
+        Return output
+    End Function
 End Class

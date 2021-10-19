@@ -1,0 +1,19 @@
+﻿Public Class LoginResult
+    Public Property status As eLoginStatus
+    Public Property errors As List(Of DataItem)
+    Public Property waitingURL As String
+    Public captcha As Boolean
+    Public block As Boolean
+    Public Property data As Object
+End Class
+
+Public Enum eLoginStatus As Integer
+    None = 0
+    Success = 200
+    needLAD = 1
+    need2fa = 20
+    passReset = 30
+    missingQuestions = 35
+    chooseCustomer = 38
+    needKYC = 42
+End Enum

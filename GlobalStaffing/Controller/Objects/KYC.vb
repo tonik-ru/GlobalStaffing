@@ -355,3 +355,119 @@ Public Class KYC
 
     End Function
 End Class
+
+Enum eKYCMode As Integer
+    None = 0
+    User = 1
+    Customer = 2
+End Enum
+
+Public Class kycView1
+    Public Property id As Long
+    Public Property applicantID As String
+    Public Property createDate As DateTime
+    Public Property rejectDate As DateTime
+    Public Property approveDate As DateTime
+    Public Property rejectMessage As String
+    Public Property rejectRequest As String
+    Public Property dob As DateTime
+    Public Property ssn As String
+    Public Property countryCode As String
+    Public Property address1 As String
+    Public Property address2 As String
+    Public Property city As String
+    Public Property state As String
+    Public Property postalCode As String
+    Public Property occupation As String
+    Public Property grossIncome As Integer
+    Public Property incomeSource As Integer
+    Public Property accountPurpose As String
+    Public Property depositVolume As Integer
+    Public Property depositNumber As Integer
+    Public Property withdrawVolume As Integer
+    Public Property withdrawNumber As Integer
+    Public Property bankRoutingNum As String
+    Public Property bankAccountNum As String
+    Public Property bankAccounType As Integer
+    Public Property bankNotes As String
+    Public Property electronicSignature1 As String
+    Public Property electronicSignature2 As String
+    Public Property legalName As String
+    Public Property companyType As Integer
+    Public Property taxID As String
+    Public Property website As String
+    Public Property businessDate As DateTime
+    Public Property publicBusiness As Integer
+    Public Property beneficialOwners As New List(Of String)
+    Public Property operatingAddress As String
+    Public Property whiteListRules As New List(Of DataItem)
+
+    Public Property firstName As String
+    Public Property lastName As String
+    Public Property emailAddress As String
+    Public Property mobile As String
+    Public Property mobileCountryCode As String
+    Public Property emailVerified As Integer
+    Public Property mobileVerified As Integer
+
+    Public Property userID As Integer
+    Public Property customerID As Integer
+    Public Property customerName As String
+    Public Property businessAccountType As Integer
+
+
+    Public Sub New()
+    End Sub
+
+    Public Sub New(kyc As KYC)
+        Me.ID = kyc.ID
+        Me.ApplicantID = kyc.ApplicantID
+        Me.CreateDate = kyc.CreateDate
+        Me.RejectDate = kyc.RejectDate
+        Me.ApproveDate = kyc.RejectDate
+        Me.RejectMessage = kyc.RejectMessage
+        Me.RejectRequest = kyc.RejectRequest
+        Me.Dob = kyc.Dob
+        Me.SSN = kyc.SSN
+        Me.CountryCode = kyc.CountryCode
+        Me.Address1 = kyc.Address1
+        Me.Address2 = kyc.Address2
+        Me.City = kyc.City
+        Me.State = kyc.State
+        Me.PostalCode = kyc.PostalCode
+        Me.Occupation = kyc.Occupation
+        Me.GrossIncome = kyc.GrossIncome
+        Me.IncomeSource = kyc.IncomeSource
+        Me.AccountPurpose = kyc.AccountPurpose
+        Me.DepositVolume = kyc.DepositVolume
+        Me.DepositNumber = kyc.DepositNumber
+        Me.WithdrawVolume = kyc.WithdrawVolume
+        Me.WithdrawNumber = kyc.WithdrawNumber
+        Me.BankRoutingNum = kyc.BankRoutingNum
+        Me.BankAccountNum = kyc.BankAccountNum
+        Me.BankAccounType = kyc.BankAccounType
+        Me.BankNotes = kyc.BankNotes
+        Me.ElectronicSignature1 = kyc.ElectronicSignature1
+        Me.ElectronicSignature2 = kyc.ElectronicSignature2
+        Me.LegalName = kyc.LegalName
+        Me.CompanyType = kyc.CompanyType
+        Me.TaxID = kyc.TaxID
+        Me.Website = kyc.Website
+        Me.BusinessDate = kyc.BusinessDate
+        Me.PublicBusiness = kyc.PublicBusiness
+        Me.beneficialOwners = kyc.BeneficialOwners
+        Me.OperatingAddress = kyc.OperatingAddress
+
+
+        Me.UserID = kyc.UserID
+        Me.CustomerID = kyc.CustomerID
+        Me.BusinessAccountType = kyc.BusinessAccountType
+        Me.FirstName = kyc.FirstName
+        Me.LastName = kyc.LastName
+        Me.EmailAddress = kyc.EmailAddress
+        Me.Mobile = kyc.Mobile
+        Me.MobileCountryCode = kyc.MobileCountryCode
+        Me.EmailVerified = kyc.EmailAddress
+        Me.MobileVerified = kyc.MobileVerified
+    End Sub
+End Class

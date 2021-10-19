@@ -546,4 +546,23 @@ Public Class Customer
             End With
         End Sub
     End Class
+
+    Public Class CustomerView2
+        Public Sub New()
+        End Sub
+
+        Public Sub New(C As Customer, UserID As Integer)
+            Me.id = C.ID
+            Me.name = C.Name
+            Me.tag = C.Tag
+            Me.allowEditTag = C.MasterUserID = UserID
+            Me.link = HttpUtility.UrlEncode(Common.Encrypt(C.ID & "," & Now))
+        End Sub
+
+        Public Property id As Integer
+        Public Property name As String
+        Public Property tag As String
+        Public Property allowEditTag As String
+        Public Property link As String
+    End Class
 End Class
