@@ -4,16 +4,18 @@
 //   export let query;
   export let type : string = '';
 
+  if (type) type = type.replace(/\s/g, '').trim();
+  
   let mql;
   let mqlListener;
   let wasMounted = false;
   let matches = false;
 
   let sizes = { // we can modify here
-        'mobile': '(max-width: 480px)',
-        'tablet': '(max-width: 991px)',
+        'mobile': '(max-width: 767px)',
+        'tablet': '(min-width: 768px)',
         'desktop': '(min-width: 992px)',
-        'desktop, tablet': '(min-width: 600px)',
+        'desktop,tablet': '(min-width: 768px)',
     }
 
   onMount(() => {

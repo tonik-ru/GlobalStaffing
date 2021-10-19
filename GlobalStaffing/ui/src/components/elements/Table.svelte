@@ -146,7 +146,7 @@
 
         let _table = "<table  class='grid_extraFieldsWrap'>"
         tData.forEach((element, i) => {
-          if( !mobileColumnsIndex.includes(i.toString() )){
+          if( mobileColumnsIndex && !mobileColumnsIndex.includes(i.toString() )){
             if(!tHeads[i].classList.contains('action')){
               _table += "<tr class='grid_extra_line'>";
               _table += "<td><b>" + tHeads[i].textContent +": </b></td>";

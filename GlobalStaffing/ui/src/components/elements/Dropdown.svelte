@@ -21,12 +21,13 @@
 </script>
 
 <script lang="ts">
-    import { fade } from 'svelte/transition';
-    import {cubicInOut} from 'svelte/easing';
+    import { fade, fly } from 'svelte/transition';
+    import {expoOut} from 'svelte/easing';
     import {getContext} from 'svelte'
     import { onDestroy } from 'svelte';
     import { createEventDispatcher } from 'svelte';
     import {device,arraysEqual} from '../../services/utilities/general'
+    import {isMobile} from '../../services/tools'
 
     const dispatch = createEventDispatcher();
     let randomN = Math.floor(Math.random() * 10000);
@@ -322,11 +323,11 @@
                     (ref != event.target && !event.target.closest("#"+id)) ||
                     (event.target.classList.contains("gs_cm_item") && !keepOpen || event.target.closest(".gs_cm_item") && !keepOpen)
                 )
-            ){
-                open = false;
-                destroyScrollBar();
-    
+                ){
+                    
                 setTimeout(() => {
+                    open = false;
+                    destroyScrollBar();
     
                     if ( required != undefined && (!selectedValue || selectedValue == "-1")) {
                         if (forceDefault.length > 0) {
@@ -401,6 +402,11 @@
         selectedValue = "";
     });
 
+    function ddAnimate(node, params) {
+        let type = isMobile ? fly(node, {y: 200, duration:600 , easing:expoOut, opacity:1}) : fade(node, {duration:250 , easing:expoOut})
+        return type;
+    }
+
 </script>
 
 <div class="bbDD{className != "" ? " " + className : ""}">
@@ -433,7 +439,7 @@
             </span>
             {/if}
             {#if open}
-            <div class="gs_cmw" class:search={search && items.length > 10} class:settingsPage bind:this={dd} transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
+            <div class="gs_cmw" class:search={search && items.length > 10} class:settingsPage bind:this={dd} in:ddAnimate use:createScrollBar>
                 
                 {#if search && items.length > 10}
                     <span class="search_item">
@@ -447,8 +453,8 @@
                         class:active="{selectedItem == item}"
                         class:dn-i="{(hideSelectedFromList != undefined && selectedItem == item) || item.hidden || (sharedItemsObj != undefined && sharedItemsObj[item[itemValueKey]] != undefined) }"
                         value="{item[itemValueKey]}"
-                        on:click="{() => selectedValue = item[itemValueKey]}"
-                        on:click="{item['click'] || undefined}"
+                        on:click={() => selectedValue = item[itemValueKey]}
+                        on:click={item['click'] || undefined}
                     >
                         {item[itemTextKey]}
                     </span>
@@ -476,9 +482,7 @@
     .search_item input {height: 45px;}
     :global(.scroll-content .search_item) {top:-50px !important;}
     @media only screen and (max-width: 767px) {
-        .gs_cmw {
-            left: 100vw !important;
-        }
+        .gs_cmw {opacity:1 !important;}
         /* for settings page only, temporary fix */
         .settingsPage {
             left: 200vw !important; 

@@ -21,7 +21,7 @@
 
 <script lang="ts">
     import { fade, scale } from 'svelte/transition';
-    import {expoOut} from 'svelte/easing';
+    import {expoOut, quartInOut} from 'svelte/easing';
     import _ from '../../services/utilities/languages';
     import { onDestroy, onMount  } from 'svelte';
     import { Button, SvgIcon } from './../../services/elements';
@@ -165,7 +165,7 @@
 
 {#if open}
     <div class="bbModal {fullSize ? "full" : ""}" bind:this="{ref}" data-count={modals}>
-        <div class="OBBG" class:full={fullSize} in:fade="{{duration:500, easing:expoOut}}"></div>
+        <div class="OBBG" class:full={fullSize} in:fade="{{duration:100, easing:quartInOut}}"></div>
         <div
         in:fade="{{duration:100}}"
         bind:this="{modalBox}"
@@ -273,7 +273,7 @@
     :global(.widget .OBFoot button:last-child) {margin-bottom: 0;}
     
     /* full page modal version */
-    .OBBG.full {background: white; opacity:1;}
+    .OBBG.full {background: white;}
     .OBoxWrapper.full {overflow-y:auto; z-index: 1002; position:fixed; top: 0; width:100vw !important; height:100vh !important; max-width:100% !important; max-height:100% !important; padding:0 !important; margin:0 !important;}
     .OBoxWrapper.full .OBox { max-height: 90vh !important; height:auto !important;}
     .OBoxWrapper.full .OBIcons {padding-top:0;}

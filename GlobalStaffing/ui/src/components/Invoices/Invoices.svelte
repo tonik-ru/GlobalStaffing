@@ -3,11 +3,12 @@
 	import fetch from '../../services/utilities/fetch'
 	import {Dates} from '../../services/utilities/dates'
 	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, DataGrid, SvgIcon, Label, Link, Table, Device} from './../../services/elements'
+	import {Button,Context, DataGrid, Label, Link, Table, Device} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
+import { isMobile } from '../../services/tools';
 
 /* 
 Public Enum eInvoiceStatus As Integer
@@ -133,40 +134,44 @@ Public Enum eInvoiceStatus As Integer
 	{#if hasIncoming && incomingInvoices.length > 0 && !editInvoice}
 		<h6 class="mb-3">Received Invoices</h6>
 		<div class="mb-4 dt w100">
-		<Table id="invoiceList" search>
-			<thead>
-				<tr>
-					<th>Invoice Date</th>
-					<th>ID</th>
-					<th>From</th>
-					<th>Amount</th>
-					<th>Status</th>
-					<th></th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each incomingInvoices as invoice}
-				<tr on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
-					<td>
+		<DataGrid search>
+			<Device type="desktop,tablet">
+				<div class="grid-header">
+					<div class="grid-column">Invoice Date</div>
+					<div class="grid-column">ID</div>
+					<div class="grid-column">From</div>
+					<div class="grid-column">Amount</div>
+					<div class="grid-column">Status</div>
+					<div class="grid-column action"></div>
+				</div>
+			</Device>
+			{#each outgoingInvoices as invoice}
+				<div class="grid-row flex-wrap" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
+					<div class="grid-column mor3 flex-1">
+						<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1"/></Device>
 						{FormatString.Date(invoice["invoiceDate"])}
-						<span class="fs90 muted nowrap db">{Dates.DueDays(invoice["invoiceDate"],invoice["dueDate"])}</span>
-					</td>
-					<td><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/> </td>
-					<td>{invoice["toCustomer"]["company"]}</td>
-					<td>{FormatString.Currency(invoice["totalValue"])}</td>
-					<td><Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></td>
-					<td class="action">
-						<div class="d-flex gap-1">
-							<div class="d-flex gap-1 opacity0">
+					</div>
+					<div class="grid-column mor1 mfs80 mw100"><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/></div>
+					<div class="grid-column mor2 mfs110 mt-6 mw100">{invoice["toCustomer"]["company"]}</div>
+					<div class="grid-column mor4 flex-1">
+						<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1"/></Device>
+						{FormatString.Currency(invoice["totalValue"])}
+					</div>
+					<div class="grid-column mor5 flex-1">
+						<Device type="mobile"><Label text="Status" className="fs80 my-1"/></Device>
+						<Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
+					</div>
+					<div class="grid-column action">
+						<div class="d-flex gap-1 justify-content-end">
+							<div class="d-flex gap-1 {isMobile ? "" : "opacity0"}">
 								<Button size="sm" text="Pay" kind="primary" data-tip="Pay Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
 								<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
 							</div>
 						</div>
-					</td>
-				</tr>
-				{/each}
-			</tbody>
-		</Table>
+					</div>
+				</div>
+			{/each}
+		</DataGrid>
 		</div>
 	{/if}
 
@@ -176,21 +181,32 @@ Public Enum eInvoiceStatus As Integer
 	{#if hasOutgoing && outgoingInvoices.length > 0}
 		<h6 class="mb-3">Outgoing Invoices</h6>
 			<DataGrid search>
-				<div class="grid-header">
-					<div class="grid-column">Invoice Date</div>
-					<div class="grid-column">ID</div>
-					<div class="grid-column">Client</div>
-					<div class="grid-column">Amount</div>
-					<div class="grid-column">Status</div>
-					<div class="grid-column action"></div>
-				</div>
+				<Device type="desktop,tablet">
+					<div class="grid-header">
+						<div class="grid-column">Invoice Date</div>
+						<div class="grid-column">ID</div>
+						<div class="grid-column">Client</div>
+						<div class="grid-column">Amount</div>
+						<div class="grid-column">Status</div>
+						<div class="grid-column action"></div>
+					</div>
+				</Device>
 				{#each outgoingInvoices as invoice}
-				<div class="grid-row" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
-					<div class="grid-column">{FormatString.Date(invoice["invoiceDate"])}</div>
-					<div class="grid-column"><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/></div>
-					<div class="grid-column">{invoice["recipient"]["company"]}</div>
-					<div class="grid-column">{FormatString.Currency(invoice["totalValue"])}</div>
-					<div class="grid-column"><Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></div>
+				<div class="grid-row flex-wrap" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
+					<div class="grid-column mor3 flex-1">
+						<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1"/></Device>
+						{FormatString.Date(invoice["invoiceDate"])}
+					</div>
+					<div class="grid-column mor1 mfs80 mw100"><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/></div>
+					<div class="grid-column mor2 mfs110 mt-6 mw100">{invoice["recipient"]["company"]}</div>
+					<div class="grid-column mor4 flex-1">
+						<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1"/></Device>
+						{FormatString.Currency(invoice["totalValue"])}
+					</div>
+					<div class="grid-column mor5 flex-1">
+						<Device type="mobile"><Label text="Status" className="fs80 my-1"/></Device>
+						<Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
+					</div>
 					<div class="grid-column action">
 						<div class="d-flex gap-1 justify-content-end">
 								<Device type="desktop">

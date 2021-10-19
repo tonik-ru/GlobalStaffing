@@ -77,6 +77,17 @@ a.bbLink:hover {text-decoration: underline;}
 .flex-07 {flex:0.7 !important; -webkit-flex:0.7 !important;}
 .flex-08 {flex:0.8 !important; -webkit-flex:0.8 !important;}
 
+.or1 {order:1 !important;}
+.or2 {order:2 !important;}
+.or3 {order:3 !important;}
+.or4 {order:4 !important;}
+.or5 {order:5 !important;}
+.or6 {order:6 !important;}
+.or7 {order:7 !important;}
+.or8 {order:8 !important;}
+.or9 {order:9 !important;}
+.or10 {order:10 !important;}
+
 .fl { float: left; }
 .fr { float: right; }
 .fn { float: none; }
@@ -205,6 +216,7 @@ a.bbLink:hover {text-decoration: underline;}
 .pl15 { padding-left: 15px !important; }
 .pl20 { padding-left: 20px !important; }
 .pl30 { padding-left: 30px !important; }
+.pl35 { padding-left: 35px !important; }
 .pl40 { padding-left: 40px !important; }
 .pl50 { padding-left: 50px !important; }
 
@@ -213,6 +225,7 @@ a.bbLink:hover {text-decoration: underline;}
 .pr15 { padding-right: 15px !important; }
 .pr20 { padding-right: 20px !important; }
 .pr30 { padding-right: 30px !important; }
+.pr35 { padding-right: 35px !important; }
 .pr40 { padding-right: 40px !important; }
 .pr50 { padding-right: 50px !important; }
 
@@ -1755,6 +1768,17 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mAlignCenter, .btn.mAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
     .mAlignRight, .btn.mAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
 
+   .mor1 {order:1 !important;}
+   .mor2 {order:2 !important;}
+   .mor3 {order:3 !important;}
+   .mor4 {order:4 !important;}
+   .mor5 {order:5 !important;}
+   .mor6 {order:6 !important;}
+   .mor7 {order:7 !important;}
+   .mor8 {order:8 !important;}
+   .mor9 {order:9 !important;}
+   .mor10 {order:10 !important;}
+
     .btn.mround { border-radius: 50px; padding-left: 20px; padding-right: 20px; }
     .btn.mround.btn-lg, .btn.mround.mbtn-lg { font-size: 16px; line-height: 16px; padding: 13px 40px; }
     .btn-xxs.mround, .btn-xxxs.mround { padding-left: 10px; padding-right: 10px; }
@@ -1993,11 +2017,11 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .divCards .gcContent > div.payee_circle { zoom: 0.8;  }
     .divCards .gcContent > img { zoom:0.8;}
     /* context menu */
-    .gsContextMenu.active:before, .grid_regular .gsContextMenu.active:before, td.action .gsContextMenu.active:before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 100; background: black; display: block; -webkit-animation: bubble 1.0s forwards; animation: bubble 1.0s forwards; -webkit-animation-name: opacityMedium; animation-name: opacityMedium; -webkit-animation-duration: 1s; animation-duration: 1s; }
+    .gsContextMenu.active:before, .grid_regular .gsContextMenu.active:before, td.action .gsContextMenu.active:before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 100; background: black; display: block; -webkit-animation: bubble 0.6s forwards; animation: bubble 0.6s forwards; -webkit-animation-name: opacityMedium; animation-name: opacityMedium; -webkit-animation-duration: 0.6s; animation-duration: 0.6s; }
     .gs_cmw { z-index: 200; }
-    .gs_cmw:not([data-type="search"]), .gsContextMenu[data-dropdown] .gs_cmw, body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { position: fixed !important; min-height: 35vh !important; max-height: 75vh !important; top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 100vw !important; max-width: 85vh !important; max-height: auto !important; -webkit-overflow-scrolling: touch !important; border-radius: 0 !important; overflow: auto !important; overflow-x: hidden !important; }
+    .gs_cmw:not([data-type="search"]), .gsContextMenu[data-dropdown] .gs_cmw, body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { position: fixed !important; min-height: 35vh !important; max-height: 75vh !important; top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 100vw !important; max-width: 85vh !important; max-height: auto !important; -webkit-overflow-scrolling: touch !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; overflow: auto !important; overflow-x: hidden !important; }
     .gs_cmw:not([data-type="search"]), body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw:not([data-type="search"]) { overflow: visible !important; overflow-y:auto !important; }
-    .gs_cmw, .gs_cmw:not([data-type="search"]), body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw:not([data-type="search"]), .gs_cm_title { max-width: 100% !important; border-top-left-radius: 10px !important; border-top-right-radius: 10px !important; }
+    .gs_cmw, .gs_cmw:not([data-type="search"]), body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw:not([data-type="search"]), .gs_cm_title { max-width: 100% !important; border-top-left-radius: 20px !important; border-top-right-radius: 20px !important; }
     .popIt_form .gs_cmw:not([data-type="search"]) { border-top-left-radius: 10px !important; border-top-right-radius: 10px !important; }
     html.landscape .gs_cmw, html.landscape .gs_cmw:not([data-type="search"]) { max-height: 66vh !important; }
     .gs_cmw:before { display: none; }
@@ -2430,6 +2454,17 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .dAlignLeft { text-align: left; }
     .dAlignCenter, .btn.dAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
     .dAlignRight, .btn.dAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
+
+   .tor1 {order:1 !important;}
+   .tor2 {order:2 !important;}
+   .tor3 {order:3 !important;}
+   .tor4 {order:4 !important;}
+   .tor5 {order:5 !important;}
+   .tor6 {order:6 !important;}
+   .tor7 {order:7 !important;}
+   .tor8 {order:8 !important;}
+   .tor9 {order:9 !important;}
+   .tor10 {order:10 !important;}
 
     .btn.tround { border-radius: 50px; padding-left: 20px; padding-right: 20px; }
     .btn.tround.btn-lg, .btn.mround.tbtn-lg { font-size: 16px; line-height: 16px; padding: 13px 40px; }
