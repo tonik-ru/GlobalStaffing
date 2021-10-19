@@ -663,6 +663,12 @@ Public Class SiteController
 #Region "Users"
     <HttpPost>
     <Controller.Auth.SessionAuth>
+    Public Function usersLogin(<FromBody> req As LoginInput) As HttpResponseMessage
+        Return restUsers.Login(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersEdit() As HttpResponseMessage
         Return siteUsers.Edit(Request)
     End Function
