@@ -1,14 +1,13 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
-	import {Dates} from '../../services/utilities/dates'
 	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, DataGrid, Label, Link, Table, Device} from './../../services/elements'
-	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
+	import {Button,Context, DataGrid, Label, Link, Device} from './../../services/elements'
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
-import { isMobile } from '../../services/tools';
+	import { isMobile } from '../../services/tools';
+
 
 /* 
 Public Enum eInvoiceStatus As Integer
@@ -132,7 +131,7 @@ Public Enum eInvoiceStatus As Integer
 	
 
 	{#if hasIncoming && incomingInvoices.length > 0 && !editInvoice}
-		<h6 class="mb-3">Received Invoices</h6>
+		<h6 class="mb-0 mb-md-3">Received Invoices</h6>
 		<div class="mb-4 dt w100">
 		<DataGrid search>
 			<Device type="desktop,tablet">
@@ -179,7 +178,7 @@ Public Enum eInvoiceStatus As Integer
 
 	{#if !editInvoice}
 	{#if hasOutgoing && outgoingInvoices.length > 0}
-		<h6 class="mb-3">Outgoing Invoices</h6>
+		<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
 			<DataGrid search>
 				<Device type="desktop,tablet">
 					<div class="grid-header">

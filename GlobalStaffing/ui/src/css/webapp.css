@@ -1737,8 +1737,14 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    h5, .h5 { font-weight: 600;}
    h6, .h6 { font-weight: 600;}
 
-    span.msmaller, p.msmaller, label.msmaller { font-size: 12px; }
-    span.msmaller > a { font-size: 12px; }
+   span.msmaller, p.msmaller, label.msmaller { font-size: 12px; }
+   span.msmaller > a { font-size: 12px; }
+
+   .mt-4 {font-weight:400 !important;}
+   .mt-6 { font-weight: 600 !important; }
+   .mt-8 { font-weight: 800 !important; }
+   .h-mt-4:hover { font-weight: 400 !important; }
+   .h-mt-6:hover { font-weight: 600 !important; }
 
     /* visibility */
 

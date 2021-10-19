@@ -1,5 +1,6 @@
 import {StoreSettings} from '../utilities/general'
-import IMask from 'imask';
+import IMask from 'imask/esm/imask';
+import 'imask/esm/masked/number';
 
 export default class Format {
     Currency(inputElement) {

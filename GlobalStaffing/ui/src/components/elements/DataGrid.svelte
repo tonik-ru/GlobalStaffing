@@ -50,7 +50,7 @@
 
 </script>
 
-<div id={id} class="{!isMobile ? "grid_regular borderRadius shadow-normal" : ""}">
+<div id={id} class="{!isMobile ? "grid_regular borderRadius shadow-normal" : "dt w100"}">
   {#if search && id}
     <!-- id is mendatory for search feature -->
     <div class="dgSearch mt-4 mt-md-0 p-r z2 p-0 p-md-3 mb-4 mb-md-0">
@@ -91,6 +91,7 @@
 
   @media (max-width: 767px) {
     :global(.grid-row) {background: white; border-radius: var(--border-radius); padding:20px; box-shadow: var(--shadow-m); position:relative; display:flex;}
+    :global(.grid-row:not(:last-of-type)) {margin-bottom: 10px;}
     :global(.grid-column.title) {order:1;}
     :global(.grid-column:not(.title)) {order:2;}
     :global(.grid-column.action) {position:absolute; top:10px; right:10px;}
