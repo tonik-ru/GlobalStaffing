@@ -126,6 +126,7 @@ Public Class Transactions
 
 
     Private Function CSVReady(Text As String) As String
+        If String.IsNullOrEmpty(Text) Then Return ""
         Return """" & Text.Replace("""", """""").Replace(vbCr, " ").Replace(vbLf, " ") & """"
     End Function
 
