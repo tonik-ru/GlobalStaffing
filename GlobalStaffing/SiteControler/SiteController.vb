@@ -669,6 +669,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth>
+    Public Function usersLogoff() As HttpResponseMessage
+        Return restUsers.Logoff(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersEdit() As HttpResponseMessage
         Return siteUsers.Edit(Request)
     End Function

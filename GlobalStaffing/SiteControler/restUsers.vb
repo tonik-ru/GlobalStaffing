@@ -136,6 +136,15 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function Logoff(Request As HttpRequestMessage) As HttpResponseMessage
+        SessionBasket.CurrentVisitor.User = Nothing
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
 
 
     Private Shared Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As String
@@ -408,271 +417,76 @@ Public Class restUsers
                 Throw New gsException("Verification information was submitted and awaiting review. If you need immediate assistance please contact us.")
             End If
 
-            Return New kycView1(KYC) With {.customerName = C.Name}
+            If KYC.ID <= 0 Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim oldID As Integer = KYC.ID
+                KYC.Save(CN)
+
+                If oldID < 0 Then
+                    SessionBasket.KYC(oldID) = Nothing
+                    If kycMode = eKYCMode.User Then
+                        U.KYCid = KYC.ID
+                    ElseIf kycMode = eKYCMode.Customer Then
+                        U.KYCid = KYC.ID
+                        C.KYCid = KYC.ID
+                    End If
+                    SessionBasket.CurrentVisitor.IsDirty = True
+                    SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                End If
+                SessionBasket.KYC(KYC.ID) = KYC
+            End If
+
+            Dim output As New kycView1(KYC) With {.customerName = C.Name}
+
+            Select Case kycMode
+                Case eKYCMode.User
+                    output.kycMode = "user"
+                Case eKYCMode.Customer
+                    If C.BusinessAccountType > 0 Then
+                        output.kycMode = "account"
+                    Else
+                        output.kycMode = "business"
+                    End If
+            End Select
+
+            If KYC.CustomerID = 0 Then
+                output.sumSubFlow = "basic-kyc" 'HARCODE FOR NOW, LATER IMPLEMENT SELFIE?
+                'If KYC.ApproveDate > DateTime.MinValue Then
+                '    sumSubFlow = "Selfie"
+                'ElseIf KYC.RejectDate > DateTime.MinValue Then
+                '    If KYC.RejectRequest <> "" Then
+                '        sumSubFlow = "Selfie"
+                '    Else
+                '        sumSubFlow = "Selfie"
+                '    End If
+                'ElseIf KYC.RejectDate = DateTime.MinValue Then
+                '    sumSubFlow = "basic-kyc"
+                'End If
+            End If
+
+            If kycMode = eKYCMode.User AndAlso output.sumSubFlow <> "" Then
+                Try
+                    Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & V.User.MobileCountryCode & "'")(0)
+
+                    Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+                    Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+                    Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+
+                    Dim userIDpass = V.User.ID
+                    'userIDpass = 111112
+                    output.sumSubToken = sumSubClient.GetAccessToken("uid" & userIDpass).Token
+                Catch ex As Exception
+                    output.sumSubToken = "ERROR"
+                    Throw New gsException(ex.ToString)
+                End Try
+
+                output.sumSubURL = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
+            End If
+
+            Return output
         Else
             Return Nothing
         End If
     End Function
 
-    'Private Shared Function CheckKYCaaa() As String
-    '    Dim V As Visitor = SessionBasket.CurrentVisitor
-    '    Dim U As User = V.User
-    '    Dim C As Customer = V.ActiveCustomer
-    '    Dim kycMode As eKYCMode
-
-
-    '    If U.KYCBlockLevel = 2 OrElse (C IsNot Nothing AndAlso (C.kycBlockLevel = 2 OrElse C.MasterUserBlock = 2)) Then
-    '        LoginShowError("This account is blocked. Contact support for further assistance.")
-    '        altStylePage_wrp.Attributes("class") &= " login"
-    '        Return False
-    '    ElseIf C IsNot Nothing AndAlso C.MasterUserBlock = 1 Then
-    '        LoginShowError("This account is On-Hold. Contact support for further assistance.")
-    '        altStylePage_wrp.Attributes("class") &= " login"
-    '        Return False
-    '    ElseIf C IsNot Nothing AndAlso C.MasterUserID <> U.ID AndAlso (C.KYCMasterUserBlock = 1 OrElse C.kycBlockLevel = 1) Then
-    '        LoginShowError("This account is On-Hold. Additional verification is required.")
-    '        altStylePage_wrp.Attributes("class") &= " login"
-    '        Return False
-    '    End If
-
-
-    '    If U.KYCBlockLevel > 0 OrElse (C IsNot Nothing AndAlso C.kycBlockLevel > 0) Then
-    '        If U.KYCBlockLevel > 0 Then
-    '            kycMode = eKYCMode.User
-    '            kycReason.InnerHtml = U.KYCBlockReason.ToString 'TODO translation
-    '            'LoginShowError(U.KYCBlockReason)
-    '        Else
-    '            kycMode = eKYCMode.Customer
-    '            kycReason.InnerHtml = C.kycBlockReason.ToString 'TODO translation
-    '            'LoginShowError(C.kycBlockReason)
-    '        End If
-
-    '        Select Case kycMode
-    '            Case eKYCMode.User
-    '                If U.KYCid <> 0 Then
-    '                    KYC = SessionBasket.KYC(U.KYCid)
-    '                Else
-    '                    Dim Id As Long = CLng(U.ID.ToString & C.ID.ToString) * -1
-    '                    KYC = SessionBasket.KYC(Id)
-    '                    U.KYCid = Id
-    '                    KYC.ID = Id
-    '                    KYC.UserID = U.ID
-    '                    SessionBasket.CurrentVisitor.IsDirty = True
-    '                    SessionBasket.Visitor = SessionBasket.CurrentVisitor
-    '                End If
-    '            Case eKYCMode.Customer
-
-    '                userID = U.ID
-    '                customerID = C.ID
-    '                customerName = C.Name
-
-    '                If C.KYCid <> 0 Then
-    '                    KYC = SessionBasket.KYC(C.KYCid)
-    '                Else
-    '                    Dim Id As Long = CLng(C.ID.ToString & U.ID.ToString) * -1
-    '                    KYC = SessionBasket.KYC(Id)
-    '                    C.KYCid = Id
-    '                    KYC.ID = Id
-    '                    KYC.UserID = U.ID
-    '                    KYC.CustomerID = C.ID
-    '                    SessionBasket.CurrentVisitor.IsDirty = True
-    '                    SessionBasket.Visitor = SessionBasket.CurrentVisitor
-    '                End If
-    '        End Select
-
-    '        If KYC.SubmittedOn > KYC.ApproveDate AndAlso KYC.SubmittedOn > KYC.RejectDate AndAlso KYC.SubmittedOn > U.KYCBlockDate Then
-    '            LoginShowError("Verification information was submitted and awaiting review. If you need immediate assistance please contact us.")
-    '            altStylePage_wrp.Attributes("class") &= " login"
-    '            Return False
-    '        End If
-
-    '        kycPageTop.Visible = True
-
-    '        kycTitle.Visible = kycPageTop.Visible
-    '        kycReason.Visible = kycPageTop.Visible
-    '        kycSteps.Visible = kycPageTop.Visible
-
-    '        hKYCid.Value = KYC.ID
-
-    '        Select Case kycMode
-    '            Case eKYCMode.User
-    '                lblTitle1.Visible = False
-    '                divCustomer.Visible = False
-    '                divDocBus.Visible = False
-    '                divSignTitle.Visible = False
-    '                hKYC.Value = "user"
-
-    '            Case eKYCMode.Customer
-    '                divUserAddress.Visible = False
-    '                divBusiness.Visible = (C.BusinessAccountType > 0)
-    '                divDocBus.Visible = (C.BusinessAccountType > 0)
-    '                divSignTitle.Visible = (C.BusinessAccountType > 0)
-    '                divSumSub.Visible = False
-    '                kycSteps.Visible = False
-
-    '                txtDOB.ReadOnly = True
-    '                txtSSN.ReadOnly = True
-    '                txtOccupation.ReadOnly = True
-    '                txtGross.ReadOnly = True
-    '                cboIncomeSource.Enabled = False
-    '                If C.BusinessAccountType > 0 Then
-    '                    hKYC.Value = "account"
-    '                Else
-    '                    hKYC.Value = "business"
-    '                End If
-
-    '        End Select
-
-    '        mvLogin.ActiveViewIndex = eTab.KYC
-
-    '        If KYC.CustomerID = 0 Then
-    '            sumSubFlow = "basic-kyc" 'HARCODE FOR NOW, LATER IMPLEMENT SELFIE?
-    '            'If KYC.ApproveDate > DateTime.MinValue Then
-    '            '    sumSubFlow = "Selfie"
-    '            'ElseIf KYC.RejectDate > DateTime.MinValue Then
-    '            '    If KYC.RejectRequest <> "" Then
-    '            '        sumSubFlow = "Selfie"
-    '            '    Else
-    '            '        sumSubFlow = "Selfie"
-    '            '    End If
-    '            'ElseIf KYC.RejectDate = DateTime.MinValue Then
-    '            '    sumSubFlow = "basic-kyc"
-    '            'End If
-    '        End If
-
-    '        If cboCountryUser.Items.Count = 0 Then
-    '            Dim DS As DataSet = SessionBasket.Countries
-    '            cboCountryUser.Items.Add(New ListItem("Choose a country", ""))
-    '            cboCountryBus.Items.Add(New ListItem("Choose a country", ""))
-    '            'cboCountryBank.Items.Add(New ListItem("Choose a country", ""))
-    '            For Each R As DataRow In DS.Tables(0).Rows
-    '                cboCountryUser.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
-    '                cboCountryBus.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
-    '                'cboCountryBank.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
-    '            Next
-
-
-
-    '            txtFirst.Text = V.User.Fname
-    '            txtLast.Text = V.User.Lname
-    '            txtPhone.Text = V.User.Mobile
-    '            cboPhoneCountry.SelectedValue = V.User.MobileCountryCode
-    '            txtEmail.Text = V.User.Email
-
-    '            If KYC.Dob > DateTime.MinValue Then txtDOB.Text = KYC.Dob.ToShortDateString
-    '            If KYC.SsnID <> "" Then
-    '                txtSSN.Text = "**** " & KYC.SSN
-    '                txtSSN.ReadOnly = True
-    '            End If
-
-    '            If kycMode = eKYCMode.User OrElse KYC.BusinessAccountType = 0 Then
-    '                cboCountryUser.SelectedValue = KYC.CountryCode
-    '                If KYC.CountryCode <> "" Then
-    '                    cboCountry_SelectedIndexChanged(cboCountryUser, EventArgs.Empty)
-    '                End If
-    '                txtAddress1User.Text = KYC.Address1
-    '                txtAddress2User.Text = KYC.Address2
-    '                txtCityUser.Text = KYC.City
-    '                cboStateUser.Value = KYC.State
-    '                txtPostalCodeUser.Text = KYC.PostalCode
-    '            Else
-    '                cboCountryBus.SelectedValue = KYC.CountryCode
-    '                If KYC.CountryCode <> "" Then
-    '                    cboCountry_SelectedIndexChanged(cboCountryBus, EventArgs.Empty)
-    '                End If
-    '                txtAddress1Bus.Text = KYC.Address1
-    '                txtAddress2Bus.Text = KYC.Address2
-    '                txtCityBus.Text = KYC.City
-    '                cboStateBus.Value = KYC.State
-    '                txtPostalCodeBus.Text = KYC.PostalCode
-    '            End If
-
-
-    '            txtLegalName.Text = KYC.LegalName
-    '            cboCompanyType.SelectedValue = KYC.CompanyType.ToString.Replace("0", "")
-    '            txtTaxID.Text = KYC.TaxID
-    '            txtWebsite.Text = KYC.Website
-    '            If KYC.BusinessDate > DateTime.MinValue Then txtBusinessDate.Text = KYC.BusinessDate.ToShortDateString
-    '            cboPublicBusiness.SelectedValue = KYC.PublicBusiness.ToString.Replace("0", "")
-    '            txtOwner.Text = Join(KYC.BeneficialOwners.ToArray, ",")
-
-    '            'txtRouting.Text = KYC.BankRoutingNum
-    '            'txtAccount.Text = KYC.BankAccountNum
-    '            'txtNotes.Text = KYC.BankNotes
-    '            txtFullName.Text = KYC.ElectronicSignature1
-    '            txtJobTitle.Text = KYC.ElectronicSignature2
-
-    '            txtOccupation.Text = KYC.Occupation
-    '            If KYC.GrossIncome > 0 Then txtGross.Text = KYC.GrossIncome
-    '            cboIncomeSource.SelectedIndex = KYC.IncomeSource
-    '            For Each item In chkAccountPurpose.Items
-    '                If ("," & KYC.AccountPurpose & ",").Contains("," & item.value & ",") Then
-    '                    item.seleced = True
-    '                End If
-    '            Next
-    '            cboDepositVolume.SelectedIndex = KYC.DepositVolume
-    '            cboDepositNumber.SelectedIndex = KYC.DepositNumber
-    '            cboWithdrawVolume.SelectedIndex = KYC.WithdrawVolume
-    '            cboWithdrawNumber.SelectedIndex = KYC.WithdrawNumber
-    '            txtOperatingAddress.Text = KYC.OperatingAddress
-
-
-    '            If kycMode = eKYCMode.User AndAlso sumSubFlow <> "" Then
-    '                Try
-    '                    Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & V.User.MobileCountryCode & "'")(0)
-
-    '                    Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
-    '                    Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
-    '                    Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
-
-    '                    Dim userIDpass = V.User.ID
-    '                    'userIDpass = 111112
-    '                    sumSubToken = sumSubClient.GetAccessToken("uid" & userIDpass).Token
-    '                Catch ex As Exception
-    '                    LoginShowError(ex.ToString)
-    '                    sumSubToken = "ERROR"
-    '                    mvLogin.ActiveViewIndex = eTab.Login
-    '                    Return False
-    '                End Try
-
-    '                sumSubURL = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
-    '            ElseIf C.BusinessAccountType > 0 Then
-    '                If Request("__EVENTTARGET") = "removeDoc" Then
-    '                    KYC.Documents.Remove(KYC.Documents.FirstOrDefault(Function(x) x.ID = Request("__EVENTARGUMENT")))
-    '                End If
-
-    '                RenderDocuments(KYC)
-    '            End If
-
-    '            If KYC.ID <= 0 Then
-    '                Dim oldID As Integer = KYC.ID
-    '                KYC.Save(CN)
-
-    '                If oldID < 0 Then
-    '                    SessionBasket.KYC(oldID) = Nothing
-    '                    If kycMode = eKYCMode.User Then
-    '                        U.KYCid = KYC.ID
-    '                    ElseIf kycMode = eKYCMode.Customer Then
-    '                        U.KYCid = KYC.ID
-    '                        C.KYCid = KYC.ID
-    '                    End If
-    '                    SessionBasket.CurrentVisitor.IsDirty = True
-    '                    SessionBasket.Visitor = SessionBasket.CurrentVisitor
-    '                End If
-    '                SessionBasket.KYC(KYC.ID) = KYC
-    '            End If
-    '        End If
-
-
-    '        If KYC.CustomerID = 0 Then
-    '            If kycMode = eKYCMode.User AndAlso sumSubFlow <> "" AndAlso (KYC.RejectDate > DateTime.MinValue OrElse KYC.ApproveDate > DateTime.MinValue) Then
-    '                butKYC_Click(Me, EventArgs.Empty)
-    '            End If
-    '        End If
-
-    '        Return False
-    '    End If
-
-    '    Return True
-    'End Function
 End Class
