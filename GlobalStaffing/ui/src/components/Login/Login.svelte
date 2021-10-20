@@ -21,13 +21,28 @@ import Input from '../elements/Input.svelte';
 	*/
 	//there is /usersLogin and /usersLogoff
 	
+	/*
+	
+	Public Class LoginInput
+		Public Property userid As String
+		Public Property pass As String
+		Public Property captcha As String
+		Public Property inviteData As String
+		Public Property fingerprint As String
+		Public Property lad As String
+		Public Property lauc As String
+		Public Property lld As String
+	End Class
+
+	*/
+
 	let modalOpen = false;
 	let modalComponent;
 
 	let user;
 	let pass;
 	async function userLogin() {
-		const response = await fetch.POSTJSON("usersLogin", {user:user, password:pass});
+		const response = await fetch.POSTJSON("usersLogin", {userid:user, pass:pass});
 		if (response.ok) {
 			let invoicesListData = await response.json();
 
