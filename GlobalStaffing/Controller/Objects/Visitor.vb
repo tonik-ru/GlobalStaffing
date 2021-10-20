@@ -668,4 +668,129 @@ Public Class Visitor
 
         Return output
     End Function
+
+    Public Function ResetPassword(CN As SqlConnection, NewPassword As String, PassResetCode As String) As String
+        If String.IsNullOrEmpty(NewPassword) Then
+            Return LabelMgr.GetText(LabelMgr.eType.Err, "loginPass1")
+            'ElseIf txtPasswordN.Text <> txtPasswordC.Text Then
+            '    errors = LabelMgr.GetText(LabelMgr.eType.Err, "loginPass2")
+        ElseIf Common.ValidatePassword(NewPassword) = False Then
+            Return LabelMgr.GetText(LabelMgr.eType.Err, "loginPass3")
+        End If
+
+        Dim userData As String() = Nothing
+        Try
+            If PassResetCode <> "" Then
+                userData = Split(Common.Decrypt(PassResetCode), ",")
+            End If
+
+            If CDate(userData(0)) > Now Then
+                Dim id As Integer = userData(1)
+                Dim username As String = userData(2)
+                Dim email As String = userData(3)
+                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@email", email), New SqlParameter("@customerID", 0)})
+                Dim R As DataRow = DT.Rows(0)
+            Else
+                Throw New gsException("Link expired")
+            End If
+        Catch ex As Exception
+            Throw New gsException("Request is not available")
+        End Try
+
+        Dim params As New List(Of SqlParameter)
+        If userData Is Nothing Then
+            'user sets new password
+            params.Add(New SqlParameter("@id", Me.User.ID))
+            params.Add(New SqlParameter("@operatorUserID", Me.User.ID))
+        Else
+            'user reset forgot password through secured link
+            params.Add(New SqlParameter("@id", userData(1)))
+            params.Add(New SqlParameter("@operatorUserID", userData(1)))
+        End If
+
+        params.Add(New SqlParameter("@customerID", 0))
+        params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(NewPassword, Common.Key)))
+        params.Add(New SqlParameter("@passResetRequired", 0))
+
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+
+        If userData Is Nothing Then
+            'user sets new password
+            SessionBasket.CurrentVisitor.User.ResetPassRequired = False
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.CurrentVisitor
+        Else
+            'user reset forgot password through secured link
+            Dim Theme As Theme = SessionBasket.CurrentTheme("")
+            Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", userData(3))})
+            Dim R As DataRow = DT.Rows(0)
+
+            Dim subject As String
+            Dim body As String
+            subject = Theme.Name & " password changed"
+            body = "<h4>Your " & Theme.Name & " account password has been changed! </h4>
+                                    <p>If you did not initiate this change, please contact our support team immediately.</p>
+                                    <br>
+                                    <p>
+                                    </p><center>
+                                        <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                        </center>
+                                    <p></p>
+                                    " & If(R("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R("emailSecurityCode").ToString & "</p>", "")
+
+
+            Theme.SendEmail(userData(3), subject, body, "")
+        End If
+
+        Return ""
+    End Function
+
+    Public Function Authonticate2FA(CN As SqlConnection, Token As String) As String
+        Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
+
+        Dim IsValid As Boolean = SessionBasket.TwoFA(Token).Count = 0
+        If IsValid = False Then
+            Dim list = SessionBasket.IpAddressLoginAttempts(Me.IPAddress)
+            list.Add(Now)
+            SessionBasket.IpAddressLoginAttempts(Me.IPAddress) = list
+            Return "Invalid Authontication Code. " & 3 - Me.LoginAttempts & " attempts remain"
+        Else
+            SessionBasket.IpAddressLoginAttempts(V.IPAddress) = Nothing
+
+            Me.authorizedDevice = True
+            Me.authorizedDeviceDate = Now
+            Me.User.DeviceStatus = 2
+
+            If Me.User.TwoFactorKeyID = "" Then
+                Dim vault As New VaultClient.DataManager(Nothing) With {
+                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                Dim temp As VaultClient.IStorageKey = vault.AddString(Me.User.TwoFactorKey)
+                Me.User.TwoFactorKeyID = temp.EncodedKey
+
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@operatorUserID", Me.User.ID))
+                params.Add(New SqlParameter("@customerID", 0))
+                params.Add(New SqlParameter("@id", Me.User.ID))
+                params.Add(New SqlParameter("@twoFactorKeyID", Me.User.TwoFactorKeyID))
+
+                params.Add(New SqlParameter("@dangerScore", Me.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", Me.DangerMgr.DangerScoreIDs))
+
+                DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+            End If
+
+
+            Me.IsDirty = True
+            SessionBasket.Visitor = Me
+
+            Return ""
+        End If
+    End Function
 End Class

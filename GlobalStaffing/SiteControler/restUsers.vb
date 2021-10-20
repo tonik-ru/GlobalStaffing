@@ -10,58 +10,89 @@ Public Class restUsers
         Dim V As Visitor = SessionBasket.CurrentVisitor
         Dim softError As DataItem = Nothing
         Dim blockError As DataItem = Nothing
+        Dim validationError As DataItem = Nothing
 
-        Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
-        If attempts.Count > captchaAttempts OrElse req.captcha <> "" Then
-            If req.captcha = "" OrElse ReCaptchaClassGS.Validate(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
-                Dim mes = BlockCheck(True, False, False, "", "", "")
-                If mes = "" Then
-                    softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha")}
+        If V.User IsNot Nothing AndAlso req.twoFA <> "" Then
+            Dim mes As String = V.Authonticate2FA(CN, req.twoFA)
+            If mes <> "" Then
+                Dim bmes = BlockCheck(False, False, True, V.User.Mobile, V.User.Email, V.User.emailSecurityCode) = False
+                If bmes = "" Then
+                    validationError = New DataItem() With {.ID = "critical", .Value = mes}
                 Else
-                    blockError = New DataItem() With {.ID = "critical", .Value = mes}
+                    blockError = New DataItem() With {.ID = "critical", .Value = bmes}
                 End If
             End If
         End If
 
-        If blockError Is Nothing AndAlso softError Is Nothing Then
-            Dim inviteData As String() = Nothing
-            Dim inviteID As Integer = 0
-            If req.inviteData <> "" Then
-                Try
-                    inviteData = Split(Common.Decrypt(req.inviteData), ",")
-
-                    Dim sessionInviteData As DataTable = SessionBasket.SessionData("inviteData")
-                    If sessionInviteData IsNot Nothing AndAlso sessionInviteData.Rows(0)("id") = inviteData(1) Then
-                        inviteID = inviteData(1)
-                    ElseIf inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
-                        Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
-                        inviteID = DT.Rows(0)("id")
-                        SessionBasket.SessionData("inviteData") = DT
+        If blockError Is Nothing AndAlso validationError Is Nothing Then
+            Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+            If attempts.Count > captchaAttempts OrElse req.captcha <> "" Then
+                If req.captcha = "" OrElse ReCaptchaClassGS.Validate(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
+                    Dim mes = BlockCheck(True, False, False, "", "", "")
+                    If mes = "" Then
+                        softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha")}
+                    Else
+                        blockError = New DataItem() With {.ID = "critical", .Value = mes}
                     End If
-                Catch
-                End Try
+                End If
+            End If
+        End If
+
+        If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing Then
+            If req.passr <> "" Then
+                'user resetting forgot password
+                Dim mes As String = V.ResetPassword(CN, req.passn, req.passr)
+                If mes <> "" Then
+                    validationError = New DataItem() With {.ID = "critical", .Value = mes}
+                End If
+            ElseIf req.passn <> "" Then
+                'user setting new password
+                Dim mes As String = V.ResetPassword(CN, req.passn, "")
+                If mes <> "" Then
+                    validationError = New DataItem() With {.ID = "critical", .Value = mes}
+                End If
             End If
 
-            softError = V.Login(CN, req.userid, req.pass, req.fingerprint, inviteID)
-            If softError.ID <> "" AndAlso softError.ID <> "1" Then
-                Dim mes = BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4)
-                If mes <> "" Then
-                    blockError = New DataItem() With {.ID = "critical", .Value = mes}
+            If validationError Is Nothing AndAlso V.User Is Nothing OrElse V.User.Username.ToLower <> req.userid.ToLower Then
+                Dim inviteData As String() = Nothing
+                Dim inviteID As Integer = 0
+                If req.inviteData <> "" Then
+                    Try
+                        inviteData = Split(Common.Decrypt(req.inviteData), ",")
+
+                        Dim sessionInviteData As DataTable = SessionBasket.SessionData("inviteData")
+                        If sessionInviteData IsNot Nothing AndAlso sessionInviteData.Rows(0)("id") = inviteData(1) Then
+                            inviteID = inviteData(1)
+                        ElseIf inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
+                            Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
+                            inviteID = DT.Rows(0)("id")
+                            SessionBasket.SessionData("inviteData") = DT
+                        End If
+                    Catch
+                    End Try
+                End If
+
+                softError = V.Login(CN, req.userid, req.pass, req.fingerprint, inviteID)
+                If softError.ID <> "" AndAlso softError.ID <> "1" Then
+                    Dim mes = BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4)
+                    If mes <> "" Then
+                        blockError = New DataItem() With {.ID = "critical", .Value = mes}
+                        softError = Nothing
+                    End If
+                ElseIf softError.ID <> "" AndAlso softError.ID = "1" Then
+                    Dim mes = BlockCheck(True, False, False, softError.Value2, softError.Value3, softError.Value4) = False
+                    If mes <> "" Then
+                        blockError = New DataItem() With {.ID = "critical", .Value = mes}
+                        softError = Nothing
+                    End If
+                ElseIf softError.ID = "" Then
                     softError = Nothing
                 End If
-            ElseIf softError.ID <> "" AndAlso softError.ID = "1" Then
-                Dim mes = BlockCheck(True, False, False, softError.Value2, softError.Value3, softError.Value4) = False
-                If mes <> "" Then
-                    blockError = New DataItem() With {.ID = "critical", .Value = mes}
-                    softError = Nothing
-                End If
-            ElseIf softError.ID = "" Then
-                softError = Nothing
             End If
         End If
 
 
-        If blockError Is Nothing AndAlso softError Is Nothing AndAlso V.User IsNot Nothing Then
+        If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing AndAlso V.User IsNot Nothing Then
             If V.authorizedDevice AndAlso V.deviceInvalidateDate > DateTime.MinValue AndAlso V.deviceInvalidateDate > V.authorizedDeviceDate Then
                 V.authorizedDevice = False
                 V.authorizedDeviceDate = DateTime.MinValue
@@ -126,16 +157,20 @@ Public Class restUsers
                 Throw New gsException("unexpected route")
             End If
         Else
-            Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
-            list.Add(Now)
-            SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
+            If validationError Is Nothing Then
+                Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+                list.Add(Now)
+                SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
 
-            If blockError Is Nothing AndAlso softError IsNot Nothing Then
-                output.captcha = True
-                output.errors.Add(softError)
+                If blockError Is Nothing AndAlso softError IsNot Nothing Then
+                    output.captcha = True
+                    output.errors.Add(softError)
+                Else
+                    output.errors.Add(blockError)
+                    output.block = True
+                End If
             Else
-                output.errors.Add(blockError)
-                output.block = True
+                output.errors.Add(validationError)
             End If
 
             If V.NewBlockLevel > 0 AndAlso V.LoginAttempts = 5 Then
