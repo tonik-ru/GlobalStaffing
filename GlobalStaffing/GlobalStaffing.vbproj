@@ -750,6 +750,7 @@
     <Content Include="ui\src\services\utilities\dates.js" />
     <Content Include="ui\src\services\utilities\execute.ts" />
     <Content Include="ui\src\services\utilities\fetch.ts" />
+    <Content Include="ui\src\services\utilities\fingerprint.js" />
     <Content Include="ui\src\services\utilities\format.ts" />
     <Content Include="ui\src\services\utilities\general.ts" />
     <Content Include="ui\src\services\utilities\jsonViewer.js" />

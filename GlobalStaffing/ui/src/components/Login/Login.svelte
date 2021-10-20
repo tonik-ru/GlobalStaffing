@@ -2,11 +2,10 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, DataGrid, Label, Link, Device} from './../../services/elements'
+	import {Button,Context, DataGrid, Label, Link, Device, Input} from './../../services/elements'
 	import PageTitle from './../PageTitle.svelte';
 	import { isMobile } from '../../services/tools';
-import Input from '../elements/Input.svelte';
-
+	import {collectFingerprint} from './../../services/utilities/fingerprint'
 	/*
 	Public Enum eLoginStatus As Integer
 		None = 0
@@ -41,8 +40,13 @@ import Input from '../elements/Input.svelte';
 
 	let user;
 	let pass;
+	let fp;
+
 	async function userLogin() {
-		const response = await fetch.POSTJSON("usersLogin", {userid:user, pass:pass});
+		if (collectFingerprint()) {
+			fp = collectFingerprint()
+		}
+		const response = await fetch.POSTJSON("usersLogin", {userid:user, pass:pass, fingerprint:fp});
 		if (response.ok) {
 			let invoicesListData = await response.json();
 
