@@ -152,6 +152,8 @@ Public Class IncomingTransactionHandler
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
                     If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = T.From.ToLower Then Continue For
+                    If T.From = "0x0000000000000000000000000000000000000000" Then Continue For ' exclude coin mints
+
                     Dim taskID As Integer = 0
 
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
