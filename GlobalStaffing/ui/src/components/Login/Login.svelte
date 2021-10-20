@@ -1,0 +1,55 @@
+<script lang="ts">
+	import _ from '../../services/utilities/languages';
+	import fetch from '../../services/utilities/fetch'
+	import {FormatString} from '../../services/utilities/format';
+	import {Button,Context, DataGrid, Label, Link, Device} from './../../services/elements'
+	import PageTitle from './../PageTitle.svelte';
+	import { isMobile } from '../../services/tools';
+import Input from '../elements/Input.svelte';
+
+	/*
+	Public Enum eLoginStatus As Integer
+		None = 0
+		Success = 200
+		needLAD = 1
+		need2fa = 20
+		passReset = 30
+		missingQuestions = 35
+		chooseCustomer = 38
+		needKYC = 42
+	End Enum
+	*/
+	//there is /usersLogin and /usersLogoff
+	
+	let modalOpen = false;
+	let modalComponent;
+
+	let user;
+	let pass;
+	async function userLogin() {
+		const response = await fetch.POSTJSON("usersLogin", {user:user, password:pass});
+		if (response.ok) {
+			let invoicesListData = await response.json();
+
+		}
+	}
+
+	//userLogin();
+
+
+
+</script>
+
+<!-- ##################### -->
+
+<div class="container-fluid">
+	
+<div>
+	User: <Input placeholder="Username" bind:value={user} />
+	Password: <Input type="password" placeholder="Password" bind:value={pass} />
+	<Button text="Login" kind="primary" className="w100" onClick={()=>userLogin()} />
+</div>
+
+
+</div>
+
