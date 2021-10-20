@@ -23,21 +23,24 @@ Public Class restUsers
             End If
         End If
 
-        If blockError Is Nothing AndAlso softError Is Nothing AndAlso req.inviteData <> "" Then
+        If blockError Is Nothing AndAlso softError Is Nothing Then
             Dim inviteData As String() = Nothing
             Dim inviteID As Integer = 0
-            Try
-                inviteData = Split(Common.Decrypt(req.inviteData), ",")
+            If req.inviteData <> "" Then
+                Try
+                    inviteData = Split(Common.Decrypt(req.inviteData), ",")
 
-                Dim sessionInviteData As DataTable = SessionBasket.SessionData("inviteData")
-                If sessionInviteData IsNot Nothing AndAlso sessionInviteData.Rows(0)("id") = inviteData(1) Then
-                    inviteID = inviteData(1)
-                ElseIf inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
-                    Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
-                    inviteID = DT.Rows(0)("id")
-                End If
-            Catch
-            End Try
+                    Dim sessionInviteData As DataTable = SessionBasket.SessionData("inviteData")
+                    If sessionInviteData IsNot Nothing AndAlso sessionInviteData.Rows(0)("id") = inviteData(1) Then
+                        inviteID = inviteData(1)
+                    ElseIf inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
+                        Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
+                        inviteID = DT.Rows(0)("id")
+                        SessionBasket.SessionData("inviteData") = DT
+                    End If
+                Catch
+                End Try
+            End If
 
             softError = V.Login(CN, req.userid, req.pass, req.fingerprint, inviteID)
             If softError.ID <> "" AndAlso softError.ID <> "1" Then
@@ -68,6 +71,9 @@ Public Class restUsers
 
             SessionBasket.IpAddressLoginAttempts(V.IPAddress) = Nothing
 
+            output.lauc = Common.Encrypt(V.User.ID & "~" & 0)
+            output.lld = Common.Encrypt(Now.ToString & "~" & V.User.ID)
+
             If V.User.ResetPassRequired Then
                 output.status = eLoginStatus.passReset
             ElseIf V.DeviceAuthorized = False Then
@@ -77,8 +83,16 @@ Public Class restUsers
                 output.status = eLoginStatus.missingQuestions
                 output.data = SecretQuestionList()
             ElseIf V.ActiveCustomer Is Nothing Then
-                If V.Customers.Count = 1 Then
-                    V.ActiveCustomer = V.Customers(0)
+                Dim selectedCustomer As Customer = Nothing
+                If req.customerID > 0 Then
+                    selectedCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = req.customerID)
+                ElseIf V.Customers.Count = 1 Then
+                    selectedCustomer = V.Customers(0)
+                End If
+                If selectedCustomer IsNot Nothing Then
+                    output.lauc = Common.Encrypt(V.User.ID & "~" & selectedCustomer.ID)
+
+                    V.ActiveCustomer = selectedCustomer
                     V.IsDirty = True
                     SessionBasket.Visitor = V
 
@@ -140,6 +154,7 @@ Public Class restUsers
         SessionBasket.CurrentVisitor.User = Nothing
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
+        SessionBasket.Visitor.RecordLogoff()
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res

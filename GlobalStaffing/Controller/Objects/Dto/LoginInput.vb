@@ -7,4 +7,6 @@
     Public Property lad As String
     Public Property lauc As String
     Public Property lld As String
+
+    Public Property customerID As Integer
 End Class

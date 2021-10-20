@@ -5,6 +5,8 @@
     Public captcha As Boolean
     Public block As Boolean
     Public Property data As Object
+    Public Property lauc As String
+    Public Property lld As String
 End Class
 
 Public Enum eLoginStatus As Integer
