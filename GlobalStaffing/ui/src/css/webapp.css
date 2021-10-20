@@ -2279,6 +2279,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    body.rd-m.mobile:not(.altStyle) #contentFrame.animate { transition: all 0.25s; }
    body.rd-m.mobile:not(.altStyle) #contentFrame > div {overflow-y: scroll; overflow-x: hidden; position: relative; width: 100vw; height: 100%; max-height: 100vh; float: left; clear: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; -ms-overflow-style: none; /* IE and Edge */ scrollbar-width: none; /* Firefox */ }
    body.rd-m.mobile:not(.altStyle) #contentFrame > div::-webkit-scrollbar { display: none; }
+   body.hideScrollBar #contentFrame > div {overflow:hidden !important;}
    
    body.rd-m.mobile:not(.altStyle) #contentFrame .bgEl1 { transition: all 0.s ease; -webkit-transition: all 0.5s ease; display: block; position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 150px; background: var(--header-bg-mobile); }
    body.rd-m.iphone.iphone-lg #contentFrame { padding-bottom: 80px;}

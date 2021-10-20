@@ -301,6 +301,7 @@
 
     }
 
+    let mBar = document.getElementById("mBar");
     let firstOpen = false;
     let searchBar;
     $: if (open) {
@@ -311,8 +312,16 @@
                 searchBar.focus();
             }, 100);
         }
-    } else if (!open && firstOpen) {
-        document.removeEventListener('click', documentClick, true);
+        if (isMobile) {
+            mBar.style.display = "none";
+        }
+    } else {
+        if (isMobile) {
+            mBar.style.display = "";
+        }
+        if (firstOpen) {
+            document.removeEventListener('click', documentClick, true);
+        }
     }
     /* document event to detect clicks outside element, will close context menu */
     const documentClick = event => {
@@ -482,7 +491,7 @@
     .search_item input {height: 45px;}
     :global(.scroll-content .search_item) {top:-50px !important;}
     @media only screen and (max-width: 767px) {
-        .gs_cmw {opacity:1 !important;}
+        .gs_cmw {opacity:1 !important; left:100vw !important;}
         /* for settings page only, temporary fix */
         .settingsPage {
             left: 200vw !important; 

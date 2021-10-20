@@ -69,6 +69,7 @@
 	<Button text="Login" kind="primary" className="w100" onClick={()=>userLogin()} />
 </div>
 
+<div id="altStyleBG" class="altStyle_bg" style="background-image:url('/ContentTheme/1//altStyle-1.jpg');"></div>
 
 </div>
 

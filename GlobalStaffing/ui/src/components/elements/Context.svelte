@@ -10,9 +10,10 @@
 -->
 
 <script lang="ts">
-    import { fade } from 'svelte/transition';
-    import {cubicInOut} from 'svelte/easing';
+    import { fade, fly } from 'svelte/transition';
+    import {cubicInOut,expoOut} from 'svelte/easing';
     import {SvgIcon} from '../../services/elements';
+    import {isMobile} from '../../services/tools'
     
     /* Element options */
     export let items = [];
@@ -29,10 +30,17 @@
 
     export let settingsPage = false;
 
+    let mBar = document.getElementById("mBar");
     $: if (open) {
         document.addEventListener('click', documentClick, true);
+        if (isMobile) {
+            mBar.style.display = "none";
+        }
     } else {
         document.removeEventListener('click', documentClick, true);
+        if (isMobile) {
+            mBar.style.display = "";
+        }
     }
 
     
@@ -75,6 +83,11 @@
         }
     }
 
+    function ddAnimate(node, params) {
+        let type = isMobile ? fly(node, {y: 200, duration:600 , easing:expoOut, opacity:1}) : fade(node, {duration:250 , easing:expoOut})
+        return type;
+    }
+
 </script>
 
 <div
@@ -85,7 +98,7 @@
     {...$$restProps}
     >
     {#if open}
-    <div class="gs_cmw animated animated-fast" class:settingsPage transition:fade="{{duration:250, easing:cubicInOut}}" >
+    <div class="gs_cmw animated animated-fast" class:settingsPage in:ddAnimate >
         {#each items as item}
             <span class="gs_cm_item" value="{item.value}" on:click="{item.onClick || undefined}">
                 {#if item.icon} <SvgIcon icon="{item.icon}" size="xs" /> {/if}
