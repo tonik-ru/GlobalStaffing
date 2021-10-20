@@ -7,6 +7,7 @@
     Public Property data As Object
     Public Property lauc As String
     Public Property lld As String
+    Public Property lad As String
 End Class
 
 Public Enum eLoginStatus As Integer

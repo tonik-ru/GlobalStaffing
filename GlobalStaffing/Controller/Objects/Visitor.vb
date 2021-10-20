@@ -759,7 +759,7 @@ Public Class Visitor
             SessionBasket.IpAddressLoginAttempts(Me.IPAddress) = list
             Return "Invalid Authontication Code. " & 3 - Me.LoginAttempts & " attempts remain"
         Else
-            SessionBasket.IpAddressLoginAttempts(V.IPAddress) = Nothing
+            SessionBasket.IpAddressLoginAttempts(Me.IPAddress) = Nothing
 
             Me.authorizedDevice = True
             Me.authorizedDeviceDate = Now

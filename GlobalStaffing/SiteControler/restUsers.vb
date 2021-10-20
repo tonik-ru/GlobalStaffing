@@ -21,6 +21,10 @@ Public Class restUsers
                 Else
                     blockError = New DataItem() With {.ID = "critical", .Value = bmes}
                 End If
+            Else
+                If req.twoFAr Then
+                    output.lad = Common.Encrypt(Now.ToString & "~" & V.IPAddress & "~" & V.User.FingerprintData("os") & "~" & V.User.FingerprintData("osVersion") & "~" & V.User.FingerprintData("browser") & "~" & V.User.FingerprintData("browserVersion") & "~" & V.User.FingerprintData("resolution"))
+                End If
             End If
         End If
 
@@ -157,8 +161,9 @@ Public Class restUsers
                 Throw New gsException("unexpected route")
             End If
         Else
+            Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+
             If validationError Is Nothing Then
-                Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
                 list.Add(Now)
                 SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
 
