@@ -41,16 +41,26 @@
 	let user;
 	let pass;
 	let fp;
-
+	let cusID;
 	async function userLogin() {
 		if (collectFingerprint()) {
 			fp = collectFingerprint()
 		}
 		const response = await fetch.POSTJSON("usersLogin", {userid:user, pass:pass, fingerprint:fp});
 		if (response.ok) {
-			let invoicesListData = await response.json();
+			let loginObj = await response.json();
+			console.log(loginObj);
+			
 
 		}
+	}
+	
+	const userLogoff = async () => {
+		const response = await fetch.POSTJSON("usersLogoff", {});
+	}
+
+	const selectCustomer = async () => {
+		const response = await fetch.POSTJSON("usersLogin", {customerID:cusID});
 	}
 
 	//userLogin();
@@ -67,6 +77,14 @@
 	User: <Input placeholder="Username" bind:value={user} />
 	Password: <Input type="password" placeholder="Password" bind:value={pass} />
 	<Button text="Login" kind="primary" className="w100" onClick={()=>userLogin()} />
+</div>
+
+<Link text="Logoff" onClick={userLogoff} />
+
+<div>
+	CustomerID
+	<Input placeholder="Customer" bind:value={cusID} />
+	<Button text="Customer Select" kind="primary" onClick={selectCustomer} />
 </div>
 
 <div id="altStyleBG" class="altStyle_bg" style="background-image:url('/ContentTheme/1//altStyle-1.jpg');"></div>
