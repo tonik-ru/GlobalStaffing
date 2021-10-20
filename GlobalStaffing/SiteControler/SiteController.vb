@@ -662,7 +662,7 @@ Public Class SiteController
 
 #Region "Users"
     <HttpPost>
-    <Controller.Auth.SessionAuth>
+    <Controller.Auth.OpenAuth>
     Public Function usersLogin(<FromBody> req As LoginInput) As HttpResponseMessage
         Return restUsers.Login(Request, req)
     End Function
