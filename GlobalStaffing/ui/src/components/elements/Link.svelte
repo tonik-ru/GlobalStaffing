@@ -43,7 +43,7 @@
 <a
   class="bbLink text-{linkColor} {className}"
   {href}
-  {target}
+  target={target ? target : undefined}
   on:click|preventDefault={modal ? ()=>handleModal() : undefined}
   on:click|preventDefault={onClick}
   {...$$restProps}>

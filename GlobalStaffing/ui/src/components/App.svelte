@@ -3,7 +3,7 @@
     import _ from '../services/utilities/languages';
     import Components from '../services/listComponents';
     import '../services/tippy';
-    
+
     export let component = "";
     
     let LoadComponent : any;
@@ -32,23 +32,6 @@
         const res = await Components.Get(component);
 		LoadComponent = res.load;
         
-        // switch (component) {
-        //     // List of all callable components from outside svelte app
-        //     // !! ONLY INCLUDE COMPONENTS THAT ARE CALLED FROM OUTSIDE SVELTE APP !!
-        //     // When new component is created, please add it as a case here
-        //     // case name ie "GiftCards" is extract from ID that calls it from outside svelte app
-        //     // example <div id="bbaSvelte-GiftCards"></div> splits ID "bbaSvelte-" "GiftCards" and takes second part as case
-        //     case "DevDocs":           
-        //             LoadComponent = (await import('./DevDocs.svelte')).default;                             
-        //         break;
-        //     case "GiftCards":           
-        //             LoadComponent = (await import('./GiftCards.svelte')).default;          
-        //         break;
-        //     case "Approvals":           
-        //             LoadComponent = (await import('./Approvals.svelte')).default;                             
-        //         break;
-        //     // End Components List 
-        // }
     });
 </script>
 <svelte:component this={LoadComponent} {...passProps}></svelte:component>

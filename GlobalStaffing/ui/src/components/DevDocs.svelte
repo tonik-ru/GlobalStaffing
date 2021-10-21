@@ -15,7 +15,7 @@
 		<div class="col-2">
 			<Button text="Approvals" size="sm" onClick={()=> loadComponent("Approvals")} />
 			<br>
-			<Button text="Gift Cards" size="sm" onClick={()=> loadComponent("GiftCards")} />
+
 		</div>
 		<div class="col-10">
 			<svelte:component this={LoadComponent}></svelte:component>

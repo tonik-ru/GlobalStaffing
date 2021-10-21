@@ -1,11 +1,13 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
+	import {StoreSettings} from './../../services/utilities/general'
 	import fetch from '../../services/utilities/fetch'
 	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, DataGrid, Label, Link, Device, Input} from './../../services/elements'
+	import {Button,Context, DataGrid, Label, Link, Device, Input, Dropdown, Search} from './../../services/elements'
 	import PageTitle from './../PageTitle.svelte';
 	import { isMobile } from '../../services/tools';
-	import {collectFingerprint} from './../../services/utilities/fingerprint'
+	import {collectFingerprint} from './../../services/utilities/fingerprint';
+	import { createEventDispatcher } from 'svelte';
 	/*
 	Public Enum eLoginStatus As Integer
 		None = 0
@@ -35,59 +37,181 @@
 
 	*/
 
+	const dispatch = createEventDispatcher();
+
 	let modalOpen = false;
 	let modalComponent;
+
+	let storeSettings = new StoreSettings;
+	let themeID = storeSettings["hTheme"];
 
 	let user;
 	let pass;
 	let fp;
-	let cusID;
-	async function userLogin() {
+	let loginObj;
+	let companyList;
+	let companyFilter;
+
+	const userLogin = async () => {
 		if (collectFingerprint()) {
 			fp = collectFingerprint()
 		}
 		const response = await fetch.POSTJSON("usersLogin", {userid:user, pass:pass, fingerprint:fp});
 		if (response.ok) {
-			let loginObj = await response.json();
+			loginObj = await response.json();
+			if (loginObj.status == 38) {
+				companyList = loginObj.data;
+			}
 			console.log(loginObj);
-			
-
 		}
 	}
+
+	userLogin(); // check on load
 	
 	const userLogoff = async () => {
 		const response = await fetch.POSTJSON("usersLogoff", {});
 	}
 
-	const selectCustomer = async () => {
-		const response = await fetch.POSTJSON("usersLogin", {customerID:cusID});
+	const selectCustomer = async (id) => {
+		const response = await fetch.POSTJSON("usersLogin", {userid:user, pass:pass, fingerprint:fp, customerID:id});
+		if (response.ok) {
+			loginObj = await response.json();
+			if (loginObj.status == 200) {
+				if (window.location.pathname.toLowerCase().indexOf("/login")) {
+					window.location.href = loginObj.waitingURL;
+				} else {
+					dispatch("success");
+				}
+			}
+		}
+	}
+
+	const companyPin = (pin,item) => {
+		event.preventDefault();
+		event.stopPropagation();
+		let cList = companyList;
+		if (pin) {
+			cList["pinned"].push(cList["notpinned"][item]);
+			cList["notpinned"].splice(item, 1);
+			cList["pinned"].sort(function(a, b){
+				if(a.name < b.name) { return -1; }
+				if(a.name > b.name) { return 1; }
+				return 0;
+			});
+		} else {
+			cList["notpinned"].push(cList["pinned"][item]);
+			cList["pinned"].splice(item, 1);
+			cList["notpinned"].sort(function(a, b){
+				if(a.name < b.name) { return -1; }
+				if(a.name > b.name) { return 1; }
+				return 0;
+			});
+		}
+		companyList = cList;
+
 	}
 
 	//userLogin();
-
-
-
 </script>
 
 <!-- ##################### -->
 
-<div class="container-fluid">
-	
-<div>
-	User: <Input placeholder="Username" bind:value={user} />
-	Password: <Input type="password" placeholder="Password" bind:value={pass} />
-	<Button text="Login" kind="primary" className="w100" onClick={()=>userLogin()} />
+
+<div class="loginPage d-flex justify-content-center i-vc z2 p-r" style="min-height:100vh">
+	<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+
+		<!-- LOGIN FORM -->
+		{#if !loginObj}
+			<div class="_login d-flex flex-column align-content-center align-items-center w100">
+				<img class="logo mb-3" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
+				<div class="w100">
+					<Input placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="lg" />
+					<Input type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="lg" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
+					<p class="loginNote">Never share your login credentials with anyone else.</p>
+					<Button text="Login" kind="primary" size="lg" className="w100" onClick={userLogin} />
+				</div>
+
+				<Link text="Forgot Password?" className="loginNote" onClick={userLogoff} />
+				<Button text="Logoff" onClick={userLogoff} />
+			</div>
+		{/if}
+
+		<!-- SELECT COMPANY -->
+		{#if companyList}
+		<div class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r">
+			<div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
+				<h6 class="mb0">Choose a Company</h6>
+				<div class="flex">
+					<Dropdown placeholder="Filter by Group" forceDefault={[{"text":"All", "value":""}]} items={companyList.groups} bind:selectedValue={companyFilter}/>
+					<Search elementId="companyList" childDiv="company_btn_i" parentDiv="company_btn_i" />
+				</div>
+			</div>
+			<div id="companyList" class="companyList w100 p20">
+				{#if companyList["pinned"].length > 0}
+					<ul>
+						{#each companyList["pinned"] as company,i}
+						{#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
+						<li>
+							<div class="br mb-2 p-r company_btn" on:click|preventDefault={()=>selectCustomer(company["id"])}>
+								<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
+									<Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={()=>companyPin(false,i)} />
+									<span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
+									<span class="name db t-6 w100 text-muted">{company["name"]}</span>
+								</div>
+							</div>
+						</li>
+						{/if}
+						{/each}
+					</ul>
+				{/if}
+				{#if companyList["pinned"].length > 0 &&  companyList["notpinned"].length > 0}
+				<br>
+				{/if}
+				{#if companyList["notpinned"].length > 0}
+					<ul>
+						{#each companyList["notpinned"] as company,i}
+						{#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
+						<li>
+							<div class="br mb-2 p-r company_btn">
+								<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
+									<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={()=>companyPin(true,i)}/>
+									<span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
+									<span class="name db t-6 w100 text-muted">{company["name"]}</span>
+								</div>
+							</div>
+						</li>
+						{/if}
+						{/each}
+					</ul>
+				{/if}
+			</div>
+			<div class="w100 p20">
+				<Button text="Logoff" kind="default" className="btn-widi AlignCenter" onClick={userLogoff} />
+			</div>
+		</div>
+		{/if}
+		
+	</div>		
+	<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{themeID}/altStyle-1.jpg');"></div>
 </div>
 
-<Link text="Logoff" onClick={userLogoff} />
+<style>
+	.logo {max-width: 200px;}
+	.loginPage {width:100vw; height:100vh;}
+	.loginPage_i {max-width: 800px;}
+	.altStyle_bg {background: lightblue; position:absolute; top:0; left:0; width:100%; height: 100%;}
+	:global(.loginNote) {display: block;color: white !important;text-align: center;padding: 10px 0; margin:0;font-size: 13px;font-weight: 600;text-shadow: 1px 2px 5px rgb(0 0 0 / 60%)}
 
-<div>
-	CustomerID
-	<Input placeholder="Customer" bind:value={cusID} />
-	<Button text="Customer Select" kind="primary" onClick={selectCustomer} />
-</div>
+	._login {max-width:400px;}
 
-<div id="altStyleBG" class="altStyle_bg" style="background-image:url('/ContentTheme/1//altStyle-1.jpg');"></div>
-
-</div>
+	._company {max-width:500px;}
+	.companyList {max-height:400px; overflow-x: hidden; overflow-y: auto;}
+	.companyList ul {list-style: none; padding: 0; margin:0;}
+	.companyList ul li > div {background: #ffffff94;border-radius: 5px;box-shadow: 0 5px 13px -10px rgb(23 50 109 / 19%);cursor: pointer;display: block;margin: 0;padding: 6px 12px;text-align: center;width: 100%;}
+	.companyList ul li > div:hover {background: #fff;}
+	.company_btn_i {height:34px;}
+	:global(.c_pin) {margin-left:15px; opacity: 0;}
+	:global(.companyList ul li > div:hover .c_pin, .c_pin.active) {opacity:0.3;}
+	:global(.c_pin:hover) {opacity:1 !important;}
+</style>
 

@@ -219,7 +219,7 @@ Public Class Login
             altStylePage_wrp.Attributes("class") = "altStylePage_wrp"
             gsLogo.Attributes("class") = "gs-logo-login db text-center"
 
-            ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
+            ThemePath = "/ui/src/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
 
             If BlockCheck(False, False, False, "", "", "") = False Then
                 'do nothing 

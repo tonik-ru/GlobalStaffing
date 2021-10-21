@@ -10,9 +10,6 @@ class Components {
             case "DevDocs":           
                     LoadComponent = (await import('../components/DevDocs.svelte')).default;                             
                 break;
-            case "GiftCards":           
-                    LoadComponent = (await import('../components/GiftCards.svelte')).default;          
-                break;
             case "Approvals":           
                     LoadComponent = (await import('../components/Approvals.svelte')).default;                     
                 break;

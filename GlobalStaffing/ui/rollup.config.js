@@ -47,7 +47,7 @@ export default [{
         },
         plugins: [
             svelte({
-                preprocess: sveltePreprocess({ sourceMap: !production }),
+                preprocess: sveltePreprocess({ sourceMap: false}), //!production 
                 compilerOptions: {
                     // enable run-time checks when not in production
                     dev: !production,
@@ -57,10 +57,10 @@ export default [{
             postcss({
                 //autoModules: true,
                 extract: 'bba-bundle.css',
-                sourceMap: !production,
+                sourceMap: false,
                 minimize: production,
                 inject: false,
-                plugins: [autoprefixer(), cssnano({
+                plugins: [production ? autoprefixer() : "", cssnano({
                     preset: ['default', {
                         normalizeWhitespace: production,
                         minifyParams: production,
@@ -76,9 +76,10 @@ export default [{
             }),
             del({
                 targets: ['public/build/*.js', 'public/build/*.map'],
-                hook: 'buildStart'
+                hook: 'buildStart',
             }),
             replace({
+                preventAssignment: true,
                 'process.env.NODE_ENV': JSON.stringify('development') // for tippy.js
             }),
             //cleaner({
@@ -143,8 +144,8 @@ export default [{
             postcss({
                 extract: true,
                 minimize: production,
-                sourceMap: !production,
-                plugins: [autoprefixer(), cssnano({
+                sourceMap: false,
+                plugins: [production ? autoprefixer() : "", cssnano({
                     preset: ['default', {
                         normalizeWhitespace: production,
                         minifyParams: production,
@@ -169,8 +170,8 @@ export default [{
             postcss({
                 extract: true,
                 minimize: production,
-                sourceMap: !production,
-                plugins: [autoprefixer(), cssnano({
+                sourceMap: false,
+                plugins: [production ? autoprefixer() : "", cssnano({
                     preset: ['default', {
                         normalizeWhitespace: production,
                         minifyParams: production,

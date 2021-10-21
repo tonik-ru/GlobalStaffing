@@ -30,6 +30,8 @@
     export let format : string = ""; // supported: "currency"
     export let selectAll = undefined;
     export let onInput = undefined;
+    export let onKeyPress = undefined;
+    export let onKeyUp = undefined;
     export let ref = null;
     export let required = undefined;
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
@@ -119,6 +121,8 @@
     bind:value="{value}"
     on:input={onInput || undefined}
     on:input={format != "" && ref != null ? formatFix : undefined }
+    on:keypress={onKeyPress || undefined}
+    on:keyup={onKeyUp || undefined}
     placeholder="{placeholder}"
     aria-current={isDate?"date": undefined}
     aria-required={required}

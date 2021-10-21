@@ -4,7 +4,7 @@
 //import GiftCards from './components/GiftCards.svelte';
 
 import App from './components/App.svelte';
-import {getCookie} from './services/utilities/cookie';
+import { getCookie } from './services/utilities/cookie';
 
 let findIncluded = document.querySelectorAll("div[id^='bbaSvelte-']");
 let exportApps = [];

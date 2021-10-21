@@ -11,6 +11,7 @@ export class StoreSettings {
             obj["hCurrency"] = x0("#hCurrency").value || "USD-";
             obj["hCryptoDefault"] = x0("#hCryptoDefault").value || "USDC-ETH";
             obj["hLocale"] = x0("#hLocale").value || "en-US";
+            obj["hTheme"] = x0("#hTheme").value || "1";
         } else {
             obj = storedSettings;
         }

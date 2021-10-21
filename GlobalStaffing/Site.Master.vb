@@ -72,8 +72,9 @@ Public Class SiteMaster
 
             Dim U As User = SessionBasket.CurrentVisitor.User
 
-            ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
+            ThemePath = "/ui/src/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
             lnkFavIcon.Href = ThemePath & "/favicon/favicon.ico"
+            hTheme.Value = CType(Web.HttpContext.Current.Items("themes"), Theme).ID
 
             If Request.Cookies("language") IsNot Nothing AndAlso Request.Cookies("language").Value <> "" Then
                 Web.HttpContext.Current.Items("dictlanguage") = Request.Cookies("language").Value.ToString.ToLower
@@ -373,12 +374,12 @@ Public Class SiteMaster
 
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-top.css" & cacheVersion & "'/>"))
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle.css" & cacheVersion & "'/>"))
-            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp-theme.css" & cacheVersion & "'/>"))
+            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/ContentTheme/" & Theme.ID & "/webapp-theme.css" & cacheVersion & "'/>"))
             'bottom
             'phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/css/bootstrap_low.css'/>")) ' only used for ASP.NET, not Svelte
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/css/animate.css'/>")) ' only used for ASP.NET, not Svelte
             phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-bottom.css" & cacheVersion & "'/>"))
-            phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp_low-theme.css" & cacheVersion & "'/>"))
+            phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/ContentTheme/" & Theme.ID & "/webapp_low-theme.css" & cacheVersion & "'/>"))
 
             phCSSBottom.Controls.Add(New LiteralControl("<script type='module' src='/ui/public/build/main.js" & cacheVersion & "'></script>"))
 
@@ -402,11 +403,11 @@ Public Class SiteMaster
             '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap.css'/>"))
             '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/Site.css'/>"))
             '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp.css'/>"))
-            '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp-theme.css'/>"))
+            '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/ContentTheme/" & Theme.ID & "/webapp-theme.css'/>"))
 
             '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap_low.css'/>"))
             '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp_low.css'/>"))
-            '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp_low-theme.css'/>"))
+            '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/ContentTheme/" & Theme.ID & "/webapp_low-theme.css'/>"))
 
             '    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js'></script>"))
             '    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js'></script>"))

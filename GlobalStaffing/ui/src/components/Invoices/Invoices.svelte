@@ -8,7 +8,6 @@
 	import PageTitle from './../PageTitle.svelte';
 	import { isMobile } from '../../services/tools';
 
-
 /* 
 Public Enum eInvoiceStatus As Integer
         None = 0

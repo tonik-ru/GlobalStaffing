@@ -99,6 +99,7 @@
     let currentValue = ""
     
     let dispatchTmr;
+    let newItemsObj = [];
     $: {
         
         let process = true;
@@ -173,6 +174,17 @@
                             break;
                     }
                 }
+            }
+            
+            /* consturct object if array of not objects */
+            if (items.length > 0 && !items[0][itemTextKey]) {
+                if (newItemsObj.length == 0) {
+                    for (let i of items) {
+                        newItemsObj.push({"text": i, "value": i});
+                    }
+                    console.log(newItemsObj);
+                }
+                items = newItemsObj;
             }
             
             if (forceDefault.length == 1) {

@@ -39,7 +39,7 @@ Public Class accountVerification
                 Exit Sub
                 screenMode = eScreenMode.None
             End Try
-            ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
+            ThemePath = "/ui/src/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
 
             kyc_form.Visible = True
             kyc_form_success.Visible = False
