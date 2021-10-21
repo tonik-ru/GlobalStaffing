@@ -674,6 +674,13 @@ Public Class SiteController
     End Function
 
     <HttpPost>
+    <Controller.Auth.OpenAuth>
+    Public Function usersRegister(<FromBody> req As RegisterInput) As HttpResponseMessage
+        Return restUsers.Register(Request, req)
+    End Function
+
+
+    <HttpPost>
     <Controller.Auth.SessionAuth>
     Public Function usersEdit() As HttpResponseMessage
         Return siteUsers.Edit(Request)
