@@ -793,4 +793,38 @@ Public Class Visitor
             Return ""
         End If
     End Function
+
+    Public Function SaveQuestionAnswers(CN As SqlConnection, q1 As Integer, a1 As String, q2 As Integer, a2 As String, q3 As Integer, a3 As String) As String
+        If q1 <= 0 OrElse String.IsNullOrWhiteSpace(a1) Then
+            Return "Security Questions are required"
+        End If
+        If q2 <= 0 OrElse String.IsNullOrWhiteSpace(a2) Then
+            Return "Security Questions are required"
+        End If
+        If q3 <= 0 OrElse String.IsNullOrWhiteSpace(a3) Then
+            Return "Security Questions are required"
+        End If
+
+        Dim questions As New List(Of DataItem)
+        questions.Add(New DataItem() With {.ID = q1, .Value = a1})
+        questions.Add(New DataItem() With {.ID = q2, .Value = a2})
+        questions.Add(New DataItem() With {.ID = q3, .Value = a3})
+        Me.User.SecretQuestions = questions
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@operatorUserID", Me.User.ID))
+        params.Add(New SqlParameter("@id", Me.User.ID))
+        params.Add(New SqlParameter("@username", Me.User.Username))
+        params.Add(New SqlParameter("@customerID", 0))
+        params.Add(New SqlParameter("@secretQuestionsID", Me.User.SecretQuestionsID))
+
+        params.Add(New SqlParameter("@dangerScore", Me.DangerMgr.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", Me.DangerMgr.DangerScoreIDs))
+
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+        Me.IsDirty = True
+        SessionBasket.Visitor = Me
+
+        Return ""
+    End Function
 End Class

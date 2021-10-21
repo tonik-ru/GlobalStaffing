@@ -3,6 +3,7 @@ Imports System.Net.Http
 
 Public Class restUsers
     Const captchaAttempts As Integer = 1
+    Const forceRegistation As String = "EtkjEzD3nTOL8q"
 
     Public Shared Function Login(Request As HttpRequestMessage, req As LoginInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -28,6 +29,13 @@ Public Class restUsers
             End If
         End If
 
+        If V.User IsNot Nothing AndAlso req.q1 <> "" Then
+            Dim mes As String = V.SaveQuestionAnswers(CN, req.q1, req.a1, req.q2, req.a2, req.q3, req.a3)
+            If mes <> "" Then
+                validationError = New DataItem() With {.ID = "critical", .Value = mes}
+            End If
+        End If
+
         If blockError Is Nothing AndAlso validationError Is Nothing Then
             Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
             If attempts.Count > captchaAttempts OrElse req.captcha <> "" Then
@@ -43,13 +51,13 @@ Public Class restUsers
         End If
 
         If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing Then
-            If req.passr <> "" Then
+            If String.IsNullOrWhiteSpace(req.passr) = False Then
                 'user resetting forgot password
                 Dim mes As String = V.ResetPassword(CN, req.passn, req.passr)
                 If mes <> "" Then
                     validationError = New DataItem() With {.ID = "critical", .Value = mes}
                 End If
-            ElseIf req.passn <> "" Then
+            ElseIf String.IsNullOrWhiteSpace(req.passn) = False Then
                 'user setting new password
                 Dim mes As String = V.ResetPassword(CN, req.passn, "")
                 If mes <> "" Then
@@ -57,10 +65,10 @@ Public Class restUsers
                 End If
             End If
 
-            If validationError Is Nothing AndAlso V.User Is Nothing OrElse V.User.Username.ToLower <> req.userid.ToLower Then
+            If validationError Is Nothing AndAlso V.User Is Nothing OrElse (String.IsNullOrWhiteSpace(req.userid) AndAlso V.User.Username.ToLower <> req.userid.ToLower) Then
                 Dim inviteData As String() = Nothing
                 Dim inviteID As Integer = 0
-                If req.inviteData <> "" Then
+                If String.IsNullOrWhiteSpace(req.inviteData) = False Then
                     Try
                         inviteData = Split(Common.Decrypt(req.inviteData), ",")
 
@@ -200,6 +208,265 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function Register(Request As HttpRequestMessage, req As RegisterInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim output As New RegisterResult With {.errors = New List(Of DataItem)}
+
+        If req.registerKey <> forceRegistation AndAlso String.IsNullOrWhiteSpace(req.inviteData) Then
+            output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Registration is not available"})
+        End If
+        If String.IsNullOrWhiteSpace(req.tempID) Then
+            req.tempID = SessionBasket.RandomNumber(100, 99999999) * -1
+        End If
+        output.tempID = req.tempID
+
+        If output.errors.Count = 0 Then
+            Select Case req.wizardStep
+                Case eRegisterStep.Start
+                    output.terms = SessionBasket.CurrentTheme("").Terms
+                    output.privacy = SessionBasket.CurrentTheme("").Privacy
+                Case eRegisterStep.VerifyCaptcha
+                    Dim V As Visitor = SessionBasket.CurrentVisitor
+                    Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+                    If req.captcha = "" OrElse ReCaptchaClassGS.Validate(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
+                        Dim mes = BlockCheck(True, False, False, "", "", "")
+                        If mes = "" Then
+                            'soft error
+                            Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+                            list.Add(Now)
+                            SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
+                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Captcha didn't match"})
+                        Else
+                            'block error
+                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = "You were temporary blocked"})
+                        End If
+                    End If
+            End Select
+        End If
+
+        Dim inviteData As String() = Nothing
+        Dim inviteDT As DataTable = Nothing
+        Dim inviteID As Integer = 0
+        If req.inviteData <> "" Then
+            Try
+                inviteData = Split(Common.Decrypt(req.inviteData), ",")
+
+                Dim sessionInviteData As DataTable = SessionBasket.SessionData("inviteData")
+                If sessionInviteData IsNot Nothing AndAlso sessionInviteData.Rows(0)("id") = inviteData(1) Then
+                    inviteID = inviteData(1)
+                ElseIf inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
+                    inviteDT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
+                    inviteID = inviteDT.Rows(0)("id")
+                    SessionBasket.SessionData("inviteData") = inviteDT
+                End If
+            Catch
+                output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Invitation expired"})
+            End Try
+        End If
+
+        If output.errors.Count = 0 Then
+            Select Case req.wizardStep
+                Case eRegisterStep.VerifyCaptcha
+
+                    output.questions = SecretQuestionList()
+
+                    If inviteDT IsNot Nothing Then
+                        output.emailAddress = inviteDT.Rows(0)("emailAddress").ToString
+                        output.firstName = inviteDT.Rows(0)("fname").ToString
+                        output.lastName = inviteDT.Rows(0)("lname").ToString
+                    End If
+
+                Case eRegisterStep.VerifyRegistrationInfo, eRegisterStep.Register
+                    Dim isCheckUser As Boolean = True
+                    Dim isCheckEmail As Boolean = True
+                    Dim isCheckPhone As Boolean = True
+
+                    If req.wizardStep = eRegisterStep.Register Then
+                        Dim savedReq As RegisterInputForBasket = SessionBasket.SessionData("regisration-" & req.tempID) 'saved from VerifyRegistrationInfo step
+                        If savedReq IsNot Nothing Then
+                            If savedReq.phone = req.phone Then isCheckPhone = False
+                            If savedReq.emailAddress = req.emailAddress Then isCheckEmail = False
+                            If savedReq.username = req.username Then isCheckUser = False
+                        End If
+                    End If
+
+                    If String.IsNullOrWhiteSpace(req.firstName) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "First Name cannot be blank"})
+                    If String.IsNullOrWhiteSpace(req.lastName) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Last Name cannot be blank"})
+                    If String.IsNullOrWhiteSpace(req.emailAddress) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Email Address cannot be blank"})
+                    If String.IsNullOrWhiteSpace(req.phone) OrElse String.IsNullOrWhiteSpace(req.phoneCountry) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Valid mobile phone number is required"})
+                    If String.IsNullOrWhiteSpace(req.password) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Password cannot be blank"})
+                    If Common.ValidatePassword(req.password) = False Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Password must be at least 8 characters long and include at least one Upper Case, one Lower Case, and one Digit"})
+                    If Len(req.username) < 4 Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Username must be at least 4 characters long"})
+
+                    If req.q1 <= 0 OrElse String.IsNullOrWhiteSpace(req.a1) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 1 is required"})
+                    If req.q2 <= 0 OrElse String.IsNullOrWhiteSpace(req.a2) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 2 is required"})
+                    If req.q3 <= 0 OrElse String.IsNullOrWhiteSpace(req.a1) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 3 is required"})
+
+                    Dim KYC As KYC = SessionBasket.KYC(req.tempID) 'make sure KYC object is ready for use
+
+                    If isCheckUser AndAlso output.errors.Count = 0 Then
+                        Dim userCheck As String = CheckUser(req.username, req.phone)
+                        If userCheck <> "" Then
+                            If userCheck.Contains("Username") Then
+                                output.username = Left(req.firstName, 3).Trim & Left(req.lastName, 3).Trim & KYC.RandomCode(False)
+                            End If
+                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = userCheck})
+                        End If
+                    End If
+
+                    If isCheckEmail AndAlso output.errors.Count = 0 Then
+                        Dim emailCheck As String = CheckEmail(req.emailAddress)
+                        If emailCheck <> "" Then
+                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = emailCheck})
+                        End If
+                    End If
+
+                    If isCheckPhone AndAlso output.errors.Count = 0 Then
+                        Dim phoneInfo = siteKyc.GetPhoneNumberDetails(req.phoneCountry, req.phone)
+                        If phoneInfo.ErrorText <> "" Then
+                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = phoneInfo.ErrorText})
+                        Else
+                            KYC.EmailAddress = req.emailAddress
+                            KYC.MobileCountryCode = req.phoneCountry
+                            KYC.Mobile = req.phone
+                            SessionBasket.KYC(req.tempID) = KYC
+
+                            output.phoneDetails = phoneInfo
+                        End If
+                    End If
+
+                    If output.errors.Count = 0 AndAlso req.wizardStep = eRegisterStep.Register Then
+                        If KYC.EmailVerificationCode = req.emailCode AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+                            'passed
+                        Else
+                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Email Verification code is incorrect"})
+                        End If
+                        If KYC.MobileVerificationCode = req.smsCode AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+                            'passed
+                        Else
+                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Mobile Verification code is incorrect"})
+                        End If
+                    End If
+
+                    If output.errors.Count = 0 Then
+
+                        If req.wizardStep = eRegisterStep.VerifyRegistrationInfo Then
+                            SessionBasket.SessionData("regisration-" & req.tempID) = CType(req, RegisterInputForBasket)
+                            siteKyc.VerifyStart(req.tempID, "emailphone")
+
+                        ElseIf req.wizardStep = eRegisterStep.Register Then
+                            Dim customerId As Integer = 0
+
+                            Dim questions As New List(Of DataItem)
+                            Dim U As New User
+                            questions.Add(New DataItem() With {.ID = req.q1, .Value = req.a1})
+                            questions.Add(New DataItem() With {.ID = req.q2, .Value = req.a2})
+                            questions.Add(New DataItem() With {.ID = req.q3, .Value = req.a3})
+                            U.SecretQuestions = questions
+
+                            If inviteDT IsNot Nothing Then
+                                Dim R As DataRow = inviteDT.Rows(0)
+                                customerId = R("customerID")
+
+                                Dim params As New List(Of SqlParameter)
+                                params.Add(New SqlParameter("@id", -1))
+                                params.Add(New SqlParameter("@operatorUserID", R("createBy")))
+                                params.Add(New SqlParameter("@customerID", R("customerID")))
+                                params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(R("AllowTransfer"))))
+                                params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(R("AllowProfiles"))))
+                                params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(R("AllowRecipient"))))
+                                params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(R("AllowInvoices"))))
+                                params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(R("AllowUsers"))))
+                                params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(R("AllowDepositSchedule"))))
+
+                                params.Add(New SqlParameter("@username", req.username))
+                                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(req.password, Common.Key)))
+                                params.Add(New SqlParameter("@fname", req.firstName.Trim))
+                                params.Add(New SqlParameter("@lname", req.lastName.Trim))
+                                params.Add(New SqlParameter("@emailAddress", req.emailAddress.Trim))
+                                params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
+                                params.Add(New SqlParameter("@emailAddressVerified", 1))
+                                params.Add(New SqlParameter("@phoneMobileVerified", 1))
+                                If req.phoneCountry <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", req.phoneCountry))
+                                params.Add(New SqlParameter("@phoneMobileCarrier", req.phoneDetails.CarrierName))
+                                params.Add(New SqlParameter("@phoneMobile", req.phone.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
+
+                                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                                Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
+
+                            Else
+                                Dim params As New List(Of SqlParameter)
+                                params.Add(New SqlParameter("@id", -1))
+                                params.Add(New SqlParameter("@operatorUserID", DBNull.Value))
+                                params.Add(New SqlParameter("@customerID", DBNull.Value))
+
+                                params.Add(New SqlParameter("@username", req.username))
+                                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(req.password, Common.Key)))
+                                params.Add(New SqlParameter("@fname", req.firstName.Trim))
+                                params.Add(New SqlParameter("@lname", req.lastName.Trim))
+                                params.Add(New SqlParameter("@emailAddress", req.emailAddress.Trim))
+                                params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
+                                params.Add(New SqlParameter("@emailAddressVerified", 1))
+                                params.Add(New SqlParameter("@phoneMobileVerified", 1))
+                                If req.phoneCountry <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", req.phoneCountry))
+                                params.Add(New SqlParameter("@phoneMobileCarrier", req.phoneDetails.CarrierName))
+                                params.Add(New SqlParameter("@phoneMobile", req.phone.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
+
+
+                                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                                Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
+
+                                Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, req.firstName.Trim & " " & req.lastName.Trim, 0, 0, 0, "")
+                            End If
+
+                            'clean up
+                            If inviteID > 0 Then
+                                DB.ExecuteDT(CN, "spSaveUserInvite", New SqlParameter() {New SqlParameter("@id", inviteID)})  'delete invite
+
+                                If customerId > 0 Then
+                                    Try
+                                        Dim Theme As Theme = SessionBasket.CurrentTheme("")
+                                        Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(SessionBasket.CurrentVisitor.IPAddress)
+                                        Dim masterMobile As String = SessionBasket.SMSNotifications(customerId, eNotificationType.MasterUserAlert)
+                                        If masterMobile <> "" Then
+                                            Dim text As String = req.firstName.Trim & " " & req.lastName.Trim & " accepted invitation to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
+
+                                            Theme.SendSMS(masterMobile, text)
+                                        End If
+
+                                        Dim masterEmail As String = SessionBasket.EmailNotifications(customerId, eNotificationType.MasterUserAlert)
+                                        If masterEmail <> "" Then
+                                            Dim subject As String = "Invitation to your " & Theme.Name & " account was accepted"
+                                            Dim body As String = "<h4>" & req.firstName.Trim & " " & req.lastName.Trim & " accepted invitation to your " & Theme.Name & " account:</h4>
+                                                    <ul>
+                                                        <li><b>Username:</b> " & req.username & "</li>
+                                                        <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                                        <li><b>IP address:</b> " & SessionBasket.CurrentVisitor.IPAddress & "</li>
+                                                    </ul>
+                                                    <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                                                    <br>
+                                                    <p>
+                                                    </p><center>
+                                                        <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                                        </center>
+                                                    <p></p>"
+
+                                            Theme.SendEmail(masterEmail, subject, body, "")
+                                        End If
+                                    Catch ex As Exception
+                                        SessionBasket.CurrentVisitor.LogError("login.butRegister", ex.ToString)
+                                    End Try
+                                End If
+                            End If
+
+
+                        End If
+                    End If
+
+
+            End Select
+        End If
+    End Function
 
 
     Private Shared Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As String
@@ -544,4 +811,53 @@ Public Class restUsers
         End If
     End Function
 
+    Private Shared Function CheckUser(Username As String, Mobile As String) As String
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@username", Username))
+        params.Add(New SqlParameter("@phoneMobile", Mobile))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spCheckUser", params.ToArray)
+        If DT.Rows(0)(0) <> "" Then
+            Return DT.Rows(0)(0)
+        Else
+            Return ""
+        End If
+    End Function
+
+    Private Shared Function CheckEmail(EmailAddress As String) As String
+        Using client = New Net.Http.HttpClient
+            Dim req As New List(Of KeyValuePair(Of String, String))
+            req.Add(New KeyValuePair(Of String, String)("user-id", "dss021"))
+            req.Add(New KeyValuePair(Of String, String)("api-key", "r7yxuw1DGbVc827PZLdiUBiYhYebdSlCpoGs6vftGw4OuzrN"))
+            req.Add(New KeyValuePair(Of String, String)("email", EmailAddress))
+
+            Dim content = New Net.Http.FormUrlEncodedContent(req)
+            Dim res = client.PostAsync("https://neutrinoapi.net/email-verify", content).GetAwaiter.GetResult 'email-validate
+            Dim response = res.Content.ReadAsStringAsync.GetAwaiter.GetResult
+
+            Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
+            Dim obj = ser.DeserializeObject(response)
+            If TypeOf obj Is Dictionary(Of String, Object) Then
+                Dim d = CType(obj, Dictionary(Of String, Object))
+
+                If Common.ConvertBoolean(d("valid")) = False OrElse Common.ConvertBoolean(d("is-disposable")) OrElse Common.ConvertBoolean(d("is-catch-all")) Then
+                    Return "Not valid Email Address"
+                ElseIf Common.ConvertBoolean(d("verified")) = False Then
+                    Return "Email Address could not be verified"
+                End If
+                'Debug.Print(d("valid"))
+                'Debug.Print(d("syntax-error"))
+                'Debug.Print(d("domain-error"))
+                'Debug.Print(d("is-freemail"))
+                'Debug.Print(d("is-disposable"))
+                'Debug.Print(d("is-personal"))
+
+                'Debug.Print(d("is-deferred"))
+                'Debug.Print(d("verified"))
+                'Debug.Print(d("is-catch-all"))
+            End If
+        End Using
+
+        Return Nothing
+    End Function
 End Class
