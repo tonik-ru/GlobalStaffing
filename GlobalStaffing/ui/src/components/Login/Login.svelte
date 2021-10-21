@@ -8,6 +8,7 @@
 	import { isMobile } from '../../services/tools';
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
 	import { createEventDispatcher } from 'svelte';
+	import {getCookie,deleteCookie,setCookie} from '../../services/utilities/cookie'
 	/*
 	Public Enum eLoginStatus As Integer
 		None = 0
@@ -62,11 +63,15 @@
 			if (loginObj.status == 38) {
 				companyList = loginObj.data;
 			}
+			setCookie("tLogin","1")
 			console.log(loginObj);
 		}
 	}
 
-	userLogin(); // check on load
+	let tLogin = getCookie("tLogin");
+	if (tLogin) {
+		userLogin(); // check on load
+	}
 	
 	const userLogoff = async () => {
 		const response = await fetch.POSTJSON("usersLogoff", {});
@@ -77,6 +82,7 @@
 		if (response.ok) {
 			loginObj = await response.json();
 			if (loginObj.status == 200) {
+				deleteCookie("tLogin");
 				if (window.location.pathname.toLowerCase().indexOf("/login")) {
 					window.location.href = loginObj.waitingURL;
 				} else {
