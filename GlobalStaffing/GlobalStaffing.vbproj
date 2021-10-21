@@ -1360,6 +1360,7 @@
     <Content Include="ui\src\components\modals\InvoicePay.svelte" />
     <Content Include="ui\src\components\elements\Countdown.svelte" />
     <Content Include="ui\src\components\Login\Login.svelte" />
+    <Content Include="ui\src\components\elements\Search.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

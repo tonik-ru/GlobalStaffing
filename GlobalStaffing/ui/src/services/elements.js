@@ -14,6 +14,7 @@ import Tabs from './../components/elements/Tabs.svelte';
 import Ticket from './../components/elements/Ticket.svelte';
 import Label from './../components/elements/Label.svelte';
 import Countdown from './../components/elements/Countdown.svelte';
+import Search from './../components/elements/Search.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -21,4 +22,24 @@ import DataGrid from './../components/elements/DataGrid.svelte';
 // HELPERS
 import Device from './../components/helpers/Device.svelte';
 
-export { Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, Toggle, ToggleGroup, SvgIcon, Link, Table, Tabs, Ticket, Label, Device, DataGrid, Countdown };
+export {
+    Button,
+    Input,
+    Context,
+    Dropdown,
+    DropdownGroup,
+    Modal,
+    TextArea,
+    Toggle,
+    ToggleGroup,
+    SvgIcon,
+    Link,
+    Table,
+    Tabs,
+    Ticket,
+    Label,
+    Device,
+    DataGrid,
+    Countdown,
+    Search
+};
