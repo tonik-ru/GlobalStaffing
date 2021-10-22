@@ -84,7 +84,7 @@ Public Class restUsers
                     End Try
                 End If
 
-                softError = V.Login(CN, req.userid, req.pass, req.fingerprint, inviteID)
+                softError = V.Login(CN, req.userid, req.pass, req.fingerprint, inviteID, req.lauc, req.lld, req.lad)
                 If softError.ID <> "" AndAlso softError.ID <> "1" Then
                     Dim mes = BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4)
                     If mes <> "" Then
@@ -198,11 +198,11 @@ Public Class restUsers
         Return res
     End Function
 
-    Public Shared Function Logoff(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function Logoff(Request As HttpRequestMessage, req As LogoffInput) As HttpResponseMessage
         SessionBasket.CurrentVisitor.User = Nothing
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
-        SessionBasket.Visitor.RecordLogoff()
+        SessionBasket.Visitor.RecordLogoff(req.lauc, req.lld)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res

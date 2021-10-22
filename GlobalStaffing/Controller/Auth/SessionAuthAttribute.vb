@@ -26,7 +26,9 @@ Namespace Controller.Auth
                 Return
             ElseIf SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                 context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired"))
-                SessionBasket.Visitor.RecordLogoff()
+                Dim C_lauc = HttpContext.Current.Request.Cookies("lauc")
+                Dim C_lld = HttpContext.Current.Request.Cookies("lld")
+                SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
                 Return
             End If
 

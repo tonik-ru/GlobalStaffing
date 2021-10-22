@@ -155,17 +155,15 @@ Public Class Visitor
     End Property
 
 
-    Public Sub RecordLogoff()
-        Dim C As Web.HttpCookie = HttpContext.Current.Request.Cookies("lauc")
-        If C IsNot Nothing Then
-            Dim text As String = Common.Decrypt(C.Value)
+    Public Sub RecordLogoff(lauc As String, lld As String)
+        If String.IsNullOrWhiteSpace(lauc) = False Then
+            Dim text As String = Common.Decrypt(lauc)
             Dim userID As Integer = Val(Split(text, "~")(0))
             Dim customerID As Integer = Val(Split(text, "~")(1))
             Dim dt As DateTime = DateTime.MinValue
 
-            Dim Cu As Web.HttpCookie = HttpContext.Current.Request.Cookies("lld")
-            If Cu IsNot Nothing Then
-                Dim parts = Split(Common.Decrypt(Cu.Value), "~")
+            If String.IsNullOrWhiteSpace(lld) = False Then
+                Dim parts = Split(Common.Decrypt(lld), "~")
                 Dim lastUserId As Integer = parts(1)
                 Dim lastLoginDt As DateTime = parts(0)
 
@@ -186,6 +184,7 @@ Public Class Visitor
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
 
+            Dim C As HttpCookie
             C = New Web.HttpCookie("lauc")
             C.Path += ";SameSite=Strict"
             C.Expires = Now.AddDays(-1)
@@ -251,7 +250,7 @@ Public Class Visitor
     '    Return PopulateUser(DS, Nothing)
     'End Function
 
-    Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer) As DataItem
+    Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer, lauc As String, lld As String, lad As String) As DataItem
 
         Dim matches As MatchCollection = Regex.Matches(Fingerprint, "(?<name>.+?)\=(?<value>.*?)(\Z|\&)")
         Dim data As New Dictionary(Of String, String)
@@ -323,14 +322,11 @@ Public Class Visitor
         End Try
 
 
-        Dim C As Web.HttpCookie
-        C = HttpContext.Current.Request.Cookies("lauc")
-        If C IsNot Nothing Then
+        If String.IsNullOrWhiteSpace(lauc) = False Then
             params.Add(New SqlParameter("@authorizedDevice", 1))
         End If
-        C = HttpContext.Current.Request.Cookies("lld")
-        If C IsNot Nothing Then
-            Dim parts = Split(Common.Decrypt(C.Value), "~")
+        If String.IsNullOrWhiteSpace(lld) = False Then
+            Dim parts = Split(Common.Decrypt(lld), "~")
             params.Add(New SqlParameter("@lastLoginDt", parts(0)))
             params.Add(New SqlParameter("@lastUserId", parts(1)))
         End If
@@ -408,11 +404,9 @@ Public Class Visitor
         Dim errors As DataItem = PopulateUser(DS, data)
 
         If errors.ID = "" Then
-
-            Dim C2 As Web.HttpCookie = Context.Request.Cookies("lad") 'authorizedDevice
-            If C2 IsNot Nothing Then
+            If String.IsNullOrWhiteSpace(lad) = False Then
                 Try
-                    Dim text As String = Common.Decrypt(C2.Value)
+                    Dim text As String = Common.Decrypt(lad)
                     Dim parts As String() = Split(text, "~")
                     Dim created As DateTime = parts(0)
                     Dim ipAddress As String = parts(1)
@@ -435,7 +429,7 @@ Public Class Visitor
                         Context.Response.Cookies.Remove("lad")
                     Catch ex2 As Exception
                     End Try
-                    C = New Web.HttpCookie("lad")
+                    Dim C As New Web.HttpCookie("lad")
                     C.Path += ";SameSite=Strict"
                     C.Expires = Now.AddDays(-1)
                     Context.Response.Cookies.Add(C)

@@ -346,6 +346,8 @@ Public Class Login
         Try
             Dim softError As DataItem = Nothing
             Dim blocked As Boolean = False
+            Dim C As Web.HttpCookie
+
 
             Dim V As Visitor = SessionBasket.CurrentVisitor
             Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
@@ -375,7 +377,7 @@ Public Class Login
                         If Request.QueryString("invite") <> "" Then
                             inviteData = Split(Common.Decrypt(Request.QueryString("invite")), ",")
                         ElseIf Request.Cookies("invite") IsNot Nothing Then
-                            Dim C As HttpCookie = Request.Cookies("invite")
+                            C = Request.Cookies("invite")
                             inviteData = Split(Common.Decrypt(C.Item("data")), ",")
                         End If
 
@@ -387,7 +389,14 @@ Public Class Login
                 Catch
                 End Try
 
-                softError = V.Login(CN, txtUsername.Text, txtPassword.Text, hFinger.Value, inviteID)
+                Dim lauc As String = "", lad As String = "", lld As String = ""
+                C = HttpContext.Current.Request.Cookies("lauc")
+                If C IsNot Nothing Then lauc = C.Value
+                C = HttpContext.Current.Request.Cookies("lld")
+                If C IsNot Nothing Then lld = C.Value
+                C = Context.Request.Cookies("lad") 'authorizedDevice
+                If C IsNot Nothing Then lad = C.Value
+                softError = V.Login(CN, txtUsername.Text, txtPassword.Text, hFinger.Value, inviteID, lauc, lld, lad)
                 If softError.ID <> "" AndAlso softError.ID <> "1" Then
                     If BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4) = False Then
                         blocked = True
@@ -407,7 +416,7 @@ Public Class Login
                         Response.Cookies.Remove("invite")
                     Catch ex As Exception
                     End Try
-                    Dim C As New Web.HttpCookie("invite")
+                    C = New Web.HttpCookie("invite")
                     C.Path += ";SameSite=Strict"
                     C.Expires = Now.AddDays(-1)
                     Response.Cookies.Add(C)
@@ -422,7 +431,7 @@ Public Class Login
                         Response.Cookies.Remove("lad")
                     Catch ex As Exception
                     End Try
-                    Dim C As New Web.HttpCookie("lad")
+                    C = New Web.HttpCookie("lad")
                     C.Path += ";SameSite=Strict"
                     C.Expires = Now.AddDays(-1)
                     Response.Cookies.Add(C)

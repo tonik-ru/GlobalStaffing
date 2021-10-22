@@ -1154,6 +1154,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="AmountSuffixDigits" type="xs:int" />
       <xs:element minOccurs="0" name="Asset" nillable="true" type="tns:AssetInfo" />
+      <xs:element minOccurs="0" name="Decimals" type="xs:int" />
       <xs:element minOccurs="0" name="ExpireDate" type="xs:dateTime" />
       <xs:element minOccurs="0" name="ExtraChargePercent" type="xs:double" />
     </xs:sequence>

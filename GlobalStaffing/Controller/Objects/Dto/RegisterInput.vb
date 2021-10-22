@@ -2,8 +2,9 @@
     Public Property wizardStep As eRegisterStep
     Public Property registerKey As String
     Public Property tempID As String
-
     Public Property inviteData As String
+    Public Property phoneDetails As siteKyc.PhoneDetail
+
     Public Property captcha As String
 
     Public Property emailAddress As String
@@ -13,7 +14,6 @@
     Public Property phone As String
     Public Property username As String
     Public Property password As String
-    Public Property phoneDetails As siteKyc.PhoneDetail
     Public Property q1 As Integer
     Public Property q2 As Integer
     Public Property q3 As Integer

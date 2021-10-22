@@ -93,14 +93,18 @@ Public Class Global_asax
                     SessionBasket.Visitor = SessionBasket.Visitor
 
                     Web.HttpContext.Current.Items("sessionExpire") = 1
-                    SessionBasket.Visitor.RecordLogoff()
+                    Dim C_lauc = HttpContext.Current.Request.Cookies("lauc")
+                    Dim C_lld = HttpContext.Current.Request.Cookies("lld")
+                    SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
                 ElseIf Request.Url.AbsolutePath.ToLower.StartsWith("/api/site/") = False AndAlso
                         Request.Url.AbsolutePath.ToLower.StartsWith("/api/sumsub/") = False AndAlso
                     Request.Params("action") = "" Then
                     Context.Session.Item("hit") = Now
 
                     If SessionBasket.CurrentVisitor.User Is Nothing Then
-                        SessionBasket.Visitor.RecordLogoff()
+                        Dim C_lauc = HttpContext.Current.Request.Cookies("lauc")
+                        Dim C_lld = HttpContext.Current.Request.Cookies("lld")
+                        SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
                     End If
                 End If
 
@@ -110,7 +114,9 @@ Public Class Global_asax
                 ElseIf Request.Params("action") <> "" Then
                     If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                         Web.HttpContext.Current.Items("sessionExpire") = 1
-                        SessionBasket.Visitor.RecordLogoff()
+                        Dim C_lauc = HttpContext.Current.Request.Cookies("lauc")
+                        Dim C_lld = HttpContext.Current.Request.Cookies("lld")
+                        SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
                     End If
                 ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
                     Response.Redirect("~/Login", True)

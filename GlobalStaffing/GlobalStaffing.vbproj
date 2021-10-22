@@ -995,6 +995,7 @@
     <Compile Include="Controller\Objects\Dto\GetRecipientsResult.vb" />
     <Compile Include="Controller\Objects\Dto\LoginInput.vb" />
     <Compile Include="Controller\Objects\Dto\LoginResult.vb" />
+    <Compile Include="Controller\Objects\Dto\LogoffInput.vb" />
     <Compile Include="Controller\Objects\Dto\RegisterInput.vb" />
     <Compile Include="Controller\Objects\Dto\RegisterResult.vb" />
     <Compile Include="Controller\Objects\Dto\RequestInvoicePaymentInput.vb" />

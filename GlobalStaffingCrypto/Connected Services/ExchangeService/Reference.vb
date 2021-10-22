@@ -8274,6 +8274,9 @@ Namespace ExchangeService
         Private AssetField As ExchangeService.AssetInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private DecimalsField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExpireDateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -8311,6 +8314,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.AssetField, value) <> true) Then
                     Me.AssetField = value
                     Me.RaisePropertyChanged("Asset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Decimals() As Integer
+            Get
+                Return Me.DecimalsField
+            End Get
+            Set
+                If (Me.DecimalsField.Equals(value) <> true) Then
+                    Me.DecimalsField = value
+                    Me.RaisePropertyChanged("Decimals")
                 End If
             End Set
         End Property
