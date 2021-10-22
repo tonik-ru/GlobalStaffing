@@ -161,40 +161,39 @@ Public Class KYC
         params.Add(New SqlParameter("@rejectMessage", RejectMessage))
         params.Add(New SqlParameter("@RejectRequest", RejectRequest))
         If Dob > #1/1/1900# Then params.Add(New SqlParameter("@dob", Dob))
-        params.Add(New SqlParameter("@ssn", SSN))
-        params.Add(New SqlParameter("@ssnID", SsnID))
-        params.Add(New SqlParameter("@countryCode", CountryCode))
-        params.Add(New SqlParameter("@address1", Address1))
-        params.Add(New SqlParameter("@address2", Address2))
-        params.Add(New SqlParameter("@city", City))
-        params.Add(New SqlParameter("@state", State))
-        params.Add(New SqlParameter("@postalCode", PostalCode))
-        params.Add(New SqlParameter("@occupation", Occupation))
-        params.Add(New SqlParameter("@grossIncome", GrossIncome))
-        params.Add(New SqlParameter("@IncomeSource", IncomeSource))
-        params.Add(New SqlParameter("@accountPurpose", AccountPurpose))
-        params.Add(New SqlParameter("@DepositVolume", DepositVolume))
-        params.Add(New SqlParameter("@DepositNumber", DepositNumber))
-        params.Add(New SqlParameter("@WithdrawVolume", WithdrawVolume))
-        params.Add(New SqlParameter("@withdrawNumber", WithdrawNumber))
-        params.Add(New SqlParameter("@bankRoutingNum", BankRoutingNum))
-        params.Add(New SqlParameter("@bankAccountNum", BankAccountNum))
-        params.Add(New SqlParameter("@bankAccounType", BankAccounType))
-        params.Add(New SqlParameter("@bankNotes", BankNotes))
-        params.Add(New SqlParameter("@electronicSignature1", ElectronicSignature1))
-        params.Add(New SqlParameter("@electronicSignature2", ElectronicSignature2))
-        params.Add(New SqlParameter("@legalName", LegalName))
-        params.Add(New SqlParameter("@companyType", CompanyType))
-        params.Add(New SqlParameter("@taxID", TaxID))
-        params.Add(New SqlParameter("@website", Website))
-        If BusinessDate > DateTime.MinValue Then params.Add(New SqlParameter("@businessDate", BusinessDate))
-        params.Add(New SqlParameter("@publicBusiness", PublicBusiness))
-        params.Add(New SqlParameter("@beneficialOwners", Join(BeneficialOwners.ToArray, ",")))
-        params.Add(New SqlParameter("@OperatingAddress", OperatingAddress))
+        If SSN <> "" Then params.Add(New SqlParameter("@ssn", SSN))
+        If SsnID <> "" Then params.Add(New SqlParameter("@ssnID", SsnID))
+        If CountryCode <> "" Then params.Add(New SqlParameter("@countryCode", CountryCode))
+        If Address1 <> "" Then params.Add(New SqlParameter("@address1", Address1))
+        If Address2 <> "" Then params.Add(New SqlParameter("@address2", Address2))
+        If City <> "" Then   params.Add(New SqlParameter("@city", City))
+        If State <> "" Then params.Add(New SqlParameter("@state", State))
+        If PostalCode <> "" Then params.Add(New SqlParameter("@postalCode", PostalCode))
+        If Occupation <> "" Then params.Add(New SqlParameter("@occupation", Occupation))
+        If GrossIncome <> "" Then params.Add(New SqlParameter("@grossIncome", GrossIncome))
+        If IncomeSource <> "" Then params.Add(New SqlParameter("@IncomeSource", IncomeSource))
+        If AccountPurpose <> "" Then params.Add(New SqlParameter("@accountPurpose", AccountPurpose))
+        If DepositVolume <> "" Then params.Add(New SqlParameter("@DepositVolume", DepositVolume))
+        If DepositNumber <> "" Then params.Add(New SqlParameter("@DepositNumber", DepositNumber))
+        If WithdrawVolume <> "" Then params.Add(New SqlParameter("@WithdrawVolume", WithdrawVolume))
+        If WithdrawNumber <> "" Then params.Add(New SqlParameter("@withdrawNumber", WithdrawNumber))
+        If BankRoutingNum <> "" Then params.Add(New SqlParameter("@bankRoutingNum", BankRoutingNum))
+        If BankAccountNum <> "" Then params.Add(New SqlParameter("@bankAccountNum", BankAccountNum))
+        If BankAccounType <> "" Then params.Add(New SqlParameter("@bankAccounType", BankAccounType))
+        If BankNotes <> "" Then params.Add(New SqlParameter("@bankNotes", BankNotes))
+        If ElectronicSignature1 <> "" Then params.Add(New SqlParameter("@electronicSignature1", ElectronicSignature1))
+        If ElectronicSignature2 <> "" Then params.Add(New SqlParameter("@electronicSignature2", ElectronicSignature2))
+        If LegalName <> "" Then params.Add(New SqlParameter("@legalName", LegalName))
+        If CompanyType <> "" Then params.Add(New SqlParameter("@companyType", CompanyType))
+        If TaxID <> "" Then params.Add(New SqlParameter("@taxID", TaxID))
+        If Website <> "" Then params.Add(New SqlParameter("@website", Website))
+        If BusinessDate <> "" Then If BusinessDate > DateTime.MinValue Then params.Add(New SqlParameter("@businessDate", BusinessDate))
+        If PublicBusiness <> "" Then params.Add(New SqlParameter("@publicBusiness", PublicBusiness))
+        If BeneficialOwners IsNot Nothing AndAlso BeneficialOwners.Count > 0 Then params.Add(New SqlParameter("@beneficialOwners", Join(BeneficialOwners.ToArray, ",")))
+        If OperatingAddress <> "" Then params.Add(New SqlParameter("@OperatingAddress", OperatingAddress))
 
         params.Add(New SqlParameter("@userLockFlag", lockUser))
         params.Add(New SqlParameter("@customerLockFlag", lockCustomer))
-
 
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveKYC", params.ToArray)
@@ -368,6 +367,8 @@ Public Class kycView1
     Public Property sumSubToken As String
     Public Property sumSubURL As String
 
+    Public Property newssn As String 'writeOnly
+
     Public Property id As Long
     Public Property applicantID As String
     Public Property createDate As DateTime
@@ -435,6 +436,9 @@ Public Class kycView1
         Me.rejectRequest = kyc.RejectRequest
         Me.dob = kyc.Dob
         Me.ssn = kyc.SSN
+        If kyc.SsnID <> "" Then
+            ssnID = "exists"
+        End If
         Me.countryCode = kyc.CountryCode
         Me.address1 = kyc.Address1
         Me.address2 = kyc.Address2
@@ -476,4 +480,72 @@ Public Class kycView1
         Me.emailVerified = kyc.EmailAddress
         Me.mobileVerified = kyc.MobileVerified
     End Sub
+
+    Public Function GetKYC() As KYC
+        Dim out As New KYC
+        Dim savedKYC As KYC = SessionBasket.KYC(Me.id)
+
+        out.id = Me.id
+        out.applicantID = Me.applicantID
+        out.createDate = Me.createDate
+        out.rejectDate = Me.rejectDate
+        out.approveDate = Me.rejectDate
+        out.rejectMessage = Me.rejectMessage
+        out.rejectRequest = Me.rejectRequest
+        out.dob = Me.dob
+        out.ssn = Me.ssn
+        out.countryCode = Me.countryCode
+        out.address1 = Me.address1
+        out.address2 = Me.address2
+        out.city = Me.city
+        out.state = Me.state
+        out.postalCode = Me.postalCode
+        out.occupation = Me.occupation
+        out.grossIncome = Me.grossIncome
+        out.incomeSource = Me.incomeSource
+        out.accountPurpose = Me.accountPurpose
+        out.depositVolume = Me.depositVolume
+        out.depositNumber = Me.depositNumber
+        out.withdrawVolume = Me.withdrawVolume
+        out.withdrawNumber = Me.withdrawNumber
+        out.bankRoutingNum = Me.bankRoutingNum
+        out.bankAccountNum = Me.bankAccountNum
+        out.bankAccounType = Me.bankAccounType
+        out.bankNotes = Me.bankNotes
+        out.electronicSignature1 = Me.electronicSignature1
+        out.electronicSignature2 = Me.electronicSignature2
+        out.legalName = Me.legalName
+        out.companyType = Me.companyType
+        out.taxID = Me.taxID
+        out.website = Me.website
+        out.businessDate = Me.businessDate
+        out.publicBusiness = Me.publicBusiness
+        out.beneficialOwners = Me.beneficialOwners
+        out.operatingAddress = Me.operatingAddress
+        out.Documents = Me.documents.Select(Function(x) New KYCdoc With {.ID = x.ID, .typeID = x.Value}).ToList
+
+        out.userID = Me.userID
+        out.customerID = Me.customerID
+        out.businessAccountType = Me.businessAccountType
+        out.firstName = Me.firstName
+        out.lastName = Me.lastName
+        out.emailAddress = Me.emailAddress
+        out.mobile = Me.mobile
+        out.mobileCountryCode = Me.mobileCountryCode
+        out.emailVerified = Me.emailAddress
+        out.MobileVerified = Me.mobileVerified
+
+        If String.IsNullOrEmpty(Me.newssn) = False AndAlso Me.newssn.Length > 8 AndAlso String.IsNullOrEmpty(savedKYC.SsnID) Then
+            Dim vault As New VaultClient.DataManager(Nothing) With {
+                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            Dim temp As VaultClient.IStorageKey = vault.AddString(Me.newssn)
+            out.SsnID = temp.EncodedKey
+            out.SSN = "**** " & Right(Me.newssn, 4)
+        End If
+
+        Return out
+    End Function
 End Class

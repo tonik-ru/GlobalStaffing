@@ -514,6 +514,30 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function SaveKYC(Request As HttpRequestMessage, kyc As kycView1) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim oldID As Integer = kyc.id
+
+        Dim fullKYC = kyc.GetKYC
+        fullKYC.Save(CN)
+
+        SessionBasket.KYC(oldID) = Nothing
+        If oldID < 0 Then
+            Dim V As Visitor = SessionBasket.CurrentVisitor
+            Dim U As User = V.User
+            Dim C As Customer = V.ActiveCustomer
+
+            If kyc.kycMode = eKYCMode.User Then
+                U.KYCid = kyc.id
+            ElseIf kyc.kycMode = eKYCMode.Customer Then
+                U.KYCid = kyc.id
+                C.KYCid = kyc.id
+            End If
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.CurrentVisitor
+        End If
+        SessionBasket.KYC(kyc.id) = fullKYC
+    End Function
     '---------------------------------------
 
     Private Shared Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As String

@@ -33,13 +33,16 @@ Public Class InvoicePaymentMapper
                 Dim rr = Await client.GetExchangeTaskStatusesAsync(r).ConfigureAwait(False)
                 For Each result In rr.Result
                     If result.State = ExchangeService.ExchangeTaskState.Completed Then
-                        Dim rIvoice = DS.Tables(0).Select("id=" & result.ExchangeTaskId)(0)
+                        Dim rInvoice = DS.Tables(0).Select("taskID=" & result.ExchangeTaskId)(0)
+
+                        Dim coin = (Await GetCoinList.ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode = rInvoice("toCoinCode") AndAlso x.Network = rInvoice("toNetwork"))
+                        Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USDC", result.Withdrawals(0).Amount).ConfigureAwait(False)
 
                         Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@invoiceID", rIvoice("id")))
-                        params.Add(New SqlParameter("@toWallet", rIvoice("toWallet")))
+                        params.Add(New SqlParameter("@invoiceID", rInvoice("id")))
+                        params.Add(New SqlParameter("@toWallet", rInvoice("toWallet")))
                         params.Add(New SqlParameter("@txID", result.Withdrawals(0).TxId))
-                        params.Add(New SqlParameter("@amount", result.Withdrawals(0).Amount))
+                        params.Add(New SqlParameter("@amountFiat", amountFiat))
 
                         Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveInvoicePaymentMapping", params.ToArray).ConfigureAwait(False)
                     End If

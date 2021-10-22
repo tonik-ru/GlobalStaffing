@@ -693,6 +693,13 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth>
+    Public Function saveKYC(<FromBody> req As kycView1) As HttpResponseMessage
+        Return restUsers.SaveKYC(Request, req)
+    End Function
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function usersEdit() As HttpResponseMessage
         Return siteUsers.Edit(Request)
     End Function
