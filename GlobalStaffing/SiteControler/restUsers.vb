@@ -537,6 +537,10 @@ Public Class restUsers
             SessionBasket.Visitor = SessionBasket.CurrentVisitor
         End If
         SessionBasket.KYC(kyc.id) = fullKYC
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New kycView1(fullKYC)), Encoding.UTF8, "application/json")
+        Return res
     End Function
 
 

@@ -436,9 +436,6 @@ Public Class kycView1
         Me.rejectRequest = kyc.RejectRequest
         Me.dob = kyc.Dob
         Me.ssn = kyc.SSN
-        If kyc.SsnID <> "" Then
-            ssnID = "exists"
-        End If
         Me.countryCode = kyc.CountryCode
         Me.address1 = kyc.Address1
         Me.address2 = kyc.Address2
