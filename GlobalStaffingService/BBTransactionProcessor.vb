@@ -34,8 +34,12 @@ Public Class BBTransactionProcessor
 
         Task.Run(Async Function()
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
-
-                     rCoin = coinList.FindCoin(T.fromCoinCode, T.Network)
+                     Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID=""" & T.fromAddress & """")
+                     If drows.Length > 0 Then
+                         rCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
+                     Else
+                         rCoin = coinList.FindCoin(T.fromCoinCode, T.Network)
+                     End If
                      If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.fromCoinCode")
 
                      bbCoin = coinList.FindCoin(rCoin.bbCoinCode, "BB")
