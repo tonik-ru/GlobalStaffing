@@ -130,7 +130,12 @@
 			if (r.status == 200) {
 				deleteCookie("tLogin");
 				if (window.location.pathname.toLowerCase().indexOf("/login")) {
-					window.location.href = r.waitingURL;
+					import ('../../components/loaders/FullpageLoader').then(res => {
+						res.default();
+						setTimeout(() => {
+							window.location.href = r.waitingURL;
+						}, 200);
+					});
 				} else {
 					dispatch("success");
 				}
