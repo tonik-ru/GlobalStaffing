@@ -123,13 +123,14 @@
 	}
 
 	const selectCustomer = async (id) => {
-		const response = await fetch.POSTJSON("usersLogin", {userid:user, pass:pass, fingerprint:fp, customerID:id});
+		passObj["customerID"] = id;
+		const response = await fetch.POSTJSON("usersLogin", passObj);
 		if (response.ok) {
-			loginObj = await response.json();
-			if (loginObj.status == 200) {
+			let r = await response.json();
+			if (r.status == 200) {
 				deleteCookie("tLogin");
 				if (window.location.pathname.toLowerCase().indexOf("/login")) {
-					window.location.href = loginObj.waitingURL;
+					window.location.href = r.waitingURL;
 				} else {
 					dispatch("success");
 				}
