@@ -117,8 +117,8 @@
 
 	const submit2FA = async () => {
 		passObj["twoFA"] = two2faCode;
-		ask2FA = false;
 		await userLogin(passObj);
+		ask2FA = false;
 		delete passObj["twoFA"];
 	}
 
@@ -197,7 +197,7 @@
 					<p class="db fs90 text-center">Use this code in your Google Authenticator App to generate a token.</p>
 					<div class="_2faTokenB AlignCenter dt">
 						<div class="d-flex justify-content-center mb-3">
-							<Input placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" bind:this={_2faBox} />
+							<Input placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" bind:this={_2faBox} onKeyUp={(e)=> {e.key == "Enter" ? submit2FA() : undefined} } />
 							<Button text="Login" size="xl" className="btl0 bbl0" onClick={submit2FA} />
 						</div>
 						<div class="d-flex align-items-center justify-content-center">
