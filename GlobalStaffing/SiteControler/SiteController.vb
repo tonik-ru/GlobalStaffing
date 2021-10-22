@@ -679,6 +679,17 @@ Public Class SiteController
         Return restUsers.Register(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute>
+    Public Function saveCustomerPin(<FromBody> req As SaveCustomerPinInput) As HttpResponseMessage
+        Return restUsers.SaveCustomerPin(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute>
+    Public Function saveCustomerGroup(<FromBody> req As SaveCustomerGroupInput) As HttpResponseMessage
+        Return restUsers.SaveCustomerGroup(Request, req)
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth>

@@ -999,6 +999,8 @@
     <Compile Include="Controller\Objects\Dto\RegisterInput.vb" />
     <Compile Include="Controller\Objects\Dto\RegisterResult.vb" />
     <Compile Include="Controller\Objects\Dto\RequestInvoicePaymentInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveCustomerGroupInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveCustomerPinInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveSelectedInvoicePaymentInput.vb" />

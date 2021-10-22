@@ -1,6 +1,6 @@
 {
   "extends": "@tsconfig/svelte/tsconfig.json",
 
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "../Controller/Objects/Dto/SaveCustomerPinInput.vb"],
   "exclude": ["node_modules/*", "__sapper__/*", "public/*"]
 }

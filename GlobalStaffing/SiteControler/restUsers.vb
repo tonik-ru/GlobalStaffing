@@ -470,6 +470,51 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function SaveCustomerPin(Request As HttpRequestMessage, req As SaveCustomerPinInput) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = ID)
+        Dim U As User = SessionBasket.CurrentVisitor.User
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@userID", U.ID))
+        params.Add(New SqlParameter("@customerID", req.id))
+        params.Add(New SqlParameter("@pin", req.pinned))
+
+        Dim dt As DataTable = DB.ExecuteDT(CN, "spSavePreferedCustomer", params.ToArray)
+
+        C.PreferedCustomer = req.pinned
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function SaveCustomerGroup(Request As HttpRequestMessage, req As SaveCustomerGroupInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = req.id)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@tag", req.groupName.Replace(" ", "")))
+
+        params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+        Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        C.Tag = req.groupName.Replace(" ", "")
+        C.TimeStamp = dt.Rows(0).Item("timeStamp")
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    '---------------------------------------
 
     Private Shared Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As String
         Dim blockMessage As String = ""
