@@ -176,8 +176,8 @@
 			<div class="_login d-flex flex-column align-content-center align-items-center w100">
 				<img class="logo mb-3" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
 				<div class="w100">
-					<Input placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="lg" bind:this={_userNameBox} autoFocus />
-					<Input type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="lg" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
+					<Input placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
+					<Input type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
 					<p class="loginNote">Never share your login credentials with anyone else.</p>
 					<Button text="Login" kind="primary" size="lg" className="w100" onClick={userLogin} />
 				</div>
