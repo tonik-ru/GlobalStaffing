@@ -29,7 +29,7 @@ Public Class restUsers
             End If
         End If
 
-        If V.User IsNot Nothing AndAlso req.q1 >= 0 Then
+        If V.User IsNot Nothing AndAlso req.q1 > 0 Then
             Dim mes As String = V.SaveQuestionAnswers(CN, req.q1, req.a1, req.q2, req.a2, req.q3, req.a3)
             If mes <> "" Then
                 validationError = New DataItem() With {.ID = "critical", .Value = mes}
