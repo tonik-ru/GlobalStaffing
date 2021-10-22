@@ -475,7 +475,7 @@ Public Class restUsers
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = ID)
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = req.id)
         Dim U As User = SessionBasket.CurrentVisitor.User
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@userID", U.ID))
@@ -538,6 +538,9 @@ Public Class restUsers
         End If
         SessionBasket.KYC(kyc.id) = fullKYC
     End Function
+
+
+
     '---------------------------------------
 
     Private Shared Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As String
