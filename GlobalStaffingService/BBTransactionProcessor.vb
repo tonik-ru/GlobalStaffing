@@ -34,7 +34,7 @@ Public Class BBTransactionProcessor
 
         Task.Run(Async Function()
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
-                     Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID=""" & T.fromAddress & """")
+                     Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'")
                      If drows.Length > 0 Then
                          rCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
                      Else
