@@ -46,25 +46,62 @@
 	let storeSettings = new StoreSettings;
 	let themeID = storeSettings["hTheme"];
 
+	let _userNameBox;
 	let user;
 	let pass;
 	let fp;
 	let loginObj;
 	let companyList;
 	let companyFilter;
+	let lad;
+	let lauc;
+	let lld;
+	let ask2FA = false;
+	let _2faBox;
+	let two2faCode;
 
-	const userLogin = async () => {
-		if (collectFingerprint()) {
-			fp = collectFingerprint()
+	let passObj = {};
+	const userLogin = async (object?) => {
+		if (object) {
+			passObj = object;
 		}
-		const response = await fetch.POSTJSON("usersLogin", {userid:user, pass:pass, fingerprint:fp});
+		if (user && pass) {
+			passObj["userid"] = user;
+			passObj["pass"] = pass;
+		}
+		if (!passObj["fingerprint"] && collectFingerprint()) {
+			fp = collectFingerprint();
+			passObj["fingerprint"] = fp;
+		}
+		
+		const response = await fetch.POSTJSON("usersLogin", passObj);
 		if (response.ok) {
 			loginObj = await response.json();
+
+			if (!passObj["lad"] && loginObj["lad"]) {
+				passObj["lad"] = loginObj["lad"]
+			}
+			if (!passObj["lauc"] && loginObj["lauc"]) {
+				passObj["lauc"] = loginObj["lauc"]
+			}
+			if (!passObj["lld"] && loginObj["lld"]) {
+				passObj["lld"] = loginObj["lld"]
+			}
+
+			// COMPANY LIST
 			if (loginObj.status == 38) {
 				companyList = loginObj.data;
 			}
+
+			// 2FA
+			if (loginObj.status == 20) {
+				ask2FA = true;
+			}
+
 			setCookie("tLogin","1")
 			console.log(loginObj);
+		} else {
+
 		}
 	}
 
@@ -75,6 +112,14 @@
 	
 	const userLogoff = async () => {
 		const response = await fetch.POSTJSON("usersLogoff", {});
+		loginObj = undefined;
+	}
+
+	const submit2FA = async () => {
+		passObj["twoFA"] = two2faCode;
+		ask2FA = false;
+		await userLogin(passObj);
+		delete passObj["twoFA"];
 	}
 
 	const selectCustomer = async (id) => {
@@ -131,7 +176,7 @@
 			<div class="_login d-flex flex-column align-content-center align-items-center w100">
 				<img class="logo mb-3" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
 				<div class="w100">
-					<Input placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="lg" />
+					<Input placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="lg" bind:this={_userNameBox} autoFocus />
 					<Input type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="lg" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
 					<p class="loginNote">Never share your login credentials with anyone else.</p>
 					<Button text="Login" kind="primary" size="lg" className="w100" onClick={userLogin} />
@@ -142,14 +187,37 @@
 			</div>
 		{/if}
 
+		<!-- 2FA -->
+		{#if loginObj && ask2FA}
+			<div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+				<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
+				<hr class="w100 m0 p0"/>
+				<div class="w100 p30">
+					<h6 class="AlignCenter">Enter Your Token</h6>
+					<p class="db fs90 text-center">Use this code in your Google Authenticator App to generate a token.</p>
+					<div class="_2faTokenB AlignCenter dt">
+						<div class="d-flex justify-content-center mb-3">
+							<Input placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" bind:this={_2faBox} />
+							<Button text="Login" size="xl" className="btl0 bbl0" onClick={submit2FA} />
+						</div>
+						<div class="d-flex align-items-center justify-content-center">
+							<input id="rDevice" type="checkbox" />
+							<label for="rDevice">Remember this device</label>
+						</div>
+					</div>
+				</div>
+			</div>
+			<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={userLogoff} />
+		{/if}
+
 		<!-- SELECT COMPANY -->
-		{#if companyList}
+		{#if loginObj && companyList}
 		<div class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r">
 			<div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
 				<h6 class="mb0">Choose a Company</h6>
-				<div class="flex">
+				<div class="d-flex">
 					<Dropdown placeholder="Filter by Group" forceDefault={[{"text":"All", "value":""}]} items={companyList.groups} bind:selectedValue={companyFilter}/>
-					<Search elementId="companyList" childDiv="company_btn_i" parentDiv="company_btn_i" />
+					<Search elementId="companyList" childDiv="company_btn_i" parentDiv="company_btn" />
 				</div>
 			</div>
 			<div id="companyList" class="companyList w100 p20">
@@ -219,5 +287,9 @@
 	:global(.c_pin) {margin-left:15px; opacity: 0;}
 	:global(.companyList ul li > div:hover .c_pin, .c_pin.active) {opacity:0.3;}
 	:global(.c_pin:hover) {opacity:1 !important;}
+
+	._2fa {max-width: 500px;}
+	._2faTokenB {max-width:310px;}
+	:global(._2faTokenB button) {min-width: 100px;}
 </style>
 

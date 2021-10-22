@@ -49,7 +49,7 @@
 
 </script>
 
-<div class="recSearchWrp mt-4">
+<div class="bbSearch recSearchWrp">
   <span>
     {#if isSearching}
       <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />

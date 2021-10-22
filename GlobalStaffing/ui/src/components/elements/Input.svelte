@@ -35,6 +35,7 @@
     export let ref = null;
     export let required = undefined;
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
+    export let autoFocus = false;
     /* End element options */
 
     let error= false;
@@ -127,6 +128,7 @@
     aria-current={isDate?"date": undefined}
     aria-required={required}
     aria-valuemax={max || undefined}
+    autofocus={autoFocus || undefined}
     {...$$restProps}
     />
 </div>

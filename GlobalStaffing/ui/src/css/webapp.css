@@ -533,6 +533,7 @@ html.no-touch .btn-primary.wire:hover { color: white; background: var(--bg-prima
 html.no-touch .btn.white.wire:hover { background: white; border-color: white; color: black; }
 
 .btn-lg {height: 45px;}
+.btn-xl {height: 50px; font-size:16px;}
 
 .btn-white {background: white; color: var(--text-color);}
 .btn-default { background: var(--bg-default); color: var(--text-color); }
@@ -609,10 +610,11 @@ html.no-touch .btn.white.wire:hover { background: white; border-color: white; co
 .input-group > div:not(:first-child) > .form-control {border-top-left-radius: 0; border-bottom-left-radius: 0;}
 .input-group > div:not(:last-child) > .form-control {border-top-right-radius: 0; border-bottom-right-radius: 0;}
 
-
-input.lg, input.form-control.lg { padding: 10px 15px 10px 15px; height: 45px; font-size: 14px; font-weight: 600; line-height: 16px; border: 1px solid var(--border-color); color: black; }
-input.s__2, input.form-control.s__2 { padding: 10px 15px 10px 15px; height: 45px; font-size: 14px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 12px -8px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
-input.s__2.tiny, input.form-control.s__2.tiny { padding: 6px 10px; height: 38px; font-size: 14px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 10px -9px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
+input.lg, input.xl, input.form-control.lg { padding: 10px 15px 10px 15px; font-size: 14px; font-weight: 400; line-height: 16px; border: 1px solid var(--border-color); color: var(--text-color); }
+input.lg, input.form-control.lg {height: 45px;}
+input.xl {height:50px; font-size: 16px;}
+input.s__2, input.form-control.s__2 { padding: 10px 15px 10px 15px; height: 45px; font-size: 14px; font-weight: 400; width: auto; line-height: 16px; box-shadow: 0 8px 12px -8px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: var(--text-color); }
+input.s__2.tiny, input.form-control.s__2.tiny { padding: 6px 10px; height: 38px; font-size: 14px; font-weight: 400; width: auto; line-height: 16px; box-shadow: 0 8px 10px -9px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: var(--text-color); }
 input.s__2.w100, input.form-control.s__2.w100 { width: 100%; }
 
 input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px 10px 25px; width: 100%; -webkit-appearance:none; border-radius: 5px; font-size: 14px; line-height: 23px; height: 45px; }
