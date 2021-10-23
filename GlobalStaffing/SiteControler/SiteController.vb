@@ -118,7 +118,7 @@ Public Class SiteController
     End Function
 
     <HttpPost> <ActionName("getDictionary")>
-    <Controller.Auth.SessionAuth>
+    <Controller.Auth.OpenAuth>
     Public Function GetDictionary() As HttpResponseMessage
         Return siteCommon.GetDictionary(Request)
     End Function
