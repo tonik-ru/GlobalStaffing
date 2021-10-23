@@ -9,6 +9,7 @@
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
 	import { createEventDispatcher } from 'svelte';
 	import {getCookie,deleteCookie,setCookie} from '../../services/utilities/cookie'
+
 	/*
 	Public Enum eLoginStatus As Integer
 		None = 0
@@ -46,19 +47,28 @@
 	let storeSettings = new StoreSettings;
 	let themeID = storeSettings["hTheme"];
 
+	let login = true;
 	let _userNameBox;
 	let user;
 	let pass;
 	let fp;
 	let loginObj;
-	let companyList;
-	let companyFilter;
 	let lad;
 	let lauc;
 	let lld;
+	
+	let companyList;
+	let companyFilter;
+
 	let ask2FA = false;
 	let _2faBox;
 	let two2faCode;
+
+	let askQuestions = false;
+	let q1,q2,q3,a1,a2,a3;
+
+	let resetPass = false;
+	let resetPassEmail;
 
 	let passObj = {};
 	const userLogin = async (object?) => {
@@ -96,6 +106,16 @@
 			// 2FA
 			if (loginObj.status == 20) {
 				ask2FA = true;
+			}
+
+			// SECURITY QUESTIONS
+			if (loginObj.status == 35) {
+				askQuestions = true;
+			}
+
+			// RESET PASSWORD
+			if (loginObj.status == 30) {
+				resetPassword();
 			}
 
 			setCookie("tLogin","1")
@@ -168,6 +188,26 @@
 
 	}
 
+	const submitSecQ = async () => {
+		passObj["q1"] = q1;
+		passObj["q2"] = q2;
+		passObj["q3"] = q3;
+		passObj["a1"] = a1;
+		passObj["a2"] = a2;
+		passObj["a3"] = a3;
+		await userLogin(passObj);
+		askQuestions = false;
+		delete passObj["q1"], passObj["q2"], passObj["q3"], passObj["a1"], passObj["a2"], passObj["a3"];
+	}
+
+	const openResetPass = () => {
+		login = false;
+		resetPass = true;
+	}
+	const resetPassword = async () => {
+		passObj["emailAddress"] = resetPassEmail;
+	}
+
 	//userLogin();
 </script>
 
@@ -178,17 +218,17 @@
 	<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
 
 		<!-- LOGIN FORM -->
-		{#if !loginObj}
+		{#if login && !loginObj}
 			<div class="_login d-flex flex-column align-content-center align-items-center w100">
 				<img class="logo mb-3" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
 				<div class="w100">
 					<Input placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
 					<Input type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
 					<p class="loginNote">Never share your login credentials with anyone else.</p>
-					<Button text="Login" kind="primary" size="lg" className="w100" onClick={userLogin} />
+					<Button text={_.GetLabel("Login")} kind="primary" size="lg" className="w100" onClick={userLogin} />
 				</div>
 
-				<Link text="Forgot Password?" className="loginNote" onClick={userLogoff} />
+				<Link text="Forgot Password?" className="loginNote" onClick={openResetPass} />
 				<Button text="Logoff" onClick={userLogoff} />
 			</div>
 		{/if}
@@ -270,6 +310,46 @@
 			</div>
 		</div>
 		{/if}
+
+		<!-- SECURITY QUESTIONS -->
+		{#if loginObj && askQuestions}
+		<div class="_secQ d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+			<div class="w100 p30 text-center">
+				<h5 class="db text-center mb-2">Set Security Questions</h5>
+				<p class="fs90 mb-0">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
+			</div>
+			<hr class="w100 m0 p0"/>
+			<div class="w100 p30">
+				<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={loginObj["data"][1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q1}  />
+				<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4" bind:value={a1} />
+
+				<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={loginObj["data"][2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q2}  />
+				<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4" bind:value={a2} />
+
+				<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={loginObj["data"][3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
+				<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4" bind:value={a3} />
+
+				<Button text="Continue" size="lg" className="w100" validate="_secQ" onClick={submitSecQ} />
+			</div>
+		</div>
+		{/if}
+
+		<!-- RESET PASSWORD -->
+		{#if resetPass}
+		<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+			<div class="w100 p30 text-center">
+				<h5 class="db text-center mb-2">{_.GetLabel("Recover Your Password")}</h5>
+				<p class="fs90 mb-0">{_.GetHelp("recoverPass")}</p>
+			</div>
+			<hr class="w100 m0 p0"/>
+			<div class="w100 p30">
+				<Input required label="Email Address" placeholder="Your Email Address" className="mb-4" bind:value={resetPassEmail} />
+				<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={resetPassword} />
+				
+			</div>
+		</div>
+		<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={userLogoff} />
+		{/if}
 		
 	</div>		
 	<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{themeID}/altStyle-1.jpg');"></div>
@@ -297,5 +377,9 @@
 	._2fa {max-width: 500px;}
 	._2faTokenB {max-width:310px;}
 	:global(._2faTokenB button) {min-width: 100px;}
+
+	._secQ {max-width: 500px;}
+
+	._resetPass {max-width:500px;}
 </style>
 

@@ -44,6 +44,15 @@
             validateFunction = validator.Validate;
         });
     }
+    
+    const handleValidateOnClick = async () => {
+        if (onClick && validateFunction) {
+            valid = await validateFunction(validate);
+            if (valid && typeof onClick == "function") {
+                onClick();
+            }
+        }
+    }
 
     if (postURL != "" && postForm != "") {
         postFunction = event => {
@@ -178,7 +187,7 @@
 </script>
 <button
     class="btn btn-{kind}{size!="" ? " btn-"+size : ""}{className != "" ? " " + className : ""}{text==""?" iconOnly":""}"
-    on:click|preventDefault={onClick}
+    on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
     on:click|preventDefault={postFunction}
     on:click|preventDefault={clipboard!=""? ()=>handleClipboard() : undefined}
     {...$$restProps}
