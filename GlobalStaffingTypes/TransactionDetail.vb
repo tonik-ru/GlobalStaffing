@@ -24,7 +24,8 @@ Public Class TransactionDetail
     Public Property signerKeyID As String
     Public Property Status As Boolean?
     Public Property FiatCode As String
-
+    Public Property GasUsed As Decimal
+    Public Property GasFiat As Decimal
     Public Sub New()
     End Sub
     Public Sub New(CustomerID As Integer, transactionSpeed As eTransferSpeed, R As DataRow)
@@ -60,6 +61,8 @@ Public Class TransactionDetail
         If Not R.IsNull("status") Then
             Status = (Common.ConvertInteger("status") = 2)
         End If
+        GasUsed = Common.ConvertDecimal(R("gasUsed"))
+        GasFiat = Common.ConvertDecimal(R("gasFiat"))
     End Sub
 
     Public Overrides Function ToString() As String

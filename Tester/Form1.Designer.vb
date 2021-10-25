@@ -49,247 +49,285 @@ Partial Class Form1
         Me.btnBurnBB = New System.Windows.Forms.Button()
         Me.btnAnalyze = New System.Windows.Forms.Button()
         Me.Button9 = New System.Windows.Forms.Button()
+        Me.btnInitReserves = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
         '
-        Me.btnTest.Location = New System.Drawing.Point(12, 12)
+        Me.btnTest.Location = New System.Drawing.Point(18, 18)
+        Me.btnTest.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnTest.Name = "btnTest"
-        Me.btnTest.Size = New System.Drawing.Size(111, 23)
+        Me.btnTest.Size = New System.Drawing.Size(166, 35)
         Me.btnTest.TabIndex = 0
         Me.btnTest.Text = "Test Get Rate"
         Me.btnTest.UseVisualStyleBackColor = True
         '
         'txtFrom
         '
-        Me.txtFrom.Location = New System.Drawing.Point(48, 41)
+        Me.txtFrom.Location = New System.Drawing.Point(72, 63)
+        Me.txtFrom.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.txtFrom.Name = "txtFrom"
-        Me.txtFrom.Size = New System.Drawing.Size(75, 20)
+        Me.txtFrom.Size = New System.Drawing.Size(110, 26)
         Me.txtFrom.TabIndex = 1
         Me.txtFrom.Text = "USDC"
         '
         'Label1
         '
         Me.Label1.AutoSize = True
-        Me.Label1.Location = New System.Drawing.Point(12, 44)
+        Me.Label1.Location = New System.Drawing.Point(18, 68)
+        Me.Label1.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.Label1.Name = "Label1"
-        Me.Label1.Size = New System.Drawing.Size(30, 13)
+        Me.Label1.Size = New System.Drawing.Size(46, 20)
         Me.Label1.TabIndex = 2
         Me.Label1.Text = "From"
         '
         'Label2
         '
         Me.Label2.AutoSize = True
-        Me.Label2.Location = New System.Drawing.Point(12, 70)
+        Me.Label2.Location = New System.Drawing.Point(18, 108)
+        Me.Label2.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.Label2.Name = "Label2"
-        Me.Label2.Size = New System.Drawing.Size(20, 13)
+        Me.Label2.Size = New System.Drawing.Size(27, 20)
         Me.Label2.TabIndex = 4
         Me.Label2.Text = "To"
         '
         'txtTo
         '
-        Me.txtTo.Location = New System.Drawing.Point(48, 67)
+        Me.txtTo.Location = New System.Drawing.Point(72, 103)
+        Me.txtTo.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.txtTo.Name = "txtTo"
-        Me.txtTo.Size = New System.Drawing.Size(75, 20)
+        Me.txtTo.Size = New System.Drawing.Size(110, 26)
         Me.txtTo.TabIndex = 3
         Me.txtTo.Text = "USD"
         '
         'txtRate
         '
-        Me.txtRate.Location = New System.Drawing.Point(48, 93)
+        Me.txtRate.Location = New System.Drawing.Point(72, 143)
+        Me.txtRate.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.txtRate.Name = "txtRate"
         Me.txtRate.ReadOnly = True
-        Me.txtRate.Size = New System.Drawing.Size(203, 20)
+        Me.txtRate.Size = New System.Drawing.Size(302, 26)
         Me.txtRate.TabIndex = 3
         '
         'Label3
         '
         Me.Label3.AutoSize = True
-        Me.Label3.Location = New System.Drawing.Point(12, 96)
+        Me.Label3.Location = New System.Drawing.Point(18, 148)
+        Me.Label3.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.Label3.Name = "Label3"
-        Me.Label3.Size = New System.Drawing.Size(30, 13)
+        Me.Label3.Size = New System.Drawing.Size(44, 20)
         Me.Label3.TabIndex = 4
         Me.Label3.Text = "Rate"
         '
         'btnTest2
         '
-        Me.btnTest2.Location = New System.Drawing.Point(12, 119)
+        Me.btnTest2.Location = New System.Drawing.Point(18, 183)
+        Me.btnTest2.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnTest2.Name = "btnTest2"
-        Me.btnTest2.Size = New System.Drawing.Size(111, 23)
+        Me.btnTest2.Size = New System.Drawing.Size(166, 35)
         Me.btnTest2.TabIndex = 0
         Me.btnTest2.Text = "Test 2"
         Me.btnTest2.UseVisualStyleBackColor = True
         '
         'btnRun
         '
-        Me.btnRun.Location = New System.Drawing.Point(140, 12)
+        Me.btnRun.Location = New System.Drawing.Point(210, 18)
+        Me.btnRun.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnRun.Name = "btnRun"
-        Me.btnRun.Size = New System.Drawing.Size(111, 23)
+        Me.btnRun.Size = New System.Drawing.Size(166, 35)
         Me.btnRun.TabIndex = 0
         Me.btnRun.Text = "Run"
         Me.btnRun.UseVisualStyleBackColor = True
         '
         'btnRefund
         '
-        Me.btnRefund.Location = New System.Drawing.Point(12, 148)
+        Me.btnRefund.Location = New System.Drawing.Point(18, 228)
+        Me.btnRefund.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnRefund.Name = "btnRefund"
-        Me.btnRefund.Size = New System.Drawing.Size(111, 23)
+        Me.btnRefund.Size = New System.Drawing.Size(166, 35)
         Me.btnRefund.TabIndex = 0
         Me.btnRefund.Text = "Refund"
         Me.btnRefund.UseVisualStyleBackColor = True
         '
         'Button1
         '
-        Me.Button1.Location = New System.Drawing.Point(325, 12)
+        Me.Button1.Location = New System.Drawing.Point(488, 18)
+        Me.Button1.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Button1.Name = "Button1"
-        Me.Button1.Size = New System.Drawing.Size(111, 23)
+        Me.Button1.Size = New System.Drawing.Size(166, 35)
         Me.Button1.TabIndex = 5
         Me.Button1.Text = "Create Wallet"
         Me.Button1.UseVisualStyleBackColor = True
         '
         'txtPrivateKey
         '
-        Me.txtPrivateKey.Location = New System.Drawing.Point(325, 70)
+        Me.txtPrivateKey.Location = New System.Drawing.Point(488, 108)
+        Me.txtPrivateKey.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.txtPrivateKey.Name = "txtPrivateKey"
-        Me.txtPrivateKey.Size = New System.Drawing.Size(205, 20)
+        Me.txtPrivateKey.Size = New System.Drawing.Size(306, 26)
         Me.txtPrivateKey.TabIndex = 6
         '
         'txtWallet
         '
-        Me.txtWallet.Location = New System.Drawing.Point(325, 44)
+        Me.txtWallet.Location = New System.Drawing.Point(488, 68)
+        Me.txtWallet.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.txtWallet.Name = "txtWallet"
-        Me.txtWallet.Size = New System.Drawing.Size(205, 20)
+        Me.txtWallet.Size = New System.Drawing.Size(306, 26)
         Me.txtWallet.TabIndex = 7
         '
         'Button2
         '
-        Me.Button2.Location = New System.Drawing.Point(12, 177)
+        Me.Button2.Location = New System.Drawing.Point(18, 272)
+        Me.Button2.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Button2.Name = "Button2"
-        Me.Button2.Size = New System.Drawing.Size(111, 23)
+        Me.Button2.Size = New System.Drawing.Size(166, 35)
         Me.Button2.TabIndex = 8
         Me.Button2.Text = "PDF Invoice"
         Me.Button2.UseVisualStyleBackColor = True
         '
         'Button3
         '
-        Me.Button3.Location = New System.Drawing.Point(325, 150)
+        Me.Button3.Location = New System.Drawing.Point(488, 231)
+        Me.Button3.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Button3.Name = "Button3"
-        Me.Button3.Size = New System.Drawing.Size(111, 23)
+        Me.Button3.Size = New System.Drawing.Size(166, 35)
         Me.Button3.TabIndex = 9
         Me.Button3.Text = "Get Private Key"
         Me.Button3.UseVisualStyleBackColor = True
         '
         'txtSecretKeyID
         '
-        Me.txtSecretKeyID.Location = New System.Drawing.Point(325, 179)
+        Me.txtSecretKeyID.Location = New System.Drawing.Point(488, 275)
+        Me.txtSecretKeyID.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.txtSecretKeyID.Name = "txtSecretKeyID"
-        Me.txtSecretKeyID.Size = New System.Drawing.Size(205, 20)
+        Me.txtSecretKeyID.Size = New System.Drawing.Size(306, 26)
         Me.txtSecretKeyID.TabIndex = 10
         '
         'Button5
         '
-        Me.Button5.Location = New System.Drawing.Point(442, 150)
+        Me.Button5.Location = New System.Drawing.Point(663, 231)
+        Me.Button5.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Button5.Name = "Button5"
-        Me.Button5.Size = New System.Drawing.Size(111, 23)
+        Me.Button5.Size = New System.Drawing.Size(166, 35)
         Me.Button5.TabIndex = 12
         Me.Button5.Text = "Set Private Key"
         Me.Button5.UseVisualStyleBackColor = True
         '
         'Button4
         '
-        Me.Button4.Location = New System.Drawing.Point(12, 206)
+        Me.Button4.Location = New System.Drawing.Point(18, 317)
+        Me.Button4.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Button4.Name = "Button4"
-        Me.Button4.Size = New System.Drawing.Size(111, 23)
+        Me.Button4.Size = New System.Drawing.Size(166, 35)
         Me.Button4.TabIndex = 13
         Me.Button4.Text = "IP Fraud Score"
         Me.Button4.UseVisualStyleBackColor = True
         '
         'Button6
         '
-        Me.Button6.Location = New System.Drawing.Point(12, 235)
+        Me.Button6.Location = New System.Drawing.Point(18, 362)
+        Me.Button6.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Button6.Name = "Button6"
-        Me.Button6.Size = New System.Drawing.Size(111, 23)
+        Me.Button6.Size = New System.Drawing.Size(166, 35)
         Me.Button6.TabIndex = 14
         Me.Button6.Text = "Email Check"
         Me.Button6.UseVisualStyleBackColor = True
         '
         'Button7
         '
-        Me.Button7.Location = New System.Drawing.Point(325, 235)
+        Me.Button7.Location = New System.Drawing.Point(488, 362)
+        Me.Button7.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Button7.Name = "Button7"
-        Me.Button7.Size = New System.Drawing.Size(111, 23)
+        Me.Button7.Size = New System.Drawing.Size(166, 35)
         Me.Button7.TabIndex = 15
         Me.Button7.Text = "Send RighSignature"
         Me.Button7.UseVisualStyleBackColor = True
         '
         'Button8
         '
-        Me.Button8.Location = New System.Drawing.Point(442, 235)
+        Me.Button8.Location = New System.Drawing.Point(663, 362)
+        Me.Button8.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Button8.Name = "Button8"
-        Me.Button8.Size = New System.Drawing.Size(111, 23)
+        Me.Button8.Size = New System.Drawing.Size(166, 35)
         Me.Button8.TabIndex = 16
         Me.Button8.Text = "CloudFlare"
         Me.Button8.UseVisualStyleBackColor = True
         '
         'btnBtcRefund
         '
-        Me.btnBtcRefund.Location = New System.Drawing.Point(138, 148)
+        Me.btnBtcRefund.Location = New System.Drawing.Point(207, 228)
+        Me.btnBtcRefund.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnBtcRefund.Name = "btnBtcRefund"
-        Me.btnBtcRefund.Size = New System.Drawing.Size(111, 23)
+        Me.btnBtcRefund.Size = New System.Drawing.Size(166, 35)
         Me.btnBtcRefund.TabIndex = 0
         Me.btnBtcRefund.Text = "BTC Refund"
         Me.btnBtcRefund.UseVisualStyleBackColor = True
         '
         'ButtonCreateApplicant
         '
-        Me.ButtonCreateApplicant.Location = New System.Drawing.Point(325, 275)
+        Me.ButtonCreateApplicant.Location = New System.Drawing.Point(488, 423)
+        Me.ButtonCreateApplicant.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.ButtonCreateApplicant.Name = "ButtonCreateApplicant"
-        Me.ButtonCreateApplicant.Size = New System.Drawing.Size(147, 23)
+        Me.ButtonCreateApplicant.Size = New System.Drawing.Size(220, 35)
         Me.ButtonCreateApplicant.TabIndex = 17
         Me.ButtonCreateApplicant.Text = "SumSub CreateApplicant"
         Me.ButtonCreateApplicant.UseVisualStyleBackColor = True
         '
         'btnMintBB
         '
-        Me.btnMintBB.Location = New System.Drawing.Point(138, 206)
+        Me.btnMintBB.Location = New System.Drawing.Point(207, 317)
+        Me.btnMintBB.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnMintBB.Name = "btnMintBB"
-        Me.btnMintBB.Size = New System.Drawing.Size(111, 23)
+        Me.btnMintBB.Size = New System.Drawing.Size(166, 35)
         Me.btnMintBB.TabIndex = 0
         Me.btnMintBB.Text = "Mint BB"
         Me.btnMintBB.UseVisualStyleBackColor = True
         '
         'btnBurnBB
         '
-        Me.btnBurnBB.Location = New System.Drawing.Point(138, 235)
+        Me.btnBurnBB.Location = New System.Drawing.Point(207, 362)
+        Me.btnBurnBB.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnBurnBB.Name = "btnBurnBB"
-        Me.btnBurnBB.Size = New System.Drawing.Size(111, 23)
+        Me.btnBurnBB.Size = New System.Drawing.Size(166, 35)
         Me.btnBurnBB.TabIndex = 0
         Me.btnBurnBB.Text = "Burn BB"
         Me.btnBurnBB.UseVisualStyleBackColor = True
         '
         'btnAnalyze
         '
-        Me.btnAnalyze.Location = New System.Drawing.Point(138, 119)
+        Me.btnAnalyze.Location = New System.Drawing.Point(207, 183)
+        Me.btnAnalyze.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnAnalyze.Name = "btnAnalyze"
-        Me.btnAnalyze.Size = New System.Drawing.Size(111, 23)
+        Me.btnAnalyze.Size = New System.Drawing.Size(166, 35)
         Me.btnAnalyze.TabIndex = 0
         Me.btnAnalyze.Text = "Analyze"
         Me.btnAnalyze.UseVisualStyleBackColor = True
         '
         'Button9
         '
-        Me.Button9.Location = New System.Drawing.Point(478, 275)
+        Me.Button9.Location = New System.Drawing.Point(717, 423)
+        Me.Button9.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Button9.Name = "Button9"
-        Me.Button9.Size = New System.Drawing.Size(75, 23)
+        Me.Button9.Size = New System.Drawing.Size(112, 35)
         Me.Button9.TabIndex = 18
         Me.Button9.Text = "JSON"
         Me.Button9.UseVisualStyleBackColor = True
         '
+        'btnInitReserves
+        '
+        Me.btnInitReserves.Location = New System.Drawing.Point(18, 406)
+        Me.btnInitReserves.Name = "btnInitReserves"
+        Me.btnInitReserves.Size = New System.Drawing.Size(166, 35)
+        Me.btnInitReserves.TabIndex = 19
+        Me.btnInitReserves.Text = "Init Reserves"
+        Me.btnInitReserves.UseVisualStyleBackColor = True
+        '
         'Form1
         '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
+        Me.AutoScaleDimensions = New System.Drawing.SizeF(9.0!, 20.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(577, 310)
+        Me.ClientSize = New System.Drawing.Size(866, 477)
+        Me.Controls.Add(Me.btnInitReserves)
         Me.Controls.Add(Me.Button9)
         Me.Controls.Add(Me.ButtonCreateApplicant)
         Me.Controls.Add(Me.Button8)
@@ -317,8 +355,9 @@ Partial Class Form1
         Me.Controls.Add(Me.btnAnalyze)
         Me.Controls.Add(Me.btnTest2)
         Me.Controls.Add(Me.btnTest)
+        Me.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.Name = "Form1"
-        Me.Text = "Tester"
+        Me.Text = "sing Gdax.Types;"
         Me.ResumeLayout(false)
         Me.PerformLayout
 
@@ -351,4 +390,5 @@ End Sub
     Friend WithEvents btnBurnBB As Button
     Friend WithEvents btnAnalyze As Button
     Friend WithEvents Button9 As Button
+    Friend WithEvents btnInitReserves As Button
 End Class

@@ -78,18 +78,18 @@ Public Class ReservePoolMgr
         Return ds.Tables(0).Select().Select(Function(x) New ReservePoolSettlementRest(x)).ToList()
     End Function
 
-    Public Shared Function SettleReservePoolUsageFeeForTransaction(reserveId As Integer, reserveWalletId As Integer, documentId As Integer, amountCoin As Decimal) As Task(Of Decimal)
+    Public Shared Function SettleReservePoolUsageFeeForTransaction(reserveId As Integer, reserveWalletId As Integer, documentId As Integer, amountCoin As Decimal) As Task(Of ReservePoolUsageFee)
         Return SettleReservePoolUsageFee(reserveId, reserveWalletId, eDocumentType.Transaction, documentId, amountCoin)
     End Function
 
-    Public Shared Async Function SettleReservePoolUsageFee(reserveId As Integer, reserveWalletId As Integer, documentTypeId As Integer, documentId As Integer, amountCoin As Decimal) As Task(Of Decimal)
+    Public Shared Async Function SettleReservePoolUsageFee(reserveId As Integer, reserveWalletId As Integer, documentTypeId As Integer, documentId As Integer, amountCoin As Decimal) As Task(Of ReservePoolUsageFee)
         Dim pl = ParametersList.Create("reserveId", reserveId) _
             .Add("walletId", reserveWalletId) _
             .Add("documentTypeId", documentTypeId) _
             .Add("documentId", documentId) _
             .Add("amountCoin", amountCoin)
         Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSettleReservePoolUsageFee", pl.ToArray())
-        Return dt.Rows(0).Field(Of Decimal)("FeeAmountFiat")
+        Return dt.Select().Select(Function(x) New ReservePoolUsageFee(x)).First()
     End Function
 
 
@@ -334,14 +334,14 @@ Public Class ReservePoolMgr
         'do not pass pool here. it may contain incomplete wallets data
         Dim pool = Await ReservePoolAsync(poolId, "USDC", "ETH")
         Dim mainUsdcWallet = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = "eth" AndAlso x.network.ToLower() = "eth") _
-           .OrderByDescending(Function(x) x.ID) _
+           .OrderBy(Function(x) x.ID) _
            .FirstOrDefault()
         Return mainUsdcWallet
     End Function
 
     Public Shared Function GetPoolConsolidationWallet(pool As ReservePool, coinCode As String, network As String) As ReserveWallet
         Dim consolidationWallet = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
-            .OrderByDescending(Function(x) x.ID) _
+            .OrderBy(Function(x) x.ID) _
             .FirstOrDefault()
         Return consolidationWallet
     End Function

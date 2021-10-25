@@ -89,9 +89,12 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Accounting\AccountingPlan.vb" />
+    <Compile Include="Accounting\AccountingRegisterItem.vb" />
     <Compile Include="BalanceTracker.vb" />
     <Compile Include="BalanceTrackerEntry.vb" />
     <Compile Include="BBwallet.vb" />
+    <Compile Include="Coin.vb" />
     <Compile Include="Common.vb" />
     <Compile Include="CustomerAccount.vb" />
     <Compile Include="CustomerApp.vb" />
@@ -120,9 +123,12 @@
     <Compile Include="eTransactionType.vb" />
     <Compile Include="eTransactrionFeeType.vb" />
     <Compile Include="eTransferDirection.vb" />
+    <Compile Include="eTransferReason.vb" />
     <Compile Include="eTransferSpeed.vb" />
+    <Compile Include="eWalletType.vb" />
     <Compile Include="FeeAmount.vb" />
     <Compile Include="FeeInfo.vb" />
+    <Compile Include="ExchangeFeeAmount.vb" />
     <Compile Include="IntermediateInfo.vb" />
     <Compile Include="IntermediateProfile.vb" />
     <Compile Include="IntermediateTransaction.vb" />
@@ -155,6 +161,7 @@
     <Compile Include="Reserve\ConsolidationTransaction.vb" />
     <Compile Include="Reserve\ReservePool.vb" />
     <Compile Include="Reserve\ReservePoolSettlementRest.vb" />
+    <Compile Include="Reserve\ReservePoolUsageFee.vb" />
     <Compile Include="Reserve\ReserveRule.vb" />
     <Compile Include="Reserve\ReserveTransaction.vb" />
     <Compile Include="Reserve\ReserveWallet.vb" />

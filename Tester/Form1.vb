@@ -166,7 +166,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 2)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 1)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 18)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 59)
 
@@ -176,6 +176,7 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyAgreementHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.WalletConsolidationConfirmationHandler))
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
@@ -255,8 +256,8 @@ Public Class Form1
         Dim R As DataRow = ds.Tables("Order")(0)
 
         Dim X As New GlobalStaffing.Invoice
-        X.Items = New List(Of GlobalStaffing.InvoiceItem)
-        X.Items.Add(New GlobalStaffing.InvoiceItem With {.Item = "test item", .Description = "some desc", .Price = "10", .Qty = 1})
+        X.items = New List(Of GlobalStaffing.InvoiceItem)
+        X.items.Add(New GlobalStaffing.InvoiceItem With {.Item = "test item", .Description = "some desc", .Price = "10", .Qty = 1})
         Dim filename As String = X.RenderPDF(R, "D:\Projects\GlobalStaffing\GlobalStaffing", True)
     End Sub
 
@@ -547,6 +548,79 @@ Public Class Form1
     Private Sub Button9_Click(sender As Object, e As EventArgs) Handles Button9.Click
         Dim F As New JsonConverter
         F.Show()
+    End Sub
+
+    Private Async Sub btnInitReserves_Click(sender As Object, e As EventArgs) Handles btnInitReserves.Click
+        Dim cn = New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim coinList = Await GlobalStaffingService.CommonHandlerBase.GetCoinList()
+
+        Dim sql = "SELECT DISTINCT a.bbWallet, a.customerID FROM dbo.customerApp a WHERE a.bbWallet IS NOT NULL"
+        Dim dt = Await DB.ExecuteDTAsyncV2(cn, sql)
+        Dim wallets = dt.Select().Select(Function(x) New WalletBalanceInfo With {.CustomerId = x.Field(Of Integer)("customerID"), .Address = x.Field(Of String)("bbWallet")}) _
+            .Where(Function(x) x.Address.StartsWith("0x")) _
+            .ToList()
+        Dim rests = New List(Of WalletBalanceInfo)
+
+        Dim sbResSql = ""
+
+        For Each c In coinList.Where(Function(x) x.isBBNetwork)
+            For i = 0 To wallets.Count - 1
+                Dim w = wallets(i)
+                Dim balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.Address, c)
+                If balance > 0 Then
+                    w.Balance = CDec(balance) * Math.Pow(10, -c.Decimals)
+                    w.Coin = c.CoinCode
+                    rests.Add(w)
+                End If
+            Next
+        Next
+
+        Dim rByC = rests.GroupBy(Function(x) New With {
+            Key x.CustomerId,
+            Key x.Coin
+        }) _
+        .Select(Function(x) New WalletBalanceInfo With {.CustomerId = x.Key.CustomerId, .Coin = x.Key.Coin, .Balance = x.Sum(Function(y) y.Balance)}) _
+        .ToList()
+
+        sql = "SELECT bs.coinCode, SUM(bs.amount * CASE WHEN bs.opCode = 1 THEN 1.0 ELSE -1.0 END) AS BalanceRest, bs.customerID
+    FROM dbo.bbCoinBook bs
+	GROUP BY bs.coinCode, bs.customerID"
+        Dim dtRests = Await DB.ExecuteDTAsyncV2(cn, sql)
+        Dim dbRests = dtRests.Select().Select(Function(x) New WalletBalanceInfo With {
+            .CustomerId = x.Field(Of Integer)("customerId"),
+            .Coin = x.Field(Of String)("coinCode"),
+            .Balance = x.Field(Of Decimal)("BalanceRest")
+            }).ToList()
+
+
+        sql = "INSERT INTO dbo.bbCoinBook (customerID, createDate, opCode, coinCode, address, amount, taskID, txID, updateDate, confirmStatus, parentTransactionID)
+    values (@customerID, GETDATE(), 1, @coinCode, null, @balanceDiff, 0, null, GETDATE(), 2, -1)"
+        For Each r In rByC
+            Dim balanceDiff = r.Balance
+            Dim dbRest = dbRests.Where(Function(x) x.Coin = r.Coin AndAlso x.CustomerId = r.CustomerId).FirstOrDefault()
+            If dbRest IsNot Nothing Then
+                balanceDiff = r.Balance - dbRest.Balance
+            End If
+
+            If balanceDiff = 0 Then Continue For
+
+            Dim pl = DbAccess.ParametersList.Create("customerId", r.CustomerId) _
+                .Add("coinCode", r.Coin) _
+                .Add("balanceDiff", balanceDiff)
+
+            Await DB.ExecuteNonQueryAsync(cn, sql, pl.ToArray())
+        Next
+
+        'remove any rests that do not exist on blockchain
+        Dim rToRemove = dbRests.Where(Function(x) Not rByC.Any(Function(y) y.Coin = x.Coin AndAlso y.CustomerId = x.CustomerId)).ToList()
+        For Each r In rToRemove
+
+            Dim pl = DbAccess.ParametersList.Create("customerId", r.CustomerId) _
+                .Add("coinCode", r.Coin) _
+                .Add("balanceDiff", -r.Balance)
+
+            Await DB.ExecuteNonQueryAsync(cn, sql, pl.ToArray())
+        Next
     End Sub
 End Class
 

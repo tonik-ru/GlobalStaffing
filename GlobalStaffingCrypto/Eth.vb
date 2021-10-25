@@ -1503,8 +1503,8 @@ Public Class EthBase
             ' fast    - next block base fee +  2 Gwei
             ' fastest - next block base fee + 10 Gwei
 
-            ret.Add("safeLow", CDec(Math.Round(CDec(hist.BaseFeePerGas(0).Value) / 100000000.0) * 90000000.0))
-            ret.Add("average", CDec(hist.BaseFeePerGas(1).Value))
+            ret.Add("safeLow", Math.Max(CDec(Math.Round(CDec(hist.BaseFeePerGas(0).Value) / 100000000.0) * 90000000.0), 1D))
+            ret.Add("average", Math.Max(CDec(hist.BaseFeePerGas(1).Value), 1D))
             ret.Add("fast", CDec(hist.BaseFeePerGas(1).Value + 2000000000))
             ret.Add("fastest", CDec(hist.BaseFeePerGas(1).Value + 10000000000))
 

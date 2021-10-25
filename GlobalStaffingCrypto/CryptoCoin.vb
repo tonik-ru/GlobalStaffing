@@ -108,6 +108,24 @@ Public Class CryptoCoin
             Return ExchangeService.Blockchain.None
         End Get
     End Property
+
+    Public ReadOnly Property IsNative As Boolean
+        Get
+            Return (CoinCode = "ETH" AndAlso isEthBlockchain()) OrElse
+                (CoinCode = "BTC" AndAlso isBtcBlockchain()) OrElse
+                (CoinCode = "TRX" AndAlso isTronBlockchain())
+        End Get
+    End Property
+
+    Public ReadOnly Property NativeCoinCode As String
+        Get
+            If isEthBlockchain() Then Return "ETH"
+            If isBtcBlockchain() Then Return "BTC"
+            If isTronBlockchain() Then Return "TRX"
+            'If isbbEthBlockchain() Then Return "???"
+            Return Nothing
+        End Get
+    End Property
 End Class
 
 Public Module extListOfCryptoCoin

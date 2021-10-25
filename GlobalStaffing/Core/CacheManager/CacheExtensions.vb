@@ -75,28 +75,56 @@ Namespace Core.CacheManager
         End Function
 
         <Extension()>
-        Public Async Function GetOrAddWithPollingAsync(Of T)(cache As NamedCache, key As String, factory As Func(Of Task(Of T)), timeoutMinutes As Integer) As Task(Of T)
+        Public Async Function GetOrAddWithPollingAsync(Of T)(cache As NamedCache, key As String, factory As Func(Of Task(Of T)), timeoutMinutes As Integer, Optional forceReload As Boolean = False) As Task(Of T)
             Dim res As T = Nothing
-            Dim obj = cache.Retrieve(key, False)
-            If obj IsNot Nothing Then
-                Return CType(obj, T)
+            If Not forceReload Then
+                Dim obj = cache.Retrieve(key, False)
+                If obj IsNot Nothing Then
+                    Return CType(obj, T)
+                End If
             End If
 
+            Dim lockAcquired = False
             Try
-                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+                cache.Insert($"lock-{key}", sharedLock, New CreatePolicy(5), False, False)
+                lockAcquired = True
 
-                Try
-                    res = Await factory()
-                    cache.Insert(key, res, New CreatePolicy(timeoutMinutes, True), True, False)
-                Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
-                End Try
+                res = Await factory().ConfigureAwait(False)
+                cache.Insert(key, res, New CreatePolicy(timeoutMinutes, True), True, False)
             Catch ex As Soss.Client.ObjectExistsException
                 res = cache.PollForCachedObj(Of T)(key)
             Catch ex As Exception
-                Throw New Exception("Error getting from cache", ex)
+                Throw New ApplicationException("Populate Cache Error", ex)
+            Finally
+                If lockAcquired Then cache.Remove($"lock-{key}")
+            End Try
+
+            Return res
+        End Function
+
+        <Extension()>
+        Public Function GetOrAddWithPolling(Of T)(cache As NamedCache, key As String, factory As Func(Of T), timeoutMinutes As Integer, Optional forceReload As Boolean = False) As T
+            Dim res As T = Nothing
+            If Not forceReload Then
+                Dim obj = cache.Retrieve(key, False)
+                If obj IsNot Nothing Then
+                    Return CType(obj, T)
+                End If
+            End If
+
+            Dim lockAcquired = False
+            Try
+                cache.Insert($"lock-{key}", sharedLock, New CreatePolicy(5), False, False)
+                lockAcquired = True
+
+                res = factory()
+                cache.Insert(key, res, New CreatePolicy(timeoutMinutes, True), True, False)
+            Catch ex As Soss.Client.ObjectExistsException
+                res = cache.PollForCachedObj(Of T)(key)
+            Catch ex As Exception
+                Throw New ApplicationException("Populate Cache Error", ex)
+            Finally
+                If lockAcquired Then cache.Remove($"lock-{key}")
             End Try
 
             Return res

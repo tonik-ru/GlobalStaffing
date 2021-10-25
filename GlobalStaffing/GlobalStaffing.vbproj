@@ -983,6 +983,9 @@
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
     <Compile Include="Controller\Auth\SessionAuthAttribute.vb" />
     <Compile Include="Controller\Auth\UserAuthAttribute.vb" />
+    <Compile Include="Controller\Biz\Services\Accounting\AccountingPlanService.vb" />
+    <Compile Include="Controller\Biz\Services\Accounting\AccountingRegisterService.vb" />
+    <Compile Include="Controller\Biz\Services\BaseService.vb" />
     <Compile Include="Controller\ErrorHandler\CommonExceptionHandler.vb" />
     <Compile Include="Controller\ErrorHandler\CommonExceptionLogger.vb" />
     <Compile Include="Controller\ErrorHandler\HttpRequestMessageExtensions.vb" />
@@ -1039,6 +1042,8 @@
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />
     <Compile Include="Controller\RightSignatureController.vb" />
+    <Compile Include="Controller\Biz\Services\CoinService.vb" />
+    <Compile Include="Controller\Biz\Services\ServiceFactory.vb" />
     <Compile Include="Controller\SmsController.vb" />
     <Compile Include="Controller\SumSubController.vb" />
     <Compile Include="Controller\Objects\Theme.vb" />
@@ -1054,6 +1059,7 @@
     </Compile>
     <Compile Include="Core\CacheManager\CacheExtensions.vb" />
     <Compile Include="Core\CacheManager\CacheLock.vb" />
+    <Compile Include="Controller\Biz\DbConnectionFactory.vb" />
     <Compile Include="invoice.aspx.designer.vb">
       <DependentUpon>invoice.aspx</DependentUpon>
     </Compile>

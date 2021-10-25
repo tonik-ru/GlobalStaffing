@@ -368,6 +368,12 @@ Public Class DB
         Return r
     End Function
 
+    Public Shared Async Function ExecuteListAsync(Of T)(CN As SqlConnection, text As String, ParamArray params As SqlParameter()) As Task(Of List(Of T))
+        Dim dt = Await ExecuteDTAsyncV2(CN, text, params).ConfigureAwait(False)
+        Return dt.Select().Select(Function(x) CType(Activator.CreateInstance(GetType(T), x), T)).ToList()
+    End Function
+
+
     Private Shared Async Function SaveAuditLogAsync(cn As SqlConnection, cmd As SqlCommand) As Task
         Await EnsureConnectionIsOpenAsync(cn)
 

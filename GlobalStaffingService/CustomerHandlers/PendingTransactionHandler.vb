@@ -1968,6 +1968,9 @@ Public Class PendingTransactionHandler
             pList.Clear()
 
             Dim wFrom = FindWallet(T.fromAddress)
+            If wFrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
+                wFrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
+            End If
             Dim wTo = FindWallet(T.toAddress)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
 
@@ -2607,6 +2610,9 @@ Public Class PendingTransactionHandler
             Dim pList As New List(Of SqlParameter)
             Dim Wfrom = FindWallet(T.fromAddress)
             Dim Wto = FindWallet(T.toAddress)
+            If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
+                Wfrom = Await FindFromWalletAsync(T)
+            End If
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
                 Wfrom = FindInvoiceFromWallet(T)
             End If
@@ -2833,6 +2839,9 @@ Public Class PendingTransactionHandler
                 Dim resetCache = False
                 Dim Wfrom = FindWallet(T.fromAddress)
                 Dim Wto = FindWallet(T.toAddress)
+                If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
+                    Wfrom = Await FindFromWalletAsync(T)
+                End If
                 If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
                     Wfrom = FindInvoiceFromWallet(T)
                 End If

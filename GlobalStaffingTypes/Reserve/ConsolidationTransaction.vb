@@ -21,6 +21,7 @@ Public Class ConsolidationTransaction
     Public Property CustomerId As Integer
     Public Property FeeAmountFiat As Decimal
     Public Property ConfirmDate As DateTime?
+    Public Property TransferReason As Integer
     Public Sub New(r As DataRow)
         Id = r.Field(Of Integer)("id")
         TransactionId = r.Field(Of Integer)("transactionId")
@@ -42,5 +43,6 @@ Public Class ConsolidationTransaction
         CustomerId = r.Field(Of Integer)("customerId")
         FeeAmountFiat = r.Field(Of Decimal)("feeAmountFiat")
         ConfirmDate = r.Field(Of DateTime?)("confirmDate")
+        TransferReason = r.Field(Of Integer)("TransferReason")
     End Sub
 End Class

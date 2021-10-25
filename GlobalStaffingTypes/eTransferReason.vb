@@ -1,0 +1,10 @@
+﻿Public Enum eTransferReason
+    Unknown = 0
+    Incoming = 1
+    ReserveConsolidation = 2
+    ReserveTransferToMaster = 3
+    ReserveTransferFromMaster = 4
+    Gas = 5
+    ExchangeCommission = 6
+    RateDiff = 7
+End Enum
