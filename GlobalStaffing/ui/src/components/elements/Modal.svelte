@@ -190,37 +190,37 @@
             >
                 <!-- OB TITLE AND ICON -->
                 {#if icon != ""}
-                <div class="OBIcons AlignCenter">
-                    <SvgIcon icon={icon} className="AlignCenter" size={iconSize} />
-                </div>
+                    <div class="OBIcons AlignCenter">
+                        <SvgIcon icon={icon} className="AlignCenter" size={iconSize} />
+                    </div>
                 {/if}
                 {#if title != ""}
-                <div class="OBTitle df w100" class:mb-4={!text && !hasSlots} class:p0={icon != ""} class:flex-jc={widget} class:justify-content-center={fullSize}>
-                    {#if widget}
-                        <h3 class="mSleek_title text-center">{title}</h3>
-                    {:else}
-                        <h2 class="mSleek_title">{title}</h2>
-                    {/if}
-                </div>
+                    <div class="OBTitle df w100" class:pt0={icon} class:flex-jc={widget} class:justify-content-center={fullSize}>
+                        {#if widget}
+                            <h3 class="mSleek_title text-center">{title}</h3>
+                        {:else}
+                            <h2 class="mSleek_title">{title}</h2>
+                        {/if}
+                    </div>
                 {/if}
                 <slot name="subtitle"/>
-                {#if text != "" || hasSlots}
                 <!-- OB CONTENT -->
-                <div
-                    class="OBContent df w100"
-                    class:pt0="{!fullSize && (title != "" || (title == "" && icon != ""))}"
-                    class:flex-jc={widget}
-                    class:my-4={fullSize}
-                    >
-                    <form class="w100">
-                        {#if text != ""}
-                        <div class="fs110" class:mb-3="{hasSlots}" class:text-center={widget}>
-                            {@html text}
-                        </div>
-                        {/if}
-                        <slot/>
-                    </form>
-                </div>
+                {#if text != "" || hasSlots}
+                    <div
+                        class="OBContent df w100"
+                        class:flex-jc={widget}
+                        class:my-4={fullSize}
+                        class:pt0={title || icon}
+                        >
+                        <form class="w100">
+                            {#if text != ""}
+                            <div class="fs110" class:mb-3="{hasSlots}" class:text-center={widget}>
+                                {@html text}
+                            </div>
+                            {/if}
+                            <slot/>
+                        </form>
+                    </div>
                 {/if}
                 <!-- OB FOOT -->
                 <div class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? "gap-2" : "gap-1"}" class:flex-dc={widget || fullSize}>
@@ -248,7 +248,7 @@
 {/if}
 
 <style>
-    .bbModal {position:relative; z-index: 500;}
+    .bbModal {position:absolute; z-index: 500; width:100% !important; height:100% !important; min-height:100vh !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important;}
     .bbModal[data-count="2"]{z-index: 502;}
     .bbModal[data-count="3"]{z-index: 503;}
 

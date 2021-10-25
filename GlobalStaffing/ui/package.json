@@ -36,6 +36,7 @@
         "bootstrap": "^5.1.1",
         "external-svg-loader": "^1.3.4",
         "imask": "^6.1.0",
+        "recaptcha-v3": "^1.10.0",
         "sirv-cli": "^1.0.0",
         "smooth-scrollbar": "^8.6.3",
         "svelte-content-loader": "^1.1.3",

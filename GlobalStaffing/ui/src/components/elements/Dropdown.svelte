@@ -324,11 +324,11 @@
                 searchBar.focus();
             }, 100);
         }
-        if (isMobile) {
+        if (isMobile && mBar) {
             mBar.style.display = "none";
         }
     } else {
-        if (isMobile) {
+        if (isMobile && mBar) {
             mBar.style.display = "";
         }
         if (firstOpen) {

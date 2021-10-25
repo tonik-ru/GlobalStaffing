@@ -4,11 +4,12 @@
 	import fetch from '../../services/utilities/fetch'
 	import {FormatString} from '../../services/utilities/format';
 	import {Button,Context, DataGrid, Label, Link, Device, Input, Dropdown, Search} from './../../services/elements'
-	import PageTitle from './../PageTitle.svelte';
 	import { isMobile } from '../../services/tools';
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
 	import { createEventDispatcher } from 'svelte';
 	import {getCookie,deleteCookie,setCookie} from '../../services/utilities/cookie'
+	import Register from './Register.svelte'
+	import KYC from './KYC.svelte'
 
 	/*
 	Public Enum eLoginStatus As Integer
@@ -42,10 +43,15 @@
 	const dispatch = createEventDispatcher();
 
 	let modalOpen = false;
+	let modalProps;
 	let modalComponent;
+	let modalData = [];
 
 	let storeSettings = new StoreSettings;
 	let themeID = storeSettings["hTheme"];
+
+	let loginProcess = true;
+	let registerProcess = false;
 
 	let login = true;
 	let _userNameBox;
@@ -71,6 +77,9 @@
 	let resetPassEmail;
 
 	let passObj = {};
+
+	let kyc = false;
+
 	const userLogin = async (object?) => {
 		if (object) {
 			passObj = object;
@@ -100,16 +109,19 @@
 
 			// COMPANY LIST
 			if (loginObj.status == 38) {
+				resetView();
 				companyList = loginObj.data;
 			}
 
 			// 2FA
 			if (loginObj.status == 20) {
+				resetView();
 				ask2FA = true;
 			}
 
 			// SECURITY QUESTIONS
 			if (loginObj.status == 35) {
+				resetView();
 				askQuestions = true;
 			}
 
@@ -118,18 +130,43 @@
 				resetPassword();
 			}
 
-			setCookie("tLogin","1")
+			// setCookie("tLogin","1")
 			console.log(loginObj);
 		} else {
-
+			modalData = await response.json();
+			import('../modals/Error.svelte').then(res => {
+				modalComponent = res.default;
+				modalOpen = true;
+			});
 		}
 	}
 
-	let tLogin = getCookie("tLogin");
-	if (tLogin) {
-		userLogin(); // check on load
+	// let tLogin = getCookie("tLogin");
+	// if (tLogin) {
+	// 	userLogin(); // check on load
+	// }
+
+	const resetView = async () => {
+		ask2FA = false;
+		askQuestions = false;
 	}
 	
+	const switchMode = (mode) => {
+		if (mode == "login") {
+			loginProcess = true;
+			registerProcess = false;
+			kyc = false;
+		} else if (mode == "register") {
+			loginProcess = false;
+			registerProcess = true;
+			kyc = false;
+		} else if (mode == "kyc") {
+			loginProcess = false;
+			registerProcess = false;
+			kyc = true;
+		}
+	}
+
 	const userLogoff = async () => {
 		const response = await fetch.POSTJSON("usersLogoff", {});
 		loginObj = undefined;
@@ -138,7 +175,6 @@
 	const submit2FA = async () => {
 		passObj["twoFA"] = two2faCode;
 		await userLogin(passObj);
-		ask2FA = false;
 		delete passObj["twoFA"];
 	}
 
@@ -148,7 +184,7 @@
 		if (response.ok) {
 			let r = await response.json();
 			if (r.status == 200) {
-				deleteCookie("tLogin");
+				// deleteCookie("tLogin");
 				if (window.location.pathname.toLowerCase().indexOf("/login")) {
 					import ('../../components/loaders/FullpageLoader').then(res => {
 						res.default();
@@ -163,7 +199,7 @@
 		}
 	}
 
-	const companyPin = (pin,item) => {
+	const companyPin = async (pin,item,id) => {
 		event.preventDefault();
 		event.stopPropagation();
 		let cList = companyList;
@@ -184,6 +220,7 @@
 				return 0;
 			});
 		}
+		const savePin = await fetch.POSTJSON("saveCustomerPin", {id:id, pinned:pin}); 
 		companyList = cList;
 
 	}
@@ -196,7 +233,6 @@
 		passObj["a2"] = a2;
 		passObj["a3"] = a3;
 		await userLogin(passObj);
-		askQuestions = false;
 		delete passObj["q1"], passObj["q2"], passObj["q3"], passObj["a1"], passObj["a2"], passObj["a3"];
 	}
 
@@ -208,158 +244,232 @@
 		passObj["emailAddress"] = resetPassEmail;
 	}
 
-	//userLogin();
+	const recaptcha = async () => {
+		import('recaptcha-v3')
+		.then(module => {
+			module.default.load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
+				recaptcha.execute('<action>').then((token) => {
+					console.log(token)
+				});
+			});
+			// load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
+  			// 	recaptcha.execute('<action>').then((token) => {
+      		// 	console.log(token) // Will print the token
+    		// })
+		});
+	}
+
+	recaptcha()
+
+	/* REGISTER AND KYC CONDITIONS PASS */
+	let registerQuery = "";
+	if (window) registerQuery = window.location.search;
+	
+
 </script>
 
 <!-- ##################### -->
 
 
-<div class="loginPage d-flex justify-content-center i-vc z2 p-r" style="min-height:100vh">
-	<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+<main class="d-flex justify-content-center i-vc z2 p-r flex-{loginProcess ? "column" : "row"} {loginProcess ? "login" : (registerProcess ? "register" : "kyc")}" style="min-height:100vh">
+	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center">
+		<img class="logo {loginProcess ? "mb-3" : ""}" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
+	</div>
+	{#if loginProcess}
+		<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+			<!-- LOGIN FORM -->
+			{#if login && !loginObj}
+				<div class="_login d-flex flex-column align-content-center align-items-center w100">
+					<div class="w100">
+						<Input required placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
+						<Input required type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
+						<p class="loginNote">Never share your login credentials with anyone else.</p>
+						<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="lg" className="w100" onClick={userLogin} />
+					</div>
 
-		<!-- LOGIN FORM -->
-		{#if login && !loginObj}
-			<div class="_login d-flex flex-column align-content-center align-items-center w100">
-				<img class="logo mb-3" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
-				<div class="w100">
-					<Input placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
-					<Input type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
-					<p class="loginNote">Never share your login credentials with anyone else.</p>
-					<Button text={_.GetLabel("Login")} kind="primary" size="lg" className="w100" onClick={userLogin} />
+					<Link text="Forgot Password?" className="loginNote" onClick={openResetPass} />
+					<Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
+					<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} />
+					<Button text="Logoff" onClick={userLogoff} />
 				</div>
+			{/if}
 
-				<Link text="Forgot Password?" className="loginNote" onClick={openResetPass} />
-				<Button text="Logoff" onClick={userLogoff} />
-			</div>
-		{/if}
-
-		<!-- 2FA -->
-		{#if loginObj && ask2FA}
-			<div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
-				<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
-				<hr class="w100 m0 p0"/>
-				<div class="w100 p30">
-					<h6 class="AlignCenter">Enter Your Token</h6>
-					<p class="db fs90 text-center">Use this code in your Google Authenticator App to generate a token.</p>
-					<div class="_2faTokenB AlignCenter dt">
-						<div class="d-flex justify-content-center mb-3">
-							<Input placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" bind:this={_2faBox} onKeyUp={(e)=> {e.key == "Enter" ? submit2FA() : undefined} } />
-							<Button text="Login" size="xl" className="btl0 bbl0" onClick={submit2FA} />
-						</div>
-						<div class="d-flex align-items-center justify-content-center">
-							<input id="rDevice" type="checkbox" />
-							<label for="rDevice">Remember this device</label>
+			<!-- 2FA -->
+			{#if loginObj && ask2FA}
+				<div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+					<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
+					<hr class="w100 m0 p0"/>
+					<div class="w100 p30">
+						<h6 class="AlignCenter">Enter Your Token</h6>
+						<p class="db fs90 text-center">Use this code in your Google Authenticator App to generate a token.</p>
+						<div class="_2faTokenB AlignCenter dt">
+							<div class="d-flex justify-content-center mb-3">
+								<Input type="number" selectAll autocomplete="off" placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" bind:this={_2faBox} onKeyUp={(e)=> {e.key == "Enter" ? submit2FA() : undefined} } />
+								<Button text="Login" size="xl" className="btl0 bbl0" onClick={submit2FA} />
+							</div>
+							<div class="d-flex align-items-center justify-content-center">
+								<input id="rDevice" type="checkbox" />
+								<label for="rDevice">Remember this device</label>
+							</div>
 						</div>
 					</div>
 				</div>
-			</div>
-			<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={userLogoff} />
-		{/if}
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={userLogoff} />
+			{/if}
 
-		<!-- SELECT COMPANY -->
-		{#if loginObj && companyList}
-		<div class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r">
-			<div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
-				<h6 class="mb0">Choose a Company</h6>
-				<div class="d-flex">
-					<Dropdown placeholder="Filter by Group" forceDefault={[{"text":"All", "value":""}]} items={companyList.groups} bind:selectedValue={companyFilter}/>
-					<Search elementId="companyList" childDiv="company_btn_i" parentDiv="company_btn" />
+			<!-- SELECT COMPANY -->
+			{#if loginObj && companyList}
+			<div class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r">
+				<div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
+					<h6 class="mb0">Choose a Company</h6>
+					<div class="d-flex">
+						{#if companyList.groups.length > 0}
+							<Dropdown placeholder="Filter by Group" forceDefault={[{"text":"All", "value":""}]} items={companyList.groups} bind:selectedValue={companyFilter}/>
+						{/if}
+						<Search elementId="companyList" childDiv="company_btn_i" parentDiv="company_btn" />
+					</div>
+				</div>
+				<div id="companyList" class="companyList w100 p20">
+					{#if companyList["pinned"].length > 0}
+						<ul>
+							{#each companyList["pinned"] as company,i}
+							{#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
+							<li>
+								<div class="br mb-2 p-r company_btn" on:click|preventDefault={()=>selectCustomer(company["id"])}>
+									<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
+										<Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={()=>companyPin(false,i,company["id"])} />
+										<span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
+										<span class="name db t-6 w100 text-muted">{company["name"]}</span>
+									</div>
+								</div>
+							</li>
+							{/if}
+							{/each}
+						</ul>
+					{/if}
+					{#if companyList["pinned"].length > 0 &&  companyList["notpinned"].length > 0}
+					<br>
+					{/if}
+					{#if companyList["notpinned"].length > 0}
+						<ul>
+							{#each companyList["notpinned"] as company,i}
+							{#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
+							<li>
+								<div class="br mb-2 p-r company_btn">
+									<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
+										<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={()=>companyPin(true,i,company["id"])}/>
+										<span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
+										<span class="name db t-6 w100 text-muted">{company["name"]}</span>
+									</div>
+								</div>
+							</li>
+							{/if}
+							{/each}
+						</ul>
+					{/if}
+				</div>
+				<div class="w100 p20">
+					<Button text="Logoff" kind="default" className="btn-widi AlignCenter" onClick={userLogoff} />
 				</div>
 			</div>
-			<div id="companyList" class="companyList w100 p20">
-				{#if companyList["pinned"].length > 0}
-					<ul>
-						{#each companyList["pinned"] as company,i}
-						{#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
-						<li>
-							<div class="br mb-2 p-r company_btn" on:click|preventDefault={()=>selectCustomer(company["id"])}>
-								<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
-									<Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={()=>companyPin(false,i)} />
-									<span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
-									<span class="name db t-6 w100 text-muted">{company["name"]}</span>
-								</div>
-							</div>
-						</li>
-						{/if}
-						{/each}
-					</ul>
-				{/if}
-				{#if companyList["pinned"].length > 0 &&  companyList["notpinned"].length > 0}
-				<br>
-				{/if}
-				{#if companyList["notpinned"].length > 0}
-					<ul>
-						{#each companyList["notpinned"] as company,i}
-						{#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
-						<li>
-							<div class="br mb-2 p-r company_btn">
-								<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
-									<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={()=>companyPin(true,i)}/>
-									<span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
-									<span class="name db t-6 w100 text-muted">{company["name"]}</span>
-								</div>
-							</div>
-						</li>
-						{/if}
-						{/each}
-					</ul>
-				{/if}
+			{/if}
+
+			<!-- SECURITY QUESTIONS -->
+			{#if loginObj && askQuestions}
+			<div class="_secQ d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+				<div class="w100 p30 text-center">
+					<h5 class="db text-center mb-2">Set Security Questions</h5>
+					<p class="fs90 mb-0">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
+				</div>
+				<hr class="w100 m0 p0"/>
+				<div class="w100 p30">
+					<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={loginObj["data"][1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q1}  />
+					<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4" bind:value={a1} />
+
+					<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={loginObj["data"][2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q2}  />
+					<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4" bind:value={a2} />
+
+					<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={loginObj["data"][3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
+					<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4" bind:value={a3} />
+
+					<Button text="Continue" size="lg" className="w100" validate="_secQ" onClick={submitSecQ} />
+				</div>
 			</div>
-			<div class="w100 p20">
-				<Button text="Logoff" kind="default" className="btn-widi AlignCenter" onClick={userLogoff} />
+			{/if}
+
+			<!-- RESET PASSWORD -->
+			{#if resetPass}
+			<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+				<div class="w100 p30 text-center">
+					<h5 class="db text-center mb-2">{_.GetLabel("Recover Your Password")}</h5>
+					<p class="fs90 mb-0">{_.GetHelp("recoverPass")}</p>
+				</div>
+				<hr class="w100 m0 p0"/>
+				<div class="w100 p30">
+					<Input required label="Email Address" size="xl" placeholder="Your Email Address" className="mb-4" bind:value={resetPassEmail} />
+					<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={resetPassword} />
+					
+				</div>
+			</div>
+			<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={()=>{resetPass = false; login = true}} />
+			{/if}
+			
+		</div>		
+	{/if}
+	{#if registerProcess || kyc}
+
+		<div class="_kyc d-flex flex-1 z2">
+			<!-- <div class="kyc_l flex-column d-flex align-items-center justify-content-center">
+				<img class="logo" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
+			</div> -->
+			<div class="kyc_r d-flex flex-1 flex-column align-items-center bg-lightgrey">
+				{#if registerProcess}
+					<Register query={registerQuery} />
+				{/if}
+				{#if kyc}
+					<KYC />
+				{/if}
 			</div>
 		</div>
-		{/if}
-
-		<!-- SECURITY QUESTIONS -->
-		{#if loginObj && askQuestions}
-		<div class="_secQ d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
-			<div class="w100 p30 text-center">
-				<h5 class="db text-center mb-2">Set Security Questions</h5>
-				<p class="fs90 mb-0">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
-			</div>
-			<hr class="w100 m0 p0"/>
-			<div class="w100 p30">
-				<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={loginObj["data"][1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q1}  />
-				<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4" bind:value={a1} />
-
-				<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={loginObj["data"][2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q2}  />
-				<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4" bind:value={a2} />
-
-				<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={loginObj["data"][3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
-				<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4" bind:value={a3} />
-
-				<Button text="Continue" size="lg" className="w100" validate="_secQ" onClick={submitSecQ} />
-			</div>
-		</div>
-		{/if}
-
-		<!-- RESET PASSWORD -->
-		{#if resetPass}
-		<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
-			<div class="w100 p30 text-center">
-				<h5 class="db text-center mb-2">{_.GetLabel("Recover Your Password")}</h5>
-				<p class="fs90 mb-0">{_.GetHelp("recoverPass")}</p>
-			</div>
-			<hr class="w100 m0 p0"/>
-			<div class="w100 p30">
-				<Input required label="Email Address" placeholder="Your Email Address" className="mb-4" bind:value={resetPassEmail} />
-				<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={resetPassword} />
-				
-			</div>
-		</div>
-		<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={userLogoff} />
-		{/if}
-		
-	</div>		
+	{/if}
 	<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{themeID}/altStyle-1.jpg');"></div>
-</div>
+</main>
+
+{#if modalOpen}
+<svelte:component
+    bind:open={modalOpen}
+    this={modalComponent}
+    data={modalData}
+    {...modalProps}
+/>
+{/if}
+
+
 
 <style>
+	main {width:100vw; height:100vh;}
 	.logo {max-width: 200px;}
-	.loginPage {width:100vw; height:100vh;}
 	.loginPage_i {max-width: 800px;}
-	.altStyle_bg {background: lightblue; position:absolute; top:0; left:0; width:100%; height: 100%;}
+	
+	.logo_w {max-width: 800px; width:100%;}
+	main.kyc .logo_w, main.register .logo_w {width:36%;}
+
+	.altStyle_bg {background: lightblue; display: block;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
+    animation: breath 115s linear infinite;
+    -webkit-animation: breath 115s linear infinite;}
+	main.kyc .altStyle_bg, main.register .altStyle_bg {width:36%; transition:all 0.3s ease;}
+	main.kyc .altStyle_bg:before, main.register .altStyle_bg:before {content: "";display: block;width: 100%;height: 100%;position: absolute;top: 0;left: 0;z-index: 5;opacity: 0.4;background: rgb(3,22,88);background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);}
 	:global(.loginNote) {display: block;color: white !important;text-align: center;padding: 10px 0; margin:0;font-size: 13px;font-weight: 600;text-shadow: 1px 2px 5px rgb(0 0 0 / 60%)}
 
 	._login {max-width:400px;}
@@ -381,5 +491,10 @@
 	._secQ {max-width: 500px;}
 
 	._resetPass {max-width:500px;}
+
+	/* KYC */
+	._kyc {height:100%;}
+	.kyc_l {width:36%;}
+	.kyc_r {box-shadow: -50px 0px 90px rgb(7 29 62 / 29%);}
 </style>
 
