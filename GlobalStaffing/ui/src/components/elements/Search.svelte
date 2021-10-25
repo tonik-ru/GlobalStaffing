@@ -1,3 +1,10 @@
+<!--
+    BBA Search
+    Developer: Kawsar Ahmed
+    Example of use:
+        <Search element="element id or class" child="child class name inside the parent" />
+
+-->
 <script lang="ts">
   import { SvgIcon, Input } from '../../services/elements';
  
@@ -10,6 +17,7 @@
 
   const getElement = (idClass) => {
     return document.getElementById(idClass) || document.getElementsByClassName(idClass)[0];
+    // need to fix for multiple parent 
   }
 
   const handleSearch = () => {
