@@ -65,7 +65,7 @@ Public Class restUsers
                 End If
             End If
 
-            If validationError Is Nothing AndAlso V.User Is Nothing OrElse (String.IsNullOrWhiteSpace(req.userid) AndAlso V.User.Username.ToLower <> req.userid.ToLower) Then
+            If validationError Is Nothing AndAlso (V.User Is Nothing OrElse (String.IsNullOrWhiteSpace(req.userid) AndAlso V.User.Username.ToLower <> req.userid.ToLower)) Then
                 Dim inviteData As String() = Nothing
                 Dim inviteID As Integer = 0
                 If String.IsNullOrWhiteSpace(req.inviteData) = False Then

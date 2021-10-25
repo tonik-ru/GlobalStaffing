@@ -474,7 +474,7 @@ Public Class kycView1
         Me.emailAddress = kyc.EmailAddress
         Me.mobile = kyc.Mobile
         Me.mobileCountryCode = kyc.MobileCountryCode
-        Me.emailVerified = kyc.EmailAddress
+        Me.emailVerified = kyc.EmailVerified
         Me.mobileVerified = kyc.MobileVerified
     End Sub
 
