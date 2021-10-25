@@ -9,18 +9,22 @@
   let searchString = '';
   let recSearchTmr;
 
+  const getElement = (idClass) => {
+    return document.getElementById(idClass) || document.getElementsByClassName(idClass)[0];
+  }
+
   const handleSearch = () => {
     clearTimeout(recSearchTmr);
 
     recSearchTmr = setTimeout( () => {
         isSearching = true;
 
-        var filter, table, tr, td, i, txtValue;
+        var filter, element, tr, td, i, txtValue;
         filter = searchString.toUpperCase();
-        table = document.getElementById(elementId);
-        tr = table.querySelectorAll(`.${parentDiv}`);
+        element = getElement(elementId);
+        tr = element.querySelectorAll(`.${parentDiv}`);
 
-        // Loop through all table rows, and hide those who don't match the search query
+        // Loop through all element rows, and hide those who don't match the search query
         for (i = 0; i < tr.length; i++) {
             td = tr[i].querySelectorAll(`.${childDiv}`);
             var found = false;
@@ -58,12 +62,11 @@
     {/if}
   </div>
   
-    <Input type="text" id="recSearchA" style="padding-left: 30px;"  bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
+  <Input type="text" id="recSearchA" style="padding-left: 30px;"  bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
 
 </div>
 
 <style>
-
   .searchIcon {
     position: absolute;
     top: 7px;
