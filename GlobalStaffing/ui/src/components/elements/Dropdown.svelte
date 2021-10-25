@@ -28,6 +28,8 @@
     import { createEventDispatcher } from 'svelte';
     import {device,arraysEqual} from '../../services/utilities/general'
     import {isMobile} from '../../services/tools'
+    import {Search} from '../../services/elements'
+import { element } from 'svelte/internal';
 
     const dispatch = createEventDispatcher();
     let randomN = Math.floor(Math.random() * 10000);
@@ -462,10 +464,11 @@
             {#if open}
             <div class="gs_cmw" class:search={search && items.length > 10} class:settingsPage bind:this={dd} in:ddAnimate use:createScrollBar>
                 
-                {#if search && items.length > 10}
-                    <span class="search_item">
+                {#if search && items.length > 5}
+                    <Search element="{id}" child="gs_cm_item" />
+                    <!-- <span class="search_item">
                         <input class="form-control search" bind:this={searchBar} bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
-                    </span>
+                    </span> -->
                 {/if}
                 
                 {#each items as item, i}
