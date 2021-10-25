@@ -418,7 +418,7 @@
 	{/if}
 	{#if registerProcess || kyc}
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
-			<div class="_fullpage_r d-flex flex-1 flex-column align-items-center justify-content-center">
+			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-center">
 				{#if registerProcess}
 					<Register query={registerQuery} />
 				{/if}
@@ -445,10 +445,10 @@
 
 <style>
 	main {width:100vw; height:100vh;}
-	.logo {max-width: 200px;}
-	.loginPage_i {max-width: 800px;}
+	.logo {max-width: 200px; }
+	.loginPage_i {max-width: 800px; }
 	
-	.logo_w {max-width: 800px; width:100%;}
+	.logo_w {max-width: 800px; width:100%; }
 	main.kyc .logo_w, main.register .logo_w {width:36%;}
 
 	.altStyle_bg {background: lightblue; display: block;
@@ -465,6 +465,7 @@
     background-position: center center;
     animation: breath 115s linear infinite;
     -webkit-animation: breath 115s linear infinite;}
+	.altStyle_bg::before {content:""; opacity: 0; transition: all 1.4s ease; }
 	main.kyc .altStyle_bg, main.register .altStyle_bg {width:36%; transition:all 0.3s ease;}
 	main.kyc .altStyle_bg:before, main.register .altStyle_bg:before {content: "";display: block;width: 100%;height: 100%;position: absolute;top: 0;left: 0;z-index: 5;opacity: 0.4;background: rgb(3,22,88);background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);}
 	:global(.loginNote) {display: block;color: white !important;text-align: center;padding: 10px 0; margin:0;font-size: 13px;font-weight: 600;text-shadow: 1px 2px 5px rgb(0 0 0 / 60%)}

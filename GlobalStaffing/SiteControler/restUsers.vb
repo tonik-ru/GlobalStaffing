@@ -226,21 +226,21 @@ Public Class restUsers
                     output.terms = SessionBasket.CurrentTheme("").Terms
                     output.privacy = SessionBasket.CurrentTheme("").Privacy
                 Case eRegisterStep.VerifyCaptcha
-                    Dim V As Visitor = SessionBasket.CurrentVisitor
-                    Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
-                    If req.captcha = "" OrElse ReCaptchaClassGS.Validate(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
-                        Dim mes = BlockCheck(True, False, False, "", "", "")
-                        If mes = "" Then
-                            'soft error
-                            Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
-                            list.Add(Now)
-                            SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
-                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Captcha didn't match"})
-                        Else
-                            'block error
-                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = "You were temporary blocked"})
-                        End If
-                    End If
+                    'Dim V As Visitor = SessionBasket.CurrentVisitor
+                    'Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+                    'If req.captcha = "" OrElse ReCaptchaClassGS.Validate(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
+                    '    Dim mes = BlockCheck(True, False, False, "", "", "")
+                    '    If mes = "" Then
+                    '        'soft error
+                    '        Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+                    '        list.Add(Now)
+                    '        SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
+                    '        output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Captcha didn't match"})
+                    '    Else
+                    '        'block error
+                    '        output.errors.Add(New DataItem() With {.ID = "critical", .Value = "You were temporary blocked"})
+                    '    End If
+                    'End If
             End Select
         End If
 
