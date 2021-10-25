@@ -49,13 +49,24 @@
 
 </script>
 
-<div class="bbSearch recSearchWrp">
-  <span>
+<div class="bbSearch recSearchWrp mt-4">
+  <div class="searchIcon">
     {#if isSearching}
       <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
     {:else}
       <SvgIcon icon="search-find" fill="grey" className="svg-16" />
     {/if}
-  </span>
-  <input type="text" id="recSearchA" class="recSearch form-control" bind:value={searchString} on:keyup="{handleSearch}" on:paste="{handleSearch}" placeholder="Search..." autocomplete="off">
+  </div>
+  
+    <Input type="text" id="recSearchA" style="padding-left: 30px;"  bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
+
 </div>
+
+<style>
+
+  .searchIcon {
+    position: absolute;
+    top: 7px;
+    margin-left: 10px;
+  }
+</style>
