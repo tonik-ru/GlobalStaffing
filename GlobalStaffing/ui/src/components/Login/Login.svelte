@@ -97,6 +97,18 @@
 		if (response.ok) {
 			loginObj = await response.json();
 
+			if (loginObj["captcha"] == true) {
+				import('recaptcha-v3')
+				.then(module => {
+					module.default.load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
+						recaptcha.execute('<action>').then((token) => {
+							loginObj["captcha"] = token;
+							console.log("captcha token" + token)
+						});
+					});
+				});
+			}
+
 			if (!passObj["lad"] && loginObj["lad"]) {
 				passObj["lad"] = loginObj["lad"]
 			}
@@ -241,25 +253,13 @@
 		resetPass = true;
 	}
 	const resetPassword = async () => {
+		passObj["passr"] = "1"; // pass reset code |is blank if system requested password reset
+		passObj["passn"] = "1"; // send new password
+	}
+	const requestPassResetCode = async () => {
 		passObj["emailAddress"] = resetPassEmail;
+		userLogin(passObj);
 	}
-
-	const recaptcha = async () => {
-		import('recaptcha-v3')
-		.then(module => {
-			module.default.load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
-				recaptcha.execute('<action>').then((token) => {
-					console.log(token)
-				});
-			});
-			// load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
-  			// 	recaptcha.execute('<action>').then((token) => {
-      		// 	console.log(token) // Will print the token
-    		// })
-		});
-	}
-
-	recaptcha()
 
 	/* REGISTER AND KYC CONDITIONS PASS */
 	let registerQuery = "";
@@ -279,7 +279,7 @@
 		<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
 			<!-- LOGIN FORM -->
 			{#if login && !loginObj}
-				<div class="_login d-flex flex-column align-content-center align-items-center w100">
+				<div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
 					<div class="w100">
 						<Input required placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
 						<Input required type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
@@ -296,7 +296,7 @@
 
 			<!-- 2FA -->
 			{#if loginObj && ask2FA}
-				<div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+				<div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
 					<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
 					<hr class="w100 m0 p0"/>
 					<div class="w100 p30">
@@ -319,17 +319,17 @@
 
 			<!-- SELECT COMPANY -->
 			{#if loginObj && companyList}
-			<div class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r">
+			<div class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r shadow-normal">
 				<div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
 					<h6 class="mb0">Choose a Company</h6>
 					<div class="d-flex">
 						{#if companyList.groups.length > 0}
 							<Dropdown placeholder="Filter by Group" forceDefault={[{"text":"All", "value":""}]} items={companyList.groups} bind:selectedValue={companyFilter}/>
 						{/if}
-						<Search elementId="companyList" childDiv="company_btn_i" parentDiv="company_btn" />
+						<Search element="companyList" child="company_btn_i"/>
 					</div>
 				</div>
-				<div id="companyList" class="companyList w100 p20">
+				<div id="companyList" class="companyList w100 p20 shadow-normal">
 					{#if companyList["pinned"].length > 0}
 						<ul>
 							{#each companyList["pinned"] as company,i}
@@ -376,7 +376,7 @@
 
 			<!-- SECURITY QUESTIONS -->
 			{#if loginObj && askQuestions}
-			<div class="_secQ d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+			<div class="_secQ d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
 				<div class="w100 p30 text-center">
 					<h5 class="db text-center mb-2">Set Security Questions</h5>
 					<p class="fs90 mb-0">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
@@ -399,15 +399,15 @@
 
 			<!-- RESET PASSWORD -->
 			{#if resetPass}
-			<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r">
+			<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
 				<div class="w100 p30 text-center">
 					<h5 class="db text-center mb-2">{_.GetLabel("Recover Your Password")}</h5>
 					<p class="fs90 mb-0">{_.GetHelp("recoverPass")}</p>
 				</div>
 				<hr class="w100 m0 p0"/>
 				<div class="w100 p30">
-					<Input required label="Email Address" size="xl" placeholder="Your Email Address" className="mb-4" bind:value={resetPassEmail} />
-					<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={resetPassword} />
+					<Input required label="Email Address" type="email" size="xl" placeholder="Your Email Address" className="mb-4" bind:value={resetPassEmail} />
+					<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={requestPassResetCode} />
 					
 				</div>
 			</div>
@@ -417,18 +417,15 @@
 		</div>		
 	{/if}
 	{#if registerProcess || kyc}
-
-		<div class="_kyc d-flex flex-1 z2">
-			<!-- <div class="kyc_l flex-column d-flex align-items-center justify-content-center">
-				<img class="logo" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
-			</div> -->
-			<div class="kyc_r d-flex flex-1 flex-column align-items-center bg-lightgrey">
+		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
+			<div class="_fullpage_r d-flex flex-1 flex-column align-items-center justify-content-center">
 				{#if registerProcess}
 					<Register query={registerQuery} />
 				{/if}
 				{#if kyc}
 					<KYC />
 				{/if}
+				<Button text="Cancel" kind="default" className="mt-3" onClick={()=> {switchMode("login"); resetView();}} />
 			</div>
 		</div>
 	{/if}
@@ -492,9 +489,8 @@
 
 	._resetPass {max-width:500px;}
 
-	/* KYC */
-	._kyc {height:100%;}
-	.kyc_l {width:36%;}
-	.kyc_r {box-shadow: -50px 0px 90px rgb(7 29 62 / 29%);}
+	._fullpage {height:100%;}
+	._fullpage_r {box-shadow: -50px 0px 90px rgb(7 29 62 / 29%);}
+
 </style>
 

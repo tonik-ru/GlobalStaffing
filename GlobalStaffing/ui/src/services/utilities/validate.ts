@@ -52,6 +52,12 @@ export function Validate(parent) {
                             continue;
                         }
                         
+                    } else if (el.classList.contains("bbCB")) { // TOGGLE
+                        if (!el["ariaChecked"] || el["ariaChecked"] == "false") {
+                            el.classList.add("error");
+                            valid = false;
+                            continue;
+                        }
                     }
 
                 }

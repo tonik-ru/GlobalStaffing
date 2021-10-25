@@ -1377,6 +1377,7 @@
     <Content Include="ui\src\components\elements\Search.svelte" />
     <Content Include="ui\src\components\Login\KYC.svelte" />
     <Content Include="ui\src\components\Login\Register.svelte" />
+    <Content Include="ui\src\components\elements\Checkbox.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

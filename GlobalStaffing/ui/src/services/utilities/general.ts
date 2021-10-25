@@ -23,7 +23,8 @@ export const Selectors = {
     bbInput: ".bbInput > input",
     bbDD: ".bbDD > .gsContextMenu",
     bbToggle: ".bbToggle",
-    bbToggleGroup: ".bbToggleGroup"
+    bbToggleGroup: ".bbToggleGroup",
+    bbCB: ".bbCB"
     
 };
 

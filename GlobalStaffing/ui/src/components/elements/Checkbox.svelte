@@ -1,0 +1,58 @@
+﻿<!--
+    BBA Link
+    Developer: Nejc Fleimisch Bezlaj
+    Example of use:
+        
+-->
+
+<script lang="ts">
+
+  let randomN = Math.floor(Math.random() * 10000);  
+  export let id = "bbCB-" + randomN;
+  export let text = "";
+  export let checked = false;
+  export let className = ""
+  export let required = false;
+
+  let ref;
+
+  const handleClick = event => {
+    let t;
+    if (event && event.target) {
+      t = event.target;
+      // PREVENT CHECKING A CHECKBOX IF LINK WAS CLICKED/BUTTON - EXAMPLE TERMS OF USE LINK...
+      if (t && (t.nodeName == "A" || t.nodeName == "BUTTON")) { 
+        return false;      
+      }
+      
+    }
+
+    checked = !checked;
+    if (ref && checked) ref.classList.remove("error");
+    
+  }
+
+</script>
+
+<div bind:this={ref} class="bbCB {className}" aria-checked={checked || undefined} aria-required={required || undefined} on:click={handleClick}>
+  <input id={id} type="checkbox" checked={checked}/>
+  <div class="d-flex flow-column gap-2">
+    <div class="cb db p-r"></div>
+    <div class="cb_c">
+      {text}<slot/>
+    </div>
+  </div>
+</div>
+
+<style>
+.bbCB input { display: none; }
+.bbCB > div { cursor: pointer; }
+.bbCB .cb {width:21px; height:21px; min-width:21px;}
+.cb_c {line-height:21px;}
+.bbCB.error .cb::before {border:2px solid var(--color-danger);}
+.bbCB .cb::before { position: absolute; top:0; left:0; display: block; width: 100%; border-radius: var(--border-radius); height: 100%; pointer-events: none; content: ""; background-color: #fff; border: 1px solid var(--border-color-dark); }
+.bbCB .cb::after { position: absolute; top:0; left:0; display: block; width: 100%; height: 100%; content: ""; background: no-repeat 50% / 50% 50%; }
+.bbCB input:checked + div .cb::before {background: var(--bg-primary); border-color: var(--bg-primary);}
+.bbCB input:checked + div .cb::after { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23fff' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e"); }
+
+</style>

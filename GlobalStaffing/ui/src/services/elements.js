@@ -7,6 +7,7 @@ import DropdownGroup from './../components/elements/DropdownGroup.svelte';
 import TextArea from './../components/elements/TextArea.svelte';
 import Toggle from './../components/elements/Toggle.svelte';
 import ToggleGroup from './../components/elements/ToggleGroup.svelte';
+import Checkbox from './../components/elements/Checkbox.svelte';
 import SvgIcon from '../components/elements/SvgIcon.svelte';
 import Link from '../components/elements/Link.svelte';
 import Modal from './../components/elements/Modal.svelte';
@@ -32,6 +33,7 @@ export {
     TextArea,
     Toggle,
     ToggleGroup,
+    Checkbox,
     SvgIcon,
     Link,
     Table,

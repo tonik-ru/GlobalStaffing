@@ -75,6 +75,7 @@
     width=600
     kind="full"
     actionText="Invoice Paid"
+    {...$$restProps}
     on:submit={()=> markPaid()}
     on:close={()=> dispatch("close")}
     >

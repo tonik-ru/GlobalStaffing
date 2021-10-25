@@ -12,18 +12,22 @@
         systemError = true;
     }
 
+    if (!systemError && data["errors"] && data["errors"].length == 1) {
+        title = data["errors"][0].Value;
+    }
+
 
     const dispatch = createEventDispatcher();
 </script>
 
 
 {#if open}
-<svelte:component bind:open={open} this={Modal} title={title} kind="danger" text={text} on:close={()=> dispatch("close")}>
+<svelte:component bind:open={open} this={Modal} title={title} kind="danger" text={text} {...$$restProps} on:close={()=> dispatch("close")}>
     {#if systemError}
         <span class="db mb-1 text-wrap text-break fs80 sysError">{data[0]["Value"]}</span>
-    {:else}
+    {:else if data["errors"].length > 1}
         {#each data["errors"] as error}
-            <span class="db mb-1 text-wrap text-break">{error["Value"]}</span>
+            <span class="db mb-1 text-wrap text-break text-center">{error["Value"]}</span>
         {/each}
     {/if}
 </svelte:component>

@@ -60,8 +60,6 @@
 
     modals += 1;
 
-    console.log(modals);
-
     const close = async () => {
         modals -= 1;
         open = false;

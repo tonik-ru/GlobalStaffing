@@ -12,5 +12,5 @@
 
 
 {#if open}
-<svelte:component bind:open={open} this={Modal} title={title} kind="success" text={text} on:close={()=> dispatch("close")} />
+<svelte:component bind:open={open} this={Modal} title={title} kind="success" text={text} {...$$restProps} on:close={()=> dispatch("close")} />
 {/if}
