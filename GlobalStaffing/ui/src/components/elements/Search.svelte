@@ -27,8 +27,8 @@
         isSearching = true;
 
         let _element = getElement(element),
-        _child = _element.querySelectorAll<HTMLElement>(`.${child}`);
-        _child.forEach( element => {
+        _child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);
+        _child && _child.forEach( element => {
             if (element.textContent.toLowerCase().indexOf(searchString.toLowerCase()) >= 0){
                 element.style.display = '';
             }else{
