@@ -65,7 +65,35 @@ Public Class restUsers
                 End If
             End If
 
-            If validationError Is Nothing AndAlso (V.User Is Nothing OrElse (String.IsNullOrWhiteSpace(req.userid) AndAlso V.User.Username.ToLower <> req.userid.ToLower)) Then
+            If req.emailAddress <> "" Then
+                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", req.emailAddress)})
+                If DT.Rows.Count > 0 Then
+                    Dim Theme As Theme = SessionBasket.CurrentTheme("")
+                    Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(V.IPAddress)
+                    Dim R As DataRow = DT.Rows(0)
+
+                    Dim link As String = "https://" & Theme.URL & "/login?reset=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddHours(1) & "," & R("id") & "," & R("username") & "," & req.emailAddress))
+                    Dim subject As String
+                    Dim body As String
+                    subject = "Password reset request for " & Theme.Name & " account"
+                    body = "<h3>Did you forget your password?</h3><h4><a href='" & link & "'>Click here</a> to change your password. This link is valid for 1 hour. The request was made from:</h4>
+                                    <ul>
+                                        <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                        <li><b>IP address:</b> " & V.IPAddress & "</li>
+                                    </ul>
+                                    <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                                    <br>
+                                    <p>
+                                    </p><center>
+                                        <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                        </center>
+                                    <p></p>
+                                    " & If(R("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R("emailSecurityCode").ToString & "</p>", "")
+
+
+                    Theme.SendEmail(req.emailAddress, subject, body, "")
+                End If
+            ElseIf validationError Is Nothing AndAlso (V.User Is Nothing OrElse (String.IsNullOrWhiteSpace(req.userid) = False AndAlso V.User.Username.ToLower <> req.userid.ToLower)) Then
                 Dim inviteData As String() = Nothing
                 Dim inviteID As Integer = 0
                 If String.IsNullOrWhiteSpace(req.inviteData) = False Then
@@ -85,26 +113,26 @@ Public Class restUsers
                 End If
 
                 softError = V.Login(CN, req.userid, req.pass, req.fingerprint, inviteID, req.lauc, req.lld, req.lad)
-                If softError.ID <> "" AndAlso softError.ID <> "1" Then
-                    Dim mes = BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4)
-                    If mes <> "" Then
-                        blockError = New DataItem() With {.ID = "critical", .Value = mes}
+                    If softError.ID <> "" AndAlso softError.ID <> "1" Then
+                        Dim mes = BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4)
+                        If mes <> "" Then
+                            blockError = New DataItem() With {.ID = "critical", .Value = mes}
+                            softError = Nothing
+                        End If
+                    ElseIf softError.ID <> "" AndAlso softError.ID = "1" Then
+                        Dim mes = BlockCheck(True, False, False, softError.Value2, softError.Value3, softError.Value4) = False
+                        If mes <> "" Then
+                            blockError = New DataItem() With {.ID = "critical", .Value = mes}
+                            softError = Nothing
+                        End If
+                    ElseIf softError.ID = "" Then
                         softError = Nothing
                     End If
-                ElseIf softError.ID <> "" AndAlso softError.ID = "1" Then
-                    Dim mes = BlockCheck(True, False, False, softError.Value2, softError.Value3, softError.Value4) = False
-                    If mes <> "" Then
-                        blockError = New DataItem() With {.ID = "critical", .Value = mes}
-                        softError = Nothing
-                    End If
-                ElseIf softError.ID = "" Then
-                    softError = Nothing
                 End If
             End If
-        End If
 
 
-        If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing AndAlso V.User IsNot Nothing Then
+            If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing AndAlso V.User IsNot Nothing Then
             If V.authorizedDevice AndAlso V.deviceInvalidateDate > DateTime.MinValue AndAlso V.deviceInvalidateDate > V.authorizedDeviceDate Then
                 V.authorizedDevice = False
                 V.authorizedDeviceDate = DateTime.MinValue

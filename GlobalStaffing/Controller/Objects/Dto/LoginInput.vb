@@ -14,6 +14,7 @@
     Public Property passn As String 'new pass
     Public Property twoFA As String
     Public Property twoFAr As Boolean  'remember 2fa
+    Public Property emailAddress As String
     Public Property q1 As Integer
     Public Property q2 As Integer
     Public Property q3 As Integer
