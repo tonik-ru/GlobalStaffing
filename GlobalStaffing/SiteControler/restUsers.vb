@@ -65,7 +65,7 @@ Public Class restUsers
                 End If
             End If
 
-            If req.emailAddress <> "" Then
+            If req.emailAddress <> "" Then 'forgot password
                 Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", req.emailAddress)})
                 If DT.Rows.Count > 0 Then
                     Dim Theme As Theme = SessionBasket.CurrentTheme("")
@@ -193,6 +193,8 @@ Public Class restUsers
                     output.status = eLoginStatus.chooseCustomer
                     output.data = CustomerList(V.Customers)
                 End If
+            ElseIf req.emailAddress <> "" Then
+                output.status = eLoginStatus.Success
             Else
                 Throw New gsException("unexpected route")
             End If
