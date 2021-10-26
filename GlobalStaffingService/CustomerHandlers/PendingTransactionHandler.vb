@@ -7,6 +7,7 @@ Imports GlobalStaffingService
 Imports Soss.Client
 Imports System.Linq
 Imports System.Numerics
+Imports GlobalStaffing.Biz.Services
 
 <WorkingPeriod(15.0)>
 Public Class PendingTransactionHandler
@@ -537,6 +538,56 @@ Public Class PendingTransactionHandler
             .typeID = eAccountType.StorageWallet
         }
         Return Wfrom
+    End Function
+
+    Private Async Function AddAccountingRegisterForStep1(tx As Transaction) As Task
+        If Not (tx.confirmStatus = eTransactionStatus.Processing Or
+             tx.confirmStatus = eTransactionStatus.ProcessingInt Or tx.confirmStatus = eTransactionStatus.Step6) Then
+
+            Return
+        End If
+
+        Dim ars = ServiceFactory.GetAccountingRegisterService()
+        Dim cs = ServiceFactory.GetCoinService()
+        Dim aps = ServiceFactory.GetAccountingPlanService()
+
+        Dim fromCC = CoinList.FindCoin(tx.fromCoinCode, tx.Network)
+        Dim transferReason = eTransferReason.ClientTransaction
+        Dim fromWalletId = 0
+        If tx.type = eTransactionType.Consolidation Then
+            'Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, tx.fromCoinCode, tx.from).ConfigureAwait(False)
+            'Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower() = tx.fromAddress.ToLower())
+            Throw New ApplicationException("Fix me")
+            fromWalletId = 10
+            transferReason = eTransferReason.ReserveConsolidation
+        Else
+            Dim wFrom = FindWallet(tx.fromAddress)
+            fromWalletId = wFrom.appID
+        End If
+
+        Dim ar = New AccountingRegisterItem With
+        {
+            .RecorderType = eDocumentType.Transaction,
+            .RecorderId = tx.id,
+            .AccountIdDt = aps.GetByCode("3").Id,
+            .AccountIdCt = aps.GetByCode("1").Id,
+            .CustomerIdDt = tx.CustomerID,
+            .CustomerIdCt = tx.CustomerID,
+            .AmountFiat = tx.fromAmountFiat,
+            .CoinIdDt = (Await cs.GetByCodeAsync(tx.fromCoinCode)).Id,
+            .CoinIdCt = (Await cs.GetByCodeAsync(tx.fromCoinCode)).Id,
+            .AmountCoinDt = tx.fromAmount,
+            .AmountCoinCt = tx.fromAmount,
+            .WalletTypeDt = If(tx.type = eTransactionType.Consolidation, eWalletType.ReserveWallet, eWalletType.Application),
+            .WalletIdDt = fromWalletId,
+            .WalletAddressDt = tx.fromAddress,
+            .WalletTypeCt = If(tx.type = eTransactionType.Consolidation, eWalletType.ReserveWallet, eWalletType.Application),
+            .WalletIdCt = fromWalletId,
+            .WalletAddressCt = tx.fromAddress,
+            .TransferReason = transferReason
+        }
+
+        Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
     End Function
 
     Private Async Function ProcessStep1(T As Transaction) As Task(Of Boolean)

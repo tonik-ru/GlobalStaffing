@@ -7,4 +7,6 @@
     Gas = 5
     ExchangeCommission = 6
     RateDiff = 7
+    ClientTransaction = 8
+    SystemTransaction = 9
 End Enum
