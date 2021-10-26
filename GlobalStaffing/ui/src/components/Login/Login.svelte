@@ -142,7 +142,27 @@
 				resetPassword();
 			}
 
-			// setCookie("tLogin","1")
+			// KYC NEEDED
+			if (loginObj.status == 42) {
+				resetView();
+				switchMode("kyc");
+			}
+
+			// LOGIN SUCCESSFUL
+			if (loginObj.status == 200) {
+				// deleteCookie("tLogin");
+				if (window.location.pathname.toLowerCase().indexOf("/login")) {
+					import ('../../components/loaders/FullpageLoader').then(res => {
+						res.default();
+						setTimeout(() => {
+							window.location.href = loginObj.waitingURL;
+						}, 200);
+					});
+				} else {
+					dispatch("success");
+				}
+			}
+			
 			console.log(loginObj);
 		} else {
 			modalData = await response.json();
@@ -165,17 +185,22 @@
 	
 	const switchMode = (mode) => {
 		if (mode == "login") {
-			loginProcess = true;
 			registerProcess = false;
 			kyc = false;
+			loginProcess = true;
 		} else if (mode == "register") {
 			loginProcess = false;
-			registerProcess = true;
 			kyc = false;
+			registerProcess = true;
 		} else if (mode == "kyc") {
 			loginProcess = false;
 			registerProcess = false;
 			kyc = true;
+		} else if (mode == "recover") {
+			login = false;
+			registerProcess = false;
+			kyc = false;
+			resetPass = true;
 		}
 	}
 
@@ -192,23 +217,24 @@
 
 	const selectCustomer = async (id) => {
 		passObj["customerID"] = id;
-		const response = await fetch.POSTJSON("usersLogin", passObj);
-		if (response.ok) {
-			let r = await response.json();
-			if (r.status == 200) {
-				// deleteCookie("tLogin");
-				if (window.location.pathname.toLowerCase().indexOf("/login")) {
-					import ('../../components/loaders/FullpageLoader').then(res => {
-						res.default();
-						setTimeout(() => {
-							window.location.href = r.waitingURL;
-						}, 200);
-					});
-				} else {
-					dispatch("success");
-				}
-			}
-		}
+		userLogin(passObj);
+		// const response = await fetch.POSTJSON("usersLogin", passObj);
+		// if (response.ok) {
+		// 	let r = await response.json();
+		// 	if (r.status == 200) {
+		// 		// deleteCookie("tLogin");
+		// 		if (window.location.pathname.toLowerCase().indexOf("/login")) {
+		// 			import ('../../components/loaders/FullpageLoader').then(res => {
+		// 				res.default();
+		// 				setTimeout(() => {
+		// 					window.location.href = r.waitingURL;
+		// 				}, 200);
+		// 			});
+		// 		} else {
+		// 			dispatch("success");
+		// 		}
+		// 	}
+		// }
 	}
 
 	const companyPin = async (pin,item,id) => {
@@ -248,10 +274,6 @@
 		delete passObj["q1"], passObj["q2"], passObj["q3"], passObj["a1"], passObj["a2"], passObj["a3"];
 	}
 
-	const openResetPass = () => {
-		login = false;
-		resetPass = true;
-	}
 	const resetPassword = async () => {
 		passObj["passr"] = "1"; // pass reset code |is blank if system requested password reset
 		passObj["passn"] = "1"; // send new password
@@ -281,13 +303,13 @@
 			{#if login && !loginObj}
 				<div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
 					<div class="w100">
-						<Input required placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
-						<Input required type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
+						<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
+						<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
 						<p class="loginNote">Never share your login credentials with anyone else.</p>
 						<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="lg" className="w100" onClick={userLogin} />
 					</div>
 
-					<Link text="Forgot Password?" className="loginNote" onClick={openResetPass} />
+					<Link text="Forgot Password?" className="loginNote" onClick={()=>switchMode("recover")} />
 					<Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
 					<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} />
 					<Button text="Logoff" onClick={userLogoff} />
@@ -326,7 +348,7 @@
 						{#if companyList.groups.length > 0}
 							<Dropdown placeholder="Filter by Group" forceDefault={[{"text":"All", "value":""}]} items={companyList.groups} bind:selectedValue={companyFilter}/>
 						{/if}
-						<Search element="companyList" child="company_btn_i"/>
+						<Search element="companyList" child="company_btn"/>
 					</div>
 				</div>
 				<div id="companyList" class="companyList w100 p20 shadow-normal">
@@ -355,7 +377,7 @@
 							{#each companyList["notpinned"] as company,i}
 							{#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
 							<li>
-								<div class="br mb-2 p-r company_btn">
+								<div class="br mb-2 p-r company_btn" on:click|preventDefault={()=>selectCustomer(company["id"])}>
 									<div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
 										<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={()=>companyPin(true,i,company["id"])}/>
 										<span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
@@ -420,7 +442,7 @@
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
 			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-center">
 				{#if registerProcess}
-					<Register query={registerQuery} />
+					<Register query={registerQuery} on:reject={()=>{resetView(); switchMode("login")}} />
 				{/if}
 				{#if kyc}
 					<KYC />

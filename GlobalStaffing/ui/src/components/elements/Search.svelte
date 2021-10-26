@@ -30,9 +30,9 @@
         _child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);
         _child && _child.forEach( element => {
             if (element.textContent.toLowerCase().indexOf(searchString.toLowerCase()) >= 0){
-                element.style.display = '';
+                element.classList.remove("dn-i")
             }else{
-                element.style.display = 'none'
+                element.classList.add("dn-i")
             }
         });
 
@@ -45,22 +45,14 @@
 </script>
 
 <div class="bbSearch">
-  <div class="searchIcon">
-    {#if isSearching}
-      <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
-    {:else}
-      <SvgIcon icon="search-find" fill="grey" className="svg-16" />
-    {/if}
+  <div class="p-r">
+    <div class="searchIcon p-a ms-2 l-t50">
+      {#if isSearching}
+        <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
+      {:else}
+        <SvgIcon icon="search-find" fill="grey" className="svg-16" />
+      {/if}
+    </div>
+    <Input type="text" id="recSearchA" componentClass="pl30"  bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
   </div>
-  
-  <Input type="text" id="recSearchA" componentClass="pl30"  bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
-
 </div>
-
-<style>
-  .searchIcon {
-    position: absolute;
-    top: 7px;
-    margin-left: 10px;
-  }
-</style>

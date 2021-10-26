@@ -134,7 +134,7 @@ Edit Payee	Edit Payee
 Remove Payee	Remove Payee
 Replace	Replace
 Refreshing	Refreshing...
-
+Information	Information
 
 #placeholders
 pName	Name
@@ -760,6 +760,7 @@ New Payment Date	New Payment Date
 Shedule changed	Shedule was changed
 
 #kyc
+Identity	Identity
 Tier Limit Increase Request	Tier Limit Increase Request
 Desired Limit	Desired Limit
 Reason for increase	Reason for increase

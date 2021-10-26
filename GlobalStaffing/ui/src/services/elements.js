@@ -16,6 +16,7 @@ import Ticket from './../components/elements/Ticket.svelte';
 import Label from './../components/elements/Label.svelte';
 import Countdown from './../components/elements/Countdown.svelte';
 import Search from './../components/elements/Search.svelte';
+import Steps from './../components/elements/Steps.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -43,5 +44,6 @@ export {
     Device,
     DataGrid,
     Countdown,
-    Search
+    Search,
+    Steps
 };

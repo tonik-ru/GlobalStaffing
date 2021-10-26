@@ -1,5 +1,6 @@
 import { Selectors } from './general';
 import { Unformat } from './format';
+import { Regex } from "./regex";
 
 export function Validate(parent) {
     let valid = true;
@@ -24,7 +25,27 @@ export function Validate(parent) {
                             valid = false;
                             continue;
                         }
-                        if (el["value"] != "" && el["ariaValueMax"] && el["ariaCurrent"] == "date") { // DATE
+                        if (el["value"] != "" && el["type"] == "email") { // EMAIL
+                            if (!Regex.Email().test(el["value"])) {
+                                el.classList.add("error");
+                                valid = false;
+                                continue;
+                            }
+                        } else if (el["value"] != "" && el["type"] == "password" && el["ariaRequired"] != "silent") { // PASSWORD
+                            if (!Regex.Password().test(el["value"])) {
+                                el.classList.add("error");
+                                valid = false;
+                                continue;
+                            }
+                            let pFields = parentWrap.querySelectorAll("[type='password']");
+                            if (pFields.length > 1) { // CONFIRM PASSWORD INPUT + PASSWORD FIELD
+                                if (pFields[0]["value"] && pFields[1]["value"] && pFields[0]["value"] != pFields[1]["value"]) {
+                                    pFields[1].classList.add("error");
+                                    valid = false;
+                                    continue;
+                                }
+                            }
+                        } else if (el["value"] != "" && el["ariaValueMax"] && el["ariaCurrent"] == "date") { // DATE
                             let valueDate = Unformat.Date(el["value"]);
                             let maxDate = Unformat.Date(el["ariaValueMax"]);
                             if (valueDate < maxDate) {

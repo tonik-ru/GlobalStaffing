@@ -10,6 +10,7 @@
 <script lang="ts">
 
     //import Format from "../../services/utilities/format";
+    import _ from '../../services/utilities/languages';
     import { onDestroy, onMount } from 'svelte';
     import { StoreSettings } from "../../services/utilities/general";
     import { Regex } from "../../services/utilities/regex";
@@ -33,12 +34,13 @@
     export let onKeyPress = undefined;
     export let onKeyUp = undefined;
     export let ref = null;
-    export let required = undefined;
+    export let required = undefined; // checks if exist or "silent" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
     export let autoFocus = false;
     /* End element options */
 
     let error= false;
+    let errorMessage;
 
     /* SET TYPE */
     const setType = (node) => {
@@ -50,9 +52,9 @@
     if (type == "date" || (ref != null && ref["aria-current"] == "date") || isDate) {
         isDate = true;
         type = "text"; // resets to text because if date type, browser will force its own calendar component
-        if (value != null && !value.startsWith("000")) {
+        if (value && !value.startsWith("000")) {
             value = new Date(value).toLocaleDateString(StoreSettings["hLocale"]);
-        } else if (value.startsWith("000")) {value = "";}
+        } else if (value && value.startsWith("000")) {value = "";}
         import('tiny-date-picker/dist/tiny-date-picker').then(res => {
             let tiny = res.default;
             tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString(StoreSettings["hLocale"]));
@@ -83,12 +85,17 @@
     }
 
     let errorOnBlur = undefined;
-    if (required) {
+    if (required && required != "silent") {
         errorOnBlur = () => {
             if (value == "" || value == null) {
                 error = true;
             } else if (type == "email") {
-                error = !Regex.Email().test(value);;
+                error = !Regex.Email().test(value);
+            } else if (type == "password") {
+                error = !Regex.Password().test(value);
+                if (error) {
+                    errorMessage = _.GetError("strongPassword");
+                }
             }else {
                 error = false;
             }
@@ -100,6 +107,16 @@
         clearTimeout(fixTmr);
         fixTmr = setTimeout(()=>  {
             value = ref.value;
+        },300);
+    }
+
+    const handlePassTyping = () => {
+        clearTimeout(fixTmr);
+        fixTmr = setTimeout(()=>  {
+            error = !Regex.Password().test(value);
+            if (error) {
+                errorMessage = _.GetError("strongPassword");
+            }
         },300);
     }
 
@@ -122,6 +139,7 @@
     bind:value="{value}"
     on:input={onInput || undefined}
     on:input={format != "" && ref != null ? formatFix : undefined }
+    on:input={type == "password" && required && required != "silent" ? handlePassTyping : undefined}
     on:keypress={onKeyPress || undefined}
     on:keyup={onKeyUp || undefined}
     placeholder="{placeholder}"
@@ -131,4 +149,7 @@
     autofocus={autoFocus || undefined}
     {...$$restProps}
     />
+    {#if errorMessage && error}
+    <span class="db w100 text-danger fs80">{errorMessage}</span>
+    {/if}
 </div>

@@ -29,7 +29,6 @@
     import {device,arraysEqual} from '../../services/utilities/general'
     import {isMobile} from '../../services/tools'
     import {Search} from '../../services/elements'
-import { element } from 'svelte/internal';
 
     const dispatch = createEventDispatcher();
     let randomN = Math.floor(Math.random() * 10000);

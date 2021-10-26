@@ -126,7 +126,7 @@
     let modalWidth;
     let modalHeight;
     let modalH_gt_windowH = false;
-    let setTopPosition = 0;
+    let setTopPosition = window ? window.scrollY : 0;
     $: if(!fullSize && modalBox != null) {
         //modalHeight = modalBox.offsetHeight;
         //modalWidth = modalBox.offsetWidth;

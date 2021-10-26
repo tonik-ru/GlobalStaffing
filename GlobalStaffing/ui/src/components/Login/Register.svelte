@@ -3,7 +3,7 @@
 	import {StoreSettings} from './../../services/utilities/general'
 	import fetch from '../../services/utilities/fetch'
 	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, DataGrid, Label, Link, Device, Input, Dropdown, Search, Checkbox} from './../../services/elements'
+	import {Button,Context, DataGrid, Label, Link, Device, Input, Dropdown, Search, Checkbox, Steps} from './../../services/elements'
 	import { isMobile } from '../../services/tools';
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
 	import { createEventDispatcher, onMount } from 'svelte';
@@ -43,13 +43,14 @@
 	let modalProps = {};
 	let modalComponent;
 	let modalData = [];
+	let modalOnClose;
 
 	let registerObj;
 	let passObj = {};
 
 	let terms = false;
 	let register = false;
-	let security = false;
+	let activeStep = "";
 	
 	let tempID;
 	let email;
@@ -101,6 +102,16 @@
 				modalComponent = res.default;
 				modalOpen = true;
 			});
+			if (!inviteKey && !registerKey && terms) {
+				modalOnClose = () => {
+					dispatch("reject");
+				}
+				setTimeout(() => {
+					modalComponent = undefined;
+					modalOpen = false;
+					dispatch("reject");
+				}, 5000);
+			}
 		}
 	}
 
@@ -110,12 +121,13 @@
 		}
 		if (step == 2) {
 			// REG FORM
+			activeStep = "user";
 			passObj["wizardStep"] = 2;
 			userRegister();
 		}
 		if (step == 3) {
 			// SECURITY QUESTIONS
-			security = true;
+			activeStep = "security";
 		}
 		if (step == 4) {
 			// REGISTER SEND
@@ -186,6 +198,7 @@
 	// recaptcha()
 
 	//userLogin();
+	
 </script>
 
 <!-- ##################### -->
@@ -216,20 +229,24 @@
 			{/if}
 
 			{#if register}
-				<div class="regSteps w100 mb-4 d-flex flex-row align-items-center">
-					<span class="flex-1 {!security ? "active" : "done"}"><i></i>{_.GetLabel("User")}</span>
-					<span class="flex-1 {security ? "active" : ""}"><i></i>{_.GetLabel("Security")}</span>
-					<span class="flex-1"><i></i>{_.GetLabel("Verification")}</span>
-				</div>
+				<Steps
+					className="mb-4"
+					steps={[
+						{step: 'user', name: _.GetLabel("User")}, 
+						{step: 'security', name: _.GetLabel("Security")},
+						{step: 'verification', name: _.GetLabel("Verification")}
+					]}
+					bind:activeStep
+				/>
 
 				<div class="_register d-flex flex-column p30 align-content-center align-items-center w100 bg-white b-r shadow-normal">
 
-					<div id="reg_1" class="w100 flex-column  {security ? "d-none" : "d-flex"}">
+					<div id="reg_1" class="w100 flex-column  {activeStep == "user" ? "d-flex" : "d-none"}">
 						<h5 class="db text-center mb-4">{_.GetLabel("New User Information")}</h5>
 	
 						<Input className="w100 mb-3" type="email" label={_.GetLabel("Email Address")} required bind:value={email} />
 						<Input className="w100 mb-3" label={_.GetLabel("First Name")} required bind:value={fName}  />
-						<Input className="w100 mb-3"label={_.GetLabel("Last Name")} required bind:value={lName} />
+						<Input className="w100 mb-3" label={_.GetLabel("Last Name")} required bind:value={lName} />
 						<Input className="w100 mb-3" type="tel" label={_.GetLabel("Mobile Phone")} required bind:value={phone} />
 						<Input className="w100 mb-3" label={_.GetLabel("Username")} required bind:value={userName} />
 						<Input className="w100 mb-3" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
@@ -238,7 +255,7 @@
 						<Button text="Continue" size="xl" className="w100" validate="reg_1" onClick={()=>wizardStep(3)} />
 					</div>
 
-					<div id="reg_2" class="w100 flex-column  {security ? "d-flex" : "d-none"}">
+					<div id="reg_2" class="w100 flex-column  {activeStep == "security" ? "d-flex" : "d-none"}">
 						<h5 class="db text-center mb-4">Security Questions</h5>
 						<p class="fs90 mb-4">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
 
@@ -251,7 +268,7 @@
 							<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={registerObj.questions[3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
 							<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4 w100" bind:value={a3} />
 	
-						<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>wizardStep(3)} />
+						<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>wizardStep(4)} />
 					</div>
 				</div>
 			{/if}
@@ -263,6 +280,7 @@
     bind:open={modalOpen}
     this={modalComponent}
     data={modalData}
+	on:close={()=> modalOnClose ? modalOnClose() : undefined}
     {...modalProps}
 />
 {/if}
@@ -274,31 +292,6 @@
 	._terms {max-width:600px;}
 
 	._register {max-width:650px;}
-	.regSteps {max-width:850px;}
-	.regSteps > span { font-size: 12px; font-weight: 600; position: relative; display: table-cell; text-align: center; vertical-align: middle; padding-top: 5px; color: #bec6d0; }
-	.regSteps > span::before { content: ""; display: block; width: 16px; height: 16px; z-index: 2; background: #ececec; border-radius: 50%; position: absolute; top: -20px; left: calc(50% - 8px); }
-	.regSteps > span::after { content: ""; display: block; width: 100%; height: 2px; position: absolute; top: -13px; left: 50%; background: #eaeaea; }
-	.regSteps > span.done { color: #51af2b; }
-	.regSteps > span.done::before { width: 24px; height: 24px; top: -24px; left: calc(50% - 12px); background: url(/ui/src/content/icons/check-white.svg) center center no-repeat #77d351; background-size: 13px 13px; }
-	.regSteps > span.done::after { background: #77d351; }
-	.regSteps > span.active { color: #13171E; }
-	.regSteps > span.active:before { background:white;}
-	.regSteps > span.active i { border-width: 3px; background: white; border-radius: 50%; width: 19px; height: 19px; display: block; position: absolute; top: -22px; z-index: 1; left: calc(50% - 10px); }
-	.regSteps > span.active i::after { content: ''; position: absolute; top: -2px; left: -2px; width: 24px; height: 24px; background: linear-gradient(60deg, #f79533, #f37055, #ef4e7b, #a166ab, #5073b8, #1098ad, #07b39b, #6fba82); border-radius: 50%; z-index: -1; animation: animatedgradient 3s ease alternate infinite; -webkit-animation: animatedgradient 3s ease alternate infinite; background-size: 300% 300%; }
-
-	@keyframes animatedgradient {
-		0% { background-position: 0% 50%; }
-		50% { background-position: 100% 50%; }
-		100% { background-position: 0% 50%; }
-	}
-	@-webkit-keyframes animatedgradient {
-		0% { background-position: 0% 50%; }
-		50% { background-position: 100% 50%; }
-		100% { background-position: 0% 50%; }
-	}
-
-	.regSteps > span:last-of-type::after { display:none;}
-
 
 </style>
 

@@ -1,4 +1,5 @@
-import fetch from '../utilities/fetch';
+import fetch from './fetch';
+import { setCookie } from './cookie'
 
 class TranslationService {
     async initLoad(pull){
@@ -43,6 +44,9 @@ class TranslationService {
             //console.log("from window variable: " + window["dictLabel"][key])
             return dictLabel[k];
         } else {
+            if (dictLabel) {
+                setCookie("reloadDict", "1");
+            }
             return ".";
         }
     }
@@ -54,6 +58,23 @@ class TranslationService {
             //console.log("from window variable: " + window["dictLabel"][key])
             return dictHelp[k];
         } else {
+            if (dictHelp) {
+                setCookie("reloadDict", "1");
+            }
+            return ".";
+        }
+    }
+
+    GetError(key) {
+        let dictError = window["dictError"] ? window["dictError"] : "";
+        let k = key.toLocaleLowerCase();
+        if(typeof dictError == "object" && typeof dictError[k] != "undefined"){
+            //console.log("from window variable: " + window["dictLabel"][key])
+            return dictError[k];
+        } else {
+            if (dictError) {
+                setCookie("reloadDict", "1");
+            }
             return ".";
         }
     }
