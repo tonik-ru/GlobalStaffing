@@ -1,10 +1,10 @@
 <script lang="ts">
-	import _ from '../services/utilities/languages';
+	import _ from '../../services/utilities/languages';
 	import { scale } from 'svelte/transition';
 	import {writable} from 'svelte/store';
-	import fetch from '../services/utilities/fetch'
-	import ApprovalsLoader from '../components/loaders/ApprovalsLoader.svelte';
-	import {Button, Input, Dropdown, DropdownGroup, Context, Modal} from '../services/elements';
+	import fetch from '../../services/utilities/fetch'
+	import ApprovalsLoader from '../loaders/ApprovalsLoader.svelte';
+	import {Button, Input, Dropdown, DropdownGroup, Context, Modal} from '../../services/elements';
 
 	let NewRule = false;
 	let isEdit = false;

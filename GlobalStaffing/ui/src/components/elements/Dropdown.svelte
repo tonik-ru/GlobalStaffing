@@ -50,6 +50,7 @@
     export let disabled = undefined;
     export let hideSelectedFromList = undefined;
     export let sequential = "";
+    export let size : string = "";
     /* End element options */
     export let selectedValue = "";
     export let placeholder : string = "";
@@ -440,7 +441,7 @@
         id="{id}"
         data-dropdown
         bind:this="{ref}"
-        class="gsContextMenu{componentClass != "" ? " " + componentClass : ""}"
+        class="gsContextMenu{componentClass != "" ? " " + componentClass : ""} {size}"
         class:disabled="{disabled != undefined && disabled != false }"
         class:active="{open}"
         class:error="{error}"
@@ -493,17 +494,11 @@
 <style>
     .gs_cmw.search {padding-top:50px;}
     .bbDD {width:100%;}
-    .search_item{
-        display:block;
-        position: absolute;
-        top:0;
-        left:0;
-        z-index: 5;
-        width:100%;
-        clear:both;
-    }
-    .search_item input {height: 45px;}
+    :global(.gsContextMenu.sm[data-dropdown] > span) {height:38px; padding-top:5px; padding-bottom: 5px;}
+    .search_item{display:block;position: absolute;top:0;left:0;z-index: 5;width:100%;clear:both;}
     :global(.scroll-content .search_item) {top:-50px !important;}
+
+
     @media only screen and (max-width: 767px) {
         .gs_cmw {opacity:1 !important; left:100vw !important;}
         /* for settings page only, temporary fix */

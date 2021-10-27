@@ -245,6 +245,7 @@
     <Import Include="System.Web.UI.HtmlControls" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Handshake.aspx" />
     <Content Include="ui\src\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-144x144.png" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-192x192.png" />
@@ -633,7 +634,6 @@
     <Content Include="UITest.aspx" />
     <Content Include="ui\public\index.css" />
     <Content Include="ui\src\components\App.svelte" />
-    <Content Include="ui\src\components\Approvals.svelte" />
     <Content Include="ui\src\components\DevDocs.svelte" />
     <Content Include="ui\src\components\elements\Button.svelte" />
     <Content Include="ui\src\components\elements\Context.svelte" />
@@ -1207,6 +1207,13 @@
       <DependentUpon>Terms.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="Handshake.aspx.designer.vb">
+      <DependentUpon>Handshake.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Handshake.aspx.vb">
+      <DependentUpon>Handshake.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="UITest.aspx.designer.vb">
       <DependentUpon>UITest.aspx</DependentUpon>
     </Compile>
@@ -1379,6 +1386,7 @@
     <Content Include="ui\src\components\Login\Register.svelte" />
     <Content Include="ui\src\components\elements\Checkbox.svelte" />
     <Content Include="ui\src\components\elements\Steps.svelte" />
+    <Content Include="ui\src\components\Settings\Approvals.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -1426,6 +1434,7 @@
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="ui\src\components\loaders\FullpageLoader.ts" />
+    <TypeScriptCompile Include="ui\src\components\Login\services.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\regex.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\validate.ts" />
   </ItemGroup>

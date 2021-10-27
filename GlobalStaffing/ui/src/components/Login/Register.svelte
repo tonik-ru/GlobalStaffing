@@ -1,13 +1,8 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {StoreSettings} from './../../services/utilities/general'
 	import fetch from '../../services/utilities/fetch'
-	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, DataGrid, Label, Link, Device, Input, Dropdown, Search, Checkbox, Steps} from './../../services/elements'
-	import { isMobile } from '../../services/tools';
-	import {collectFingerprint} from './../../services/utilities/fingerprint';
-	import { createEventDispatcher, onMount } from 'svelte';
-	import {getCookie,deleteCookie,setCookie} from '../../services/utilities/cookie'
+	import {Button, Link, Input, Dropdown, Checkbox, Steps} from './../../services/elements'
+	import { createEventDispatcher } from 'svelte';
 
 	export let query : string = "";
 

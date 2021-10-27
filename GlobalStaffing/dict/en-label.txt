@@ -251,6 +251,7 @@ Account	Account
 Currency	Currency
 First Name	First Name
 Last Name	Last Name
+Full Name	Full Name
 Account #	Account #
 Routing #	Routing #
 Swift #	Swift #

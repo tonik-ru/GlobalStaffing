@@ -2,12 +2,9 @@
 	import _ from '../../services/utilities/languages';
 	import {StoreSettings} from './../../services/utilities/general'
 	import fetch from '../../services/utilities/fetch'
-	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, DataGrid, Label, Link, Device, Input, Dropdown, Search} from './../../services/elements'
-	import { isMobile } from '../../services/tools';
+	import {Button, Link, Input, Dropdown, Search} from './../../services/elements'
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
 	import { createEventDispatcher } from 'svelte';
-	import {getCookie,deleteCookie,setCookie} from '../../services/utilities/cookie'
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
 
@@ -440,14 +437,14 @@
 	{/if}
 	{#if registerProcess || kyc}
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
-			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-center">
+			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{kyc ? "start" : "center"}">
 				{#if registerProcess}
 					<Register query={registerQuery} on:reject={()=>{resetView(); switchMode("login")}} />
 				{/if}
 				{#if kyc}
 					<KYC />
 				{/if}
-				<Button text="Cancel" kind="default" className="mt-3" onClick={()=> {switchMode("login"); resetView();}} />
+				<Button text="Cancel" kind="default round" className="mt-3" onClick={()=> {switchMode("login"); resetView();}} />
 			</div>
 		</div>
 	{/if}

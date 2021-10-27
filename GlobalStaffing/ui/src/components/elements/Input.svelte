@@ -49,7 +49,7 @@
     /* DATE TYPE - IMPORT CALENDAR */
     let isDate = false;
     let tinyDatePicker = null;
-    if (type == "date" || (ref != null && ref["aria-current"] == "date") || isDate) {
+    if (type == "date" || (ref != null && ref.ariaCurrent == "date") || isDate) {
         isDate = true;
         type = "text"; // resets to text because if date type, browser will force its own calendar component
         if (value && !value.startsWith("000")) {
@@ -84,25 +84,32 @@
         };
     }
 
+    let fixTmr;
+    let time = 50;
     let errorOnBlur = undefined;
     if (required && required != "silent") {
         errorOnBlur = () => {
-            if (value == "" || value == null) {
-                error = true;
-            } else if (type == "email") {
-                error = !Regex.Email().test(value);
-            } else if (type == "password") {
-                error = !Regex.Password().test(value);
-                if (error) {
-                    errorMessage = _.GetError("strongPassword");
-                }
-            }else {
-                error = false;
+            if (type =="data" || (ref != null && ref.ariaCurrent == "date")) {
+                time = 300;
             }
+            clearTimeout(fixTmr);
+            fixTmr = setTimeout(()=>  {
+                if (!value) {
+                    error = true;
+                } else if (type == "email") {
+                    error = !Regex.Email().test(value);
+                } else if (type == "password") {
+                    error = !Regex.Password().test(value);
+                    if (error) {
+                        errorMessage = _.GetError("strongPassword");
+                    }
+                }else {
+                    error = false;
+                }
+            },time);
         }
     }
-
-    let fixTmr;
+    
     function formatFix() {
         clearTimeout(fixTmr);
         fixTmr = setTimeout(()=>  {

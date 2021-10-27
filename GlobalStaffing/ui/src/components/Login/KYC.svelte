@@ -1,42 +1,8 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {StoreSettings} from './../../services/utilities/general'
 	import fetch from '../../services/utilities/fetch'
-	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, DataGrid, Label, Link, Device, Input, Dropdown, Search, Steps} from './../../services/elements'
-	import { isMobile } from '../../services/tools';
-	import {collectFingerprint} from './../../services/utilities/fingerprint';
+	import {Button, Input, Dropdown, Checkbox, Steps} from './../../services/elements'
 	import { createEventDispatcher } from 'svelte';
-	import {getCookie,deleteCookie,setCookie} from '../../services/utilities/cookie'
-
-	/*
-	Public Enum eLoginStatus As Integer
-		None = 0
-		Success = 200
-		needLAD = 1
-		need2fa = 20
-		passReset = 30
-		missingQuestions = 35
-		chooseCustomer = 38
-		needKYC = 42
-	End Enum
-	*/
-	//there is /usersLogin and /usersLogoff
-	
-	/*
-	
-	Public Class LoginInput
-		Public Property userid As String
-		Public Property pass As String
-		Public Property captcha As String
-		Public Property inviteData As String
-		Public Property fingerprint As String
-		Public Property lad As String
-		Public Property lauc As String
-		Public Property lld As String
-	End Class
-
-	*/
 
 	const dispatch = createEventDispatcher();
 
@@ -142,7 +108,7 @@ withdrawVolume: 0
 	<span>kycReason</span>
 
 	<Steps
-		className="mb-4"
+		className="mb-4 mt-5"
 		steps={[
 			{step: 'information', name: _.GetLabel("Information")}, 
 			{step: 'identity', name: _.GetLabel("Identity")},
@@ -150,44 +116,105 @@ withdrawVolume: 0
 		bind:activeStep
 	/>
 
-	<div class="_register d-flex flex-column p30 align-content-center align-items-start w100 bg-white b-r shadow-normal">
+	<div class="_kyc d-flex flex-column p30 align-content-center align-items-start w100 bg-white b-r shadow-normal">
 		{#if activeStep == "information"}
+		<div class="w100">
+
 			<h6 class="mb-4">User Information</h6>
-			<div class="w100">
-				<div class="row g-3">
-					<div class="col-12 col-md-6">
-						<Input required label={_.GetLabel("First Name")} />
-					</div>
-					<div class="col-12 col-md-6">
-						<Input required label={_.GetLabel("Last Name")} />
-					</div>
-
-					<div class="col-12 col-md-6">
-						<Input required label={_.GetLabel("Mobile Phone")} />
-					</div>
-					<div class="col-12 col-md-6">
-						<Input required type="email" label={_.GetLabel("Email Address")} />
-					</div>
-
-					<div class="col-12 col-md-6">
-						<Input required type="date" label="Date of Birth" />
-					</div>
-					<div class="col-12 col-md-6">
-						<Input label="Occupation" />
-					</div>
-
-					<div class="col-12 col-md-4">
-						<Input label="Social Security Number" />
-					</div>
-					<div class="col-12 col-md-4">
-						<Input label="Gross Income" />
-					</div>
-					<div class="col-12 col-md-4">
-						<Dropdown label="Source of Income" size="sm" />
-					</div>
+			<div class="row g-3">
+				<div class="col-12 col-md-6">
+					<Input required label={_.GetLabel("First Name")} size="lg" />
+				</div>
+				<div class="col-12 col-md-6">
+					<Input required label={_.GetLabel("Last Name")} size="lg" />
 				</div>
 
+				<div class="col-12 col-md-6">
+					<Input required label={_.GetLabel("Mobile Phone")} size="lg" />
+				</div>
+				<div class="col-12 col-md-6">
+					<Input required type="email" label={_.GetLabel("Email Address")} size="lg" />
+				</div>
+
+				<div class="col-12 col-md-6">
+					<Input required type="date" label="Date of Birth" size="lg" />
+				</div>
+				<div class="col-12 col-md-6">
+					<Input label="Occupation" size="lg" />
+				</div>
+
+				<div class="col-12 col-md-4">
+					<Input label="Social Security Number" size="lg" />
+				</div>
+				<div class="col-12 col-md-4">
+					<Input label="Gross Income" size="lg" />
+				</div>
+				<div class="col-12 col-md-4">
+					<Dropdown label="Source of Income" size="lg"/>
+				</div>
 			</div>
+
+			<h6 class="mb-4 mt-5">Address Information</h6>
+			<div class="row g-3">
+				<div class="col-12">
+					<Dropdown required label={_.GetLabel("Country")} />
+				</div>
+				<div class="col-12">
+					<Input required label={_.GetLabel("Address 1")} size="lg" />
+				</div>
+
+				<div class="col-12">
+					<Input required label={_.GetLabel("Address 2")} size="lg" />
+				</div>
+				<div class="col-12">
+					<Input required type="email" label={_.GetLabel("City")} />
+				</div>
+
+				<div class="col-12">
+					<Dropdown required label={_.GetLabel("State")} />
+				</div>
+				<div class="col-12">
+					<Input required label={_.GetLabel("Zip")} />
+				</div>
+			</div>
+
+			<h6 class="mb-4 mt-5">Bank Connection</h6>
+
+			<span class="t-6 mb-0 fs90">Option 1:</span>
+			<p class="fs110 t-6 mb-4">Enter banking information manually</p>
+			<div class="row mb-4 g-3">
+				<div class="col-12 col-md-6">
+					<Input label={_.GetLabel("Routing #")} size="lg" />
+				</div>
+				<div class="col-12 col-md-6">
+					<Input label={_.GetLabel("Account #")} size="lg" />
+				</div>
+				
+				<div class="col-12 col-md-6">
+					<Dropdown label={_.GetLabel("Account Type")} />
+				</div>
+				<div class="col-12 col-md-6">
+					<Input type="email" label="Additional Information" />
+				</div>
+			</div>
+
+			<span class="t-6 mb-0 fs90">Option 2:</span>
+			<p class="fs110 t-6 mb-4">Connect bank account using Plaid (US only)</p>
+			<Button text="Connect Using Plaid" kind="default round" icon="plus" />
+
+			<h6 class="mb-4 mt-5">Electronic Signature</h6>
+			<div class="row g-3">
+				<div class="col-12">
+					<Input required label={_.GetLabel("Full Name")} size="lg" />
+				</div>
+				<div class="col-12">
+					<Checkbox className="t-6 mb-4 mt-3" required text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
+				</div>
+			</div>
+			
+			<Button text="Submit For Approval" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" />
+
+		</div>
 		{/if}
 		{#if activeStep == "identity"}
 			SUM SUB
