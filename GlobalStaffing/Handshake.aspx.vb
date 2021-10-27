@@ -1,7 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Web.Script.Serialization
 
-Public Class UITest
+Public Class Handshake
     Inherits PageBase
 
     Public cacheVersion As String = ""
