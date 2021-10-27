@@ -220,12 +220,18 @@ Public Class ReplenishmentHandler
                 Return False
             End If
 
+            ' 75000 - gas limit for usdc transaction
+            ' 2 - double in the replenishment code
+            ' 10 - require funds for 10 transactions
+            ' 1000000000.0 - convert from gwei to ETH amount
+            Dim ethAmount = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast") * 75000 * 2 * 10 / 1000000000.0)
+
             Dim reader = New AppSettingsReader()
 
             Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(TargetAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
-            Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
 
-            If fiatAmount < 300 Then
+
+            If ethBalance < ethAmount / 2 Then
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
                 Dim DT As DataTable
@@ -241,14 +247,16 @@ Public Class ReplenishmentHandler
                     Return True
                 End If
 
-                fiatAmount = 1000
+                Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethAmount).ConfigureAwait(False)
+                fiatAmount = Math.Ceiling(fiatAmount / 100) * 100
+                'fiatAmount = 1000
 
                 Dim avail As Decimal = GlobalStaffing.SessionBasket.AvailableFunds(CustomerID, CheckingWallet.address, "USDC").availableCoin
                 If avail < fiatAmount Then
                     Throw New Exception("Not enough funds in " & Customer.Name & " to replenish Gas Wallet")
                 End If
 
-                'ethBalance = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmount)
+                ethBalance = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmount)
 
                 Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
                 Dim Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).First
@@ -322,17 +330,17 @@ Public Class ReplenishmentHandler
                 'End If
 
 
-                Dim PrivateInvoice = New GlobalStaffing.Invoice With {.Items = New List(Of GlobalStaffing.InvoiceItem)}
+                Dim PrivateInvoice = New GlobalStaffing.Invoice With {.items = New List(Of GlobalStaffing.InvoiceItem)}
 
-                PrivateInvoice.AddressID = Profile.addressID
-                PrivateInvoice.ExchangeFee = 0 'reqParams("hExchangeFee")
-                PrivateInvoice.NetworkFee = 0 'reqParams("hNetworkFee")
+                PrivateInvoice.addressID = Profile.addressID
+                PrivateInvoice.exchangeFee = 0 'reqParams("hExchangeFee")
+                PrivateInvoice.networkFee = 0 'reqParams("hNetworkFee")
                 Dim newItem As New GlobalStaffing.InvoiceItem
                 newItem.Item = Profile.Name
                 newItem.Price = fiatAmount
                 newItem.Qty = 1
                 newItem.Description = ""
-                PrivateInvoice.Items.Add(newItem)
+                PrivateInvoice.items.Add(newItem)
 
                 PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
 
