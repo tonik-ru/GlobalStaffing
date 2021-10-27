@@ -248,7 +248,7 @@ Public Class ReplenishmentHandler
                 End If
 
                 Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethAmount).ConfigureAwait(False)
-                fiatAmount = Math.Ceiling(fiatAmount / 100) * 100
+                fiatAmount = Math.Max(1000, Math.Ceiling(fiatAmount / 100) * 100)
                 'fiatAmount = 1000
 
                 Dim avail As Decimal = GlobalStaffing.SessionBasket.AvailableFunds(CustomerID, CheckingWallet.address, "USDC").availableCoin
