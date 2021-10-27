@@ -223,8 +223,8 @@ Public Class ReplenishmentHandler
             ' 75000 - gas limit for usdc transaction
             ' 2 - double in the replenishment code
             ' 10 - require funds for 10 transactions
-            ' 1000000000.0 - convert from gwei to ETH amount
-            Dim ethAmount = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast") * 75000 * 2 * 10 / 1000000000.0)
+            ' 1.0E+18 - convert from wei to ETH amount
+            Dim ethAmount = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast") * 75000 * 2 * 10 / 1.0E+18)
 
             Dim reader = New AppSettingsReader()
 
