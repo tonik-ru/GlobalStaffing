@@ -697,6 +697,13 @@ Public Class SiteController
         Return restUsers.SaveKYC(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.OpenAuth>
+    Public Function settingsLookup() As HttpResponseMessage
+        Return restUsers.settingLookup(Request)
+    End Function
+
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth>

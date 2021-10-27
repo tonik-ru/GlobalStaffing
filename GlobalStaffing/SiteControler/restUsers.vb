@@ -185,6 +185,7 @@ Public Class restUsers
                         Else
                             output.status = eLoginStatus.needKYC
                             output.data = k
+                            output.lookup = KYCLookup()
                         End If
                     Catch ex As gsException
                         output.errors.Add(New DataItem() With {.ID = "critical", .Value = ex.Message})
@@ -328,9 +329,9 @@ Public Class restUsers
                     If Common.ValidatePassword(req.password) = False Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Password must be at least 8 characters long and include at least one Upper Case, one Lower Case, and one Digit"})
                     If Len(req.username) < 4 Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Username must be at least 4 characters long"})
 
-                    If req.q1 <= 0 OrElse String.IsNullOrWhiteSpace(req.a1) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 1 is required"})
-                    If req.q2 <= 0 OrElse String.IsNullOrWhiteSpace(req.a2) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 2 is required"})
-                    If req.q3 <= 0 OrElse String.IsNullOrWhiteSpace(req.a1) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 3 is required"})
+                    If req.q1 <= 0 OrElse String.IsNullOrWhiteSpace(req.a1) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 1 is required", .Value2 = "q"})
+                    If req.q2 <= 0 OrElse String.IsNullOrWhiteSpace(req.a2) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 2 is required", .Value2 = "q"})
+                    If req.q3 <= 0 OrElse String.IsNullOrWhiteSpace(req.a1) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 3 is required", .Value2 = "q"})
 
                     Dim KYC As KYC = SessionBasket.KYC(req.tempID) 'make sure KYC object is ready for use
 
@@ -570,6 +571,30 @@ Public Class restUsers
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New kycView1(fullKYC)), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function settingLookup(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New settingLookupResult
+        If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+            output.cryptoDefault = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode & "-" & If(SessionBasket.CurrentVisitor.ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
+            output.currency = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "-"
+        End If
+        Select Case output.currency
+            Case "USD-"
+                output.currencyFormat = "$x"
+            Case "EUR-"
+                output.currencyFormat = "x€"
+            Case "GBP-"
+                output.currencyFormat = "£x"
+        End Select
+        output.locale = Web.HttpContext.Current.Request.UserLanguages.First
+        output.decimals = New Globalization.CultureInfo(output.locale).NumberFormat.CurrencyDecimalSeparator
+        output.theme = SessionBasket.CurrentTheme("").ID
+        output.dictDt = LabelMgr.DictionaryDate
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -967,5 +992,91 @@ Public Class restUsers
         End Using
 
         Return Nothing
+    End Function
+
+    Private Shared Function KYCLookup() As Dictionary(Of String, List(Of LookupItem))
+        Dim output As New Dictionary(Of String, List(Of LookupItem))
+
+        Dim list As List(Of LookupItem)
+
+        list = New List(Of LookupItem)
+        list.Add(New LookupItem With {.ID = 1, .Value = "Salary/Earnings"})
+        list.Add(New LookupItem With {.ID = 2, .Value = "Personal Savings"})
+        list.Add(New LookupItem With {.ID = 3, .Value = "Pensions"})
+        list.Add(New LookupItem With {.ID = 4, .Value = "Inheritance"})
+        list.Add(New LookupItem With {.ID = 5, .Value = "Investment"})
+        list.Add(New LookupItem With {.ID = 6, .Value = "Other"})
+        output.Add("incomeSource", list)
+
+        list = New List(Of LookupItem)
+        list.Add(New LookupItem With {.ID = 1, .Value = "Long-term savings"})
+        list.Add(New LookupItem With {.ID = 2, .Value = "Short-term savings"})
+        list.Add(New LookupItem With {.ID = 3, .Value = "Retirement Investments"})
+        list.Add(New LookupItem With {.ID = 4, .Value = "Short-term Investments"})
+        list.Add(New LookupItem With {.ID = 5, .Value = "Long-term Investments"})
+        list.Add(New LookupItem With {.ID = 6, .Value = "Coin Exchange"})
+        list.Add(New LookupItem With {.ID = 7, .Value = "Trading"})
+        output.Add("accountPurpose", list)
+
+        list = New List(Of LookupItem)
+        list.Add(New LookupItem With {.ID = 1, .Value = "0-2"})
+        list.Add(New LookupItem With {.ID = 2, .Value = "3-5"})
+        list.Add(New LookupItem With {.ID = 3, .Value = "6-10"})
+        list.Add(New LookupItem With {.ID = 4, .Value = "11-20"})
+        list.Add(New LookupItem With {.ID = 5, .Value = "21-30"})
+        list.Add(New LookupItem With {.ID = 6, .Value = "31+"})
+        output.Add("monthlyDeposit", list)
+
+        list = New List(Of LookupItem)
+        list.Add(New LookupItem With {.ID = 1, .Value = "$0 - $100"})
+        list.Add(New LookupItem With {.ID = 2, .Value = "$100 - $500"})
+        list.Add(New LookupItem With {.ID = 3, .Value = "$500 - $1,000"})
+        list.Add(New LookupItem With {.ID = 4, .Value = "$1,000 - $5,000"})
+        list.Add(New LookupItem With {.ID = 5, .Value = "$5,000 - $10,000"})
+        list.Add(New LookupItem With {.ID = 6, .Value = "$10,000 - $30,000"})
+        list.Add(New LookupItem With {.ID = 7, .Value = "$30,000 - $50,000"})
+        list.Add(New LookupItem With {.ID = 8, .Value = "$50,000+"})
+        output.Add("depositVolume", list)
+
+        list = New List(Of LookupItem)
+        list.Add(New LookupItem With {.ID = 1, .Value = "0-2"})
+        list.Add(New LookupItem With {.ID = 2, .Value = "3-5"})
+        list.Add(New LookupItem With {.ID = 3, .Value = "6-10"})
+        list.Add(New LookupItem With {.ID = 4, .Value = "11-20"})
+        list.Add(New LookupItem With {.ID = 5, .Value = "21-30"})
+        list.Add(New LookupItem With {.ID = 6, .Value = "31+"})
+        output.Add("monthlyWithdrawal", list)
+
+        list = New List(Of LookupItem)
+        list.Add(New LookupItem With {.ID = 1, .Value = "$0 - $100"})
+        list.Add(New LookupItem With {.ID = 2, .Value = "$100 - $500"})
+        list.Add(New LookupItem With {.ID = 3, .Value = "$500 - $1,000"})
+        list.Add(New LookupItem With {.ID = 4, .Value = "$1,000 - $5,000"})
+        list.Add(New LookupItem With {.ID = 5, .Value = "$5,000 - $10,000"})
+        list.Add(New LookupItem With {.ID = 6, .Value = "$10,000 - $30,000"})
+        list.Add(New LookupItem With {.ID = 7, .Value = "$30,000 - $50,000"})
+        list.Add(New LookupItem With {.ID = 8, .Value = "$50,000+"})
+        output.Add("withdrawVolume", list)
+
+
+        list = New List(Of LookupItem)
+        list.Add(New LookupItem With {.ID = 1, .Value = "General Partnership"})
+        list.Add(New LookupItem With {.ID = 2, .Value = "For-profit Corporation (Inc)"})
+        list.Add(New LookupItem With {.ID = 3, .Value = "Limited Company"})
+        list.Add(New LookupItem With {.ID = 4, .Value = "Limited Liability Company (LLC)"})
+        list.Add(New LookupItem With {.ID = 5, .Value = "Limited Liability Partnership (LLP)"})
+        list.Add(New LookupItem With {.ID = 6, .Value = "Limited Partnership (LP)"})
+        list.Add(New LookupItem With {.ID = 7, .Value = "Non-profit Corporation"})
+        list.Add(New LookupItem With {.ID = 8, .Value = "Sole Proprietorship"})
+        list.Add(New LookupItem With {.ID = 9, .Value = "Other"})
+        output.Add("companyType", list)
+
+        list = New List(Of LookupItem)
+        list.Add(New LookupItem With {.ID = 1, .Value = "Checking"})
+        list.Add(New LookupItem With {.ID = 2, .Value = "Saving"})
+        output.Add("accountType", list)
+
+
+        Return output
     End Function
 End Class

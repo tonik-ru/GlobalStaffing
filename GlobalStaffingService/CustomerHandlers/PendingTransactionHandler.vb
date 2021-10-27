@@ -718,29 +718,32 @@ Public Class PendingTransactionHandler
                         End If
                     End If
                     If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown AndAlso Customer.RunBatch = False AndAlso T.type <> eTransactionType.ServiceReplenish Then
-                        Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
-                        Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
-                        Select Case cf("result")
-                            Case "fail"
-                                If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso
-                                    Wto.typeID = eAccountType.IncomeWallet AndAlso
-                                    (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet OrElse Wfrom.typeID = eAccountType.Exchange) Then
+                        Dim cID = (New AppSettingsReader()).GetValue("EthReplenishmentFromCustomer", GetType(Integer))
+                        If T.CustomerID <> cID Then 'skip check if sending from master account. example: replenishing fees
+                            Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
+                            Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
+                            Select Case cf("result")
+                                Case "fail"
+                                    If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso
+                                        Wto.typeID = eAccountType.IncomeWallet AndAlso
+                                        (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet OrElse Wfrom.typeID = eAccountType.Exchange) Then
 
-                                    'let it go negaive if funding primary account
-                                ElseIf T.type = eTransactionType.ServiceReplenish Then
-                                    'let it go negative if manually replenishing fee account
-                                ElseIf T.type = eTransactionType.Consolidation Then
-                                    'don't care if we send 100% (for consolidation)
-                                Else
-                                    pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
-                                    feeFailed = True
-                                End If
-                            Case "confirm", "success"
-                                If CDec(cf("needed")) > 0 Then
-                                    Dim res = Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
-                                    Throw New Exception("Sending Fees")
-                                End If
-                        End Select
+                                        'let it go negaive if funding primary account
+                                    ElseIf T.type = eTransactionType.ServiceReplenish Then
+                                        'let it go negative if manually replenishing fee account
+                                    ElseIf T.type = eTransactionType.Consolidation Then
+                                        'don't care if we send 100% (for consolidation)
+                                    Else
+                                        pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
+                                        feeFailed = True
+                                    End If
+                                Case "confirm", "success"
+                                    If CDec(cf("needed")) > 0 Then
+                                        Dim res = Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
+                                        Throw New Exception("Sending Fees")
+                                    End If
+                            End Select
+                        End If
                     End If
 
                     If Not feeFailed Then

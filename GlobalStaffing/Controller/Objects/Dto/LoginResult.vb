@@ -5,6 +5,7 @@
     Public captcha As Boolean
     Public block As Boolean
     Public Property data As Object
+    Public Property lookup As Dictionary(Of String, List(Of LookupItem))
     Public Property lauc As String
     Public Property lld As String
     Public Property lad As String
