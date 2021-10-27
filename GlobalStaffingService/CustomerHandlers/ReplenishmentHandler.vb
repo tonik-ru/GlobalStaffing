@@ -241,7 +241,7 @@ Public Class ReplenishmentHandler
                     Return True
                 End If
 
-                fiatAmount = 600
+                fiatAmount = 1000
 
                 Dim avail As Decimal = GlobalStaffing.SessionBasket.AvailableFunds(CustomerID, CheckingWallet.address, "USDC").availableCoin
                 If avail < fiatAmount Then
