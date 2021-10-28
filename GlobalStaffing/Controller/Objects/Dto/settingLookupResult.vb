@@ -6,4 +6,5 @@
     Public Property currencyFormat As String
     Public Property theme As Integer
     Public Property dictDt As DateTime
+    Public Property isLoggedIn As Boolean
 End Class

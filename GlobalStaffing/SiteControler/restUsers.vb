@@ -197,7 +197,7 @@ Public Class restUsers
             ElseIf req.emailAddress <> "" Then
                 output.status = eLoginStatus.Success
             Else
-                Throw New gsException("unexpected route - current customer:" & V.ActiveCustomer.Name)
+                Throw New gsException("unexpected route")
             End If
         Else
             Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
@@ -579,6 +579,7 @@ Public Class restUsers
         If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
             output.cryptoDefault = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode & "-" & If(SessionBasket.CurrentVisitor.ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
             output.currency = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "-"
+            output.isLoggedIn = True
         End If
         Select Case output.currency
             Case "USD-"
