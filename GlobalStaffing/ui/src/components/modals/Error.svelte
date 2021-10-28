@@ -25,7 +25,7 @@
 <svelte:component bind:open={open} this={Modal} title={title} kind="danger" text={text} {...$$restProps} on:close={()=> dispatch("close")}>
     {#if systemError}
         <span class="db mb-1 text-wrap text-break fs80 sysError">{data[0]["Value"]}</span>
-    {:else if data["errors"].length > 1}
+    {:else if data["errors"] && data["errors"].length > 1}
         {#each data["errors"] as error}
             <span class="db mb-1 text-wrap text-break text-center">{error["Value"]}</span>
         {/each}

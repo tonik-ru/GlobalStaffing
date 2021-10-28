@@ -62,7 +62,7 @@ a.bbLink:hover {text-decoration: underline;}
 .flex-dc { -webkit-box-orient: vertical; flex-direction: column; }
 .flex-wrap { flex-wrap: wrap; -webkit-flex-wrap:wrap;}
 .flex-break { flex-basis: 100% !important; -webkit-flex-basis: 100% !important; height: 0; }
-.jc-l { justify-content: left !important; -webkit-justify-content: left !important; }
+.jc-l { justify-content: left !important; -webkit-justify-content: flex-start !important; }
 .jc-c { justify-content: center !important; -webkit-justify-content: center !important; }
 .i-vc {align-items: center; -webkit-align-items:center;}
 .flex-1 {flex:1 !important; -webkit-flex:1 !important;}
@@ -312,7 +312,7 @@ a.bbLink:hover {text-decoration: underline;}
 p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
 .nowrap { white-space: nowrap; }
-.wrap { white-space: pre-wrap; white-space: -moz-pre-wrap; white-space: -pre-wrap; white-space: -o-pre-wrap; word-wrap: break-word; word-break: normal; }
+.wrap { white-space: pre-wrap; white-space: -moz-pre-wrap; white-space: -o-pre-wrap; word-wrap: break-word; word-break: normal; }
 .fs120 { font-size: 120% !important; }
 .fs110 { font-size: 110% !important; }
 .fs100 { font-size: 100% !important; }

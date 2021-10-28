@@ -139,7 +139,7 @@
         }
 
         if (process) {
-            console.log("dd run");
+            //console.log("dd run");
             if (selectedValue) {
                 currentValue = selectedValue;
             }
@@ -295,9 +295,7 @@
             if (!selectedValue && !selectedItem) dispatchSelect = false;
             if (dispatchSelect && (selectedValue || currentValue || selectedItem)) {
                 clearTimeout(dispatchTmr)
-                dispatchTmr = setTimeout(() => {
-                    console.log("dispatch " + id);
-                    
+                dispatchTmr = setTimeout(() => {               
                     dispatch('select');
                 }, 10);
             }

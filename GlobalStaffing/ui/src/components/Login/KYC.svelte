@@ -14,6 +14,11 @@
 	let kycObj;
 	let passObj = {};
 
+	//KYC fields
+	let kycData;
+	//end KYC fields
+
+
 	let activeStep = "";
 
 	const userLogin = async (object?) => {
@@ -21,6 +26,10 @@
 		const response = await fetch.POSTJSON("usersLogin", passObj);
 		if (response.ok) {
 			kycObj = await response.json();
+
+			if (kycObj.data) {
+				kycData = kycObj.data;
+			}
 
 			console.log(kycObj);
 		} else {
@@ -119,6 +128,10 @@ withdrawVolume: 0
 	<div class="_kyc d-flex flex-column p30 align-content-center align-items-start w100 bg-white b-r shadow-normal">
 		{#if activeStep == "information"}
 		<div class="w100">
+
+			{#if kycData && kycData.applicantID}
+			TEEEEEST {kycData.applicantID}
+			{/if}
 
 			<h6 class="mb-4">User Information</h6>
 			<div class="row g-3">

@@ -98,7 +98,7 @@
 			if (loginObj["captcha"] == true) {
 				import('recaptcha-v3')
 				.then(module => {
-					module.default.load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
+					module.load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
 						recaptcha.execute('<action>').then((token) => {
 							loginObj["captcha"] = token;
 							console.log("captcha token" + token)

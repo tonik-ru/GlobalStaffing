@@ -8,20 +8,18 @@
 
 <script>
 
-    var sessionID = '<% = Session.SessionID %>';
-    console.log(sessionID)
-    function inIframe() {
-        try {
-            return window.self !== window.top;
-        } catch (e) {
-            return true;
-        }
-    }
+    sessionID = sessionID = '<% = Session.SessionID %>';
+    //function inIframe() {
+    //    try {
+    //        return window.self !== window.top;
+    //    } catch (e) {
+    //        return true;
+    //    }
+    //}
 
-    if (inIframe()) {
-        console.log('iframe')
-        // change the * to be the ionic app domain (something like ionic://{bundle id})
-        window.parent.postMessage(sessionID, '*');
-    }
-
+    //if (inIframe()) {   
+    //    console.log('iframe')
+    //    // change the * to be the ionic app domain (something like ionic://{bundle id})
+    //    window.parent.postMessage(sessionID, '*');
+    //}
 </script>
