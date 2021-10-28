@@ -197,7 +197,7 @@ Public Class restUsers
             ElseIf req.emailAddress <> "" Then
                 output.status = eLoginStatus.Success
             Else
-                Throw New gsException("unexpected route")
+                Throw New gsException("unexpected route - current customer:" & V.ActiveCustomer.Name)
             End If
         Else
             Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
