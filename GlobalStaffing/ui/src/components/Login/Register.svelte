@@ -102,8 +102,8 @@
 					dispatch("reject");
 				}
 				setTimeout(() => {
-					modalComponent = undefined;
 					modalOpen = false;
+					modalComponent = undefined;
 					dispatch("reject");
 				}, 5000);
 			}
@@ -199,76 +199,74 @@
 <!-- ##################### -->
 
 
-			{#if terms}
-				<div class="_terms d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
-					<div class="w100 p30 text-center">
-						<h5 class="db text-center mb-0">{_.GetLabel("Terms of Use")}</h5>
-					</div>
-					<hr class="w100 m0 p0"/>
-					<div class="w100 p30">
-						<Checkbox required className="mb-4">
-							<span class="db t-6 fs110">{_.GetLabel("Terms of Use")}</span>
-							{_.GetHelp("termsInfo")}
-							<Link text="Read {_.GetLabel("Terms of Use")}" onClick={()=>readTerms(1)} />
-						</Checkbox>
+{#if terms}
+	<div class="_terms d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+		<div class="w100 p30 text-center">
+			<h5 class="db text-center mb-0">{_.GetLabel("Terms of Use")}</h5>
+		</div>
+		<hr class="w100 m0 p0"/>
+		<div class="w100 p30">
+			<Checkbox required className="mb-4">
+				<span class="db t-6 fs110">{_.GetLabel("Terms of Use")}</span>
+				{_.GetHelp("termsInfo")}
+				<Link text="Read {_.GetLabel("Terms of Use")}" onClick={()=>readTerms(1)} />
+			</Checkbox>
 
-						<Checkbox required className="mb-4">
-							<span class="db t-6 fs110">{_.GetLabel("Privacy Policy")}</span>
-							{_.GetHelp("privacyInfo")}
-							<Link text="Read {_.GetLabel("Privacy Policy")}" onClick={()=>readTerms(2)} />
-						</Checkbox>
+			<Checkbox required className="mb-4">
+				<span class="db t-6 fs110">{_.GetLabel("Privacy Policy")}</span>
+				{_.GetHelp("privacyInfo")}
+				<Link text="Read {_.GetLabel("Privacy Policy")}" onClick={()=>readTerms(2)} />
+			</Checkbox>
 
-						<Button text="Continue" size="xl" className="w100" validate="_terms" onClick={()=>wizardStep(2)} />
-					</div>
-				</div>
-			{/if}
+			<Button text="Continue" size="xl" className="w100" validate="_terms" onClick={()=>wizardStep(2)} />
+		</div>
+	</div>
+{/if}
 
-			{#if register}
-				<Steps
-					className="mb-4"
-					steps={[
-						{step: 'user', name: _.GetLabel("User")}, 
-						{step: 'security', name: _.GetLabel("Security")},
-						{step: 'verification', name: _.GetLabel("Verification")}
-					]}
-					bind:activeStep
-				/>
+{#if register}
+	<Steps
+		className="mb-4"
+		steps={[
+			{step: 'user', name: _.GetLabel("User")}, 
+			{step: 'security', name: _.GetLabel("Security")},
+			{step: 'verification', name: _.GetLabel("Verification")}
+		]}
+		bind:activeStep
+	/>
 
-				<div class="_register d-flex flex-column p30 align-content-center align-items-center w100 bg-white b-r shadow-normal">
+	<div class="_register d-flex flex-column p30 align-content-center align-items-center w100 bg-white b-r shadow-normal">
 
-					<div id="reg_1" class="w100 flex-column  {activeStep == "user" ? "d-flex" : "d-none"}">
-						<h5 class="db text-center mb-4">{_.GetLabel("New User Information")}</h5>
-	
-						<Input className="w100 mb-3" type="email" label={_.GetLabel("Email Address")} required bind:value={email} />
-						<Input className="w100 mb-3" label={_.GetLabel("First Name")} required bind:value={fName}  />
-						<Input className="w100 mb-3" label={_.GetLabel("Last Name")} required bind:value={lName} />
-						<Input className="w100 mb-3" type="tel" label={_.GetLabel("Mobile Phone")} required bind:value={phone} />
-						<Input className="w100 mb-3" label={_.GetLabel("Username")} required bind:value={userName} />
-						<Input className="w100 mb-3" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
-						<Input className="w100 mb-3" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={passConfirm} />
-	
-						<Button text="Continue" size="xl" className="w100" validate="reg_1" onClick={()=>wizardStep(3)} />
-					</div>
+		<div id="reg_1" class="w100 flex-column  {activeStep == "user" ? "d-flex" : "d-none"}">
+			<h5 class="db text-center mb-4">{_.GetLabel("New User Information")}</h5>
 
-					<div id="reg_2" class="w100 flex-column  {activeStep == "security" ? "d-flex" : "d-none"}">
-						<h5 class="db text-center mb-4">Security Questions</h5>
-						<p class="fs90 mb-4">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
+			<Input className="w100 mb-3" type="email" label={_.GetLabel("Email Address")} required bind:value={email} />
+			<Input className="w100 mb-3" label={_.GetLabel("First Name")} required bind:value={fName}  />
+			<Input className="w100 mb-3" label={_.GetLabel("Last Name")} required bind:value={lName} />
+			<Input className="w100 mb-3" type="tel" label={_.GetLabel("Mobile Phone")} required bind:value={phone} />
+			<Input className="w100 mb-3" label={_.GetLabel("Username")} required bind:value={userName} />
+			<Input className="w100 mb-3" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
+			<Input className="w100 mb-3" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={passConfirm} />
 
-							<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={registerObj.questions[1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q1}  />
-							<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4 w100" bind:value={a1} />
+			<Button text="Continue" size="xl" className="w100" validate="reg_1" onClick={()=>wizardStep(3)} />
+		</div>
 
-							<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={registerObj.questions[2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q2}  />
-							<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4 w100" bind:value={a2} />
+		<div id="reg_2" class="w100 flex-column  {activeStep == "security" ? "d-flex" : "d-none"}">
+			<h5 class="db text-center mb-4">Security Questions</h5>
+			<p class="fs90 mb-4">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
 
-							<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={registerObj.questions[3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
-							<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4 w100" bind:value={a3} />
-	
-						<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>wizardStep(4)} />
-					</div>
-				</div>
-			{/if}
+				<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={registerObj.questions[1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q1}  />
+				<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4 w100" bind:value={a1} />
 
+				<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={registerObj.questions[2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q2}  />
+				<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4 w100" bind:value={a2} />
 
+				<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={registerObj.questions[3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
+				<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4 w100" bind:value={a3} />
+
+			<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>wizardStep(4)} />
+		</div>
+	</div>
+{/if}
 
 {#if modalOpen}
 <svelte:component
