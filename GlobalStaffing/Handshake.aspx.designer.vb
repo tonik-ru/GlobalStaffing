@@ -11,5 +11,5 @@ Option Strict On
 Option Explicit On
 
 
-Partial Public Class UITest
+Partial Public Class Handshake
 End Class

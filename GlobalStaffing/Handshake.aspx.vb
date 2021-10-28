@@ -9,8 +9,12 @@ Public Class Handshake
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
 
-        Dim rndNum As Integer = New Random().Next(1000, 9999)
-        cacheVersion = "?v=" & rndNum
+        Dim C As New HttpCookie("sessionID")
+        C.HttpOnly = False
+        C.Path += ";SameSite=Strict"
+        C.Value = Session.SessionID
+        C.Expires = Now.AddDays(7)
+        Response.Cookies.Add(C)
 
     End Sub
 

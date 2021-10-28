@@ -1,4 +1,4 @@
-﻿<%@ Page Language="vb" Async="true" AutoEventWireup="false" CodeBehind="Handshake.aspx.vb" Inherits="GlobalStaffing.UITest" %>
+﻿<%@ Page Language="vb" Async="true" AutoEventWireup="false" CodeBehind="Handshake.aspx.vb" Inherits="GlobalStaffing.Handshake" %>
 
 <head>
     <meta charset="utf-8" />
