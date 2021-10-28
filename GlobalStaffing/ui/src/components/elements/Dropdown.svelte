@@ -15,6 +15,9 @@
         <Dropdown id="appFrom" name="appFrom" label="From Account" addHiddenControl items={data.accounts} forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
         <Dropdown id="appTriggerUser" name="appTriggerUser" label="Trigger By" addHiddenControl items={data.users} placeholder="Select User" forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
 -->
+
+
+
 <script context="module">
     let sharedItemsGroup = undefined;
     let sharedItemsObj = [];
@@ -47,6 +50,7 @@
     export let label = "";
     export let className : string = "";
     export let componentClass : string = "";
+    export let elementClass : string = "";
     export let disabled = undefined;
     export let hideSelectedFromList = undefined;
     export let sequential = "";
@@ -54,6 +58,10 @@
     /* End element options */
     export let selectedValue = "";
     export let placeholder : string = "";
+
+    export let flags = undefined; // will render flag icons in dropdown
+    export let codes = undefined; // must pass code object with array of items
+    export let minimal = false;
     //let vID = "v-" + id;
     // export let selectedIndex = -1;
     
@@ -66,6 +74,8 @@
     export let search = false;
     export let settingsPage = false;
     
+    if (disabled) required = false;
+
     /* variables used in items/options loop */
     let itemTextKey = "text"
     let itemValueKey = "value";
@@ -447,13 +457,25 @@
         aria-selected="{pass}"
         data-selected={selectedValue}
         data-sequential={sequential != "" ? sequential : undefined}
+        aria-disabled={disabled || undefined}
         on:click|self="{({ target }) => {ddClickOpen(target)}}"
         {...$$restProps}
         >
-            {#if selectedItem != undefined}
-                <span on:click|self="{({ target }) => {ddClickOpen(target)}}">{selectedItem[itemTextKey]}</span>
+            {#if selectedItem}
+                <span class="d-flex gap-2 flex-row justify-content-start align-items-center {elementClass}" on:click="{({ target }) => {ddClickOpen(target)}}">
+                    {#if flags}
+                        <div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db"></div>
+                    {/if}
+                    {#if !minimal}
+                        {selectedItem[itemTextKey]}
+                    {/if}
+                    {#if flags && codes && selectedItem["code"]}
+                        <span class="muted-light">{selectedItem["code"]}</span>
+                    {/if}
+                </span>
             {:else}
                 <span
+                    class="{elementClass}"
                     class:t-i={placeholder != ""}
                     on:click|self="{({ target }) => {ddClickOpen(target)}}">
                 {items.length > 0 ? placeholder != "" ? placeholder : items[0][itemTextKey] : placeholder != "" ? placeholder : ""}
@@ -463,7 +485,7 @@
             <div class="gs_cmw" class:search={search && items.length > 10} class:settingsPage bind:this={dd} in:ddAnimate use:createScrollBar>
                 
                 {#if search && items.length > 5}
-                    <Search element="{id}" child="gs_cm_item" />
+                    <Search element="{id}" size="lg" child="gs_cm_item" className="mb-2" />
                     <!-- <span class="search_item">
                         <input class="form-control search" bind:this={searchBar} bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
                     </span> -->
@@ -476,9 +498,14 @@
                         class:dn-i="{(hideSelectedFromList != undefined && selectedItem == item) || item.hidden || (sharedItemsObj != undefined && sharedItemsObj[item[itemValueKey]] != undefined) }"
                         value="{item[itemValueKey]}"
                         on:click={() => selectedValue = item[itemValueKey]}
-                        on:click={item['click'] || undefined}
-                    >
-                        {item[itemTextKey]}
+                        on:click={item['click'] || undefined}>
+                            {#if flags}
+                                <div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2"></div>
+                            {/if}
+                            {item[itemTextKey]}
+                            {#if flags && codes && item["code"]}
+                                <span class="muted-light ms-2">{item["code"]}</span>
+                            {/if}
                     </span>
                 {/each}
             </div>
@@ -489,13 +516,17 @@
     {/if} -->
 </div>
 
+
+
 <style>
-    .gs_cmw.search {padding-top:50px;}
+    .gs_cmw.search {padding-top:0px;}
     .bbDD {width:100%;}
     :global(.gsContextMenu.sm[data-dropdown] > span) {height:38px; padding-top:5px; padding-bottom: 5px;}
     .search_item{display:block;position: absolute;top:0;left:0;z-index: 5;width:100%;clear:both;}
     :global(.scroll-content .search_item) {top:-50px !important;}
 
+    .fflag {width:24px; height:16px; min-width:24px;}
+    .gs_cmw .fflag {width:24px; height:16px}
 
     @media only screen and (max-width: 767px) {
         .gs_cmw {opacity:1 !important; left:100vw !important;}
@@ -508,3 +539,9 @@
 </style>
 
 <svelte:options immutable={false} accessors={true}/>
+
+<svelte:head>
+	{#if flags}
+        <link rel="stylesheet" href="/ui/src/content/flags/flags.css">
+    {/if}
+</svelte:head>

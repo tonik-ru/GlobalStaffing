@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -512,6 +515,8 @@
     <Content Include="ui\src\ContentTheme\Archive\wattum\webapp_low-theme.css" />
     <Content Include="invoice.aspx" />
     <Content Include="invoices.aspx" />
+    <Content Include="ui\src\content\flags\flags.css" />
+    <Content Include="ui\src\content\flags\flags.png" />
     <Content Include="ui\src\content\icons\add-plus.svg" />
     <Content Include="ui\src\content\icons\amazon.svg" />
     <Content Include="ui\src\content\icons\android-time.svg" />
@@ -1385,6 +1390,7 @@
     <Content Include="ui\src\components\elements\Checkbox.svelte" />
     <Content Include="ui\src\components\elements\Steps.svelte" />
     <Content Include="ui\src\components\Settings\Approvals.svelte" />
+    <Content Include="ui\src\components\elements\Phone.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -1433,6 +1439,7 @@
   <ItemGroup>
     <TypeScriptCompile Include="ui\src\components\loaders\FullpageLoader.ts" />
     <TypeScriptCompile Include="ui\src\components\Login\services.ts" />
+    <TypeScriptCompile Include="ui\src\services\misc\getCountryStates.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\regex.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\validate.ts" />
   </ItemGroup>

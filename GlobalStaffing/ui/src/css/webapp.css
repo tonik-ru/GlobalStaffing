@@ -405,6 +405,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .b-r-bl10 { border-bottom-left-radius: 10px !important; }
 .b-r-br10 { border-bottom-right-radius: 10px !important; }
 
+.b-h {border-color: transparent !important;}
 .b-1 { border: 1px solid var(--border-color); }
 .b-2 { border: 2px solid var(--border-color); }
 .b-3 { border: 3px solid var(--border-color); }
@@ -549,6 +550,8 @@ html.no-touch .btn.white.wire:hover { background: white; border-color: white; co
 
 .muted { color: var(--text-muted); }
 .muted > a { color: var(--text-muted); }
+.muted-light { color: var(--text-muted-light); }
+.muted-light > a { color: var(--text-muted-light); }
 
 .btn-default.s__2 { font-weight: 600; background: white; box-shadow: 0 7px 13px -5px rgb(10 53 148 / 17%); }
 .btn-default.s__3 { font-weight: 600; background: white; box-shadow: 0 7px 13px -5px rgb(10 53 148 / 17%); border: 1px solid var(--border-color-light); }

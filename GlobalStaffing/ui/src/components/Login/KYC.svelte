@@ -2,9 +2,12 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {Button, Input, Dropdown, Checkbox, Steps} from './../../services/elements'
-	import { createEventDispatcher } from 'svelte';
+	//import {getCountryStates} from '../../services/misc/getCountryStates'
+	import { createEventDispatcher, onMount } from 'svelte';
 
 	const dispatch = createEventDispatcher();
+
+	export let data = undefined;
 
 	let modalOpen = false;
 	let modalProps;
@@ -13,11 +16,19 @@
 
 	let kycObj;
 	let passObj = {};
+	let kycData = data && data.data ? data.data : undefined;
+
+	let countries;
+	let states;
+
+	onMount(async()=> {
+		//countries = await getCountryStates();
+		//console.log(countries);
+		
+	})
 
 	//KYC fields
-	let kycData;
 	//end KYC fields
-
 
 	let activeStep = "";
 
@@ -26,7 +37,6 @@
 		const response = await fetch.POSTJSON("usersLogin", passObj);
 		if (response.ok) {
 			kycObj = await response.json();
-
 			if (kycObj.data) {
 				kycData = kycObj.data;
 			}
@@ -46,8 +56,9 @@
 			activeStep = "information";
 		}
 	}
+	wizardStep(1);
 
-	wizardStep(1); //OPEN TERMS FIRST STEP
+	 //OPEN TERMS FIRST STEP
 
 	/*
 	accountPurpose: ""
@@ -126,112 +137,120 @@ withdrawVolume: 0
 	/>
 
 	<div class="_kyc d-flex flex-column p30 align-content-center align-items-start w100 bg-white b-r shadow-normal">
-		{#if activeStep == "information"}
-		<div class="w100">
+			{#if kycData && activeStep == "information"}
+				<div class="w100">
 
-			{#if kycData && kycData.applicantID}
-			TEEEEEST {kycData.applicantID}
-			{/if}
+				<h6 class="mb-4">User Information</h6>
+				<div class="row g-3">
+					<div class="col-12 col-md-6">
+						<Input required label={_.GetLabel("First Name")} size="lg" bind:value={kycData.firstName} />
+					</div>
+					<div class="col-12 col-md-6">
+						<Input required label={_.GetLabel("Last Name")} size="lg" bind:value={kycData.lastName} />
+					</div>
 
-			<h6 class="mb-4">User Information</h6>
-			<div class="row g-3">
-				<div class="col-12 col-md-6">
-					<Input required label={_.GetLabel("First Name")} size="lg" />
-				</div>
-				<div class="col-12 col-md-6">
-					<Input required label={_.GetLabel("Last Name")} size="lg" />
-				</div>
+					<div class="col-12 col-md-6">
+						<Input required label={_.GetLabel("Mobile Phone")} size="lg" bind:value={kycData.mobile} />
+					</div>
+					<div class="col-12 col-md-6">
+						<Input required type="email" label={_.GetLabel("Email Address")} size="lg" bind:value={kycData.emailAddress} />
+					</div>
 
-				<div class="col-12 col-md-6">
-					<Input required label={_.GetLabel("Mobile Phone")} size="lg" />
-				</div>
-				<div class="col-12 col-md-6">
-					<Input required type="email" label={_.GetLabel("Email Address")} size="lg" />
-				</div>
+					<div class="col-12 col-md-6">
+						<Input disabled required type="date" label="Date of Birth" size="lg" bind:value={kycData.dob} />
+					</div>
+					<div class="col-12 col-md-6">
+						<Input label="Occupation" size="lg" bind:value={kycData.occupation} />
+					</div>
 
-				<div class="col-12 col-md-6">
-					<Input required type="date" label="Date of Birth" size="lg" />
-				</div>
-				<div class="col-12 col-md-6">
-					<Input label="Occupation" size="lg" />
-				</div>
-
-				<div class="col-12 col-md-4">
-					<Input label="Social Security Number" size="lg" />
-				</div>
-				<div class="col-12 col-md-4">
-					<Input label="Gross Income" size="lg" />
-				</div>
-				<div class="col-12 col-md-4">
-					<Dropdown label="Source of Income" size="lg"/>
-				</div>
-			</div>
-
-			<h6 class="mb-4 mt-5">Address Information</h6>
-			<div class="row g-3">
-				<div class="col-12">
-					<Dropdown required label={_.GetLabel("Country")} />
-				</div>
-				<div class="col-12">
-					<Input required label={_.GetLabel("Address 1")} size="lg" />
+					<div class="col-12 col-md-4">
+						<Input label="Social Security Number" size="lg" bind:value={kycData.ssn} />
+					</div>
+					<div class="col-12 col-md-4">
+						<Input label="Gross Income" size="lg" bind:value={kycData.grossIncome} />
+					</div>
+					<div class="col-12 col-md-4">
+						<Dropdown label="Source of Income" size="lg" placeholder="Choose" items={[
+							{text: "Salary/Earnings", value: 1},
+							{text: "Personal Savings", value: 2},
+							{text: "Pensions", value: 3},
+							{text: "Inheritance", value: 4},
+							{text: "Investment", value: 5},
+							{text: "Other", value: 6}
+							]} />
+					</div>
 				</div>
 
-				<div class="col-12">
-					<Input required label={_.GetLabel("Address 2")} size="lg" />
-				</div>
-				<div class="col-12">
-					<Input required type="email" label={_.GetLabel("City")} />
+				<h6 class="mb-4 mt-5">Address Information</h6>
+				<div class="row g-3">
+					<div class="col-12">
+						<Dropdown required label={_.GetLabel("Country")} items={countries} bind:selectedValue={kycData.countryCode} />
+					</div>
+					<div class="col-12">
+						<Input required label={_.GetLabel("Address 1")} size="lg" bind:value={kycData.address1} />
+					</div>
+
+					<div class="col-12">
+						<Input required label={_.GetLabel("Address 2")} size="lg" bind:value={kycData.address2}/>
+					</div>
+					<div class="col-12">
+						<Input required type="email" label={_.GetLabel("City")} bind:value={kycData.city} />
+					</div>
+
+					<div class="col-12">
+						<Dropdown required label={_.GetLabel("State")} items={states} bind:selectedValue={kycData.state} />
+					</div>
+					<div class="col-12">
+						<Input required label={_.GetLabel("Zip")} bind:value={kycData.postalCode} />
+					</div>
 				</div>
 
-				<div class="col-12">
-					<Dropdown required label={_.GetLabel("State")} />
-				</div>
-				<div class="col-12">
-					<Input required label={_.GetLabel("Zip")} />
-				</div>
-			</div>
+				<h6 class="mb-4 mt-5">Bank Connection</h6>
 
-			<h6 class="mb-4 mt-5">Bank Connection</h6>
-
-			<span class="t-6 mb-0 fs90">Option 1:</span>
-			<p class="fs110 t-6 mb-4">Enter banking information manually</p>
-			<div class="row mb-4 g-3">
-				<div class="col-12 col-md-6">
-					<Input label={_.GetLabel("Routing #")} size="lg" />
+				<span class="t-6 mb-0 fs90">Option 1:</span>
+				<p class="fs110 t-6 mb-4">Enter banking information manually</p>
+				<div class="row mb-4 g-3">
+					<div class="col-12 col-md-6">
+						<Input label={_.GetLabel("Routing #")} size="lg" bind:value={kycData.bankRoutingNum} />
+					</div>
+					<div class="col-12 col-md-6">
+						<Input label={_.GetLabel("Account #")} size="lg" bind:value={kycData.bankAccountNum} />
+					</div>
+					
+					<div class="col-12 col-md-6">
+						<Dropdown label={_.GetLabel("Account Type")} placeholder="Choose" items={[
+							{text: "Checking", value: 1},
+							{text: "Saving", value: 2}
+							]} />
+					</div>
+					<div class="col-12 col-md-6">
+						<Input type="email" label="Additional Information" bind:value={kycData.bankNotes}/>
+					</div>
 				</div>
-				<div class="col-12 col-md-6">
-					<Input label={_.GetLabel("Account #")} size="lg" />
+
+				<span class="t-6 mb-0 fs90">Option 2:</span>
+				<p class="fs110 t-6 mb-4">Connect bank account using Plaid (US only)</p>
+				<Button text="Connect Using Plaid" kind="default round" icon="plus" />
+
+				<h6 class="mb-4 mt-5">Electronic Signature</h6>
+				<div class="row g-3">
+					<div class="col-12">
+						<Input required label={_.GetLabel("Full Name")} size="lg" bind:value={kycData.electronicSignature1} />
+					</div>
+					<div class="col-12">
+						<Checkbox className="t-6 mb-4 mt-3" required bind:checked={kycData.electronicSignature2} text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
+					</div>
 				</div>
 				
-				<div class="col-12 col-md-6">
-					<Dropdown label={_.GetLabel("Account Type")} />
-				</div>
-				<div class="col-12 col-md-6">
-					<Input type="email" label="Additional Information" />
-				</div>
+				<Button text="Submit For Approval" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" />
+
 			</div>
-
-			<span class="t-6 mb-0 fs90">Option 2:</span>
-			<p class="fs110 t-6 mb-4">Connect bank account using Plaid (US only)</p>
-			<Button text="Connect Using Plaid" kind="default round" icon="plus" />
-
-			<h6 class="mb-4 mt-5">Electronic Signature</h6>
-			<div class="row g-3">
-				<div class="col-12">
-					<Input required label={_.GetLabel("Full Name")} size="lg" />
-				</div>
-				<div class="col-12">
-					<Checkbox className="t-6 mb-4 mt-3" required text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
-				</div>
-			</div>
-			
-			<Button text="Submit For Approval" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" />
-
-		</div>
 		{/if}
+	
 		{#if activeStep == "identity"}
 			SUM SUB
 		{/if}
+
 	</div>
 </div>
 

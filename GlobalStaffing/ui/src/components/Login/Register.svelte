@@ -1,7 +1,7 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
-	import {Button, Link, Input, Dropdown, Checkbox, Steps} from './../../services/elements'
+	import {Button, Link, Input, Dropdown, Checkbox, Steps, Phone} from './../../services/elements'
 	import { createEventDispatcher } from 'svelte';
 
 	export let query : string = "";
@@ -60,7 +60,9 @@
 	let q1,q2,q3,a1,a2,a3;
 
 	const userRegister = async (object?) => {
-		
+		if (object) {
+			passObj = object;
+		}
 		if (inviteKey) {
 			passObj["inviteData"] = inviteKey;
 		} else if (registerKey) {
@@ -97,6 +99,27 @@
 				modalComponent = res.default;
 				modalOpen = true;
 			});
+
+			if (modalData && modalData["errors"] && passObj["wizardStep"] == 3) {
+				let eFirstStep;
+				let eSecondStep;
+				for (let er of modalData["errors"]) {
+					if (er.Value2 == "q") {
+						eSecondStep = true;
+					} else {
+						eFirstStep = true;
+					}
+				}
+				// if error on register steps, take customer back to appripriate step
+				if (eFirstStep && !eSecondStep) {
+					activeStep = "user";
+				} else if (!eFirstStep && eSecondStep) {
+					activeStep = "security";
+				} else {
+					activeStep = "user";
+				}
+			}
+
 			if (!inviteKey && !registerKey && terms) {
 				modalOnClose = () => {
 					dispatch("reject");
@@ -118,7 +141,7 @@
 			// REG FORM
 			activeStep = "user";
 			passObj["wizardStep"] = 2;
-			userRegister();
+			userRegister(passObj);
 		}
 		if (step == 3) {
 			// SECURITY QUESTIONS
@@ -139,7 +162,7 @@
 			passObj["a1"] = a1;
 			passObj["a2"] = a2;
 			passObj["a3"] = a3;
-			userRegister();
+			userRegister(passObj);
 		}
 	}
 
@@ -198,7 +221,6 @@
 
 <!-- ##################### -->
 
-
 {#if terms}
 	<div class="_terms d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
 		<div class="w100 p30 text-center">
@@ -242,7 +264,7 @@
 			<Input className="w100 mb-3" type="email" label={_.GetLabel("Email Address")} required bind:value={email} />
 			<Input className="w100 mb-3" label={_.GetLabel("First Name")} required bind:value={fName}  />
 			<Input className="w100 mb-3" label={_.GetLabel("Last Name")} required bind:value={lName} />
-			<Input className="w100 mb-3" type="tel" label={_.GetLabel("Mobile Phone")} required bind:value={phone} />
+			<Phone className="w100 mb-3" label={_.GetLabel("Mobile Phone")} required bind:value={phone} />
 			<Input className="w100 mb-3" label={_.GetLabel("Username")} required bind:value={userName} />
 			<Input className="w100 mb-3" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
 			<Input className="w100 mb-3" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={passConfirm} />

@@ -51,7 +51,7 @@ export default [{
                 compilerOptions: {
                     // enable run-time checks when not in production
                     dev: !production,
-                    customElement: false
+                    customElement: false,
                 }
             }),
             postcss({
@@ -80,7 +80,8 @@ export default [{
             }),
             replace({
                 preventAssignment: true,
-                'process.env.NODE_ENV': JSON.stringify('development') // for tippy.js
+                'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
+                'process.env.DEVICE': JSON.stringify('desktop')
             }),
             //cleaner({
             //	targets: [

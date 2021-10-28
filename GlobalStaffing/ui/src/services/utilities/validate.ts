@@ -19,7 +19,7 @@ export function Validate(parent) {
                 if (elParent) {
                     elParentClass = elParent.classList;
                     
-                    if (elParentClass.contains("bbInput")) { // INPUT
+                    if (elParentClass.contains("bbInput") && !el["ariaDisabled"]) { // INPUT
                         if (el["value"] == "") {
                             el.classList.add("error");
                             valid = false;
@@ -54,26 +54,26 @@ export function Validate(parent) {
                                 continue;
                             }
                         }
-                    } else if (elParentClass.contains("bbDD")) { // DROPDOWN
+                    } else if (elParentClass.contains("bbDD") && !el["ariaDisabled"]) { // DROPDOWN
                         if (!el["ariaSelected"] || el["ariaSelected"] == "false") {
                             el.classList.add("error");
                             valid = false;
                             continue;
                         }
-                    } else if (el.classList.contains("bbToggle")) { // TOGGLE
+                    } else if (el.classList.contains("bbToggle") && !el["ariaDisabled"]) { // TOGGLE
                         if (!el["ariaChecked"] || el["ariaChecked"] == "false") {
                             el.classList.add("error");
                             valid = false;
                             continue;
                         }
-                    } else if (el.classList.contains("bbToggleGroup")) { // TOGGLE GROUP
+                    } else if (el.classList.contains("bbToggleGroup") && !el["ariaDisabled"]) { // TOGGLE GROUP
                          if (!el["ariaChecked"] || el["ariaChecked"] == "false") {
                             el.classList.add("error");
                             valid = false;
                             continue;
                         }
                         
-                    } else if (el.classList.contains("bbCB")) { // TOGGLE
+                    } else if (el.classList.contains("bbCB") && !el["ariaDisabled"]) { // CHECKBOX
                         if (!el["ariaChecked"] || el["ariaChecked"] == "false") {
                             el.classList.add("error");
                             valid = false;

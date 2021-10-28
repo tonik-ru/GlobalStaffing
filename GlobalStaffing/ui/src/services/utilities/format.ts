@@ -5,7 +5,7 @@ import 'imask/esm/masked/number';
 export default class Format {
     Currency(inputElement) {
         let ref = inputElement;
-        let o = storeSettings;
+        let o = storeSettings();
         let decimal = o["hDecimal"];
         let thousandsSep = decimal == "." ? "," : ".";
         if (ref != undefined && ref.value != undefined && ref.value.indexOf(o["hCurrencyFormat"].split("x")[0]) > -1) {
@@ -40,7 +40,7 @@ export default class Format {
 
 export class FormatString {
     static Currency(string) {
-        let o = storeSettings;
+        let o = storeSettings();
         let format = o["hCurrencyFormat"];
         let locale = o["hLocale"];
         let decimal = o["hDecimal"];
@@ -49,7 +49,7 @@ export class FormatString {
         return string;
     }
     static Date(string) {
-        let o = storeSettings;
+        let o = storeSettings();
         let locale = o["hLocale"];
         string = new Date(string).toLocaleDateString(locale);
         return string;
@@ -59,7 +59,7 @@ export class FormatString {
 export class Unformat {
     static Currency(string) {
         if (string != 0 && string != null && string != "" && typeof string != "number") {
-            let o = storeSettings;
+            let o = storeSettings();
             let decimal = o["hDecimal"];
             string = string.replace(o["hCurrencyFormat"].split("x")[0],'');
             if (decimal == ",") {

@@ -13,6 +13,9 @@
   export let checked = false;
   export let className = ""
   export let required = false;
+  export let disabled = false;
+
+  if (disabled) required = false;
 
   let ref;
 
@@ -34,7 +37,7 @@
 
 </script>
 
-<div bind:this={ref} class="bbCB {className}" aria-checked={checked || undefined} aria-required={required || undefined} on:click={handleClick}>
+<div bind:this={ref} class="bbCB {className} {disabled ? "disabled" : ""}" aria-checked={checked || undefined} aria-required={required || undefined} aria-disabled={disabled || undefined} on:click={handleClick}>
   <input id={id} type="checkbox" checked={checked}/>
   <div class="d-flex flow-column gap-2">
     <div class="cb db p-r"></div>

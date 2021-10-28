@@ -421,7 +421,7 @@
 					<Register query={registerQuery} on:reject={()=>{resetView(); switchMode("login")}} />
 				{/if}
 				{#if kyc}
-					<KYC />
+					<KYC data={loginObj} />
 				{/if}
 				<Button text="Cancel" kind="default round" className="mt-3" onClick={()=> {switchMode("login"); resetView();}} />
 			</div>

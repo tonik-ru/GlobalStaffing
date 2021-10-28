@@ -1,8 +1,8 @@
 <script lang="ts">
     import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
-    import {Modal, Button, Input, Dropdown, Tabs} from '../../services/elements';
-    import { createEventDispatcher, onDestroy } from 'svelte';
+    import {Modal, Input, Dropdown, Tabs} from '../../services/elements';
+    import { createEventDispatcher } from 'svelte';
     import {Validate} from './../../services/utilities/validate';
 
     export let open = false;

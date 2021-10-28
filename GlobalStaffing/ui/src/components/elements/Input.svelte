@@ -37,10 +37,13 @@
     export let required = undefined; // checks if exist or "silent" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
     export let autoFocus = false;
+    export let disabled = false;
     /* End element options */
 
     let error= false;
     let errorMessage;
+
+    if (disabled) required = false;
 
     /* SET TYPE */
     const setType = (node) => {
@@ -149,7 +152,9 @@
     on:input={type == "password" && required && required != "silent" ? handlePassTyping : undefined}
     on:keypress={onKeyPress || undefined}
     on:keyup={onKeyUp || undefined}
+    disabled={disabled || undefined}
     placeholder="{placeholder}"
+    aria-disabled={disabled || undefined}
     aria-current={isDate?"date": undefined}
     aria-required={required}
     aria-valuemax={max || undefined}
