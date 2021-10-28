@@ -28,7 +28,7 @@ class Fetch {
         return  final;
     }
 
-    public POST (actionName='', data = null, stringify = false) {
+    public POST(actionName = '', data = null, stringify = false) {
         // example of url: /api/Site/usersTransactionApprovalRules
         actionName = this.handleURL(actionName);
         if (stringify) data = JSON.stringify(data);
@@ -61,10 +61,12 @@ class Fetch {
 }
 
 function mapData(data) {
-    let params = typeof data == 'string' ? data : Object.keys(data).map(
-        function (k) {return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
-    ).join('&');
-    return params;
+    if (data) {
+        let params = typeof data == 'string' ? data : Object.keys(data).map(
+            function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
+        ).join('&');
+        return params;
+    } else { return ""}
 }
 
 function findObjectByType(obj, newObj) {

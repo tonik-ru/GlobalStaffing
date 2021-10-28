@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {StoreSettings} from './../../services/utilities/general'
+	import {storeSettings} from './../../services/utilities/general'
 	import fetch from '../../services/utilities/fetch'
 	import {Button, Link, Input, Dropdown, Search} from './../../services/elements'
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
@@ -44,8 +44,9 @@
 	let modalComponent;
 	let modalData = [];
 
-	let storeSettings = new StoreSettings;
-	let themeID = storeSettings["hTheme"];
+	let settings = storeSettings();
+
+	let themeID = settings["hTheme"];
 
 	let loginProcess = true;
 	let registerProcess = false;
@@ -170,11 +171,6 @@
 		}
 	}
 
-	// let tLogin = getCookie("tLogin");
-	// if (tLogin) {
-	// 	userLogin(); // check on load
-	// }
-
 	const resetView = async () => {
 		ask2FA = false;
 		askQuestions = false;
@@ -215,23 +211,6 @@
 	const selectCustomer = async (id) => {
 		passObj["customerID"] = id;
 		userLogin(passObj);
-		// const response = await fetch.POSTJSON("usersLogin", passObj);
-		// if (response.ok) {
-		// 	let r = await response.json();
-		// 	if (r.status == 200) {
-		// 		// deleteCookie("tLogin");
-		// 		if (window.location.pathname.toLowerCase().indexOf("/login")) {
-		// 			import ('../../components/loaders/FullpageLoader').then(res => {
-		// 				res.default();
-		// 				setTimeout(() => {
-		// 					window.location.href = r.waitingURL;
-		// 				}, 200);
-		// 			});
-		// 		} else {
-		// 			dispatch("success");
-		// 		}
-		// 	}
-		// }
 	}
 
 	const companyPin = async (pin,item,id) => {

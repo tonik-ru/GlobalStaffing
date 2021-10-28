@@ -1,22 +1,36 @@
+import fetch from './fetch';
+
 export const x0 = ex => (document.querySelector(ex) || 0);
 export const x = ex => (document.querySelectorAll(ex) || 0);
 
-export class StoreSettings {
-    constructor() {
-        let obj = [];
-        let storedSettings = window["storeSettings"];
-        if (storedSettings == undefined ) {
-            obj["hDecimal"] = x0("#hDecimal").value || ".";
-            obj["hCurrencyFormat"] = x0("#hCurrencyFormat").value || "$x";
-            obj["hCurrency"] = x0("#hCurrency").value || "USD-";
-            obj["hCryptoDefault"] = x0("#hCryptoDefault").value || "USDC-ETH";
-            obj["hLocale"] = x0("#hLocale").value || "en-US";
-            obj["hTheme"] = x0("#hTheme").value || "1";
-        } else {
-            obj = storedSettings;
-        }
-        return obj;
+export async function downloadSettings(settings = {language: "en"}) {
+    let obj = [];
+    const response = await fetch.POSTJSON("settingsLookup", settings);
+    if (response.ok) {
+        let r = await response.json();
+        obj["hDecimal"] = r.decimals;
+        obj["hCurrencyFormat"] = r.currencyFormat;
+        obj["hCurrency"] = r.currency;
+        obj["hCryptoDefault"] = r.cryptoDefault;
+        obj["hLocale"] = r.locale;
+        obj["hTheme"] = r.theme;
+        obj["dictDate"] = r.dictDt;
     }
+    return obj;
+}
+
+export function storeSettings() {
+    let obj = [];
+    let storedSettings = window["storeSettings"];
+    if (storedSettings) {
+        obj["hDecimal"] = storedSettings["hDecimal"] //x0("#hDecimal").value || ".";
+        obj["hCurrencyFormat"] = storedSettings["hCurrencyFormat"] //x0("#hCurrencyFormat").value || "$x";
+        obj["hCurrency"] = storedSettings["hCurrency"] // x0("#hCurrency").value || "USD-";
+        obj["hCryptoDefault"] = storedSettings["hCryptoDefault"] // x0("#hCryptoDefault").value || "USDC-ETH";
+        obj["hLocale"] = storedSettings["hLocale"] // x0("#hLocale").value || "en-US";
+        obj["hTheme"] = storedSettings["hTheme"] //x0("#hTheme").value || "1";
+    } 
+    return obj;
 }
 
 export const Selectors = {
