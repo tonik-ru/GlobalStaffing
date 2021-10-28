@@ -668,7 +668,7 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth>
+    <Controller.Auth.OpenAuth>
     Public Function usersLogoff(<FromBody> req As LogoffInput) As HttpResponseMessage
         Return restUsers.Logoff(Request, req)
     End Function
