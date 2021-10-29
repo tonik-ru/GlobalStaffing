@@ -342,6 +342,19 @@ Public Class restRecipients
         Return res
     End Function
 
+    Public Shared Function Countries(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output = SessionBasket.Countries.Tables(0).Select("", "countryName").Select(Function(x) New Country() With {
+                                                                                                    .code = x("countryCode").ToString,
+                                                                                                    .name = x("countryName").ToString,
+                                                                                                    .front = x("frontSymbol").ToString,
+                                                                                                    .back = x("backSymbol").ToString,
+                                                                                                    .mask = x("phoneMask").ToString,
+                                                                                                    .phoneCode = x("countryPhoneCode").ToString}).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
     Public Shared Function StatesByCountry(Request As HttpRequestMessage, req As StatesByCountryInput) As HttpResponseMessage
         'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 

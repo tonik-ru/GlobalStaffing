@@ -995,6 +995,7 @@
     <Compile Include="Controller\Exceptions\ReserveNotReadyException.vb" />
     <Compile Include="Controller\Objects\ApprovalRule.vb" />
     <Compile Include="Controller\GiftCards\GiftCardProvider.vb" />
+    <Compile Include="Controller\Objects\Dto\Country.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchInput.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesInput.vb" />

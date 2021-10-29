@@ -483,6 +483,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth>
+    Public Function recipientCountries() As HttpResponseMessage
+        Return restRecipients.Countries(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function recipientStatesByCountry(<FromBody> req As StatesByCountryInput) As HttpResponseMessage
         Return restRecipients.StatesByCountry(Request, req)
     End Function
