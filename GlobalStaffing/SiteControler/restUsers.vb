@@ -382,7 +382,7 @@ Public Class restUsers
                     If output.errors.Count = 0 Then
 
                         If req.wizardStep = eRegisterStep.VerifyRegistrationInfo Then
-                            SessionBasket.SessionData("regisration-" & req.tempID) = CType(req, RegisterInputForBasket)
+                            SessionBasket.SessionData("regisration-" & req.tempID) = req.GetObjectForBasket
                             siteKyc.VerifyStart(req.tempID, "emailphone")
 
                         ElseIf req.wizardStep = eRegisterStep.Register Then

@@ -23,6 +23,34 @@
 
     Public Property emailCode As String
     Public Property smsCode As String
+
+    Public Function GetObjectForBasket() As RegisterInputForBasket
+        Dim output As New RegisterInputForBasket
+
+        output.wizardStep = Me.wizardStep
+        output.registerKey = Me.registerKey
+        output.tempID = Me.tempID
+        output.inviteData = Me.inviteData
+        output.phoneDetails = Me.phoneDetails
+        output.captcha = Me.captcha
+        output.emailAddress = Me.emailAddress
+        output.firstName = Me.firstName
+        output.lastName = Me.lastName
+        output.phoneCountry = Me.phoneCountry
+        output.phone = Me.phone
+        output.username = Me.username
+        output.password = Me.password
+        output.q1 = Me.q1
+        output.q2 = Me.q2
+        output.q3 = Me.q3
+        output.a1 = Me.a1
+        output.a2 = Me.a2
+        output.a3 = Me.a3
+        output.emailCode = Me.emailCode
+        output.smsCode = Me.smsCode
+        output.wizardStep = Me.wizardStep
+        Return output
+    End Function
 End Class
 
 

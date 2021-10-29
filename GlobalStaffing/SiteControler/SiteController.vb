@@ -123,6 +123,18 @@ Public Class SiteController
         Return siteCommon.GetDictionary(Request)
     End Function
 
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getCountries() As HttpResponseMessage
+        Return siteCommon.Countries(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getStatesByCountry(<FromBody> req As StatesByCountryInput) As HttpResponseMessage
+        Return siteCommon.StatesByCountry(Request, req)
+    End Function
     '<HttpPost> <ActionName("2fa")>
     'Public Function TwoFactorAuthonticate() As HttpResponseMessage
     '    Return SafeFunction(Function() siteCommon.TwoFactorAuthonticate(Request))
@@ -480,19 +492,6 @@ Public Class SiteController
     Public Function recipientCustomerSearch(<FromBody> SearchRequest As CustomerSearchInput) As HttpResponseMessage
         Return restRecipients.CustomerSearch(Request, SearchRequest)
     End Function
-
-    <HttpPost>
-    <Controller.Auth.OpenAuth>
-    Public Function getCountries() As HttpResponseMessage
-        Return restRecipients.Countries(Request)
-    End Function
-
-    <HttpPost>
-    <Controller.Auth.OpenAuth>
-    Public Function getStatesByCountry(<FromBody> req As StatesByCountryInput) As HttpResponseMessage
-        Return restRecipients.StatesByCountry(Request, req)
-    End Function
-
 #End Region
 
 #Region "Schedule"

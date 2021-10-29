@@ -103,28 +103,6 @@ Public Class restRecipients
                 lookup.Add(New LookupItem With {.ID = "2", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Public"), .Selected = If(list(0).typeID = 2, True, False)})
                 lookup.Add(New LookupItem With {.ID = "3", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Internal"), .Selected = If(list(0).typeID = 3, True, False)})
 
-                Dim DS As DataSet = SessionBasket.Countries
-                Dim selectedCountry As DataRow = Nothing
-                Try
-                    selectedCountry = DS.Tables(0).Select("countryCode='" & list(0).country)(0)
-                Catch
-                End Try
-                If selectedCountry Is Nothing Then
-                    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
-                End If
-                output.countryList = DS.Tables(0).Select("", "countryName").Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("CountryName"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList
-
-                If selectedCountry IsNot Nothing Then
-                    lookup = selectedCountry.GetChildRows("States").Select(Function(x) New LookupItem With {.ID = x("abbr").ToString.Replace("XX", ""), .Value = x("state").ToString, .Selected = If(x("abbr") = list(0).state, "1", "0")})
-                    If lookup.Count = 0 Then
-                        lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
-                    ElseIf list(0).state = "" Then
-                        lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
-                    End If
-                    output.stateList = lookup
-                End If
-
-
                 lookup = SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString}).ToList
                 lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
                 output.aggreementTrigger = lookup
@@ -342,34 +320,5 @@ Public Class restRecipients
         Return res
     End Function
 
-    Public Shared Function Countries(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim output = SessionBasket.Countries.Tables(0).Select("", "countryName").Select(Function(x) New Country() With {
-                                                                                                    .code = x("countryCode").ToString,
-                                                                                                    .name = x("countryName").ToString,
-                                                                                                    .front = x("frontSymbol").ToString,
-                                                                                                    .back = x("backSymbol").ToString,
-                                                                                                    .mask = x("phoneMask").ToString,
-                                                                                                    .phoneCode = x("countryPhoneCode").ToString}).ToList
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
-        Return res
-    End Function
-    Public Shared Function StatesByCountry(Request As HttpRequestMessage, req As StatesByCountryInput) As HttpResponseMessage
-        'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
-        Dim R As DataRow = SessionBasket.Countries.Tables(0).Select("countryCode='" & req.code & "'")(0)
-
-        Dim list As List(Of LookupItem) = R.GetChildRows("States").Select(Function(x)
-                                                                              Return New LookupItem() With {.ID = x("abbr").ToString,'.Replace("XX", "") nate doesn't want blanks
-                                                                                                            .Value = If(x("state").ToString = "", x("abbr").ToString, x("state").ToString)}
-                                                                          End Function).ToList
-
-        Dim output As New StatesByCountryResult
-        output.states = list
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
-        Return res
-    End Function
 End Class
