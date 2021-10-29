@@ -2,6 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {FormatString} from '../../services/utilities/format';
+	import {Dates} from '../../services/utilities/Dates';
 	import {Button,Context, DataGrid, Label, Link, Device} from './../../services/elements'
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
@@ -143,11 +144,12 @@ Public Enum eInvoiceStatus As Integer
 					<div class="grid-column action"></div>
 				</div>
 			</Device>
-			{#each outgoingInvoices as invoice}
+			{#each incomingInvoices as invoice}
 				<div class="grid-row flex-wrap" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
 					<div class="grid-column mor3 flex-1">
 						<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1"/></Device>
-						{FormatString.Date(invoice["invoiceDate"])}
+						<span class="db lh-1 dmt--1">{FormatString.Date(invoice["invoiceDate"])}</span>
+						<span class="fs80 muted db lh-1">{Dates.DueDays(invoice["invoiceDate"], invoice["dueDate"])}</span>
 					</div>
 					<div class="grid-column mor1 mfs80 mw100"><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/></div>
 					<div class="grid-column mor2 mfs110 mt-6 mw100">{invoice["toCustomer"]["company"]}</div>
