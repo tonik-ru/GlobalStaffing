@@ -13,7 +13,7 @@ Public Class SiteController
             End If
 
             Dim statusResponse As HttpResponseMessage = Nothing
-            If siteCommon.CustomerStatusCheck(Request, False, statusResponse) = False Then
+            If siteCommon.CustomerStatusCheck(Request, False, SessionBasket.CurrentVisitor.ActiveCustomer, statusResponse) = False Then
                 Return statusResponse
             End If
 

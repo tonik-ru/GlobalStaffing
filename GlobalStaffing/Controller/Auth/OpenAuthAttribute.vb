@@ -29,7 +29,7 @@ Namespace Controller.Auth
             Select Case Web.HttpContext.Current.Request.Url.AbsolutePath.ToLower
                 Case "some url"
                     Dim statusResponse As HttpResponseMessage = Nothing
-                    If siteCommon.CustomerStatusCheck(context.Request, False, statusResponse) = False Then
+                    If siteCommon.CustomerStatusCheck(context.Request, False, Nothing, statusResponse) = False Then
                         context.ErrorResult = New ResponseMessageResult(statusResponse)
                         Return
                     End If

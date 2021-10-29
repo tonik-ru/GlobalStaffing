@@ -252,7 +252,7 @@ Public Class siteCommon
     End Enum
     Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, EventName As String, fiatAmount As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As HttpResponseMessage
         Dim statusResponse As HttpResponseMessage = Nothing
-        If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
+        If siteCommon.CustomerStatusCheck(Request, True, SessionBasket.CurrentVisitor.ActiveCustomer, statusResponse) = False Then
             Return statusResponse
         End If
 
@@ -594,10 +594,8 @@ Public Class siteCommon
     '    End If
     'End Function
 
-    Public Shared Function CustomerStatusCheck(Request As HttpRequestMessage, Sensative As Boolean, ByRef OutputResponse As HttpResponseMessage) As Boolean
+    Public Shared Function CustomerStatusCheck(Request As HttpRequestMessage, Sensative As Boolean, Customer As Customer, ByRef OutputResponse As HttpResponseMessage) As Boolean
         Dim err As String = ""
-
-        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
             err = "System is paused"

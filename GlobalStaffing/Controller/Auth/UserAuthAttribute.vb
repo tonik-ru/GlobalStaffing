@@ -30,7 +30,7 @@ Namespace Controller.Auth
             End If
 
             Dim statusResponse As HttpResponseMessage = Nothing
-            If siteCommon.CustomerStatusCheck(context.Request, False, statusResponse) = False Then
+            If siteCommon.CustomerStatusCheck(context.Request, False, Nothing, statusResponse) = False Then
                 context.ErrorResult = New ResponseMessageResult(statusResponse)
                 Return
             End If
