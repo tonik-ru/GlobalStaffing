@@ -164,7 +164,7 @@ Public Enum eInvoiceStatus As Integer
 					<div class="grid-column action">
 						<div class="d-flex gap-1 justify-content-end">
 							<div class="d-flex gap-1 {isMobile ? "" : "opacity0"}">
-								<Button size="sm" text="Pay" kind="primary" data-tip="Pay Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
+								<Button size="sm" text="{invoice["invoiceStatus"] == 2 || invoice["invoiceStatus"] == 4 ? "Pay" : "View"}" kind="primary" data-tip="Pay Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
 								<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
 							</div>
 						</div>
