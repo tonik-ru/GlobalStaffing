@@ -751,7 +751,6 @@
     <Content Include="ui\src\services\tippy.js" />
     <Content Include="ui\src\services\tools.js" />
     <Content Include="ui\src\services\utilities\cookie.ts" />
-    <Content Include="ui\src\services\utilities\dates.js" />
     <Content Include="ui\src\services\utilities\execute.ts" />
     <Content Include="ui\src\services\utilities\fetch.ts" />
     <Content Include="ui\src\services\utilities\fingerprint.js" />
@@ -1441,6 +1440,7 @@
     <TypeScriptCompile Include="ui\src\components\loaders\FullpageLoader.ts" />
     <TypeScriptCompile Include="ui\src\components\Login\services.ts" />
     <TypeScriptCompile Include="ui\src\services\misc\getCountriesStates.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\dates.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\regex.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\storage.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\validate.ts" />
