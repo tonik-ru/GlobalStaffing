@@ -4,6 +4,7 @@
     import {Modal, Input, Dropdown, Tabs} from '../../services/elements';
     import { createEventDispatcher } from 'svelte';
     import {Validate} from './../../services/utilities/validate';
+    import {getCountries, getStates} from '../../services/misc/getCountriesStates'
 
     export let open = false;
     export let title = "New Customer";
@@ -17,19 +18,19 @@
     
     let recipient;
     let fullRecipient;
+    let countries;
     async function newRecipient() {
 		const response = await fetch.POSTJSON("recipientsGet", {id:id, details:1, status:id == -1?0:1})
 		fullRecipient = await response.json();
         recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
+        countries = await getCountries();
 	}
 
     newRecipient();
 
-    let states = [];
-    const getStates = async (country) => {
-        const response = await fetch.POSTJSON("recipientStatesByCountry", {code:country})
-		let s = await response.json();
-        states = s.states;
+    let states;
+    const getState = async (country) => {
+        states = await getStates(country);
     }
 
     const saveRecipient = async () => {
@@ -85,7 +86,7 @@
             </div>
             <div class="col-12 col-lg-6">
                 <div class="mb-3">
-                    <Dropdown required search label="Country" bind:selectedValue={recipient.country} placeholder="{_.GetLabel("Choose a country")}" items={fullRecipient.countryList} on:select={()=>getStates(recipient.country)} itemsConstructor="text:Value,value:ID" />
+                    <Dropdown required search label="Country" bind:selectedValue={recipient.country} placeholder="{_.GetLabel("Choose a country")}" items={countries} on:select={()=>getState(recipient.country)} itemsConstructor="text:name,value:code" />
                 </div>
                 <div class="mb-3">
                     <Input bind:value={recipient.address1} required label="Address 1" />
@@ -118,7 +119,7 @@
                     
                 </div>
                 <div class="mb-3">
-                    <Dropdown search label="Country" bind:selectedValue={recipient.country} items={fullRecipient.countryList} placeholder="{_.GetLabel("Choose a country")}" itemsConstructor="text:Value,value:ID" />
+                    <Dropdown search label="Country" bind:selectedValue={recipient.country} items={countries} placeholder="{_.GetLabel("Choose a country")}" itemsConstructor="text:name,value:code" />
                 </div>
                 <div class="mb-3">
                     <Input bind:value={recipient.bankFirstName} label="First Name" />

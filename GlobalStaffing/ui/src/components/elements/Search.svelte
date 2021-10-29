@@ -12,7 +12,7 @@
   export let element : string = '';
   export let child : string = ''; // child elements class name
   export let size : string = ''; // child elements class name
-  export let autoFocus;
+  export let autoFocus = undefined;
 
   let isSearching = false;
   let searchString = '';

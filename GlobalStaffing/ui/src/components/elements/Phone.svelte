@@ -18,10 +18,9 @@ import { onMount } from 'svelte';
     export let phoneNumber = "";
 
     let countries;
-
     onMount(async ()=> {
         countries = await getCountries();
-    })
+    });
 
     const focusInput = () => {
         let ddIn = document.querySelector<HTMLInputElement>(".phDDIn");
