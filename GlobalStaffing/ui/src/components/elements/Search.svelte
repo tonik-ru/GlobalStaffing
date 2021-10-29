@@ -7,11 +7,12 @@
 -->
 <script lang="ts">
   import { SvgIcon, Input } from '../../services/elements';
- 
+
   export let className = "";
   export let element : string = '';
   export let child : string = ''; // child elements class name
   export let size : string = ''; // child elements class name
+  export let autoFocus;
 
   let isSearching = false;
   let searchString = '';
@@ -55,6 +56,6 @@
         <SvgIcon icon="search-find" fill="grey" className="svg-16" />
       {/if}
     </div>
-    <Input type="text" size={size} id="recSearchA" componentClass="pl40"  bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
+    <Input type="text" autoFocus={autoFocus} size={size} id="recSearchA" componentClass="pl40"  bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
   </div>
 </div>

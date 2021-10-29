@@ -57,6 +57,7 @@
     export let size : string = "";
     /* End element options */
     export let selectedValue = "";
+    export let selectedValue2 = ""; // alternative value, example phone area code in countries/flags case
     export let placeholder : string = "";
 
     export let flags = undefined; // will render flag icons in dropdown
@@ -310,15 +311,14 @@
                 }, 10);
             }
             
-            //if (pass == true ) error = false;
+
+            // selectedValue2 Alternative Value
+            if (flags && selectedItem && selectedItem["phoneCode"]) {
+                selectedValue2 = "+" + selectedItem["phoneCode"];
+            }
     
             /* Save previous items to compare if different to reset selected value */ 
             prevItems = items; 
-
-            // // reassign error on reinit if there
-            // if (required && ref && ref.classList.contains("error")) {
-            //     error = true;
-            // }
         }
 
     }
@@ -431,6 +431,7 @@
     onDestroy(() => {
         sharedItemsObj = [];
         selectedValue = "";
+        selectedValue2 = "";
     });
 
     function ddAnimate(node, params) {
@@ -449,7 +450,7 @@
         id="{id}"
         data-dropdown
         bind:this="{ref}"
-        class="gsContextMenu{componentClass != "" ? " " + componentClass : ""} {size}"
+        class="gsContextMenu{componentClass != "" ? " " + componentClass : ""} {size} {flags ? "flags" : ""}"
         class:disabled="{disabled != undefined && disabled != false }"
         class:active="{open}"
         class:error="{error}"
@@ -469,8 +470,8 @@
                     {#if !minimal}
                         {selectedItem[itemTextKey]}
                     {/if}
-                    {#if flags && codes && selectedItem["code"]}
-                        <span class="muted-light">{selectedItem["code"]}</span>
+                    {#if flags && codes && selectedItem["phoneCode"]}
+                        <span class="muted-light">+{selectedItem["phoneCode"]}</span>
                     {/if}
                 </span>
             {:else}
@@ -482,10 +483,10 @@
             </span>
             {/if}
             {#if open}
-            <div class="gs_cmw" class:search={search && items.length > 10} class:settingsPage bind:this={dd} in:ddAnimate use:createScrollBar>
+            <div class="gs_cmw wfc" class:search={search && items.length > 10} class:settingsPage bind:this={dd} in:ddAnimate use:createScrollBar>
                 
                 {#if search && items.length > 5}
-                    <Search element="{id}" size="lg" child="gs_cm_item" className="mb-2" />
+                    <Search element="{id}" autoFocus size="lg" child="gs_cm_item" className="mb-2" />
                     <!-- <span class="search_item">
                         <input class="form-control search" bind:this={searchBar} bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
                     </span> -->
@@ -493,7 +494,7 @@
                 
                 {#each items as item, i}
                     <span
-                        class="gs_cm_item"
+                        class="gs_cm_item wfc d-flex gap-2 flex-row justify-content-start align-items-center"
                         class:active="{selectedItem == item}"
                         class:dn-i="{(hideSelectedFromList != undefined && selectedItem == item) || item.hidden || (sharedItemsObj != undefined && sharedItemsObj[item[itemValueKey]] != undefined) }"
                         value="{item[itemValueKey]}"
@@ -502,9 +503,9 @@
                             {#if flags}
                                 <div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2"></div>
                             {/if}
-                            {item[itemTextKey]}
-                            {#if flags && codes && item["code"]}
-                                <span class="muted-light ms-2">{item["code"]}</span>
+                            <span class="wfc nowrap text-break">{item[itemTextKey]}</span>
+                            {#if flags && codes && item["phoneCode"]}
+                                <span class="muted-light ms-2">+{item["phoneCode"]}</span>
                             {/if}
                     </span>
                 {/each}
@@ -524,7 +525,7 @@
     :global(.gsContextMenu.sm[data-dropdown] > span) {height:38px; padding-top:5px; padding-bottom: 5px;}
     .search_item{display:block;position: absolute;top:0;left:0;z-index: 5;width:100%;clear:both;}
     :global(.scroll-content .search_item) {top:-50px !important;}
-
+    
     .fflag {width:24px; height:16px; min-width:24px;}
     .gs_cmw .fflag {width:24px; height:16px}
 

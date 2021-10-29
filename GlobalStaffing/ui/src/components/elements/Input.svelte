@@ -64,6 +64,7 @@
         });
     }
 
+    let focusTmr;
     onMount(()=> {
         if (format != "") {
             import('../../services/utilities/format').then(res => {
@@ -71,6 +72,13 @@
                     new res.default().Currency(ref)
                 } 
             });
+        }
+
+        if (autoFocus && ref) {
+            clearTimeout(focusTmr);
+            focusTmr = setTimeout(()=>  {
+                ref.focus();
+            },300);
         }
     });
 

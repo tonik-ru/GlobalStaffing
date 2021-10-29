@@ -51,7 +51,8 @@
 	let email;
 	let fName;
 	let lName;
-	let phone;
+	let phoneN;
+	let phoneC;
 	let userName;
 	let pass;
 	let passConfirm;
@@ -153,7 +154,8 @@
 			passObj["emailAddress"] = email;
 			passObj["firstName"] = fName;
 			passObj["lastName"] = lName;
-			passObj["phoneDetails"] = phone;
+			passObj["phoneCountry"] = phoneC;
+			passObj["phone"] = phoneN;
 			passObj["username"] = userName;
 			passObj["password"] = pass;
 			passObj["q1"] = q1;
@@ -264,7 +266,7 @@
 			<Input className="w100 mb-3" type="email" label={_.GetLabel("Email Address")} required bind:value={email} />
 			<Input className="w100 mb-3" label={_.GetLabel("First Name")} required bind:value={fName}  />
 			<Input className="w100 mb-3" label={_.GetLabel("Last Name")} required bind:value={lName} />
-			<Phone className="w100 mb-3" label={_.GetLabel("Mobile Phone")} required bind:value={phone} />
+			<Phone className="w100 mb-3" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} />
 			<Input className="w100 mb-3" label={_.GetLabel("Username")} required bind:value={userName} />
 			<Input className="w100 mb-3" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
 			<Input className="w100 mb-3" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={passConfirm} />

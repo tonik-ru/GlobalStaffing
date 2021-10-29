@@ -482,14 +482,14 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth>
-    Public Function recipientCountries() As HttpResponseMessage
+    <Controller.Auth.OpenAuth>
+    Public Function getCountries() As HttpResponseMessage
         Return restRecipients.Countries(Request)
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth>
-    Public Function recipientStatesByCountry(<FromBody> req As StatesByCountryInput) As HttpResponseMessage
+    <Controller.Auth.OpenAuth>
+    Public Function getStatesByCountry(<FromBody> req As StatesByCountryInput) As HttpResponseMessage
         Return restRecipients.StatesByCountry(Request, req)
     End Function
 

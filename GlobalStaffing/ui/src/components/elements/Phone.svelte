@@ -6,20 +6,36 @@
 -->
 
 <script lang="ts">
+import { onMount } from 'svelte';
+
     import {Dropdown,Input,Label} from '../../services/elements'
-    //import {getCountryStates} from '../../services/misc/getCountryStates'
+    import {getCountries} from '../../services/misc/getCountriesStates'
 
     export let className = "";
-    export let selectedValue = "";
     export let label = "";
     export let required;
-    export let value;
+    export let phoneCode = "";
+    export let phoneNumber = "";
 
-    let countries = [{ID: 'US', Value: 'United States', code:'+1', Selected: false}, {ID: 'SI', Value: 'Slovenia', code:'+386', Selected: false},{ID: 'AF', Value: 'Afghanistan', Selected: false},{ID: 'AX', Value: 'Aland Islands', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false},{ID: 'AL', Value: 'Albania', Selected: false}]
+    let countries;
+
+    onMount(async ()=> {
+        countries = await getCountries();
+    })
 
     const focusInput = () => {
-        let ddIn = document.querySelector(".phDDIn");
+        let ddIn = document.querySelector<HTMLInputElement>(".phDDIn");
         if (ddIn) ddIn.focus()
+    }
+
+    let tmr;
+    const handleInput = () => {
+        clearTimeout(tmr)
+        setTimeout(()=> {
+            if (phoneNumber.indexOf(phoneCode) > -1) {
+                phoneNumber = phoneNumber.replace(phoneCode,"");
+            }
+        },100)
     }
 
 </script>
@@ -29,8 +45,8 @@
     <Label text="{label}"/>
     {/if}
     <div class="d-flex gap-0">
-        <Dropdown search items={countries} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:Value,value:ID" bind:selectedValue={value} on:select={()=>focusInput()} />
-        <Input ID="codeDDIn" type="tel" className="flex-1" required={required} componentClass="phDDIn bl-h btl0 bbl0" size="lg" />
+        <Dropdown search items={countries} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:name,value:code" bind:selectedValue2={phoneCode} on:select={()=>focusInput()} />
+        <Input ID="codeDDIn" type="tel" className="flex-1" required={required} onInput={()=>handleInput()} componentClass="phDDIn bl-h btl0 bbl0" size="lg" bind:value={phoneNumber} />
     </div>
 </div>
 
