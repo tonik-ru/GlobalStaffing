@@ -988,6 +988,7 @@
     <Compile Include="Controller\Biz\Services\Accounting\AccountingPlanService.vb" />
     <Compile Include="Controller\Biz\Services\Accounting\AccountingRegisterService.vb" />
     <Compile Include="Controller\Biz\Services\BaseService.vb" />
+    <Compile Include="Controller\Biz\Services\ConsolidationTransactionService.vb" />
     <Compile Include="Controller\ErrorHandler\CommonExceptionHandler.vb" />
     <Compile Include="Controller\ErrorHandler\CommonExceptionLogger.vb" />
     <Compile Include="Controller\ErrorHandler\HttpRequestMessageExtensions.vb" />

@@ -555,11 +555,10 @@ Public Class PendingTransactionHandler
         Dim transferReason = eTransferReason.ClientTransaction
         Dim fromWalletId = 0
         If tx.type = eTransactionType.Consolidation Then
-            'Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, tx.fromCoinCode, tx.from).ConfigureAwait(False)
-            'Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower() = tx.fromAddress.ToLower())
-            Throw New ApplicationException("Fix me")
-            fromWalletId = 10
-            transferReason = eTransferReason.ReserveConsolidation
+            Dim cts = ServiceFactory.GetConsolidationTransactionService()
+            Dim ctx = Await cts.GetConsolidationTransactionByTransactionId(tx.id)
+            fromWalletId = ctx.FromWalletId
+            transferReason = DirectCast(ctx.TransferReason, eTransferReason)
         Else
             Dim wFrom = FindWallet(tx.fromAddress)
             fromWalletId = wFrom.appID

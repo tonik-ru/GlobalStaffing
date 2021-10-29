@@ -327,6 +327,23 @@ BEGIN
 END;
 
 
+IF EXISTS (SELECT * FROM sys.objects o WHERE o.name='spFindConsolidationTransactions')
+	DROP PROCEDURE spFindConsolidationTransactions;
+GO
+
+CREATE PROCEDURE [dbo].[spFindConsolidationTransactions] @id AS INTEGER = NULL
+   ,@isDone AS BIT = NULL
+   ,@transactionId AS INTEGER = NULL
+AS
+BEGIN
+    SELECT *
+    FROM dbo.consolidationTransaction tr
+    WHERE tr.id = @id
+          OR tr.isDone = @isDone
+          OR tr.transactionId = @transactionId;
+END;
+
+GO
 
 
 
