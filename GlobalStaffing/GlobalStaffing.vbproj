@@ -760,7 +760,6 @@
     <Content Include="ui\src\services\utilities\jsonViewer.js" />
     <Content Include="ui\src\services\utilities\languages.ts" />
     <Content Include="ui\src\services\utilities\serialize.ts" />
-    <Content Include="ui\src\services\utilities\stores.ts" />
     <Content Include="ui\src\services\utilities\submitform.js" />
     <Content Include="ui\rollup.config.js" />
     <Content Include="ui\src\content\images\altStyle-1.jpg" />
@@ -1443,6 +1442,7 @@
     <TypeScriptCompile Include="ui\src\components\Login\services.ts" />
     <TypeScriptCompile Include="ui\src\services\misc\getCountriesStates.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\regex.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\storage.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\validate.ts" />
   </ItemGroup>
   <PropertyGroup>

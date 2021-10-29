@@ -522,6 +522,7 @@
 <style>
     .gs_cmw.search {padding-top:0px;}
     .bbDD {width:100%;}
+    .gsContextMenu[data-dropdown] .gs_cmw {min-width:100% !important;}
     :global(.gsContextMenu.sm[data-dropdown] > span) {height:38px; padding-top:5px; padding-bottom: 5px;}
     .search_item{display:block;position: absolute;top:0;left:0;z-index: 5;width:100%;clear:both;}
     :global(.scroll-content .search_item) {top:-50px !important;}

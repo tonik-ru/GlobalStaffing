@@ -1,20 +1,13 @@
 import fetch from '../utilities/fetch'
+import Storage from '../utilities/storage'
 
 export const getCountries = async () => {
-    let plaform = process.env.DEVICE;
-
-    let store;
-    if (plaform == "desktop") {
-        store = localStorage.getItem("countryList");
-    }
-    
-    let countries;
-    if (store) {
-        countries = JSON.parse(store);
-    } else {
+    let stored = Storage.get("countryList");
+    let countries = stored ? JSON.parse(stored) : undefined;
+    if (!countries) {
         const c = await fetch.POST("getCountries", {});
         countries = await c.json();
-        localStorage.setItem("countryList", JSON.stringify(countries));
+        Storage.set("countryList", JSON.stringify(countries))
     }
     return countries;
 }
