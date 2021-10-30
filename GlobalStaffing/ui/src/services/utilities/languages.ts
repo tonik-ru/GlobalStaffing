@@ -3,25 +3,45 @@ import fetch from './fetch';
 class TranslationService {
     async initLoad(pull) {
         let dictLabel = typeof window["dictLabel"] != "undefined" && window["dictLabel"] != "" ? window["dictLabel"] : "";
-        if (localStorage.getItem("dictLabel") == "undefined") pull = true;
-        if (dictLabel == "" || localStorage.getItem("dictLabel") == null || localStorage.getItem("dictLabel") == "undefined") {
-            if (pull) {
-                fetch.POST("getDictionary").then(res => res.json()).then(r => {
-                    window["dictLabel"] = r["1"];
-                    window["dictHelp"] = r["2"];
-                    window["dictError"] = r["3"];
-                    localStorage.setItem("dictLabel", JSON.stringify(r["1"]));
-                    localStorage.setItem("dictHelp",  JSON.stringify(r["2"]));
-                    localStorage.setItem("dictError", JSON.stringify(r["3"]));
-                });
-                // const delay = ms => new Promise(res => setTimeout(res, ms));
-                // await delay(3000);
-            } else {
-                window["dictLabel"] = JSON.parse(localStorage.getItem("dictLabel"));
-                window["dictHelp"] = JSON.parse(localStorage.getItem("dictHelp"));
-                window["dictError"] = JSON.parse(localStorage.getItem("dictError"));
-            }
+        let dictHelp = typeof window["dictHelp"] != "undefined" && window["dictHelp"] != "" ? window["dictHelp"] : "";
+        let dictError = typeof window["dictError"] != "undefined" && window["dictError"] != "" ? window["dictError"] : "";
+        if (!localStorage.getItem("dictLabel") || localStorage.getItem("dictLabel") == "undefined") pull = true;
+        if (!localStorage.getItem("dictHelp") || localStorage.getItem("dictHelp") == "undefined") pull = true;
+        if (!localStorage.getItem("dictError") || localStorage.getItem("dictError") == "undefined") pull = true;
+
+        if (dictLabel && dictHelp && dictError && !pull) return;
+
+        if (pull) {
+            fetch.POST("getDictionary").then(res => res.json()).then(r => {
+                window["dictLabel"] = r["1"];
+                window["dictHelp"] = r["2"];
+                window["dictError"] = r["3"];
+                localStorage.setItem("dictLabel", JSON.stringify(r["1"]));
+                localStorage.setItem("dictHelp", JSON.stringify(r["2"]));
+                localStorage.setItem("dictError", JSON.stringify(r["3"]));
+            });
+        } else {
+            window["dictLabel"] = JSON.parse(localStorage.getItem("dictLabel"));
+            window["dictHelp"] = JSON.parse(localStorage.getItem("dictHelp"));
+            window["dictError"] = JSON.parse(localStorage.getItem("dictError"));
         }
+
+        // if (dictLabel == "" || localStorage.getItem("dictLabel") == null || localStorage.getItem("dictLabel") == "undefined") {
+        //     if (pull) {
+        //         fetch.POST("getDictionary").then(res => res.json()).then(r => {
+        //             window["dictLabel"] = r["1"];
+        //             window["dictHelp"] = r["2"];
+        //             window["dictError"] = r["3"];
+        //             localStorage.setItem("dictLabel", JSON.stringify(r["1"]));
+        //             localStorage.setItem("dictHelp",  JSON.stringify(r["2"]));
+        //             localStorage.setItem("dictError", JSON.stringify(r["3"]));
+        //         });
+        //         // const delay = ms => new Promise(res => setTimeout(res, ms));
+        //         // await delay(3000);
+        //     } else {
+                
+        //     }
+        // }
     }
     async resolveTranslation(type) {
         let getDict = await fetch.POST("getDictionary", {type:type});
@@ -68,15 +88,6 @@ class TranslationService {
             //     setCookie("reloadDict", "1");
             // }
             return ".";
-        }
-    }
-
-    async downloadDict(type) {
-        let getDict = await this.resolveTranslation(type);
-        let resp = getDict;
-        if (type == "1") {
-            window["dictLabel"] = resp;
-            localStorage.setItem("dictLabel", JSON.stringify(resp) );
         }
     }
 

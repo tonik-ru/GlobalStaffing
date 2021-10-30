@@ -77,7 +77,7 @@
         if (autoFocus && ref) {
             clearTimeout(focusTmr);
             focusTmr = setTimeout(()=>  {
-                ref.focus();
+                ref.focus({preventScroll: true});
             },300);
         }
     });
@@ -166,7 +166,6 @@
     aria-current={isDate?"date": undefined}
     aria-required={required}
     aria-valuemax={max || undefined}
-    autofocus={autoFocus || undefined}
     {...$$restProps}
     />
     {#if errorMessage && error}

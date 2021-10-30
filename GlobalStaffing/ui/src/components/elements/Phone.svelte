@@ -2,6 +2,7 @@
     BBA Label
     Developer: Nejc Fleimisch Bezlaj
     Example of use:
+    <Phone className="w100 mb-3" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} bind:selectedValue={countryCode} />
         
 -->
 
@@ -16,6 +17,7 @@ import { onMount } from 'svelte';
     export let required;
     export let phoneCode = "";
     export let phoneNumber = "";
+    export let selectedValue = "";
 
     let countries;
     onMount(async ()=> {
@@ -44,7 +46,7 @@ import { onMount } from 'svelte';
     <Label text="{label}"/>
     {/if}
     <div class="d-flex gap-0">
-        <Dropdown search items={countries} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:name,value:code" bind:selectedValue2={phoneCode} on:select={()=>focusInput()} />
+        <Dropdown search items={countries} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:name,value:code" bind:selectedValue={selectedValue} bind:selectedValue2={phoneCode} on:select={()=>focusInput()} />
         <Input ID="codeDDIn" type="tel" className="flex-1" required={required} onInput={()=>handleInput()} componentClass="phDDIn bl-h btl0 bbl0" size="lg" bind:value={phoneNumber} />
     </div>
 </div>

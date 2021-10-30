@@ -45,6 +45,7 @@
 
 	let terms = false;
 	let register = false;
+	let registerForm = false;
 	let activeStep = "";
 	
 	let tempID;
@@ -53,12 +54,16 @@
 	let lName;
 	let phoneN;
 	let phoneC;
+	let phoneDetails;
+	let countryCode;
 	let userName;
 	let pass;
 	let passConfirm;
 	let inviteKey = query && query.indexOf("invite=") > -1 ? query.split("invite=")[1] : "";
 	let registerKey = query && query.indexOf("register=") > -1 ? query.split("register=")[1] : "";
 	let q1,q2,q3,a1,a2,a3;
+	let emailCode;
+	let smsCode;
 
 	const userRegister = async (object?) => {
 		if (object) {
@@ -72,6 +77,9 @@
 		if(tempID) {
 			passObj["tempID"] = tempID;
 		}
+		if(phoneDetails) {
+			passObj["phoneDetails"] = phoneDetails;
+		}
 
 		const response = await fetch.POSTJSON("usersRegister", passObj);
 		if (response.ok) {
@@ -81,16 +89,26 @@
 				tempID = registerObj.tempID;
 			}
 
+			if (registerObj.phoneDetails) {
+				phoneDetails = registerObj.phoneDetails;
+			}
+
 			// REGISTER STEP 1 - TERMS
-			if (registerObj.privacy && registerObj.terms) {
+			if (passObj["wizardStep"] == 1) {
 				resetView();
 				terms = true;
 			}
 
 			// REGISTER STEP 2 - REGISTER FORM
-			if (registerObj.questions) {
+			if (passObj["wizardStep"] == 2) {
 				resetView();
 				register = true;
+			}
+
+			// VERIFIED REGISTER FORM
+			if (passObj["wizardStep"] == 3) {
+				registerForm = false;
+				activeStep = "verification";
 			}
 
 			console.log(registerObj);
@@ -136,17 +154,20 @@
 
 	const wizardStep = async (step) => {
 		if (step == 1) {
-			terms = true;
+			passObj["wizardStep"] = 1;
+			userRegister();
 		}
 		if (step == 2) {
 			// REG FORM
 			activeStep = "user";
 			passObj["wizardStep"] = 2;
+			registerForm = true;
 			userRegister(passObj);
 		}
 		if (step == 3) {
 			// SECURITY QUESTIONS
 			activeStep = "security";
+			registerForm = true;
 		}
 		if (step == 4) {
 			// REGISTER SEND
@@ -154,7 +175,7 @@
 			passObj["emailAddress"] = email;
 			passObj["firstName"] = fName;
 			passObj["lastName"] = lName;
-			passObj["phoneCountry"] = phoneC;
+			passObj["phoneCountry"] = countryCode;
 			passObj["phone"] = phoneN;
 			passObj["username"] = userName;
 			passObj["password"] = pass;
@@ -166,6 +187,13 @@
 			passObj["a3"] = a3;
 			userRegister(passObj);
 		}
+		if (step == 5) {
+			// ENTER SMS CODE
+			passObj["wizardStep"] = 4;
+			passObj["emailCode"] = emailCode;
+			passObj["smsCode"] = smsCode;
+			userRegister(passObj);
+		}
 	}
 
 	wizardStep(1); //OPEN TERMS FIRST STEP
@@ -174,16 +202,6 @@
 		terms = false;
 		register = false;
 	}
-
-	if (terms) {
-		passObj["wizardStep"] = 1;
-		userRegister();
-	}
-
-	// let tLogin = getCookie("tLogin");
-	// if (tLogin) {
-	// 	userLogin(); // check on load
-	// }
 
 	const userLogoff = async () => {
 		const response = await fetch.POSTJSON("usersLogoff", {});
@@ -199,25 +217,6 @@
 			modalOpen = true;
 		});
 	}
-
-	// const recaptcha = async () => {
-	// 	import('recaptcha-v3')
-	// 	.then(module => {
-	// 		module.default.load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
-	// 			recaptcha.execute('<action>').then((token) => {
-	// 				console.log(token)
-	// 			});
-	// 		});
-	// 		// load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
-  	// 		// 	recaptcha.execute('<action>').then((token) => {
-    //   		// 	console.log(token) // Will print the token
-    // 		// })
-	// 	});
-	// }
-
-	// recaptcha()
-
-	//userLogin();
 	
 </script>
 
@@ -263,31 +262,43 @@
 		<div id="reg_1" class="w100 flex-column  {activeStep == "user" ? "d-flex" : "d-none"}">
 			<h5 class="db text-center mb-4">{_.GetLabel("New User Information")}</h5>
 
-			<Input className="w100 mb-3" type="email" label={_.GetLabel("Email Address")} required bind:value={email} />
-			<Input className="w100 mb-3" label={_.GetLabel("First Name")} required bind:value={fName}  />
-			<Input className="w100 mb-3" label={_.GetLabel("Last Name")} required bind:value={lName} />
-			<Phone className="w100 mb-3" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} />
-			<Input className="w100 mb-3" label={_.GetLabel("Username")} required bind:value={userName} />
-			<Input className="w100 mb-3" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
-			<Input className="w100 mb-3" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={passConfirm} />
-
+			{#if registerForm}
+				<Input className="w100 mb-3" type="email" label={_.GetLabel("Email Address")} required bind:value={email} />
+				<Input className="w100 mb-3" label={_.GetLabel("First Name")} required bind:value={fName}  />
+				<Input className="w100 mb-3" label={_.GetLabel("Last Name")} required bind:value={lName} />
+				<Phone className="w100 mb-3" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} bind:selectedValue={countryCode} />
+				<Input className="w100 mb-3" label={_.GetLabel("Username")} required bind:value={userName} />
+				<Input className="w100 mb-3" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
+				<Input className="w100 mb-3" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={passConfirm} />
+			{/if}
 			<Button text="Continue" size="xl" className="w100" validate="reg_1" onClick={()=>wizardStep(3)} />
 		</div>
 
 		<div id="reg_2" class="w100 flex-column  {activeStep == "security" ? "d-flex" : "d-none"}">
 			<h5 class="db text-center mb-4">Security Questions</h5>
 			<p class="fs90 mb-4">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
+				{#if registerForm}
+					<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={registerObj.questions[1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q1}  />
+					<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4 w100" bind:value={a1} />
 
-				<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={registerObj.questions[1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q1}  />
-				<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4 w100" bind:value={a1} />
+					<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={registerObj.questions[2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q2}  />
+					<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4 w100" bind:value={a2} />
 
-				<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={registerObj.questions[2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q2}  />
-				<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4 w100" bind:value={a2} />
-
-				<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={registerObj.questions[3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
-				<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4 w100" bind:value={a3} />
-
+					<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={registerObj.questions[3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
+					<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4 w100" bind:value={a3} />
+				{/if}
 			<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>wizardStep(4)} />
+		</div>
+
+		<div id="reg_3" class="w100 flex-column  {activeStep == "verification" ? "d-flex" : "d-none"}">
+			<h5 class="db text-center mb-4">{_.GetLabel("Enter Your Verification Codes")}</h5>
+			<p class="fs90 mb-4">{_.GetHelp("emailCodeInfo")}</p>
+
+			<Input required label="Email Code" bind:value={emailCode}/>
+			<Input required label="SMS Code" bind:value={smsCode}/>
+
+			<Button text={_.GetLabel("Confirm")} size="xl" className="w100" validate="reg_3" onClick={()=>wizardStep(5)} />
+
 		</div>
 	</div>
 {/if}

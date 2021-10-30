@@ -1,6 +1,11 @@
 {
   "extends": "@tsconfig/svelte/tsconfig.json",
+  
+  "compilerOptions": {
+    "module": "esnext",
+    "target": "esnext"
+  },
 
-  "include": ["src/**/*", "../Controller/Objects/Dto/SaveCustomerPinInput.vb"],
+  "include": ["src/**/*"],
   "exclude": ["node_modules/*", "__sapper__/*", "public/*"]
 }

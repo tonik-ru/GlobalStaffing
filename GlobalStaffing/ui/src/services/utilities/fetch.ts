@@ -53,6 +53,11 @@ class Fetch {
         if (stringify) data = JSON.stringify(data);
         return runFetch(fetch(actionName,Fetch._config({body:data})));
     }
+    public POSTJSONSILENT (actionName='', data = null, stringify = true) {
+        actionName = this.handleURL(actionName);
+        if (stringify) data = JSON.stringify(data);
+        return runFetch(fetch(actionName,Fetch._config({body:data})),true);
+    }
 
     public GET (actionName='') {
         actionName = this.handleURL(actionName);
@@ -90,10 +95,14 @@ function findObjectByType(obj, newObj) {
     }
 }
 
-const runFetch = async (f) => {
-    fullPageLoader();
+const runFetch = async (f, silent?) => {
+    if (!silent) {
+        fullPageLoader();
+    }
     let run = await f;
-    fullPageLoader(false);
+    if (!silent) {
+        fullPageLoader(false);
+    }
     return run
 }
 

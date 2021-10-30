@@ -41,8 +41,8 @@
 
         setTimeout(function () {
             isSearching = false;
-        }, 200);
-    }, 250);
+        }, 150);
+    }, 100);
   }
 
 </script>

@@ -166,10 +166,9 @@
   .bbTabs.full .bbTab {width:100%; padding: 18px 20px; text-align: center; border:none!important; position:relative;}
   .bbTabs.full .bbTab:after {content:""; width:100%; height:1px; background: var(--border-color); bottom:0px; left:0; z-index: 2; display:block; position:absolute;}
   .bbTabs.full .bbTab:hover:after {height:3px; background: var(--link-hover-color); bottom:-1px;}
-  .bbTabs.full .bbTab.active {}
   .bbTabs.full .bbTab.active:after {height:3px; background: var(--link-color); bottom:-1px;}
 
-  .bbTab[disabled] { opacity: 0.5; pointer-events: none; filter:grayscale(1)}
+  :global(.bbTab[disabled]) { opacity: 0.5; pointer-events: none; filter:grayscale(1)}
   
   .slider {
     display: flex;
@@ -222,7 +221,7 @@
   }
 
   /* ACCORDION style */
-  .bbTabComponent .switch_tabs { display:none; }
+  :global(.bbTabComponent .switch_tabs) { display:none; }
   .bbTabComponent.sub .bbTabBox { display: table; width: 100%; }
   .bbTabComponent.side { width: 100%; padding: 0; }
 

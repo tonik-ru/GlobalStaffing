@@ -325,14 +325,14 @@
 
     let mBar = document.getElementById("mBar");
     let firstOpen = false;
-    let searchBar;
+    //let searchBar;
     $: if (open) {
         document.addEventListener('click', documentClick, true);
         firstOpen = true;
-        if (searchBar) {
+        if (search) {
             setTimeout(() => {
-                searchBar.focus();
-            }, 100);
+                //searchBar.focus({preventScroll: true});
+            }, 400);
         }
         if (isMobile && mBar) {
             mBar.style.display = "none";
@@ -487,9 +487,6 @@
                 
                 {#if search && items.length > 5}
                     <Search element="{id}" autoFocus size="lg" child="gs_cm_item" className="mb-2" />
-                    <!-- <span class="search_item">
-                        <input class="form-control search" bind:this={searchBar} bind:value="{searchString}" on:keyup="{handleSearch}" placeholder="Search..." on:click="{() => open = true}"/>
-                    </span> -->
                 {/if}
                 
                 {#each items as item, i}

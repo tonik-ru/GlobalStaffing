@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {Button, Input, Dropdown, Checkbox, Steps} from './../../services/elements'
-	//import {getCountryStates} from '../../services/misc/getCountryStates'
+	import {getCountries, getStates} from '../../services/misc/getCountriesStates'
 	import { createEventDispatcher, onMount } from 'svelte';
 
 	const dispatch = createEventDispatcher();
@@ -22,10 +22,12 @@
 	let states;
 
 	onMount(async()=> {
-		//countries = await getCountryStates();
-		//console.log(countries);
-		
+		countries = await getCountries();
 	})
+
+	const requestStates = async (country) => {
+		states = await getStates();
+	}
 
 	//KYC fields
 	//end KYC fields
@@ -57,6 +59,11 @@
 		}
 	}
 	wizardStep(1);
+
+	const submitUserKYC = async () => {
+		userLogin();
+		//wizardStep(2)
+	}
 
 	 //OPEN TERMS FIRST STEP
 
@@ -157,7 +164,7 @@ withdrawVolume: 0
 					</div>
 
 					<div class="col-12 col-md-6">
-						<Input disabled required type="date" label="Date of Birth" size="lg" bind:value={kycData.dob} />
+						<Input required type="date" label="Date of Birth" size="lg" bind:value={kycData.dob} />
 					</div>
 					<div class="col-12 col-md-6">
 						<Input label="Occupation" size="lg" bind:value={kycData.occupation} />
@@ -184,7 +191,7 @@ withdrawVolume: 0
 				<h6 class="mb-4 mt-5">Address Information</h6>
 				<div class="row g-3">
 					<div class="col-12">
-						<Dropdown required label={_.GetLabel("Country")} items={countries} bind:selectedValue={kycData.countryCode} />
+						<Dropdown required label={_.GetLabel("Country")} items={countries} search flags placeholder="Choose Country" itemsConstructor="text:name,value:code" bind:selectedValue={kycData.countryCode} on:select={()=>requestStates(kycData.countryCode)} />
 					</div>
 					<div class="col-12">
 						<Input required label={_.GetLabel("Address 1")} size="lg" bind:value={kycData.address1} />
@@ -242,7 +249,7 @@ withdrawVolume: 0
 					</div>
 				</div>
 				
-				<Button text="Submit For Approval" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" />
+				<Button text="Submit For Approval" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={()=>submitUserKYC()} />
 
 			</div>
 		{/if}

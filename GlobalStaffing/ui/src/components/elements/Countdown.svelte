@@ -6,7 +6,7 @@
 
     const dispatch = createEventDispatcher();
 
-    export let countdown = "60";
+    export let countdown = 60;
     export let className = "";
     export let componentClass = "";
     export let circle=true;
@@ -205,44 +205,4 @@
     }
   }
 
-  button:nth-of-type(odd) {
-    width: max-content;
-    font-size: 0.9rem;
-    color: inherit;
-    border: none;
-    background: none;
-    text-transform: capitalize;
-  }
-
-  button:nth-of-type(odd):hover {
-    text-decoration: underline;
-  }
-
-  button:nth-of-type(2) {
-    color: inherit;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    border: none;
-    padding: 1rem;
-    background: hsl(208, 100%, 50%);
-    box-shadow: 0px 1px 2px hsl(208, 100%, 50%);
-    transition: box-shadow 0.2s ease-in-out, transform 0.25s ease-in-out;
-  }
-
-  button:nth-of-type(2):hover,
-  button:nth-of-type(2):focus {
-    box-shadow: 0px 1px 5px hsl(208, 100%, 50%);
-  }
-
-  button:nth-of-type(2) svg {
-    margin: initial;
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  button[disabled] {
-    transform: scale(0);
-  }
 </style>
