@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -246,6 +243,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Handshake.aspx" />
+    <Content Include="UITestWrapped.aspx" />
     <Content Include="ui\src\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-144x144.png" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-192x192.png" />
@@ -1246,6 +1244,13 @@
     </Compile>
     <Compile Include="Recipient.aspx.vb">
       <DependentUpon>Recipient.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="UITestWrapped.aspx.designer.vb">
+      <DependentUpon>UITestWrapped.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="UITestWrapped.aspx.vb">
+      <DependentUpon>UITestWrapped.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Users.aspx.designer.vb">
