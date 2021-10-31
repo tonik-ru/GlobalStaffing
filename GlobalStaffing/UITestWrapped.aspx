@@ -3,4 +3,8 @@
 
     <div id="bbaSvelte-Login"></div>
 
+<style>
+.main_hdr {display:none !important;}
+</style>
+
 </asp:Content>
