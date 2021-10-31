@@ -335,8 +335,8 @@ Public Class restUsers
 
                     Dim KYC As KYC = SessionBasket.KYC(req.tempID) 'make sure KYC object is ready for use
 
-                    If isCheckUser AndAlso output.errors.Count = 0 Then
-                        Dim userCheck As String = CheckUser(req.username, req.phone)
+                    If (isCheckUser OrElse isCheckEmail OrElse isCheckPhone) AndAlso output.errors.Count = 0 Then
+                        Dim userCheck As String = CheckUser(req.username, req.phone, req.emailAddress)
                         If userCheck <> "" Then
                             If userCheck.Contains("Username") Then
                                 output.username = Left(req.firstName, 3).Trim & Left(req.lastName, 3).Trim & KYC.RandomCode(False)
@@ -950,11 +950,12 @@ Public Class restUsers
         End If
     End Function
 
-    Private Shared Function CheckUser(Username As String, Mobile As String) As String
+    Private Shared Function CheckUser(Username As String, Mobile As String, Email As String) As String
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@username", Username))
         params.Add(New SqlParameter("@phoneMobile", Mobile))
+        params.Add(New SqlParameter("@emailAddress", Email))
         Dim DT As DataTable = DB.ExecuteDT(CN, "spCheckUser", params.ToArray)
         If DT.Rows(0)(0) <> "" Then
             Return DT.Rows(0)(0)
