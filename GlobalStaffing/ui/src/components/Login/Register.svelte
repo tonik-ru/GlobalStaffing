@@ -64,6 +64,7 @@
 	let q1,q2,q3,a1,a2,a3;
 	let emailCode;
 	let smsCode;
+	let regCompleted;
 
 	const userRegister = async (object?) => {
 		if (object) {
@@ -102,6 +103,8 @@
 			// REGISTER STEP 2 - REGISTER FORM
 			if (passObj["wizardStep"] == 2) {
 				resetView();
+				regCompleted = false;
+				registerForm = true;
 				register = true;
 			}
 
@@ -109,6 +112,13 @@
 			if (passObj["wizardStep"] == 3) {
 				registerForm = false;
 				activeStep = "verification";
+			}
+
+			// REGISTRATION COMPLETED // SUCCESS
+			if (passObj["wizardStep"] == 4) {
+				registerForm = false;
+				regCompleted = true;
+				
 			}
 
 			console.log(registerObj);
@@ -119,6 +129,7 @@
 				modalOpen = true;
 			});
 
+			// decide either to take them back to reg step 1 (user info) or step 2 (security questions)
 			if (modalData && modalData["errors"] && passObj["wizardStep"] == 3) {
 				let eFirstStep;
 				let eSecondStep;
@@ -129,7 +140,6 @@
 						eFirstStep = true;
 					}
 				}
-				// if error on register steps, take customer back to appripriate step
 				if (eFirstStep && !eSecondStep) {
 					activeStep = "user";
 				} else if (!eFirstStep && eSecondStep) {
@@ -153,6 +163,9 @@
 	}
 
 	const wizardStep = async (step) => {
+		let regParent = document.getElementById("registerFields");
+		if (regParent) regParent.scrollIntoView({behavior: 'smooth'});
+
 		if (step == 1) {
 			passObj["wizardStep"] = 1;
 			userRegister();
@@ -161,7 +174,6 @@
 			// REG FORM
 			activeStep = "user";
 			passObj["wizardStep"] = 2;
-			registerForm = true;
 			userRegister(passObj);
 		}
 		if (step == 3) {
@@ -203,9 +215,22 @@
 		register = false;
 	}
 
-	const userLogoff = async () => {
-		const response = await fetch.POSTJSON("usersLogoff", {});
-		//loginObj = undefined;
+	// step back is different from wizardStep, it won't reload API data, only handle displays
+	const stepBack = (step) => {
+		let regParent = document.getElementById("registerFields");
+		if (regParent) regParent.scrollIntoView({behavior: 'smooth'});
+
+		if (step == 1) {
+			regCompleted = false;
+			registerForm = true;
+			activeStep = "user";
+			passObj["wizardStep"] = 2;
+		}
+	}
+
+	const login = () => {
+		resetView();
+		dispatch("success");
 	}
 
 	const readTerms = (type) => {
@@ -248,16 +273,17 @@
 
 {#if register}
 	<Steps
-		className="mb-4"
+		className="mb-4 mt-4"
 		steps={[
 			{step: 'user', name: _.GetLabel("User")}, 
 			{step: 'security', name: _.GetLabel("Security")},
 			{step: 'verification', name: _.GetLabel("Verification")}
 		]}
+		completed={regCompleted}
 		bind:activeStep
 	/>
 
-	<div class="_register d-flex flex-column p30 align-content-center align-items-center w100 bg-white b-r shadow-normal">
+	<div id="registerFields" class="_register d-flex flex-column p30 align-content-center align-items-center w100 bg-white b-r shadow-normal">
 
 		<div id="reg_1" class="w100 flex-column  {activeStep == "user" ? "d-flex" : "d-none"}">
 			<h5 class="db text-center mb-4">{_.GetLabel("New User Information")}</h5>
@@ -271,7 +297,9 @@
 				<Input className="w100 mb-3" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
 				<Input className="w100 mb-3" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={passConfirm} />
 			{/if}
+
 			<Button text="Continue" size="xl" className="w100" validate="reg_1" onClick={()=>wizardStep(3)} />
+
 		</div>
 
 		<div id="reg_2" class="w100 flex-column  {activeStep == "security" ? "d-flex" : "d-none"}">
@@ -287,17 +315,34 @@
 					<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={registerObj.questions[3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
 					<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4 w100" bind:value={a3} />
 				{/if}
-			<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>wizardStep(4)} />
+
+				<div class="d-flex gap-2">
+					<Button text="Back" kind="default btn-widi" size="xl" validate="_terms" onClick={()=>stepBack(1)} />
+					<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>wizardStep(4)} />
+				</div>
 		</div>
 
+		{#if !regCompleted}
 		<div id="reg_3" class="w100 flex-column  {activeStep == "verification" ? "d-flex" : "d-none"}">
 			<h5 class="db text-center mb-4">{_.GetLabel("Enter Your Verification Codes")}</h5>
-			<p class="fs90 mb-4">{_.GetHelp("emailCodeInfo")}</p>
+			<p class="fs90 mb-4 text-center">{_.GetHelp("emailCodeInfo")}</p>
 
-			<Input required label="Email Code" bind:value={emailCode}/>
-			<Input required label="SMS Code" bind:value={smsCode}/>
+			<Input required placeholder="Email Code" size="xl" componentClass="text-center" className="align-self-center mb-3" style="max-width:200px" bind:value={emailCode}/>
+			<Input required placeholder="SMS Code" size="xl" componentClass="text-center" className="align-self-center mb-4" style="max-width:200px" bind:value={smsCode}/>
+			
+			<div class="d-flex gap-2">
+				<Button text="Back" kind="default btn-widi" size="xl" validate="_terms" onClick={()=>wizardStep(2)} />
+				<Button text={_.GetLabel("Confirm")} size="xl" className="w100" validate="reg_3" onClick={()=>wizardStep(5)} />
+			</div>
+					
+		</div>
+		{/if}
 
-			<Button text={_.GetLabel("Confirm")} size="xl" className="w100" validate="reg_3" onClick={()=>wizardStep(5)} />
+		<div id="reg_4" class="w100 flex-column  {regCompleted ? "d-flex" : "d-none"}">
+			<h5 class="db text-center mb-4">Registration Successful</h5>
+			<p class="fs90 mb-4 text-center">Your account has been created successfully. You can now login.</p>
+
+			<Button text={_.GetLabel("login")} size="xl" className="w100" onClick={()=>login()} />
 
 		</div>
 	</div>

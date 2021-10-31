@@ -7,9 +7,10 @@
 -->
 
 <script lang="ts">
-import { onMount } from 'svelte';
+    import { onMount } from 'svelte';
 
     import {Dropdown,Input,Label} from '../../services/elements'
+    import _ from '../../services/utilities/languages'
     import {getCountries} from '../../services/misc/getCountriesStates'
 
     export let className = "";
@@ -46,7 +47,7 @@ import { onMount } from 'svelte';
     <Label text="{label}"/>
     {/if}
     <div class="d-flex gap-0">
-        <Dropdown search items={countries} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:name,value:code" bind:selectedValue={selectedValue} bind:selectedValue2={phoneCode} on:select={()=>focusInput()} />
+        <Dropdown search items={countries} required placeholder={_.GetLabel("choose")} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:name,value:code" bind:selectedValue={selectedValue} bind:selectedValue2={phoneCode} on:select={()=>focusInput()} />
         <Input ID="codeDDIn" type="tel" className="flex-1" required={required} onInput={()=>handleInput()} componentClass="phDDIn bl-h btl0 bbl0" size="lg" bind:value={phoneNumber} />
     </div>
 </div>

@@ -7,25 +7,28 @@
 
 <script lang="ts">
 
-  export let steps = []
-  export let activeStep = null;
-  export let className = "";
+	export let steps = []
+	export let activeStep = null;
+	export let className = "";
+	export let completed = false;
 
-  $: active = activeStep ? activeStep : "";
+	$: active = activeStep ? activeStep : "";
 
-  function handleActiveTab(step){
-      activeStep = null;
-      active = step.name;
-      if(step.step){ // that active component can be loaded outside
-        activeStep = step.step
-      }
-    }
+	$: activeIndex = steps ? steps.findIndex(step => step.step == active) : 0;
+
+	function handleActiveTab(step){
+		activeStep = null;
+		active = step.name;
+		if(step.step){ // that active component can be loaded outside
+			activeStep = step.step
+		}
+		}
 
 </script>
 
 <div class="bbSteps w100 d-flex flex-row align-items-center {className}">
   {#each steps as step,i }
-    <span class="flex-1 {active == step.step ? "active" : steps[i+1] && steps[i+1].step == active ? "done" : ""}"><i></i>{step.name}</span>
+    <span class="flex-1 {!completed && i == activeIndex ? "active" : i < activeIndex ? "done" : !completed ? "" : "done"}"><i></i>{step.name}</span>
   {/each}
 </div>
 
@@ -44,14 +47,5 @@
 
   .bbSteps > span:last-of-type::after { display:none;}
 
-  @keyframes animatedgradient {
-		0% { background-position: 0% 50%; }
-		50% { background-position: 100% 50%; }
-		100% { background-position: 0% 50%; }
-	}
-	@-webkit-keyframes animatedgradient {
-		0% { background-position: 0% 50%; }
-		50% { background-position: 100% 50%; }
-		100% { background-position: 0% 50%; }
-	}
+
 </style>

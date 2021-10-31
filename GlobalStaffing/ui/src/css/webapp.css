@@ -1693,7 +1693,16 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
 
 
-
+  @keyframes animatedgradient {
+		0% { background-position: 0% 50%; }
+		50% { background-position: 100% 50%; }
+		100% { background-position: 0% 50%; }
+	}
+	@-webkit-keyframes animatedgradient {
+		0% { background-position: 0% 50%; }
+		50% { background-position: 100% 50%; }
+		100% { background-position: 0% 50%; }
+	}
 
 
 
@@ -2287,7 +2296,16 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    body.rd-m.mobile:not(.altStyle) #contentFrame > div::-webkit-scrollbar { display: none; }
    body.hideScrollBar #contentFrame > div {overflow:hidden !important;}
    
-   body.rd-m.mobile:not(.altStyle) #contentFrame .bgEl1 { transition: all 0.s ease; -webkit-transition: all 0.5s ease; display: block; position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 150px; background: var(--header-bg-mobile); }
+   body.rd-m.mobile:not(.altStyle) #contentFrame .bgEl1 {
+      transition: all 0.s ease;
+      -webkit-transition: all 0.5s ease;
+      display: block; position: absolute;
+      top: 0;
+      left: calc(50% - 50vw);
+      width: 100vw;
+      height: 150px;
+      background: linear-gradient(-30deg, #f79533, #f37055, #ef4e7b, #a166ab, #5073b8, #1098ad, #07b39b, #6fba82); animation: animatedgradient 25s ease alternate infinite; -webkit-animation: animatedgradient 25s ease alternate infinite; background-size: 300% 300%;
+   }
    body.rd-m.iphone.iphone-lg #contentFrame { padding-bottom: 80px;}
    body.rd-m.iphone.iphone-sm #contentFrame { padding-bottom: 45px;}
 

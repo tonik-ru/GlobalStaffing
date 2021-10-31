@@ -656,6 +656,7 @@ Pending	Pending
 
 
 #choices
+Choose	Choose
 Choose one	Choose one
 Auto Select	Auto Select
 Auto	Auto

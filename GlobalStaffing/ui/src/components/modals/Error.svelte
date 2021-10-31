@@ -8,8 +8,14 @@
     export let data=[];
 
     let systemError = false;
-    if (data && data.length > 0 && data[0].ID && data[0].ID == "abort" ) {
+    //let multiSEData = undefined;
+    if (data && data.length > 0 && data[0].ID) {
         systemError = true;
+        // if (data.length > 1) {
+        //     for (let sed of data) {
+        //         multiSEData.push()
+        //     }
+        // }
     }
 
     if (!systemError && data["errors"] && data["errors"].length == 1) {

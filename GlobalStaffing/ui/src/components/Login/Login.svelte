@@ -418,7 +418,7 @@
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
 			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{kyc ? "start" : "center"}">
 				{#if registerProcess}
-					<Register query={registerQuery} on:reject={()=>{resetView(); switchMode("login")}} />
+					<Register query={registerQuery} on:reject={()=>{resetView(); switchMode("login")}} on:success={()=>{resetView(); switchMode("login")}} />
 				{/if}
 				{#if kyc}
 					<KYC data={loginObj} />
@@ -442,7 +442,7 @@
 
 
 <style>
-	main {width:100vw; height:100vh;}
+	main {width:100vw; min-height:100vh;}
 	.logo {max-width: 200px; }
 	.loginPage_i {max-width: 800px; }
 	
@@ -488,7 +488,7 @@
 
 	._resetPass {max-width:500px;}
 
-	._fullpage {height:100%;}
+	._fullpage {height:100%; min-height:100vh;}
 	._fullpage_r {box-shadow: -50px 0px 90px rgb(7 29 62 / 29%);}
 
 </style>
