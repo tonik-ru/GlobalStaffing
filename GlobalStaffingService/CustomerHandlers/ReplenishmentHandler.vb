@@ -224,7 +224,7 @@ Public Class ReplenishmentHandler
             ' 2 - double in the replenishment code
             ' 10 - require funds for 10 transactions
             ' 1.0E+18 - convert from wei to ETH amount
-            Dim ethAmount = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast") * 75000 * 2 * 10 / 1.0E+18)
+            Dim ethAmount = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast") * 75000 * 2 * 10) / CDec(1.0E+18)
 
             Dim reader = New AppSettingsReader()
 

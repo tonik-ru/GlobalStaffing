@@ -444,7 +444,12 @@ Public Class restUsers
                                 params.Add(New SqlParameter("@phoneMobile", req.phone.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
 
 
-                                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                                Dim DT As DataTable
+                                Try
+                                    DT = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                                Catch ex As Exception When ex.ToString.Contains("already exists")
+                                    Throw New gsException(ex.Message)
+                                End Try
                                 Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
 
                                 Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, req.firstName.Trim & " " & req.lastName.Trim, 0, 0, 0, "")
