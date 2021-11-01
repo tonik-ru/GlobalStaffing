@@ -174,7 +174,7 @@
 
 			import('recaptcha-v3')
 			.then(module => {
-				module.load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
+				module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
 					recaptcha.execute('<action>').then((token) => {
 						try {
 							passObj["captcha"] = token;

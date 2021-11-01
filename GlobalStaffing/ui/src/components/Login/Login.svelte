@@ -98,7 +98,7 @@
 			if (loginObj["captcha"] == true) {
 				import('recaptcha-v3')
 				.then(module => {
-					module.load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
+					module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
 						recaptcha.execute('<action>').then((token) => {
 							loginObj["captcha"] = token;
 							console.log("captcha token" + token)
@@ -442,7 +442,7 @@
 
 
 <style>
-	main {width:100vw; min-height:100vh;}
+	main {width:100vw; min-height:100vh; overflow:hidden;}
 	.logo {max-width: 200px; }
 	.loginPage_i {max-width: 800px; }
 	
