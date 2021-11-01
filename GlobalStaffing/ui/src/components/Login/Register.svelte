@@ -171,10 +171,24 @@
 			userRegister();
 		}
 		if (step == 2) {
-			// REG FORM
-			activeStep = "user";
-			passObj["wizardStep"] = 2;
-			userRegister(passObj);
+
+			import('recaptcha-v3')
+			.then(module => {
+				module.load("6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy").then((recaptcha) => {
+					recaptcha.execute('<action>').then((token) => {
+						try {
+							passObj["captcha"] = token;
+							// REG FORM
+							activeStep = "user";
+							passObj["wizardStep"] = 2;
+							userRegister(passObj);
+						} catch (e) {
+							alert("Could not verify captcha. Please try again.")
+						}
+					});
+				});
+			});
+	
 		}
 		if (step == 3) {
 			// SECURITY QUESTIONS
