@@ -12,6 +12,18 @@ Public Class ReCaptchaClassGS
 
         Return captchaResponse.Success
     End Function
+    Public Shared Function ValidateV3(ByVal EncodedResponse As String) As String
+        Dim client = New System.Net.WebClient()
+
+        Dim PrivateKey As String = "6LcQeAgdAAAAAEmHMBHimGrt1XjQn_Rx0iHIzFnm"
+
+        Dim GoogleReply = client.DownloadString(String.Format("https://www.google.com/recaptcha/api/siteverify?secret={0}&response={1}", PrivateKey, EncodedResponse))
+
+        Dim captchaResponse = Newtonsoft.Json.JsonConvert.DeserializeObject(Of ReCaptchaClassGS)(GoogleReply)
+
+        Return captchaResponse.Success
+    End Function
+
 
     <JsonProperty("success")>
     Public Property Success() As String

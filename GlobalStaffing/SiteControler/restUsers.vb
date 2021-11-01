@@ -39,7 +39,7 @@ Public Class restUsers
         If blockError Is Nothing AndAlso validationError Is Nothing Then
             Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
             If attempts.Count > captchaAttempts OrElse req.captcha <> "" Then
-                If req.captcha = "" OrElse ReCaptchaClassGS.Validate(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
+                If req.captcha = "" OrElse ReCaptchaClassGS.ValidateV3(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
                     Dim mes = BlockCheck(True, False, False, "", "", "")
                     If mes = "" Then
                         softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha")}
