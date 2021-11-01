@@ -175,7 +175,7 @@
 			import('recaptcha-v3')
 			.then(module => {
 				module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
-					recaptcha.execute('<action>').then((token) => {
+					recaptcha.execute('submit').then((token) => {
 						try {
 							passObj["captcha"] = token;
 							// REG FORM
