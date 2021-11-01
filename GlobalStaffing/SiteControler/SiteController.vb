@@ -125,13 +125,13 @@ Public Class SiteController
 
 
     <HttpPost>
-    <Controller.Auth.SessionAuth>
+    <Controller.Auth.OpenAuth>
     Public Function getCountries() As HttpResponseMessage
         Return siteCommon.Countries(Request)
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth>
+    <Controller.Auth.OpenAuth>
     Public Function getStatesByCountry(<FromBody> req As StatesByCountryInput) As HttpResponseMessage
         Return siteCommon.StatesByCountry(Request, req)
     End Function

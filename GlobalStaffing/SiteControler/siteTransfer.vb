@@ -609,9 +609,12 @@ Public Class siteTransfer
                     End If
                 Else
                     If WalletFrom.CoinCode.ToLower <> "btc" Then
-                        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, fees)
-                        If avail < 0 Then
-                            errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(fees))})
+                        Dim avail As Decimal = SessionBasket.AvailableFeeFunds(ActiveCustomer.ID).Value
+                        If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) - fees < 0 Then
+                            avail = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, fees)
+                            If avail + Math.Abs(Math.Min(ActiveCustomer.feeReplenishMin, 0)) < 0 Then
+                                errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(fees))})
+                            End If
                         End If
                     End If
 

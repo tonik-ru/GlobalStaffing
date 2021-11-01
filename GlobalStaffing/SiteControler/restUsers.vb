@@ -259,7 +259,7 @@ Public Class restUsers
                 Case eRegisterStep.VerifyCaptcha
                     Dim V As Visitor = SessionBasket.CurrentVisitor
                     Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
-                    If req.captcha = "" OrElse ReCaptchaClassGS.Validate(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
+                    If req.captcha = "" OrElse ReCaptchaClassGS.ValidateV3(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
                         Dim mes = BlockCheck(True, False, False, "", "", "")
                         If mes = "" Then
                             'soft error
