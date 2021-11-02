@@ -580,6 +580,30 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function SaveKYCdoc(Request As HttpRequestMessage) As HttpResponseMessage
+        If Not Request.Content.IsMimeMultipartContent() Then
+            Throw New Http.HttpResponseException(Net.HttpStatusCode.UnsupportedMediaType)
+        End If
+
+        Dim root As String = HttpContext.Current.Server.MapPath("~/App_Data")
+        Dim Provider = New MultipartFormDataStreamProvider(root)
+
+        Request.Content.ReadAsMultipartAsync(Provider).GetAwaiter.GetResult()
+
+        For Each file As MultipartFileData In Provider.FileData
+            Debug.Print(file.LocalFileName)
+        Next
+
+        For Each key In Provider.FormData.AllKeys
+            For Each value In Provider.FormData.GetValues(key)
+                Debug.Print(value)
+            Next
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        Return res
+    End Function
+
     Public Shared Function settingLookup(Request As HttpRequestMessage) As HttpResponseMessage
         Dim output As New settingLookupResult
         If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then

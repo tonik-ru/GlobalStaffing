@@ -708,6 +708,11 @@ Public Class SiteController
         Return restUsers.settingLookup(Request)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.OpenAuth>
+    Public Function saveKYCdoc() As HttpResponseMessage
+        Return restUsers.SaveKYCdoc(Request)
+    End Function
 
 
     <HttpPost>
