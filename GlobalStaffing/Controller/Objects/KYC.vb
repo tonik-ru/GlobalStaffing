@@ -188,7 +188,7 @@ Public Class KYC
         If TaxID <> "" Then params.Add(New SqlParameter("@taxID", TaxID))
         If Website <> "" Then params.Add(New SqlParameter("@website", Website))
         If BusinessDate > DateTime.MinValue Then params.Add(New SqlParameter("@businessDate", BusinessDate))
-        If PublicBusiness <> "" Then params.Add(New SqlParameter("@publicBusiness", PublicBusiness))
+        If PublicBusiness <> 0 Then params.Add(New SqlParameter("@publicBusiness", PublicBusiness))
         If BeneficialOwners IsNot Nothing AndAlso BeneficialOwners.Count > 0 Then params.Add(New SqlParameter("@beneficialOwners", Join(BeneficialOwners.ToArray, ",")))
         If OperatingAddress <> "" Then params.Add(New SqlParameter("@OperatingAddress", OperatingAddress))
 
