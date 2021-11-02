@@ -48,6 +48,10 @@
 	let registerForm = false;
 	let activeStep = "";
 	
+/* bind to emailAddress: "laosnejc@gmail.com"
+firstName: "nate123"
+lastName: "asda"*/
+
 	let tempID;
 	let email;
 	let fName;
@@ -106,6 +110,12 @@
 				regCompleted = false;
 				registerForm = true;
 				register = true;
+
+				/* prefill fields if available (invite) */
+				if (registerObj["emailAddress"]) email = registerObj["emailAddress"];
+				if (registerObj["firstName"]) fName = registerObj["firstName"];
+				if (registerObj["lastName"]) lName = registerObj["lastName"];
+				
 			}
 
 			// VERIFIED REGISTER FORM
@@ -303,13 +313,13 @@
 			<h5 class="db text-center mb-4">{_.GetLabel("New User Information")}</h5>
 
 			{#if registerForm}
-				<Input className="w100 mb-3" type="email" label={_.GetLabel("Email Address")} required bind:value={email} />
-				<Input className="w100 mb-3" label={_.GetLabel("First Name")} required bind:value={fName}  />
-				<Input className="w100 mb-3" label={_.GetLabel("Last Name")} required bind:value={lName} />
-				<Phone className="w100 mb-3" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} bind:selectedValue={countryCode} />
-				<Input className="w100 mb-3" label={_.GetLabel("Username")} required bind:value={userName} />
-				<Input className="w100 mb-3" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
-				<Input className="w100 mb-3" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={passConfirm} />
+				<Input className="w100 mb-3" size="lg" type="email" label={_.GetLabel("Email Address")} required bind:value={email} />
+				<Input className="w100 mb-3" size="lg" label={_.GetLabel("First Name")} required bind:value={fName}  />
+				<Input className="w100 mb-3" size="lg" label={_.GetLabel("Last Name")} required bind:value={lName} />
+				<Phone className="w100 mb-3" size="lg" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} bind:selectedValue={countryCode} />
+				<Input className="w100 mb-3" size="lg" label={_.GetLabel("Username")} required bind:value={userName} />
+				<Input className="w100 mb-3" size="lg" type="password" label={_.GetLabel("Password")} required bind:value={pass} />
+				<Input className="w100 mb-3" size="lg" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={passConfirm} />
 			{/if}
 
 			<Button text="Continue" size="xl" className="w100" validate="reg_1" onClick={()=>wizardStep(3)} />
@@ -321,13 +331,13 @@
 			<p class="fs90 mb-4">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
 				{#if registerForm}
 					<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={registerObj.questions[1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q1}  />
-					<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4 w100" bind:value={a1} />
+					<Input required label="Security Answer 1" size="xl" placeholder="Answer 1" className="mb-4 w100" bind:value={a1} />
 
 					<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={registerObj.questions[2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q2}  />
-					<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4 w100" bind:value={a2} />
+					<Input required label="Security Answer 2" size="xl" placeholder="Answer 2" className="mb-4 w100" bind:value={a2} />
 
 					<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={registerObj.questions[3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={q3}  />
-					<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4 w100" bind:value={a3} />
+					<Input required label="Security Answer 3" size="xl" placeholder="Answer 3" className="mb-4 w100" bind:value={a3} />
 				{/if}
 
 				<div class="d-flex gap-2">

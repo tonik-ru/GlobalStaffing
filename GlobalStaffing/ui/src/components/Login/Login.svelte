@@ -7,6 +7,7 @@
 	import { createEventDispatcher } from 'svelte';
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
+	import Storage from '../../services/utilities/storage'
 
 	/*
 	Public Enum eLoginStatus As Integer
@@ -39,6 +40,10 @@
 
 	const dispatch = createEventDispatcher();
 
+	/* REGISTER AND KYC CONDITIONS PASS */
+	let registerQuery = "";
+	if (window) registerQuery = window.location.search;
+
 	let modalOpen = false;
 	let modalProps;
 	let modalComponent;
@@ -48,8 +53,14 @@
 
 	let themeID = settings["hTheme"];
 
+	/* set initial mode */
 	let loginProcess = true;
 	let registerProcess = false;
+	if (registerQuery.indexOf("invite=") > -1 || registerQuery.indexOf("register=") > -1) {
+		loginProcess = false;
+		registerProcess = true;
+	}
+
 
 	let login = true;
 	let _userNameBox;
@@ -65,7 +76,7 @@
 	let companyFilter;
 
 	let ask2FA = false;
-	let _2faBox;
+	let create2FA = false;
 	let two2faCode;
 
 	let askQuestions = false;
@@ -126,7 +137,11 @@
 			// 2FA
 			if (loginObj.status == 20) {
 				resetView();
-				ask2FA = true;
+				if (loginObj.data && loginObj.data.entryKey && !loginObj.data.exists) {
+					create2FA = true;
+				} else {
+					ask2FA = true;
+				}
 			}
 
 			// SECURITY QUESTIONS
@@ -148,7 +163,12 @@
 
 			// LOGIN SUCCESSFUL
 			if (loginObj.status == 200) {
-				// deleteCookie("tLogin");
+				if (loginObj["lauc"]) {
+					Storage.setCookie("lauc", loginObj["lauc"], 1);
+				}
+				if (loginObj["lld"]) {
+					Storage.setCookie("lld", loginObj["lld"], 180);
+				}
 				if (window.location.pathname.toLowerCase().indexOf("/login")) {
 					import ('../../components/loaders/FullpageLoader').then(res => {
 						res.default();
@@ -173,6 +193,7 @@
 
 	const resetView = async () => {
 		ask2FA = false;
+		create2FA = false;
 		askQuestions = false;
 	}
 	
@@ -199,6 +220,7 @@
 
 	const userLogoff = async () => {
 		const response = await fetch.POSTJSON("usersLogoff", {});
+		Storage.deleteCookie("lauc");
 		loginObj = undefined;
 	}
 
@@ -259,10 +281,6 @@
 		userLogin(passObj);
 	}
 
-	/* REGISTER AND KYC CONDITIONS PASS */
-	let registerQuery = "";
-	if (window) registerQuery = window.location.search;
-	
 
 </script>
 
@@ -302,7 +320,7 @@
 						<p class="db fs90 text-center">Use this code in your Google Authenticator App to generate a token.</p>
 						<div class="_2faTokenB AlignCenter dt">
 							<div class="d-flex justify-content-center mb-3">
-								<Input type="number" selectAll autocomplete="off" placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" bind:this={_2faBox} onKeyUp={(e)=> {e.key == "Enter" ? submit2FA() : undefined} } />
+								<Input type="number" selectAll autocomplete="off" placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" onKeyUp={(e)=> {e.key == "Enter" ? submit2FA() : undefined} } />
 								<Button text="Login" size="xl" className="btl0 bbl0" onClick={submit2FA} />
 							</div>
 							<div class="d-flex align-items-center justify-content-center">
@@ -313,6 +331,16 @@
 					</div>
 				</div>
 				<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={userLogoff} />
+			{/if}
+			{#if loginObj && create2FA}
+				<div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+					<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
+					<p class="fs90 mb-0">Your accounts needs a 2FA protection in order to login. Please scan the QR code generated, or enter key manually into your Google Authenticator application.</p>
+					<hr class="w100 m0 p0"/>
+					<div class="w100 p30">
+						CREATE 2FA WIZARD
+					</div>
+				</div>
 			{/if}
 
 			<!-- SELECT COMPANY -->
@@ -427,7 +455,9 @@
 			</div>
 		</div>
 	{/if}
-	<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{themeID}/altStyle-1.jpg');"></div>
+	<div class="altBg_w">
+		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{themeID}/altStyle-1.jpg');"></div>
+	</div>
 </main>
 
 {#if modalOpen}
@@ -443,14 +473,17 @@
 
 <style>
 	main {width:100vw; min-height:100vh; overflow:hidden;}
-	.logo {max-width: 200px; }
 	.loginPage_i {max-width: 800px; }
 	
 	.logo_w {max-width: 800px; width:100%; }
 	main.kyc .logo_w, main.register .logo_w {width:36%;}
+	.logo {max-width: 200px; }
+	main.kyc .logo {position:fixed; top:50%;}
+
+	.altBg_w {max-height:100%; height:100%; width:100%; z-index: 1; position:Absolute; overflow:hidden !important;}
 
 	.altStyle_bg {background: lightblue; display: block;
-    position: absolute;
+    position: fixed;
     width: 100%;
     height: 100%;
     z-index: 0;

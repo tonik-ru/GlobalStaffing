@@ -56,9 +56,6 @@ class TranslationService {
             //console.log("from window variable: " + window["dictLabel"][key])
             return dictLabel[k];
         } else {
-            // if (dictLabel) {
-            //     setCookie("reloadDict", "1");
-            // }
             return ".";
         }
     }
@@ -70,9 +67,6 @@ class TranslationService {
             //console.log("from window variable: " + window["dictLabel"][key])
             return dictHelp[k];
         } else {
-            // if (dictHelp) {
-            //     setCookie("reloadDict", "1");
-            // }
             return ".";
         }
     }
@@ -84,9 +78,6 @@ class TranslationService {
             //console.log("from window variable: " + window["dictLabel"][key])
             return dictError[k];
         } else {
-            // if (dictError) {
-            //     setCookie("reloadDict", "1");
-            // }
             return ".";
         }
     }

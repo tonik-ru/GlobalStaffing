@@ -205,7 +205,7 @@ withdrawVolume: 0
 					</div>
 
 					<div class="col-12">
-						<Dropdown required label={_.GetLabel("State")} items={states} bind:selectedValue={kycData.state} />
+						<Dropdown required label={_.GetLabel("State")} items={states} bind:selectedValue={kycData.state} itemsConstructor="text:Value,value:ID" />
 					</div>
 					<div class="col-12">
 						<Input required label={_.GetLabel("Zip")} bind:value={kycData.postalCode} />
