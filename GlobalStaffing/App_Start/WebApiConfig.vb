@@ -10,6 +10,7 @@ Public Module WebApiConfig
         config.Services.Replace(GetType(IExceptionHandler), New CommonExceptionHandler())
 
         Dim cors = New EnableCorsAttribute("http://localhost:3000,https://localhost:44339", "*", "*")
+        cors.SupportsCredentials = True
         config.EnableCors(cors)
     End Sub
 End Module
