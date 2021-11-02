@@ -600,7 +600,7 @@ Public Class restUsers
             Next
         Next
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
 
