@@ -284,6 +284,7 @@ Public Class restUsers
 
                 Dim sessionInviteData As DataTable = SessionBasket.SessionData("inviteData")
                 If sessionInviteData IsNot Nothing AndAlso sessionInviteData.Rows(0)("id") = inviteData(1) Then
+                    inviteDT = sessionInviteData
                     inviteID = inviteData(1)
                 ElseIf inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
                     inviteDT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
