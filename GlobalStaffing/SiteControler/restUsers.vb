@@ -588,7 +588,7 @@ Public Class restUsers
         Dim root As String = HttpContext.Current.Server.MapPath("~/App_Data")
         Dim Provider = New MultipartFormDataStreamProvider(root)
 
-        Request.Content.ReadAsMultipartAsync(Provider).GetAwaiter.GetResult()
+        System.Threading.Tasks.Task.Run(Async Function() Await Request.Content.ReadAsMultipartAsync(Provider)).GetAwaiter.GetResult()
 
         For Each file As MultipartFileData In Provider.FileData
             Debug.Print(file.LocalFileName)
