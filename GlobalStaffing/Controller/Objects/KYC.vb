@@ -184,7 +184,7 @@ Public Class KYC
         If ElectronicSignature1 <> "" Then params.Add(New SqlParameter("@electronicSignature1", ElectronicSignature1))
         If ElectronicSignature2 <> "" Then params.Add(New SqlParameter("@electronicSignature2", ElectronicSignature2))
         If LegalName <> "" Then params.Add(New SqlParameter("@legalName", LegalName))
-        If CompanyType <> "" Then params.Add(New SqlParameter("@companyType", CompanyType))
+        If CompanyType <> 0 Then params.Add(New SqlParameter("@companyType", CompanyType))
         If TaxID <> "" Then params.Add(New SqlParameter("@taxID", TaxID))
         If Website <> "" Then params.Add(New SqlParameter("@website", Website))
         If BusinessDate > DateTime.MinValue Then params.Add(New SqlParameter("@businessDate", BusinessDate))
