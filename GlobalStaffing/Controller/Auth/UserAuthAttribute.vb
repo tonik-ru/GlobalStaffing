@@ -35,7 +35,23 @@ Namespace Controller.Auth
                 Return
             End If
 
-            Dim sessId = Web.HttpContext.Current.Session.SessionID
+            Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
+            If String.IsNullOrEmpty(sessId) Then
+                sessId = Web.HttpContext.Current.Session.SessionID
+            Else
+                Try
+                    Dim parts As String() = Split(Common.Decrypt(sessId), "~")
+                    If CDate(parts(0)) < Now Then
+                        context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired"))
+                        Return
+                    End If
+                    sessId = parts(1)
+                Catch ex As Exception
+                    context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Header"))
+                    Return
+                End Try
+            End If
+
             context.Principal = New Security.Principal.GenericPrincipal(New Security.Principal.GenericIdentity(sessId), New String() {})
         End Function
 

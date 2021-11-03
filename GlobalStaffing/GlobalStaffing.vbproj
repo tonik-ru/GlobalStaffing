@@ -251,7 +251,6 @@
     <Import Include="System.Web.UI.HtmlControls" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Handshake.aspx" />
     <Content Include="UITestWrapped.aspx" />
     <Content Include="ui\src\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-144x144.png" />
@@ -1109,6 +1108,7 @@
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="SiteControler\gsException.vb" />
+    <Compile Include="SiteControler\restCommon.vb" />
     <Compile Include="SiteControler\restRecipients.vb" />
     <Compile Include="SiteControler\restTransactions.vb" />
     <Compile Include="SiteControler\restUsers.vb" />
@@ -1214,13 +1214,6 @@
     </Compile>
     <Compile Include="Terms.aspx.vb">
       <DependentUpon>Terms.aspx</DependentUpon>
-      <SubType>ASPXCodebehind</SubType>
-    </Compile>
-    <Compile Include="Handshake.aspx.designer.vb">
-      <DependentUpon>Handshake.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Handshake.aspx.vb">
-      <DependentUpon>Handshake.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="UITest.aspx.designer.vb">

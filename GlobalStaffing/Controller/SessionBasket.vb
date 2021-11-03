@@ -8,7 +8,7 @@ Imports System.Numerics
 <Serializable()>
 Public Class SessionBasket
     Public Const CacheName As String = "globalStaffing"
-    Const visitorCacheHours As Integer = 1
+    Public Const visitorCacheMinutes As Integer = 45
     Public Const useIntermediateThreshold As Decimal = 15000
 
     Public Shared ReadOnly Property CN As SqlConnection
@@ -18,6 +18,17 @@ Public Class SessionBasket
     End Property
 
     Private Shared sharedLock As New Object
+
+    Public Shared ReadOnly Property CurrentSessionID() As String
+        Get
+            Dim principal = Web.HttpContext.Current.User
+            If principal IsNot Nothing AndAlso Not String.IsNullOrEmpty(principal.Identity?.Name) Then
+                Return principal.Identity.Name
+            Else
+                Return Web.HttpContext.Current.Session.SessionID
+            End If
+        End Get
+    End Property
 
     Public Shared Function CurrentVisitor() As Visitor
         Dim V As Visitor = Visitor
@@ -40,8 +51,7 @@ Public Class SessionBasket
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Try
                 Dim Context As Web.HttpContext = Web.HttpContext.Current
-                Dim sessionID As String = Context.Session.SessionID
-                _waitingURL = cache("url" & sessionID).ToString
+                _waitingURL = cache("url" & CurrentSessionID).ToString
             Catch ex As Exception
                 Return ""
             End Try
@@ -52,13 +62,12 @@ Public Class SessionBasket
         Set(ByVal value As String)
             Dim Context As Web.HttpContext = Web.HttpContext.Current
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            Dim sessionID As String = Context.Session.SessionID
 
             If value IsNot Nothing AndAlso value <> "" Then
-                cache.Insert("url" & sessionID, value, New CreatePolicy(60, True), True, False)
+                cache.Insert("url" & CurrentSessionID, value, New CreatePolicy(60, True), True, False)
             Else
-                If cache.Contains("url" & sessionID) Then
-                    cache.Remove("url" & sessionID)
+                If cache.Contains("url" & CurrentSessionID) Then
+                    cache.Remove("url" & CurrentSessionID)
                 End If
             End If
             Web.HttpContext.Current.Items("_waitingURL") = value
@@ -76,8 +85,7 @@ Public Class SessionBasket
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Try
                 Dim Context As Web.HttpContext = Web.HttpContext.Current
-                Dim sessionID As String = Context.Session.SessionID
-                _LastAuthontication = cache("LastAuthontication" & sessionID)
+                _LastAuthontication = cache("LastAuthontication" & CurrentSessionID)
             Catch ex As Exception
                 Return Nothing
             End Try
@@ -88,13 +96,12 @@ Public Class SessionBasket
         Set(ByVal value As DataItem)
             Dim Context As Web.HttpContext = Web.HttpContext.Current
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            Dim sessionID As String = Context.Session.SessionID
 
             If value IsNot Nothing Then
-                cache.Insert("LastAuthontication" & sessionID, value, New CreatePolicy(1, True), True, False)
+                cache.Insert("LastAuthontication" & CurrentSessionID, value, New CreatePolicy(1, True), True, False)
             Else
-                If cache.Contains("LastAuthontication" & sessionID) Then
-                    cache.Remove("LastAuthontication" & sessionID)
+                If cache.Contains("LastAuthontication" & CurrentSessionID) Then
+                    cache.Remove("LastAuthontication" & CurrentSessionID)
                 End If
             End If
             Web.HttpContext.Current.Items("_LastAuthontication") = value
@@ -104,13 +111,13 @@ Public Class SessionBasket
     Public Shared Property SessionData(Key As String) As Object
         Get
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            Dim id As String = "session" & Web.HttpContext.Current.Session.SessionID & "-" & Key
+            Dim id As String = "session" & CurrentSessionID & "-" & Key
 
             Return cache(id)
         End Get
         Set(value As Object)
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            Dim id As String = "session" & Web.HttpContext.Current.Session.SessionID & "-" & Key
+            Dim id As String = "session" & CurrentSessionID & "-" & Key
 
             If value Is Nothing Then
                 cache.Remove(id)
@@ -125,7 +132,7 @@ Public Class SessionBasket
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
             Dim Context As Web.HttpContext = Web.HttpContext.Current
-            Dim sessionID As String = Context.Session.SessionID
+            Dim sessionID As String = CurrentSessionID
 
             If Context.Items.Contains("vistor" & sessionID) Then
                 Return CType(Context.Items("vistor" & sessionID), Visitor)
@@ -174,20 +181,17 @@ Public Class SessionBasket
         Set(ByVal value As Visitor)
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Dim Context As Web.HttpContext = Web.HttpContext.Current
-            Dim sessionID As String = Context.Session.SessionID
+            Dim sessionID As String = CurrentSessionID
 
             If value IsNot Nothing Then
                 If value.IsDirty Then
                     value.IsDirty = False
-                    value.SessionID = Context.Session.SessionID
+                    value.SessionID = sessionID
+                    cache.Insert("vistor" & sessionID, value, New CreatePolicy(visitorCacheMinutes, False, ObjectPreemptionPriority.NotRemovable, Nothing, True), True, False)
                     If value.IsLoggedIn Then
-                        cache.Insert("vistor" & sessionID, value, New CreatePolicy(visitorCacheHours * 60, False, ObjectPreemptionPriority.NotRemovable, Nothing, True), True, False)
-
                         Dim metadata As New ObjectMetadata()
                         metadata.IndexCollection(0) = New IndexValue(value.ActiveCustomer.ID)
                         cache.SetMetadata("vistor" & sessionID, metadata, True)
-                    Else
-                        cache.Insert("vistor" & sessionID, value, New CreatePolicy(45, False, ObjectPreemptionPriority.NotRemovable, Nothing, True), True, False)
                     End If
                 End If
             Else
@@ -1558,8 +1562,7 @@ Public Class SessionBasket
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Try
                 Dim Context As Web.HttpContext = Web.HttpContext.Current
-                Dim sessionID As String = Context.Session.SessionID
-                T = cache("transfer" & sessionID)
+                T = cache("transfer" & CurrentSessionID)
             Catch ex As Exception
                 Return Nothing
             End Try
@@ -1570,7 +1573,7 @@ Public Class SessionBasket
         Set(ByVal value As NewTransfer)
             Dim Context As Web.HttpContext = Web.HttpContext.Current
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            Dim sessionID As String = Context.Session.SessionID
+            Dim sessionID As String = CurrentSessionID
 
             If value IsNot Nothing Then
                 cache.Insert("transfer" & sessionID, value, New CreatePolicy(20, True), True, False)

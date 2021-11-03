@@ -35,7 +35,10 @@ Namespace Controller.Auth
                     End If
             End Select
 
-            Dim sessId = Web.HttpContext.Current.Session.SessionID
+            Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
+            If String.IsNullOrEmpty(sessId) Then
+                sessId = Web.HttpContext.Current.Session.SessionID
+            End If
             context.Principal = New Security.Principal.GenericPrincipal(New Security.Principal.GenericIdentity(sessId), New String() {})
         End Function
 

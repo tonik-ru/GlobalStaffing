@@ -127,13 +127,19 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.OpenAuth>
     Public Function getCountries() As HttpResponseMessage
-        Return siteCommon.Countries(Request)
+        Return restCommon.Countries(Request)
     End Function
 
     <HttpPost>
     <Controller.Auth.OpenAuth>
     Public Function getStatesByCountry(<FromBody> req As StatesByCountryInput) As HttpResponseMessage
-        Return siteCommon.StatesByCountry(Request, req)
+        Return restCommon.StatesByCountry(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.OpenAuth>
+    Public Function getToken() As HttpResponseMessage
+        Return restCommon.getToken(Request)
     End Function
     '<HttpPost> <ActionName("2fa")>
     'Public Function TwoFactorAuthonticate() As HttpResponseMessage

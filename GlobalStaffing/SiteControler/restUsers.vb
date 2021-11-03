@@ -127,12 +127,12 @@ Public Class restUsers
                     End If
                 ElseIf softError.ID = "" Then
                     softError = Nothing
-                    End If
                 End If
             End If
+        End If
 
 
-            If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing AndAlso V.User IsNot Nothing Then
+        If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing AndAlso V.User IsNot Nothing Then
             If V.authorizedDevice AndAlso V.deviceInvalidateDate > DateTime.MinValue AndAlso V.deviceInvalidateDate > V.authorizedDeviceDate Then
                 V.authorizedDevice = False
                 V.authorizedDeviceDate = DateTime.MinValue
