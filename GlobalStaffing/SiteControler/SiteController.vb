@@ -141,6 +141,12 @@ Public Class SiteController
     Public Function getToken() As HttpResponseMessage
         Return restCommon.getToken(Request)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.OpenAuth>
+    Public Function refreshToken() As HttpResponseMessage
+        Return restCommon.refreshToken(Request)
+    End Function
     '<HttpPost> <ActionName("2fa")>
     'Public Function TwoFactorAuthonticate() As HttpResponseMessage
     '    Return SafeFunction(Function() siteCommon.TwoFactorAuthonticate(Request))

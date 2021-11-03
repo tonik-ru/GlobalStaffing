@@ -9,6 +9,7 @@ Imports System.Numerics
 Public Class SessionBasket
     Public Const CacheName As String = "globalStaffing"
     Public Const visitorCacheMinutes As Integer = 45
+    Public Const tokenCacheMinutes As Integer = 20
     Public Const useIntermediateThreshold As Decimal = 15000
 
     Public Shared ReadOnly Property CN As SqlConnection

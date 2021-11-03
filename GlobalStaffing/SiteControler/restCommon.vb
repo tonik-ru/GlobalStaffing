@@ -4,7 +4,26 @@ Imports System.Web.Script.Serialization
 
 Public Class restCommon
     Public Shared Function getToken(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim tokenPlain As String = Now.AddMinutes(SessionBasket.visitorCacheMinutes) & "~" & Web.HttpContext.Current.Session.SessionID
+        Dim tokenPlain As String = Now.AddMinutes(SessionBasket.tokenCacheMinutes) & "~" & Web.HttpContext.Current.Session.SessionID
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Common.Encrypt(tokenPlain), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Public Shared Function refreshToken(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
+        If String.IsNullOrEmpty(sessId) Then
+            Throw New gsException("Bad Header")
+        Else
+            Try
+                Dim parts As String() = Split(Common.Decrypt(sessId), "~")
+                sessId = parts(1)
+            Catch ex As Exception
+                Throw New gsException("Bad Header")
+            End Try
+        End If
+
+        Dim tokenPlain As String = Now.AddMinutes(SessionBasket.tokenCacheMinutes) & "~" & sessId
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Common.Encrypt(tokenPlain), Encoding.UTF8, "application/json")
