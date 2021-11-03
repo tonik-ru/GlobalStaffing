@@ -625,6 +625,12 @@ Public Class PendingTransactionHandler
             Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
             If wal IsNot Nothing Then
                 toCoin = Coins.FindCoin(wal.BBcoinCode, "BB")
+                If toCoin Is Nothing Then ' if no BB support on this account then execute on regular blockchain
+                    toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
+                    If toCoin Is Nothing Then
+                        toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
+                    End If
+                End If
             Else
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                 If toCoin Is Nothing Then

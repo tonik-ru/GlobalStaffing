@@ -113,20 +113,20 @@ Public Class restUsers
                 End If
 
                 softError = V.Login(CN, req.userid, req.pass, req.fingerprint, inviteID, req.lauc, req.lld, req.lad)
-                    If softError.ID <> "" AndAlso softError.ID <> "1" Then
-                        Dim mes = BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4)
-                        If mes <> "" Then
-                            blockError = New DataItem() With {.ID = "critical", .Value = mes}
-                            softError = Nothing
-                        End If
-                    ElseIf softError.ID <> "" AndAlso softError.ID = "1" Then
-                        Dim mes = BlockCheck(True, False, False, softError.Value2, softError.Value3, softError.Value4) = False
-                        If mes <> "" Then
-                            blockError = New DataItem() With {.ID = "critical", .Value = mes}
-                            softError = Nothing
-                        End If
-                    ElseIf softError.ID = "" Then
+                If softError.ID <> "" AndAlso softError.ID <> "1" Then
+                    Dim mes = BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4)
+                    If mes <> "" Then
+                        blockError = New DataItem() With {.ID = "critical", .Value = mes}
                         softError = Nothing
+                    End If
+                ElseIf softError.ID <> "" AndAlso softError.ID = "1" Then
+                    Dim mes = BlockCheck(True, False, False, softError.Value2, softError.Value3, softError.Value4) = False
+                    If mes <> "" Then
+                        blockError = New DataItem() With {.ID = "critical", .Value = mes}
+                        softError = Nothing
+                    End If
+                ElseIf softError.ID = "" Then
+                    softError = Nothing
                     End If
                 End If
             End If
@@ -144,6 +144,7 @@ Public Class restUsers
 
             output.lauc = Common.Encrypt(V.User.ID & "~" & 0)
             output.lld = Common.Encrypt(Now.ToString & "~" & V.User.ID)
+            output.lad = Common.Encrypt(Now.ToString & "~" & V.IPAddress & "~" & V.User.FingerprintData("os") & "~" & V.User.FingerprintData("osVersion") & "~" & V.User.FingerprintData("browser") & "~" & V.User.FingerprintData("browserVersion") & "~" & V.User.FingerprintData("resolution"))
 
             If V.User.ResetPassRequired Then
                 output.status = eLoginStatus.passReset
