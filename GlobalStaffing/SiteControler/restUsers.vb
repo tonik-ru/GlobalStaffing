@@ -53,7 +53,7 @@ Public Class restUsers
         If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing Then
             If String.IsNullOrWhiteSpace(req.passr) = False Then
                 'user resetting forgot password
-                Dim mes As String = V.ResetPassword(CN, req.passn, req.passr)
+                Dim mes As String = V.ResetPassword(CN, req.passn, HttpUtility.HtmlDecode(req.passr))
                 If mes <> "" Then
                     validationError = New DataItem() With {.ID = "critical", .Value = mes}
                 End If
@@ -607,13 +607,45 @@ Public Class restUsers
         Return res
     End Function
 
-    Public Shared Function settingLookup(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim output As New settingLookupResult
-        If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
-            output.cryptoDefault = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode & "-" & If(SessionBasket.CurrentVisitor.ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
-            output.currency = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "-"
+    Public Shared Function sessionSettings(Request As HttpRequestMessage, req As SessionSettingsInput) As HttpResponseMessage
+        Dim output As New SessionSettingsResult
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        If ActiveCustomer IsNot Nothing Then
+            output.cryptoDefault = ActiveCustomer.coinCode & "-" & If(ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
+            output.currency = ActiveCustomer.fiatCode & "-"
             output.isLoggedIn = True
+            output.customerName = ActiveCustomer.Name
+            output.isMasterUser = ActiveCustomer.IsMaster
+
+            If req.availableFunds Then
+                output.availableFunds = SessionBasket.AvailableFunds
+            End If
+            If req.escrow Then
+                Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+                output.escrow = bal.Value
+            End If
+            If req.approvals Then
+                output.approvals = siteUsers.GetTransactionApprovals
+            End If
+            If req.gasPrices Then
+                Dim list As New List(Of LookupItem)
+                list.Add(New LookupItem() With {.ID = "gasPriceERC20usdc", .Value = FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast))})
+                list.Add(New LookupItem() With {.ID = "gasPriceERC20unit", .Value = GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei"})
+                list.Add(New LookupItem() With {.ID = "gasPriceBTCusdc", .Value = FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast))})
+                list.Add(New LookupItem() With {.ID = "gasPriceBTCunit", .Value = GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat"})
+            End If
+            If req.customers Then
+                output.customerList = CustomerList(SessionBasket.CurrentVisitor.Customers)
+            End If
+            If req.menu Then
+                output.headerMenu = HeaderMenus()
+            End If
         End If
+
+        If SessionBasket.CurrentVisitor.User IsNot Nothing Then
+            output.firstName = SessionBasket.CurrentVisitor.User.Fname
+        End If
+
         Select Case output.currency
             Case "USD-"
                 output.currencyFormat = "$x"
@@ -1111,6 +1143,36 @@ Public Class restUsers
         list.Add(New LookupItem With {.ID = 2, .Value = "Saving"})
         output.Add("accountType", list)
 
+
+        Return output
+    End Function
+
+    Private Shared Function HeaderMenus() As List(Of LookupItem)
+        Dim output As New List(Of LookupItem)
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim UP As UserPermission = ActiveCustomer.Permission
+        Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser
+
+        output.Add(New LookupItem With {.ID = "Dashboard", .Value = If(UP.AllowInvoices, "/Wallets", "")})
+        output.Add(New LookupItem With {.ID = "Transaction", .Value = "/Transactions"})
+        output.Add(New LookupItem With {.ID = "Pay Bills", .Value = If(UP.AllowTransfer, "/Pay/Bill", "")})
+        output.Add(New LookupItem With {.ID = "Transfer Funds", .Value = If(UP.AllowTransfer, "/Wallets?tb=1", "")})
+        output.Add(New LookupItem With {.ID = "Withdraw To Bank", .Value = If(UP.AllowTransfer, "/Pay/Withdraw", "")})
+        output.Add(New LookupItem With {.ID = "Send Wire Transfer", .Value = If(UP.AllowTransfer, "/Pay/Wire", "")})
+        output.Add(New LookupItem With {.ID = "Invoices", .Value = If(UP.AllowInvoices, "/invoices", "")})
+        output.Add(New LookupItem With {.ID = "Onetime Deposit", .Value = If(UP.AllowTransfer, "/Deposits", "")})
+        output.Add(New LookupItem With {.ID = "Recurring Deposits", .Value = If(UP.AllowDepositSchedule, "/DepositSchedule", "")})
+        output.Add(New LookupItem With {.ID = "Recipients", .Value = If(UP.AllowRecipient, "/Recipient", "")})
+        output.Add(New LookupItem With {.ID = "Accounts", .Value = If(UP.AllowTransfer, "/Accounts", "")})
+        output.Add(New LookupItem With {.ID = "Gift Cards", .Value = If(UP.AllowTransfer AndAlso UP.AllowProfiles, "/GiftCards", "")})
+        output.Add(New LookupItem With {.ID = "New Customer", .Value = If(ActiveCustomer.IsMaster AndAlso UP.AllowUsers, "/NewCustomer", "")})
+        output.Add(New LookupItem With {.ID = "Compliance", .Value = If(ActiveCustomer.IsMaster, "/KYC", "")})
+        output.Add(New LookupItem With {.ID = "Reserves", .Value = If(ActiveCustomer.IsMaster AndAlso superUser, "/Reserves", "")})
+        output.Add(New LookupItem With {.ID = "Exchanges", .Value = If(ActiveCustomer.IsMaster AndAlso superUser, "/Exchanges", "")})
+        output.Add(New LookupItem With {.ID = "Proxies", .Value = If(ActiveCustomer.IsMaster, "/Proxies", "")})
+        output.Add(New LookupItem With {.ID = "Blocked IPs", .Value = If(ActiveCustomer.IsMaster, "/blockedips", "")})
+        output.Add(New LookupItem With {.ID = "Reports", .Value = If(ActiveCustomer.IsMaster, "/ReportAdhoc", "")})
+        output.Add(New LookupItem With {.ID = "Cashflow", .Value = If(ActiveCustomer.IsMaster, "/Cashflow", "")})
 
         Return output
     End Function

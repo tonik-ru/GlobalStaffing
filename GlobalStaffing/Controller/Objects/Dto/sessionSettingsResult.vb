@@ -1,0 +1,20 @@
+﻿Public Class SessionSettingsResult
+    Public Property locale As String
+    Public Property currency As String
+    Public Property cryptoDefault As String
+    Public Property decimals As String
+    Public Property currencyFormat As String
+    Public Property theme As Integer
+    Public Property dictDt As DateTime
+    Public Property isLoggedIn As Boolean
+    Public Property isSuperUser As Boolean
+    Public Property isMasterUser As Boolean
+
+    Public Property headerMenu As List(Of LookupItem)
+    Public Property customerName As String
+    Public Property firstName As String
+    Public Property approvals As List(Of Dictionary(Of String, String))
+    Public Property escrow As Decimal
+    Public Property availableFunds As Decimal
+    Public Property customerList As Dictionary(Of String, Object)
+End Class

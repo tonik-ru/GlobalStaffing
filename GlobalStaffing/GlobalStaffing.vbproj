@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1020,7 +1017,8 @@
     <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveSelectedInvoicePaymentInput.vb" />
-    <Compile Include="Controller\Objects\Dto\settingLookupResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SessionSettingsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SessionSettingsResult.vb" />
     <Compile Include="Controller\Objects\Dto\StatesByCountryInput.vb" />
     <Compile Include="Controller\Objects\Dto\StatesByCountryResult.vb" />
     <Compile Include="Controller\Objects\Dto\twoFA.vb" />
