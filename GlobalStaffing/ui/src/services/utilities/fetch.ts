@@ -7,7 +7,7 @@ function handleURL(actionName = '') {
             "/api/Site/" + (actionName.startsWith("/") ? actionName.split("/")[1] : actionName);
 
     if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5555") > -1 && actionName.indexOf("globaltest") == -1) {
-        actionName = "https://localhost:44339" + actionName;
+        actionName = "https://www.globaltest.com" + actionName;
     }
     return actionName;
 }
@@ -62,8 +62,12 @@ class Fetch {
         // example of url: /api/Site/usersTransactionApprovalRules
         actionName = handleURL(actionName);
         if (stringify) data = JSON.stringify(data);
+        let config = Fetch._config();
+        config.headers["X-Requested-With"] = 'XMLHttpRequest';
+        config.headers["Content-Type"] = 'application/x-www-form-urlencoded';
+        config.body = mapData(data);
         // return runFetch(fetch(actionName,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)})));
-        return runFetch(actionName, Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)}));
+        return runFetch(actionName, config );
     }
 
     public async SAVEJSON(actionName = '', data = null, initialObject = null) {
