@@ -92,6 +92,8 @@ Public Class restUsers
 
 
                     Theme.SendEmail(req.emailAddress, subject, body, "")
+
+                    validationError = New DataItem() With {.ID = "info", .Value = "Password Required"}
                 End If
             ElseIf validationError Is Nothing AndAlso (V.User Is Nothing OrElse (String.IsNullOrWhiteSpace(req.userid) = False AndAlso V.User.Username.ToLower <> req.userid.ToLower)) Then
                 Dim inviteData As String() = Nothing
