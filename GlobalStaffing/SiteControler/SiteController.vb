@@ -716,7 +716,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.OpenAuth>
-    Public Function settingsLookup(<FromBody> req As SessionSettingsInput) As HttpResponseMessage
+    Public Function sessionSettings(<FromBody> req As SessionSettingsInput) As HttpResponseMessage
         Return restUsers.sessionSettings(Request, req)
     End Function
 

@@ -3,7 +3,6 @@
 	import fetch from '../../services/utilities/fetch';
     import {Label,Button} from '../../services/elements';
     import InvoiceStatus from './InvoiceStatus.svelte';
-    import QR from './QR.svelte';
     import {FormatString} from '../../services/utilities/format';
 
     let url = window.location.search;

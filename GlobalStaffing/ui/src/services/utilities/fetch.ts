@@ -151,7 +151,7 @@ const runFetch = async (actionName, config, silent : boolean=false) => {
     }
     let run = await fetch(actionName, config);
     if (!run.ok) {
-        let error = await run.json();
+        let error = await run.clone().json();
         if (error && error.Message && error.Message == 'Token Expired') {
             let url = handleURL("refreshToken");
             // get current sid to send to server for regeneration

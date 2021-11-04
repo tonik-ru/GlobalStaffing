@@ -45,7 +45,7 @@
 	if (window) registerQuery = window.location.search;
 
 	let modalOpen = false;
-	let modalProps;
+	let modalProps = [];
 	let modalComponent;
 	let modalData = [];
 
@@ -56,9 +56,19 @@
 	/* set initial mode */
 	let loginProcess = true;
 	let registerProcess = false;
+	let newPassword = false;
+	let passResetCode;
+
 	if (registerQuery.indexOf("invite=") > -1 || registerQuery.indexOf("register=") > -1) {
 		loginProcess = false;
 		registerProcess = true;
+	}
+	if (registerQuery.indexOf("reset=") > -1) {
+		registerProcess = false;
+		loginProcess = true;
+		passResetCode = registerQuery.split("reset=")[1];
+		newPassword = true;
+
 	}
 
 
@@ -110,9 +120,11 @@
 			passObj["lad"] = Storage.getCookie("lad");
 		}
 		
-		const response = await fetch.POSTJSON("usersLogin", passObj);
-		if (response.ok) {
-			loginObj = await response.json();
+		const res = await fetch.POSTJSON("usersLogin", passObj);
+		
+		if (res.ok) {
+			
+			loginObj = await res.json();
 
 			if (loginObj["captcha"] == true) {
 				fullPageLoader()
@@ -165,7 +177,7 @@
 
 			// RESET PASSWORD
 			if (loginObj.status == 30) {
-				resetPassword();
+				switchMode("recover")
 			}
 
 			// KYC NEEDED
@@ -197,11 +209,22 @@
 			
 			console.log(loginObj);
 		} else {
-			modalData = await response.json();
-			import('../modals/Error.svelte').then(res => {
-				modalComponent = res.default;
-				modalOpen = true;
-			});
+			modalData = await res.json();
+
+			// handle password reset code sent to user // else show error normally
+			if (modalData && modalData["errors"] && modalData["errors"][0] && modalData["errors"][0].ID == "info" &&  modalData["errors"][0].Value == 'Password Required') {
+				import('../modals/Success.svelte').then(res => {
+					modalComponent = res.default;
+					modalProps["title"] = "Password Reset Code Sent";
+					modalProps["text"] = "We have sent you a reset password code into your inbox. Use it to set a new password.";
+					modalOpen = true;
+				});
+			} else {
+				import('../modals/Error.svelte').then(res => {
+					modalComponent = res.default;
+					modalOpen = true;
+				});
+			}
 		}
 	}
 
@@ -286,10 +309,6 @@
 		delete passObj["q1"], passObj["q2"], passObj["q3"], passObj["a1"], passObj["a2"], passObj["a3"];
 	}
 
-	const resetPassword = async () => {
-		passObj["passr"] = "1"; // pass reset code |is blank if system requested password reset
-		passObj["passn"] = "1"; // send new password
-	}
 	const requestPassResetCode = async () => {
 		passObj["emailAddress"] = resetPassEmail;
 		fullPageLoader();
@@ -298,11 +317,16 @@
 			module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
 				recaptcha.execute('submit').then((token) => {
 					fullPageLoader(false);
-					loginObj["captcha"] = token;
+					passObj["captcha"] = token;
 					userLogin(passObj);
 				});
 			});
 		});
+	}
+	const submitNewPassword = () => {
+		passObj["passr"] = passResetCode;
+		passObj["passn"] = pass;
+		userLogin(passObj);
 	}
 
 
@@ -318,7 +342,7 @@
 	{#if loginProcess}
 		<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
 			<!-- LOGIN FORM -->
-			{#if login && !loginObj}
+			{#if login && !loginObj && !newPassword}
 				<div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
 					<div class="w100">
 						<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
@@ -487,19 +511,34 @@
 
 			<!-- RESET PASSWORD -->
 			{#if resetPass}
-			<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
-				<div class="w100 p30 text-center">
-					<h5 class="db text-center mb-2">{_.GetLabel("Recover Your Password")}</h5>
-					<p class="fs90 mb-0">{_.GetHelp("recoverPass")}</p>
+				<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+					<div class="w100 p30 text-center">
+						<h5 class="db text-center mb-2">{_.GetLabel("Recover Your Password")}</h5>
+						<p class="fs90 mb-0">{_.GetHelp("recoverPass")}</p>
+					</div>
+					<hr class="w100 m0 p0"/>
+					<div class="w100 p30">
+						<Input required label="Email Address" type="email" size="xl" placeholder="Your Email Address" className="mb-4" bind:value={resetPassEmail} onKeyUp={(e)=> {e.key == "Enter" ? requestPassResetCode : undefined}}  />
+						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={requestPassResetCode} />
+						
+					</div>
 				</div>
-				<hr class="w100 m0 p0"/>
-				<div class="w100 p30">
-					<Input required label="Email Address" type="email" size="xl" placeholder="Your Email Address" className="mb-4" bind:value={resetPassEmail} onKeyUp={(e)=> {e.key == "Enter" ? requestPassResetCode : undefined}}  />
-					<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={requestPassResetCode} />
-					
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={()=>{resetPass = false; login = true}} />
+			{/if}
+			{#if newPassword}
+				<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+					<div class="w100 p30 text-center">
+						<h5 class="db text-center mb-2">Set a New Password</h5>
+					</div>
+					<hr class="w100 m0 p0"/>
+					<div class="w100 p30">
+						<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={pass} />
+						<Input required label="Confirm Password" type="password" size="xl" className="mb-4" onKeyUp={(e)=> {e.key == "Enter" ? submitNewPassword : undefined}}  />
+						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={submitNewPassword} />
+						
+					</div>
 				</div>
-			</div>
-			<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={()=>{resetPass = false; login = true}} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={()=>{resetPass = false; login = true; newPassword =false}} />
 			{/if}
 			
 		</div>		

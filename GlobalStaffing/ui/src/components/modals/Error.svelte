@@ -10,12 +10,13 @@
     let systemError = false;
     //let multiSEData = undefined;
     if (data && data.length > 0 && data[0].ID) {
-        systemError = true;
-        // if (data.length > 1) {
-        //     for (let sed of data) {
-        //         multiSEData.push()
-        //     }
-        // }
+        if (data[0].ID == "info") {
+            // info error type doesn't show a error box to user, instead it's used by code to handle it uniquely
+            open = false;
+        } else {
+            systemError = true;
+        }
+
     }
 
     if (!systemError && data["errors"] && data["errors"].length == 1) {

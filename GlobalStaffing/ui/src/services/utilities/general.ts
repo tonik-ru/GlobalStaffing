@@ -5,7 +5,7 @@ export const x = ex => (document.querySelectorAll(ex) || 0);
 
 export async function downloadSettings(settings = {language: "en"}) {
     let obj = [];
-    const response = await fetch.POSTJSONSILENT("settingsLookup", settings);
+    const response = await fetch.POSTJSONSILENT("sessionSettings", settings);
     if (response.ok) {
         let r = await response.json();
         obj["hDecimal"] = r.decimals;
