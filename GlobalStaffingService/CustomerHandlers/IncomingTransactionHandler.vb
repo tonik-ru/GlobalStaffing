@@ -76,6 +76,7 @@ Public Class IncomingTransactionHandler
         End If
         Dim groupIDs = New HashSet(Of Integer)(SelectedWallets.Select(Function(y) y.appGroupID))
         Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).Select(Function(z) If(bbCoin IsNot Nothing, z.bbWallet, z.bankID)).ToList
+        Dim ForwardWalletApps = Apps.Where(Function(x) x.forwardToGroupID > 0 AndAlso groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False)
 
         If Customer.InvoiceForwardWallets IsNot Nothing Then
             AddressList.AddRange(Customer.InvoiceForwardWallets.Select(Function(x) x.walletAddress).ToList)
@@ -223,6 +224,46 @@ Public Class IncomingTransactionHandler
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
                     End If
 
+                    If oldID = -1 Then
+                        Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower)
+                        If forwardWalletApp IsNot Nothing Then
+                            Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
+                            dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+                            Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
+                            Dim Profile = New DestinationProfile(rows(0))
+
+                            Dim params As New List(Of SqlParameter)
+                            params.Add(New SqlParameter("@id", -1))
+                            params.Add(New SqlParameter("@customerID", Customer.ID))
+                            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
+                            params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                            params.Add(New SqlParameter("@parentTransactionID", newID))
+                            params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
+                            If String.IsNullOrEmpty(forwardWalletApp.bbWallet) = False Then
+                                params.Add(New SqlParameter("@fromWalletBB", forwardWalletApp.bbWallet))
+                            End If
+                            params.Add(New SqlParameter("@toWallet", toWalletApp.bankName))
+                            If String.IsNullOrEmpty(toWalletApp.bbWallet) = False Then
+                                params.Add(New SqlParameter("@toWalletBB", toWalletApp.bbWallet))
+                            End If
+                            params.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+                            params.Add(New SqlParameter("@toCoinCode", toWalletApp.bankName))
+                            params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
+                            params.Add(New SqlParameter("@fromAmount", CoinAmount))
+                            params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
+                            params.Add(New SqlParameter("@toAmount", CoinAmount))
+                            params.Add(New SqlParameter("@fromAmountFixed", 1))
+                            params.Add(New SqlParameter("@network", toWalletApp.Network))
+
+                            params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                            params.Add(New SqlParameter("@confirmDate", Now))
+                            params.Add(New SqlParameter("@createBy", DBNull.Value))
+                            params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
+
+                            dt = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                            Dim transactionID As Integer = dt.Rows(0).Item("id")
+                        End If
+                    End If
                     'If InvoiceForward IsNot Nothing AndAlso oldID = -1 Then
                     '    dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
                     '    Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")

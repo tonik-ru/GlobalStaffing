@@ -844,6 +844,20 @@ Public Class siteAccounts
 
         'End If
 
+        If Not primaryAccount Then
+            html.Append("<div class='fg mb-3 row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Forward To") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "forwardNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Forward To") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+            html.Append("<div class='col-sm-9'>
+                    <select id='cboforwardToGroupID' name='cboforwardToGroupID' class='form-select' onchange='accountsEditProp()'>
+                        <option value='0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>")
+            For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+                If A.AppID <> R("id") AndAlso (A.Type = eAccountType.StorageWallet OrElse A.Type = eAccountType.IncomeWallet) AndAlso A.IsTransferAllowed Then
+                    html.Append("<option value='" & A.GroupID & "' " & If(Val(R("forwardToGroupID").ToString) = A.GroupID, " selected='selected' ", "") & ">" & A.DisplayName & "</option>")
+                End If
+            Next
+            html.Append("</select>
+                    </div></div>")
+        End If
+
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
         'html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -1348,6 +1362,7 @@ Public Class siteAccounts
         Dim recreateInterval As Integer = Val(ReqParams("cboRecreate"))
         Dim cboLocked = Val(ReqParams("cboLocked"))
         Dim cboUseIntermediate = Val(ReqParams("cboUseIntermediate"))
+        Dim cboforwardToGroupID = Val(ReqParams("cboforwardToGroupID"))
         Dim cboClearGas = Val(ReqParams("cboClearGas"))
         Dim txtTag As String = Common.ConvertString(ReqParams("txtTag"))
         Dim cardExternalID As String = ""
@@ -1549,6 +1564,7 @@ Public Class siteAccounts
 
                 params.Add(New SqlParameter("@ClearGas", cboClearGas))
                 params.Add(New SqlParameter("@UseIntermediate", cboUseIntermediate))
+                params.Add(New SqlParameter("@forwardToGroupID", cboforwardToGroupID))
 
                 If bbWalletAddress <> "" Then params.Add(New SqlParameter("@bbwallet", bbWalletAddress))
                 If bbWalletSecretKey <> "" Then params.Add(New SqlParameter("@bbSecretKeyID", bbWalletSecretKey))

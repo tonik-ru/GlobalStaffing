@@ -12,6 +12,7 @@ floatWarning	<label class='db t-6 mb-2 form-label'>Warning</label>Once activated
 replenishWalletNote	Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.
 proxyWalletNote	Proxy Wallet will be ceated in case coin exchange needed. Only needed funds will be exposed for coin exchange operation.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee (gas fee) will apply in order to complete this process.
 threatNote	System will monitor wallet for any unauthorized transactions and will attempt to move funds out to safe location before they can be stolen.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee (gas fee) will apply in order to complete this process.
+forwardNote	System will forward all incomimg funds to selected Account using "Immidiate" transaction speed.  If coin conversion needed, system will do it automatically
 cardRequired	Card is required
 replenishRequired	Auto Replenishment settings are missing
 replenishMin	Auto Replenish amount has be greater than $10

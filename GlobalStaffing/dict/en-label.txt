@@ -277,6 +277,7 @@ Every XXX days	Every XXX days
 Replenish Gas	Replenish Gas
 Proxy Wallet	Proxy Wallet
 Threat Monitor	Threat Monitor
+Forward To	Forward To
 Earn Interest	Earn Interest
 In Accordance With	In Accordance With
 Terms Of Contract	Terms Of Contract
