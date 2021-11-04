@@ -43,8 +43,7 @@ Namespace Controller.Auth
                     Dim parts As String() = Split(Common.Decrypt(sessId), "~")
                     sessId = parts(1)
                 Catch ex As Exception
-                    context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Header"))
-                    Return
+                    sessId = Web.HttpContext.Current.Session.SessionID
                 End Try
             End If
             context.Principal = New Security.Principal.GenericPrincipal(New Security.Principal.GenericIdentity(sessId), New String() {})
