@@ -632,6 +632,9 @@
     <Content Include="ui\src\content\icons\wallet-money.svg" />
     <Content Include="ui\src\content\icons\wallet.svg" />
     <Content Include="ui\src\content\icons\withdrawal.svg" />
+    <Content Include="ui\src\content\images\apple-store.svg" />
+    <Content Include="ui\src\content\images\googe-play.svg" />
+    <Content Include="ui\src\content\images\google-auth.png" />
     <Content Include="ui\src\main.ts" />
     <Content Include="Accounts.aspx" />
     <Content Include="accountVerification.aspx" />

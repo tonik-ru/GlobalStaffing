@@ -13,7 +13,8 @@
 <div class="container-fluid">
 	<div class="row">
 		<div class="col-2">
-			<Button text="Approvals" size="sm" onClick={()=> loadComponent("Approvals")} />
+			<Button text="Login" className="w100 mb-2" size="sm" onClick={()=> loadComponent("Login")} />
+			<Button text="Approvals"  className="w100 mb-2" size="sm" onClick={()=> loadComponent("Approvals")} />
 			<br>
 
 		</div>

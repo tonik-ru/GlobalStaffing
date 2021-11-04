@@ -125,6 +125,18 @@ withdrawNumber: 0
 withdrawVolume: 0
 	*/
 
+let documents = [];
+const handleFile = async (target) => {
+	//let data = await new FormData()
+	//data.append('file', target.target.files[0]);
+	//data.append('type', target.target.id);
+	documents.push(target)
+	console.log(documents);
+	
+	//const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+	//console.log(upload);
+}
+
 </script>
 
 <!-- ##################### -->
@@ -201,7 +213,7 @@ withdrawVolume: 0
 						<Input required label={_.GetLabel("Address 2")} size="lg" bind:value={kycData.address2}/>
 					</div>
 					<div class="col-12">
-						<Input required type="email" label={_.GetLabel("City")} bind:value={kycData.city} />
+						<Input required label={_.GetLabel("City")} bind:value={kycData.city} />
 					</div>
 
 					<div class="col-12">
@@ -211,6 +223,9 @@ withdrawVolume: 0
 						<Input required label={_.GetLabel("Zip")} bind:value={kycData.postalCode} />
 					</div>
 				</div>
+
+
+	<input type="file" id="bankStatements" on:change={handleFile} multiple />
 
 				<h6 class="mb-4 mt-5">Bank Connection</h6>
 
@@ -231,7 +246,7 @@ withdrawVolume: 0
 							]} />
 					</div>
 					<div class="col-12 col-md-6">
-						<Input type="email" label="Additional Information" bind:value={kycData.bankNotes}/>
+						<Input label="Additional Information" bind:value={kycData.bankNotes}/>
 					</div>
 				</div>
 

@@ -1,15 +1,37 @@
 import fullPageLoader from '../../components/loaders/FullpageLoader'
+import Storage from './storage'
+
+function handleURL(actionName = '') {
+    actionName =
+        actionName.startsWith("/api/Site/") ? actionName :
+            "/api/Site/" + (actionName.startsWith("/") ? actionName.split("/")[1] : actionName);
+
+    if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5555") > -1 && actionName.indexOf("globaltest") == -1) {
+        actionName = "https://localhost:44339" + actionName;
+    }
+    return actionName;
+}
 
 class Fetch {
-    handleURL(actionName = '') {
-        actionName =
-            actionName.startsWith("/api/Site/") ? actionName :
-                "/api/Site/" + (actionName.startsWith("/") ? actionName.split("/")[1] : actionName);
-
-        if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5555") > -1 && actionName.indexOf("globaltest") == -1) {
-            actionName = "https://www.globaltest.com" + actionName;
+    async handleSessionID() {
+        let sid;
+        if (window["sid"]) {
+            return;
+        } else if (Storage.get("sid")) {
+            sid = Storage.get("sid");
+            window["sid"] = sid;
+            return;
+        } else {
+            let res = await this.GETTOKEN("getToken") ;
+            let token;
+            if (res.ok) {
+                token = await res.text();
+                sid = token;
+                Storage.set("sid", sid);
+                window["sid"] = sid;
+            }
+            return sid;
         }
-        return actionName;
     }
 
     static _config(config : RequestInit ={}){
@@ -18,7 +40,8 @@ class Fetch {
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
             credentials: 'same-origin', // include, *same-origin, omit
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'sid': window["sid"]
             },
             redirect: 'follow', // manual, *follow, error
             referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
@@ -28,15 +51,24 @@ class Fetch {
         return  final;
     }
 
-    public POST(actionName = '', data = null, stringify = false) {
-        // example of url: /api/Site/usersTransactionApprovalRules
-        actionName = this.handleURL(actionName);
-        if (stringify) data = JSON.stringify(data);
-        return runFetch(fetch(actionName,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)})));
+    public async GETTOKEN(actionName = '') {
+        actionName = handleURL(actionName);
+        // return runFetch(fetch(actionName, Fetch._config()));
+        return runFetch(actionName, Fetch._config());
     }
 
-    public SAVEJSON(actionName='', data = null, initialObject=null) {
-        actionName = this.handleURL(actionName);
+    public async POST(actionName = '', data = null, stringify = false) {
+        await this.handleSessionID();
+        // example of url: /api/Site/usersTransactionApprovalRules
+        actionName = handleURL(actionName);
+        if (stringify) data = JSON.stringify(data);
+        // return runFetch(fetch(actionName,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)})));
+        return runFetch(actionName, Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)}));
+    }
+
+    public async SAVEJSON(actionName = '', data = null, initialObject = null) {
+        await this.handleSessionID();
+        actionName = handleURL(actionName);
         if (Array.isArray(data) && data.length == 2) {
             initialObject = data[1]; // sometimes data is sent as one array (example on Button postJson prop), take first object in array as data and second as initialdata
             data = data[0]
@@ -45,23 +77,37 @@ class Fetch {
             data = compareObjects(data,initialObject);
         }
         data = JSON.stringify(data);
-        return runFetch(fetch(actionName,Fetch._config({body:data})));
+        //return runFetch(fetch(actionName,Fetch._config({body:data})));
+        return runFetch(actionName, Fetch._config({body:data}));
     }
 
-    public POSTJSON (actionName='', data = null, stringify = true) {
-        actionName = this.handleURL(actionName);
+    public async POSTJSON(actionName = '', data = null, stringify = true) {
+        await this.handleSessionID();
+        actionName = handleURL(actionName);
         if (stringify) data = JSON.stringify(data);
-        return runFetch(fetch(actionName,Fetch._config({body:data})));
+        //return runFetch(fetch(actionName,Fetch._config({body:data})));
+        return runFetch(actionName, Fetch._config({body:data}));
     }
-    public POSTJSONSILENT (actionName='', data = null, stringify = true) {
-        actionName = this.handleURL(actionName);
+    public async POSTJSONSILENT(actionName = '', data = null, stringify = true) {
+        await this.handleSessionID();
+        actionName = handleURL(actionName);
         if (stringify) data = JSON.stringify(data);
-        return runFetch(fetch(actionName,Fetch._config({body:data})),true);
+        //return runFetch(fetch(actionName,Fetch._config({body:data})),true);
+        return runFetch(actionName, Fetch._config({body:data}), true);
     }
 
-    public GET (actionName='') {
-        actionName = this.handleURL(actionName);
-        return fetch(actionName,Fetch._config({method:"GET"}));
+    public async POSTFILE(actionName = '', data = null) {
+        await this.handleSessionID();
+        actionName = handleURL(actionName);
+        //return runFetch(fetch(actionName, { method: 'POST', body: data }));
+        return runFetch(actionName, { method: 'POST', body: data });
+    }
+
+    public async GET(actionName = '') {
+        await this.handleSessionID();
+        actionName = handleURL(actionName);
+        //return fetch(actionName, Fetch._config({ method: "GET" }));
+        return runFetch( actionName, Fetch._config({ method: "GET" }));
     }
 }
 
@@ -95,11 +141,42 @@ function findObjectByType(obj, newObj) {
     }
 }
 
-const runFetch = async (f, silent?) => {
+const runFetch = async (actionName, config, silent : boolean=false) => {
     if (!silent) {
         fullPageLoader();
     }
-    let run = await f;
+    let run = await fetch(actionName, config);
+    if (!run.ok) {
+        let error = await run.json();
+        if (error && error.Message && error.Message == 'Token Expired') {
+            let url = handleURL("refreshToken");
+            // get current sid to send to server for regeneration
+            let currentSid;
+            if (window["sid"]) {
+                currentSid = window["sid"];
+            } else if (Storage.get("sid")) {
+                currentSid = Storage.get("sid");
+            }
+            // get new sid
+            let res = await fetch(url, { method: "POST", headers: { 'sid': currentSid } });
+            let token;
+            let sid;
+            if (res.ok) {
+                token = await res.text();
+                sid = token;
+                Storage.set("sid", sid);
+                window["sid"] = sid;
+                // update config with new sid
+                if (config && config.headers) {
+                    config.headers.sid = sid;
+                } else {
+                    config = { headers: {"sid": sid}}
+                }
+                // rerun initial fetch with new sid
+                run = await runFetch(actionName, config, silent);
+            }
+        }
+    }
     if (!silent) {
         fullPageLoader(false);
     }

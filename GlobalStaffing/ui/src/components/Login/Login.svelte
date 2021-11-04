@@ -2,13 +2,13 @@
 	import _ from '../../services/utilities/languages';
 	import {storeSettings} from './../../services/utilities/general'
 	import fetch from '../../services/utilities/fetch'
-	import {Button, Link, Input, Dropdown, Search} from './../../services/elements'
+	import {Button, Link, Input, Dropdown, Search,Label, Checkbox} from './../../services/elements'
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
 	import { createEventDispatcher } from 'svelte';
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
 	import Storage from '../../services/utilities/storage'
-
+	import fullPageLoader from '../../components/loaders/FullpageLoader';
 	/*
 	Public Enum eLoginStatus As Integer
 		None = 0
@@ -78,12 +78,15 @@
 	let ask2FA = false;
 	let create2FA = false;
 	let two2faCode;
+	let showManual2FA = false;
 
 	let askQuestions = false;
 	let q1,q2,q3,a1,a2,a3;
 
 	let resetPass = false;
 	let resetPassEmail;
+
+	let rememberDevice = false;
 
 	let passObj = {};
 
@@ -101,25 +104,35 @@
 			fp = collectFingerprint();
 			passObj["fingerprint"] = fp;
 		}
+
+		// pass lad if exists in storage and is login process
+		if (loginProcess && Storage.getCookie("lad")) {
+			passObj["lad"] = Storage.getCookie("lad");
+		}
 		
 		const response = await fetch.POSTJSON("usersLogin", passObj);
 		if (response.ok) {
 			loginObj = await response.json();
 
 			if (loginObj["captcha"] == true) {
+				fullPageLoader()
 				import('recaptcha-v3')
 				.then(module => {
 					module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
 						recaptcha.execute('submit').then((token) => {
 							loginObj["captcha"] = token;
+							fullPageLoader(false)
 							console.log("captcha token" + token)
 						});
 					});
 				});
 			}
 
-			if (!passObj["lad"] && loginObj["lad"]) {
+			// pass lad if received from server response, if no lad, remove it from cookies
+			if (loginObj["lad"]) {
 				passObj["lad"] = loginObj["lad"]
+			} else {
+				Storage.deleteCookie("lad");
 			}
 			if (!passObj["lauc"] && loginObj["lauc"]) {
 				passObj["lauc"] = loginObj["lauc"]
@@ -137,7 +150,7 @@
 			// 2FA
 			if (loginObj.status == 20) {
 				resetView();
-				if (loginObj.data && loginObj.data.entryKey && !loginObj.data.exists) {
+				if (loginObj.data && loginObj.data.entryKey) { // add this when done testin:  && !loginObj.data.exists
 					create2FA = true;
 				} else {
 					ask2FA = true;
@@ -169,13 +182,14 @@
 				if (loginObj["lld"]) {
 					Storage.setCookie("lld", loginObj["lld"], 180);
 				}
+				if (rememberDevice && loginObj["lad"]) {
+					Storage.setCookie("lad", loginObj["lad"], 30);
+				}
 				if (window.location.pathname.toLowerCase().indexOf("/login")) {
-					import ('../../components/loaders/FullpageLoader').then(res => {
-						res.default();
-						setTimeout(() => {
-							window.location.href = loginObj.waitingURL;
-						}, 200);
-					});
+					fullPageLoader();
+					setTimeout(() => {
+						window.location.href = loginObj.waitingURL;
+					}, 200);
 				} else {
 					dispatch("success");
 				}
@@ -278,7 +292,17 @@
 	}
 	const requestPassResetCode = async () => {
 		passObj["emailAddress"] = resetPassEmail;
-		userLogin(passObj);
+		fullPageLoader();
+		import('recaptcha-v3')
+		.then(module => {
+			module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
+				recaptcha.execute('submit').then((token) => {
+					fullPageLoader(false);
+					loginObj["captcha"] = token;
+					userLogin(passObj);
+				});
+			});
+		});
 	}
 
 
@@ -298,7 +322,7 @@
 				<div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
 					<div class="w100">
 						<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
-						<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin() : undefined} } />
+						<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin : undefined} } />
 						<p class="loginNote">Never share your login credentials with anyone else.</p>
 						<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="lg" className="w100" onClick={userLogin} />
 					</div>
@@ -317,15 +341,14 @@
 					<hr class="w100 m0 p0"/>
 					<div class="w100 p30">
 						<h6 class="AlignCenter">Enter Your Token</h6>
-						<p class="db fs90 text-center">Use this code in your Google Authenticator App to generate a token.</p>
+						<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
 						<div class="_2faTokenB AlignCenter dt">
 							<div class="d-flex justify-content-center mb-3">
-								<Input type="number" selectAll autocomplete="off" placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" onKeyUp={(e)=> {e.key == "Enter" ? submit2FA() : undefined} } />
+								<Input type="number" selectAll autocomplete="off" placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" onKeyUp={(e)=> {e.key == "Enter" ? submit2FA : undefined}} />
 								<Button text="Login" size="xl" className="btl0 bbl0" onClick={submit2FA} />
 							</div>
 							<div class="d-flex align-items-center justify-content-center">
-								<input id="rDevice" type="checkbox" />
-								<label for="rDevice">Remember this device</label>
+								<Checkbox text="Remember this device" bind:checked={rememberDevice}  />
 							</div>
 						</div>
 					</div>
@@ -333,12 +356,51 @@
 				<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={userLogoff} />
 			{/if}
 			{#if loginObj && create2FA}
-				<div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
-					<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
-					<p class="fs90 mb-0">Your accounts needs a 2FA protection in order to login. Please scan the QR code generated, or enter key manually into your Google Authenticator application.</p>
+				<div class="_2faCreate d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+					<div class="w100 p30 text-center">
+						<h5 class="db text-center mb-3">Two-Factor Authentication</h5>
+						<p class="fs90 mb-0 text-center maxw70 AlignCenter mmaxw100">Your accounts needs a 2FA protection in order to login. Please scan the QR code generated, or enter key manually into your Google Authenticator application.</p>
+					</div>
 					<hr class="w100 m0 p0"/>
 					<div class="w100 p30">
-						CREATE 2FA WIZARD
+						<div class="row g-3">
+							<div class="col-12 col-md-4 text-center">
+								<Label text="Step 1" className="mb-1" />
+								<h6 class="db w100 mb-3">Get the Authenticator App</h6>
+								
+								<img class="w75 mb-4" src="/ui/src/content/images/google-auth.png" alt="Google Authenticator Logo" />
+
+								<div class="dt wa AlignCenter">
+									<Link className="fl cl me-1" href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_new">
+										<img width="80" src="/ui/src/content/images/apple-store.svg" alt="Google Authenticator App - Apple Store" />
+									</Link>
+									<Link className="fl cr" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=sl&gl=US" target="_new">
+										<img width="90" src="/ui/src/content/images/googe-play.svg" alt="Google Authenticator App - Google Play" />
+									</Link>
+								</div>
+							</div>
+							<div class="col-12 col-md-4 text-center">
+								<Label text="Step 2" className="mb-1" />
+								<h6 class="db w100">Scan this QR code</h6>
+								<img class="w80 AlignCenter" src={loginObj.data.url} alt="Authenticator QR Code" />
+								<Link text="Can't scan?" className="AlignCenter dib" onClick={()=>showManual2FA = true} />
+								{#if showManual2FA}
+									<span class="fs100 mt-1 mb-2 db t-6">Enter the code manually</span>
+									<div class="d-flex gap-2">
+										<Input value={loginObj.data.entryKey} componentClass="round text-center t-6" selectAll readOnly />
+										<Button icon="clipboard" size="sm" kind="default" clipboard={loginObj.data.entryKey} />
+									</div>
+								{/if}
+							</div>
+							<div class="_2faEnterNew col-12 col-md-4 text-center">
+								<Label text="Step 3" className="mb-1" />
+								<h6 class="db w100">Set up Authenticator</h6>
+								<p class="mb-4 db">Enter the six-digit token that the app generated for you.</p>
+								<Input size="xl" required componentClass="text-center" className="mb-2" placeholder="Token" bind:value={two2faCode} onKeyUp={(e)=> {e.key == "Enter" ? submit2FA : undefined}}/>
+								<Button text="Confirm" size="xl" className="w100" validate="_2faEnterNew" onClick={submit2FA} />
+							</div>
+
+						</div>
 					</div>
 				</div>
 			{/if}
@@ -432,7 +494,7 @@
 				</div>
 				<hr class="w100 m0 p0"/>
 				<div class="w100 p30">
-					<Input required label="Email Address" type="email" size="xl" placeholder="Your Email Address" className="mb-4" bind:value={resetPassEmail} />
+					<Input required label="Email Address" type="email" size="xl" placeholder="Your Email Address" className="mb-4" bind:value={resetPassEmail} onKeyUp={(e)=> {e.key == "Enter" ? requestPassResetCode : undefined}}  />
 					<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={requestPassResetCode} />
 					
 				</div>
@@ -514,6 +576,7 @@
 	:global(.c_pin:hover) {opacity:1 !important;}
 
 	._2fa {max-width: 500px;}
+	._2faCreate {max-width: 860px;}
 	._2faTokenB {max-width:310px;}
 	:global(._2faTokenB button) {min-width: 100px;}
 
