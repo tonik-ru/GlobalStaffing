@@ -38,6 +38,14 @@ Namespace Controller.Auth
             Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
             If String.IsNullOrEmpty(sessId) Then
                 sessId = Web.HttpContext.Current.Session.SessionID
+            Else
+                Try
+                    Dim parts As String() = Split(Common.Decrypt(sessId), "~")
+                    sessId = parts(1)
+                Catch ex As Exception
+                    context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Header"))
+                    Return
+                End Try
             End If
             context.Principal = New Security.Principal.GenericPrincipal(New Security.Principal.GenericIdentity(sessId), New String() {})
         End Function

@@ -277,7 +277,7 @@ Public Class EthBase
                 Return TE
             Catch ex As Exception
                 lastException = ex
-                If ex.ToString.IndexOf("already known") > 0 Then
+                If ex.ToString.IndexOf("already known") > 0 OrElse ex.ToString.IndexOf("connection was closed") > 0 Then
                     Return TE
                 Else
                     Throw New Exception("SendTransaction Error - " & ex.Message, ex)
