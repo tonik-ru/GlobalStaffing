@@ -1400,6 +1400,7 @@
     <Content Include="ui\src\components\elements\Steps.svelte" />
     <Content Include="ui\src\components\Settings\Approvals.svelte" />
     <Content Include="ui\src\components\elements\Phone.svelte" />
+    <Content Include="ui\src\components\elements\Image.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

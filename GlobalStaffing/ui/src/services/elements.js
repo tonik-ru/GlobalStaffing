@@ -18,6 +18,7 @@ import Countdown from './../components/elements/Countdown.svelte';
 import Search from './../components/elements/Search.svelte';
 import Steps from './../components/elements/Steps.svelte';
 import Phone from './../components/elements/Phone.svelte';
+import Image from './../components/elements/Image.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -47,5 +48,6 @@ export {
     Countdown,
     Search,
     Steps,
-    Phone
+    Phone,
+    Image
 };
