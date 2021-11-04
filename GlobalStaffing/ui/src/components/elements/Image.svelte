@@ -13,8 +13,8 @@
   export let src: string = '';
   export let alt: string = '';
   export let className: string = '';
-  export let width: string = '';
-  export let height: string = '';
+  export let width: string = '300px';
+  export let height: string = '100px';
 
   let isLoading = false;
   
