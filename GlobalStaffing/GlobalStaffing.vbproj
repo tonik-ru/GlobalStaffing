@@ -904,7 +904,6 @@
     <Content Include="fonts\glyphicons-halflings-regular.woff" />
     <Content Include="fonts\glyphicons-halflings-regular.ttf" />
     <Content Include="fonts\glyphicons-halflings-regular.eot" />
-    <Content Include="Loginold.aspx" />
     <Content Include="Scripts\head.min.js.map" />
     <Content Include="qbToken.aspx" />
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskResult.datasource" />
@@ -1332,13 +1331,6 @@
     <Compile Include="Site.Master.vb">
       <DependentUpon>Site.Master</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Loginold.aspx.designer.vb">
-      <DependentUpon>Loginold.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Loginold.aspx.vb">
-      <DependentUpon>Loginold.aspx</DependentUpon>
-      <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="qbToken.aspx.designer.vb">
       <DependentUpon>qbToken.aspx</DependentUpon>
