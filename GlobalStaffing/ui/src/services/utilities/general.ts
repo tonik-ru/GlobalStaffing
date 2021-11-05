@@ -8,13 +8,17 @@ export async function downloadSettings(settings = {language: "en"}) {
     const response = await fetch.POSTJSONSILENT("sessionSettings", settings);
     if (response.ok) {
         let r = await response.json();
-        obj["hDecimal"] = r.decimals;
-        obj["hCurrencyFormat"] = r.currencyFormat;
-        obj["hCurrency"] = r.currency;
-        obj["hCryptoDefault"] = r.cryptoDefault;
-        obj["hLocale"] = r.locale;
-        obj["hTheme"] = r.theme;
-        obj["dictDate"] = r.dictDt;
+        obj["decimals"] = r.decimals;
+        obj["currencyFormat"] = r.currencyFormat;
+        obj["currency"] = r.currency;
+        obj["cryptoDefault"] = r.cryptoDefault;
+        obj["locale"] = r.locale;
+        obj["theme"] = r.theme;
+        obj["dictDt"] = r.dictDt;
+        obj["isLoggedIn"] = r.isLoggedIn;
+        obj["isMasterUser"] = r.isMasterUser;
+        obj["isSuperUser"] = r.isSuperUser;
+        obj["escrow"] = r.escrow;
     }
     return obj;
 }
@@ -23,12 +27,16 @@ export function storeSettings() {
     let obj = [];
     let storedSettings = window["storeSettings"];
     if (storedSettings) {
-        obj["hDecimal"] = storedSettings["hDecimal"] //x0("#hDecimal").value || ".";
-        obj["hCurrencyFormat"] = storedSettings["hCurrencyFormat"] //x0("#hCurrencyFormat").value || "$x";
-        obj["hCurrency"] = storedSettings["hCurrency"] // x0("#hCurrency").value || "USD-";
-        obj["hCryptoDefault"] = storedSettings["hCryptoDefault"] // x0("#hCryptoDefault").value || "USDC-ETH";
-        obj["hLocale"] = storedSettings["hLocale"] // x0("#hLocale").value || "en-US";
-        obj["hTheme"] = storedSettings["hTheme"] //x0("#hTheme").value || "1";
+        obj["decimals"] = storedSettings["decimals"] //x0("#decimals").value || ".";
+        obj["currencyFormat"] = storedSettings["currencyFormat"] //x0("#currencyFormat").value || "$x";
+        obj["currency"] = storedSettings["currency"] // x0("#currency").value || "USD-";
+        obj["cryptoDefault"] = storedSettings["cryptoDefault"] // x0("#cryptoDefault").value || "USDC-ETH";
+        obj["locale"] = storedSettings["locale"] // x0("#locale").value || "en-US";
+        obj["theme"] = storedSettings["theme"] //x0("#theme").value || "1";
+        obj["isLoggedIn"] = storedSettings["isLoggedIn"] //x0("#theme").value || "1";
+        obj["isMasterUser"] = storedSettings["isMasterUser"] //x0("#theme").value || "1";
+        obj["isSuperUser"] = storedSettings["isSuperUser"] //x0("#theme").value || "1";
+        obj["escrow"] = storedSettings["escrow"] //x0("#theme").value || "1";
     } 
     return obj;
 }

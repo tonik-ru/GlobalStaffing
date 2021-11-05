@@ -51,7 +51,7 @@
 
 	let settings = storeSettings();
 
-	let themeID = settings["hTheme"];
+	let themeID = settings["theme"];
 
 	/* set initial mode */
 	let loginProcess = true;
@@ -197,7 +197,7 @@
 				if (rememberDevice && loginObj["lad"]) {
 					Storage.setCookie("lad", loginObj["lad"], 30);
 				}
-				if (window.location.pathname.toLowerCase().indexOf("/login")) {
+				if (window.location.pathname.toLowerCase().indexOf("login") > -1) {
 					fullPageLoader();
 					setTimeout(() => {
 						window.location.href = loginObj.waitingURL;
@@ -259,6 +259,7 @@
 		const response = await fetch.POSTJSON("usersLogoff", {});
 		Storage.deleteCookie("lauc");
 		loginObj = undefined;
+		location.reload();
 	}
 
 	const submit2FA = async () => {
@@ -344,17 +345,20 @@
 			<!-- LOGIN FORM -->
 			{#if login && !loginObj && !newPassword}
 				<div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
-					<div class="w100">
-						<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
-						<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin : undefined} } />
-						<p class="loginNote">Never share your login credentials with anyone else.</p>
-						<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="lg" className="w100" onClick={userLogin} />
-					</div>
+					{#if !settings["isLoggedIn"]}
+						<div class="w100">
+							<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
+							<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin : undefined} } />
+							<p class="loginNote">Never share your login credentials with anyone else.</p>
+							<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="lg" className="w100" onClick={userLogin} />
+						</div>
 
-					<Link text="Forgot Password?" className="loginNote" onClick={()=>switchMode("recover")} />
-					<Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
-					<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} />
-					<Button text="Logoff" onClick={userLogoff} />
+						<Link text="Forgot Password?" className="loginNote" onClick={()=>switchMode("recover")} />
+						<!-- <Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
+						<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
+					{:else}
+						<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={userLogoff} />
+					{/if}
 				</div>
 			{/if}
 
@@ -434,11 +438,11 @@
 			<div class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r shadow-normal">
 				<div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
 					<h6 class="mb0">Choose a Company</h6>
-					<div class="d-flex">
+					<div class="d-flex gap-2 mt-3 w100">
 						{#if companyList.groups.length > 0}
-							<Dropdown placeholder="Filter by Group" forceDefault={[{"text":"All", "value":""}]} items={companyList.groups} bind:selectedValue={companyFilter}/>
+							<Dropdown placeholder="Filter by Group" className="flex-1" forceDefault={[{"text":"All", "value":""}]} items={companyList.groups} bind:selectedValue={companyFilter}/>
 						{/if}
-						<Search element="companyList" child="company_btn"/>
+						<Search element="companyList" size="lg" className="w100" child="company_btn"/>
 					</div>
 				</div>
 				<div id="companyList" class="companyList w100 p20 shadow-normal">

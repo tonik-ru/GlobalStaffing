@@ -1242,7 +1242,7 @@ html.no-touch .switch_tabs.st_flr > a:hover { border: none; }
 .switch_tab_s_title { display: block; font-weight: 600; font-size: 16px; margin-bottom: 10px; }
 .switch_tab_s_title:not(:first-child) { margin-top:30px;}
 
-/* company select */
+/* HEADER SWITCH COMPANY */
 .loginCompanySelect { max-height: 45vh; overflow: auto; overflow-x: visible; }
 .loginCompanySelect > .d-flex { margin-top:15px;}
 .loginCompanyList, .loginCompanyListPinned { margin: 0; padding: 0; list-style: none; display: table; width: 100%; }

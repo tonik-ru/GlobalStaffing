@@ -56,11 +56,11 @@
         isDate = true;
         type = "text"; // resets to text because if date type, browser will force its own calendar component
         if (value && !value.startsWith("000")) {
-            value = new Date(value).toLocaleDateString(storeSettings["hLocale"]);
+            value = new Date(value).toLocaleDateString(storeSettings["locale"]);
         } else if (value && value.startsWith("000")) {value = "";}
         import('tiny-date-picker/dist/tiny-date-picker').then(res => {
             let tiny = res.default;
-            tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString(storeSettings["hLocale"]));
+            tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString(storeSettings["locale"]));
         });
     }
 

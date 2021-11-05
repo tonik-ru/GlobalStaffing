@@ -6,13 +6,13 @@ export default class Format {
     Currency(inputElement) {
         let ref = inputElement;
         let o = storeSettings();
-        let decimal = o["hDecimal"];
+        let decimal = o["decimals"];
         let thousandsSep = decimal == "." ? "," : ".";
-        if (ref != undefined && ref.value != undefined && ref.value.indexOf(o["hCurrencyFormat"].split("x")[0]) > -1) {
-            ref.value = ref.value.replace(o["hCurrencyFormat"].split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
+        if (ref != undefined && ref.value != undefined && ref.value.indexOf(o["currencyFormat"].split("x")[0]) > -1) {
+            ref.value = ref.value.replace(o["currencyFormat"].split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
         }
         let maskOptions = {
-            mask: o["hCurrencyFormat"], 
+            mask: o["currencyFormat"], 
             blocks: {
                 x: {
                     mask: Number,
@@ -41,16 +41,16 @@ export default class Format {
 export class FormatString {
     static Currency(string) {
         let o = storeSettings();
-        let format = o["hCurrencyFormat"];
-        let locale = o["hLocale"];
-        let decimal = o["hDecimal"];
+        let format = o["currencyFormat"];
+        let locale = o["locale"];
+        let decimal = o["decimals"];
         string = string.toLocaleString(locale,  {minimumFractionDigits: 2});
         string = format.replace("x", string);
         return string;
     }
     static Date(string) {
         let o = storeSettings();
-        let locale = o["hLocale"];
+        let locale = o["locale"];
         string = new Date(string).toLocaleDateString(locale);
         return string;
     }
@@ -60,8 +60,8 @@ export class Unformat {
     static Currency(string) {
         if (string != 0 && string != null && string != "" && typeof string != "number") {
             let o = storeSettings();
-            let decimal = o["hDecimal"];
-            string = string.replace(o["hCurrencyFormat"].split("x")[0],'');
+            let decimal = o["decimals"];
+            string = string.replace(o["currencyFormat"].split("x")[0],'');
             if (decimal == ",") {
                 string = string.replace(/./g, '');
             } else {

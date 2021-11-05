@@ -44,8 +44,8 @@
   class="bbLink text-{linkColor} {className}"
   {href}
   target={target ? target : undefined}
-  on:click|preventDefault={modal ? ()=>handleModal() : undefined}
-  on:click|preventDefault={onClick}
+  on:click|stopPropagation={modal ? ()=>handleModal() : undefined}
+  on:click|stopPropagation={onClick}
   {...$$restProps}>
     {#if icon != '' && (iconAlign == 'left' || iconAlign == "both-side") }
       <SvgIcon {icon} size={iconSize} {iconAlign}/>

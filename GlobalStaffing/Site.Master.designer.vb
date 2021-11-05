@@ -12,7 +12,7 @@ Option Explicit On
 
 
 Partial Public Class SiteMaster
-
+    
     '''<summary>
     '''lnkFavIcon control.
     '''</summary>
@@ -21,7 +21,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkFavIcon As Global.System.Web.UI.HtmlControls.HtmlLink
-
+    
     '''<summary>
     '''phCaptcha control.
     '''</summary>
@@ -30,7 +30,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents phCaptcha As Global.System.Web.UI.WebControls.PlaceHolder
-
+    
     '''<summary>
     '''phCSSTop control.
     '''</summary>
@@ -39,7 +39,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents phCSSTop As Global.System.Web.UI.WebControls.PlaceHolder
-
+    
     '''<summary>
     '''Body control.
     '''</summary>
@@ -48,16 +48,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents Body As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
-    '''altStyleBG control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents altStyleBG As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''hDecimal control.
     '''</summary>
@@ -66,7 +57,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hDecimal As Global.System.Web.UI.WebControls.HiddenField
-
+    
     '''<summary>
     '''hCurrencyFormat control.
     '''</summary>
@@ -75,7 +66,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hCurrencyFormat As Global.System.Web.UI.WebControls.HiddenField
-
+    
     '''<summary>
     '''hCurrency control.
     '''</summary>
@@ -84,7 +75,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hCurrency As Global.System.Web.UI.WebControls.HiddenField
-
+    
     '''<summary>
     '''hCryptoDefault control.
     '''</summary>
@@ -93,7 +84,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hCryptoDefault As Global.System.Web.UI.WebControls.HiddenField
-
+    
     '''<summary>
     '''hLocale control.
     '''</summary>
@@ -102,7 +93,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hLocale As Global.System.Web.UI.WebControls.HiddenField
-
+    
     '''<summary>
     '''hLoggedIn control.
     '''</summary>
@@ -111,7 +102,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hLoggedIn As Global.System.Web.UI.WebControls.HiddenField
-
+    
     '''<summary>
     '''hTheme control.
     '''</summary>
@@ -120,7 +111,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hTheme As Global.System.Web.UI.WebControls.HiddenField
-
+    
     '''<summary>
     '''desktopHeader control.
     '''</summary>
@@ -129,7 +120,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents desktopHeader As Global.System.Web.UI.WebControls.PlaceHolder
-
+    
     '''<summary>
     '''hpLogin control.
     '''</summary>
@@ -138,7 +129,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hpLogin As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''contentFrame control.
     '''</summary>
@@ -147,7 +138,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents contentFrame As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''mobileHeader control.
     '''</summary>
@@ -156,7 +147,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents mobileHeader As Global.System.Web.UI.WebControls.PlaceHolder
-
+    
     '''<summary>
     '''divError control.
     '''</summary>
@@ -165,7 +156,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divError As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''MainContent control.
     '''</summary>
@@ -174,7 +165,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents MainContent As Global.System.Web.UI.WebControls.ContentPlaceHolder
-
+    
     '''<summary>
     '''pnlExtra control.
     '''</summary>
@@ -183,7 +174,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents pnlExtra As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''hamM control.
     '''</summary>
@@ -192,7 +183,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hamM As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''hkyc control.
     '''</summary>
@@ -201,7 +192,7 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hkyc As Global.System.Web.UI.WebControls.HiddenField
-
+    
     '''<summary>
     '''phCSSBottom control.
     '''</summary>

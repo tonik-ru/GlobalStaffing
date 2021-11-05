@@ -25,12 +25,12 @@ const handleInit = async () => {
 	}
 
 	// HANDLE LANGUAGES
-	let storedDictDate = localStorage.getItem("dictDate") && localStorage.getItem("dictDate") != null && localStorage.getItem("dictDate") != "undefined" ? localStorage.getItem("dictDate") : undefined;
-	if (settings && settings.dictDate && storedDictDate && settings.dictDate == storedDictDate) {
+	let storeddictDt = localStorage.getItem("dictDt") && localStorage.getItem("dictDt") != null && localStorage.getItem("dictDt") != "undefined" ? localStorage.getItem("dictDt") : undefined;
+	if (settings && settings.dictDt && storeddictDt && settings.dictDt == storeddictDt) {
 		console.log("dates match")
 		await _.LoadLanguage(false);
 	} else {
-		localStorage.setItem("dictDate", settings.dictDate);
+		localStorage.setItem("dictDt", settings.dictDt);
 		console.log("downloading dictionary");
 		await _.LoadLanguage(true);
 	}

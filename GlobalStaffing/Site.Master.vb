@@ -351,14 +351,12 @@ Public Class SiteMaster
 
             End If
 
-            Select Case TypeName(Page).ToLower
-                Case "login_aspx"
-                    Body.Attributes("class") &= " altStyle"
-                    'Body.Attributes("style") = "background-image:url('" & ThemePath & "/altStyle-1.jpg" & "');"
-                    altStyleBG.Attributes("style") = "background-image:url('" & ThemePath & "/altStyle-1.jpg" & "');"
-                Case "accountverification_aspx"
-                    Body.Attributes("class") &= " accver"
-            End Select
+            'Select Case TypeName(Page).ToLower
+            '    Case "login_aspx"
+            '        Body.Attributes("class") &= " altStyle"
+            '    Case "accountverification_aspx"
+            '        Body.Attributes("class") &= " accver"
+            'End Select
 
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
             Dim rndNum As Integer = New Random().Next(1000, 9999)
