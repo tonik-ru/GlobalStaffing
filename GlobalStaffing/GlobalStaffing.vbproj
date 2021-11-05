@@ -248,6 +248,7 @@
     <Import Include="System.Web.UI.HtmlControls" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Login.aspx" />
     <Content Include="UITestWrapped.aspx" />
     <Content Include="ui\src\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-144x144.png" />
@@ -903,7 +904,7 @@
     <Content Include="fonts\glyphicons-halflings-regular.woff" />
     <Content Include="fonts\glyphicons-halflings-regular.ttf" />
     <Content Include="fonts\glyphicons-halflings-regular.eot" />
-    <Content Include="Login.aspx" />
+    <Content Include="Loginold.aspx" />
     <Content Include="Scripts\head.min.js.map" />
     <Content Include="qbToken.aspx" />
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskResult.datasource" />
@@ -1088,6 +1089,13 @@
     </Compile>
     <Compile Include="kyc.aspx.vb">
       <DependentUpon>kyc.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Login.aspx.designer.vb">
+      <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Login.aspx.vb">
+      <DependentUpon>Login.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="mergeResource.ashx.vb">
@@ -1325,11 +1333,11 @@
       <DependentUpon>Site.Master</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="Login.aspx.designer.vb">
-      <DependentUpon>Login.aspx</DependentUpon>
+    <Compile Include="Loginold.aspx.designer.vb">
+      <DependentUpon>Loginold.aspx</DependentUpon>
     </Compile>
-    <Compile Include="Login.aspx.vb">
-      <DependentUpon>Login.aspx</DependentUpon>
+    <Compile Include="Loginold.aspx.vb">
+      <DependentUpon>Loginold.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="qbToken.aspx.designer.vb">

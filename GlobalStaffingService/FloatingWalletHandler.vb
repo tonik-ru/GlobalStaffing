@@ -138,6 +138,13 @@ Public Class FloatingWalletHandler
                                 pList.Add(New SqlParameter("@autoreplenish", newApp.autoReplinish))
                                 pList.Add(New SqlParameter("@locked", newApp.locked))
                                 pList.Add(New SqlParameter("@network", newApp.Network))
+                                pList.Add(New SqlParameter("@useIntermediate", newApp.useIntermediate))
+                                pList.Add(New SqlParameter("@clearGas", newApp.clearGas))
+                                pList.Add(New SqlParameter("@BBwallet", newApp.bbWallet))
+                                pList.Add(New SqlParameter("@bbSecretKeyID", newApp.bbSecretKeyID))
+                                pList.Add(New SqlParameter("@forwardToGroupID", newApp.forwardToGroupID))
+
+
                                 'If newApp.InvestTypeID > 0 Then
                                 '    pList.Add(New SqlParameter("@investTypeID", newApp.InvestTypeID))
                                 '    pList.Add(New SqlParameter("@investAccountID", newApp.InvestAccountID))
