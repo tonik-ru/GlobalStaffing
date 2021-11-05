@@ -7,15 +7,35 @@ class Storage {
         if (this.platform == "desktop") {
             return localStorage.getItem(key);
         }
+        
+        if(this.platform == 'mobile'){
+            import('../../../ionic/src/utils/storage').then(async(storage) => {
+                let {m_get} = storage;
+                m_get(key);
+            })            
+        }
     }
     set(key,value) {
         if (this.platform == "desktop") {
             localStorage.setItem(key,value);
         }
+        
+        if(this.platform == 'mobile'){
+            import('../../../ionic/src/utils/storage').then(async(storage) => {
+                let {m_set} = storage;
+                m_set(key, value);
+            })            
+        }
     }
     remove(key) {
         if (this.platform == "desktop") {
             localStorage.removeItem(key);
+        }
+        if(this.platform == 'mobile'){
+            import('../../../ionic/src/utils/storage').then(async(storage) => {
+                let {m_remove} = storage;
+                m_remove(key);
+            })            
         }
     }
 
@@ -26,7 +46,7 @@ class Storage {
         date.setTime(date.getTime() + (expireDays * 86400000));
         document.cookie = name+"="+value+"; expires="+date.toUTCString()+"; path=/";
     }
-
+        
     getCookie(name: string) {
         const value = "; " + document.cookie;
         const parts = value.split("; " + name + "=");
