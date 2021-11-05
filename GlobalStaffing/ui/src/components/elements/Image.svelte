@@ -13,31 +13,29 @@
   export let src: string = '';
   export let alt: string = '';
   export let className: string = '';
-  export let width: string = '300px';
-  export let height: string = '100px';
+  export let componentClass: string = '';
+  export let width: string = '';
+  export let height: string = '';
 
   let isLoading = false;
   
   const onload = el => {
     isLoading = true;
     el.addEventListener('load', () => {
-      // setTimeout(() => {
-      //   isLoading = false;
-      // }, 1000);
       isLoading = false;
     })
   }
   
 </script>
 
-<div class="bg-lightgrey d-flex align-items-center justify-content-center" style="height: {height}; width: {width};">
+<div class="{isLoading ? "bg-lightgrey" : ""} d-flex align-items-center justify-content-center {className}" >
   {#if isLoading}
-    <div class="d-flex w-100 justify-content-center align-self-center position-absolute">
+    <div class="d-flex w-100 justify-content-center align-self-center p-a">
       <SvgIcon icon="animated-fixed-loader" size="md" />
     </div>
   {/if}
 
-  <img use:onload {src} {alt} class="{className}" class:isLoading {height} {width} >
+  <img use:onload {src} {alt} class="{componentClass}" class:isLoading {height} {width} >
 </div>
  
 <style>
