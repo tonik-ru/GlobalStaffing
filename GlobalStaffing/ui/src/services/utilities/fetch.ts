@@ -10,7 +10,7 @@ function handleURL(actionName = '') {
         actionName = "https://www.globaltest.com" + actionName;
     }
     if (window.location.origin.toLocaleLowerCase().indexOf("10.0.2.2:5001") > -1 && actionName.indexOf("globaltest") == -1) {
-        actionName = "https://192.168.0.11:45455/" + actionName;
+        actionName = "http://192.168.0.11:45455/" + actionName;
     }
 
     return actionName;
