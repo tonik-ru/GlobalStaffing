@@ -140,8 +140,11 @@ Public Class EthBase
                 Dim teNew = Await SendTransaction(pk, TE).ConfigureAwait(False)
                 If teNew.TxID = TE.TxID Then Return 4
             Catch ex As Exception
-                'TODO check if we need some details about the error
-                Return 3 ' Cancelled
+                If ex.ToString.IndexOf("nonce too low") > -1 Then
+                    Return 0
+                Else
+                    Return 3
+                End If
             End Try
         End If
         If T Is Nothing Then Return 4 ' Processing

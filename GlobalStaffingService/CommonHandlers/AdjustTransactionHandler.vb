@@ -11,7 +11,7 @@ Public Class AdjustTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactionDetails", New SqlParameter() {}).ConfigureAwait(False)
-            Dim details = DT.Select().Select(Function(x) New TransactionDetail(x)).ToList
+            Dim details = DT.Select("transactionid=45777", "").Select(Function(x) New TransactionDetail(x)).ToList
             Dim used As New HashSet(Of String)
             Dim list = details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso Not x.Status.HasValue AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt).ToList
             For Each D In list
@@ -238,7 +238,7 @@ Public Class AdjustTransactionHandler
         Return False
     End Function
 
-    Private Async Function FindExecutedTransaction(D As TransactionDetail, details As IEnumerable(Of TransactionDetail)) As Task
+    Public Async Function FindExecutedTransaction(D As TransactionDetail, details As IEnumerable(Of TransactionDetail)) As Task(Of TransactionDetail)
         For Each det In details.OrderByDescending(Function(x) x.dt)
             'TODO add network column to details table to search proper coin
             Dim coin As GlobalStaffingCrypto.CryptoCoin = CoinList.FindCoin(det.fromCoinCode, If(det.fromCoinCode.ToLower = "btc", "btc", If(det.fromCoinCode.ToLower.StartsWith("bb"), "bb", "eth")))
@@ -253,10 +253,11 @@ Public Class AdjustTransactionHandler
                 End If
 
                 Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, det).ConfigureAwait(False)
-                Return
+                Return det
             End If
         Next
 
+        Return Nothing
     End Function
 
     Private Async Function SetError(ID As Integer, text As String) As Task

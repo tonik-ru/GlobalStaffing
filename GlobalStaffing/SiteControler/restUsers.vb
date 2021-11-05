@@ -233,10 +233,17 @@ Public Class restUsers
     End Function
 
     Public Shared Function Logoff(Request As HttpRequestMessage, req As LogoffInput) As HttpResponseMessage
-        SessionBasket.CurrentVisitor.User = Nothing
-        SessionBasket.Visitor.IsDirty = True
-        SessionBasket.Visitor = SessionBasket.Visitor
-        SessionBasket.Visitor.RecordLogoff(req.lauc, req.lld)
+        If req.switch Then
+            SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+        Else
+            'logoff
+            SessionBasket.CurrentVisitor.User = Nothing
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+            SessionBasket.Visitor.RecordLogoff(req.lauc, req.lld)
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res

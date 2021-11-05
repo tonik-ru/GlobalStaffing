@@ -242,7 +242,7 @@ Public Class IncomingTransactionHandler
                             If String.IsNullOrEmpty(forwardWalletApp.bbWallet) = False Then
                                 params.Add(New SqlParameter("@fromWalletBB", forwardWalletApp.bbWallet))
                             End If
-                            params.Add(New SqlParameter("@toWallet", toWalletApp.bankName))
+                            params.Add(New SqlParameter("@toWallet", toWalletApp.bankID))
                             If String.IsNullOrEmpty(toWalletApp.bbWallet) = False Then
                                 params.Add(New SqlParameter("@toWalletBB", toWalletApp.bbWallet))
                             End If

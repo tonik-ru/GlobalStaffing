@@ -1452,6 +1452,14 @@ Public Class PendingTransactionHandler
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin).ConfigureAwait(False)
             End If
 
+            If newConfirmStatus = eTransactionStatus.Unknown Then
+                Dim adjuster = New AdjustTransactionHandler
+                adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
+                detail = Await adjuster.FindExecutedTransaction(detail, T.Details).ConfigureAwait(False)
+                pList.Add(New SqlParameter("@txID", detail.txID))
+                newConfirmStatus = eTransactionStatus.Processing
+            End If
+
             'If newConfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - T.sendTxDate).TotalMinutes > 2 Then
             '    Dim Wfrom = FindWallet(T.fromAddress)
             '    Dim newTxID = Await AdjustGasPriceAsync(CN, T.txID, T, 0, 0, 0, Wfrom.address, Wfrom.PrivateKey, Wfrom.SignerKey, T.toAddress, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), False, Nothing).ConfigureAwait(False)
@@ -1595,7 +1603,7 @@ Public Class PendingTransactionHandler
     End Function
 
     Public Shared Async Function SaveTransactionDetailStatus(CN As SqlConnection, newConfirmStatus As eTransactionStatus, detail As TransactionDetail) As Task
-        If detail IsNot Nothing Then
+        If detail IsNot Nothing And newConfirmStatus > eTransactionStatus.Unknown Then
             Dim pDetail As New List(Of SqlParameter)
 
             If newConfirmStatus = eTransactionStatus.Complete Then
@@ -2706,6 +2714,14 @@ Public Class PendingTransactionHandler
                 End If
 
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
+                If newConfirmStatus = eTransactionStatus.Unknown Then
+                    Dim adjuster = New AdjustTransactionHandler
+                    adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
+                    details = Await adjuster.FindExecutedTransaction(details, T.Details).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@txID", details.txID))
+                    newConfirmStatus = eTransactionStatus.Step7
+                End If
+
                 If newConfirmStatus = eTransactionStatus.Processing Then
                     newConfirmStatus = eTransactionStatus.Step7
                 ElseIf newConfirmStatus = eTransactionStatus.Complete Then
