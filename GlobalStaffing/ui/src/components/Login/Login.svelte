@@ -73,14 +73,10 @@
 
 
 	let login = true;
-	let _userNameBox;
 	let user;
 	let pass;
 	let fp;
 	let loginObj;
-	let lad;
-	let lauc;
-	let lld;
 	
 	let companyList;
 	let companyFilter;
@@ -228,6 +224,11 @@
 		}
 	}
 
+	// login only if firstName exists in sessionSettings // means user is logged in already
+	if (settings["firstName"]) {
+		userLogin();
+	}
+
 	const resetView = async () => {
 		ask2FA = false;
 		create2FA = false;
@@ -256,7 +257,12 @@
 	}
 
 	const userLogoff = async () => {
-		const response = await fetch.POSTJSON("usersLogoff", {});
+		//PASS!
+		//Public Property lauc As String
+		//Public Property lld As String
+		passObj["lauc"] = Storage.getCookie("lauc");
+		passObj["lld"] = Storage.getCookie("lld");
+		const response = await fetch.POSTJSON("usersLogoff", passObj);
 		Storage.deleteCookie("lauc");
 		loginObj = undefined;
 		location.reload();
@@ -330,6 +336,10 @@
 		userLogin(passObj);
 	}
 
+	const switchUser = async () => {
+		const response = await fetch.POSTJSON("usersLogoff", {switch:true});
+	}
+
 
 </script>
 
@@ -347,7 +357,7 @@
 				<div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
 					{#if !settings["isLoggedIn"]}
 						<div class="w100">
-							<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" bind:this={_userNameBox} autoFocus />
+							<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" autoFocus />
 							<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin : undefined} } />
 							<p class="loginNote">Never share your login credentials with anyone else.</p>
 							<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="lg" className="w100" onClick={userLogin} />
@@ -358,6 +368,7 @@
 						<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
 					{:else}
 						<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={userLogoff} />
+						<!-- <Button text="Switch" kind="primary" size="lg" className="w100" onClick={switchUser} /> -->
 					{/if}
 				</div>
 			{/if}

@@ -23,10 +23,12 @@
 	let initialData = null; // deep copy of data object to compare at save
 	let selectedClient = null;
 	let recipient = null;
-	let receivingAccount = null;
 	let modalComponent;
 	let modalOpen = false;
 	let passData;
+
+	
+	
 
 	let warnEditAwaitPayment = false;
 
@@ -205,7 +207,7 @@
 						{/each}
 					</ToggleGroup>
 				</div> -->
-				<Dropdown id="toAccountDD" disabled={workingData.invoices[0].invoiceStatus == 6} required items={workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
+				<Dropdown id="toAccountDD" disabled={workingData.invoices[0].invoiceStatus == 6} required items={workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={workingData.invoices[0].toAccountID} />
 			</div>
 		</div>
 		<div class="bg-white p-3">
