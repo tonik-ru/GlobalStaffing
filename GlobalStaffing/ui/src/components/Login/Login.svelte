@@ -225,7 +225,7 @@
 	}
 
 	// login only if firstName exists in sessionSettings // means user is logged in already
-	if (settings["firstName"]) {
+	if (settings["firstName"] && !settings["customerName"]) {
 		userLogin();
 	}
 

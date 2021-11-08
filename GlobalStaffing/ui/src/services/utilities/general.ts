@@ -17,6 +17,7 @@ export async function downloadSettings(settings = {language: "en"}) {
         obj["dictDt"] = r.dictDt;
         obj["isLoggedIn"] = r.isLoggedIn;
         obj["firstName"] = r.firstName;
+        obj["customerName"] = r.customerName;
         obj["isMasterUser"] = r.isMasterUser;
         obj["isSuperUser"] = r.isSuperUser;
         obj["escrow"] = r.escrow;
@@ -36,6 +37,7 @@ export function storeSettings() {
         obj["theme"] = storedSettings["theme"] //x0("#theme").value || "1";
         obj["isLoggedIn"] = storedSettings["isLoggedIn"] //x0("#theme").value || "1";
         obj["firstName"] = storedSettings["firstName"] //x0("#theme").value || "1";
+        obj["customerName"] = storedSettings["customerName"] //x0("#theme").value || "1";
         obj["isMasterUser"] = storedSettings["isMasterUser"] //x0("#theme").value || "1";
         obj["isSuperUser"] = storedSettings["isSuperUser"] //x0("#theme").value || "1";
         obj["escrow"] = storedSettings["escrow"] //x0("#theme").value || "1";
