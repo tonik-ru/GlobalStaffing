@@ -26,7 +26,26 @@ Public Class SessionBasket
             If principal IsNot Nothing AndAlso Not String.IsNullOrEmpty(principal.Identity?.Name) Then
                 Return principal.Identity.Name
             Else
-                Return Web.HttpContext.Current.Session.SessionID
+
+                Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
+
+                'temp code for old pages to work
+                If String.IsNullOrEmpty(sessId) Then
+                    Dim sid = HttpContext.Current.Request.Cookies("sid")
+                    If sid IsNot Nothing Then
+                        Try
+                            Dim parts As String() = Split(Common.Decrypt(sid.Value), "~")
+                            sessId = parts(1)
+                        Catch ex As Exception
+                        End Try
+                    End If
+                End If
+
+                If String.IsNullOrEmpty(sessId) = False Then
+                    Return sessId
+                Else
+                    Return Web.HttpContext.Current.Session.SessionID
+                End If
             End If
         End Get
     End Property
