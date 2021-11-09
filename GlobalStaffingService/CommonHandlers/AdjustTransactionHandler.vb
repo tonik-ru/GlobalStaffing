@@ -11,7 +11,7 @@ Public Class AdjustTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactionDetails", New SqlParameter() {}).ConfigureAwait(False)
-            Dim details = DT.Select("transactionid=45777", "").Select(Function(x) New TransactionDetail(x)).ToList
+            Dim details = DT.Select().Select(Function(x) New TransactionDetail(x)).ToList
             Dim used As New HashSet(Of String)
             Dim list = details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso Not x.Status.HasValue AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt).ToList
             For Each D In list

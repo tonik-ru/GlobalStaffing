@@ -199,6 +199,19 @@ Public Class restUsers
                 End If
             ElseIf req.emailAddress <> "" Then
                 output.status = eLoginStatus.Success
+            ElseIf V.ActiveCustomer IsNot Nothing Then
+                If V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserAlert) = False Then
+                    If V.User.NewDeviceUsed Then
+                        V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserCriticalAlert)
+                    End If
+                End If
+                output.lauc = Common.Encrypt(V.User.ID & "~" & V.ActiveCustomer.ID)
+                output.status = eLoginStatus.Success
+                If SessionBasket.WaitingURL = "" Then
+                    output.waitingURL = "/"
+                Else
+                    output.waitingURL = SessionBasket.WaitingURL
+                End If
             Else
                 Throw New gsException("unexpected route")
             End If
