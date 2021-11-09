@@ -33,13 +33,17 @@ Public Class SessionBasket
                 If String.IsNullOrEmpty(sessId) Then
                     Dim sid = HttpContext.Current.Request.Cookies("sid")
                     If sid IsNot Nothing Then
-                        Try
-                            Dim parts As String() = Split(Common.Decrypt(sid.Value), "~")
-                            sessId = parts(1)
-                        Catch ex As Exception
-                        End Try
+                        sessId = sid.Value
                     End If
                 End If
+                If String.IsNullOrEmpty(sessId) = False Then
+                    Try
+                        Dim parts As String() = Split(Common.Decrypt(sessId), "~")
+                        sessId = parts(1)
+                    Catch ex As Exception
+                    End Try
+                End If
+
 
                 If String.IsNullOrEmpty(sessId) = False Then
                     Return sessId

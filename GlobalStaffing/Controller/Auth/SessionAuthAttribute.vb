@@ -39,6 +39,15 @@ Namespace Controller.Auth
             End If
 
             Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
+
+            'temp code for old pages to work
+            If String.IsNullOrEmpty(sessId) Then
+                Dim sid = HttpContext.Current.Request.Cookies("sid")
+                If sid IsNot Nothing Then
+                    sessId = sid.Value
+                End If
+            End If
+
             If String.IsNullOrEmpty(sessId) Then
                 sessId = Web.HttpContext.Current.Session.SessionID
             Else
