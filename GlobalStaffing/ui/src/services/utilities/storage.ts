@@ -9,10 +9,10 @@ class Storage {
         }
         
         if(this.platform == 'mobile'){
-            import('../../../ionic/src/utils/storage').then(async(storage) => {
-                let {m_get} = storage;
-                m_get(key);
-            })            
+            // import('../../../ionic/src/utils/storage').then(async(storage) => {
+            //     let {m_get} = storage;
+            //     m_get(key);
+            // })            
         }
     }
     set(key,value) {
@@ -21,10 +21,10 @@ class Storage {
         }
         
         if(this.platform == 'mobile'){
-            import('../../../ionic/src/utils/storage').then(async(storage) => {
-                let {m_set} = storage;
-                m_set(key, value);
-            })            
+            // import('../../../ionic/src/utils/storage').then(async(storage) => {
+            //     let {m_set} = storage;
+            //     m_set(key, value);
+            // })            
         }
     }
     remove(key) {
@@ -32,10 +32,10 @@ class Storage {
             localStorage.removeItem(key);
         }
         if(this.platform == 'mobile'){
-            import('../../../ionic/src/utils/storage').then(async(storage) => {
-                let {m_remove} = storage;
-                m_remove(key);
-            })            
+            // import('../../../ionic/src/utils/storage').then(async(storage) => {
+            //     let {m_remove} = storage;
+            //     m_remove(key);
+            // })            
         }
     }
 
