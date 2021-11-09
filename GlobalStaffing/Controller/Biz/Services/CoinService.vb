@@ -9,11 +9,12 @@ Namespace Biz.Services
         Inherits BaseService
 
         Public Async Function GetByCodeAsync(code As String) As Task(Of Coin)
-            Dim coins = Await LoadItems()
-            Dim r = coins.FirstOrDefault(Function(x) String.Compare(x.Code, code) = 0)
+            Dim items = Await LoadItems()
+            Dim r = items.FirstOrDefault(Function(x) String.Compare(x.Code, code, True) = 0)
             If r Is Nothing Then
-                coins = Await LoadItems(True)
-                r = coins.First(Function(x) String.Compare(x.Code, code) = 0)
+                ' reload from cache
+                items = Await LoadItems(True)
+                r = items.First(Function(x) String.Compare(x.Code, code, True) = 0)
             End If
             Return r
         End Function

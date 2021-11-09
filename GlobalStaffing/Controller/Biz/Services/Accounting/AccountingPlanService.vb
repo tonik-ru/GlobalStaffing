@@ -9,11 +9,12 @@ Namespace Biz.Services.Accounting
         Inherits BaseService
 
         Public Function GetByCode(code As String) As AccountingPlan
-            Dim coins = LoadItems()
-            Dim r = coins.FirstOrDefault(Function(x) String.Compare(x.Code, code) = 0)
+            Dim items = LoadItems()
+            Dim r = items.FirstOrDefault(Function(x) String.Compare(x.Code, code, True) = 0)
             If r Is Nothing Then
-                coins = LoadItems(True)
-                r = coins.First(Function(x) String.Compare(x.Code, code) = 0)
+                ' reload from cache
+                items = LoadItems(True)
+                r = items.First(Function(x) String.Compare(x.Code, code, True) = 0)
             End If
             Return r
         End Function
