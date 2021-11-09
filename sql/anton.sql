@@ -274,7 +274,7 @@ BEGIN
         WHERE ct.id = @id;
     END;
 END;
-
+GO
 
 IF EXISTS (SELECT * FROM sys.objects o WHERE o.name='spSettleReservePoolUsageFee')
 	DROP PROCEDURE spSettleReservePoolUsageFee;
@@ -325,7 +325,7 @@ BEGIN
 
 	SELECT @settlementAmountCoin SettlementAmountCoin, @settlementFeeAmount FeeAmountFiat;
 END;
-
+GO
 
 IF EXISTS (SELECT * FROM sys.objects o WHERE o.name='spFindConsolidationTransactions')
 	DROP PROCEDURE spFindConsolidationTransactions;
