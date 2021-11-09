@@ -217,6 +217,9 @@
         <div class="topNotice">
             <%=topAnnoncement%>
         </div>
+
+        <div id="bbaSvelte-Header"></div>
+
         <asp:placeholder ID="desktopHeader" runat="server"></asp:placeholder>
 
         <div class="pageWrap">

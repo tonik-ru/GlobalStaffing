@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {storeSettings} from './../../services/utilities/general'
+	import {sessionSettings} from './../../services/utilities/general'
 	import fetch from '../../services/utilities/fetch'
 	import {Button, Link, Input, Dropdown, Search,Label, Checkbox} from './../../services/elements'
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
@@ -49,9 +49,11 @@
 	let modalComponent;
 	let modalData = [];
 
-	let settings = storeSettings();
-
+	let settings = sessionSettings();
+	console.log(settings);
+	
 	let themeID = settings["theme"];
+
 
 	/* set initial mode */
 	let loginProcess = true;
@@ -89,6 +91,10 @@
 	let askQuestions = false;
 	let q1,q2,q3,a1,a2,a3;
 
+	let lad;
+	let lld;
+	let lauc;
+
 	let resetPass = false;
 	let resetPassEmail;
 
@@ -112,8 +118,14 @@
 		}
 
 		// pass lad if exists in storage and is login process
-		if (loginProcess && Storage.getCookie("lad")) {
-			passObj["lad"] = Storage.getCookie("lad");
+		if (loginProcess && (Storage.getCookie("lad") || lad)) {
+			passObj["lad"] = lad ? lad : Storage.getCookie("lad");
+		}
+		if (loginProcess && (Storage.getCookie("lld") || lld)) {
+			passObj["lld"] = lld ? lld : Storage.getCookie("lld");
+		}
+		if (loginProcess && (Storage.getCookie("lauc") || lauc)) {
+			passObj["lauc"] = lauc ? lauc : Storage.getCookie("lauc");
 		}
 		
 		const res = await fetch.POSTJSON("usersLogin", passObj);
@@ -138,15 +150,15 @@
 
 			// pass lad if received from server response, if no lad, remove it from cookies
 			if (loginObj["lad"]) {
-				passObj["lad"] = loginObj["lad"]
+				lad = loginObj["lad"]
 			} else {
 				Storage.deleteCookie("lad");
 			}
 			if (!passObj["lauc"] && loginObj["lauc"]) {
-				passObj["lauc"] = loginObj["lauc"]
+				lauc = loginObj["lauc"]
 			}
 			if (!passObj["lld"] && loginObj["lld"]) {
-				passObj["lld"] = loginObj["lld"]
+				lld = loginObj["lld"]
 			}
 
 			// COMPANY LIST

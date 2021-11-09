@@ -32,6 +32,7 @@ class Fetch {
                 token = await res.text();
                 sid = token;
                 Storage.set("sid", sid);
+                Storage.setCookie("sid", sid, 1);
                 window["sid"] = sid;
             }
             return sid;
@@ -173,6 +174,7 @@ const runFetch = async (actionName, config, silent : boolean=false) => {
                 token = await res.text();
                 sid = token;
                 Storage.set("sid", sid);
+                Storage.setCookie("sid", sid, 1);
                 window["sid"] = sid;
                 // update config with new sid
                 if (config && config.headers) {

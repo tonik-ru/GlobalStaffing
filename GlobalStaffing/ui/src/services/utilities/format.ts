@@ -1,11 +1,11 @@
-import {storeSettings} from '../utilities/general'
+import {sessionSettings} from '../utilities/general'
 import IMask from 'imask/esm/imask';
 import 'imask/esm/masked/number';
 
 export default class Format {
     Currency(inputElement) {
         let ref = inputElement;
-        let o = storeSettings();
+        let o = sessionSettings();
         let decimal = o["decimals"];
         let thousandsSep = decimal == "." ? "," : ".";
         if (ref != undefined && ref.value != undefined && ref.value.indexOf(o["currencyFormat"].split("x")[0]) > -1) {
@@ -40,7 +40,7 @@ export default class Format {
 
 export class FormatString {
     static Currency(string) {
-        let o = storeSettings();
+        let o = sessionSettings();
         let format = o["currencyFormat"];
         let locale = o["locale"];
         let decimal = o["decimals"];
@@ -49,7 +49,7 @@ export class FormatString {
         return string;
     }
     static Date(string) {
-        let o = storeSettings();
+        let o = sessionSettings();
         let locale = o["locale"];
         string = new Date(string).toLocaleDateString(locale);
         return string;
@@ -59,7 +59,7 @@ export class FormatString {
 export class Unformat {
     static Currency(string) {
         if (string != 0 && string != null && string != "" && typeof string != "number") {
-            let o = storeSettings();
+            let o = sessionSettings();
             let decimal = o["decimals"];
             string = string.replace(o["currencyFormat"].split("x")[0],'');
             if (decimal == ",") {
