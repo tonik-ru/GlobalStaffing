@@ -214,8 +214,8 @@ GO
 IF NOT EXISTS (SELECT * FROM sys.objects o WHERE o.name='PK_transferReason')
 BEGIN
 ALTER TABLE [dbo].[transferReason] ADD CONSTRAINT [PK_transferReason] PRIMARY KEY CLUSTERED  ([id])
-ALTER TABLE [dbo].[accountingRegister] ADD CONSTRAINT [FK_accountingRegister_coin] FOREIGN KEY ([coinIdDt]) REFERENCES [dbo].[coin] ([id])
-ALTER TABLE [dbo].[accountingRegister] ADD CONSTRAINT [FK_accountingRegister_coin1] FOREIGN KEY ([coinIdCt]) REFERENCES [dbo].[coin] ([id])
+--ALTER TABLE [dbo].[accountingRegister] ADD CONSTRAINT [FK_accountingRegister_coin] FOREIGN KEY ([coinIdDt]) REFERENCES [dbo].[coin] ([id])
+--ALTER TABLE [dbo].[accountingRegister] ADD CONSTRAINT [FK_accountingRegister_coin1] FOREIGN KEY ([coinIdCt]) REFERENCES [dbo].[coin] ([id])
 END
 GO
 
