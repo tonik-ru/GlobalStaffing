@@ -18,6 +18,7 @@ Imports Newtonsoft.Json.Linq
 
 Public Class EthBase
 
+    Protected LongTimeNodeURL As String
     Protected _NodeURL As String
     Public ReadOnly Property NodeURL As String
         Get
@@ -70,6 +71,7 @@ Public Class EthBase
         Password = reader.GetValue("EthPassword", GetType(String)) ' "7a046bee5fb4460b98f9c1f15f518eb7"
         Url = reader.GetValue("EthUrl", GetType(String)) ' "https://mainnet.infura.io/v3/b1510d0b17e545b59c3aa96db190a3c0"
         _NodeURL = reader.GetValue("EthNodeUrl", GetType(String))
+        LongTimeNodeURL = "http://144.168.49.233:3000/"
         AuthenticationHeader = New Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(Text.Encoding.UTF8.GetBytes(Username + ":" + Password)))
 
         blockRemoveDates = New Dictionary(Of BigInteger, Date)
@@ -755,11 +757,21 @@ Public Class EthBase
         Dim coinContractAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(coin.ContractAddress)
         Dim wc As New WebClient
         Dim url As String
-        If coin.CoinCode.ToLower = "eth" Then
-            url = NodeURL & "api/ETH/mainnet/address/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
+        Dim startDate = Await GetBlockDateAsync(web3, startblock).ConfigureAwait(False)
+        If startDate.AddDays(13) > Now Then
+            If coin.CoinCode.ToLower = "eth" Then
+                url = NodeURL & "api/ETH/mainnet/address/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
+            Else
+                url = NodeURL & "api/ETH/mainnet/address/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
+            End If
         Else
-            url = NodeURL & "api/ETH/mainnet/address/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
+            If coin.CoinCode.ToLower = "eth" Then
+                url = LongTimeNodeURL & "api/ETH/mainnet/address/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
+            Else
+                url = LongTimeNodeURL & "api/ETH/mainnet/address/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
+            End If
         End If
+
         Dim data As String
         Dim timestamp = Stopwatch.GetTimestamp()
         wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")

@@ -223,7 +223,7 @@ Public Class WalletPoolMgr
                         DT = Await DB.ExecuteDTAsync(CN, "spGetCustomerApps", params.ToArray).ConfigureAwait(False)
                     End Using
 
-                    dict = DT.Select.ToDictionary(Function(r) r("bankID").ToString.ToLower,
+                    dict = DT.Select("bbWallet is not null").ToDictionary(Function(r) r("bankID").ToString.ToLower,
                                                   Function(r)
                                                       Return New BBwallet With {
                                                           .AppID = r("id"),

@@ -9,4 +9,6 @@
     RateDiff = 7
     ClientTransaction = 8
     SystemTransaction = 9
+    ReservePoolUsageFee = 10
+    CustomerFee = 11
 End Enum

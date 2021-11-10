@@ -211,6 +211,7 @@
     <Compile Include="CommonHandlers\DailyProxyHandler.vb" />
     <Compile Include="Attributes\DailyStartTimeAttribute.vb" />
     <Compile Include="CustomerHandlers\ArchiveAppHandler.vb" />
+    <Compile Include="CustomerHandlers\ConsistencyCheckingHandler.vb" />
     <Compile Include="CustomerHandlers\InterestWalletHandler.vb" />
     <Compile Include="CustomerHandlers\ReplenishmentHandler.vb" />
     <Compile Include="CustomerHandlers\BalanceTrackingHandler.vb" />

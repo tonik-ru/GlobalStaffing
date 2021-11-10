@@ -1,6 +1,7 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
 Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto
 
 <WorkingPeriod(60)>
@@ -199,6 +200,8 @@ Public Class IncomingTransactionHandler
                     Dim dt As DataTable = DS.Tables(0)
                     Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
                     Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
+                    Dim bbRow = 0
+                    Dim bbCoinCode As String = Nothing
 
                     'If oldID = newID OrElse newID = 0 Then
                     '    Logger.Log("Incoming", "customerID: " & CustomerID & " / txID:" & T.TxID & " / newID:" & newID & " incoming transaction skipped - " & DB.ConvertToString("spInsertIncomingTransaction", pList.ToArray()))
@@ -208,6 +211,7 @@ Public Class IncomingTransactionHandler
                     If oldID = -1 AndAlso Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
                         Dim cc As CryptoCoin = Coins.FindCoin(T.Coin.CoinCode, T.Coin.Network)
                         Dim bbC As CryptoCoin = Coins.FindCoin(cc.bbCoinCode, "BB")
+                        bbCoinCode = bbC.CoinCode
                         taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, T.TxID).ConfigureAwait(False)
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", -1L))
@@ -221,7 +225,8 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
                         pList.Add(New SqlParameter("@parentTransactionID", newID))
 
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                        Dim DTmint = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                        bbRow = CInt(DTmint(0)("id"))
                     End If
 
                     If oldID = -1 Then
@@ -297,6 +302,7 @@ Public Class IncomingTransactionHandler
                     '    Dim transactionID As Integer = dt.Rows(0).Item("id")
                     'End If
 
+                    Await Accounting(newID, fromAmountFiat, T.Coin.CoinCode, bbCoinCode, CoinAmount, toWallet, bbRow).ConfigureAwait(False)
 
                     If toWallet Is Nothing Then Continue For
                     If refreshsubject.Contains(toWallet) = False Then
@@ -495,4 +501,63 @@ Public Class IncomingTransactionHandler
     Private Function EmergencyBackup()
         Return Nothing
     End Function
+
+    Protected Async Function Accounting(tID As Integer, AmountFiat As Decimal, CoinCode As String, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount, bbRow As Integer) As Task
+        Dim ars = ServiceFactory.GetAccountingRegisterService()
+        Dim cs = ServiceFactory.GetCoinService()
+        Dim aps = ServiceFactory.GetAccountingPlanService()
+
+
+        Dim ar = New AccountingRegisterItem With
+        {
+            .RecorderType = eDocumentType.Transaction,
+            .RecorderId = tID,
+            .AccountIdDt = aps.GetByCode("1").Id,
+            .AccountIdCt = aps.GetByCode("4").Id,
+            .CustomerIdDt = If(String.IsNullOrEmpty(toWallet.bbAddress), CustomerID, Nothing),
+            .CustomerIdCt = CustomerID,
+            .AmountFiat = AmountFiat,
+            .CoinIdDt = (Await cs.GetByCodeAsync(CoinCode)).Id,
+            .CoinIdCt = (Await cs.GetByCodeAsync(CoinCode)).Id,
+            .AmountCoinDt = amount,
+            .AmountCoinCt = amount,
+            .WalletTypeDt = eWalletType.Application,
+            .WalletIdDt = toWallet.appID,
+            .WalletAddressDt = toWallet.address,
+            .WalletTypeCt = Nothing,
+            .WalletIdCt = Nothing,
+            .WalletAddressCt = Nothing,
+            .TransferReason = eTransferReason.Incoming
+        }
+
+        Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar).ConfigureAwait(False)
+
+        If bbRow > 0 Then
+            Dim ar2 = New AccountingRegisterItem With
+            {
+                .RecorderType = eDocumentType.BBCoinBook,
+                .RecorderId = bbRow,
+                .AccountIdDt = aps.GetByCode("5").Id,
+                .AccountIdCt = aps.GetByCode("2").Id,
+                .CustomerIdDt = CustomerID,
+                .CustomerIdCt = Nothing,
+                .AmountFiat = AmountFiat,
+                .CoinIdDt = (Await cs.GetByCodeAsync(bbCoinCode)).Id,
+                .CoinIdCt = (Await cs.GetByCodeAsync(bbCoinCode)).Id,
+                .AmountCoinDt = amount,
+                .AmountCoinCt = amount,
+                .WalletTypeDt = eWalletType.Application,
+                .WalletIdDt = toWallet.appID,
+                .WalletAddressDt = toWallet.bbAddress,
+                .WalletTypeCt = Nothing,
+                .WalletIdCt = Nothing,
+                .WalletAddressCt = Nothing,
+                .TransferReason = eTransferReason.Incoming
+            }
+
+            Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar2).ConfigureAwait(False)
+
+        End If
+    End Function
+
 End Class

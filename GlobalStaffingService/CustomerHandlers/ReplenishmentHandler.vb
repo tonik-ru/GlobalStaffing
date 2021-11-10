@@ -220,6 +220,7 @@ Public Class ReplenishmentHandler
                 Return False
             End If
 
+            ' GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast") - gas price for next block
             ' 75000 - gas limit for usdc transaction
             ' 2 - double in the replenishment code
             ' 10 - require funds for 10 transactions
@@ -248,6 +249,7 @@ Public Class ReplenishmentHandler
                 End If
 
                 Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethAmount).ConfigureAwait(False)
+                ' replenish for 1000 or more with stepping by 100
                 fiatAmount = Math.Max(1000, Math.Ceiling(fiatAmount / 100) * 100)
                 'fiatAmount = 1000
 

@@ -8,7 +8,7 @@ Imports System.Threading
 Public Class ArchiveAppHandler
     Inherits HandlerBase
 
-    Protected CheckAllDate As DateTime = DateTime.MinValue
+    Protected Shared CheckAllDic As New Dictionary(Of Integer, DateTime)
 
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
@@ -21,12 +21,13 @@ Public Class ArchiveAppHandler
                 Dim coins = CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").ToList 'TODO ask If we need another eth coins then change to isETHBlockchain
                 Dim addresses As New List(Of String)
 
-                Dim a = Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID)).Select(Function(z)
-                                                                                                                                                        Dim list As New List(Of String)
-                                                                                                                                                        list.Add(z.bankID)
-                                                                                                                                                        list.AddRange(z.Archives.Select(Function(y) y.bankID))
-                                                                                                                                                        Return list
-                                                                                                                                                    End Function).ToList
+                Dim a = Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID)).
+                    Select(Function(z)
+                               Dim list As New List(Of String)
+                               list.Add(z.bankID)
+                               list.AddRange(z.Archives.Select(Function(y) y.bankID))
+                               Return list
+                           End Function).ToList
                 a.ForEach(Sub(x) addresses.AddRange(x))
 
                 Dim params As New List(Of SqlParameter)
@@ -35,6 +36,13 @@ Public Class ArchiveAppHandler
                 If addresses.Count > 0 Then
                     Dim activeWallets As List(Of String) = Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, ArchiveLastBlock, aLastBlock).ConfigureAwait(False)
                     Dim CheckAll As Boolean = False
+                    Dim CheckAllDate As DateTime
+                    SyncLock CheckAllDic
+                        If Not CheckAllDic.TryGetValue(CustomerID, CheckAllDate) Then
+                            CheckAllDate = DateTime.MinValue
+                            CheckAllDic(CustomerID) = CheckAllDate
+                        End If
+                    End SyncLock
                     If CheckAllDate.AddDays(1) < Now Then CheckAll = True
 
                     For Each toApp In Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID))
@@ -176,8 +184,11 @@ Public Class ArchiveAppHandler
                         Next
 
                     Next
-                    If CheckAll Then CheckAllDate = Now
-
+                    If CheckAll Then
+                        SyncLock CheckAllDic
+                            CheckAllDic(CustomerID) = Now
+                        End SyncLock
+                    End If
                 End If
 
                 params.Clear()

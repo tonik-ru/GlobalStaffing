@@ -1,4 +1,6 @@
 ﻿Imports System.Numerics
+Imports Nethereum.Hex.HexTypes
+Imports Nethereum.Hex.HexConvertors.Extensions
 
 Public Class TransactionDetail
     Public Property id As Integer
@@ -41,10 +43,10 @@ Public Class TransactionDetail
         reserveID = Val(R("reserveID").ToString)
         investID = Val(R("investID").ToString)
         dt = R("dt")
-        txID = R("txID").ToString
-        rawTx = R("rawTx").ToString
-        fromWallet = R("fromWallet").ToString
-        toWallet = R("toWallet").ToString
+        txID = R("txID").ToString.EnsureHexPrefix
+        rawTx = R("rawTx").ToString.EnsureHexPrefix
+        fromWallet = R("fromWallet").ToString.EnsureHexPrefix
+        toWallet = R("toWallet").ToString.EnsureHexPrefix
         fromCoinCode = R("fromCoinCode").ToString
         fromAmount = R("fromAmount")
         gasLimit = CDec(R("gasLimit"))
@@ -59,7 +61,7 @@ Public Class TransactionDetail
         privateKeyID = Common.ConvertString(R("pkID"))
         signerKeyID = Common.ConvertString(R("skID"))
         If Not R.IsNull("status") Then
-            Status = (Common.ConvertInteger("status") = 2)
+            Status = (Common.ConvertInteger(R("status")) = 2)
         End If
         GasUsed = Common.ConvertDecimal(R("gasUsed"))
         GasFiat = Common.ConvertDecimal(R("gasFiat"))

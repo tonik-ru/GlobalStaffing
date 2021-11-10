@@ -740,4 +740,19 @@ Public Class InterestWalletHandler
         End Try
     End Function
 #End Region
+    Public Shared Async Function GetDepositAddress(A As CustomerApp, coin As CryptoCoin) As Task(Of String)
+        If A.InvestTypeID = eInvestAccountType.CoinLoan Then
+            Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
+            Dim address = Await api.DepositAddress(coin.CoinCode).ConfigureAwait(False)
+            Return address
+        ElseIf A.InvestTypeID = eInvestAccountType.SendWyre Then
+            Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
+            Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
+            Dim address = acc.DepositAddresses(If(coin.isBtcBlockchain, "BTC", "ETH"))
+            Return address
+        Else
+            Return Nothing
+        End If
+    End Function
+
 End Class
