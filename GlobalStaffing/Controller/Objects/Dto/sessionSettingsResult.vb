@@ -10,7 +10,7 @@
     Public Property isSuperUser As Boolean
     Public Property isMasterUser As Boolean
 
-    Public Property headerMenu As List(Of LookupItem)
+    Public Property headerMenu As Dictionary(Of String, String)
     Public Property customerName As String
     Public Property firstName As String
     Public Property approvals As List(Of Dictionary(Of String, String))

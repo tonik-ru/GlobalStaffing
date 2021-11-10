@@ -1167,32 +1167,33 @@ Public Class restUsers
         Return output
     End Function
 
-    Private Shared Function HeaderMenus() As List(Of LookupItem)
-        Dim output As New List(Of LookupItem)
+    Private Shared Function HeaderMenus() As Dictionary(Of String, String)
+        Dim output As New Dictionary(Of String, String)
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim UP As UserPermission = ActiveCustomer.Permission
         Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser
 
-        output.Add(New LookupItem With {.ID = "Dashboard", .Value = If(UP.AllowInvoices, "/Wallets", "")})
-        output.Add(New LookupItem With {.ID = "Transaction", .Value = "/Transactions"})
-        output.Add(New LookupItem With {.ID = "Pay Bills", .Value = If(UP.AllowTransfer, "/Pay/Bill", "")})
-        output.Add(New LookupItem With {.ID = "Transfer Funds", .Value = If(UP.AllowTransfer, "/Wallets?tb=1", "")})
-        output.Add(New LookupItem With {.ID = "Withdraw To Bank", .Value = If(UP.AllowTransfer, "/Pay/Withdraw", "")})
-        output.Add(New LookupItem With {.ID = "Send Wire Transfer", .Value = If(UP.AllowTransfer, "/Pay/Wire", "")})
-        output.Add(New LookupItem With {.ID = "Invoices", .Value = If(UP.AllowInvoices, "/invoices", "")})
-        output.Add(New LookupItem With {.ID = "Onetime Deposit", .Value = If(UP.AllowTransfer, "/Deposits", "")})
-        output.Add(New LookupItem With {.ID = "Recurring Deposits", .Value = If(UP.AllowDepositSchedule, "/DepositSchedule", "")})
-        output.Add(New LookupItem With {.ID = "Recipients", .Value = If(UP.AllowRecipient, "/Recipient", "")})
-        output.Add(New LookupItem With {.ID = "Accounts", .Value = If(UP.AllowTransfer, "/Accounts", "")})
-        output.Add(New LookupItem With {.ID = "Gift Cards", .Value = If(UP.AllowTransfer AndAlso UP.AllowProfiles, "/GiftCards", "")})
-        output.Add(New LookupItem With {.ID = "New Customer", .Value = If(ActiveCustomer.IsMaster AndAlso UP.AllowUsers, "/NewCustomer", "")})
-        output.Add(New LookupItem With {.ID = "Compliance", .Value = If(ActiveCustomer.IsMaster, "/KYC", "")})
-        output.Add(New LookupItem With {.ID = "Reserves", .Value = If(ActiveCustomer.IsMaster AndAlso superUser, "/Reserves", "")})
-        output.Add(New LookupItem With {.ID = "Exchanges", .Value = If(ActiveCustomer.IsMaster AndAlso superUser, "/Exchanges", "")})
-        output.Add(New LookupItem With {.ID = "Proxies", .Value = If(ActiveCustomer.IsMaster, "/Proxies", "")})
-        output.Add(New LookupItem With {.ID = "Blocked IPs", .Value = If(ActiveCustomer.IsMaster, "/blockedips", "")})
-        output.Add(New LookupItem With {.ID = "Reports", .Value = If(ActiveCustomer.IsMaster, "/ReportAdhoc", "")})
-        output.Add(New LookupItem With {.ID = "Cashflow", .Value = If(ActiveCustomer.IsMaster, "/Cashflow", "")})
+
+        output.Add("Dashboard", If(UP.AllowInvoices, "/Wallets", ""))
+        output.Add("Transaction", "/Transactions")
+        output.Add("Pay Bills", If(UP.AllowTransfer, "/Pay/Bill", ""))
+        output.Add("Transfer Funds", If(UP.AllowTransfer, "/Wallets?tb=1", ""))
+        output.Add("Withdraw To Bank", If(UP.AllowTransfer, "/Pay/Withdraw", ""))
+        output.Add("Send Wire Transfer", If(UP.AllowTransfer, "/Pay/Wire", ""))
+        output.Add("Invoices", If(UP.AllowInvoices, "/invoices", ""))
+        output.Add("Onetime Deposit", If(UP.AllowTransfer, "/Deposits", ""))
+        output.Add("Recurring Deposits", If(UP.AllowDepositSchedule, "/DepositSchedule", ""))
+        output.Add("Recipients", If(UP.AllowRecipient, "/Recipient", ""))
+        output.Add("Accounts", If(UP.AllowTransfer, "/Accounts", ""))
+        output.Add("Gift Cards", If(UP.AllowTransfer AndAlso UP.AllowProfiles, "/GiftCards", ""))
+        output.Add("New Customer", If(ActiveCustomer.IsMaster AndAlso UP.AllowUsers, "/NewCustomer", ""))
+        output.Add("Compliance", If(ActiveCustomer.IsMaster, "/KYC", ""))
+        output.Add("Reserves", If(ActiveCustomer.IsMaster AndAlso superUser, "/Reserves", ""))
+        output.Add("Exchanges", If(ActiveCustomer.IsMaster AndAlso superUser, "/Exchanges", ""))
+        output.Add("Proxies", If(ActiveCustomer.IsMaster, "/Proxies", ""))
+        output.Add("Blocked IPs", If(ActiveCustomer.IsMaster, "/blockedips", ""))
+        output.Add("Reports", If(ActiveCustomer.IsMaster, "/ReportAdhoc", ""))
+        output.Add("Cashflow", If(ActiveCustomer.IsMaster, "/Cashflow", ""))
 
         Return output
     End Function
