@@ -1,4 +1,4 @@
-class Storage {
+export default class Storage {
     platform;
     constructor() {
         this.platform = process.env.DEVICE;
@@ -65,5 +65,3 @@ class Storage {
     }
     
 }
-
-export default new Storage();

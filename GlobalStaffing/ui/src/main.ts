@@ -4,7 +4,8 @@
 //import GiftCards from './components/GiftCards.svelte';
 
 import App from './components/App.svelte';
-import { sessionSettings, downloadSessionSettings } from './services/utilities/general';
+import Storage from './services/utilities/storage';
+import Data from './services/utilities/data';
 import _ from './services/utilities/languages';
 
 let findIncluded = document.querySelectorAll("div[id^='bbaSvelte-']");
@@ -16,10 +17,9 @@ let firstLoad = true;
 const handleInit = async () => {
 	if (!firstLoad) return;
 
-
 	// HANDLE SETTINGS
-	await downloadSessionSettings({forceDownlaod:true});
-	let settings = sessionSettings();
+	
+	let settings = await new Data().download("sessionSettings");
 
 	// HANDLE LANGUAGES
 	let storeddictDt = localStorage.getItem("dictDt") && localStorage.getItem("dictDt") != null && localStorage.getItem("dictDt") != "undefined" ? localStorage.getItem("dictDt") : undefined;

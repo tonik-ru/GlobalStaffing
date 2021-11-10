@@ -1,13 +1,15 @@
 import fetch from '../utilities/fetch'
 import Storage from '../utilities/storage'
 
+const storage = new Storage();
+
 export const getCountries = async () => {
-    let stored = Storage.get("countryList");
+    let stored = storage.get("countryList");
     let countries = stored ? JSON.parse(stored) : undefined;
     if (!countries) {
         const c = await fetch.POST("getCountries", {});
         countries = await c.json();
-        Storage.set("countryList", JSON.stringify(countries))
+        storage.set("countryList", JSON.stringify(countries))
     }
     return countries;
 }

@@ -1,18 +1,19 @@
-import {sessionSettings} from '../utilities/general'
+import Data from '../utilities/data'
 import IMask from 'imask/esm/imask';
 import 'imask/esm/masked/number';
+
+const settings = new Data().get("sessionSettings");
 
 export default class Format {
     Currency(inputElement) {
         let ref = inputElement;
-        let o = sessionSettings();
-        let decimal = o["decimals"];
+        let decimal = settings["decimals"];
         let thousandsSep = decimal == "." ? "," : ".";
-        if (ref != undefined && ref.value != undefined && ref.value.indexOf(o["currencyFormat"].split("x")[0]) > -1) {
-            ref.value = ref.value.replace(o["currencyFormat"].split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
+        if (ref != undefined && ref.value != undefined && ref.value.indexOf(settings["currencyFormat"].split("x")[0]) > -1) {
+            ref.value = ref.value.replace(settings["currencyFormat"].split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
         }
         let maskOptions = {
-            mask: o["currencyFormat"], 
+            mask: settings["currencyFormat"], 
             blocks: {
                 x: {
                     mask: Number,
@@ -40,17 +41,15 @@ export default class Format {
 
 export class FormatString {
     static Currency(string) {
-        let o = sessionSettings();
-        let format = o["currencyFormat"];
-        let locale = o["locale"];
-        let decimal = o["decimals"];
+        let format = settings["currencyFormat"];
+        let locale = settings["locale"];
+        let decimal = settings["decimals"];
         string = string.toLocaleString(locale,  {minimumFractionDigits: 2});
         string = format.replace("x", string);
         return string;
     }
     static Date(string) {
-        let o = sessionSettings();
-        let locale = o["locale"];
+        let locale = settings["locale"];
         string = new Date(string).toLocaleDateString(locale);
         return string;
     }
@@ -59,9 +58,8 @@ export class FormatString {
 export class Unformat {
     static Currency(string) {
         if (string != 0 && string != null && string != "" && typeof string != "number") {
-            let o = sessionSettings();
-            let decimal = o["decimals"];
-            string = string.replace(o["currencyFormat"].split("x")[0],'');
+            let decimal = settings["decimals"];
+            string = string.replace(settings["currencyFormat"].split("x")[0],'');
             if (decimal == ",") {
                 string = string.replace(/./g, '');
             } else {

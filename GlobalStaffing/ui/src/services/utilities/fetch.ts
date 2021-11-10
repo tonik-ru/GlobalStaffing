@@ -1,6 +1,8 @@
 import fullPageLoader from '../../components/loaders/FullpageLoader'
 import Storage from './storage'
 
+const storage = new Storage()
+
 function handleURL(actionName = '') {
     actionName =
         actionName.startsWith("/api/Site/") ? actionName :
@@ -21,8 +23,8 @@ class Fetch {
         let sid;
         if (window["sid"]) {
             return;
-        } else if (Storage.get("sid")) {
-            sid = Storage.get("sid");
+        } else if (storage.get("sid")) {
+            sid = storage.get("sid");
             window["sid"] = sid;
             return;
         } else {
@@ -31,8 +33,8 @@ class Fetch {
             if (res.ok) {
                 token = await res.text();
                 sid = token;
-                Storage.set("sid", sid);
-                Storage.setCookie("sid", sid, 1);
+                storage.set("sid", sid);
+                storage.setCookie("sid", sid, 1);
                 window["sid"] = sid;
             }
             return sid;
@@ -163,8 +165,8 @@ const runFetch = async (actionName, config, silent : boolean=false) => {
             let currentSid;
             if (window["sid"]) {
                 currentSid = window["sid"];
-            } else if (Storage.get("sid")) {
-                currentSid = Storage.get("sid");
+            } else if (storage.get("sid")) {
+                currentSid = storage.get("sid");
             }
             // get new sid
             let res = await fetch(url, { method: "POST", headers: { 'sid': currentSid } });
@@ -173,8 +175,8 @@ const runFetch = async (actionName, config, silent : boolean=false) => {
             if (res.ok) {
                 token = await res.text();
                 sid = token;
-                Storage.set("sid", sid);
-                Storage.setCookie("sid", sid, 1);
+                storage.set("sid", sid);
+                storage.setCookie("sid", sid, 1);
                 window["sid"] = sid;
                 // update config with new sid
                 if (config && config.headers) {

@@ -1,11 +1,16 @@
 <script lang="ts">
-	import { downloadSessionSettings } from '../services/utilities/general';
+	import Data from '../services/utilities/data';
 
 	let settings;
 	let menus;
+	let data = new Data();
 	const headerInit = async () => {
-		settings = await downloadSessionSettings({menu:true});
-		menus = settings["headerMenu"];
+		settings = await data.get("sessionSettings");
+		menus = await data.get("bbMenus");
+		if (!menus && settings.isLoggedIn) {
+			menus = await data.download("sessionSettings", {menu:true}, {storageName:"bbMenus", scope:"headerMenu"});
+			menus = menus["headerMenu"]
+		}
 	}
 	
 	headerInit();

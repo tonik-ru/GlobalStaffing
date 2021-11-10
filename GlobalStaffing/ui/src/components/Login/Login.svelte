@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {sessionSettings} from './../../services/utilities/general'
+	import Data from './../../services/utilities/data'
 	import fetch from '../../services/utilities/fetch'
 	import {Button, Link, Input, Dropdown, Search,Label, Checkbox} from './../../services/elements'
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
@@ -49,7 +49,8 @@
 	let modalComponent;
 	let modalData = [];
 
-	let settings = sessionSettings();
+	const settings = new Data().get("sessionSettings");
+	const storage = new Storage();
 	console.log(settings);
 	
 	let themeID = settings["theme"];
@@ -118,14 +119,14 @@
 		}
 
 		// pass lad if exists in storage and is login process
-		if (loginProcess && (Storage.getCookie("lad") || lad)) {
-			passObj["lad"] = lad ? lad : Storage.getCookie("lad");
+		if (loginProcess && (storage.getCookie("lad") || lad)) {
+			passObj["lad"] = lad ? lad : storage.getCookie("lad");
 		}
-		if (loginProcess && (Storage.getCookie("lld") || lld)) {
-			passObj["lld"] = lld ? lld : Storage.getCookie("lld");
+		if (loginProcess && (storage.getCookie("lld") || lld)) {
+			passObj["lld"] = lld ? lld : storage.getCookie("lld");
 		}
-		if (loginProcess && (Storage.getCookie("lauc") || lauc)) {
-			passObj["lauc"] = lauc ? lauc : Storage.getCookie("lauc");
+		if (loginProcess && (storage.getCookie("lauc") || lauc)) {
+			passObj["lauc"] = lauc ? lauc : storage.getCookie("lauc");
 		}
 		
 		const res = await fetch.POSTJSON("usersLogin", passObj);
@@ -152,7 +153,7 @@
 			if (loginObj["lad"]) {
 				lad = loginObj["lad"]
 			} else {
-				Storage.deleteCookie("lad");
+				storage.deleteCookie("lad");
 			}
 			if (!passObj["lauc"] && loginObj["lauc"]) {
 				lauc = loginObj["lauc"]
@@ -197,13 +198,13 @@
 			// LOGIN SUCCESSFUL
 			if (loginObj.status == 200) {
 				if (loginObj["lauc"]) {
-					Storage.setCookie("lauc", loginObj["lauc"], 1);
+					storage.setCookie("lauc", loginObj["lauc"], 1);
 				}
 				if (loginObj["lld"]) {
-					Storage.setCookie("lld", loginObj["lld"], 180);
+					storage.setCookie("lld", loginObj["lld"], 180);
 				}
 				if (rememberDevice && loginObj["lad"]) {
-					Storage.setCookie("lad", loginObj["lad"], 30);
+					storage.setCookie("lad", loginObj["lad"], 30);
 				}
 				if (window.location.pathname.toLowerCase().indexOf("login") > -1) {
 					fullPageLoader();
@@ -272,10 +273,10 @@
 		//PASS!
 		//Public Property lauc As String
 		//Public Property lld As String
-		passObj["lauc"] = Storage.getCookie("lauc");
-		passObj["lld"] = Storage.getCookie("lld");
+		passObj["lauc"] = storage.getCookie("lauc");
+		passObj["lld"] = storage.getCookie("lld");
 		const response = await fetch.POSTJSON("usersLogoff", passObj);
-		Storage.deleteCookie("lauc");
+		storage.deleteCookie("lauc");
 		loginObj = undefined;
 		location.reload();
 	}
