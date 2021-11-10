@@ -173,12 +173,16 @@ Public Class AdjustTransactionHandler
                     Catch ex As Exception
                         If ex.ToString.IndexOf("nonce too low") > -1 Then
                             nonceToLow = True
+                        Else
+                            lastError = ex
                         End If
-
-                        lastError = ex
                     End Try
                     If lastError IsNot Nothing Then
                         Await SetError(D.id, "Gas not adjusted. " & lastError.Message).ConfigureAwait(False)
+                    ElseIf nonceToLow Then
+                        nonceToLow = False
+                        Await FindExecutedTransaction(D, details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce)).ConfigureAwait(False)
+                        Return True
                     End If
                 ElseIf D.dt.AddDays(3) > Now Then 'up to 3 days
                     If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
@@ -210,6 +214,7 @@ Public Class AdjustTransactionHandler
                         Await SetError(D.id, "Gas not adjusted. Possibly max allowed gas reached").ConfigureAwait(False)
                     End If
                 End If
+
                 If String.IsNullOrEmpty(D.rawTx) Then
                     'транзакция не найдена на блокчейне
                     If D.dt.AddDays(3) < Now Then

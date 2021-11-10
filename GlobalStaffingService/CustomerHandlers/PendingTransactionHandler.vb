@@ -1402,7 +1402,7 @@ Public Class PendingTransactionHandler
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network) 'in case of BB and customer don't have BB activated
             End If
 
-            Dim detail = T.Details.LastOrDefault(Function(x) x.isGas = False)
+            Dim detail = T.Details.LastOrDefault(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.fromCoinCode.ToLower = toCoin.CoinCode.ToLower)
             Dim TE As New TransferEvent(toCoin, If(detail IsNot Nothing, detail.txID, If(toCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx}
 
             If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso (Wto.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
