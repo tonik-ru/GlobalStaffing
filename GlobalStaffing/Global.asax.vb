@@ -140,10 +140,10 @@ Public Class Global_asax
                             SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
                             SessionBasket.Visitor.IsDirty = True
                             SessionBasket.Visitor = SessionBasket.Visitor
-                            SessionBasket.WaitingURL = "~/wallets"
-                            Response.Redirect("~/login", True)
+                            SessionBasket.WaitingURL = "/wallets"
+                            Response.Redirect("/login", True)
                         Else
-                            Response.Redirect("~/wallets", True)
+                            Response.Redirect("/wallets", True)
                             Exit Sub
                         End If
 
@@ -214,9 +214,9 @@ Public Class Global_asax
                                                 V.SendSignInNotification(Cust, eNotificationType.MasterUserCriticalAlert)
                                             End If
                                         End If
-                                        Response.Redirect("~/wallets", True)
+                                        Response.Redirect("/wallets", True)
                                     Else
-                                        Response.Redirect("~/login", True)
+                                        Response.Redirect("/login", True)
                                     End If
                                     Exit Select
                                 End If

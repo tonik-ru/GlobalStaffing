@@ -164,7 +164,7 @@ Public Class restUsers
                 Dim selectedCustomer As Customer = Nothing
                 If String.IsNullOrEmpty(req.switchC) = False Then
                     Try
-                        Dim switchData = Split(Common.Decrypt(req.switchC), ",")
+                        Dim switchData = Split(Common.Decrypt(HttpUtility.UrlDecode(req.switchC)), ",")
                         Dim c As Integer = switchData(0),
                             d As DateTime = switchData(1)
 
