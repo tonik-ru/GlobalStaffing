@@ -148,6 +148,10 @@ Public Class restUsers
             output.lld = Common.Encrypt(Now.ToString & "~" & V.User.ID)
             output.lad = Common.Encrypt(Now.ToString & "~" & V.IPAddress & "~" & V.User.FingerprintData("os") & "~" & V.User.FingerprintData("osVersion") & "~" & V.User.FingerprintData("browser") & "~" & V.User.FingerprintData("browserVersion") & "~" & V.User.FingerprintData("resolution"))
 
+            If V.ActiveCustomer IsNot Nothing AndAlso String.IsNullOrEmpty(req.switchC) = False Then
+                V.ActiveCustomer = Nothing
+            End If
+
             If V.User.ResetPassRequired Then
                 output.status = eLoginStatus.passReset
             ElseIf V.DeviceAuthorized = False Then
@@ -158,11 +162,35 @@ Public Class restUsers
                 output.data = SecretQuestionList()
             ElseIf V.ActiveCustomer Is Nothing Then
                 Dim selectedCustomer As Customer = Nothing
-                If req.customerID > 0 Then
+                If String.IsNullOrEmpty(req.switchC) = False Then
+                    Try
+                        Dim switchData = Split(Common.Decrypt(req.switchC), ",")
+                        Dim c As Integer = switchData(0),
+                            d As DateTime = switchData(1)
+
+                        Dim Cust As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = c)
+                        If Cust IsNot Nothing Then
+                            If V.User.KYCBlockLevel = 2 OrElse (Cust IsNot Nothing AndAlso (Cust.kycBlockLevel = 2 OrElse Cust.MasterUserBlock = 2)) Then
+                                output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Blocked by compliance"})
+                                selectedCustomer = Nothing
+                            ElseIf Cust IsNot Nothing AndAlso Cust.MasterUserBlock = 1 Then
+                                output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Account Owner blocked by compliance"})
+                                selectedCustomer = Nothing
+                            ElseIf Cust IsNot Nothing AndAlso Cust.MasterUserID <> V.User.ID AndAlso (Cust.KYCMasterUserBlock = 1 OrElse Cust.kycBlockLevel = 1) Then
+                                output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Account Owner blocked by compliance"})
+                                selectedCustomer = Nothing
+                            Else
+                                selectedCustomer = Cust
+                            End If
+                        End If
+                    Catch ex As Exception
+                    End Try
+                ElseIf req.customerID > 0 Then
                     selectedCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = req.customerID)
                 ElseIf V.Customers.Count = 1 Then
                     selectedCustomer = V.Customers(0)
                 End If
+
                 If selectedCustomer IsNot Nothing Then
                     output.lauc = Common.Encrypt(V.User.ID & "~" & selectedCustomer.ID)
 

@@ -9,6 +9,7 @@
     Public Property lld As String
 
     Public Property customerID As Integer
+    Public Property switchC As String
 
     Public Property passr As String 'pass reset code
     Public Property passn As String 'new pass
