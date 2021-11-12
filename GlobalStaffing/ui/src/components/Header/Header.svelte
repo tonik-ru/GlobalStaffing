@@ -24,8 +24,11 @@
 
 		setTimeout(()=> {
 			const storage = new Storage();
-			const html = document.getElementById("bbHeader").outerHTML.toString();
-			storage.set("bbHdr",encodeURI(html))
+			const bbHdr = document.getElementById("bbHeader");
+			if (bbHdr) {
+				const html = bbHdr.outerHTML.toString();
+				storage.set("bbHdr",encodeURI(html))
+			}
 		},10)
 	}
 	
@@ -77,7 +80,7 @@
 	<div class="hdrPh w100 p-r z1"></div>
 	{/if}
 	<header class="w100 d-flex align-items-center bg-blur {scrollY < 90 ? "p-r" : "p-f sticky"} {hamburgerActive ? "hamActive" : ""}" >
-		<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo" src='/ui/src/contenttheme/1/logo-icon.png' alt="logo" style="margin-left:15px;"></div>
+		<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo" src='/ui/src/contenttheme/1/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>
 		<div class="container">
 			<div class="d-flex justify-content-start gap-2">
 				<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive={hamburgerActive} menus={menus} />
@@ -150,7 +153,7 @@
 	header.sticky {padding:5px 0; height:auto; top:0;}
 	header.hamActive {z-index: 505 !important;}
 	.hdrPh {height: 65px;}
-	.bbLogo {display:block; max-width:50px; max-height:28px;}
+	.bbLogo {display:block; max-width:50px; max-height:28px; width:100%;}
 	header.sticky .bbLogo {max-height:26px;}
 
 	.bbMenu a { font-weight: 600; color:var(--text-color); text-decoration: none !important; white-space: nowrap; word-break:keep-all;}

@@ -713,7 +713,6 @@ html.no-touch .modRadioCards > input[type="radio"] + label:hover { box-shadow: 0
 
 
 .container.page_main {margin-top:40px;}
-.pageWrap { height: 100%; width: 100%;overflow:hidden !important;}
 
 body.notReady .container.errorboxCont { display: none; }
 
@@ -1739,7 +1738,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 @media (max-width: 767px) {
    html { overflow: auto; overflow-x: hidden !important; height: 100vh; height: -webkit-fill-available; }
    body.rd-d { min-width:768px !important;}
-   body.rd-d .pageWrap { visibility:hidden;}
+   
    body { height: 100vh; overflow-y:scroll; height: -webkit-fill-available; }
    body.iphone { -webkit-overflow-scrolling: touch;}
    html.mBodyScroll, body.mBodyScroll { overflow-y: scroll !important; -webkit-overflow-scrolling:touch !important;}

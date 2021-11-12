@@ -143,13 +143,13 @@
 
             }
 
-            if (rd == "desktop" && vp) {
-                if (window.innerWidth < 768) {
-                    vp.setAttribute("content", "width=768");
-                } else {
-                    vp.setAttribute("content", vpContent);
-                }
-            }
+            //if (rd == "desktop" && vp) {
+            //    if (window.innerWidth < 768) {
+            //        vp.setAttribute("content", "width=768");
+            //    } else {
+            //        vp.setAttribute("content", vpContent);
+            //    }
+            //}
         }
 
         window.addEventListener('resize', function(event){
@@ -222,15 +222,17 @@
         <!-- TEMPORARY, REMOVE AFTER SPA SVELTE COMPLETED -->
         <div id="thdr"></div>
         <script>
-            let h = localStorage.getItem("bbHdr");
-            if (h) {
-                let th = document.getElementById("thdr");
-                th.innerHTML = decodeURI(h);
+            if (!isMobile && !isTablet) {
+                let h = localStorage.getItem("bbHdr");
+                if (h) {
+                    let th = document.getElementById("thdr");
+                    th.innerHTML = decodeURI(h);
+                }
             }
         </script>
         <div id="bbaSvelte-Header"></div>
 
-        <asp:placeholder ID="desktopHeader" runat="server"></asp:placeholder>
+        <%--<asp:placeholder ID="desktopHeader" runat="server"></asp:placeholder>--%>
 
         <div class="pageWrap">
             <% If Page.Title = "Home Page" Then%>
@@ -295,14 +297,14 @@
             <%End if %>
             <div id="contentFrame" class="w100 body-content" runat="server" data-pages="2">
 
-                <% If showMobileBar Then %>
+                <%--<% If showMobileBar Then %>
                 <div id="pnlHam"></div>
-                <%end if %>
+                <%end if %>--%>
                 <div id="pnlMain" class="pg_active">
                     <% If Request.Url.AbsolutePath.ToLower = "/wallets" Then %>
                     <i class='bgEl1'></i>
                     <%End if %>
-                    <asp:placeholder ID="mobileHeader" runat="server"></asp:placeholder>
+                    <%--<asp:placeholder ID="mobileHeader" runat="server"></asp:placeholder>--%>
                     <asp:UpdatePanel runat="server">
                         <ContentTemplate>
                             <div class="container errorboxCont">
@@ -327,7 +329,7 @@
                         </footer>
                     </div>
                 </div>
-                <div id="pnlExtra" runat="server"></div>
+                <%--<div id="pnlExtra" runat="server"></div>--%>
             </div>
         </div>
 <%--        <div class="hamburgerMenu">
@@ -532,7 +534,7 @@
                                 <a href="/?switchcompany=1"><span><svg class="icon-refresh"><use xlink:href="/ui/src/content/icons/icons.svg#icon-refresh"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch Account") %></span></a>
                                 <a href="/?logoff=1"><span><svg class="icon-power-off"><use xlink:href="/ui/src/content/icons/icons.svg#icon-power-off"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Logoff") %></span></a>
                             </div>
-                        </div>--%>
+                        </div>
 
                 </div>
             </div>

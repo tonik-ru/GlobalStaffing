@@ -893,7 +893,6 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     }
 
     /* PAGE */
-    .pageWrap { transform: translateZ(); -webkit-transform: translateZ(); }
     
     /* **** OVERLAYBOX **** */
     body.mobilefull .pageWrap { animation: pageWrapMoveDownUp 2.2s ease forwards; -webkit-animation: pageWrapMoveDownUp 2.2s ease forwards; }

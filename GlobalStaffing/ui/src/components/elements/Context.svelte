@@ -111,12 +111,6 @@
 
 <style>
     @media only screen and (max-width: 767px) {
-        .gs_cmw {
-            left: 100vw !important; 
-        }
-        /* for settings page only, temporary fix */
-        .settingsPage {
-            left: 200vw !important; 
-        }
+       
     }
 </style>

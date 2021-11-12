@@ -181,33 +181,38 @@ Public Class SiteMaster
                         hCurrencyFormat.Value = "£x"
                 End Select
 
-                pnlExtra.Visible = False
+                'pnlExtra.Visible = False
 
                 If Page.Title IsNot Nothing Then
                     contentFrame.Attributes("data-pg") = Page.Title.ToLower
                 End If
+
                 If isMobile Then
                     showMobileBar = True
-                    If Page.Title.ToLower = "dashboard" OrElse Page.Title.ToLower = "settings" OrElse Page.Title.ToLower = "billing" Then
-                        pnlExtra.Visible = True
-                        contentFrame.Attributes("data-pages") = "3"
-                    End If
-
-                    Dim pnlExtraTitle As String = ""
-                    If Page.Title.ToLower = "dashboard" Then
-                        pnlExtraTitle = "Recent Transactions"
-                    End If
-
-                    If pnlExtra.Visible = True Then
-                        pnlExtra.InnerHtml = "<header class='main_hdr light dynamic' onclick='goToSlide(1)'>
-                                                    <div class='hdr_dynamic'>
-                                                        <svg class='icon-angle-down hdr_dynamic_back r90'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg>
-                                                        <span>" & pnlExtraTitle & "</span>
-                                                    </div>
-                                                </header>
-                                                <div id='pnlExtraC'></div>"
-                    End If
                 End If
+
+                'If isMobile Then
+                '    showMobileBar = True
+                '    If Page.Title.ToLower = "dashboard" OrElse Page.Title.ToLower = "settings" OrElse Page.Title.ToLower = "billing" Then
+                '        pnlExtra.Visible = True
+                '        contentFrame.Attributes("data-pages") = "3"
+                '    End If
+
+                '    Dim pnlExtraTitle As String = ""
+                '    If Page.Title.ToLower = "dashboard" Then
+                '        pnlExtraTitle = "Recent Transactions"
+                '    End If
+
+                '    If pnlExtra.Visible = True Then
+                '        pnlExtra.InnerHtml = "<header class='main_hdr light dynamic' onclick='goToSlide(1)'>
+                '                                    <div class='hdr_dynamic'>
+                '                                        <svg class='icon-angle-down hdr_dynamic_back r90'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg>
+                '                                        <span>" & pnlExtraTitle & "</span>
+                '                                    </div>
+                '                                </header>
+                '                                <div id='pnlExtraC'></div>"
+                '    End If
+                'End If
 
                 hLoggedIn.Value = SessionBasket.CurrentVisitor?.User?.Fname
             ElseIf Request.Url.AbsolutePath.ToLower = "/invoice" Then
@@ -383,9 +388,9 @@ Public Class SiteMaster
 
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js" & cacheVersion & "'></script>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js" & cacheVersion & "'></script>"))
-                If isMobile Then
-                    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/mFingerControl.js'></script>"))
-                End If
+                'If isMobile Then
+                '    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/mFingerControl.js'></script>"))
+                'End If
             Else
                 phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & cacheVersion.Replace("?", "&") & "'></script>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & cacheVersion.Replace("?", "&") & "'></script>"))

@@ -1766,18 +1766,18 @@ function gsContextMenu(element, event, option) {
                 cb.addClass("active");
 
                 /* fix mobile context menu because of transform change on screen swipes */
-                if (isMobile && !isPopup && opt.includes("in-fixed") == false) {
-                    if (window.innerWidth < 768) {
-                        context[0].style.cssText = `left: ${x0('.Settings_content') ? '200' : '100'}vw !important;`;
-                    }
-                } else if (isMobilePopup) {
-                    const { height, top, left } = popupMenu.getBoundingClientRect();
-                    const bottomMenuPosition = height + top - window.innerHeight;
-                    const bottomStyle = bottomMenuPosition != 0 ? `bottom: ${bottomMenuPosition}px !important; ` : '';
-                    const leftStyle = left > 0 ? `left: -${ left + 1 }px !important; `: '';
-                    popupMenu.style.cssText += `${bottomStyle}${leftStyle}`;    
+                //if (isMobile && !isPopup && opt.includes("in-fixed") == false) {
+                //    if (window.innerWidth < 768) {
+                //        context[0].style.cssText = `left: ${x0('.Settings_content') ? '200' : '100'}vw !important;`;
+                //    }
+                //} else if (isMobilePopup) {
+                //    const { height, top, left } = popupMenu.getBoundingClientRect();
+                //    const bottomMenuPosition = height + top - window.innerHeight;
+                //    const bottomStyle = bottomMenuPosition != 0 ? `bottom: ${bottomMenuPosition}px !important; ` : '';
+                //    const leftStyle = left > 0 ? `left: -${ left + 1 }px !important; `: '';
+                //    popupMenu.style.cssText += `${bottomStyle}${leftStyle}`;    
 
-                }
+                //}
                 
                 if (opt.includes("mbar-keep") == false && isMobile) {
                     $('.mBar').hide();
@@ -2919,12 +2919,12 @@ function mBarGo(page) {
     }
 }
 
-function appendHamburgerToSlide() {
-    let hamLoc = x0("#pnlHam");
-    if (hamLoc.children.length == 0) {
-        hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
-    }
-}
+//function appendHamburgerToSlide() {
+//    let hamLoc = x0("#pnlHam");
+//    if (hamLoc.children.length == 0) {
+//        hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
+//    }
+//}
 
 /* mobile switch pages pan // switchpage */
 function mPageSwitch(slide, optional, isSlideChanged) {
@@ -6673,19 +6673,19 @@ if (isMobile && window.location.pathname.toLowerCase() === "/wallets" ) {
 head.ready(["jquery"], function () {
     $(document).ready(function () {
 
-        if (isMobile) {
-            var path = window.location.pathname;
-            if (path.toLowerCase() !== "/login") {
-                /* Mobile append hamburger into slide 1 */
-                appendHamburgerToSlide();
-            }
+        //if (isMobile) {
+        //    var path = window.location.pathname;
+        //    if (path.toLowerCase() !== "/login") {
+        //        /* Mobile append hamburger into slide 1 */
+        //        appendHamburgerToSlide();
+        //    }
 
-            if (path.toLowerCase() === "/wallets") {
-                /* run to generate recent transactions counts and panel */
+        //    if (path.toLowerCase() === "/wallets") {
+        //        /* run to generate recent transactions counts and panel */
 
-                gc("walletGetRecent", "hideloading", "pnlExtraC");
-            }
-        }
+        //        gc("walletGetRecent", "hideloading", "pnlExtraC");
+        //    }
+        //}
 
         qTipLoad();
 
