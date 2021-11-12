@@ -20,18 +20,25 @@ export default class Data {
         /* options
             storageName - will replace storage name instead of default name which is taken from actionName
             scope - will look for specific object key in the response and store only this isolated object
+            store - will store into storage (default true)
         */
         const response = await fetch.POSTJSONSILENT(actionName, arg ? arg : {});
         if (response.ok) {
             let r = await response.json();
-            if (options && options.storageName) {
+            let store = options && options.store != undefined && options.store == false ? false : true;
+            if (store && options && options.storageName) {
                 window[options.storageName] = options.scope ? r[options.scope] : r;
                 storage.set(options.storageName, JSON.stringify(options.scope ? r[options.scope] : r));
-            } else {
+            } else if(store) {
                 window[actionName] = options && options.scope ? r[options.scope] : r;
                 storage.set(actionName, JSON.stringify(options && options.scope ? r[options.scope] : r));
             }
-            return options && options.scope ? r[options.scope] : r;
+            if (options && options.scope) {
+                return r[options.scope]
+            } else {
+                return r
+            }
+
         }
     }
 }

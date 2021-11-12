@@ -31,15 +31,17 @@
     export let title : string = "";
 	export let text : string = "";
     export let kind:any = "primary";
-    export let actionText : string = "Save";
+    export let look:any = "default";
     export let postURL : string = "";
     export let postData : any = undefined;
     export let width : number = 600;
-
+    
     export let widget = false; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
     export let singleAction = false;
     export let message = false; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
 
+    export let actionText : string = message ? "Close": "Save";
+    
     export let keepOpen = false;
     export let className : string = "";
     export let icon : string = "";
@@ -109,7 +111,12 @@
         actionText = "Close";
     } else if (kind == "full") {
         fullSize = true;
+        look = "light"
         kind = "primary round";
+    }  else if (kind == "crystal") {
+        fullSize = true;
+        look = "crystal"
+        kind = "default round";
     }
 
     /* document event to detect clicks outside element, will close context menu */
@@ -163,7 +170,7 @@
 
 {#if open}
     <div class="bbModal {fullSize ? "full" : ""}" bind:this="{ref}" data-count={modals}>
-        <div class="OBBG" class:full={fullSize} in:fade="{{duration:100, easing:quartInOut}}"></div>
+        <div class="OBBG" class:full={fullSize} class:bg-blur={look == "crystal"} in:fade="{{duration:150, easing:quartInOut}}"></div>
         <div
         in:fade="{{duration:100}}"
         bind:this="{modalBox}"
@@ -179,7 +186,7 @@
         >
             <div
             in:scale="{{start: 0.7, duration: 300, easing:expoOut}}"
-            class="OBox df flex-wrap flex-row flex-dc {!fullSize ? "b-r shadow_l" : ""} w100"
+            class="OBox df flex-wrap flex-row flex-dc {!fullSize ? "b-r shadow_l" : ""} {look == "crystal" ? "bg-transparent" : ""} w100"
             class:justify-content-center={fullSize}
             class:align-items-center={fullSize}
             style={fullSize ? "max-width:"+ width+ "px" : undefined}
@@ -209,6 +216,7 @@
                         class:flex-jc={widget}
                         class:my-4={fullSize}
                         class:pt0={title || icon}
+                        class:bg-white={look == "crystal"}
                         >
                         <form class="w100">
                             {#if text != ""}
@@ -254,8 +262,8 @@
     .bbModal.full + .bbModal[data-count="2"] .OBox, .bbModal.full + .bbModal[data-count="2"] + .bbModal[data-count="3"] .OBox {box-shadow: var(--shadow-xl);}
 
 
-    .OBBG {position:fixed; top:0; left:0; right:0; bottom:0px; background:#050a1396; z-index: 1001;}
-    .OBoxWrapper {z-index: 1002; position:absolute; top: 0;}
+    .OBBG {position:fixed; top:0; left:0; right:0; bottom:0px; background:#050a1396; z-index: 1;}
+    .OBoxWrapper {z-index: 2; position:absolute; top: 0;}
     .OBoxWrapper.mounted {transition:top 0.2s ease;}
     .OBoxWrapper.fixed {position:fixed;}
     .OBox {background-color: white;}
@@ -272,7 +280,7 @@
     
     /* full page modal version */
     .OBBG.full {background: white;}
-    .OBoxWrapper.full {overflow-y:auto; z-index: 1002; position:fixed; top: 0; width:100vw !important; height:100vh !important; max-width:100% !important; max-height:100% !important; padding:0 !important; margin:0 !important;}
+    .OBoxWrapper.full {overflow-y:auto; z-index: 2; position:fixed; top: 0; width:100vw !important; height:100vh !important; max-width:100% !important; max-height:100% !important; padding:0 !important; margin:0 !important;}
     .OBoxWrapper.full .OBox { max-height: 90vh !important; height:auto !important;}
     .OBoxWrapper.full .OBIcons {padding-top:0;}
     .OBoxWrapper.full .OBContent {box-shadow: var(--shadow-l); border-radius: var(--border-radius);}

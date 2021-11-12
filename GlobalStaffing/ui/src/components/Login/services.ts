@@ -1,3 +1,19 @@
-export class Login {
-    
+import fetch from '../../services/utilities/fetch';
+import Storage from '../../services/utilities/storage';
+
+const storage = new Storage();
+
+export const userLogoff = async () => {
+    let passObj = [];
+    passObj["lauc"] = storage.getCookie("lauc");
+    passObj["lld"] = storage.getCookie("lld");
+    const response = await fetch.POSTJSON("usersLogoff", passObj);
+    storage.deleteCookie("lauc");
+    //loginObj = undefined;
+    location.reload();
+}
+
+export const switchUser = async () => {
+    const response = await fetch.POSTJSON("usersLogoff", { switch: true });
+    location.reload();
 }

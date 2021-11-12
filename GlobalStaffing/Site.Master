@@ -218,6 +218,16 @@
             <%=topAnnoncement%>
         </div>
 
+
+        <!-- TEMPORARY, REMOVE AFTER SPA SVELTE COMPLETED -->
+        <div id="thdr"></div>
+        <script>
+            let h = localStorage.getItem("bbHdr");
+            if (h) {
+                let th = document.getElementById("thdr");
+                th.innerHTML = decodeURI(h);
+            }
+        </script>
         <div id="bbaSvelte-Header"></div>
 
         <asp:placeholder ID="desktopHeader" runat="server"></asp:placeholder>
@@ -320,7 +330,7 @@
                 <div id="pnlExtra" runat="server"></div>
             </div>
         </div>
-        <div class="hamburgerMenu">
+<%--        <div class="hamburgerMenu">
             <div id="hamM" class="hamM" runat="server">
                 <div class="hamTop">
                     <div class="hdr_user">
@@ -527,7 +537,7 @@
                 </div>
             </div>
             <div class="hamOverlay animated fadeIn animated-fast"></div>
-        </div>
+        </div>--%>
 
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hkyc" Value="" />
 

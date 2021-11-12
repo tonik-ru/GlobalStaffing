@@ -283,6 +283,7 @@
     <Content Include="ui\src\ContentTheme\1\header.txt" />
     <Content Include="ui\src\ContentTheme\1\logo-alt.png" />
     <Content Include="ui\src\ContentTheme\1\logo-color.png" />
+    <Content Include="ui\src\ContentTheme\1\logo-icon.png" />
     <Content Include="ui\src\ContentTheme\1\logo.png" />
     <Content Include="ui\src\ContentTheme\1\privacy.htm" />
     <Content Include="ui\src\ContentTheme\1\terms.htm" />
@@ -317,6 +318,7 @@
     <Content Include="ui\src\ContentTheme\2\favicon\ms-icon-70x70.png" />
     <Content Include="ui\src\ContentTheme\2\header.txt" />
     <Content Include="ui\src\ContentTheme\2\logo-alt.png" />
+    <Content Include="ui\src\ContentTheme\2\logo-icon.png" />
     <Content Include="ui\src\ContentTheme\2\logo.png" />
     <Content Include="ui\src\ContentTheme\2\privacy.htm" />
     <Content Include="ui\src\ContentTheme\2\terms.htm" />
@@ -1402,7 +1404,9 @@
     <Content Include="ui\src\components\Settings\Approvals.svelte" />
     <Content Include="ui\src\components\elements\Phone.svelte" />
     <Content Include="ui\src\components\elements\Image.svelte" />
-    <Content Include="ui\src\components\Header.svelte" />
+    <Content Include="ui\src\components\Header\CompanySwitch.svelte" />
+    <Content Include="ui\src\components\Header\Hamburger.svelte" />
+    <Content Include="ui\src\components\Header\Header.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -1449,6 +1453,7 @@
     <Folder Include="Views\Message\" />
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="ui\src\components\Header\services.ts" />
     <TypeScriptCompile Include="ui\src\components\loaders\FullpageLoader.ts" />
     <TypeScriptCompile Include="ui\src\components\Login\services.ts" />
     <TypeScriptCompile Include="ui\src\services\misc\getCountriesStates.ts" />
@@ -1456,6 +1461,7 @@
     <TypeScriptCompile Include="ui\src\services\utilities\dates.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\regex.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\storage.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\stores.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\validate.ts" />
   </ItemGroup>
   <PropertyGroup>

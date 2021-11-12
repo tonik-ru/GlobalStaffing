@@ -192,7 +192,7 @@
     on:click|preventDefault={clipboard!=""? ()=>handleClipboard() : undefined}
     {...$$restProps}
     >
-    {#if (icon != "" || coinCode != "") && (iconAlign == 'left' || iconOnly != undefined)}
+    {#if (icon != "" || coinCode != "") && (iconAlign == 'left' || iconAlign == 'center' || iconOnly != undefined)}
     <SvgIcon {icon} size={iconSize} {coinCode} {showCoinCode} {iconAlign} className="button-{size}{text==""?" iconOnly":""}" />
     {/if}
     {#if icon == "" || ((icon != "" || coinCode != "") && iconOnly == undefined)}{text}{/if}

@@ -9,6 +9,7 @@
   import { SvgIcon, Input } from '../../services/elements';
 
   export let className = "";
+  export let componentClass = "";
   export let element : string = '';
   export let child : string = ''; // child elements class name
   export let size : string = ''; // child elements class name
@@ -31,6 +32,8 @@
 
         let _element = getElement(element),
         _child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);
+        if (_child.length == 0) _child = _element && _element.querySelectorAll<HTMLElement>(`#${child}`);
+        if (_child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected
         _child && _child.forEach( element => {
             if (element.textContent.toLowerCase().indexOf(searchString.toLowerCase()) >= 0){
                 element.classList.remove("dn-i")
@@ -49,13 +52,13 @@
 
 <div class="bbSearch {className}">
   <div class="p-r">
-    <div class="searchIcon p-a ms-3 l-t50 ns ni">
+    <div class="searchIcon p-a ms-3 l-t50 ns ni z3">
       {#if isSearching}
         <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
       {:else}
         <SvgIcon icon="search-find" fill="grey" className="svg-16" />
       {/if}
     </div>
-    <Input type="text" autoFocus={autoFocus} size={size} id="recSearchA" componentClass="pl40"  bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
+    <Input type="text" autoFocus={autoFocus} size={size} id="recSearchA" componentClass="pl40 {componentClass}" bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
   </div>
 </div>

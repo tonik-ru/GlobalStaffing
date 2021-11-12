@@ -9,6 +9,8 @@
 	import KYC from './KYC.svelte'
 	import Storage from '../../services/utilities/storage'
 	import fullPageLoader from '../../components/loaders/FullpageLoader';
+	import {userLogoff} from './services'
+
 	/*
 	Public Enum eLoginStatus As Integer
 		None = 0
@@ -51,7 +53,6 @@
 
 	const settings = new Data().get("sessionSettings");
 	const storage = new Storage();
-	console.log(settings);
 	
 	let themeID = settings["theme"];
 
@@ -269,17 +270,14 @@
 		}
 	}
 
-	const userLogoff = async () => {
-		//PASS!
-		//Public Property lauc As String
-		//Public Property lld As String
-		passObj["lauc"] = storage.getCookie("lauc");
-		passObj["lld"] = storage.getCookie("lld");
-		const response = await fetch.POSTJSON("usersLogoff", passObj);
-		storage.deleteCookie("lauc");
-		loginObj = undefined;
-		location.reload();
-	}
+	// const userLogoff = async () => {
+	// 	passObj["lauc"] = storage.getCookie("lauc");
+	// 	passObj["lld"] = storage.getCookie("lld");
+	// 	const response = await fetch.POSTJSON("usersLogoff", passObj);
+	// 	storage.deleteCookie("lauc");
+	// 	loginObj = undefined;
+	// 	location.reload();
+	// }
 
 	const submit2FA = async () => {
 		passObj["twoFA"] = two2faCode;
@@ -349,9 +347,7 @@
 		userLogin(passObj);
 	}
 
-	const switchUser = async () => {
-		const response = await fetch.POSTJSON("usersLogoff", {switch:true});
-	}
+	
 
 
 </script>
@@ -461,7 +457,7 @@
 			{#if loginObj && companyList}
 			<div class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r shadow-normal">
 				<div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
-					<h6 class="mb0">Choose a Company</h6>
+					<h6 class="mb0">Choose a Customer</h6>
 					<div class="d-flex gap-2 mt-3 w100">
 						{#if companyList.groups.length > 0}
 							<Dropdown placeholder="Filter by Group" className="flex-1" forceDefault={[{"text":"All", "value":""}]} items={companyList.groups} bind:selectedValue={companyFilter}/>

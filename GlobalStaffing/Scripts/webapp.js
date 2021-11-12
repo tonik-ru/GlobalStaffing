@@ -2627,136 +2627,136 @@ function filterGroup(x) {
     }
 }
 
-function ham() {
-    if (isMobile && typeof goToSlide == "function") {
-        let el_hamTgl = x0(".hamTgl");
-        if (el_hamTgl.classList.contains("active")) {
-            el_hamTgl.classList.remove("active")
-            goToSlide(1);
-        } else {
-            el_hamTgl.classList.add("active")
-            goToSlide(0);
-        }
-    } else {
-        head.ready(["jquery"], function () {
-            let hamTgl = $(".hamTgl");
-            let page = $(".pageWrap");
-            let hamM = $(".hamM");
-            let hamO = $(".hamOverlay");
-            if (hamTgl.hasClass("active")) {
-                //hamM.removeClass("slideInLeft")
-                hamM.addClass("slideOutLeft");
-                setTimeout(function () {
-                    hamTgl.removeClass("active");
-                    hamM.hide();
-                    if (!isMobile) {
-                        hamO.hide();
-                    }
-                    hamM.removeClass("slideOutLeft");
+//function ham() {
+//    if (isMobile && typeof goToSlide == "function") {
+//        let el_hamTgl = x0(".hamTgl");
+//        if (el_hamTgl.classList.contains("active")) {
+//            el_hamTgl.classList.remove("active")
+//            goToSlide(1);
+//        } else {
+//            el_hamTgl.classList.add("active")
+//            goToSlide(0);
+//        }
+//    } else {
+//        head.ready(["jquery"], function () {
+//            let hamTgl = $(".hamTgl");
+//            let page = $(".pageWrap");
+//            let hamM = $(".hamM");
+//            let hamO = $(".hamOverlay");
+//            if (hamTgl.hasClass("active")) {
+//                //hamM.removeClass("slideInLeft")
+//                hamM.addClass("slideOutLeft");
+//                setTimeout(function () {
+//                    hamTgl.removeClass("active");
+//                    hamM.hide();
+//                    if (!isMobile) {
+//                        hamO.hide();
+//                    }
+//                    hamM.removeClass("slideOutLeft");
                 
-                   // document.body.removeEventListener('touchmove', hamScrollHandle, false);
-                    document.body.removeEventListener('click', hamHandleClick);
-                    $("body, html").removeClass("hideScrollBar");
-                }, 300);
+//                   // document.body.removeEventListener('touchmove', hamScrollHandle, false);
+//                    document.body.removeEventListener('click', hamHandleClick);
+//                    $("body, html").removeClass("hideScrollBar");
+//                }, 300);
 
-            } else {
-                hamTgl.addClass("active");
-                hamM.show();
-                if (!isMobile) {
-                    hamO.show();
-                }
-                //document.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
-                // Listen for scroll events
-                //document.body.addEventListener('touchmove', hamScrollHandle, { passive: false });
-                setTimeout(function () {
-                    document.body.addEventListener('click', hamHandleClick);
-                }, 50);
-                $("body, html").addClass("hideScrollBar");
-            }
-        });
-    }
-}
+//            } else {
+//                hamTgl.addClass("active");
+//                hamM.show();
+//                if (!isMobile) {
+//                    hamO.show();
+//                }
+//                //document.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
+//                // Listen for scroll events
+//                //document.body.addEventListener('touchmove', hamScrollHandle, { passive: false });
+//                setTimeout(function () {
+//                    document.body.addEventListener('click', hamHandleClick);
+//                }, 50);
+//                $("body, html").addClass("hideScrollBar");
+//            }
+//        });
+//    }
+//}
 
-var hamHandleClick = function (e2) {
-    var t = $(e2.target);
-    if (t && (t.hasClass("hamM") || t.closest(".hamM").length > 0)) {
-    } else {
-        document.body.removeEventListener('click', hamHandleClick);
-        ham();
-    }
-};
+//var hamHandleClick = function (e2) {
+//    var t = $(e2.target);
+//    if (t && (t.hasClass("hamM") || t.closest(".hamM").length > 0)) {
+//    } else {
+//        document.body.removeEventListener('click', hamHandleClick);
+//        ham();
+//    }
+//};
 
 function redirectStorage(url, key, val) {
     localStorage.setItem(key, val);
     window.location.replace(url);
 }
 
-function refreshHeadAmount() {
-    if (hLoggedIn != "") {
-        $.ajax({
-            type: "POST",
-            url: "/api/Site/availbalance?escrow=1&gas=1",
-            data: "",
-            success: function (data) {
+//function refreshHeadAmount() {
+//    if (hLoggedIn != "") {
+//        $.ajax({
+//            type: "POST",
+//            url: "/api/Site/availbalance?escrow=1&gas=1",
+//            data: "",
+//            success: function (data) {
 
-                let d_avbal = data.availableBalanceHTML;
-                var newAmount = 0;
-                if (d_avbal.match(/data-amount="(\d+)/)) {
-                    newAmount = d_avbal.match(/data-amount="(\d+)/)[1];
-                }
+//                let d_avbal = data.availableBalanceHTML;
+//                var newAmount = 0;
+//                if (d_avbal.match(/data-amount="(\d+)/)) {
+//                    newAmount = d_avbal.match(/data-amount="(\d+)/)[1];
+//                }
                 
-                var prevAmount = 0;
-                var extData = document.querySelector(".span_hdr_funds");
-                if (extData != undefined && extData.innerHTML.match(/data-amount="(\d+)/)) {
-                    prevAmount = extData.innerHTML.match(/data-amount="(\d+)/)[1];
-                }
+//                var prevAmount = 0;
+//                var extData = document.querySelector(".span_hdr_funds");
+//                if (extData != undefined && extData.innerHTML.match(/data-amount="(\d+)/)) {
+//                    prevAmount = extData.innerHTML.match(/data-amount="(\d+)/)[1];
+//                }
 
-                document.querySelectorAll(".span_hdr_funds").forEach(function (el) { el.innerHTML = d_avbal });
+//                document.querySelectorAll(".span_hdr_funds").forEach(function (el) { el.innerHTML = d_avbal });
 
-                if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
-                    head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
-                        GrowlNotification.notify({
-                            title: langdict.gl_BalanceUpdated,
-                            description: langdict.gl_balancenew + ': <b>' + formatter(newAmount) + "</b>.<br/><span class='smaller'>" + langdict.gl_balanceold +": " + formatter.format(prevAmount) + "</span>",
-                            type: 'alert',
-                            image: {
-                                visible: true,
-                                customImage: '/Scripts/growl/img/warning-outline.svg'
-                            },
-                            position: 'top-right',
-                            closeTimeout: 4500,
-                        });
-                        let src = '/ui/src/content/money.mp3';
-                        let audio = new Audio(src);
-                        audio.volume = 0.5;
-                        audio.play();
-                    });
+//                if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
+//                    head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
+//                        GrowlNotification.notify({
+//                            title: langdict.gl_BalanceUpdated,
+//                            description: langdict.gl_balancenew + ': <b>' + formatter(newAmount) + "</b>.<br/><span class='smaller'>" + langdict.gl_balanceold +": " + formatter.format(prevAmount) + "</span>",
+//                            type: 'alert',
+//                            image: {
+//                                visible: true,
+//                                customImage: '/Scripts/growl/img/warning-outline.svg'
+//                            },
+//                            position: 'top-right',
+//                            closeTimeout: 4500,
+//                        });
+//                        let src = '/ui/src/content/money.mp3';
+//                        let audio = new Audio(src);
+//                        audio.volume = 0.5;
+//                        audio.play();
+//                    });
 
-                }
+//                }
 
-                if (data.escrowBalanceHTML && window.location.pathname.indexOf("wallets") > -1) {
-                    gasPrices(data);
-                }
+//                if (data.escrowBalanceHTML && window.location.pathname.indexOf("wallets") > -1) {
+//                    gasPrices(data);
+//                }
 
-                // check for approval requests
-                if (data.transactionApprovals.length > 0) {
-                    appRulesNotice();
-                }
-                //prevAmount = newAmount
+//                // check for approval requests
+//                if (data.transactionApprovals.length > 0) {
+//                    appRulesNotice();
+//                }
+//                //prevAmount = newAmount
 
-            },
-            error: function (data) {
-                if (data.responseText == "Session Expired" || data.responseText == '{"Message":"Session Expired"}') {
-                    if (isMobile) {
-                        window.location.href = "/?logoff=1";
-                    } else {
-                        window.location.href = "/Login?timeout=1";
-                    }
-                }
-            }
-        });
-    }
-}
+//            },
+//            error: function (data) {
+//                if (data.responseText == "Session Expired" || data.responseText == '{"Message":"Session Expired"}') {
+//                    if (isMobile) {
+//                        window.location.href = "/?logoff=1";
+//                    } else {
+//                        window.location.href = "/Login?timeout=1";
+//                    }
+//                }
+//            }
+//        });
+//    }
+//}
 
 function appendPendingStatus() {
     $("#transactionsView .gridRow").each(function(idx, row) {
@@ -6742,9 +6742,9 @@ head.ready(["jquery"], function () {
         }
     });
 
-    var headAmountTmr = setInterval(function () {
-        refreshHeadAmount();
-    }, 30 * 1000);
+    //var headAmountTmr = setInterval(function () {
+    //    refreshHeadAmount();
+    //}, 30 * 1000);
 
     hoverContextMenus();
 

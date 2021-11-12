@@ -143,6 +143,7 @@ a.bbLink:hover {text-decoration: underline;}
 .maxw50 { max-width: 50% !important; }
 .maxw40 { max-width: 40% !important; }
 .maxw30 { max-width: 30% !important; }
+.maxw25 { max-width: 25% !important; }
 .maxw20 { max-width: 20% !important; }
 .maxw10 { max-width: 10% !important; }
 
@@ -333,6 +334,7 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
 .tt-c { text-transform:capitalize !important;}
 .td-u { text-decoration: underline !important; }
+.td-n { text-decoration: none !important; }
 
 .form-label {font-size: 85%; color: var(--text-muted); font-weight: 600; display: block;}
 
@@ -405,6 +407,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .b-r-tr10 { border-top-right-radius: 10px !important; }
 .b-r-bl10 { border-bottom-left-radius: 10px !important; }
 .b-r-br10 { border-bottom-right-radius: 10px !important; }
+.br-100 {border-radius: 100px; }
 
 .b-h {border-color: transparent !important;}
 .b-1 { border: 1px solid var(--border-color); }
@@ -432,6 +435,8 @@ img.img-40 { width:40px !important; height:40px !important;}
 /* shadows */
 .shadow-normal { box-shadow: var(--shadow-normal); }
 .shadow-popup { box-shadow: var(--shadow-popup); }
+.shadow-menu { box-shadow: var(--shadow-menu); }
+.shadow-ticket { box-shadow: var(--shadow-ticket); }
 .ss { box-shadow: var(--shadow-ss); }
 .shadow_s { box-shadow: var(--shadow-s); }
 .shadow_m { box-shadow: var(--shadow-m); }
@@ -459,7 +464,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bg-danger-text { color:var(--bg-danger-text);}
 .bg-warning-text { color:var(--bg-warning-text);}
 .bg-success-text { color:var(--bg-success-text);}
-body .bg-blur { background: rgba(250, 250, 250, 0.95); /* adds in webapp_low */ }
+body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !important; }/* adds in webapp_low */ 
 
 /* icons */
 .svg-success-circle { position:relative;}
@@ -511,6 +516,7 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .btn.btn-widi { padding-left: 20px; padding-right: 20px; }
 
 .btn svg {width:14px; height:14px; position:relative; vertical-align:middle; margin-right:5px;}
+.btn.iconOnly svg {margin:0;}
 .btn-xxs svg { width: 10px; height: 10px; margin: 1px 0 0 4px; }
 .btn-xxxs svg { width: 10px; height: 10px; margin: 1px 0 0 4px;}
 

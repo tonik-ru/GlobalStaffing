@@ -7,6 +7,7 @@ import App from './components/App.svelte';
 import Storage from './services/utilities/storage';
 import Data from './services/utilities/data';
 import _ from './services/utilities/languages';
+import { sessionSettings } from './services/utilities/stores'
 
 let findIncluded = document.querySelectorAll("div[id^='bbaSvelte-']");
 let exportApps = [];
@@ -14,12 +15,18 @@ let app : any;
 let componentName : any;
 let firstLoad = true;
 
+const getSessionSettings = async () => {
+	let set = await new Data().download("sessionSettings", { availableFunds: true, escrow: true });
+	sessionSettings.update(value => value = set);
+	return set;
+}
+
 const handleInit = async () => {
 	if (!firstLoad) return;
 
 	// HANDLE SETTINGS
 	
-	let settings = await new Data().download("sessionSettings");
+	let settings = await getSessionSettings();
 
 	// HANDLE LANGUAGES
 	let storeddictDt = localStorage.getItem("dictDt") && localStorage.getItem("dictDt") != null && localStorage.getItem("dictDt") != "undefined" ? localStorage.getItem("dictDt") : undefined;
@@ -31,7 +38,24 @@ const handleInit = async () => {
 		console.log("downloading dictionary");
 		await _.LoadLanguage(true);
 	}
+
+
+	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
+	let refreshTmr;
+	let wait = ms => new Promise(r => setTimeout(r, ms));
+	let repeat = 
+		(ms, func) => new Promise(
+			r => (
+				refreshTmr = setInterval(func, ms), 
+				wait(ms).then(r)
+			)
+		);
+	repeat(30000, () => {
+		if (settings && !settings.isLoggedIn) { clearInterval(refreshTmr); return false}
+		Promise.all([getSessionSettings()]);
+	});
 }
+
 
 const runApp = async () => {
 	await handleInit();

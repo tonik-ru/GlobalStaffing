@@ -63,6 +63,7 @@ Public Class Visitor
                 Dim C As Web.HttpCookie = HttpContext.Current.Request.Cookies("lauc")
                 If C IsNot Nothing Then
                     C = New Web.HttpCookie("lauc")
+                    C.HttpOnly = False
                     C.Path += ";SameSite=Strict"
                     C.Expires = Now.AddDays(-1)
                     HttpContext.Current.Response.Cookies.Add(C)
@@ -143,6 +144,7 @@ Public Class Visitor
                     Dim C As Web.HttpCookie = HttpContext.Current.Request.Cookies("lauc")
                     If C IsNot Nothing Then
                         C = New Web.HttpCookie("lauc")
+                        C.HttpOnly = False
                         C.Path += ";SameSite=Strict"
                         C.Expires = Now.AddDays(-1)
                         HttpContext.Current.Response.Cookies.Add(C)
@@ -186,6 +188,7 @@ Public Class Visitor
 
             Dim C As HttpCookie
             C = New Web.HttpCookie("lauc")
+            C.HttpOnly = False
             C.Path += ";SameSite=Strict"
             C.Expires = Now.AddDays(-1)
             HttpContext.Current.Response.Cookies.Add(C)
@@ -437,6 +440,7 @@ Public Class Visitor
             End If
 
             Dim C3 As New Web.HttpCookie("lld")
+            C3.HttpOnly = False
             C3.Path += ";SameSite=Strict"
             C3.Value = Common.Encrypt(Now.ToString & "~" & User.ID)
             C3.Expires = Now.AddMonths(6)

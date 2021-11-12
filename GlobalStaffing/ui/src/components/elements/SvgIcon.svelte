@@ -90,6 +90,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 <span class="d-flex i-vc nowrap">
   {#key icon}
   <svg
+  data-cache="disabled"
   data-src="{_source}{icon}.svg"
   data-unique-ids="disabled"
   data-css-scoping="disabled"
@@ -103,6 +104,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 {:else}
 {#key icon}
   <svg
+  data-cache="disabled"
     data-src="{_source}{icon}.svg"
     data-unique-ids="disabled"
     data-css-scoping="disabled"

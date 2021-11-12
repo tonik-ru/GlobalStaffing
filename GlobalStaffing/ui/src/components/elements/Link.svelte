@@ -37,21 +37,24 @@
 		});
   }
 
+  let hasSlots = $$slots.default != undefined ? true : false;
 </script>
 
 
 <a
-  class="bbLink text-{linkColor} {className}"
+  class="bbLink text-{linkColor} {className} {!text && !hasSlots ? "td-n" : ""}"
   {href}
   target={target ? target : undefined}
   on:click|stopPropagation={modal ? ()=>handleModal() : undefined}
   on:click|stopPropagation={onClick}
   {...$$restProps}>
-    {#if icon != '' && (iconAlign == 'left' || iconAlign == "both-side") }
+    {#if icon != '' && (iconAlign == 'left' || iconAlign == "center") }
       <SvgIcon {icon} size={iconSize} {iconAlign}/>
-      {text}
-      <slot/>
-    {:else if icon != '' && (iconAlign == 'right' || iconAlign == "both-side")}
+      {#if text || hasSlots}
+        {text}
+        <slot/>
+      {/if}
+    {:else if icon != '' && (iconAlign == 'right')}
       {text}
       <slot/>
       <SvgIcon {icon} size={iconSize} {iconAlign}/>
