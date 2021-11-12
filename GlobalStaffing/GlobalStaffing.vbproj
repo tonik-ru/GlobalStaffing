@@ -283,7 +283,7 @@
     <Content Include="ui\src\ContentTheme\1\header.txt" />
     <Content Include="ui\src\ContentTheme\1\logo-alt.png" />
     <Content Include="ui\src\ContentTheme\1\logo-color.png" />
-    <Content Include="ui\src\ContentTheme\1\logo-icon.png" />
+    <Content Include="ui\src\ContentTheme\1\logo-icon.svg" />
     <Content Include="ui\src\ContentTheme\1\logo.png" />
     <Content Include="ui\src\ContentTheme\1\privacy.htm" />
     <Content Include="ui\src\ContentTheme\1\terms.htm" />
@@ -318,7 +318,7 @@
     <Content Include="ui\src\ContentTheme\2\favicon\ms-icon-70x70.png" />
     <Content Include="ui\src\ContentTheme\2\header.txt" />
     <Content Include="ui\src\ContentTheme\2\logo-alt.png" />
-    <Content Include="ui\src\ContentTheme\2\logo-icon.png" />
+    <Content Include="ui\src\ContentTheme\2\logo-icon.svg" />
     <Content Include="ui\src\ContentTheme\2\logo.png" />
     <Content Include="ui\src\ContentTheme\2\privacy.htm" />
     <Content Include="ui\src\ContentTheme\2\terms.htm" />
