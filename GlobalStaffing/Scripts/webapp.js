@@ -1788,13 +1788,13 @@ function gsContextMenu(element, event, option) {
                     if (context.offset().left < 0 || context.offset().left <= 150) {
                         context.addClass("right");
                     }
-                    let headerH = document.querySelector(".main_hdr").clientHeight;
+                    //let headerH = document.querySelector(".main_hdr").clientHeight;
                     function setMenuTopPosition(topPos) {
                         context.css({ "top": topPos + "px" });
                         
-                        if (context.offset().top < headerH) {
-                            context.css({ "top": (topPos - context.offset().top) + headerH + "px" });
-                        }                      
+                        //if (context.offset().top < headerH) {
+                        //    context.css({ "top": (topPos - context.offset().top) + headerH + "px" });
+                        //}                      
                     }
 
                     const openPos = context.attr("data-open-pos") || "";
@@ -3773,9 +3773,9 @@ function switchTabsClick(a, parent, scroll) {
         if (scr == true) {
             if (typeof sub != "undefined" && sub != "") {
                 let elP = document.getElementById(sub).offsetTop;
-                let headerH = x0(".main_hdr").offsetHeight || 0;
+                //let headerH = x0(".main_hdr").offsetHeight || 0;
                 window.scrollTo({
-                    top: elP + headerH - 76,
+                    top: elP - 76,
                     behavior: "instant"
                 });
             }

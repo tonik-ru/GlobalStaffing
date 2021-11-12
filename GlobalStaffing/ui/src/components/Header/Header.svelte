@@ -80,7 +80,7 @@
 	<div class="hdrPh w100 p-r z1"></div>
 	{/if}
 	<header class="w100 d-flex align-items-center bg-blur {scrollY < 90 ? "p-r" : "p-f sticky"} {hamburgerActive ? "hamActive" : ""}" >
-		<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo" src='/ui/src/contenttheme/1/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>
+		<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo" src='/ui/src/contenttheme/{settings["theme"]}/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>
 		<div class="container">
 			<div class="d-flex justify-content-start gap-2">
 				<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive={hamburgerActive} menus={menus} />
