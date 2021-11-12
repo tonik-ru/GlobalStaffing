@@ -33,7 +33,7 @@
     export let onInput = undefined;
     export let onKeyPress = undefined;
     export let onKeyUp = undefined;
-    export let ref = null;
+    export let ref = undefined;
     export let required = undefined; // checks if exist or "silent" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
     export let autoFocus = false;
@@ -54,7 +54,7 @@
     /* DATE TYPE - IMPORT CALENDAR */
     let isDate = false;
     let tinyDatePicker = null;
-    if (type == "date" || (ref != null && ref.ariaCurrent == "date") || isDate) {
+    if (type == "date" || (ref && ref.ariaCurrent == "date") || isDate) {
         isDate = true;
         type = "text"; // resets to text because if date type, browser will force its own calendar component
         if (value && !value.startsWith("000")) {
