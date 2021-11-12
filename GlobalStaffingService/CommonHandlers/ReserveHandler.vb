@@ -27,8 +27,6 @@ Public Class ReserveHandler
 
 
     Protected Overrides Async Function RunAsync() As Task
-        Return
-
 
         'Try
         '    ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
@@ -134,7 +132,6 @@ Public Class ReserveHandler
 
         Dim ruleWallets = GetPoolWallets(p, r) _
             .Where(Function(x) x.ID <> consolidationWallet.ID) _
-            .Where(Function(x) Not pendingFromWallets.Contains(x.address)) _
             .OrderByDescending(Function(x) x.Balance) _
             .ToList()
 
@@ -144,6 +141,7 @@ Public Class ReserveHandler
 
         For Each w In ruleWallets
             For Each rcr In r.ConsolidationRules
+                If pendingFromWallets.Contains(w.address) Then Continue For
                 If Not ConsolidationRuleMeetsConditions(p, r, consolidationWallet, w, rcr, gasFeePercent, collectedAmount, bbRest) Then Continue For
 
                 collectedAmount += w.Balance
@@ -192,13 +190,13 @@ Public Class ReserveHandler
                 End If
 
                 For Each r In p.ReserveRules
-                    Dim convReq = Await GetConsolidationsTransferRequests(p, r)
+                    Dim convReq = Await GetTransferRequestsToMasterWallet(p, r)
+                    transferReqToMasterWallet.AddRange(convReq)
                     transferReq.AddRange(convReq)
                 Next
 
                 For Each r In p.ReserveRules
-                    Dim convReq = Await GetTransferRequestsToMasterWallet(p, r)
-                    transferReqToMasterWallet.AddRange(convReq)
+                    Dim convReq = Await GetConsolidationsTransferRequests(p, r)
                     transferReq.AddRange(convReq)
                 Next
 
@@ -286,6 +284,8 @@ Public Class ReserveHandler
 
         For Each w In ruleWallets
             For Each rcr In rules
+                If pendingFromWallets.Contains(w.address) Then Continue For
+
                 Dim amountCoin = Await GetAmountToConvertToMasterWallet(p, r, w, rcr, gasFeePercent, collectedAmount, bbRest)
                 If amountCoin <= 0 Then Continue For
 
@@ -337,7 +337,7 @@ Public Class ReserveHandler
         Logger.Log($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
 
         Dim reader = New AppSettingsReader()
-        Dim customerId = CInt(reader.GetValue("ConsolidationCustomerId", GetType(Integer)))
+        Dim customerId = ReservePoolMgr.GetConsolidationCustomerId()
         Dim dstProfileId = CInt(reader.GetValue("ConsolidationDestinationProfileID", GetType(Integer)))
         Dim fromAmount = If(tr.SendFullAmount, -100, tr.AmountCoin)
         Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(tr.FromWallet.coinCode, "USD", tr.AmountCoin)
@@ -384,32 +384,34 @@ Public Class ReserveHandler
         End If
         Await ReservePoolMgr.SetWalletBalanceV2(tr.FromWallet, tr.FromWallet.WalletBalance).ConfigureAwait(False)
 
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
+        ' now this should be added in PendingTransactionHandler
 
-        Dim ar = New AccountingRegisterItem With
-        {
-            .RecorderType = eDocumentType.ReserveConsolidation,
-            .RecorderId = ctxId,
-            .AccountIdDt = aps.GetByCode("3").Id,
-            .AccountIdCt = aps.GetByCode("1").Id,
-            .CustomerIdDt = customerId,
-            .CustomerIdCt = customerId,
-            .AmountFiat = amountFiat,
-            .CoinIdDt = (Await cs.GetByCodeAsync(tr.FromWallet.coinCode)).Id,
-            .CoinIdCt = (Await cs.GetByCodeAsync(tr.FromWallet.coinCode)).Id,
-            .AmountCoinDt = tr.AmountCoin,
-            .AmountCoinCt = tr.AmountCoin,
-            .WalletTypeDt = eWalletType.ReserveWallet,
-            .WalletIdDt = tr.FromWallet.ID,
-            .WalletAddressDt = tr.FromWallet.address,
-            .WalletTypeCt = eWalletType.ReserveWallet,
-            .WalletIdCt = tr.FromWallet.ID,
-            .WalletAddressCt = tr.FromWallet.address,
-            .TransferReason = tr.TransferReason
-        }
+        'Dim cs = ServiceFactory.GetCoinService()
+        'Dim aps = ServiceFactory.GetAccountingPlanService()
 
-        Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
+        'Dim ar = New AccountingRegisterItem With
+        '{
+        '    .RecorderType = eDocumentType.ReserveConsolidation,
+        '    .RecorderId = ctxId,
+        '    .AccountIdDt = aps.GetByCode("3").Id,
+        '    .AccountIdCt = aps.GetByCode("1").Id,
+        '    .CustomerIdDt = customerId,
+        '    .CustomerIdCt = customerId,
+        '    .AmountFiat = amountFiat,
+        '    .CoinIdDt = (Await cs.GetByCodeAsync(tr.FromWallet.coinCode)).Id,
+        '    .CoinIdCt = (Await cs.GetByCodeAsync(tr.FromWallet.coinCode)).Id,
+        '    .AmountCoinDt = tr.AmountCoin,
+        '    .AmountCoinCt = tr.AmountCoin,
+        '    .WalletTypeDt = eWalletType.ReserveWallet,
+        '    .WalletIdDt = tr.FromWallet.ID,
+        '    .WalletAddressDt = tr.FromWallet.address,
+        '    .WalletTypeCt = eWalletType.ReserveWallet,
+        '    .WalletIdCt = tr.FromWallet.ID,
+        '    .WalletAddressCt = tr.FromWallet.address,
+        '    .TransferReason = tr.TransferReason
+        '}
+
+        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
 
         Logger.Log($"ReserveHandler.ProcessTransferRequest.Done", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} created CTX: {ctxId}, txid: {txId}")
     End Function

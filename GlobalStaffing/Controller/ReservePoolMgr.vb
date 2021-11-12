@@ -6,6 +6,7 @@ Imports Soss.Client
 
 Public Class ReservePoolMgr
     Private Shared sharedLock As New Object
+    Private Shared _consolidationCustomerId As Integer
     Public Const CacheName As String = "globalStaffing"
 
 
@@ -18,6 +19,15 @@ Public Class ReservePoolMgr
             Return New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
         End Get
     End Property
+
+    Public Shared Function GetConsolidationCustomerId() As Integer
+        If _consolidationCustomerId = 0 Then
+            Dim reader = New AppSettingsReader()
+            _consolidationCustomerId = CInt(reader.GetValue("ConsolidationCustomerId", GetType(Integer)))
+        End If
+        Return _consolidationCustomerId
+    End Function
+
 
     '<Obsolete("no more reserves", False)>
     Public Shared Function LoadAsync() As Threading.Tasks.Task(Of List(Of GlobalStaffing.ReservePool))
@@ -333,7 +343,7 @@ Public Class ReservePoolMgr
     Public Shared Async Function GetDefaultReserveWallet(poolId As Integer) As Task(Of ReserveWallet)
         'do not pass pool here. it may contain incomplete wallets data
         Dim pool = Await ReservePoolAsync(poolId, "USDC", "ETH")
-        Dim mainUsdcWallet = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = "eth" AndAlso x.network.ToLower() = "eth") _
+        Dim mainUsdcWallet = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = "usdc" AndAlso x.network.ToLower() = "eth") _
            .OrderBy(Function(x) x.ID) _
            .FirstOrDefault()
         Return mainUsdcWallet
