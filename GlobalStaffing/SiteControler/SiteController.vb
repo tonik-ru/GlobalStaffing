@@ -623,6 +623,12 @@ Public Class SiteController
         Return restTransactions.SaveSelectedInvoicePayment(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.OpenAuthAttribute>
+    Public Function GetTransactions(<FromBody> req As GetTransactionsInput) As HttpResponseMessage
+        Return restTransactions.GetTransactions(Request, req)
+    End Function
+
 #End Region
 
 #Region "Transfer"
