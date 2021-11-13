@@ -721,9 +721,15 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.OpenAuth>
+    <Controller.Auth.UserAuthAttribute>
     Public Function saveKYCdoc() As HttpResponseMessage
         Return restUsers.SaveKYCdoc(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getAccounts() As HttpResponseMessage
+        Return restUsers.Accounts(Request)
     End Function
 
 

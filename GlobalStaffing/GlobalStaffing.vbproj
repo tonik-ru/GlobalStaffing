@@ -1014,6 +1014,7 @@
     <Compile Include="Controller\Objects\Dto\GetInvoicesResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetTransactionsInput.vb" />
     <Compile Include="Controller\Objects\Dto\LoginInput.vb" />
     <Compile Include="Controller\Objects\Dto\LoginResult.vb" />
     <Compile Include="Controller\Objects\Dto\LogoffInput.vb" />
@@ -1029,6 +1030,7 @@
     <Compile Include="Controller\Objects\Dto\SessionSettingsResult.vb" />
     <Compile Include="Controller\Objects\Dto\StatesByCountryInput.vb" />
     <Compile Include="Controller\Objects\Dto\StatesByCountryResult.vb" />
+    <Compile Include="Controller\Objects\Dto\TransactionView1.vb" />
     <Compile Include="Controller\Objects\Dto\twoFA.vb" />
     <Compile Include="Controller\Objects\GiftCard.vb" />
     <Compile Include="Controller\GiftCards\BitPayGiftCardProvider.vb" />

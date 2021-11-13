@@ -184,14 +184,27 @@ Public Class Account
         Internal = 2
     End Enum
 
-    <Serializable>
-    Public Class AccountView1
+    Public Class AccountView3
         Public Property id As Integer
         Public Property name As String
         Public Property address As String
         Public Property coinCode As String
         Public Property network As String
         Public Property type As eAccountType
+
+        Public Sub New()
+        End Sub
+        Public Sub New(Source As Account)
+            id = Source.ID
+            name = Source.DisplayNameShort
+            address = Source.Address
+            coinCode = Source.CoinCode
+            network = Source.Network
+        End Sub
+    End Class
+    Public Class AccountView1
+        Inherits AccountView3
+
         Public Property balanceText As String
         Public Property isDefault As Boolean
         Public Property displayOrder As Integer
@@ -199,29 +212,91 @@ Public Class Account
         Public Sub New()
         End Sub
         Public Sub New(Source As Account, ActiveCustomer As Customer)
+            MyBase.New(Source)
+
             ID = Source.ID
             Name = Source.DisplayNameShort
             Address = Source.Address
             CoinCode = Source.CoinCode
             Network = Source.Network
-            IsDefault = (Source.Type = eAccountType.IncomeWallet)
-            DisplayOrder = Source.DisplayOrder
-            BalanceText = CoinText(ActiveCustomer)
+            isDefault = (Source.Type = eAccountType.IncomeWallet)
+            displayOrder = Source.DisplayOrder
+            balanceText = CoinText(ActiveCustomer)
         End Sub
 
         Public Function CoinText(ActiveCustomer As Customer) As String
             Dim coin As CryptoCoin
-            If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, Me.CoinCode & "-" & Me.Network, True) = 0) Then
-                coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(Me.CoinCode, Me.Network)
+            If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, Me.coinCode & "-" & Me.network, True) = 0) Then
+                coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(Me.coinCode, Me.network)
             Else
                 coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
             End If
 
-            Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.Address, coin.CoinCode)
+            Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.address, coin.CoinCode)
             Dim balance As Decimal = item.availableFiat
             Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
             Return FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
         End Function
     End Class
+
+    Public Class AccountView2
+        Inherits AccountView1
+
+        Public Property investType As eInvestAccountType
+        Public Property investAPR As Decimal
+        Public Property autoInvest As Boolean
+        Public Property appID As Integer
+        Public Property GroupID As Integer
+        Public Property plaidID As Integer
+        Public Property favorite As Boolean
+        Public Property checkBalance As Boolean
+        Public Property balanceLastCheckDt As DateTime
+        Public Property balanceLastError As String
+        Public Property bbWallet As String
+        Public Property bbCoinCode As String
+        Public Property secretKeyExposed As Boolean
+
+        Public Property typeName As String
+        Public Property displayName As String
+        Public Property displayNameShort As String
+        Public Property blockchainExternalURL As String
+        Public Property blockchainInternalURL As String
+        Public Property isTransferAllowed As Boolean
+        Public Property isPaymentAllowed As Boolean
+        Public Property isDepositAllowed As Boolean
+        Public Property isBB As Boolean
+
+        Public Sub New()
+        End Sub
+
+        Public Sub New(Source As Account, ActiveCustomer As Customer)
+            MyBase.New(Source, ActiveCustomer)
+
+            investType = Source.InvestType
+            investAPR = Source.InvestAPR
+            autoInvest = Source.AutoInvest
+            appID = Source.AppID
+            GroupID = Source.GroupID
+            plaidID = Source.PlaidID
+            favorite = Source.Favorite
+            checkBalance = Source.CheckBalance
+            balanceLastCheckDt = Source.BalanceLastCheckDt
+            balanceLastError = Source.BalanceLastError
+            bbWallet = Source.bbWallet
+            bbCoinCode = Source.bbCoinCode
+            secretKeyExposed = Source.secretKeyExposed
+
+            typeName = Source.TypeName
+            displayName = Source.DisplayName
+            displayNameShort = Source.DisplayNameShort
+            blockchainExternalURL = Source.BlockchainURL(eBlockChain.External)
+            blockchainInternalURL = Source.BlockchainURL(eBlockChain.Internal)
+            isTransferAllowed = Source.IsTransferAllowed
+            isPaymentAllowed = Source.IsPaymentAllowed
+            isDepositAllowed = Source.IsDepositAllowed
+            isBB = Source.IsBB
+        End Sub
+    End Class
+
 End Class
 

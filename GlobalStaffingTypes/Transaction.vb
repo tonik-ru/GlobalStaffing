@@ -68,7 +68,7 @@
         End If
         ActiveTransactions = 0 'Common.ConvertInteger(R("activeTransactions"))
         inv = Nothing
-        If externalPrivateInvoiceID > 0 Then
+        If externalPrivateInvoiceID > 0 AndAlso CN IsNot Nothing Then
             inv = New GlobalStaffing.InvoiceBase()
             inv.Load(CN, externalPrivateInvoiceID, 0)
         End If

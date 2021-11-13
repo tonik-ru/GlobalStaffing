@@ -62,8 +62,6 @@ Public Class restTransactions
     End Function
 
     Public Shared Function GetInvoices(Request As HttpRequestMessage, req As GetInvoicesInput) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
         Dim id As Integer = req.id '  Val(ReqParams("id"))
         Dim details As Boolean = req.details ' Val(ReqParams("details"))
 
@@ -415,6 +413,45 @@ Public Class restTransactions
         DB.ExecuteDT(CN, "spSaveInvoiceSelectedPaymentMethod", params.ToArray)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function GetTransactions(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As List(Of TransactionView1)
+
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        If req.recentOnly Then
+            params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
+            params.Add(New SqlParameter("@type", -1))
+            params.Add(New SqlParameter("@recCount", 30))
+        Else
+            Throw New Exception("Search Condition Missing")
+        End If
+
+        Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
+        DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+
+        output = DS.Tables(0).Select.Where(Function(r)
+                                               If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
+                                                   'floating wallet archive transaction
+                                                   Return False
+                                               Else
+                                                   Return True
+                                               End If
+                                           End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r)).Where(Function(x)
+                                                                                                                               If req.recentOnly AndAlso x.Account Is Nothing Then
+                                                                                                                                   Return False
+                                                                                                                               Else
+                                                                                                                                   Return True
+                                                                                                                               End If
+                                                                                                                           End Function).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 End Class

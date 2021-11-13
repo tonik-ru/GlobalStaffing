@@ -632,6 +632,7 @@ Public Class restUsers
     End Function
 
     Public Shared Function SaveKYCdoc(Request As HttpRequestMessage) As HttpResponseMessage
+        Throw New Exception("CODE NOT READY")
         If Not Request.Content.IsMimeMultipartContent() Then
             Throw New Http.HttpResponseException(Net.HttpStatusCode.UnsupportedMediaType)
         End If
@@ -712,7 +713,14 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function Accounts(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
+        Dim output = ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView2(x, ActiveCustomer)).ToList
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
     '---------------------------------------
 

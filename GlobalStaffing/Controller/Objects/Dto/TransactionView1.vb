@@ -1,0 +1,277 @@
+﻿Public Class TransactionView1
+    Public Property ID As Integer
+    Public Property scheduleID As Integer
+    Public Property profileID As Integer
+    Public Property fromAddress As String
+    Public Property toAddress As String
+    Public Property fromCoinCode As String
+    Public Property toCoinCode As String
+    Public Property fromAmount As Decimal
+    Public Property fromAmountFiat As Decimal
+    Public Property toAmount As Decimal
+    Public Property toAmountFiat As Decimal
+    Public Property txID As String
+    Public Property confirmStatus As eTransactionStatus
+    Public Property confirmDate As Date
+    Public Property type As eTransactionType
+    Public Property createDate As Date
+    Public Property notes As String
+    Public Property externalPrivateInvoiceID As Integer
+    Public Property name As String
+    Public Property description As String
+    Public Property invoice As String
+    Public Property po As String
+    Public Property transactionSpeed As eTransferSpeed
+    Public Property profileType As Integer
+    Public Property exchangeTicketID As Integer
+    Public Property WithdrawInvoiceID As String
+    Public Property exchangePauseReason As Integer
+    Public Property estimateFee As Decimal
+    Public Property network As String
+    Public Property reserveCount As Integer
+    Public Property cancelBy As Integer
+    Public Property Details As List(Of TransactionDetail)
+    Public Property fromWalletBB As String
+    Public Property toWalletBB As String
+    Public Property txIDBB As String
+    Public Property confirmStatusBB As eTransactionStatus
+    Public Property lastError As String
+    Public Property detailError As String
+    Public Property withdrawBankName As String
+    Public Property exchangeData As String
+    Public Property timeToComplete As Long
+    Public Property withdrawExchangeID As Integer
+    Public Property agreement As String
+    Public Property subTotal As Decimal
+    Public Property runningBalance As Decimal
+    Public Property toGroupID As Integer
+    Public Property fromGroupID As Integer
+
+    Public Property feeStatus As eTransactionStatus
+    Public Property gasStatus As eTransactionStatus
+
+    Public Property Account As Account.AccountView3
+
+    Public Property processState As Integer
+    Public Property processStateText As String
+    Public Property etaText As String
+    Public Property allowCancel As Boolean
+    Public Property inputNeeded As Boolean
+    Public Property inputResetNeeded As Boolean
+
+    Public Sub New()
+    End Sub
+
+    Public Sub New(ActiveCustomer As Customer, R As DataRow)
+        id = GlobalStaffing.Common.ConvertInteger(R("id"))
+        ScheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
+        profileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
+        fromAddress = GlobalStaffing.Common.ConvertString(R("fromWallet"))
+        toAddress = GlobalStaffing.Common.ConvertString(R("toWallet"))
+        fromCoinCode = GlobalStaffing.Common.ConvertString(R("fromCoinCode"))
+        toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
+        fromAmount = GlobalStaffing.Common.ConvertDecimal(R("fromAmount"))
+        fromAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("fromAmountFiat"))
+        toAmount = GlobalStaffing.Common.ConvertDecimal(R("toAmount"))
+        toAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("toAmountFiat"))
+        txID = GlobalStaffing.Common.ConvertString(R("txID"))
+        confirmStatus = GlobalStaffing.Common.ConvertInteger(R("confirmStatus"))
+        confirmDate = GlobalStaffing.Common.ConvertDate(R("confirmDate"))
+        type = GlobalStaffing.Common.ConvertInteger(R("type"))
+        createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
+        notes = GlobalStaffing.Common.ConvertString(R("notes"))
+        externalPrivateInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPrivateInvoiceID"))
+        If R.Table.Columns.Contains("name") Then
+            name = GlobalStaffing.Common.ConvertString(R("name"))
+        End If
+        description = R("description").ToString
+        invoice = GlobalStaffing.Common.ConvertString(R("invoice"))
+        po = GlobalStaffing.Common.ConvertString(R("po"))
+        transactionSpeed = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
+        If R.Table.Columns.Contains("profileType") Then
+            profileType = GlobalStaffing.Common.ConvertInteger(R("profileType"))
+        End If
+        exchangeTicketID = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
+        WithdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
+        exchangePauseReason = GlobalStaffing.Common.ConvertInteger(R("exchangePauseReason"))
+        estimateFee = Common.ConvertDecimal(R("estimateFee"))
+        Network = Common.ConvertString(R("network"))
+        If R.Table.Columns.Contains("reserveCount") Then
+            reserveCount = Common.ConvertInteger(R("reserveCount"))
+        End If
+        cancelBy = Common.ConvertDecimal(R("cancelBy"))
+        lastError = Left(R("lastError").ToString, 200)
+        detailError = Left(R("detailError").ToString, 200)
+        withdrawBankName = R("withdrawBankName").ToString
+        exchangeData = R("exchangeData").ToString
+        timeToComplete = Val(R("timeToComplete").ToString)
+        withdrawExchangeID = Common.ConvertInteger(R("withdrawExchangeID"))
+        agreement = R("agreement").ToString
+        subTotal = Common.ConvertDecimal(R("subtotal"))
+        runningBalance = Common.ConvertDecimal(R("runningBalance"))
+        toGroupID = Common.ConvertInteger(R("toGroupID"))
+        fromGroupID = Common.ConvertInteger(R("fromGroupID"))
+
+
+        Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(R("customerID"), Me.transactionSpeed, x)).OrderBy(Function(x) x.id).ToList
+
+        fromWalletBB = Common.ConvertString(R("fromWalletBB"))
+        toWalletBB = Common.ConvertString(R("toWalletBB"))
+        txIDBB = Common.ConvertString(R("txIDBB"))
+        confirmStatusBB = GlobalStaffing.Common.ConvertInteger(R("confirmStatusBB"))
+
+        feeStatus = Common.ConvertInteger(R("feeStatus"))
+        gasStatus = Common.ConvertInteger(R("gasStatus"))
+
+        Dim W As Account
+        If R("type") = 8 Then 'refund
+            W = ActiveCustomer.EntryWallet
+        Else
+            W = ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
+            If W Is Nothing Then
+                W = ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
+            End If
+        End If
+        If W IsNot Nothing Then
+            Account = New Account.AccountView3(W)
+        End If
+
+
+        Dim State As GlobalStaffingCrypto.ExchangeTaskState = Val(R("exchangeState").ToString)
+        Dim finished As Boolean = False
+
+        allowCancel = True
+        Select Case confirmStatus
+            Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
+                finished = True
+                allowCancel = False
+            Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn, eTransactionStatus.Processing
+                AllowCancel = False
+            Case eTransactionStatus.Step6, eTransactionStatus.Step7
+                If R("toCoinCode").ToString.ToUpper <> "USDC" Then 'only USDC refunds accepted
+                    AllowCancel = False
+                End If
+            Case Else
+                allowCancel = Common.ConvertInteger(R("cancelBy")) = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(Val(R("Type"))) AndAlso Common.ConvertInteger(R("reserveCount")) = 0
+        End Select
+
+        If confirmStatus <> eTransactionStatus.Cancelled Then 'not cancelled
+            inputNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
+            inputResetNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
+        End If
+
+
+        If CDate(R("createDate")) > Now Then
+            processState = 0
+            processStateText = "Scheduled"
+        ElseIf Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished Then
+            processState = 0
+            processStateText = "Cancelling"
+        ElseIf (confirmStatus = eTransactionStatus.Processing _
+                                    OrElse confirmStatus = eTransactionStatus.ProcessingInt _
+                                     OrElse confirmStatus = eTransactionStatus.Step6 _
+                                      OrElse confirmStatus = eTransactionStatus.Step7 _
+                                      OrElse confirmStatus = eTransactionStatus.SentToDestination _
+                                      OrElse (confirmStatus = eTransactionStatus.Pending AndAlso Val(R("exchangeState").ToString) > 10)) AndAlso R("exchangeState").ToString <> "" Then 'processing
+
+            Select Case State
+                Case GlobalStaffingCrypto.ExchangeTaskState.New, ExchangeTaskState.NewV2, ExchangeTaskState.NewDirect
+                    processState = 5
+                    processStateText = "Transfer Started"
+                Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
+                    processState = 10
+                    processStateText = "Preparing Wallet"
+                Case GlobalStaffingCrypto.ExchangeTaskState.PreparingDone
+                    processState = 15
+                    processStateText = "Preparing Transfer"
+                Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
+                    processState = 20
+                    processStateText = "Transferring to Wallet"
+                Case GlobalStaffingCrypto.ExchangeTaskState.PrepareReserve
+                    processState = 25
+                    processStateText = "Preparing Reserve"
+                Case GlobalStaffingCrypto.ExchangeTaskState.TransferingBB
+                    processState = 26
+                    processStateText = "Internal Transfer"
+                Case GlobalStaffingCrypto.ExchangeTaskState.TransferingReserve
+                    processState = 27
+                    processStateText = "Transferring Reserve"
+                Case GlobalStaffingCrypto.ExchangeTaskState.BurnBB
+                    processState = 28
+                    processStateText = "Internal Ledger sync"
+                Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
+                    processState = 30
+                    processStateText = "Confirming Transfer"
+                Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
+                    processState = 40
+                    processStateText = "Transferring to Exchange"
+                Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
+                    processState = 50
+                    processStateText = "Exchanging"
+                Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
+                    processState = 60
+                    processStateText = "Withdrawing from Exchange"
+                Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
+                    processState = 70
+                    processStateText = "Withdrawing from Exchange"
+                Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
+                    processState = 80
+                    processStateText = "Waiting to Withdraw to Bank"
+                Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
+                    processState = 90
+                    processStateText = "Withdrawing to Bank"
+                Case GlobalStaffingCrypto.ExchangeTaskState.Complete
+                    processState = 95
+                    processStateText = "Completing Transfer"
+                Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate
+                    processState = 95
+                    processStateText = "Completing Transfer"
+                Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
+                    processState = 0
+                    processStateText = "Cancelled"
+                Case Else
+                    processState = 0
+                    processStateText = "unknown"
+            End Select
+
+        ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
+            processState = 0
+            processStateText = "Waiting Admin Confirmation"
+        ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("gasStatus") <> eTransactionStatus.Complete Then
+            processState = 0
+            processStateText = "Waiting for Gas Station"
+        ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("feeStatus") <> eTransactionStatus.Complete AndAlso R("feeStatus") <> eTransactionStatus.Unknown Then
+            processState = 0
+            processStateText = "Refilling Escrow Account"
+        Else
+            Dim Status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus)
+
+            If (confirmStatus <> eTransactionStatus.Unknown _
+                    AndAlso confirmStatus <> eTransactionStatus.Cancelled _
+                    AndAlso confirmStatus <> eTransactionStatus.Complete) Then
+                processState = 0
+                processStateText = Status.Value
+            Else
+                processState = Status.Key
+                processStateText = Status.Value
+            End If
+        End If
+
+
+
+        'externalPublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPublicInvoiceID"))
+        'externalSalesInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalSalesInvoiceID"))
+        'internalInvoiceID = GlobalStaffing.Common.ConvertInteger(R("internalInvoiceID"))
+        'reserveProfileID = Common.ConvertInteger(R("reserveProfileID"))
+        'reserveAmount = Common.ConvertDecimal(R("reserveAmount"))
+        'If R.Table.Columns.Contains("additionalReserve") Then
+        '    additionalReserve = Common.ConvertDecimal(R("additionalReserve"))
+        'End If
+        'lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
+        'sendTxDate = GlobalStaffing.Common.ConvertDate(R("sendTxDate"))
+        'If sendTxDate < #1/1/2000# Then
+        '    sendTxDate = createDate
+        'End If
+        'refundTxID = GlobalStaffing.Common.ConvertString(R("refundTxID"))
+    End Sub
+End Class
