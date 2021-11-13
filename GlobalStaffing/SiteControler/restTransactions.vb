@@ -428,6 +428,16 @@ Public Class restTransactions
             params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
             params.Add(New SqlParameter("@type", -1))
             params.Add(New SqlParameter("@recCount", 30))
+
+        ElseIf req.walletAddress <> "" Then
+            params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))
+            params.Add(New SqlParameter("@walletAddress", req.walletAddress))
+            If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
+            If req.toDate > DateTime.MinValue Then params.Add(New SqlParameter("@toDt", req.toDate))
+            If req.profileID > 0 Then params.Add(New SqlParameter("@profileID", req.profileID))
+            If req.status > 0 Then params.Add(New SqlParameter("@status", req.status))
+            If req.invoice <> "" Then params.Add(New SqlParameter("@invoice", req.invoice))
+            If req.id > 0 Then params.Add(New SqlParameter("@id", req.id))
         Else
             Throw New Exception("Search Condition Missing")
         End If

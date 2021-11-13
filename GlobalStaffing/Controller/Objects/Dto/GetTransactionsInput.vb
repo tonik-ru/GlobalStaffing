@@ -1,3 +1,12 @@
 ﻿Public Class GetTransactionsInput
     Public Property recentOnly As Boolean
+
+    Public Property walletAddress As String
+    Public Property type As Integer
+    Public Property fromDate As DateTime
+    Public Property toDate As DateTime
+    Public Property profileID As Integer
+    Public Property status As Integer
+    Public Property invoice As String
+    Public Property id As Integer
 End Class
