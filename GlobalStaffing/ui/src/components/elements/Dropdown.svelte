@@ -29,8 +29,7 @@
     import {getContext} from 'svelte'
     import { onDestroy } from 'svelte';
     import { createEventDispatcher } from 'svelte';
-    import {device,arraysEqual} from '../../services/utilities/general'
-    import {isMobile} from '../../services/tools'
+    import {isMobile, isDesktop,arraysEqual} from '../../services/utilities/general'
     import {Search} from '../../services/elements'
 
     const dispatch = createEventDispatcher();
@@ -379,8 +378,7 @@
     var scrollBar = undefined;
     const createScrollBar = (node) => {
         if (items.length > 5 || (sharedItems != undefined && sharedItems.length > 5)) {
-            let deviceType = device();
-            if (deviceType == "desktop") {
+            if (isDesktop) {
                 import ('smooth-scrollbar').then(module=> {
                     module.default.attachStyle();
                     scrollBar = new module.default(node, {alwaysShowTracks:true});

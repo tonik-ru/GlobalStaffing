@@ -11,9 +11,9 @@
 
 <script lang="ts">
     import { fade, fly } from 'svelte/transition';
-    import {cubicInOut,expoOut} from 'svelte/easing';
+    import {expoOut} from 'svelte/easing';
     import {SvgIcon} from '../../services/elements';
-    import {isMobile} from '../../services/tools'
+    import {isMobile} from '../../services/utilities/general'
     
     /* Element options */
     export let items = [];

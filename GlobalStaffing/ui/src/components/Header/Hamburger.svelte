@@ -236,4 +236,13 @@ const handleClick = () => {
 .ham1.active .bottom {
   stroke-dashoffset: -138px;
 }
+
+@media (max-width:768px) {
+    .hamMenuGrid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-column-gap: 15px;
+        grid-row-gap: 15px;
+        margin:15px 0;
+    }
+}
 </style>

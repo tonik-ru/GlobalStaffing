@@ -32,7 +32,7 @@
   import { onDestroy, onMount } from 'svelte';
 
   import { SvgIcon } from '../../services/elements';
-  import { isMobile } from '../../services/tools';
+  import { isMobile } from '../../services/utilities/general';
 
   export let tiny : boolean = false;
   export let search : boolean = false;

@@ -11,6 +11,10 @@
     import {userLogoff} from '../Login/services'
 
     export let data = [];
+    export let device = "";
+
+    console.log(device);
+    
 
     let settings;
 

@@ -29,7 +29,7 @@
     --bg-primary-text: white;
     --bg-primary-hover: #1c407b;
     --bg-primary-hover-text: white;
-    --bg-default: #F2F4F6;
+    --bg-default: #EFF2F8;
     --bg-default-hover: #e1e3e5;
     --default-wire-border: #e1e3e5;
     --bg-danger-text: white;

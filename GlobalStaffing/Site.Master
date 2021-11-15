@@ -232,6 +232,11 @@
         </script>
         <div id="bbaSvelte-Header"></div>
 
+        <%--<script type="text/javascript" src="https://pym.nprapps.org/pym.v1.min.js"></script>
+        <script>
+            var pymParent = new pym.Parent('example', 'https://www.globaltest.com/Wallets', {});
+        </script>--%>
+
         <%--<asp:placeholder ID="desktopHeader" runat="server"></asp:placeholder>--%>
 
         <div class="pageWrap">

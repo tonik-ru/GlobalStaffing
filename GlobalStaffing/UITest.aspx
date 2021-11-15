@@ -18,7 +18,7 @@
 
     <hr style="margin:50px 0;">
     <h3 style="font-size:22px; margin:10px 0 60px;">Components Tester</h3>
-    <div id="bbaSvelte-Login"></div>
+    <div id="bbaSvelte-Invoices"></div>
 
 </div>
 <link href="/ui/public/build/bba-bundle-bottom.css" rel="stylesheet" />

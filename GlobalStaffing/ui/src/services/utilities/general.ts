@@ -10,7 +10,7 @@ export const Selectors = {
     
 };
 
-export function device() {
+export const device = () => {
     if (window != undefined && window.outerWidth != undefined) {
             let width = window.outerWidth;
             let device = "desktop";
@@ -25,6 +25,14 @@ export function device() {
             return device;
         }
 }
+
+const screenMobile = window.matchMedia("only screen and (max-width: 760px)").matches;
+const screenTablet = window.matchMedia("only screen and (min-width: 768px) and (max-width: 991px)").matches;
+const screenDesktop = window.matchMedia("only screen and (min-width: 992)").matches;
+const isMobile = screenMobile && ('ontouchstart' in document.documentElement && navigator.userAgent.match(/Mobi/));
+const isTablet = screenTablet && ('ontouchstart' in document.documentElement && navigator.userAgent.match(/Mobi/));
+const isDesktop = screenDesktop && !navigator.userAgent.match(/Mobi/)
+export { isMobile, isTablet, isDesktop };
 
 export function debounce(func, time){
     var time = time || 100; // 100 by default if no param

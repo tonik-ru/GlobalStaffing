@@ -764,7 +764,6 @@
     <Content Include="ui\src\services\elements.js" />
     <Content Include="ui\src\services\listComponents.js" />
     <Content Include="ui\src\services\tippy.js" />
-    <Content Include="ui\src\services\tools.js" />
     <Content Include="ui\src\services\utilities\execute.ts" />
     <Content Include="ui\src\services\utilities\fetch.ts" />
     <Content Include="ui\src\services\utilities\fingerprint.js" />
@@ -1412,6 +1411,8 @@
     <Content Include="ui\src\components\Header\CompanySwitch.svelte" />
     <Content Include="ui\src\components\Header\Hamburger.svelte" />
     <Content Include="ui\src\components\Header\Header.svelte" />
+    <Content Include="ui\src\components\Dashboard\Activity.svelte" />
+    <Content Include="ui\src\components\elements\Progress.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

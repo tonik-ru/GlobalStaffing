@@ -4,9 +4,25 @@
 	import Storage from '../../services/utilities/storage';
 	import CompanySwitch from './CompanySwitch.svelte';
 	import Hamburger from './Hamburger.svelte';
-	import {Label, Device} from '../../services/elements'
+	import {Label, Device, Button} from '../../services/elements'
 	import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
+	import {device} from '../../services/utilities/general'
+
+	// import { CupertinoPane } from 'cupertino-pane';
+	// import { onMount } from 'svelte';
+
+	// let myPane;
+	// onMount(()=> {
+	// 	myPane = new CupertinoPane('.cupertino-pane', {
+	// 		backdrop:true
+	// 	});
+	// })
+	// const showPane = () => {
+	// 	console.log(myPane);
+		
+	// 	myPane.present({animate: true});
+	// }
 
 	$: settings = $sessionSettings;
 	
@@ -73,78 +89,92 @@
 
 </script>
 
-<Device type="desktop">
+<!-- <div class="cupertino-pane">
+    <h1>Header</h1>
+    <div class="content">Content</div>    
+</div> -->
+
+
+
 <div id="bbHeader" class="container-fluid p0 m0 w100">
 	{#if menus && settings && settings["isLoggedIn"]}
 	{#if scrollY > 90}
 	<div class="hdrPh w100 p-r z1"></div>
 	{/if}
 	<header class="w100 d-flex align-items-center bg-blur {scrollY < 90 ? "p-r" : "p-f sticky"} {hamburgerActive ? "hamActive" : ""}" >
-		<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo" src='/ui/src/contenttheme/{settings["theme"]}/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>
+		<Device type="desktop">
+			<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo" src='/ui/src/contenttheme/{settings["theme"]}/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>
+		</Device>
 		<div class="container">
 			<div class="d-flex justify-content-start gap-2">
 				<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive={hamburgerActive} menus={menus} />
-				<div class="bbMenu d-flex gap-4 p-r align-items-center">
-					<!-- MENUS-->
-					<a href="{menus["Dashboard"]}">Dashboard</a>
-					<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
-					{#if menus["Recurring Deposits"]}
-						<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "deposit"} data-id="deposit">Deposit</a>
-					{:else}
-						<a href="{menus["Onetime Deposit"]}">Deposit</a>
-					{/if}
-					<a href="{menus["Recipients"]}">Recipients</a>
-					<a href="{menus["Accounts"]}">Accounts</a>
-					<a href="{menus["Gift Cards"]}">Gift Cards</a>
-					{#if settings["isMasterUser"]}
-						<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "backoffice"} data-id="backoffice">Backoffice</a>
-					{/if}
+					<Device type="desktop">
+						<div class="bbMenu d-flex gap-4 p-r align-items-center">
+							<!-- MENUS-->
+							<a href="{menus["Dashboard"]}">Dashboard</a>
+							<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
+							{#if menus["Recurring Deposits"]}
+								<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "deposit"} data-id="deposit">Deposit</a>
+							{:else}
+								<a href="{menus["Onetime Deposit"]}">Deposit</a>
+							{/if}
+							<a href="{menus["Recipients"]}">Recipients</a>
+							<a href="{menus["Accounts"]}">Accounts</a>
+							<a href="{menus["Gift Cards"]}">Gift Cards</a>
+							{#if settings["isMasterUser"]}
+								<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "backoffice"} data-id="backoffice">Backoffice</a>
+							{/if}
 
-					<!-- SUB MENUS-->
-					{#if showSubMenu}
-						<div use:subMenuEnter in:fly={{y:30, duration:300, easing:quintOut}} on:mouseenter={subMenuEnter} on:mouseleave={subMenuLeave} class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start" style="left:{subPositionLeft}px">
-							{#if subID == "payments"}
-								<a href={menus["Pay Bills"]}>Pay Bills</a>
-								<a href={menus["Transfer Funds"]}>Transfer Funds</a>
-								<a href={menus["Withdraw To Bank"]}>Withdraw to Bank</a>
-								<a href={menus["Send Wire Transfer"]}>Send Wire Transfer</a>
-								<a href={menus["Invoices"]}>Invoices</a>
-							{/if}
-							{#if subID == "deposit"}
-								<a href={menus["Onetime Deposit"]}>Onetime Deposit</a>
-								<a href={menus["Recurring Deposits"]}>Recurring Deposits</a>
-							{/if}
-							{#if subID == "backoffice"}
-								<div class="row g-5">
-									<div class="col-6">
-										<Label text="System"/>
-										<a href={menus["New Customer"]}>New Customer</a>
-										<a href={menus["Compliance"]}>Compliance</a>
-										<a href={menus["Reserves"]}>Reserves</a>
-										<a href={menus["Exchanges"]}>Exchanges</a>
-										<a href={menus["Blocked IPs"]}>Blocked IPs</a>
-										<a href={menus["Reports"]}>Reports</a>
-									</div>
-									<div class="col-6">
-										<Label text="Operation"/>
-										<a href={menus["Cashflow"]}>Cashflow</a>
-									</div>
+							<!-- SUB MENUS-->
+							{#if showSubMenu}
+								<div use:subMenuEnter in:fly={{y:30, duration:300, easing:quintOut}} on:mouseenter={subMenuEnter} on:mouseleave={subMenuLeave} class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start" style="left:{subPositionLeft}px">
+									{#if subID == "payments"}
+										<a href={menus["Pay Bills"]}>Pay Bills</a>
+										<a href={menus["Transfer Funds"]}>Transfer Funds</a>
+										<a href={menus["Withdraw To Bank"]}>Withdraw to Bank</a>
+										<a href={menus["Send Wire Transfer"]}>Send Wire Transfer</a>
+										<a href={menus["Invoices"]}>Invoices</a>
+									{/if}
+									{#if subID == "deposit"}
+										<a href={menus["Onetime Deposit"]}>Onetime Deposit</a>
+										<a href={menus["Recurring Deposits"]}>Recurring Deposits</a>
+									{/if}
+									{#if subID == "backoffice"}
+										<div class="row g-5">
+											<div class="col-6">
+												<Label text="System"/>
+												<a href={menus["New Customer"]}>New Customer</a>
+												<a href={menus["Compliance"]}>Compliance</a>
+												<a href={menus["Reserves"]}>Reserves</a>
+												<a href={menus["Exchanges"]}>Exchanges</a>
+												<a href={menus["Blocked IPs"]}>Blocked IPs</a>
+												<a href={menus["Reports"]}>Reports</a>
+											</div>
+											<div class="col-6">
+												<Label text="Operation"/>
+												<a href={menus["Cashflow"]}>Cashflow</a>
+											</div>
+										</div>
+									{/if}
 								</div>
 							{/if}
-						</div>
-					{/if}
 
-				</div>
-				<div class="bbUser ms-auto">
-					<CompanySwitch data={settings}/>
-				</div>
+						</div>
+					</Device>
+					<Device type="mobile">
+						<div class="flex-1 align-items-center justify-content-center d-flex"><img class="bbLogo" src='/ui/src/contenttheme/{settings["theme"]}/logo-icon.svg' alt="logo"></div>
+					</Device>
+					<Device type="desktop">
+						<div class="bbUser ms-auto">
+							<CompanySwitch data={settings} device={device()}/>
+						</div>
+					</Device>
 			</div>
 		</div>
 		<div class="flex-1"></div>
 	</header>
 	{/if}
 </div>
-</Device>
 
 <svelte:window bind:scrollY={scrollY} />
 

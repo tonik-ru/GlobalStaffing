@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 
   import {Table,Device,SvgIcon} from './../../services/elements'
-  import {isMobile} from './../../services/tools'
+  import {isMobile} from './../../services/utilities/general'
 
   let randomN = Math.floor(Math.random() * 10000);
   export let id : string = 'dg-' + randomN;

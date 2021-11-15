@@ -343,15 +343,15 @@ Public Class SiteMaster
 
             Body.Attributes("class") &= " notReady"
 
-            'If isMobile Then
-            '    mobileHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
-            '    Body.Attributes("class") &= " rd-m"
-            'Else
-            '    desktopHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
-            '    Body.Attributes("class") &= " rd-d"
-            '    hamM.Attributes("class") &= " animated slideInLeft animated-fast"
+            If isMobile Then
+                'mobileHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
+                Body.Attributes("class") &= " rd-m"
+            Else
+                'desktopHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
+                Body.Attributes("class") &= " rd-d"
+                'hamM.Attributes("class") &= " animated slideInLeft animated-fast"
 
-            'End If
+            End If
 
             'Select Case TypeName(Page).ToLower
             '    Case "login_aspx"

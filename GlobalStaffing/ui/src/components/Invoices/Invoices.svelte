@@ -7,7 +7,7 @@
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
-	import { isMobile } from '../../services/tools';
+	import { isMobile } from '../../services/utilities/general';
 
 /* 
 Public Enum eInvoiceStatus As Integer
