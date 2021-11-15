@@ -34,7 +34,7 @@ class Components {
             // End Components List 
         }
 
-        let loadedComponent = {load:LoadComponent};
+        let loadedComponent = { load: LoadComponent, name: componentName };
         return await loadedComponent;
     }
 }
