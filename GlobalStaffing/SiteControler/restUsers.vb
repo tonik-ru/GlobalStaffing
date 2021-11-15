@@ -708,6 +708,12 @@ Public Class restUsers
         output.theme = SessionBasket.CurrentTheme("").ID
         output.dictDt = LabelMgr.DictionaryDate
 
+        Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
+        If String.IsNullOrEmpty(sid) = False Then
+            Dim parts As String() = Split(Common.Decrypt(sid), "~")
+            output.tokenDt = parts(0)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
