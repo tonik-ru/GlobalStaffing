@@ -2,8 +2,8 @@
     import { onMount } from 'svelte';
     import Components from '../services/listComponents';
     import '../services/tippy';
-    import Router from 'svelte-spa-router'
-    import routes from '../services/routes'
+    // import Router from 'svelte-spa-router'
+    // import routes from '../services/routes'
 
     export let component = "";
 
@@ -23,10 +23,10 @@
 <!-- so when not LoadComponent its the asp.net file -->
 
 <!-- Or Add a logic to detect asp.net pages -->
-
+<!-- 
 {#if !LoadComponent && componentName != 'Header'}
     <Router {routes} />
-{/if}
+{/if} -->
 
 <svelte:component this={LoadComponent} {...passProps}></svelte:component>
 

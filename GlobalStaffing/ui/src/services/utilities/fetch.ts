@@ -152,16 +152,9 @@ function findObjectByType(obj, newObj) {
     }
 }
 
-const runFetch = async (actionName, config, silent : boolean=false) => {
-    if (!silent) {
-        fullPageLoader();
-    }
-    let run = await fetch(actionName, config);
-    if (!run.ok) {
-        let error = await run.clone().json();
-        if (error && error.Message && error.Message == 'Token Expired') {
+export const refreshToken = async () => {
+    try {
             let url = handleURL("refreshToken");
-            // get current sid to send to server for regeneration
             let currentSid;
             if (window["sid"]) {
                 currentSid = window["sid"];
@@ -178,11 +171,31 @@ const runFetch = async (actionName, config, silent : boolean=false) => {
                 storage.set("sid", sid);
                 storage.setCookie("sid", sid, 1);
                 window["sid"] = sid;
+                return sid;
+            }
+    } catch (ex) {
+        return undefined;
+    }
+}
+
+const runFetch = async (actionName, config, silent : boolean=false) => {
+    if (!silent) {
+        fullPageLoader();
+    }
+    let run = await fetch(actionName, config);
+    if (!run.ok) {
+        let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
+        if (error && error.Message && error.Message == 'Token Expired') {
+            let rt = await refreshToken();
+            if (rt) {
+                storage.set("sid", rt);
+                storage.setCookie("sid", rt, 1);
+                window["sid"] = rt;
                 // update config with new sid
                 if (config && config.headers) {
-                    config.headers.sid = sid;
+                    config.headers.sid = rt;
                 } else {
-                    config = { headers: {"sid": sid}}
+                    config = { headers: {"sid": rt}}
                 }
                 // rerun initial fetch with new sid
                 run = await runFetch(actionName, config, silent);

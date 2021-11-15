@@ -8,6 +8,7 @@ import Storage from './services/utilities/storage';
 import Data from './services/utilities/data';
 import _ from './services/utilities/languages';
 import { sessionSettings } from './services/utilities/stores'
+import { refreshToken } from './services/utilities/fetch'
 
 let findIncluded = document.querySelectorAll("div[id^='bbaSvelte-']");
 let exportApps = [];
@@ -17,6 +18,15 @@ let firstLoad = true;
 
 const getSessionSettings = async () => {
 	let set = await new Data().download("sessionSettings", { availableFunds: true, escrow: true });
+	if (set && set.tokenDt) {
+		const dateNow = new Date().getTime();
+		const tokenDate = new Date(set.tokenDt).getTime();
+		const resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
+		if (resultInMinutes < 3) {
+			await refreshToken();
+		}
+		
+	}
 	sessionSettings.update(value => value = set);
 	return set;
 }

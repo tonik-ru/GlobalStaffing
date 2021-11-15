@@ -4,7 +4,7 @@ import Storage from '../../services/utilities/storage';
 const storage = new Storage();
 
 export const userLogoff = async () => {
-    let passObj = [];
+    let passObj = {};
     passObj["lauc"] = storage.getCookie("lauc");
     passObj["lld"] = storage.getCookie("lld");
     passObj["switch"] = false
@@ -15,10 +15,10 @@ export const userLogoff = async () => {
 }
 
 export const switchUser = async () => {
-     let passObj = [];
+     let passObj = {};
     passObj["lauc"] = storage.getCookie("lauc");
     passObj["lld"] = storage.getCookie("lld");
-    passObj["switch"] = false
+    passObj["switch"] = true
     const response = await fetch.POSTJSON("usersLogoff", passObj);
     location.reload();
 }
