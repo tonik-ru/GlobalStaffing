@@ -7,6 +7,7 @@ export const userLogoff = async () => {
     let passObj = [];
     passObj["lauc"] = storage.getCookie("lauc");
     passObj["lld"] = storage.getCookie("lld");
+    passObj["switch"] = false
     const response = await fetch.POSTJSON("usersLogoff", passObj);
     storage.deleteCookie("lauc");
     //loginObj = undefined;
@@ -14,6 +15,10 @@ export const userLogoff = async () => {
 }
 
 export const switchUser = async () => {
-    const response = await fetch.POSTJSON("usersLogoff", { switch: true });
+     let passObj = [];
+    passObj["lauc"] = storage.getCookie("lauc");
+    passObj["lld"] = storage.getCookie("lld");
+    passObj["switch"] = false
+    const response = await fetch.POSTJSON("usersLogoff", passObj);
     location.reload();
 }
