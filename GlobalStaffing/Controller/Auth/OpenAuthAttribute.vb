@@ -50,6 +50,10 @@ Namespace Controller.Auth
             Else
                 Try
                     Dim parts As String() = Split(Common.Decrypt(sessId), "~")
+                    If CDate(parts(0)) < Now Then
+                        context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Token Expired"))
+                        Return
+                    End If
                     sessId = parts(1)
                 Catch ex As Exception
                     sessId = Web.HttpContext.Current.Session.SessionID

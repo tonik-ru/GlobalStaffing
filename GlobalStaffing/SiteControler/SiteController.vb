@@ -624,7 +624,7 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.OpenAuthAttribute>
+    <Controller.Auth.SessionAuth>
     Public Function GetTransactions(<FromBody> req As GetTransactionsInput) As HttpResponseMessage
         Return restTransactions.GetTransactions(Request, req)
     End Function
