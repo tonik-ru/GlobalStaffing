@@ -244,5 +244,7 @@ const handleClick = () => {
         grid-row-gap: 15px;
         margin:15px 0;
     }
+    :global(.hamMenuGrid > div span) {font-size:12px !important}
+    :global(.hamMenuGrid > div svg) {width:26px !important; height:26px !important;}
 }
 </style>

@@ -2927,98 +2927,98 @@ function mBarGo(page) {
 //}
 
 /* mobile switch pages pan // switchpage */
-function mPageSwitch(slide, optional, isSlideChanged) {
-    let s = slide.toString().toLowerCase() || "";
-    let hideBar = false;
-    let bBar = x0("#mBar");
-    let eWrp = x0("#contentFrame");
-    let el_bgEl1 = x0(".bgEl1");
-    //let el_bgEl2 = x0(".bgEl2");
-    const extraTab = x0("#pnlExtraC");
-    let eWrpCh = eWrp.children;
-    let exPost = "";
-    let extraTitle = "";
-    let controlName = "";
-    if (typeof optional == "object" || typeof optional == "string") {
-        extraTitle = optional;
-    }
+//function mPageSwitch(slide, optional, isSlideChanged) {
+//    let s = slide.toString().toLowerCase() || "";
+//    let hideBar = false;
+//    let bBar = x0("#mBar");
+//    let eWrp = x0("#contentFrame");
+//    let el_bgEl1 = x0(".bgEl1");
+//    //let el_bgEl2 = x0(".bgEl2");
+//    const extraTab = x0("#pnlExtraC");
+//    let eWrpCh = eWrp.children;
+//    let exPost = "";
+//    let extraTitle = "";
+//    let controlName = "";
+//    if (typeof optional == "object" || typeof optional == "string") {
+//        extraTitle = optional;
+//    }
 
-    switch (s) {
-        case "0":
-            controlName = "Hamburger";
-            appendHamburgerToSlide();
-            hideBar = true;
-            //if (eWrp.children[slide].querySelector(".hamMid")) {
-            //    eWrp.children[slide].querySelector(".hamMid").scroll(0, 0);
-            //}
-            requestAnimationFrame(function (timestamp) {
-                if (el_bgEl1) {
-                    el_bgEl1.classList.add("formHamBG");
-                }
-                //el_bgEl2.classList.add("formHamBG");
-            });
-            break;
-        case "2":
-            const settingsContent = x0('.Settings_content');
-            if (window.location.pathname.toLowerCase().startsWith("/settings")
-            || window.location.pathname.toLowerCase().startsWith("/users")
-            || window.location.pathname.toLowerCase().startsWith("/billing")) {
-                controlName = "Settings";
-                extraTab.innerHTML = "";
-                //extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
-                extraTab.appendChild(settingsContent);
-                //settingsContent.remove();
-            } else if (window.location.pathname.toLowerCase().startsWith("/wallets")) {
-                controlName = "Dashboard";
-                exPost = isSlideChanged ? "walletGetRecent" : "";
-                collectIDs = true;
-            }
-            //if (extraTab.children.length === 0) {
-            //}
-            break;
-        default:
-            requestAnimationFrame(function (timestamp) {
-                if (el_bgEl1) {
-                    el_bgEl1.classList.remove("formHamBG");
-                }
-                //el_bgEl2.classList.remove("formHamBG");
-                if (controlName == "Settings") {
-                    let setCont = x0(".Settings_content");
-                    if (setCont) {
-                        x0(".Settings_wrp").insertAdjacentHTML('beforeend', setCont.outerHTML);
-                    }
-                    localStorage.removeItem("switchTabsClick");
-                }
-            });
-    }
+//    switch (s) {
+//        case "0":
+//            controlName = "Hamburger";
+//            appendHamburgerToSlide();
+//            hideBar = true;
+//            //if (eWrp.children[slide].querySelector(".hamMid")) {
+//            //    eWrp.children[slide].querySelector(".hamMid").scroll(0, 0);
+//            //}
+//            requestAnimationFrame(function (timestamp) {
+//                if (el_bgEl1) {
+//                    el_bgEl1.classList.add("formHamBG");
+//                }
+//                //el_bgEl2.classList.add("formHamBG");
+//            });
+//            break;
+//        case "2":
+//            const settingsContent = x0('.Settings_content');
+//            if (window.location.pathname.toLowerCase().startsWith("/settings")
+//            || window.location.pathname.toLowerCase().startsWith("/users")
+//            || window.location.pathname.toLowerCase().startsWith("/billing")) {
+//                controlName = "Settings";
+//                extraTab.innerHTML = "";
+//                //extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
+//                extraTab.appendChild(settingsContent);
+//                //settingsContent.remove();
+//            } else if (window.location.pathname.toLowerCase().startsWith("/wallets")) {
+//                controlName = "Dashboard";
+//                exPost = isSlideChanged ? "walletGetRecent" : "";
+//                collectIDs = true;
+//            }
+//            //if (extraTab.children.length === 0) {
+//            //}
+//            break;
+//        default:
+//            requestAnimationFrame(function (timestamp) {
+//                if (el_bgEl1) {
+//                    el_bgEl1.classList.remove("formHamBG");
+//                }
+//                //el_bgEl2.classList.remove("formHamBG");
+//                if (controlName == "Settings") {
+//                    let setCont = x0(".Settings_content");
+//                    if (setCont) {
+//                        x0(".Settings_wrp").insertAdjacentHTML('beforeend', setCont.outerHTML);
+//                    }
+//                    localStorage.removeItem("switchTabsClick");
+//                }
+//            });
+//    }
 
-    requestAnimationFrame(function (timestamp) {
-        for (var i = 0; i < eWrpCh.length; ++i) {
-            eWrpCh[i].classList.remove("pg_active");
-        }
-        eWrp.children[slide].classList.add("pg_active");
+//    requestAnimationFrame(function (timestamp) {
+//        for (var i = 0; i < eWrpCh.length; ++i) {
+//            eWrpCh[i].classList.remove("pg_active");
+//        }
+//        eWrp.children[slide].classList.add("pg_active");
 
-        let exTSpan = eWrp.children[slide].querySelector(".hdr_dynamic span");
-        if (exTSpan) {
-            if (typeof extraTitle == "object") {
-                exTSpan.innerHTML = extraTitle.innerText;
-            } else if (extraTitle != "") {
-                exTSpan.innerHTML = extraTitle;
-            }
+//        let exTSpan = eWrp.children[slide].querySelector(".hdr_dynamic span");
+//        if (exTSpan) {
+//            if (typeof extraTitle == "object") {
+//                exTSpan.innerHTML = extraTitle.innerText;
+//            } else if (extraTitle != "") {
+//                exTSpan.innerHTML = extraTitle;
+//            }
 
-        }
+//        }
 
-        if (exPost != "") {
-            gc(exPost, "", "pnlExtraC");
-        }
-    });
+//        if (exPost != "") {
+//            gc(exPost, "", "pnlExtraC");
+//        }
+//    });
 
-    if (hideBar) {
-        bBar.classList.add("hide");
-    } else {
-        bBar.classList.remove("hide");
-    }
-}
+//    if (hideBar) {
+//        bBar.classList.add("hide");
+//    } else {
+//        bBar.classList.remove("hide");
+//    }
+//}
 
 function gc(command, event, element) {
     let e1 = event || "";
@@ -3647,9 +3647,33 @@ document.addEventListener("DOMContentLoaded", function (event) {
         let stCompSide = x0(".switch_tabs_component.side > .switch_tabs_content > .switch_tab_box.active");
         if (aParentTab && stCompSide) {
             //mobileHeaderPopulate(aParentTab);
-            head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
-                goToExtraSlide(aParentTab);
-            });
+            //head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
+            //    goToExtraSlide(aParentTab);
+            //});
+            if (typeof CupertinoPane != "undefined") {
+                const settingsContent = x0('.Settings_content');
+                let cuperPane = x0(".cupertino-pane .content");
+                if (window.location.pathname.toLowerCase().startsWith("/settings")
+                    || window.location.pathname.toLowerCase().startsWith("/users")
+                    || window.location.pathname.toLowerCase().startsWith("/billing")) {
+                    controlName = "Settings";
+                    cuperPane.innerHTML = "";
+                    //extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
+                    cuperPane.appendChild(settingsContent);
+                }
+                //settingsContent.remove();
+                var myPane = new CupertinoPane(
+                    '.cupertino-pane',
+                    {
+                        backdrop: true,
+                        initialBreak: 'top',
+                        bottomClose: true,
+                        middle: { enabled: false },
+                        bottom: { enabled: false },
+                    }
+                );
+                myPane.present({ animate: true });
+            }
         }
     }
 
@@ -3692,6 +3716,7 @@ document.addEventListener("DOMContentLoaded", function (event) {
 });
 
 function switchTabsClick(a, parent, scroll) {
+    
     var targetNotString = a && typeof a != "string";
     var sub = "";
     let switchRun = "";
@@ -3821,6 +3846,7 @@ function switchTabsClick(a, parent, scroll) {
     tab.classList.add("active");
 
     head.ready(["jquery"], function () {
+        
         let cTab = component.querySelector("#" + tabBox);
 
         component.querySelectorAll(".switch_tab_box").forEach((el) => {
@@ -3850,7 +3876,32 @@ function switchTabsClick(a, parent, scroll) {
         
         if (isSide && isMobile) {
             let parentTab = x0("[data-id='" + tabBox + "']");
-            goToExtraSlide(parentTab);
+            /* TEMPORARY SETTINGS SCREEN FIX FOR MOBILE - REMOVE THE WHOLE LOGIC AFTER SVELTE CONVERSION */
+            if (typeof CupertinoPane != "undefined") {
+                const settingsContent = x0('.Settings_content');
+                let cuperPane = x0(".cupertino-pane .content");
+                if (window.location.pathname.toLowerCase().startsWith("/settings")
+                    || window.location.pathname.toLowerCase().startsWith("/users")
+                    || window.location.pathname.toLowerCase().startsWith("/billing")) {
+                    controlName = "Settings";
+                    cuperPane.innerHTML = "";
+                    //extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
+                    cuperPane.appendChild(settingsContent);
+                }
+                //settingsContent.remove();
+                var myPane = new CupertinoPane(
+                    '.cupertino-pane',
+                    {
+                        backdrop: true,
+                        initialBreak: 'top',
+                        bottomClose: true,
+                        middle: { enabled: false },
+                        bottom: { enabled: false },
+                    }
+                );
+                myPane.present({ animate: true });
+            }
+            //goToExtraSlide(parentTab);
         }
 
         if (switchRun != "") {
