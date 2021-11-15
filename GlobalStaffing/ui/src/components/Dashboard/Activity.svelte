@@ -46,82 +46,86 @@
 
 </script>
 
-{#if parsedData}
-    {#if transactionsExist}
-        {#if pending.length > 0}
-            <span class="t-6 mb-2 dt w100">Pending Transactions</span>
-            <div class="d-flex flex-column gap-2 mb-4">
-                {#each pending as p}
-                    <div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column " on:mouseleave={()=>details = false} on:mouseenter={()=>details = true} class:details={details}>
-                        <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
-
-                            <div class="d-flex flex-column w100">
-                                <div class="lh-1 mb-1">
-                                    <span class="text-muted fs80 lh-1">{FormatString.Date(p.createDate)}</span>
-                                    <span class="text-muted fs80 lh-1"> | {p.Account.name}</span>
+<div class="mb-4">
+    {#if parsedData}
+        {#if transactionsExist}
+            {#if pending.length > 0}
+                <span class="t-6 mb-2 dt w100">Pending Transactions</span>
+                <div class="d-flex flex-column gap-2 mb-4">
+                    {#each pending as p}
+                        <div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column " on:mouseleave={()=>details = false} on:mouseenter={()=>details = true} class:details={details}>
+                            <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
+    
+                                <div class="d-flex flex-column w100">
+                                    <div class="lh-1 mb-1">
+                                        <span class="text-muted fs80 lh-1">{FormatString.Date(p.createDate)}</span>
+                                        <span class="text-muted fs80 lh-1"> | {p.Account.name}</span>
+                                    </div>
+                                    <span class="fs90 t-4 lh-1">
+                                        {p.name}
+                                        {#if p.description}
+                                            {p.description}
+                                        {/if}
+                                    </span>
                                 </div>
-                                <span class="fs90 t-4 lh-1">
-                                    {p.name}
-                                    {#if p.description}
-                                        {p.description}
-                                    {/if}
-                                </span>
+                                <span class="fs90 t-6 ms-auto flex-1">{FormatString.Currency(p.toAmountFiat)}</span>
+                                
                             </div>
-                            <span class="fs90 t-6 ms-auto flex-1">{FormatString.Currency(p.toAmountFiat)}</span>
-                            
+    
+                            <Progress className="trans_p_prog" />
+    
+                            <div class="d-flex justify-content-between mt-2 align-items-center transactionExtras">
+                                <span class="fs90 text-muted">Status: <span class="t-6">{p.processStateText}</span></span>
+                                <Button text="Cancel" kind="primary round" size="xs" />
+                            </div>
+    
                         </div>
-
-                        <Progress className="trans_p_prog" />
-
-                        <div class="d-flex justify-content-between mt-2 align-items-center transactionExtras">
-                            <span class="fs90 text-muted">Status: <span class="t-6">{p.processStateText}</span></span>
-                            <Button text="Cancel" kind="primary round" size="xs" />
-                        </div>
-
-                    </div>
-                {/each}
-            </div>
-        {/if}
-
-        {#if recent.length > 0}
-            <span class="t-6 mb-2 dt w100">Recent Transactions</span>
-            <div class="d-flex flex-column gap-2 mb-4">
-                {#each recent as p,i}
-                    <div class="{i > 4 && !showMoreTransactions ? "d-none" : "d-flex"} br-100 bg-default px-4 py-2 flex-column ">
-                        <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
-
-                            <div class="d-flex flex-column w100">
-                                <div class="lh-1 mb-1">
-                                    <span class="text-muted fs80 lh-1">{FormatString.Date(p.createDate)}</span>
-                                    <span class="text-muted fs80 lh-1"> | {p.Account.name}</span>
+                    {/each}
+                </div>
+            {/if}
+    
+            {#if recent.length > 0}
+                <span class="t-6 mb-2 dt w100">Recent Transactions</span>
+                <div class="d-flex flex-column gap-2 mb-4">
+                    {#each recent as p,i}
+                        <div class="{i > 4 && !showMoreTransactions ? "d-none" : "d-flex"} br-100 bg-default px-4 py-2 flex-column ">
+                            <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
+    
+                                <div class="d-flex flex-column w100">
+                                    <div class="lh-1 mb-1">
+                                        <span class="text-muted fs80 lh-1">{FormatString.Date(p.createDate)}</span>
+                                        <span class="text-muted fs80 lh-1"> | {p.Account.name}</span>
+                                    </div>
+                                    <span class="fs90 t-4 lh-1">
+                                        {p.name}
+                                        {#if p.description}
+                                            {p.description}
+                                        {/if}
+                                    </span>
                                 </div>
-                                <span class="fs90 t-4 lh-1">
-                                    {p.name}
-                                    {#if p.description}
-                                        {p.description}
-                                    {/if}
-                                </span>
+                                <span class="fs90 t-6 ms-auto flex-1">{FormatString.Currency(p.toAmountFiat)}</span>
+                                
                             </div>
-                            <span class="fs90 t-6 ms-auto flex-1">{FormatString.Currency(p.toAmountFiat)}</span>
-                            
                         </div>
-                    </div>
-                {/each}
-                {#if recent.length > 4}
-                    {#if !showMoreTransactions}
-                        <Button text="Show More" kind="default round" onClick={()=>showMoreTransactions = true} />
-                    {:else}
-                        <Button text="See All Transactions" kind="default round" onClick={openTransactions} />
+                    {/each}
+                    {#if recent.length > 4}
+                        {#if !showMoreTransactions}
+                            <Button text="Show More" kind="default round" onClick={()=>showMoreTransactions = true} />
+                        {:else}
+                            <Button text="See All Transactions" kind="default round" onClick={openTransactions} />
+                        {/if}
                     {/if}
-                {/if}
-            </div>
+                </div>
+            {/if}
+        {:else}
+            <span class="t-6 mb-2 dt w100">Recent Transactions</span>
+            <span class="bg-white shadow_s br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
+            <Button text="See All Transactions" kind="default round" className="w100" onClick={openTransactions} />
         {/if}
     {:else}
-        <h6>No Recent Transactions</h6>
+        Loader
     {/if}
-{:else}
-    Loader
-{/if}
+</div>
 
 <style>
 

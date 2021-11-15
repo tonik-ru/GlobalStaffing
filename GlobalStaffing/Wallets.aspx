@@ -12,6 +12,12 @@
     <script>
         const lblTransferLabel = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Initiated")%>';
 
+        function tempShowRecentTransactions() {
+            let rt = document.getElementById("bbaSvelte-Activity");
+            if (rt) {
+                rt.scrollIntoView();
+            }
+        }
 
         function referHelp() {
             const lblRefer = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refer a friend")%>';

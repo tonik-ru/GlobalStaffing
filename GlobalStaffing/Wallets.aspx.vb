@@ -29,7 +29,7 @@ Public Class Wallets
                 html.Append("<div class='w100 dt mpr'>")
                 html.Append("   <div class='dt w100 wallets_topbar scaleInSlight'>")
                 html.Append("       <div class='wallets_twrp fl cl mfn mAlignCenter'>")
-                html.Append("           <span class='h5 t-6 fl cl mmb-0'>My Accounts</span>")
+                html.Append("           <span class='h5 t-6 fl cl mdn tdn'>My Accounts</span>")
                 'html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1 mme-0'><use xlink:href='/ui/src/content/icons/icons.svg#icon-plus-1'></use></svg><span class='mdn'>Add Account</span></a>")
                 html.Append("       </div>")
                 For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
@@ -60,7 +60,8 @@ Public Class Wallets
                 html.Append("</div>") 'end gsContextMenu
                 html.Append("<div class='w_totalAccBln fr cn mfl'><span class='fr cb mfl mcb mdb'>" & TotalBalance & "</span><span class='fr cb muted mfl mcb mdb'>Total Accounts Balance</span></div>")
                 If isMobile Then
-                    html.Append("<div class='d-grid gap-2'><a href='javascript:void(0)' onclick='goToSlide(2)' class='db btn jc-l btn-lg btn-menubg fl cb m_rtrans_bt' data-ta-arrow='right'></div>")
+                    'html.Append("<div class='d-grid gap-2'><a href='javascript:void(0)' onclick='goToSlide(2)' class='db btn jc-l btn-lg btn-menubg fl cb m_rtrans_bt' data-ta-arrow='right'></div>")
+                    html.Append("<a href='javascript:void(0)' onclick='tempShowRecentTransactions()' class='db btn jc-l btn-lg btn-menubg fl cb m_rtrans_bt w100' data-ta-arrow='right'>")
                     html.Append("   <span class='m_trans_bbl animate bounceIn'>3</span>")
                     html.Append("   <svg class='icon-android-time svg-30'><use xlink:href='/ui/src/content/icons/icons.svg#icon-android-time'></use></svg>
                                 <div class='text-left'>
@@ -91,10 +92,13 @@ Public Class Wallets
 
 
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5'>")
-                If isMobile = False Then ' mobile recent view loads with ajax request walletGetRecent
-                    html.Append("<div id='bbaSvelte-Activity'></div>")
-                    html.Append(siteWallets.GetRecentTransactions("html"))
-                End If
+                'If isMobile = False Then ' mobile recent view loads with ajax request walletGetRecent
+                '    html.Append("<div id='bbaSvelte-Activity'></div>")
+                '    html.Append(siteWallets.GetRecentTransactions("html"))
+                'End If
+
+                html.Append("<div id='bbaSvelte-Activity'></div>")
+                html.Append(siteWallets.GetRecentTransactions("html"))
 
                 Dim balance As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value
                 Dim formattedBalance As String

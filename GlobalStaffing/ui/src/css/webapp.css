@@ -1650,6 +1650,44 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /*stickyhead stickycolumn*/
 /* ==========================================================================
    MOBILE ONLY
@@ -1664,6 +1702,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    html.altStyle, body.altStyle { height: 100vh; height: -webkit-fill-available; overflow-y: auto !important; }
 
    body.contextOpen, html.contextOpen { overflow: hidden !important; }
+
 
    /*html.altStyle, body.altStyle { height: -webkit-fill-available; overflow-y: auto !important; }*/
    body.altStyle .pageWrap { height: 100vh; height: -webkit-fill-available; }
@@ -2249,7 +2288,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
 
     /* content*/
-    .pageWrap { padding-top: 0; max-width:100%;}
+    .pageWrap { padding-top: 0; max-width:100%; padding-bottom:80px;}
     body.rd-d.desktop .pageWrap { padding-top:30px;}
     body.altStyle .pageWrap { padding-top:0;}
     .altStylePage_wrp { width: 100%; padding:20px 15px 20px 15px;}
