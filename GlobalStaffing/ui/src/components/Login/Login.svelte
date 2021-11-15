@@ -10,6 +10,7 @@
 	import Storage from '../../services/utilities/storage'
 	import fullPageLoader from '../../components/loaders/FullpageLoader';
 	import {userLogoff} from './services'
+	import {src} from './../../services/tools';
 
 	/*
 	Public Enum eLoginStatus As Integer
@@ -357,7 +358,7 @@
 
 <main class="d-flex justify-content-center i-vc z2 p-r flex-{loginProcess ? "column" : "row"} {loginProcess ? "login" : (registerProcess ? "register" : "kyc")}" style="min-height:100vh">
 	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center">
-		<img class="logo {loginProcess ? "mb-3" : ""}" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
+		<img class="logo {loginProcess ? "mb-3" : ""}" src="{src}/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
 	</div>
 	{#if loginProcess}
 		<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
@@ -416,7 +417,7 @@
 								<Label text="Step 1" className="mb-1" />
 								<h6 class="db w100 mb-3">Get the Authenticator App</h6>
 								
-								<img class="w75 mb-4" src="/ui/src/content/images/google-auth.png" alt="Google Authenticator Logo" />
+								<img class="w75 mb-4" src="{src}/content/images/google-auth.png" alt="Google Authenticator Logo" />
 
 								<div class="dt wa AlignCenter">
 									<Link className="fl cl me-1" href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_new">
@@ -581,7 +582,7 @@
 		</div>
 	{/if}
 	<div class="altBg_w">
-		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{themeID}/altStyle-1.jpg');"></div>
+		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{src}/ContentTheme/{themeID}/altStyle-1.jpg');"></div>
 	</div>
 </main>
 
