@@ -464,4 +464,96 @@ Public Class restTransactions
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function SaveTransaction(Request As HttpRequestMessage, req As SaveTransactionInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        params.Add(New SqlParameter("@id", req.ID))
+        Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
+        DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+        Dim Tr = New TransactionView1(ActiveCustomer, DS.Tables(0)(0))
+
+        If req.Cancel Then
+            If Tr.allowCancel = False Then
+                Throw New gsException("Cancel is not allowed")
+            ElseIf Tr.cancelBy > 0 Then
+                Throw New gsException("Cancel request is in progress")
+            End If
+
+            Dim DT As DataTable
+
+            If Tr.exchangeTicketID > 0 Then
+                Try
+                    Dim ec As New ExchangeService.TokensExchangeServiceClient()
+                    ec.CancelTask(Tr.exchangeTicketID)
+
+                    params.Clear()
+                    params.Add(New SqlParameter("@id", Tr.ID))
+                    params.Add(New SqlParameter("@ticketID", Tr.exchangeTicketID))
+                    params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
+
+                    DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
+                Catch ex As Exception
+                    Throw New gsException("Transaction cannot be cancelled at this time")
+                End Try
+            ElseIf Tr.createDate > Now Then 'future payment schedule
+                DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", Tr.ID)})
+                SessionBasket.Schedules = Nothing
+            Else
+                SessionBasket.TransactionCancelPending(Tr.ID) = True
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", Tr.ID))
+                params.Add(New SqlParameter("@ticketID", Tr.exchangeTicketID))
+                params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
+
+                DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
+                If DT.Rows(0).Item("result") = 0 Then
+                    Tr.exchangeTicketID = DT.Rows(0).Item("exchangeTicketID")
+
+                    Try
+                        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+                        ec.CancelTask(Tr.exchangeTicketID)
+
+                        params.Clear()
+                        params.Add(New SqlParameter("@id", ID))
+                        params.Add(New SqlParameter("@ticketID", Tr.exchangeTicketID))
+                        params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
+
+                        DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
+                    Catch ex As Exception
+                        Throw New gsException("Transaction cannot be cancelled at this time")
+                    End Try
+                End If
+            End If
+        End If
+
+        If req.ChangeNote Then
+            params.Clear()
+            params.Add(New SqlParameter("@id", req.ID))
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@notes", req.Note))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+            DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        End If
+
+        If req.Speed > eTransferSpeed.Auto Then
+            params.Clear()
+            params.Add(New SqlParameter("@id", req.ID))
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@transactionSpeeed", req.Speed))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+
+            DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 End Class
