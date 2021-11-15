@@ -214,8 +214,13 @@ GO
 IF NOT EXISTS (SELECT * FROM sys.objects o WHERE o.name='PK_transferReason')
 BEGIN
 ALTER TABLE [dbo].[transferReason] ADD CONSTRAINT [PK_transferReason] PRIMARY KEY CLUSTERED  ([id])
---ALTER TABLE [dbo].[accountingRegister] ADD CONSTRAINT [FK_accountingRegister_coin] FOREIGN KEY ([coinIdDt]) REFERENCES [dbo].[coin] ([id])
---ALTER TABLE [dbo].[accountingRegister] ADD CONSTRAINT [FK_accountingRegister_coin1] FOREIGN KEY ([coinIdCt]) REFERENCES [dbo].[coin] ([id])
+END
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.objects o WHERE o.name='FK_accountingRegister_coin')
+BEGIN
+ALTER TABLE [dbo].[accountingRegister] ADD CONSTRAINT [FK_accountingRegister_coin] FOREIGN KEY ([coinIdDt]) REFERENCES [dbo].[coin] ([id])
+ALTER TABLE [dbo].[accountingRegister] ADD CONSTRAINT [FK_accountingRegister_coin1] FOREIGN KEY ([coinIdCt]) REFERENCES [dbo].[coin] ([id])
 END
 GO
 
@@ -274,6 +279,7 @@ BEGIN
         WHERE ct.id = @id;
     END;
 END;
+
 GO
 
 IF EXISTS (SELECT * FROM sys.objects o WHERE o.name='spSettleReservePoolUsageFee')
@@ -325,6 +331,7 @@ BEGIN
 
 	SELECT @settlementAmountCoin SettlementAmountCoin, @settlementFeeAmount FeeAmountFiat;
 END;
+
 GO
 
 IF EXISTS (SELECT * FROM sys.objects o WHERE o.name='spFindConsolidationTransactions')
@@ -355,6 +362,15 @@ INSERT INTO dbo.coin (code, decimals)
 SELECT 'ETH', 18 WHERE NOT EXISTS (SELECT * FROM dbo.coin c WHERE c.code='ETH')
 INSERT INTO dbo.coin (code, decimals)
 SELECT 'BTC', 8 WHERE NOT EXISTS (SELECT * FROM dbo.coin c WHERE c.code='BTC')
+INSERT INTO dbo.coin (code, decimals)
+SELECT 'BBUSDC', 6 WHERE NOT EXISTS (SELECT * FROM dbo.coin c WHERE c.code='BBUSDC')
+INSERT INTO dbo.coin (code, decimals)
+SELECT 'BBUSDT', 6 WHERE NOT EXISTS (SELECT * FROM dbo.coin c WHERE c.code='BBUSDT')
+INSERT INTO dbo.coin (code, decimals)
+SELECT 'BBETH', 18 WHERE NOT EXISTS (SELECT * FROM dbo.coin c WHERE c.code='BBETH')
+INSERT INTO dbo.coin (code, decimals)
+SELECT 'BBBTC', 8 WHERE NOT EXISTS (SELECT * FROM dbo.coin c WHERE c.code='BBBTC')
+
 GO
 
 
