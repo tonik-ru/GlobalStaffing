@@ -47,6 +47,7 @@ Public Class Visitor
                 params.Add(New SqlParameter("@userID", value.ID))
 
                 Dim C As New Web.HttpCookie("lauc")
+                C.HttpOnly = False
                 C.Path += ";SameSite=Strict"
                 C.Value = Common.Encrypt(value.ID & "~" & 0)
                 C.Expires = Now.AddDays(1)
@@ -136,6 +137,7 @@ Public Class Visitor
 
                 If value IsNot Nothing Then
                     Dim C As New Web.HttpCookie("lauc")
+                    C.HttpOnly = False
                     C.Path += ";SameSite=Strict"
                     C.Value = Common.Encrypt(User.ID & "~" & value.ID)
                     C.Expires = Now.AddDays(1)

@@ -519,7 +519,7 @@ Public Class restTransactions
                         ec.CancelTask(Tr.exchangeTicketID)
 
                         params.Clear()
-                        params.Add(New SqlParameter("@id", ID))
+                        params.Add(New SqlParameter("@id", Tr.ID))
                         params.Add(New SqlParameter("@ticketID", Tr.exchangeTicketID))
                         params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
 
