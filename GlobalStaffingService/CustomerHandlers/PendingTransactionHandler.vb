@@ -1062,9 +1062,9 @@ Public Class PendingTransactionHandler
                                 Catch ex As ReserveNotReadyException
                                     Return False
                                 End Try
-                            End If
+                            Else
 
-                            If originalFromAmount <> -100 AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso Not fromCoin.isBtcBlockchain Then 'step6 will recalculate again
+                                If originalFromAmount <> -100 AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso Not fromCoin.isBtcBlockchain Then 'step6 will recalculate again
                                     If gasAmount > 0 Then
                                         Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
                                                                                                        Return String.Compare(x.fromWallet, T.fromAddress, True) = 0 AndAlso
@@ -1103,10 +1103,10 @@ Public Class PendingTransactionHandler
                                 End If
                                 pList.Add(New SqlParameter("@toAmount", T.toAmount))
                                 pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-
-                            ElseIf newConfirmStatus <> eTransactionStatus.Cancelled Then 'If T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
-                                'Prepare intermediate wallet
-                                Dim iCoin As CryptoCoin = fromCoin
+                            End If
+                        ElseIf newConfirmStatus <> eTransactionStatus.Cancelled Then 'If T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
+                            'Prepare intermediate wallet
+                            Dim iCoin As CryptoCoin = fromCoin
                             If fromCoin.isbbEthBlockchain Then
                                 iCoin = CoinList.FirstOrDefault(Function(x) x.isbbEthBlockchain = False AndAlso x.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower)
                             End If
