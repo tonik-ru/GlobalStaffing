@@ -1412,6 +1412,7 @@
     <Content Include="ui\src\components\Header\Header.svelte" />
     <Content Include="ui\src\components\Dashboard\Activity.svelte" />
     <Content Include="ui\src\components\elements\Progress.svelte" />
+    <Content Include="ui\src\components\Master.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
