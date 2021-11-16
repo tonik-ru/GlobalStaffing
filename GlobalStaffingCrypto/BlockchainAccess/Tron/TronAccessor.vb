@@ -37,12 +37,13 @@ Namespace BlockchainAccess
         End Sub
 
         Public Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent) Implements IBlockchainAccess.GetTransactionByHash
+            txID = RemoveHexPrefix(txID)
             Dim tx = Await wallet.GetTransactionDetails(txID).ConfigureAwait(False)
             If tx Is Nothing Then
                 Return Nothing
             End If
 
-            Return New TransferEvent(coin, txID) With
+            Return New TransferEvent(coin, EnsureHexPrefix(txID)) With
             {
                 .Amount = tx.Amount,
                 .BlockNumber = tx.BlockNum,
@@ -109,16 +110,16 @@ Namespace BlockchainAccess
             'Return res
         End Function
 
-        Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger = Nothing, Optional gasLimit As BigInteger = Nothing) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
+        Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
             Try
                 Dim w = GetWallet(privateKey)
                 Dim pt As PreparedTransaction
-                If String.IsNullOrEmpty(coin.ContractAddress) Then
-                    pt = Await w.PrepareTransferTRC20(coin.ContractAddress, toAddress, CLng(amount), 5000000).ConfigureAwait(False)
+                If Not String.IsNullOrEmpty(coin.ContractAddress) Then
+                    pt = Await w.PrepareTransferTRC20(coin.ContractAddress, toAddress, CLng(amount), 10000000).ConfigureAwait(False)
                 Else
                     pt = Await w.PrepareTransfer(toAddress, CLng(amount)).ConfigureAwait(False)
                 End If
-                Return New TransferEvent(coin, pt.transaction.txID) With
+                Return New TransferEvent(coin, EnsureHexPrefix(pt.transaction.txID)) With
                 {
                     .Amount = amount,
                     .From = fromAddress,
@@ -155,7 +156,7 @@ Namespace BlockchainAccess
         Public Async Function GetTransactionStatusAsync(te As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
             If Not IsValidCoin(coin) Then Return TransactionStatus.Unknown
 
-            Dim tx = Await wallet.GetTransactionById(te.TxID).ConfigureAwait(False)
+            Dim tx = Await wallet.GetTransactionById(RemoveHexPrefix(te.TxID)).ConfigureAwait(False)
             If tx Is Nothing Then Return TransactionStatus.Unknown
 
             If tx.ret Is Nothing OrElse tx.ret.Length = 0 Then Return TransactionStatus.Processing
@@ -181,7 +182,7 @@ Namespace BlockchainAccess
         End Function
 
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
-            Dim tx = Await wallet.GetTransactionDetails(txID).ConfigureAwait(False)
+            Dim tx = Await wallet.GetTransactionDetails(RemoveHexPrefix(txID)).ConfigureAwait(False)
             Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
             Dim res = New BlockchainDetail With
             {
@@ -191,7 +192,8 @@ Namespace BlockchainAccess
                 .ContractAddress = coin.ContractAddress,
                 .From = tx.FromAddress,
                 .To = tx.ToAddress,
-                .txID = tx.TxId
+                .txID = EnsureHexPrefix(tx.TxId),
+                .gasPrice = tx.Fee
             }
             If res.blockNum > 0 Then
                 res.Confirmations = Math.Max(1, CInt(curBlock) - tx.BlockNum)
@@ -220,6 +222,20 @@ Namespace BlockchainAccess
 
         Public Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetAllTransactionsAsync
             Return Task.FromResult(New List(Of TransferEvent)())
+        End Function
+
+        Private Function RemoveHexPrefix(str As String) As String
+            If String.IsNullOrEmpty(str) Then Return str
+
+            If str.IndexOf("0x", StringComparison.OrdinalIgnoreCase) = 0 Then str = str.Substring(2)
+            Return str
+        End Function
+
+        Private Function EnsureHexPrefix(str As String) As String
+            If String.IsNullOrEmpty(str) Then Return str
+
+            If str.IndexOf("0x", StringComparison.OrdinalIgnoreCase) <> 0 Then str = "0x" & str
+            Return str
         End Function
     End Class
 End Namespace

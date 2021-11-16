@@ -80,6 +80,7 @@ Public Class siteReserves
             plist.Add(New SqlParameter("@pkID", keyID))
             plist.Add(New SqlParameter("@skID", Nothing))
             plist.Add(New SqlParameter("@groupID", "rb:" & teNew.TxID))
+            plist.Add(New SqlParameter("@network", coin.Network))
 
             GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransactionDetail", plist.ToArray)
         End If

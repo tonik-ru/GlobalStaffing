@@ -45,7 +45,11 @@ Public Class BBTransactionProcessor
                      End If
                      If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.toCoinCode")
 
-                     bbCoin = coinList.FindCoin(rCoin.bbCoinCode, "BB")
+                     'bbCoin = coinList.FindCoin(rCoin.bbCoinCode, "BB")
+                     drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'")
+                     Dim tmpCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
+                     bbCoin = coinList.FindCoin(tmpCoin.bbCoinCode, "BB")
+
                      If bbCoin Is Nothing OrElse Not bbCoin.isbbEthBlockchain Then Throw New ArgumentException("BB coin not found. tID:" & T.id.ToString, "T.fromCoinCode")
 
                      If Not String.IsNullOrEmpty(T.toWalletBB) Then
@@ -81,7 +85,14 @@ Public Class BBTransactionProcessor
 
         If rtList.Count = 0 AndAlso bbCoinTo Is Nothing Then
             ' Start sequence here (1,2)
-            Dim toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
+
+            Dim toCoinBalance As Decimal = 0
+            Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'")
+            If drows.Any() Then
+                If rCoin.CoinCode.ToLower() = drows(0)("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = drows(0)("network").ToString().ToLower() Then
+                    toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
+                End If
+            End If
             If amount > toCoinBalance Then
                 Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id, T.profileID).ConfigureAwait(False)
                 If list Is Nothing OrElse list.Count <> 1 Then
@@ -100,8 +111,8 @@ Public Class BBTransactionProcessor
                 End If
             Else
                 Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
-                If wList.Count = 1 Then
-                    RT = New ReserveTransaction With {
+                    If wList.Count = 1 Then
+                        RT = New ReserveTransaction With {
                                         .amount = amount,
                                         .coinCode = rCoin.CoinCode,
                                         .confirmDate = Now,
@@ -113,24 +124,24 @@ Public Class BBTransactionProcessor
                                         .reserveWalletID = 0,
                                         .toWallet = toAddress
                                         }
-                Else ' wList.Count<>1
-                    Throw New Exception("Source wallet not found")
+                    Else ' wList.Count<>1
+                        Throw New Exception("Source wallet not found")
+                    End If
                 End If
+
+                Await RT.SaveAsync(CN).ConfigureAwait(False)
+                rtList.Add(RT)
+
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", T.id))
+                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PrepareReserve))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
+                'Return eTransactionStatus.Pending
             End If
-
-            Await RT.SaveAsync(CN).ConfigureAwait(False)
-            rtList.Add(RT)
-
-            pList.Clear()
-            pList.Add(New SqlParameter("@id", T.id))
-            pList.Add(New SqlParameter("@customerID", T.CustomerID))
-            pList.Add(New SqlParameter("@createBy", DBNull.Value))
-            pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PrepareReserve))
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-
-            'Return eTransactionStatus.Pending
-        End If
-        If (rtList.Count = 1 OrElse bbCoinTo IsNot Nothing) AndAlso String.IsNullOrEmpty(T.txIDBB) Then
+            If (rtList.Count = 1 OrElse bbCoinTo IsNot Nothing) AndAlso String.IsNullOrEmpty(T.txIDBB) Then
             ' send BB sequеnce step (3)
             Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
@@ -184,7 +195,7 @@ Public Class BBTransactionProcessor
                         pL.Add(New SqlParameter("@customerID", T.CustomerID))
                         pL.Add(New SqlParameter("@parentTransactionID", T.id))
                         pL.Add(New SqlParameter("@txID", T.txIDBB))
-                        Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pL.ToArray).ConfigureAwait(False)
+                        Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBookV2", pL.ToArray).ConfigureAwait(False)
                         Dim rows = dtBook.Select("opCode=1")
                         Dim mintDone As Boolean = False, burnDone As Boolean = False
                         If rows.Length = 0 Then
@@ -326,7 +337,7 @@ Public Class BBTransactionProcessor
                                     If PendingTransactionHandler.isEthReplenishmentAvailable Then
                                         Dim ethamount As Decimal = If(rCoin.CoinCode.ToLower = "eth", amount, 0)
                                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
-                                        If rCoin.CoinCode.ToLower <> "btc" AndAlso rCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
+                                        If rCoin.isTronBlockchain() = False AndAlso rCoin.CoinCode.ToLower <> "btc" AndAlso rCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
                                             Return eTransactionStatus.Pending
                                         End If
                                     End If

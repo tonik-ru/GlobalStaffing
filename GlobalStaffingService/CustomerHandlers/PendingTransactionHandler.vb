@@ -401,6 +401,7 @@ Public Class PendingTransactionHandler
                     pDetail.Add(New SqlParameter("@isGas", If(isGas, 1, 0)))
                     pDetail.Add(New SqlParameter("@pkID", privateKeyID))
                     pDetail.Add(New SqlParameter("@skID", signerKeyID))
+                    pDetail.Add(New SqlParameter("@network", coin.Network))
                     If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
                     Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
@@ -454,6 +455,7 @@ Public Class PendingTransactionHandler
                 pDetail.Add(New SqlParameter("@isGas", If(isGas, 1, 0)))
                 pDetail.Add(New SqlParameter("@pkID", privateKeyID))
                 pDetail.Add(New SqlParameter("@skID", signerKeyID))
+                pDetail.Add(New SqlParameter("@network", coin.Network))
                 If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
                 Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
@@ -493,6 +495,7 @@ Public Class PendingTransactionHandler
                     pDetail.Add(New SqlParameter("@groupID", groupID))
                     pDetail.Add(New SqlParameter("@pkID", privateKeyID))
                     pDetail.Add(New SqlParameter("@skID", signerKeyID))
+                    pDetail.Add(New SqlParameter("@network", coin.Network))
                     Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                     T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
                 Else
@@ -503,7 +506,8 @@ Public Class PendingTransactionHandler
                                                           .gasPrice = te.GasPrice,
                                                           .nonce = te.Nonce,
                                                           .rawTx = te.RawTx,
-                                                          .txID = te.TxID})
+                                                          .txID = te.TxID,
+                                                          .Network = coin.Network})
                 End If
             End If
 
@@ -776,7 +780,8 @@ Public Class PendingTransactionHandler
                 If newConfirmStatus <> eTransactionStatus.Cancelled Then
                     Dim feeFailed As Boolean = False
 
-                    If fromCoin.isEthBlockchain AndAlso T.transactionSpeed <> eTransferSpeed.Urgent AndAlso T.transactionSpeed <> eTransferSpeed.Immediate Then
+                    If fromCoin.isEthBlockchain AndAlso T.transactionSpeed <> eTransferSpeed.Urgent AndAlso T.transactionSpeed <> eTransferSpeed.Immediate _
+                        AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
                         If GasMgr.NetworkFee("USDC", eTransferSpeed.Fast) > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
                             pList.Add(New SqlParameter("@lastError", "Gas Price above allowed threshold"))
                             feeFailed = True
@@ -1092,6 +1097,7 @@ Public Class PendingTransactionHandler
                                         pDetail.Add(New SqlParameter("@pkID", PrivateKeyID))
                                         pDetail.Add(New SqlParameter("@skID", SignerKeyID))
                                         pDetail.Add(New SqlParameter("@groupID", "fundbinance"))
+                                        pDetail.Add(New SqlParameter("@network", fromCoin.Network))
                                         Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                                     End If
                                 End If
@@ -1695,15 +1701,25 @@ Public Class PendingTransactionHandler
             Dim pDetail As New List(Of SqlParameter)
 
             If newConfirmStatus = eTransactionStatus.Complete Then
-                Dim coin = (Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode.ToLower = detail.fromCoinCode.ToLower)
+                Dim coin = (Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode.ToLower = detail.fromCoinCode.ToLower AndAlso x.Network.ToLower() = detail.Network.ToLower())
 
                 Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detail.txID, coin).ConfigureAwait(False)
                 If details Is Nothing Then
                     Return
                 End If
-                Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", detail.FiatCode, details.gasUsedEth).ConfigureAwait(False)
 
-                pDetail.Add(New SqlParameter("@gasUsed", details.gasUsedEth))
+                Dim gasUsed = 0D
+                If coin.isEthBlockchain() Then
+                    gasUsed = details.gasUsedEth
+                ElseIf coin.isTronBlockchain() Then
+                    gasUsed = details.gasUsedTrx
+                ElseIf coin.isBtcBlockchain() Then
+                    gasUsed = details.gasUsedBtc
+                End If
+                Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.NativeCoinCode, detail.FiatCode, gasUsed).ConfigureAwait(False)
+                detail.GasFiat = gasUsedFiat
+
+                pDetail.Add(New SqlParameter("@gasUsed", gasUsed))
                 pDetail.Add(New SqlParameter("@gasFiat", gasUsedFiat))
             End If
 
@@ -2214,7 +2230,8 @@ Public Class PendingTransactionHandler
                                                                           .fromWallet = T.fromAddress,
                                                                           .gasLimit = gasAmount,
                                                                           .gasPrice = gasPrice,
-                                                                          .toWallet = T.toAddress}
+                                                                          .toWallet = T.toAddress,
+                                                                          .Network = fromCoin.Network}
                                     T.Details.Add(detail)
                                 End If
                             End If
@@ -3689,6 +3706,9 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Async Function AccountingStep4(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount, feeAmount As Decimal) As Task
+        ' do not process if this is BB transfer
+        If Not String.IsNullOrEmpty(T.fromWalletBB) Then Return
+
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()

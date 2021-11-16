@@ -14,6 +14,12 @@ namespace Tron.Api.Model
         public Transaction2[] transactions { get; set; }
     }
 
+    public class BlockInfoWithoutTransactions
+    {
+        public string blockID { get; set; }
+        public BlockHeader block_header { get; set; }
+    }
+
     public class Raw_Data
     {
         public int number { get; set; }

@@ -192,7 +192,7 @@ Public Class Crypto
     Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin)
         If accessor IsNot Nothing Then
-            Return Await accessor.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nonce, gasLimit).ConfigureAwait(False)
+            Return Await accessor.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nonce?.Value, gasLimit?.Value).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
             Try
                 Dim te = Await Bitcoin.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, fee:=gasLimit).ConfigureAwait(False)

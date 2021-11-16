@@ -165,7 +165,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 9)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 60)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 40)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 181)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
@@ -177,7 +177,7 @@ Public Class Form1
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
 
-        Await ConsistencyCheckingHandler.CheckCustomer(9, #9/1/2021#).ConfigureAwait(False)  '40,41,46,59,60,85,87
+        'Await ConsistencyCheckingHandler.CheckCustomer(55, #11/1/2021#).ConfigureAwait(False)  '40,41,46,59,60,85,87
         'GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(12603).ConfigureAwait(False).GetAwaiter.GetResult()
         'spgetsubtransactions 41819
     End Sub
@@ -560,7 +560,7 @@ Public Class Form1
         Dim sql = "SELECT DISTINCT a.bbWallet, a.customerID FROM dbo.customerApp a WHERE a.bbWallet IS NOT NULL"
         Dim dt = Await DB.ExecuteDTAsyncV2(cn, sql)
         Dim wallets = dt.Select().Select(Function(x) New WalletBalanceInfo With {.CustomerId = x.Field(Of Integer)("customerID"), .Address = x.Field(Of String)("bbWallet")}) _
-            .Where(Function(x) x.Address.StartsWith("0x")) _
+            .Where(Function(x) x.Address.StartsWith("0x") AndAlso x.Address <> "0x77532EcB53cBe6e0d0C4380DcdF03C4B3Dc5CfC6") _
             .ToList()
         Dim rests = New List(Of WalletBalanceInfo)
 
@@ -624,6 +624,24 @@ Public Class Form1
 
             Await DB.ExecuteNonQueryAsync(cn, sql, pl.ToArray())
         Next
+
+        Await RefreshBalances()
     End Sub
+
+    Private Async Function RefreshBalances() As Task
+        Dim pools = Await ReservePoolMgr.LoadAsync()
+        Dim coinList = Await GlobalStaffingService.CommonHandlerBase.GetCoinList()
+
+        For Each p In pools
+            For Each w In p.Wallets
+                Dim c = coinList.FindCoin(w.coinCode, w.network)
+                Try
+                    Await ReservePoolMgr.RefreshWalletBalance(w, c)
+                Catch ex As Exception
+
+                End Try
+            Next
+        Next
+    End Function
 End Class
 

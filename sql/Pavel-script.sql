@@ -264,10 +264,10 @@ GO
 if not exists (select top 1 1 from sys.columns where object_id=object_id('transactionFees') and name='coinAmount')
 	ALTER TABLE transactionFees ADD coinAmount decimal(38,18) null
 GO
-if exists(select top 1 1 from sys.procedures where name='spGetBBCoinBook')
-	drop proc spGetBBCoinBook
+if exists(select top 1 1 from sys.procedures where name='spGetBBCoinBookV2')
+	drop proc spGetBBCoinBookV2
 GO
-create proc spGetBBCoinBook
+create proc spGetBBCoinBookV2
 	@customerID int,
 	@parentTransactionID int,
 	@txID nvarchar(300)
@@ -275,3 +275,23 @@ AS
 	select * from bbCoinBook 
 	where customerID =@customerID and parentTransactionID = @parentTransactionID and txID = @txID 
 GO
+
+
+if exists(select top 1 1 from sys.procedures where name='spGetBBCoinBook')
+	drop proc spGetBBCoinBook
+GO
+
+CREATE PROC spGetBBCoinBook
+	@id bigint=null,
+	@parentTransactionID int=null,
+	@txID nvarchar(300)=null,
+	@opCode tinyint=null
+AS
+	select * from bbCoinBook 
+	where (@id is not null and id=@id) or
+		((@parentTransactionID is null or @parentTransactionID = parentTransactionID )
+		and (@opCode is null or @opCode = opCode)
+		and (@txID is null or @txID =txID))
+
+GO
+

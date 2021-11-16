@@ -333,6 +333,8 @@ Public Class CoinRates
                     rate = GetRateCoinMarketCap("ETH", toCoinCode) / GetRateCoinMarketCap("ETH", fromCoinCode)
                     'rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
                 End If
+            Case "trx"
+                rate = GetRateCoinMarketCap(fromCoinCode, toCoinCode) '1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
         End Select
 
         Select Case toCoinCode.ToLower

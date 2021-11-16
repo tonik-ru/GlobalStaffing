@@ -140,6 +140,7 @@ Public Class AdjustTransactionHandler
                             pList.Add(New SqlParameter("@isGas", If(D.isGas, 1, 0)))
                             pList.Add(New SqlParameter("@pkID", D.privateKeyID))
                             pList.Add(New SqlParameter("@skID", D.signerKeyID))
+                            pList.Add(New SqlParameter("@network", D.Network))
                             If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
 
                             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
@@ -207,6 +208,7 @@ Public Class AdjustTransactionHandler
                         pList.Add(New SqlParameter("@isGas", If(D.isGas, 1, 0)))
                         pList.Add(New SqlParameter("@pkID", D.privateKeyID))
                         pList.Add(New SqlParameter("@skID", D.signerKeyID))
+                        pList.Add(New SqlParameter("@network", D.Network))
                         If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
 
                         Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)

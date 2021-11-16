@@ -28,6 +28,7 @@ Public Class TransactionDetail
     Public Property FiatCode As String
     Public Property GasUsed As Decimal
     Public Property GasFiat As Decimal
+    Public Property Network As String
     Public Sub New()
     End Sub
     Public Sub New(CustomerID As Integer, transactionSpeed As eTransferSpeed, R As DataRow)
@@ -65,6 +66,7 @@ Public Class TransactionDetail
         End If
         GasUsed = Common.ConvertDecimal(R("gasUsed"))
         GasFiat = Common.ConvertDecimal(R("gasFiat"))
+        Network = Common.ConvertString(R("network"))
     End Sub
 
     Public Overrides Function ToString() As String
