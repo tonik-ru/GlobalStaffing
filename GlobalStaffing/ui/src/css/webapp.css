@@ -508,7 +508,7 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .btn-xxs, .btn-group-xxs > .btn { padding: 3.5px 5px; font-size: 12px; line-height: 15px; }
 .btn-xxxs, .btn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px; }
 
-.btn.round { border-radius: 50px; padding-left: 20px; padding-right: 20px; }
+.btn.round { border-radius: 50px; padding-left: 10px; padding-right: 10px; }
 .btn.round.btn-lg { font-size: 16px; line-height: 16px; padding: 13px 40px; }
 .btn-xxs.round, .btn-xxxs.round { padding-left: 10px; padding-right: 10px; }
 .btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px; }

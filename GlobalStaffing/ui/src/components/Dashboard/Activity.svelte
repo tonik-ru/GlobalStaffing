@@ -83,7 +83,7 @@
                             <div class="d-flex justify-content-between mt-2 align-items-center transactionExtras">
                                 <span class="fs90 text-muted">Status: <span class="t-6">{p.processStateText}</span></span>
                                 {#if p.allowCancel}
-                                    <Button text="Cancel" kind="primary round" size="xs" onClick={()=>cancelTransaction(p.ID)} />
+                                    <Button icon="close" text="Cancel" kind="danger round" size="xs" onClick={()=>cancelTransaction(p.ID)} />
                                 {/if}
                             </div>
     
@@ -137,7 +137,7 @@
 
 <style>
 
-    .trans_p {transition:border-radius 0.17s ease, padding 0.2s ease;}
+    .trans_p {transition:border-radius 0.2s ease, padding 0.2s ease;}
     .details {border-radius: 10px !important; padding:15px !important;}
     .transactionExtras {visibility:hidden; position:relative; height:0px; overflow:hidden; transition:height 0.3s ease;} 
     .details .transactionExtras{visibility:visible; height:32px;}
