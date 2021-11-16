@@ -417,52 +417,24 @@ Public Class restTransactions
     End Function
 
     Public Shared Function GetTransactions(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim output As List(Of TransactionView1)
-
-
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-        If req.recentOnly Then
-            params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
-            params.Add(New SqlParameter("@type", -1))
-            params.Add(New SqlParameter("@recCount", 30))
-
-        ElseIf req.walletAddress <> "" Then
-            params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))
-            params.Add(New SqlParameter("@walletAddress", req.walletAddress))
-            If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
-            If req.toDate > DateTime.MinValue Then params.Add(New SqlParameter("@toDt", req.toDate))
-            If req.profileID > 0 Then params.Add(New SqlParameter("@profileID", req.profileID))
-            If req.status > 0 Then params.Add(New SqlParameter("@status", req.status))
-            If req.invoice <> "" Then params.Add(New SqlParameter("@invoice", req.invoice))
-            If req.id > 0 Then params.Add(New SqlParameter("@id", req.id))
+        If req.recentOnly OrElse req.walletAddress <> "" Then
+            Return GetTransactionBlockchain(Request, req)
+        ElseIf req.scheduleOnly Then
+            Return GetTransactionSchedule(Request, req)
+        ElseIf req.qboSyncStatus >= 0 Then
+            Return GetTransactionQBO()
+        ElseIf req.accountID > 0 Then
+            Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.accountID)
+            If account.Type = eAccountType.DebitCard Then
+                Return GetTransactionDebitCard(Request, req, account)
+            ElseIf account.Type = eAccountType.Bank Then
+                Return GetTransactionBank(Request, req, account)
+            Else
+                Throw New Exception("invalid account")
+            End If
         Else
             Throw New Exception("Search Condition Missing")
         End If
-
-        Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
-        DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
-
-        output = DS.Tables(0).Select.Where(Function(r)
-                                               If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
-                                                   'floating wallet archive transaction
-                                                   Return False
-                                               Else
-                                                   Return True
-                                               End If
-                                           End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r)).Where(Function(x)
-                                                                                                                               If req.recentOnly AndAlso x.Account Is Nothing Then
-                                                                                                                                   Return False
-                                                                                                                               Else
-                                                                                                                                   Return True
-                                                                                                                               End If
-                                                                                                                           End Function).ToList
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
-        Return res
     End Function
 
     Public Shared Function SaveTransaction(Request As HttpRequestMessage, req As SaveTransactionInput) As HttpResponseMessage
@@ -555,6 +527,263 @@ Public Class restTransactions
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+
+    '----------------------------
+    Private Shared Function GetTransactionBlockchain(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As List(Of TransactionView1)
+
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        If req.recentOnly Then
+            params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
+            params.Add(New SqlParameter("@type", -1))
+            params.Add(New SqlParameter("@recCount", 30))
+
+        ElseIf req.walletAddress <> "" Then
+            params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))
+            params.Add(New SqlParameter("@walletAddress", req.walletAddress))
+            If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
+            If req.toDate > DateTime.MinValue Then params.Add(New SqlParameter("@toDt", req.toDate))
+            If req.profileID > 0 Then params.Add(New SqlParameter("@profileID", req.profileID))
+            If req.status > 0 Then params.Add(New SqlParameter("@status", req.status))
+            If req.invoice <> "" Then params.Add(New SqlParameter("@invoice", req.invoice))
+            If req.id > 0 Then params.Add(New SqlParameter("@id", req.id))
+        End If
+
+        Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
+        DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+
+        output = DS.Tables(0).Select.Where(Function(r)
+                                               If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
+                                                   'floating wallet archive transaction
+                                                   Return False
+                                               Else
+                                                   Return True
+                                               End If
+                                           End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r)).Where(Function(x)
+                                                                                                                               If req.recentOnly AndAlso x.Account Is Nothing Then
+                                                                                                                                   Return False
+                                                                                                                               Else
+                                                                                                                                   Return True
+                                                                                                                               End If
+                                                                                                                           End Function).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Private Shared Function GetTransactionDebitCard(Request As HttpRequestMessage, req As GetTransactionsInput, account As Account) As HttpResponseMessage
+        Dim output As New List(Of TransactionViewBank)
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+        If DateTime.TryParse(req.fromDate, fromDate) = False Then
+            fromDate = Today.AddMonths(-1)
+        End If
+        If DateTime.TryParse(req.toDate, toDate) = False Then
+            toDate = Today
+        End If
+
+        Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x, SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(x("proxyID").ToString), True)))(0)
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim resp As ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New ExchangeService.GetBitPayCardTransactionHistoryRequest _
+                                                                With {.Id = app.cardExternalID,
+                                                                        .RawData = app.apiKey,
+                                                                        .StartDate = fromDate,
+                                                                        .EndDate = toDate})
+
+        Dim ignoreList As New List(Of ExchangeService.TransactionInfo1)
+
+        For Each x As ExchangeService.TransactionInfo1 In resp.Data.TransactionList
+            If ignoreList.Contains(x) Then
+                Continue For
+            ElseIf x.Type = "SE" Then
+                'ignore authorization void
+                ignoreList.AddRange(resp.Data.TransactionList.Where(Function(z) z.Type = "BO" AndAlso x.Time = z.Time AndAlso x.Amount * -1 = z.Amount))
+                'ignore authoriaztion
+                ignoreList.AddRange(resp.Data.TransactionList.Where(Function(z) z.Type = "AU" AndAlso x.Timestamp = z.Timestamp AndAlso x.Amount = z.Amount AndAlso x.Merchant.Name = z.Merchant.Name))
+            End If
+
+            Dim dt As DateTime
+            If x.Timestamp < #1/1/2000# Then
+                If DateTime.TryParse(x.Time, dt) Then
+                    dt = dt.AddHours(3)
+                End If
+            Else
+                dt = x.Timestamp.DateTime.AddHours(3)
+            End If
+
+            Dim type As String = If(Val(x.Amount) < 0, LabelMgr.GetText(LabelMgr.eType.Label, "Debit"), LabelMgr.GetText(LabelMgr.eType.Label, "Credit"))
+            Dim amount As String = Math.Abs(Val(x.Amount))
+            Dim status As String = x.Status
+            Dim desciption As String = x.Description(0)
+            If x.Type = "DA" Then
+                desciption = "Decline"
+            ElseIf x.Type = "SE" Then
+                desciption = "Settlement"
+            End If
+
+            output.Add(New TransactionViewBank With {.amount = amount,
+                            .desciption = desciption,
+                            .dt = dt,
+                            .merchantName = x.Merchant.Name,
+                            .merchantLocation = x.Merchant.City & " " & x.Merchant.State,
+                            .status = status,
+                            .type = type
+                       })
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Private Shared Function GetTransactionBank(Request As HttpRequestMessage, req As GetTransactionsInput, account As Account) As HttpResponseMessage
+        Dim output As New List(Of TransactionViewBank)
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+        If DateTime.TryParse(req.fromDate, fromDate) = False Then
+            fromDate = Today.AddMonths(-1)
+        End If
+        If DateTime.TryParse(req.toDate, toDate) = False Then
+            toDate = Today
+        End If
+
+        Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x, ""))(0)
+        Dim Plaid As PlaidToken = SessionBasket.Plaids.Tables(0).Select("id = " & app.plaidID).Select(Function(x) New PlaidToken(x, Nothing))(0)
+
+        Try
+            Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
+            Dim resp As PlaidApiClient.Models.ListTransactionsResponse = client.ListTransactions(Plaid.accessToken, fromDate, toDate)
+
+            For Each x As PlaidApiClient.Models.Transaction In resp.Transactions
+                Dim dt As DateTime = x.Date
+                Dim type As String = If(Val(x.Amount) > 0, "Debit", "Credit")
+                Dim amount As String = Math.Abs(Val(x.Amount))
+
+                output.Add(New TransactionViewBank With {.amount = amount,
+                            .dt = dt,
+                            .merchantName = x.Name,
+                            .merchantLocation = Join(x.Category.ToArray, " / "),
+                            .type = type
+                       })
+            Next
+        Catch ex As Exception
+            If ex.ToString.Contains("PRODUCT_NOT_READY") Then
+                Throw New Exception("Connection with your bank being prepared.  Please try again in few min")
+            Else
+                Throw
+            End If
+        End Try
+
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Private Shared Function GetTransactionSchedule(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As List(Of TransactionViewSchedule)
+
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
+        If req.toDate > DateTime.MinValue Then params.Add(New SqlParameter("@toDt", req.toDate))
+        If req.profileID > 0 Then params.Add(New SqlParameter("@profileID", req.profileID))
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
+
+        output = DT.Select.Select(Function(x) New TransactionViewSchedule(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Private Shared Function GetTransactionQBO(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As List(Of TransactionViewQBO)
+
+
+        Dim params As New List(Of SqlParameter)
+
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@approveStatus", req.qboSyncStatus))
+
+        Dim DS As DataSet = InvoiceBase.LoadData(CN, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0, req.qboSyncStatus).GetAwaiter.GetResult
+
+        Dim vendors As New Dictionary(Of Integer, List(Of DataItem))
+        Dim categories As New Dictionary(Of Integer, List(Of DataItem))
+
+        output = DS.Tables("Order").Select("", "id desc").Select(Function(R)
+                                                                     Dim rows As DataRow() = R.GetChildRows("Items")
+                                                                     Dim addressR As DataRow = R.GetParentRow("Addresses")
+                                                                     Dim description As String = Join(rows.Select(Function(x) x("description").ToString).ToArray, ", ")
+
+                                                                     Dim vendor As String
+                                                                     Dim category As String
+
+                                                                     Try
+                                                                         Dim qbVendor As List(Of DataItem) = Nothing
+                                                                         If vendors.ContainsKey(addressR("type")) = False Then
+                                                                             qbVendor = SessionBasket.QBvendors(addressR("type"))
+                                                                             vendors.Add(addressR("type"), qbVendor)
+                                                                         Else
+                                                                             qbVendor = vendors(addressR("type"))
+                                                                         End If
+                                                                         vendor = qbVendor.FirstOrDefault(Function(x) x.ID = addressR("accountingVendor"))?.Value
+                                                                         If vendor Is Nothing Then vendor = "missing"
+                                                                     Catch ex As Exception
+                                                                         vendor = "missing"
+                                                                         If vendors.ContainsKey(addressR("type")) = False Then
+                                                                             vendors.Add(addressR("type"), Nothing)
+                                                                         End If
+                                                                     End Try
+                                                                     Try
+                                                                         Dim qbCategory As List(Of DataItem) = Nothing
+                                                                         If categories.ContainsKey(addressR("type")) = False Then
+                                                                             qbCategory = SessionBasket.QBcategories(addressR("type"))
+                                                                             categories.Add(addressR("type"), qbCategory)
+                                                                         Else
+                                                                             qbCategory = categories(addressR("type"))
+                                                                         End If
+                                                                         category = qbCategory.FirstOrDefault(Function(x) x.ID = addressR("accountingCategory"))?.Value
+                                                                         If category Is Nothing Then category = "missing"
+                                                                     Catch ex As Exception
+                                                                         category = "missing"
+                                                                         If categories.ContainsKey(addressR("type")) = False Then
+                                                                             categories.Add(addressR("type"), Nothing)
+                                                                         End If
+                                                                     End Try
+
+                                                                     Dim total As Decimal = R.GetChildRows("Items").Sum(Function(x) CDec(x("amount")))
+                                                                     total += R("Tax") + R("Shipping") - R("Discount")
+                                                                     total += Math.Floor((R("ExchangeFee") / 100D * total) * 100D) / 100D + R("NetworkFee")
+
+                                                                     Return New TransactionViewQBO With {
+                                                                        .amount = total,
+                                                                        .category = category,
+                                                                        .description = description,
+                                                                        .dt = CDate(R("invoiceDate")),
+                                                                        .id = R("id"),
+                                                                        .recipient = addressR("name"),
+                                                                        .recipientID = addressR("id"),
+                                                                        .synced = Common.ConvertDate(R("accountingSyncDate")),
+                                                                        .type = CType(R("transactionType"), eTransactionType).ToString,
+                                                                        .vendor = vendor
+                                                                     }
+                                                                 End Function).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 End Class
