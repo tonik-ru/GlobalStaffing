@@ -217,11 +217,12 @@
 	<Modal
 		bind:open={OBAppROpen}
 		on:submit={()=> hideApp(appID)}
-		on:open={()=>console.log("open from outside")}
-		on:close={()=>console.log("close from outside")}
+		keepOpen = {false}
 		title="Are you sure?"
 		text="You are about to remove the approval rule."
 		kind="danger"
+		icon=""
+		widget
 		actionText="Remove"
 		postURL="usersSaveCustomerApprovalRule"
 		postData="{{id:appID}}"

@@ -52,10 +52,14 @@
             ((event.target.classList.contains("gs_cm_item") && !keepOpen) ||
             (event.target.closest(".gs_cm_item") && !keepOpen))
         ){
-            open = false;
+            setTimeout(()=> {
+                open = false;
+            },50)
         }
-        if (ref.classList.contains("active") && event.target.classList.contains("gsContextMenu") && !event.target.classList.contains("active")) {
-            open = false;
+        if (ref && ref.classList.contains("active") && event.target.classList.contains("gsContextMenu") && !event.target.classList.contains("active")) {
+            setTimeout(()=> {
+                open = false;
+            },50)
         }
     }
 

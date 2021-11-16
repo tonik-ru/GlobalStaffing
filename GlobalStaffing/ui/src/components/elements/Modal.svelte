@@ -42,9 +42,9 @@
 
     export let actionText : string = message ? "Close": "Save";
     
-    export let keepOpen = false;
+    export let keepOpen = true;
     export let className : string = "";
-    export let icon : string = "";
+    export let icon = undefined;
     export let iconSize : string = "lg";
     /* End element options */
 
@@ -69,7 +69,7 @@
     }
     
     const submit = async () => {
-        //if (!keepOpen) close();
+        if (!keepOpen) close();
         dispatch('submit'); 
     }
     
@@ -92,14 +92,14 @@
         widget = true;
         message = true;
         singleAction = true;
-        icon = "animated-success";
+        icon = icon != undefined ? icon : "animated-success";
         kind = "primary round"; // resets kind into primary so action button is primary color
         actionText = "Close";
-    } else if (kind == "danger" || kind =="error") {
+    } else if (kind =="error") {
         widget = true;
         message = true;
         singleAction = true;
-        icon = "animated-error";
+        icon = icon != undefined ? icon : "animated-error";
         kind = "danger round"; // resets kind into primary so action button is primary color
         actionText = "Close";
     }  else if (kind == "form") {
@@ -194,7 +194,7 @@
             bind:offsetHeight={modalHeight}
             >
                 <!-- OB TITLE AND ICON -->
-                {#if icon != ""}
+                {#if icon != "" && icon != undefined}
                     <div class="OBIcons AlignCenter">
                         <SvgIcon icon={icon} className="AlignCenter" size={iconSize} />
                     </div>
