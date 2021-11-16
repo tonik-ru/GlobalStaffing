@@ -29,14 +29,15 @@ Partial Class Form1
         Me.cboLoose = New System.Windows.Forms.ComboBox()
         Me.btnLooseBalance = New System.Windows.Forms.Button()
         Me.chkAdjust = New System.Windows.Forms.CheckBox()
+        Me.btnInitialMint = New System.Windows.Forms.Button()
         Me.btnAdjustLedger = New System.Windows.Forms.Button()
         Me.btnCheckLedger = New System.Windows.Forms.Button()
         Me.txtLog = New System.Windows.Forms.TextBox()
         Me.bw_CheckLedger = New System.ComponentModel.BackgroundWorker()
         Me.bw_AdjustLedger = New System.ComponentModel.BackgroundWorker()
         Me.bw_LooseBalance = New System.ComponentModel.BackgroundWorker()
-        Me.btnInitialMint = New System.Windows.Forms.Button()
         Me.bw_InitialMint = New System.ComponentModel.BackgroundWorker()
+        Me.btnEtherscan = New System.Windows.Forms.Button()
         CType(Me.SplitContainer1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SplitContainer1.Panel1.SuspendLayout()
         Me.SplitContainer1.Panel2.SuspendLayout()
@@ -59,6 +60,7 @@ Partial Class Form1
         Me.SplitContainer1.Panel1.Controls.Add(Me.cboLoose)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnLooseBalance)
         Me.SplitContainer1.Panel1.Controls.Add(Me.chkAdjust)
+        Me.SplitContainer1.Panel1.Controls.Add(Me.btnEtherscan)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnInitialMint)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnAdjustLedger)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnCheckLedger)
@@ -127,6 +129,16 @@ Partial Class Form1
         Me.chkAdjust.Text = "Check Only"
         Me.chkAdjust.UseVisualStyleBackColor = True
         '
+        'btnInitialMint
+        '
+        Me.btnInitialMint.Location = New System.Drawing.Point(12, 345)
+        Me.btnInitialMint.Margin = New System.Windows.Forms.Padding(2)
+        Me.btnInitialMint.Name = "btnInitialMint"
+        Me.btnInitialMint.Size = New System.Drawing.Size(108, 23)
+        Me.btnInitialMint.TabIndex = 0
+        Me.btnInitialMint.Text = "Initial Mint"
+        Me.btnInitialMint.UseVisualStyleBackColor = True
+        '
         'btnAdjustLedger
         '
         Me.btnAdjustLedger.Location = New System.Drawing.Point(12, 74)
@@ -171,19 +183,19 @@ Partial Class Form1
         '
         Me.bw_LooseBalance.WorkerReportsProgress = True
         '
-        'btnInitialMint
-        '
-        Me.btnInitialMint.Location = New System.Drawing.Point(12, 345)
-        Me.btnInitialMint.Margin = New System.Windows.Forms.Padding(2)
-        Me.btnInitialMint.Name = "btnInitialMint"
-        Me.btnInitialMint.Size = New System.Drawing.Size(108, 23)
-        Me.btnInitialMint.TabIndex = 0
-        Me.btnInitialMint.Text = "Initial Mint"
-        Me.btnInitialMint.UseVisualStyleBackColor = True
-        '
         'bw_InitialMint
         '
         Me.bw_InitialMint.WorkerReportsProgress = True
+        '
+        'btnEtherscan
+        '
+        Me.btnEtherscan.Location = New System.Drawing.Point(12, 318)
+        Me.btnEtherscan.Margin = New System.Windows.Forms.Padding(2)
+        Me.btnEtherscan.Name = "btnEtherscan"
+        Me.btnEtherscan.Size = New System.Drawing.Size(108, 23)
+        Me.btnEtherscan.TabIndex = 0
+        Me.btnEtherscan.Text = "etherscan.io data"
+        Me.btnEtherscan.UseVisualStyleBackColor = True
         '
         'Form1
         '
@@ -219,4 +231,5 @@ Partial Class Form1
     Friend WithEvents cboLooseInter As ComboBox
     Friend WithEvents btnInitialMint As Button
     Friend WithEvents bw_InitialMint As System.ComponentModel.BackgroundWorker
+    Friend WithEvents btnEtherscan As Button
 End Class

@@ -615,4 +615,47 @@ group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).
         Next
         Report("completed.")
     End Function
+
+    Private Sub btnEtherscan_Click(sender As Object, e As EventArgs) Handles btnEtherscan.Click
+        Threading.Thread.CurrentThread.CurrentCulture = Globalization.CultureInfo.GetCultureInfo("en-US")
+        Threading.Thread.CurrentThread.CurrentUICulture = Globalization.CultureInfo.GetCultureInfo("en-US")
+
+        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim filepath As String = "d:\etherscan.csv"
+        Dim wallet As String = "0x5e17913b2545c20b1A5e342b93b58217Ebd72eBA"
+        If Not IO.File.Exists(filepath) Then Return
+        Dim customerID As Integer = 13
+        Dim dt1 As New DataTable
+        Dim errList As New List(Of String)
+        Using reader = IO.File.OpenText(filepath)
+            Dim csv As New CsvHelper.CsvDataReader(New CsvHelper.CsvReader(New CsvHelper.CsvParser(reader, Globalization.CultureInfo.GetCultureInfo("en-US"))))
+            dt1.Load(csv)
+            dt1.TableName = "etherscan"
+        End Using
+        Dim dt2 = GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from transactionDetails where fromWallet=@w or toWallet =@w", New SqlParameter() {New SqlParameter("@w", wallet)}).GetAwaiter.GetResult
+        Dim dt3 = GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from transactions where customerID=@c and (fromWallet=@w or toWallet =@w)", New SqlParameter() {New SqlParameter("@w", wallet), New SqlParameter("@c", customerID)}).GetAwaiter.GetResult
+        For Each R In dt1.Rows
+            Dim txID As String = R("Txhash").ToString.ToLower
+            Dim fromWallet As String = R("From").ToString.ToLower
+            Dim toWallet As String = R("To").ToString.ToLower
+            Dim Amount As Decimal = CDec(R("Value")) * 1000000
+            If fromWallet = wallet.ToLower Then
+                Dim rows = dt2.Select("txID='" & txID & "'")
+                If rows.Length = 0 Then
+                    errList.Add("Outgoing tx not found: " & txID)
+                ElseIf CDec(rows(0)("fromAmount")) <> Amount Then
+                    errList.Add("Outgoing tx wrong amount: " & txID)
+                End If
+            ElseIf toWallet = wallet.ToLower Then
+                Dim rows = dt3.Select("txID='" & txID & "'")
+                If rows.Length = 0 Then
+                    errList.Add("incoming tx not found: " & txID)
+                ElseIf CDec(rows(0)("toAmount")) * 1000000 <> Amount Then
+                    errList.Add("Incoming tx wrong amount: " & txID)
+                End If
+            End If
+        Next
+        Dim result = String.Join(vbCrLf, errList)
+        result.ToString()
+    End Sub
 End Class
