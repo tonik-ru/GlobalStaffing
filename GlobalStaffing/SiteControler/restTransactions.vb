@@ -422,7 +422,7 @@ Public Class restTransactions
         ElseIf req.scheduleOnly Then
             Return GetTransactionSchedule(Request, req)
         ElseIf req.qboSyncStatus >= 0 Then
-            Return GetTransactionQBO()
+            Return GetTransactionQBO(Request, req)
         ElseIf req.accountID > 0 Then
             Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.accountID)
             If account.Type = eAccountType.DebitCard Then
