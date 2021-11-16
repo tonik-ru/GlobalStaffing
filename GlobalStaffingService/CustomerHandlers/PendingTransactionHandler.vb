@@ -1054,7 +1054,7 @@ Public Class PendingTransactionHandler
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) Then
                                 Try
-                                    Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, amount)
+                                    Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
                                     Dim status = Await bp.Process().ConfigureAwait(False)
                                     If status = eTransactionStatus.Complete Then
                                         newConfirmStatus = eTransactionStatus.bbBurn
