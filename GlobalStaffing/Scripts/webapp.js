@@ -3897,6 +3897,7 @@ function switchTabsClick(a, parent, scroll) {
                         bottomClose: true,
                         middle: { enabled: false },
                         bottom: { enabled: false },
+                        touchMoveStopPropagation: true
                     }
                 );
                 myPane.present({ animate: true });

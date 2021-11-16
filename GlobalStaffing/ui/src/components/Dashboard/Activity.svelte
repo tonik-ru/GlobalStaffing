@@ -32,7 +32,7 @@
 	}
 	
 	getTransactions();
-
+    
     let details = false;
     let showMoreTransactions = false;
     const openTransactions = async () => {
@@ -42,7 +42,13 @@
         }
         
     }
-
+    
+    const cancelTransaction = async (id) => {
+        const request = await fetch.POSTJSONSILENT("SaveTransaction", {ID: id, Cancel:true});
+        if (request.ok) {
+            getTransactions()
+        }
+    }
 
 </script>
 
@@ -76,7 +82,9 @@
     
                             <div class="d-flex justify-content-between mt-2 align-items-center transactionExtras">
                                 <span class="fs90 text-muted">Status: <span class="t-6">{p.processStateText}</span></span>
-                                <Button text="Cancel" kind="primary round" size="xs" />
+                                {#if p.allowCancel}
+                                    <Button text="Cancel" kind="primary round" size="xs" onClick={()=>cancelTransaction(p.ID)} />
+                                {/if}
                             </div>
     
                         </div>

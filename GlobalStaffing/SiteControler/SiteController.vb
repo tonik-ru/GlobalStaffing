@@ -629,6 +629,12 @@ Public Class SiteController
         Return restTransactions.GetTransactions(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function SaveTransaction(<FromBody> req As SaveTransactionInput) As HttpResponseMessage
+        Return restTransactions.SaveTransaction(Request, req)
+    End Function
+
 #End Region
 
 #Region "Transfer"
