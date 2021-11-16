@@ -8,7 +8,7 @@
 <script lang="ts">
 
   export const height = 3
-  export const progress = 25
+  export let progress = 25
   export const min = 0
   export const max = 100
   export let className = "";
@@ -22,7 +22,7 @@
 
 
 <div class="progress w100 b-r {className}" style="height: {height}px;" class:animated={animated && progress < 100}>
-    <div class="progress-bar b-r bg-{kind}" role="progressbar" style="width: 25%;" aria-valuenow={progress} aria-valuemin={min} aria-valuemax={max}></div>
+    <div class="progress-bar b-r bg-{kind}" role="progressbar" style="width: {progress}%;" aria-valuenow={progress} aria-valuemin={min} aria-valuemax={max}></div>
     {#if animated && progress < 100} 
       <div class="progress-animation b-r bg-{kind}" style="height: {height}px; animation-duration: {speed - randomSpeed}s"></div>
     {/if}

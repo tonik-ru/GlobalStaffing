@@ -1,6 +1,3 @@
-export const x0 = ex => (document.querySelector(ex) || 0);
-export const x = ex => (document.querySelectorAll(ex) || 0);
-
 export const Selectors = {
     bbInput: ".bbInput > input",
     bbDD: ".bbDD > .gsContextMenu",
@@ -57,4 +54,10 @@ export function arraysEqual(a, b) {
     if (a[i] !== b[i]) return false;
   }
   return true;
+}
+
+let hTmr;
+export const hover = el => {
+    el.onmouseenter = () => { clearTimeout(hTmr); hTmr = setTimeout(() => { el.classList.add("hover") },80) };
+    el.onmouseleave = () => { clearTimeout(hTmr); hTmr = setTimeout(() => { el.classList.remove("hover") },1) };
 }

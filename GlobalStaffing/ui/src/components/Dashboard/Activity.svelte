@@ -4,6 +4,7 @@
 	import Data from '../../services/utilities/data';
 	import fetch from '../../services/utilities/fetch';
 	import {FormatString} from '../../services/utilities/format';
+	import {hover} from '../../services/utilities/general';
 
 	$: settings = $sessionSettings;
 	
@@ -19,6 +20,10 @@
 		const request = await fetch.POSTJSONSILENT("GetTransactions", {recentOnly:true});
         if (request.ok) {
             transactions = await request.json();
+            recent = [];
+            pending = [];
+            transactionsExist = false;
+            parsedData = false;
             for (let transaction of transactions) {
                 if (transaction.processState === 0 || transaction.processState === 1) {
                     pending.push(transaction);
@@ -59,7 +64,7 @@
                 <span class="t-6 mb-2 dt w100">Pending Transactions</span>
                 <div class="d-flex flex-column gap-2 mb-4">
                     {#each pending as p}
-                        <div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column " on:mouseleave={()=>details = false} on:mouseenter={()=>details = true} class:details={details}>
+                        <div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column " use:hover >
                             <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
     
                                 <div class="d-flex flex-column w100">
@@ -78,7 +83,10 @@
                                 
                             </div>
     
-                            <Progress className="trans_p_prog" />
+                            <Progress className="trans_p_prog" progress={
+                                p.processStateText.toLowerCase() == "cancelling" ? 75 : 25 ||
+                                p.processStateText.toLowerCase() == "Waiting Admin Confirmation" ? 50 : 25
+                            }/>
     
                             <div class="d-flex justify-content-between mt-2 align-items-center transactionExtras">
                                 <span class="fs90 text-muted">Status: <span class="t-6">{p.processStateText}</span></span>
@@ -89,6 +97,9 @@
     
                         </div>
                     {/each}
+                    {#if recent.length == 0}
+                    <Button text="See All Transactions" kind="default round" onClick={openTransactions} />
+                    {/if}
                 </div>
             {/if}
     
@@ -138,9 +149,9 @@
 <style>
 
     .trans_p {transition:border-radius 0.2s ease, padding 0.2s ease;}
-    .details {border-radius: 10px !important; padding:15px !important;}
+    :global(.trans_p.hover) {border-radius: 10px !important; padding:15px !important;}
     .transactionExtras {visibility:hidden; position:relative; height:0px; overflow:hidden; transition:height 0.3s ease;} 
-    .details .transactionExtras{visibility:visible; height:32px;}
+    :global(.trans_p.hover .transactionExtras) {visibility:visible; height:32px;}
 
     :global(.trans_p_prog) { margin-top: 2px;top: 2px;}
     :global(.details .trans_p_prog) {margin-top:5px;}
