@@ -471,6 +471,7 @@ Public Class restTransactions
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        params.Add(New SqlParameter("@type", -1))
         params.Add(New SqlParameter("@id", req.ID))
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
         DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))

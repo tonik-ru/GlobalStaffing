@@ -224,6 +224,10 @@ Public Class restUsers
                 Else
                     output.status = eLoginStatus.chooseCustomer
                     output.data = CustomerList(V.Customers)
+
+                    If output.data("pinned").count = 0 AndAlso output.data("notpinned").count = 0 Then
+                        Throw New gsException("Account is not available at this time")
+                    End If
                 End If
             ElseIf req.emailAddress <> "" Then
                 output.status = eLoginStatus.Success
