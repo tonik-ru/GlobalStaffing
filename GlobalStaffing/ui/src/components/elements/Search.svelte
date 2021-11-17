@@ -48,6 +48,11 @@
     }, 100);
   }
 
+  const clearSearch = () => {
+    searchString = '';
+    handleSearch();
+  }
+
 </script>
 
 <div class="bbSearch {className}">
@@ -60,5 +65,11 @@
       {/if}
     </div>
     <Input type="text" autoFocus={autoFocus} size={size} id="recSearchA" componentClass="pl40 {componentClass}" bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
+
+    {#if searchString != ''}
+      <span class="p-a z3 top-50 translate-middle-y " style="height:23px; right: 25px; cursor: pointer;" on:click={clearSearch}>
+        <SvgIcon icon="cross" fill="red" className="svg-16" />
+      </span>
+    {/if}
   </div>
 </div>

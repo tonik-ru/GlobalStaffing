@@ -48,6 +48,11 @@
     }, 250);
   }
 
+  const clearSearch = () => {
+    searchString = '';
+    searchTable();
+  }
+
 </script>
 
 <div id={id} class="{!isMobile ? "grid_regular borderRadius shadow-normal" : "dt w100"}">
@@ -61,7 +66,15 @@
           <SvgIcon icon="search-find" fill="grey" className="svg-16" />
         {/if}
       </span>
-      <input type="text" id="recSearchA" class="recSearch form-control pl40" bind:value={searchString} on:keyup="{searchTable}" on:paste="{searchTable}" placeholder="Search..." autocomplete="off">
+      <input type="text" id="recSearchA" class="recSearch form-control pl40 pr40" bind:value={searchString} on:keyup="{searchTable}" on:paste="{searchTable}" placeholder="Search..." autocomplete="off">
+
+      {#if searchString != ''}
+        <span class="p-a z3 top-50 translate-middle-y " style="height:23px; right: 25px; cursor: pointer;" on:click={clearSearch}>
+          <SvgIcon icon="cross" fill="red" className="svg-16" />
+        </span>
+      {/if}
+
+
     </div>
   {/if}
   <div class="dataGrid">
