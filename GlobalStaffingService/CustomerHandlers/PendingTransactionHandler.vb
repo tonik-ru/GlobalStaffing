@@ -1059,6 +1059,12 @@ Public Class PendingTransactionHandler
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) Then
                                 Try
+                                    T.toAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False)
+                                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                                    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                                    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                                    pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                                    pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                                     Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
                                     Dim status = Await bp.Process().ConfigureAwait(False)
                                     If status = eTransactionStatus.Complete Then
