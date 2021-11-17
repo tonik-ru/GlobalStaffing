@@ -58,6 +58,6 @@ export function arraysEqual(a, b) {
 
 let hTmr;
 export const hover = el => {
-    el.onmouseenter = () => { clearTimeout(hTmr); hTmr = setTimeout(() => { el.classList.add("hover") },80) };
-    el.onmouseleave = () => { clearTimeout(hTmr); hTmr = setTimeout(() => { el.classList.remove("hover") },1) };
+    el.onmouseenter = () => { hTmr = setTimeout(() => { el.classList.add("hover") },80) };
+    el.onmouseleave = () => { clearTimeout(hTmr); hTmr = setTimeout(() => { el.classList.remove("hover") },0) };
 }
