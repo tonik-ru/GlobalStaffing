@@ -36,6 +36,8 @@
 {#if aspxRoutes.indexOf(url) == -1}    
     <svelte:component this={LoadComponent} {...passProps}></svelte:component>
 {:else}
-    aspx route
+    <!-- aspx route -->
+    <Header {...passProps}/>
+    
 {/if}
 
