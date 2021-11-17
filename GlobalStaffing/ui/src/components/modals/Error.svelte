@@ -29,7 +29,7 @@
 
 
 {#if open}
-<svelte:component bind:open={open} this={Modal} title={title} kind="danger" text={text} {...$$restProps} on:close={()=> dispatch("close")}>
+<svelte:component bind:open={open} this={Modal} title={title} kind="error" text={text} {...$$restProps} on:close={()=> dispatch("close")}>
     {#if systemError}
         <span class="db mb-1 text-wrap text-break fs80 sysError">{data[0]["Value"]}</span>
     {:else if data["errors"] && data["errors"].length > 1}
