@@ -18,4 +18,5 @@
     Public Property escrow As Decimal
     Public Property availableFunds As Decimal
     Public Property customerList As Dictionary(Of String, Object)
+    Public Property pendingInvoices As Integer
 End Class

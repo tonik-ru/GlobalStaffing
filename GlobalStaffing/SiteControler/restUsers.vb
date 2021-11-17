@@ -693,6 +693,14 @@ Public Class restUsers
             If req.menu Then
                 output.headerMenu = HeaderMenus()
             End If
+            If req.pendingInvoices Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@pendingOnly", 1))
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetInvoiceForPayment", params.ToArray)
+                output.pendingInvoices = DT.Rows(0).Item("count")
+            End If
         End If
 
         If SessionBasket.CurrentVisitor.User IsNot Nothing Then
