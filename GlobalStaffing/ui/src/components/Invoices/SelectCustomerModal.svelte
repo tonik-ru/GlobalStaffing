@@ -49,7 +49,7 @@
 <svelte:component bind:open={open} this={Modal} title={title} width="850" kind="form" text={text} on:close={()=> dispatch("close")} on:submit={()=>saveRecipient()}>
     <div class="d-flex w100 i-vc mb-3">
         <label for="" class="form-label mb0 flex-1">List of Public Companies</label>
-        <Button kind="primary" icon="plus" text="Add New" size="md" onClick={()=> newRecipient()} />
+        <Button kind="primary" icon="add-plus" text="Add New" size="md" onClick={()=> newRecipient()} />
     </div>
     <div class="row">
         {#each data.companies as company}

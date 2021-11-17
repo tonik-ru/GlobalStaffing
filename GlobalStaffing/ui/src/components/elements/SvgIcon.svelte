@@ -8,18 +8,28 @@
 <script lang="ts">
 
 import 'external-svg-loader';
+import Login from '../Login/Login.svelte';
 
 export let icon : string = ''; // icon name from icons folder only. 
 export let size : string = ''; // sizes are sm, md, lg
 export let iconAlign : string = '' // for parent component of SvgIcon, like Button
 export let className = "";
 export let coinCode : string = ""; // if coinCode exists icon will be replaced with crypto coin logo
+export let coinAmount = undefined; // if coinCode exists icon will be replaced with crypto coin logo
 export let showCoinCode = coinCode != "" ? true : false // will show coin code text next to icon
 export let text : string = "";
 export let fill : string = "";
+export let fiatAmountHide = undefined
+
+if (fiatAmountHide && coinAmount != undefined) {
+  let c = coinCode.toLocaleLowerCase();
+  if (c == "usdc" || c == "usdt" || c == "usd" || c == "eur") {
+    coinAmount = "";
+  }
+}
 
 //made compatible even if icon name passed with/wihtout .svg extension
-$: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLocaleLowerCase()
+$: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLocaleLowerCase();
 $: size = size ? size : 'sm'
 
 //subfolder icons can be used by mentioning folder name like icon="crypto/btc"
@@ -30,10 +40,15 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 
 <style>
 
-  .xxs {
+  .xxxs {
     width: 16px;
     flex-shrink: 0;
     height: 16px;
+  }
+  .xxs {
+    width: 18px;
+    flex-shrink: 0;
+    height: 18px;
   }
   .xs {
     width: 22px;
@@ -73,8 +88,8 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
   .button-sm {width:auto; max-width: 15px; height: 15px; min-width: 15px;}
   .button-sm.left, .button-xs.left {margin-right: 6px;}
   .button-sm.right, .button-xs.right {margin-left: 6px;}
-  .button-md {width:auto; max-width: 22px; height: 22px; min-width: 22px;}
-  .button-lg {width:auto; max-width: 24px; height: 24px; min-width: 24px;}
+  .button-md {width:auto; max-width: 22px; height: 14px; min-width: 22px;}
+  .button-lg {width:auto; max-width: 24px; height: 16px; min-width: 24px;}
 
   .left {
     margin-right: 5px;
@@ -100,7 +115,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
   {...$$restProps}
   />
   {/key}
-  <span class="ms-1 nowrap lh-1">{coinCode}{text}</span>
+  <span class="ms-1 nowrap lh-1">{coinAmount != undefined ? coinAmount + " " : ""}{coinCode}{text}</span>
 </span>
 {:else}
 {#key icon}

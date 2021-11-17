@@ -186,6 +186,8 @@
 	.bbLogo {display:block; max-width:50px; max-height:28px; width:100%;}
 	header.sticky .bbLogo {max-height:26px;}
 
+	:global(body.ham .topNotice) {display:none !important;}
+
 	.bbMenu a { font-weight: 600; color:var(--text-color); text-decoration: none !important; white-space: nowrap; word-break:keep-all;}
 	.bbMenu > a {font-size:14px;position:relative;}
 	.bbMenu > a[data-id] {margin-right:25px;}

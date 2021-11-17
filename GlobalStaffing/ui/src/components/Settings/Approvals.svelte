@@ -116,7 +116,7 @@
 {:then data}
 	<h5>Custom Outgoin Rules</h5>
 	<p>All outgoing payments will require Admin to confirm via SMS</p>
-	<Button kind="primary" size="lg" icon="plus" text="Add New Rule" onClick="{() => addRule()}"/>
+	<Button kind="primary" size="lg" icon="add-plus" text="Add New Rule" onClick="{() => addRule()}"/>
 	{#if NewRule}
 	<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">

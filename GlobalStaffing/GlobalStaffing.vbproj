@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -605,7 +608,7 @@
     <Content Include="ui\src\content\icons\pin-unset.svg" />
     <Content Include="ui\src\content\icons\pin.svg" />
     <Content Include="ui\src\content\icons\plug.svg" />
-    <Content Include="ui\src\content\icons\plus-1.svg" />
+    <Content Include="ui\src\content\icons\plus-circle.svg" />
     <Content Include="ui\src\content\icons\power-off.svg" />
     <Content Include="ui\src\content\icons\print.svg" />
     <Content Include="ui\src\content\icons\recent-changes.svg" />
@@ -1424,6 +1427,8 @@
     <Content Include="ui\src\components\Master.svelte" />
     <Content Include="ui\src\components\Dashboard\Accounts.svelte" />
     <Content Include="ui\src\components\Dashboard\Dashboard.svelte" />
+    <Content Include="ui\src\components\loaders\ContentLoader.svelte" />
+    <Content Include="ui\src\components\loaders\ActivityLoader.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

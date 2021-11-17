@@ -24,13 +24,13 @@
 <div class="progress w100 b-r {className}" style="height: {height}px;" class:animated={animated && progress < 100}>
     <div class="progress-bar b-r bg-{kind}" role="progressbar" style="width: {progress}%;" aria-valuenow={progress} aria-valuemin={min} aria-valuemax={max}></div>
     {#if animated && progress < 100} 
-      <div class="progress-animation b-r bg-{kind}" style="height: {height}px; animation-duration: {speed - randomSpeed}s"></div>
+      <div class="progress-animation force-gpu b-r bg-{kind}" style="height: {height}px; animation-duration: {speed - randomSpeed}s"></div>
     {/if}
 </div>
 
 <style>
     .progress {background-color: white; position:relative;}
-    .progress-animation { position:absolute; top:0; left:0; z-index: 1;opacity: 0.2; width:0%; animation-name: changewidth;animation-iteration-count: infinite;animation-direction:forward; animation-fill-mode: forward; }
+    .progress-animation { position:absolute; top:0; left:0; z-index: 1;opacity: 0.2; width:0%; transform: translate3d(0, 0, 0);  animation-name: changewidth;animation-iteration-count: infinite;animation-direction:forward; animation-fill-mode: forward; }
 
     @keyframes changewidth {
     0% {

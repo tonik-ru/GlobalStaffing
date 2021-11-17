@@ -5,8 +5,23 @@ body > form {height:100%; overflow:visible !important; min-height:100vh;}
 body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
 /* basic elements */
-a {text-decoration: none;}
+a {text-decoration: none; color: var(--link-color);}
+a:hover { color: var(--link-hover-color);}
 a.bbLink:hover {text-decoration: underline;}
+
+.text-default { color: var(--text-color) !important; }
+.text-white { color: white !important; }
+.text-primary { color:var(--color-primary) !important;}
+.text-success { color:var(--color-success) !important;}
+.text-danger { color:var(--color-danger) !important;}
+.text-warning { color:var(--color-warning) !important;}
+
+.link-white { color: white !important;}
+.link-primary { color: var(--link-color) !important;}
+.link-primary:hover { color: var(--link-hover-color) !important; }
+.link-success { color: var(--link-success) !important;}
+.link-warning { color: var(--link-warning) !important;}
+.link-danger { color: var(--link-danger) !important;}
 
 /* visibility */
 
@@ -308,6 +323,46 @@ a.bbLink:hover {text-decoration: underline;}
 .px30 { padding-left:30px !important; padding-right:30px !important;}
 .px40 { padding-left:40px !important; padding-right:40px !important;}
 .px50 { padding-left:50px !important; padding-right:50px !important;}
+
+.gap-x-1 {
+  gap: 0 0.25rem !important;
+}
+
+.gap-x-2 {
+  gap: 0 0.5rem !important;
+}
+
+.gap-x-3 {
+  gap: 0 1rem !important;
+}
+
+.gap-x-4 {
+  gap: 0 1.5rem !important;
+}
+
+.gap-x-5 {
+  gap: 0 3rem !important;
+}
+
+.gap-y-1 {
+  gap: 0.25rem 0 !important;
+}
+
+.gap-y-2 {
+  gap: 0.5rem 0 !important;
+}
+
+.gap-y-3 {
+  gap: 1rem 0 !important;
+}
+
+.gap-y-4 {
+  gap: 1.5rem 0 !important;
+}
+
+.gap-y-5 {
+  gap: 3rem 0 !important;
+}
 
 /* typography */
 .h1,.h2,.h3,.h4,.h5,.h6,h1,h2,h3,h4,h5,h6{font-weight:600}
@@ -1615,7 +1670,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 .trans_fin_colgname { display: block; font-size: 12px; line-height: 17px; white-space: nowrap; }
 .trans_fin_colgsubname { display: block; font-size: 11px; line-height: 17px; white-space: nowrap; font-style: italic; }
 
-
+.force-gpu {will-change: transform; transform: translateZ(0); backface-visibility: hidden; perspective: 1000;}
 
   @keyframes animatedgradient {
 		0% { background-position: 0% 50%; }

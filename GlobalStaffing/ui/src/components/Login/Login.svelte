@@ -372,7 +372,7 @@
 							<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="lg" className="w100" onClick={userLogin} />
 						</div>
 
-						<Link text="Forgot Password?" className="loginNote" onClick={()=>switchMode("recover")} />
+						<Link text="Forgot Password?" className="loginNote" kind="white" onClick={()=>switchMode("recover")} />
 						<!-- <Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
 						<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
 					{:else}
@@ -401,7 +401,7 @@
 						</div>
 					</div>
 				</div>
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={userLogoff} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={userLogoff} />
 			{/if}
 			{#if loginObj && create2FA}
 				<div class="_2faCreate d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
@@ -547,7 +547,7 @@
 						
 					</div>
 				</div>
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={()=>{resetPass = false; login = true}} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={()=>{resetPass = false; login = true}} />
 			{/if}
 			{#if newPassword}
 				<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
@@ -562,7 +562,7 @@
 						
 					</div>
 				</div>
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" onClick={()=>{resetPass = false; login = true; newPassword =false}} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={()=>{resetPass = false; login = true; newPassword =false}} />
 			{/if}
 			
 		</div>		

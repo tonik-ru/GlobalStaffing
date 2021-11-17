@@ -6,7 +6,7 @@
 import App from './components/App.svelte';
 import Data from './services/utilities/data';
 import _ from './services/utilities/languages';
-import { sessionSettings } from './services/utilities/stores'
+import { sessionSettings, balanceChange } from './services/utilities/stores'
 import { refreshToken } from './services/utilities/fetch'
 
 let findIncluded = document.querySelectorAll("div[id^='bbaSvelte-']");
@@ -15,9 +15,10 @@ let app : any;
 let componentName : any;
 let firstLoad = true;
 
-const getSessionSettings = async () => {
+const getSessionSettings = async (type?) => {
 	let prevSet = await new Data().get("sessionSettings");
 	let prevAvailableFunds;
+	balanceChange.update(value => value = false);
 	if (prevSet && prevSet.availableFunds) {
 		prevAvailableFunds = prevSet.availableFunds;
 	}
@@ -30,8 +31,9 @@ const getSessionSettings = async () => {
 		if (resultInMinutes < 3) {
 			await refreshToken();
 		}
-		if (set.availableFunds != prevAvailableFunds) {
-			alert("asdas")
+		// pass balance change store
+		if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
+			balanceChange.update(value => value = true);
 		}
 		
 	}
@@ -70,7 +72,7 @@ const handleInit = async () => {
 		);
 	repeat(30000, () => {
 		if (settings && !settings.isLoggedIn) { clearInterval(refreshTmr); return false}
-		Promise.all([getSessionSettings()]);
+		Promise.all([getSessionSettings(1)]);
 	});
 }
 

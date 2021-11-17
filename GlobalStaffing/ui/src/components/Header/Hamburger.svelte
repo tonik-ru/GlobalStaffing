@@ -11,6 +11,7 @@ export let menus;
 let active = false;
 let hamSize = 30;
 let modalComponent;
+let body = document.body;
 
 const handleClick = () => {
     active = !active;
@@ -19,7 +20,9 @@ const handleClick = () => {
         import('./../elements/Modal.svelte').then(component => {
             modalComponent = component.default;
         });
-
+        if (body) body.classList.add("ham");
+    } else {
+        if (body) body.classList.remove("ham");
     }
 }
 

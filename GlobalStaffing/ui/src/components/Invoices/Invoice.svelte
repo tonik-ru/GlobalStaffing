@@ -166,7 +166,7 @@
 						{#if recipient != null}
 							<Button kind="default" icon="pencil-square-o" size="lg" text="{_.GetLabel("Edit")}" onClick={()=>addNewRecipient(recipient.id)}/>
 						{/if}
-						<Button kind="default" icon="plus" size="lg" text="{_.GetLabel("add")}" onClick={()=>addNewRecipient()} />
+						<Button kind="default" icon="add-plus" size="lg" text="{_.GetLabel("add")}" onClick={()=>addNewRecipient()} />
 					</div>
 				</div>
 				{#if recipient != null}
@@ -240,7 +240,7 @@
 											<div class="bg-lightgrey h-100 p-3 b-r-t-r b-r-b-r">
 												<span class="t-6 float-end text-end">{calcItemTotal(item["qty"], item["price"])}</span>
 												{#if i > 0}
-												<Link className="cb float-end" linkColor="danger" iconSize="xxs" icon="trash-o" text="Delete Item" onClick={()=> invoice["items"][i]["status"] = 4} />
+												<Link className="cb float-end" linkColor="danger" iconSize="xxxs" icon="trash-o" text="Delete Item" onClick={()=> invoice["items"][i]["status"] = 4} />
 												{/if}
 											</div>
 										</div>
@@ -249,7 +249,7 @@
 								</div>
 							{/if}
 						{/each}
-						<Button icon="plus" text="{_.GetLabel("add") + " " + _.GetLabel("item")}" size="md" kind="primary light" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = workingData } } />
+						<Button icon="add-plus" text="{_.GetLabel("add") + " " + _.GetLabel("item")}" size="md" kind="primary light" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = workingData } } />
 					{/each}
 				</div>
 			</div>

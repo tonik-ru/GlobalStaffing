@@ -252,7 +252,7 @@ const handleFile = async (target) => {
 
 				<span class="t-6 mb-0 fs90">Option 2:</span>
 				<p class="fs110 t-6 mb-4">Connect bank account using Plaid (US only)</p>
-				<Button text="Connect Using Plaid" kind="default round" icon="plus" />
+				<Button text="Connect Using Plaid" kind="default round" icon="add-plus" />
 
 				<h6 class="mb-4 mt-5">Electronic Signature</h6>
 				<div class="row g-3">

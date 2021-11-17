@@ -66,20 +66,6 @@
 /* DEFAULTS */
 body { background: #fbfbfb; font-size: 14px; color: #13171E; }
 
-.text-default { color: var(--text-color) !important; }
-.text-primary { color:var(--color-primary) !important;}
-.text-success { color:var(--color-success) !important;}
-.text-danger { color:var(--color-danger) !important;}
-.text-warning { color:var(--color-warning) !important;}
-
-a { color: var(--link-color);}
-a:hover { color: var(--link-hover-color);}
-.link-primary { color: var(--link-color) !important;}
-.link-primary:hover { color: var(--link-hover-color) !important; }
-.link-success { color: var(--link-success) !important;}
-.link-warning { color: var(--link-warning) !important;}
-.link-danger { color: var(--link-danger) !important;}
-
 .form-control:focus { border-color: #80bdff; box-shadow: none; }
 .modRadioCards > input[type="radio"]:checked + label { border-color: #91b99a; }
 
