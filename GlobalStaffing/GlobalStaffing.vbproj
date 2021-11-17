@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -992,6 +989,7 @@
       <DependentUpon>Contact.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="Controller\App.vb" />
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
     <Compile Include="Controller\Auth\SessionAuthAttribute.vb" />
     <Compile Include="Controller\Auth\UserAuthAttribute.vb" />
@@ -1006,6 +1004,7 @@
     <Compile Include="Controller\Exceptions\ReserveNotReadyException.vb" />
     <Compile Include="Controller\Objects\ApprovalRule.vb" />
     <Compile Include="Controller\GiftCards\GiftCardProvider.vb" />
+    <Compile Include="Controller\Objects\Dto\AccountsInput.vb" />
     <Compile Include="Controller\Objects\Dto\Country.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchInput.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchResult.vb" />

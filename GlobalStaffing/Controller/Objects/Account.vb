@@ -1,6 +1,4 @@
-﻿Imports GlobalStaffing
-
-<Serializable()>
+﻿<Serializable()>
 Public Class Account
     Implements IComparable(Of Account)
 
@@ -184,7 +182,7 @@ Public Class Account
         Internal = 2
     End Enum
 
-    Public Class AccountView3
+    Public Class AccountView1
         Public Property id As Integer
         Public Property name As String
         Public Property address As String
@@ -200,12 +198,14 @@ Public Class Account
             address = Source.Address
             coinCode = Source.CoinCode
             network = Source.Network
+            type = Source.Type
         End Sub
     End Class
-    Public Class AccountView1
-        Inherits AccountView3
+    Public Class AccountView2
+        Inherits AccountView1
 
-        Public Property balanceText As String
+        Public Property balanceCoin As Decimal
+        Public Property balanceFiat As Decimal
         Public Property isDefault As Boolean
         Public Property displayOrder As Integer
 
@@ -214,33 +214,26 @@ Public Class Account
         Public Sub New(Source As Account, ActiveCustomer As Customer)
             MyBase.New(Source)
 
-            ID = Source.ID
-            Name = Source.DisplayNameShort
-            Address = Source.Address
-            CoinCode = Source.CoinCode
-            Network = Source.Network
             isDefault = (Source.Type = eAccountType.IncomeWallet)
             displayOrder = Source.DisplayOrder
-            balanceText = CoinText(ActiveCustomer)
-        End Sub
 
-        Public Function CoinText(ActiveCustomer As Customer) As String
-            Dim coin As CryptoCoin
-            If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, Me.coinCode & "-" & Me.network, True) = 0) Then
-                coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(Me.coinCode, Me.network)
-            Else
-                coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
+            If ActiveCustomer IsNot Nothing Then
+                Dim coin As CryptoCoin
+                If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, Me.coinCode & "-" & Me.network, True) = 0) Then
+                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(Me.coinCode, Me.network)
+                Else
+                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
+                End If
+
+                Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.address, coin.CoinCode)
+                balanceFiat = item.availableFiat
+                balanceCoin = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
             End If
-
-            Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.address, coin.CoinCode)
-            Dim balance As Decimal = item.availableFiat
-            Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
-            Return FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
-        End Function
+        End Sub
     End Class
 
-    Public Class AccountView2
-        Inherits AccountView1
+    Public Class AccountView3
+        Inherits AccountView2
 
         Public Property investType As eInvestAccountType
         Public Property investAPR As Decimal
@@ -255,6 +248,7 @@ Public Class Account
         Public Property bbWallet As String
         Public Property bbCoinCode As String
         Public Property secretKeyExposed As Boolean
+        Public Property isPrivateKeyExists As Boolean
 
         Public Property typeName As String
         Public Property displayName As String
@@ -285,6 +279,7 @@ Public Class Account
             bbWallet = Source.bbWallet
             bbCoinCode = Source.bbCoinCode
             secretKeyExposed = Source.secretKeyExposed
+            isPrivateKeyExists = Not String.IsNullOrEmpty(Source.PrivateKeyID)
 
             typeName = Source.TypeName
             displayName = Source.DisplayName

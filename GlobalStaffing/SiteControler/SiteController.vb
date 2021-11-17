@@ -764,8 +764,8 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth>
-    Public Function Accounts() As HttpResponseMessage
-        Return restUsers.Accounts(Request)
+    Public Function Accounts(<FromBody> req As AccountsInput) As HttpResponseMessage
+        Return restUsers.Accounts(Request, req)
     End Function
 
 

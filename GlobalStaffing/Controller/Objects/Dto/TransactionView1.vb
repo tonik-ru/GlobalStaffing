@@ -50,7 +50,7 @@
     Public Property feeStatus As eTransactionStatus
     Public Property gasStatus As eTransactionStatus
 
-    Public Property Account As Account.AccountView3
+    Public Property Account As Account.AccountView1
 
     Public Property processState As Integer
     Public Property processStateText As String
@@ -63,8 +63,8 @@
     End Sub
 
     Public Sub New(ActiveCustomer As Customer, R As DataRow)
-        id = GlobalStaffing.Common.ConvertInteger(R("id"))
-        ScheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
+        ID = GlobalStaffing.Common.ConvertInteger(R("id"))
+        scheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
         profileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
         fromAddress = GlobalStaffing.Common.ConvertString(R("fromWallet"))
         toAddress = GlobalStaffing.Common.ConvertString(R("toWallet"))
@@ -95,7 +95,7 @@
         WithdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
         exchangePauseReason = GlobalStaffing.Common.ConvertInteger(R("exchangePauseReason"))
         estimateFee = Common.ConvertDecimal(R("estimateFee"))
-        Network = Common.ConvertString(R("network"))
+        network = Common.ConvertString(R("network"))
         If R.Table.Columns.Contains("reserveCount") Then
             reserveCount = Common.ConvertInteger(R("reserveCount"))
         End If
@@ -133,7 +133,7 @@
             End If
         End If
         If W IsNot Nothing Then
-            Account = New Account.AccountView3(W)
+            Account = New Account.AccountView1(W)
         End If
 
 
