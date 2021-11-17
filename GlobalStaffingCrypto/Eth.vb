@@ -45,6 +45,7 @@ Public Class EthBase
     Protected Shared LogTransactionsFromNode As Boolean
 
     Protected web3 As Web3
+    Protected network As String
 
     Public Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
@@ -85,6 +86,7 @@ Public Class EthBase
         Nethereum.JsonRpc.Client.ClientBase.ConnectionTimeout = TimeSpan.FromSeconds(300)
 
         web3 = New Web3(Url, Nothing, AuthenticationHeader)
+        network = "ETH"
     End Sub
 
     Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
@@ -1321,7 +1323,7 @@ Public Class EthBase
         End Try
 
         If T IsNot Nothing Then
-            Dim ret As New BlockchainDetail
+            Dim ret As New BlockchainDetail With {.Network = network}
             Dim tr As TransactionReceipt
 
             Await Log("GetTransactionDetailsAsync").ConfigureAwait(False)
