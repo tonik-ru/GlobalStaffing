@@ -15,6 +15,7 @@ Public Class BBTransactionProcessor
     Protected bbCoinTo As CryptoCoin
     Public rCoin As CryptoCoin
     Protected amount As Decimal
+    Protected amountBB As Decimal
     Protected reserveID As Integer
     Protected toAddress As String
     Protected FiatCode As String
@@ -24,6 +25,7 @@ Public Class BBTransactionProcessor
         'CustomerID = T.CustomerID
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Me.T = T
+        amountBB = T.fromAmount
         If amount > 0 Then
             Me.amount = amount
         Else
@@ -147,7 +149,7 @@ Public Class BBTransactionProcessor
             If wList.Count = 1 Then
                 Dim app = wList(0)
                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bbWallet, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
-                If amount > bal Then
+                If amountBB > bal Then
                     Throw New Exception("Not enough available balance on source wallet")
                 End If
 
@@ -155,7 +157,7 @@ Public Class BBTransactionProcessor
                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, 0, bbCoin, T.toAddress).ConfigureAwait(False)
                 End If
 
-                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bbWallet, app.bbSecretKey, Nothing, app.bbSecretKeyID, Nothing, HandlerBase.bbWalletAddress, bbCoin, amount * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False).ConfigureAwait(False)
+                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bbWallet, app.bbSecretKey, Nothing, app.bbSecretKeyID, Nothing, HandlerBase.bbWalletAddress, bbCoin, amountBB * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     Return eTransactionStatus.Cancelled
                 End If
