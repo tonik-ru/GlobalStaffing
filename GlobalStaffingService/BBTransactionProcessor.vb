@@ -113,8 +113,8 @@ Public Class BBTransactionProcessor
                 End If
             Else
                 Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
-                    If wList.Count = 1 Then
-                        RT = New ReserveTransaction With {
+                If wList.Count = 1 Then
+                    RT = New ReserveTransaction With {
                                         .amount = amount,
                                         .coinCode = rCoin.CoinCode,
                                         .confirmDate = Now,
@@ -126,24 +126,24 @@ Public Class BBTransactionProcessor
                                         .reserveWalletID = 0,
                                         .toWallet = toAddress
                                         }
-                    Else ' wList.Count<>1
-                        Throw New Exception("Source wallet not found")
-                    End If
+                Else ' wList.Count<>1
+                    Throw New Exception("Source wallet not found")
                 End If
-
-                Await RT.SaveAsync(CN).ConfigureAwait(False)
-                rtList.Add(RT)
-
-                pList.Clear()
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PrepareReserve))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-
-                'Return eTransactionStatus.Pending
             End If
-            If (rtList.Count = 1 OrElse bbCoinTo IsNot Nothing) AndAlso String.IsNullOrEmpty(T.txIDBB) Then
+
+            Await RT.SaveAsync(CN).ConfigureAwait(False)
+            rtList.Add(RT)
+
+            pList.Clear()
+            pList.Add(New SqlParameter("@id", T.id))
+            pList.Add(New SqlParameter("@customerID", T.CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PrepareReserve))
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
+            'Return eTransactionStatus.Pending
+        End If
+        If (rtList.Count = 1 OrElse bbCoinTo IsNot Nothing) AndAlso String.IsNullOrEmpty(T.txIDBB) Then
             ' send BB sequеnce step (3)
             Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
@@ -400,7 +400,7 @@ Public Class BBTransactionProcessor
                                 Await AccountingTransferComplete().ConfigureAwait(False)
                                 ' burn BB sequence step(7)
 
-                                Dim taskID = Await GlobalStaffingCrypto.Crypto.BurnCoin(bbCoin, HandlerBase.bbWalletAddress, amount, "BB" & T.id.ToString()).ConfigureAwait(False)
+                                Dim taskID = Await GlobalStaffingCrypto.Crypto.BurnCoin(bbCoin, HandlerBase.bbWalletAddress, amountBB, "BB" & T.id.ToString()).ConfigureAwait(False)
                                 If taskID > 0 Then
                                     pList.Clear()
                                     pList.Add(New SqlParameter("@id", -1L))
@@ -408,7 +408,7 @@ Public Class BBTransactionProcessor
                                     pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
                                     pList.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
                                     pList.Add(New SqlParameter("@address", HandlerBase.bbWalletAddress))
-                                    pList.Add(New SqlParameter("@amount", amount))
+                                    pList.Add(New SqlParameter("@amount", amountBB))
                                     pList.Add(New SqlParameter("@taskID", taskID))
                                     pList.Add(New SqlParameter("@txID", T.txID))
                                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
@@ -580,8 +580,8 @@ Public Class BBTransactionProcessor
             .AmountFiat = T.fromAmountFiat,
             .CoinIdDt = (Await cs.GetByCodeAsync(bbCoin.CoinCode)).Id,
             .CoinIdCt = (Await cs.GetByCodeAsync(bbCoin.CoinCode)).Id,
-            .AmountCoinDt = amount,
-            .AmountCoinCt = amount,
+            .AmountCoinDt = amountBB,
+            .AmountCoinCt = amountBB,
             .WalletTypeDt = Nothing,
             .WalletIdDt = Nothing,
             .WalletAddressDt = HandlerBase.bbWalletAddress,
@@ -607,7 +607,7 @@ Public Class BBTransactionProcessor
             .CoinIdDt = (Await cs.GetByCodeAsync(rCoin.CoinCode)).Id,
             .CoinIdCt = (Await cs.GetByCodeAsync(bbCoin.CoinCode)).Id,
             .AmountCoinDt = T.toAmount, 'we get 0 here. so we will fix this later
-            .AmountCoinCt = amount,
+            .AmountCoinCt = amountBB,
             .WalletTypeDt = Nothing,
             .WalletIdDt = Nothing,
             .WalletAddressDt = Nothing,
@@ -750,7 +750,7 @@ Public Class BBTransactionProcessor
             .AmountFiat = T.fromAmountFiat,
             .CoinIdDt = (Await cs.GetByCodeAsync(bbCoin.CoinCode)).Id,
             .CoinIdCt = (Await cs.GetByCodeAsync(rCoin.CoinCode)).Id,
-            .AmountCoinDt = amount,
+            .AmountCoinDt = amountBB,
             .AmountCoinCt = RT.amount,
             .WalletTypeDt = eWalletType.Application,
             .WalletIdDt = wList(0).ID,
@@ -882,8 +882,8 @@ Public Class BBTransactionProcessor
             .AmountFiat = T.fromAmountFiat,
             .CoinIdDt = (Await cs.GetByCodeAsync(bbCoin.CoinCode)).Id,
             .CoinIdCt = (Await cs.GetByCodeAsync(bbCoin.CoinCode)).Id,
-            .AmountCoinDt = amount,
-            .AmountCoinCt = amount,
+            .AmountCoinDt = amountBB,
+            .AmountCoinCt = amountBB,
             .WalletTypeDt = Nothing,
             .WalletIdDt = Nothing,
             .WalletAddressDt = Nothing,
