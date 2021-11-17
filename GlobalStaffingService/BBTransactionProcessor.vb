@@ -165,7 +165,7 @@ Public Class BBTransactionProcessor
                 T.txIDBB = te.TxID
                 T.confirmStatusBB = eTransactionStatus.Processing
                 If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
-                    T.fromAmount = amount '/ CDec(Math.Pow(10, bbCoin.Decimals))
+                    T.fromAmount = amountBB '/ CDec(Math.Pow(10, bbCoin.Decimals))
                 End If
                 If Not T.toAmountFixed Then
                     T.toAmount = T.fromAmount
@@ -243,7 +243,7 @@ Public Class BBTransactionProcessor
                             pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
                             pList.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
                             pList.Add(New SqlParameter("@address", HandlerBase.bbWalletAddress))
-                            pList.Add(New SqlParameter("@amount", amount))
+                            pList.Add(New SqlParameter("@amount", amountBB))
                             pList.Add(New SqlParameter("@taskID", taskID))
                             pList.Add(New SqlParameter("@txID", T.txIDBB))
                             pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
