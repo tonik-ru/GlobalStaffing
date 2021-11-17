@@ -19,6 +19,7 @@ Public Class BlockchainDetail
     Public Property ConfirmStatus As Integer
     Public Property ContractAddress As String
     Public Property btcOutputs As BtcOutput()
+    Public Property Network As String
 
     Public ReadOnly Property gasUsedEth As Decimal
         Get
@@ -32,11 +33,11 @@ Public Class BlockchainDetail
         End Get
     End Property
 
-    Public ReadOnly Property gasUsedTrx As Decimal
-        Get
-            Return CDec(gasPrice) / Math.Pow(10, 6)
-        End Get
-    End Property
+    'Public ReadOnly Property gasUsedTrx As Decimal
+    '    Get
+    '        Return CDec(gasPrice) / Math.Pow(10, 6)
+    '    End Get
+    'End Property
 
 
     Public Class BtcOutput

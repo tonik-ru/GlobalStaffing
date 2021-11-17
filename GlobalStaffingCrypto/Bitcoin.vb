@@ -444,7 +444,7 @@ Public Class Bitcoin
     End Function
 
     Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail)
-        Dim ret As New BlockchainDetail
+        Dim ret As New BlockchainDetail With {.Network = "BTC"}
         If coin.CoinCode.ToLower <> "btc" Then Return Nothing
         If String.IsNullOrEmpty(txID) Then Return Nothing
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)

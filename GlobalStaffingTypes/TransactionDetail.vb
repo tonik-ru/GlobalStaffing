@@ -44,10 +44,10 @@ Public Class TransactionDetail
         reserveID = Val(R("reserveID").ToString)
         investID = Val(R("investID").ToString)
         dt = R("dt")
-        txID = R("txID").ToString.EnsureHexPrefix
-        rawTx = R("rawTx").ToString.EnsureHexPrefix
-        fromWallet = R("fromWallet").ToString.EnsureHexPrefix
-        toWallet = R("toWallet").ToString.EnsureHexPrefix
+        txID = R("txID").ToString()
+        rawTx = R("rawTx").ToString()
+        fromWallet = R("fromWallet").ToString()
+        toWallet = R("toWallet").ToString()
         fromCoinCode = R("fromCoinCode").ToString
         fromAmount = R("fromAmount")
         gasLimit = CDec(R("gasLimit"))
@@ -67,10 +67,20 @@ Public Class TransactionDetail
         GasUsed = Common.ConvertDecimal(R("gasUsed"))
         GasFiat = Common.ConvertDecimal(R("gasFiat"))
         Network = Common.ConvertString(R("network"))
+
+        EnsureHexPrefixes()
     End Sub
 
     Public Overrides Function ToString() As String
         Return Me.id & " - " & fromWallet & " - " & nonce.ToString
     End Function
 
+    Private Sub EnsureHexPrefixes()
+        If String.Compare(Network, "TRX", True) = 0 Then Return
+
+        txID = txID.EnsureHexPrefix
+        rawTx = rawTx.EnsureHexPrefix
+        fromWallet = fromWallet.EnsureHexPrefix
+        toWallet = toWallet.EnsureHexPrefix
+    End Sub
 End Class

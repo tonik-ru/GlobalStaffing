@@ -252,7 +252,7 @@ Namespace BlockchainAccess.Stellar
                     Do
                         For Each operationResponce In paymentOperationPages.Records
                             If operationResponce.TypeId = 1 Then
-                                Dim result = New BlockchainDetail()
+                                Dim result = New BlockchainDetail With {.Network = "XLM"}
                                 Dim paymentOperation = DirectCast(operationResponce, PaymentOperationResponse)
                                 If IsSameCoin(coin, paymentOperation.AssetCode, paymentOperation.AssetIssuer, paymentOperation.AssetType) Then
                                     Dim transactionResponce = Await stellarServer.Transactions.Transaction(txID)

@@ -1714,14 +1714,7 @@ Public Class PendingTransactionHandler
                     Return
                 End If
 
-                Dim gasUsed = 0D
-                If coin.isEthBlockchain() Then
-                    gasUsed = details.gasUsedEth
-                ElseIf coin.isTronBlockchain() Then
-                    gasUsed = details.gasUsedTrx
-                ElseIf coin.isBtcBlockchain() Then
-                    gasUsed = details.gasUsedBtc
-                End If
+                Dim gasUsed = FeeHelper.GetGasAmount(details, coin)
                 Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.NativeCoinCode, detail.FiatCode, gasUsed).ConfigureAwait(False)
                 detail.GasFiat = gasUsedFiat
 
@@ -3340,16 +3333,8 @@ Public Class PendingTransactionHandler
                 If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax Then
                     If bb.RT IsNot Nothing Then
                         Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin).ConfigureAwait(False)
-                        Dim gasUsed = 0D
+                        Dim gasUsed = FeeHelper.GetGasAmount(details, bb.rCoin)
                         Dim gasUsedFiat = 0D
-
-                        If bb.rCoin.isEthBlockchain Then
-                            gasUsed = details.gasUsedEth
-                        ElseIf bb.rCoin.isTronBlockchain() Then
-                            gasUsed = details.gasUsedTrx
-                        ElseIf bb.rCoin.isBtcBlockchain Then
-                            gasUsed = details.gasUsedBtc
-                        End If
 
                         If bb.rCoin.IsNative Then
                             T.fromAmount += gasUsed

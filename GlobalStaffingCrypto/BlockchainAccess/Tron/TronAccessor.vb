@@ -186,6 +186,7 @@ Namespace BlockchainAccess
             Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
             Dim res = New BlockchainDetail With
             {
+                .Network = "TRX",
                 .amount = tx.Amount,
                 .blockNum = tx.BlockNum,
                 .coinCode = coin.CoinCode,
