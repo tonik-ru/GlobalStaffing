@@ -691,17 +691,20 @@ Public Class BBTransactionProcessor
     End Function
 
     Protected Async Function AccountingTransferComplete() As Task
-        Await AccountingTransferComplete_Storno4_6(T)
-
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
 
         Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
 
-        Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.ReserveTransaction, RT.id)
-        If arMoves.FirstOrDefault(Function(x) x.AccountIdDt = aps.GetByCode("9").Id) IsNot Nothing Then Return
+        'if we already were here, exit
+        Dim arMovesByTx = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, T.id)
+        If arMovesByTx.Any(Function(x) x.AccountIdDt = aps.GetByCode("9").Id) Then Return
 
+        Await AccountingTransferComplete_Storno4_6(T)
+
+
+        Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.ReserveTransaction, RT.id)
         Dim arm = arMoves.LastOrDefault(Function(x) x.AccountIdDt = aps.GetByCode("3").Id AndAlso x.AccountIdCt = aps.GetByCode("1").Id)
         Dim td = T.Details.FirstOrDefault(Function(x) x.Status.HasValue AndAlso x.Status = True AndAlso x.isGas = False AndAlso x.reserveID = RT.id)
         Dim change = 0D
@@ -774,7 +777,7 @@ Public Class BBTransactionProcessor
             .WalletTypeDt = If(RT.reserveWalletID > 0, eWalletType.ReserveWallet, eWalletType.Application),
             .WalletIdDt = If(RT.reserveWalletID > 0, RT.reserveWalletID, wList(0).ID),
             .WalletAddressDt = RT.fromWallet,
-            .WalletTypeCt = arm.WalletIdCt,
+            .WalletTypeCt = arm.WalletTypeCt,
             .WalletIdCt = arm.WalletIdCt,
             .WalletAddressCt = arm.WalletAddressCt,
             .TransferReason = eTransferReason.Gas

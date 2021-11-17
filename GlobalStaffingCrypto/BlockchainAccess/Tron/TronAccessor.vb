@@ -132,7 +132,7 @@ Namespace BlockchainAccess
         End Function
 
         Public Async Function SendTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
-            Dim pt = Newtonsoft.Json.JsonConvert.DeserializeObject(Of PreparedTransaction)(te.RawTx)
+            Dim pt = Newtonsoft.Json.JsonConvert.DeserializeObject(Of PreparedTransaction)(RemoveHexPrefix(te.RawTx))
             Dim res = Await wallet.BroadcastTx(pt).ConfigureAwait(False)
             Return te
         End Function
