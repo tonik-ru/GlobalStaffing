@@ -3339,25 +3339,30 @@ Public Class PendingTransactionHandler
                 newConfirmStatus = eTransactionStatus.Complete
                 If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax Then
                     If bb.RT IsNot Nothing Then
-                        If bb.rCoin?.isEthBlockchain OrElse bb.rCoin?.isbbEthBlockchain Then
-                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin).ConfigureAwait(False)
-                            If bb.rCoin.CoinCode.ToLower = "eth" Then
-                                T.fromAmount += details.gasUsedEth
-                                pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                            Else
-                                Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin).ConfigureAwait(False)
+                        Dim gasUsed = 0D
+                        Dim gasUsedFiat = 0D
 
-                                If T.type = eTransactionType.ServiceReplenish Then
-                                    Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
-                                ElseIf gasUsedFiat <> 0 Then
-                                    feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
-                                    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
-                                End If
-                            End If
-                        ElseIf bb.rCoin?.isBtcBlockchain Then
-                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin).ConfigureAwait(False)
-                            T.fromAmount += details.gasUsedBtc
+                        If bb.rCoin.isEthBlockchain Then
+                            gasUsed = details.gasUsedEth
+                        ElseIf bb.rCoin.isTronBlockchain() Then
+                            gasUsed = details.gasUsedTrx
+                        ElseIf bb.rCoin.isBtcBlockchain Then
+                            gasUsed = details.gasUsedBtc
+                        End If
+
+                        If bb.rCoin.IsNative Then
+                            T.fromAmount += gasUsed
                             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                        Else
+                            gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(bb.rCoin.NativeCoinCode, FiatCode, gasUsed).ConfigureAwait(False)
+
+                            If T.type = eTransactionType.ServiceReplenish Then
+                                Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                            ElseIf gasUsedFiat <> 0 Then
+                                feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
+                                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                            End If
                         End If
                     End If
 
