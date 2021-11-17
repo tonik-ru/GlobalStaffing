@@ -20,7 +20,8 @@
         '/Profile/Income',
         '/Accounts',
         '/GiftCards',
-        '/settings'
+        '/settings',
+        '/wallets'
         // can add more
     ];
     
@@ -28,16 +29,13 @@
 
 </script>
 
-{#if aspxRoutes.indexOf(url) == -1}    
-    <Header {...passProps}/>
-{/if}
-
 <!-- Need to remove Header from listComponents -->
-{#if aspxRoutes.indexOf(url) == -1}    
+{#if aspxRoutes.indexOf(url) == -1}
+
+    <Header {...passProps} />
     <svelte:component this={LoadComponent} {...passProps}></svelte:component>
 {:else}
     <!-- aspx route -->
     <Header {...passProps}/>
-    
 {/if}
 
