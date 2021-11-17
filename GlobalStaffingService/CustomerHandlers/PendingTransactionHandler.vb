@@ -1987,7 +1987,7 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Private Async Function InsertTransactionFeeAsync(transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer) As Task(Of Integer)
+    Public Async Function InsertTransactionFeeAsync(transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer) As Task(Of Integer)
         SubTask.Enter("InsertTransactionFeeAsync")
         Try
             Return Await InsertTransactionFeeAsync(CustomerID, transactionID, userID, realAmount, filedAmount, typeID, txID, taskID, 0).ConfigureAwait(False)
@@ -3348,15 +3348,6 @@ Public Class PendingTransactionHandler
                                 feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
                                 Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                             End If
-                        End If
-
-                        Dim arms = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, T.id)
-                        Dim reservePoolUsageFeeFiat = arms.Where(Function(x) x.TransferReason = eTransferReason.ReservePoolUsageFee) _
-                            .Select(Function(x) x.AmountFiat) _
-                            .DefaultIfEmpty() _
-                            .Sum()
-                        If reservePoolUsageFeeFiat <> 0 Then
-                            Await InsertTransactionFeeAsync(T.id, 0, -reservePoolUsageFeeFiat, reservePoolUsageFeeFiat * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                         End If
                     End If
 

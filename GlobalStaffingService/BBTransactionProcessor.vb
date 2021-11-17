@@ -810,6 +810,11 @@ Public Class BBTransactionProcessor
                 .TransferReason = eTransferReason.ReservePoolUsageFee
             }
             Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar3).ConfigureAwait(False)
+
+            If aF <> 0 Then
+                Dim p = New PendingTransactionHandler()
+                Await p.InsertTransactionFeeAsync(T.id, 0, -aF, aF * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+            End If
         End If
 
         If td.GasFiat > 0 Then
