@@ -726,7 +726,14 @@ Public Class restUsers
     Public Shared Function Accounts(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
-        Dim output = ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView2(x, ActiveCustomer)).ToList
+        Dim output = ActiveCustomer.Accounts.Where(Function(x)
+                                                       Select Case x.Type
+                                                           Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
+                                                               Return True
+                                                           Case Else
+                                                               Return False
+                                                       End Select
+                                                   End Function).Select(Function(x) New Account.AccountView2(x, ActiveCustomer)).ToList
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res

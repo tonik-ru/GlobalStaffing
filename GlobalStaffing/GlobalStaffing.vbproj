@@ -1011,6 +1011,7 @@
     <Compile Include="Controller\Objects\Dto\CustomerSearchResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetRecieptInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionsInput.vb" />
@@ -1023,6 +1024,8 @@
     <Compile Include="Controller\Objects\Dto\SaveCustomerGroupInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerPinInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveQBOStatusInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveRecieptInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveSelectedInvoicePaymentInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveTransactionInput.vb" />
@@ -1030,6 +1033,8 @@
     <Compile Include="Controller\Objects\Dto\SessionSettingsResult.vb" />
     <Compile Include="Controller\Objects\Dto\StatesByCountryInput.vb" />
     <Compile Include="Controller\Objects\Dto\StatesByCountryResult.vb" />
+    <Compile Include="Controller\Objects\Dto\TaskTransferStatusInput.vb" />
+    <Compile Include="Controller\Objects\Dto\TaskTransferStatusResult.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewSchedule.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionView1.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewBank.vb" />

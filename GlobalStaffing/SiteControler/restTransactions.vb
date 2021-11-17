@@ -526,10 +526,105 @@ Public Class restTransactions
             DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         End If
 
+        If req.ChangeInvoice Then
+            params.Clear()
+            params.Add(New SqlParameter("@id", req.ID))
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@withdrawInvoiceID", req.ChangeInvoiceID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
 
+    Public Shared Function SaveQBOStatus(Request As HttpRequestMessage, req As SaveQBOStatusInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        For Each id As Integer In req.IDs
+            params.Clear()
+            params.Add(New SqlParameter("@id", id))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@approveBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@approveStatus", req.accountingStatus))
+            params.Add(New SqlParameter("@approveDate", Now))
+            If req.accountingStatus = InvoiceBase.eApproveStatus.Synced Then
+                params.Add(New SqlParameter("@accountingSyncDate", "1/1/2020"))
+                params.Add(New SqlParameter("@accountingID", "0"))
+            End If
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+    Public Shared Function GetReciept(Request As HttpRequestMessage, req As GetRecieptInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim DS As DataSet = Invoice.LoadData(CN, SessionBasket.CurrentVisitor.ActiveCustomer.ID, req.invoiceID, InvoiceBase.eApproveStatus.None).GetAwaiter().GetResult()
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        If DS IsNot Nothing Then
+            Dim inv As New Invoice
+            res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, False))
+        Else
+            res.Content = New StringContent("Recipt was not found.  ID: " & req.invoiceID)
+        End If
+        Return res
+    End Function
+
+    Public Shared Function SaveReciept(Request As HttpRequestMessage, inv As InvoiceV2, Type As Integer, TransacitonID As Integer) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        inv.Save(CN, type, TransacitonID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function TaskTransferStatus(Request As HttpRequestMessage, req As TaskTransferStatusInput) As HttpResponseMessage
+        Dim output As New TaskTransferStatusResult
+        output.errors = New List(Of DataItem)
+
+        If req.taskID <= 0 Then
+            output.errors.Add(New DataItem With {.ID = "critical", .Value = "ID is required"})
+        End If
+
+        If output.errors.Count = 0 Then
+            Dim ec As New ExchangeService.TokensExchangeServiceClient()
+            Dim status = ec.GetExchangeTaskStatus(req.taskID)
+
+            Dim ID As String = ""
+            If status.WithdrawalToBank IsNot Nothing Then
+                ID = status.WithdrawalToBank.ExchangeWithdrawId
+            Else
+                Dim wi = status.Withdrawals?.FirstOrDefault(Function(x) x.Exchange = ExchangeService.Exchange.SendWyre)
+                If wi IsNot Nothing Then
+                    ID = wi.ExchangeWithdrawId
+                Else
+                    output.errors.Add(New DataItem With {.ID = "critical", .Value = "Withdraw Information not available at this time"})
+                End If
+            End If
+
+            If output.errors.Count = 0 Then
+                If String.IsNullOrEmpty(ID) Then
+                    output.errors.Add(New DataItem With {.ID = "critical", .Value = "ID was not available"})
+                End If
+
+                If output.errors.Count = 0 Then
+                    output.url = "https://dash.sendwyre.com/track/" & ID
+                End If
+            End If
+        End If
+
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
     '----------------------------
     Private Shared Function GetTransactionBlockchain(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage

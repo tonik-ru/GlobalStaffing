@@ -635,6 +635,30 @@ Public Class SiteController
         Return restTransactions.SaveTransaction(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function SaveTransaction(<FromBody> req As GetRecieptInput) As HttpResponseMessage
+        Return restTransactions.GetReciept(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function SaveReceipt(<FromBody> req As SaveRecieptInput) As HttpResponseMessage
+        Return restTransactions.SaveReciept(Request, req.invoice, req.type, req.transacitonID)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function TaskTransferStatus(<FromBody> req As TaskTransferStatusInput) As HttpResponseMessage
+        Return restTransactions.TaskTransferStatus(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function SaveQBOStatus(<FromBody> req As SaveQBOStatusInput) As HttpResponseMessage
+        Return restTransactions.SaveQBOStatus(Request, req)
+    End Function
+
 #End Region
 
 #Region "Transfer"
