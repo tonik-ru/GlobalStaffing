@@ -10,6 +10,9 @@ class Components {
             case "Header":           
                     LoadComponent = (await import('../components/Header/Header.svelte')).default;                             
                 break;
+            case "Dashboard":           
+                    LoadComponent = (await import('../components/Dashboard/Dashboard.svelte')).default;                             
+                break;
             case "Activity":           
                     LoadComponent = (await import('../components/Dashboard/Activity.svelte')).default;                             
                 break;

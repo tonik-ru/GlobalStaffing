@@ -4,7 +4,6 @@
 //import GiftCards from './components/GiftCards.svelte';
 
 import App from './components/App.svelte';
-import Storage from './services/utilities/storage';
 import Data from './services/utilities/data';
 import _ from './services/utilities/languages';
 import { sessionSettings } from './services/utilities/stores'
@@ -17,6 +16,12 @@ let componentName : any;
 let firstLoad = true;
 
 const getSessionSettings = async () => {
+	let prevSet = await new Data().get("sessionSettings");
+	let prevAvailableFunds;
+	if (prevSet && prevSet.availableFunds) {
+		prevAvailableFunds = prevSet.availableFunds;
+	}
+
 	let set = await new Data().download("sessionSettings", { availableFunds: true, escrow: true });
 	if (set && set.tokenDt) {
 		const dateNow = new Date().getTime();
@@ -24,6 +29,9 @@ const getSessionSettings = async () => {
 		const resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 		if (resultInMinutes < 3) {
 			await refreshToken();
+		}
+		if (set.availableFunds != prevAvailableFunds) {
+			alert("asdas")
 		}
 		
 	}

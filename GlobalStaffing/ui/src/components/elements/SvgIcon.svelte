@@ -16,6 +16,7 @@ export let className = "";
 export let coinCode : string = ""; // if coinCode exists icon will be replaced with crypto coin logo
 export let showCoinCode = coinCode != "" ? true : false // will show coin code text next to icon
 export let text : string = "";
+export let fill : string = "";
 
 //made compatible even if icon name passed with/wihtout .svg extension
 $: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLocaleLowerCase()
@@ -94,7 +95,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
   data-src="{_source}{icon}.svg"
   data-unique-ids="disabled"
   data-css-scoping="disabled"
-  fill="currentColor"
+  fill={fill ? fill : "currentColor"}
   class="{iconAlign} {size} {className}"
   {...$$restProps}
   />
@@ -108,7 +109,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
     data-src="{_source}{icon}.svg"
     data-unique-ids="disabled"
     data-css-scoping="disabled"
-    fill="currentColor"
+    fill={fill ? fill : "currentColor"}
     class="{iconAlign} {size} {className}"
     {...$$restProps}
   />

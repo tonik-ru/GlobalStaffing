@@ -42,7 +42,7 @@
 
 
 <a
-  class="bbLink text-{linkColor} {className} {!text && !hasSlots ? "td-n" : ""}"
+  class="bbLink link-{linkColor} {className} {!text && !hasSlots ? "td-n" : ""}"
   {href}
   target={target ? target : undefined}
   on:click|stopPropagation={modal ? ()=>handleModal() : undefined}

@@ -740,7 +740,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth>
-    Public Function getAccounts() As HttpResponseMessage
+    Public Function Accounts() As HttpResponseMessage
         Return restUsers.Accounts(Request)
     End Function
 

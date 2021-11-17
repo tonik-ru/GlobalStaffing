@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -526,6 +529,7 @@
     <Content Include="invoices.aspx" />
     <Content Include="ui\src\content\flags\flags.css" />
     <Content Include="ui\src\content\flags\flags.png" />
+    <Content Include="ui\src\content\icons\account.svg" />
     <Content Include="ui\src\content\icons\add-plus.svg" />
     <Content Include="ui\src\content\icons\amazon.svg" />
     <Content Include="ui\src\content\icons\android-time.svg" />
@@ -547,18 +551,21 @@
     <Content Include="ui\src\content\icons\ccw.svg" />
     <Content Include="ui\src\content\icons\check-square-o.svg" />
     <Content Include="ui\src\content\icons\check.svg" />
+    <Content Include="ui\src\content\icons\checking.svg" />
     <Content Include="ui\src\content\icons\checkmark-round.svg" />
     <Content Include="ui\src\content\icons\circle-thin.svg" />
     <Content Include="ui\src\content\icons\circle.svg" />
     <Content Include="ui\src\content\icons\clipboard.svg" />
     <Content Include="ui\src\content\icons\clone.svg" />
     <Content Include="ui\src\content\icons\commenting-o.svg" />
+    <Content Include="ui\src\content\icons\connector.svg" />
     <Content Include="ui\src\content\icons\credit-card.svg" />
     <Content Include="ui\src\content\icons\cross-mark.svg" />
     <Content Include="ui\src\content\icons\cross.svg" />
     <Content Include="ui\src\content\icons\cube.svg" />
     <Content Include="ui\src\content\icons\customer.svg" />
     <Content Include="ui\src\content\icons\cw.svg" />
+    <Content Include="ui\src\content\icons\debitcard.svg" />
     <Content Include="ui\src\content\icons\deposit-full.svg" />
     <Content Include="ui\src\content\icons\dot-3.svg" />
     <Content Include="ui\src\content\icons\envelope-o.svg" />
@@ -600,16 +607,14 @@
     <Content Include="ui\src\content\icons\pin-set.svg" />
     <Content Include="ui\src\content\icons\pin-unset.svg" />
     <Content Include="ui\src\content\icons\pin.svg" />
-    <Content Include="ui\src\content\icons\plug-app.svg" />
     <Content Include="ui\src\content\icons\plug.svg" />
     <Content Include="ui\src\content\icons\plus-1.svg" />
-    <Content Include="ui\src\content\icons\plus.svg" />
     <Content Include="ui\src\content\icons\power-off.svg" />
     <Content Include="ui\src\content\icons\print.svg" />
     <Content Include="ui\src\content\icons\recent-changes.svg" />
     <Content Include="ui\src\content\icons\refresh.svg" />
+    <Content Include="ui\src\content\icons\rewardsaccount.svg" />
     <Content Include="ui\src\content\icons\saving-1.svg" />
-    <Content Include="ui\src\content\icons\saving-coins.svg" />
     <Content Include="ui\src\content\icons\saving.svg" />
     <Content Include="ui\src\content\icons\sce-cart2.svg" />
     <Content Include="ui\src\content\icons\search-find.svg" />
@@ -625,13 +630,10 @@
     <Content Include="ui\src\content\icons\transfer-1.svg" />
     <Content Include="ui\src\content\icons\transfer.svg" />
     <Content Include="ui\src\content\icons\trash-o.svg" />
-    <Content Include="ui\src\content\icons\trends.svg" />
-    <Content Include="ui\src\content\icons\university.svg" />
     <Content Include="ui\src\content\icons\unlock-alt.svg" />
     <Content Include="ui\src\content\icons\usd.svg" />
     <Content Include="ui\src\content\icons\user-full.svg" />
     <Content Include="ui\src\content\icons\user-mini.svg" />
-    <Content Include="ui\src\content\icons\wallet-1.svg" />
     <Content Include="ui\src\content\icons\wallet-money.svg" />
     <Content Include="ui\src\content\icons\wallet.svg" />
     <Content Include="ui\src\content\icons\withdrawal.svg" />
@@ -1416,6 +1418,8 @@
     <Content Include="ui\src\components\Dashboard\Activity.svelte" />
     <Content Include="ui\src\components\elements\Progress.svelte" />
     <Content Include="ui\src\components\Master.svelte" />
+    <Content Include="ui\src\components\Dashboard\Accounts.svelte" />
+    <Content Include="ui\src\components\Dashboard\Dashboard.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

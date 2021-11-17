@@ -88,7 +88,7 @@
                                 p.processStateText.toLowerCase() == "Waiting Admin Confirmation" ? 50 : 25
                             }/>
     
-                            <div class="d-flex justify-content-between mt-2 align-items-center transactionExtras">
+                            <div class="d-flex justify-content-between align-items-center transactionExtras">
                                 <span class="fs90 text-muted">Status: <span class="t-6">{p.processStateText}</span></span>
                                 {#if p.allowCancel}
                                     <Button icon="close" text="Cancel" kind="danger round" size="xs" onClick={()=>cancelTransaction(p.ID)} />
@@ -151,7 +151,7 @@
     .trans_p {transition:border-radius 0.2s ease, padding 0.2s ease;}
     :global(.trans_p.hover) {border-radius: 10px !important; padding:15px !important;}
     .transactionExtras {visibility:hidden; position:relative; height:0px; overflow:hidden; transition:height 0.3s ease;} 
-    :global(.trans_p.hover .transactionExtras) {visibility:visible; height:32px;}
+    :global(.trans_p.hover .transactionExtras) {visibility:visible; height:32px; margin-top:5px;}
 
     :global(.trans_p_prog) { margin-top: 2px;top: 2px;}
     :global(.details .trans_p_prog) {margin-top:5px;}
