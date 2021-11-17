@@ -3349,6 +3349,15 @@ Public Class PendingTransactionHandler
                                 Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                             End If
                         End If
+
+                        Dim arms = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, T.id)
+                        Dim reservePoolUsageFeeFiat = arms.Where(Function(x) x.TransferReason = eTransferReason.ReservePoolUsageFee) _
+                            .Select(Function(x) x.AmountFiat) _
+                            .DefaultIfEmpty() _
+                            .Sum()
+                        If reservePoolUsageFeeFiat <> 0 Then
+                            Await InsertTransactionFeeAsync(T.id, 0, -reservePoolUsageFeeFiat, reservePoolUsageFeeFiat * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                        End If
                     End If
 
                 ElseIf T.type = eTransactionType.ServiceFee Then
