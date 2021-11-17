@@ -1,3 +1,31 @@
 ﻿Public Class App
-
+    Public Property id As Integer
+    Public Property groupID As Integer
+    Public Property recreateInterval As Integer
+    Public Property name As String
+    Public Property exchangeID As ExchangeService.Exchange
+    Public Property apiKey As String
+    Public Property isSecretKeyExists As Boolean
+    Public Property isSignerKeyID As Boolean
+    Public Property bankID As String
+    Public Property bankName As String
+    Public Property network As String
+    Public Property plaidID As Integer
+    Public Property cardExternalID As String
+    Public Property autoreplenish As Boolean
+    Public Property autoReplinishMinTrigger As Decimal
+    Public Property autoReplinishAmount As Decimal
+    Public Property proxyID As Integer
+    Public Property locked As Boolean
+    Public Property lockedType As Integer
+    Public Property investTypeID As eInvestAccountType
+    Public Property archiveDate As DateTime
+    Public Property archiveScanDate As DateTime
+    Public Property archiveLastTransferDate As DateTime
+    Public Property useIntermediate As eChoice
+    Public Property clearGas As eChoice
+    Public Property tag As String
+    Public Property bbWallet As String
+    Public Property secretKeyExposedDate As DateTime
+    Public Property forwardToGroupID As Integer
 End Class

@@ -76,7 +76,7 @@ Public Class restTransactions
         End If
 
         If details Then
-            output.accounts = ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView1(x, ActiveCustomer)).ToList
+            output.accounts = ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView2(x, ActiveCustomer)).ToList
             output.recipient = SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList
         End If
         output.invoices = invoices
