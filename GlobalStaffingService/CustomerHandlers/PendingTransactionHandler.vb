@@ -3324,12 +3324,39 @@ Public Class PendingTransactionHandler
         SubTask.Enter("ProcessStep9") ' waiting for bb burning
         Try
             Dim pList As New List(Of SqlParameter)
+            Dim feeAmount As Decimal = 0
 
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.bbBurn
             Dim bb = New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode)
             Dim status = Await bb.Process().ConfigureAwait(False)
             If status = eTransactionStatus.Complete Then
-                newConfirmStatus = eTransactionStatus.Processing
+                newConfirmStatus = eTransactionStatus.Complete
+                If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax Then
+                    If bb.RT IsNot Nothing Then
+                        If bb.rCoin?.isEthBlockchain OrElse bb.rCoin?.isbbEthBlockchain Then
+                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin).ConfigureAwait(False)
+                            If bb.rCoin.CoinCode.ToLower = "eth" Then
+                                T.fromAmount += details.gasUsedEth
+                                pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                            Else
+                                Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+
+                                If T.type = eTransactionType.ServiceReplenish Then
+                                    Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                                ElseIf gasUsedFiat <> 0 Then
+                                    feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
+                                    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                                End If
+                            End If
+                        ElseIf bb.rCoin?.isBtcBlockchain Then
+                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin).ConfigureAwait(False)
+                            T.fromAmount += details.gasUsedBtc
+                            pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                        End If
+                    End If
+
+                ElseIf T.type = eTransactionType.ServiceFee Then
+                End If
             ElseIf status = eTransactionStatus.Cancelled Then
                 newConfirmStatus = eTransactionStatus.Cancelled
             End If
@@ -3340,6 +3367,9 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
                 pList.Add(New SqlParameter("@confirmDate", Now))
+                If newConfirmStatus = eTransactionStatus.Unknown Then
+                    pList.Add(New SqlParameter("@lastError", "Unknown status. Transaction aborted"))
+                End If
 
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
             End If
