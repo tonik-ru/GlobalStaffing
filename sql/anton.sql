@@ -366,7 +366,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-ALTER proc [dbo].[spSaveTransactionDetail]	
+CREATE proc [dbo].[spSaveTransactionDetail]	
 @id int = null,
 @transactionID int = null,
 @intermediateID int = NULL,
