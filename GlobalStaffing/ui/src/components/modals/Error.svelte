@@ -43,3 +43,5 @@
 <style>
     .sysError {max-height: 300px; overflow: auto;}
 </style>
+
+<svelte:options accessors={true}/>

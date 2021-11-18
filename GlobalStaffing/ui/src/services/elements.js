@@ -1,4 +1,5 @@
 // all small elements from components/elements folder
+import Action from './../components/elements/Action.svelte';
 import Button from './../components/elements/Button.svelte';
 import Input from './../components/elements/Input.svelte';
 import Context from './../components/elements/Context.svelte';
@@ -29,6 +30,7 @@ import DataGrid from './../components/elements/DataGrid.svelte';
 import Device from './../components/helpers/Device.svelte';
 
 export {
+    Action,
     Button,
     Input,
     Context,

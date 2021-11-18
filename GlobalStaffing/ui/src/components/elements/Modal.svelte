@@ -245,7 +245,8 @@
                         className={fullSize ? "round" : ""}
                         size={fullSize ? "sm" : "lg"}
                         text="Cancel"
-                        onClick="{close}"/>
+                        onClick={close}
+                    />
                     {/if}
                 </div>
             </div>

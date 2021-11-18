@@ -1450,6 +1450,7 @@
     <Content Include="ui\ionic\src\pages\_fallback.svelte" />
     <Content Include="ui\ionic\tsconfig.json" />
     <Content Include="ui\src\components\elements\SearchExpand.svelte" />
+    <Content Include="ui\src\components\elements\Action.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

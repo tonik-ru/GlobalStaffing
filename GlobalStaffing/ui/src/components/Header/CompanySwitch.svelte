@@ -3,18 +3,15 @@
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
 	import {FormatString} from '../../services/utilities/format';
-	import {Link, Button, SvgIcon, Search} from '../../services/elements'
+	import {Link, Button, SvgIcon, Search, Action} from '../../services/elements'
 	import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
     import { onMount } from 'svelte';
-    import {selectCustomer} from './services'
+    import {switchCustomer} from './services'
     import {userLogoff} from '../Login/services'
 
     export let data = [];
     export let device = "";
-
-    console.log(device);
-    
 
     let settings;
 
@@ -23,6 +20,7 @@
 
     let showSubMenu = false;
 	let inSubMenu = false;
+    let preventClose = false;
 	let subID;
 	let subTmr;
 	const subMenu = el => {
@@ -38,6 +36,7 @@
 		el.onmouseout = event => {
 			clearTimeout(subTmr);
 			subTmr = setTimeout(()=> {
+                if (preventClose) return;
 				showSubMenu = false;
                 document.removeEventListener('click', documentClick, true);
                 if (scrollBar) scrollBar.destroy();
@@ -52,6 +51,7 @@
 	const subMenuLeave = el => {
 		clearTimeout(subTmr);
 		subTmr = setTimeout(()=> {
+            if (preventClose) return;
 			inSubMenu = false;
 			showSubMenu = false;
 		}, 300)
@@ -61,6 +61,7 @@
         try{
             let bbSubMenu = document.querySelector(".bbSubMenu");
             if (event.target != bbSubMenu && !event.target.closest(".bbSubMenu") && !event.target.closest(".bbUser")) {
+                if (preventClose) return;
                 showSubMenu = false;
             }
         } catch(ex){console.log(ex);
@@ -169,13 +170,13 @@
                                 {#each customers["pinned"] as company,i}
                                 {#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
                                 <li>
-                                    <div class="br mb-2 p-r company_btn" on:click|preventDefault={()=>selectCustomer(company["link"])}>
+                                    <Action className="br mb-2 p-r company_btn" POSTURL="usersLogin" POSTJSON={{switchC:company["link"]}} on:submit={()=>switchCustomer(company["link"])} bind:modalOpen={preventClose}>
                                         <div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
                                             <Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={()=>companyPin(false,i,company["id"])} />
                                             <span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
                                             <span class="name db t-6 w100">{company["name"]}</span>
                                         </div>
-                                    </div>
+                                    </Action>
                                 </li>
                                 {/if}
                                 {/each}
@@ -189,13 +190,13 @@
                                 {#each customers["notpinned"] as company,i}
                                     {#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
                                         <li>
-                                            <div class="br mb-2 p-r company_btn" on:click|preventDefault={()=>selectCustomer(company["link"])}>
+                                            <Action className="br mb-2 p-r company_btn" POSTURL="usersLogin" POSTJSON={{switchC:company["link"]}} on:submit={()=>switchCustomer(company["link"])} bind:modalOpen={preventClose}>
                                                 <div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
                                                     <Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={()=>companyPin(true,i,company["id"])}/>
                                                     <span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
                                                     <span class="name db t-6 w100">{company["name"]}</span>
                                                 </div>
-                                            </div>
+                                            </Action>
                                         </li>
                                     {/if}
                                 {/each}
@@ -228,6 +229,6 @@
     :global(.bbCSw_list_w .scrollbar-track-y) {z-index: 11;}
     .bbCSw_list_w ul {list-style: none; margin: 0; padding:0;}
     .bbCSw_list_w ul li {margin: 0; padding:0;}
-    .company_btn {cursor:pointer;min-height:32px; padding:3px 1px; border-radius:var(--border-radius); text-align: center; display:flex; align-items: center; justify-content: center;}
-    .company_btn:hover {background: var(--bg-default);}
+    :global(.company_btn) {cursor:pointer;min-height:32px; padding:3px 1px; border-radius:var(--border-radius); text-align: center; display:flex; align-items: center; justify-content: center;}
+    :global(.company_btn:hover) {background: var(--bg-default);}
 </style>
