@@ -1,5 +1,6 @@
 import fullPageLoader from '../../components/loaders/FullpageLoader'
 import Storage from './storage'
+import { CUSTOM_DOMAIN, LOCAL_DOMAIN } from './urls'
 
 const storage = new Storage()
 
@@ -9,10 +10,10 @@ function handleURL(actionName = '') {
             "/api/Site/" + (actionName.startsWith("/") ? actionName.split("/")[1] : actionName);
 
     if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5555") > -1 && actionName.indexOf("globaltest") == -1) {
-        actionName = "https://www.globaltest.com" + actionName;
+        actionName = CUSTOM_DOMAIN + actionName;
     }
     if (window.location.origin.toLocaleLowerCase().indexOf("10.0.2.2:5001") > -1 && actionName.indexOf("globaltest") == -1) {
-        actionName = "https://192.168.0.11:45455/" + actionName;
+        actionName = LOCAL_DOMAIN + actionName;
     }
 
     return actionName;

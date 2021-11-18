@@ -1,3 +1,5 @@
+import { LOCAL_DOMAIN } from './urls';
+
 export const Selectors = {
     bbInput: ".bbInput > input",
     bbDD: ".bbDD > .gsContextMenu",
@@ -29,7 +31,8 @@ const screenDesktop = window.matchMedia("only screen and (min-width: 992)").matc
 const isMobile = screenMobile && ('ontouchstart' in document.documentElement && navigator.userAgent.match(/Mobi/));
 const isTablet = screenTablet && ('ontouchstart' in document.documentElement && navigator.userAgent.match(/Mobi/));
 const isDesktop = screenDesktop && !navigator.userAgent.match(/Mobi/)
-export { isMobile, isTablet, isDesktop };
+const src = process.env.DEVICE === "mobile" ? LOCAL_DOMAIN + '../../../../ui/src' : '/ui/src';
+export { isMobile, isTablet, isDesktop, src };
 
 export function debounce(func, time){
     var time = time || 100; // 100 by default if no param
