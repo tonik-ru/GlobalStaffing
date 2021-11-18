@@ -2,6 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import Data from './../../services/utilities/data'
 	import fetch from '../../services/utilities/fetch'
+	import {src} from '../../services/utilities/general'
 	import {Button, Link, Input, Dropdown, Search,Label, Checkbox} from './../../services/elements'
 	import {collectFingerprint} from './../../services/utilities/fingerprint';
 	import { createEventDispatcher } from 'svelte';
@@ -357,7 +358,7 @@
 
 <main class="d-flex justify-content-center i-vc z2 p-r flex-{loginProcess ? "column" : "row"} {loginProcess ? "login" : (registerProcess ? "register" : "kyc")}" style="min-height:100vh">
 	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center">
-		<img class="logo {loginProcess ? "mb-3" : ""}" src="/ui/src/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
+		<img class="logo {loginProcess ? "mb-3" : ""}" src="{src}/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
 	</div>
 	{#if loginProcess}
 		<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
