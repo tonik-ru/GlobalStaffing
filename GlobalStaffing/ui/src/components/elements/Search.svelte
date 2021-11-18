@@ -57,11 +57,11 @@
 
 <div class="bbSearch {className}">
   <div class="p-r">
-    <div class="searchIcon p-a ms-3 l-t50 ns ni z3">
+    <div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
       {#if isSearching}
-        <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
+        <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16 align-vt" />
       {:else}
-        <SvgIcon icon="search-find" fill="grey" className="svg-16" />
+        <SvgIcon icon="search-find" fill="grey" className="svg-16 align-vt" />
       {/if}
     </div>
     <Input type="text" autoFocus={autoFocus} size={size} id="recSearchA" componentClass="pl40 {componentClass}" bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
