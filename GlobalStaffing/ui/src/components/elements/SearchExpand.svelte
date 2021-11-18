@@ -13,6 +13,7 @@
   export let element : string = '';
   export let child : string = ''; // child elements class name
   export let size : string = '';
+  export let width : string = '50';
 
   let isSearching = false;
   let searchString = '';
@@ -60,18 +61,16 @@
   }
 
   const handleOnblur = () => {
-    console.log("onblur")
     expandingSearch = false;
-
   }
 
 </script>
 
 <div class="bbSearch {className}" >
   <div class="p-r">
-    <div class="input-group search {expandingSearch ? 'expanded' : ''}">
-      <div class="p-a z4 getter" on:click={expandSearch}>
-        <span class="p-a translate-middle-y z4" style="top: 45%; margin-left: 11px" >  
+    <div class="input-group search {expandingSearch ? 'expanded' : ''}" style="{expandingSearch ? 'max-width:' + width : ''}%;">
+      <div class="p-a z4 getter" on:click|preventDefault={expandSearch}> 
+        <span class="p-a z4 translate-middle-y" style="top: 45%; margin-left: 11px;" >  
           {#if isSearching}
             <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
           {:else}
@@ -103,7 +102,6 @@
   }
   .search.expanded {
       right: 0px;
-      max-width:80%;
   }
 
   .round {
