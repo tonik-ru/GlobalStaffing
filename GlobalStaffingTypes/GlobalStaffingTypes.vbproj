@@ -115,6 +115,7 @@
     <Compile Include="DestinationProfile.vb" />
     <Compile Include="eAccountType.vb" />
     <Compile Include="eAnonymousType.vb" />
+    <Compile Include="eAppType.vb" />
     <Compile Include="eBBOpCode.vb" />
     <Compile Include="eChoice.vb" />
     <Compile Include="eDestinationProfileType.vb" />

@@ -209,6 +209,11 @@ Public Class Account
         Public Property isDefault As Boolean
         Public Property displayOrder As Integer
 
+        Public Property investedFiat As Decimal
+        Public Property investedEarnedFiat As Decimal
+        Public Property investedUnpaidFiat As Decimal
+        Public Property investedPaydate As DateTime
+
         Public Sub New()
         End Sub
         Public Sub New(Source As Account, ActiveCustomer As Customer)
@@ -225,9 +230,16 @@ Public Class Account
                     coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
                 End If
 
-                Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.address, coin.CoinCode)
-                balanceFiat = item.availableFiat
-                balanceCoin = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
+                Dim walletBalance = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.address, coin.CoinCode)
+                balanceFiat = walletBalance.availableFiat
+                balanceCoin = Math.Round(CDec(walletBalance.availableCoin), coin.RoundingDigits)
+
+                If type = eAccountType.InterestWalet Then
+                    investedFiat = walletBalance.Total
+                    investedEarnedFiat = If(walletBalance.waitingTransaction = 0, walletBalance.availableFiat - walletBalance.Total, -1)
+                    investedUnpaidFiat = walletBalance.interestFiatPending
+                    investedPaydate = New DateTime(Today.Year, Today.Month, 1).AddMonths(1).ToShortDateString
+                End If
             End If
         End Sub
     End Class

@@ -701,6 +701,8 @@ Public Class restUsers
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetInvoiceForPayment", params.ToArray)
                 output.pendingInvoices = DT.Rows(0).Item("count")
             End If
+
+            output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x))
         End If
 
         If SessionBasket.CurrentVisitor.User IsNot Nothing Then

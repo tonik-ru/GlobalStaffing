@@ -104,7 +104,6 @@ Public Class SiteController
         Return siteCommon.CheckAppAPI(Request)
     End Function
 
-
     <HttpPost>
     <Controller.Auth.SessionAuth>
     Public Function GetWallet() As HttpResponseMessage
@@ -122,6 +121,7 @@ Public Class SiteController
     Public Function GetDictionary() As HttpResponseMessage
         Return siteCommon.GetDictionary(Request)
     End Function
+
 
 
     <HttpPost>
@@ -146,6 +146,12 @@ Public Class SiteController
     <Controller.Auth.OpenAuth>
     Public Function refreshToken() As HttpResponseMessage
         Return restCommon.refreshToken(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function availableNetworks(<FromBody> req As availableNetworksInput) As HttpResponseMessage
+        Return restCommon.availableNetworks(Request, req)
     End Function
     '<HttpPost> <ActionName("2fa")>
     'Public Function TwoFactorAuthonticate() As HttpResponseMessage
@@ -291,6 +297,49 @@ Public Class SiteController
         Return siteAccounts.GetArchiveWallets(Request)
     End Function
 
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getAccounts(<FromBody> req As AccountsInput) As HttpResponseMessage
+        Return restAccounts.getAccounts(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function saveAccount(<FromBody> req As SaveAccountInput) As HttpResponseMessage
+        Return restAccounts.SaveAccount(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getApps() As HttpResponseMessage
+        Return restAccounts.getApps(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getPlaids(<FromBody> req As getPlaidsInput) As HttpResponseMessage
+        Return restAccounts.getPlaids(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getBankAccount(<FromBody> req As getBankAccountInput) As HttpResponseMessage
+        Return restAccounts.getBankAccount(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getProxies(<FromBody> req As GetProxiesInput) As HttpResponseMessage
+        Return restAccounts.getProxies(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getDebitCards(<FromBody> req As getDebitCardsInput) As HttpResponseMessage
+        Return restAccounts.getDebitCards(Request, req)
+    End Function
 #End Region
 
 #Region "Deposits"
@@ -762,35 +811,7 @@ Public Class SiteController
         Return restUsers.SaveKYCdoc(Request)
     End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth>
-    Public Function getAccounts(<FromBody> req As AccountsInput) As HttpResponseMessage
-        Return restAccounts.getAccounts(Request, req)
-    End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth>
-    Public Function saveAccount(<FromBody> req As SaveAccountInput) As HttpResponseMessage
-        Return restAccounts.SaveAccount(Request, req)
-    End Function
-
-    <HttpPost>
-    <Controller.Auth.SessionAuth>
-    Public Function getApps() As HttpResponseMessage
-        Return restAccounts.getApps(Request)
-    End Function
-
-    <HttpPost>
-    <Controller.Auth.SessionAuth>
-    Public Function getPlaids(<FromBody> req As getPlaidsInput) As HttpResponseMessage
-        Return restAccounts.getPlaids(Request, req)
-    End Function
-
-    <HttpPost>
-    <Controller.Auth.SessionAuth>
-    Public Function getProxies(<FromBody> req As GetProxiesInput) As HttpResponseMessage
-        Return restAccounts.getProxies(Request, req)
-    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth>

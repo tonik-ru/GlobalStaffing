@@ -3,6 +3,7 @@
     Public Property groupID As Integer
     Public Property recreateInterval As Integer
     Public Property name As String
+    Public Property displayName As String
     Public Property exchangeID As ExchangeService.Exchange
     Public Property apiKey As String
     Public Property isSecretKeyExists As Boolean
@@ -28,6 +29,8 @@
     Public Property bbWallet As String
     Public Property secretKeyExposedDate As DateTime
     Public Property forwardToGroupID As Integer
+
+    Public Property type As eAppType
 
     Public Sub New()
     End Sub
@@ -60,5 +63,28 @@
         investTypeID = Common.ConvertInteger(R("investTypeID"))
 
         bbWallet = Common.ConvertString(R("bbWallet"))
+
+        Dim displayName As String = name
+
+
+        If exchangeID = ExchangeService.Exchange.None AndAlso plaidID <= 0 AndAlso archiveDate = DateTime.MinValue Then
+            type = eAppType.Wallet
+        ElseIf exchangeID > ExchangeService.Exchange.None AndAlso exchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso locked = False AndAlso archiveDate = DateTime.MinValue Then
+            type = eAppType.Exchange
+        ElseIf cardExternalID <> "" Then
+            type = eAppType.DebitCard
+        ElseIf plaidID > 0 Then
+            type = eAppType.Bank
+        End If
+
+        If type = eAppType.Wallet Then
+            If Len(name) > 6 AndAlso name.EndsWith(Right(bankID, 5)) Then
+                displayName = Left(name, Len(name) - 6) & " " & Right(bankID, 5)
+            Else
+                displayName = name & " " & Right(bankID, 5)
+            End If
+        Else
+            displayName = name
+        End If
     End Sub
 End Class

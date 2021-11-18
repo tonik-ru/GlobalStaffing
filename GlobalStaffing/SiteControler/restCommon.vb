@@ -60,4 +60,15 @@ Public Class restCommon
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function AvailableNetworks(Request As HttpRequestMessage, req As AvailableNetworksInput) As HttpResponseMessage
+
+        Dim output = SessionBasket.AvailableNetworks(req.coinCode).Select(Function(x) New Network With {.network = x.ID,
+                                                                                                        .title = x.Value,
+                                                                                                        .regex = x.Value2,
+                                                                                                        .isDefault = x.Value3}).ToList
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 End Class

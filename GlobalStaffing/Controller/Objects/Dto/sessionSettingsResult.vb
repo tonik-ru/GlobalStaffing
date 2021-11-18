@@ -10,6 +10,7 @@
     Public Property isSuperUser As Boolean
     Public Property isMasterUser As Boolean
     Public Property tokenDt As DateTime
+    Public Property publicTokens As List(Of CryptoCoinView1)
 
     Public Property headerMenu As Dictionary(Of String, String)
     Public Property customerName As String

@@ -169,16 +169,23 @@ Public Class restAccounts
     End Function
 
     Public Shared Function getBankAccount(Request As HttpRequestMessage, req As getBankAccountInput) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, req.proxyID, True)
 
         Dim output = GetBankAccountsString(req.exchangeID, req.apiK, req.secretK, proxy, req.appID, "")
-
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
+    Public Shared Function getDebitCards(Request As HttpRequestMessage, req As getDebitCardsInput) As HttpResponseMessage
+        Dim client As New ExchangeService.TokensExchangeServiceClient
+        Dim resp As ExchangeService.ListBitPayCardsResponse = client.ListBitpayCards(req.hash)
+        Dim output = resp.Cards.Where(Function(x) x.Provider = "galileo" AndAlso x.CardType = "virtual").Select(Function(x) New LookupItem With {.ID = x.Id & "~" & x.LastFourDigits & "~" & "USD", .Value = "MasterCard ****-****-****-" & x.LastFourDigits}).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
 
     '--------------------------------
