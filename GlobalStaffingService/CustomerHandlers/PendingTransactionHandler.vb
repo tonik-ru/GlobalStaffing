@@ -1708,6 +1708,9 @@ Public Class PendingTransactionHandler
 
             If newConfirmStatus = eTransactionStatus.Complete Then
                 Dim coin = (Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode.ToLower = detail.fromCoinCode.ToLower AndAlso x.Network.ToLower() = detail.Network.ToLower())
+                If coin Is Nothing AndAlso detail.fromCoinCode.ToLower = "eth" AndAlso detail.Network.ToLower = "bb" Then
+                    coin = bbEth.bbethcoin
+                End If
 
                 Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detail.txID, coin).ConfigureAwait(False)
                 If details Is Nothing Then
