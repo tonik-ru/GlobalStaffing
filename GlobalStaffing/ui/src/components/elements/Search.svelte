@@ -67,7 +67,7 @@
     <Input type="text" autoFocus={autoFocus} size={size} id="recSearchA" componentClass="pl40 {componentClass}" bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
 
     {#if searchString != ''}
-      <span class="p-a z3 top-50 translate-middle-y " style="height:23px; right: 10px; cursor: pointer;" on:click={clearSearch}>
+      <span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
         <span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
           <SvgIcon icon="close" className="svg-10 p0 m0" />
         </span>
