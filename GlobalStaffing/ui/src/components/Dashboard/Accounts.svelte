@@ -13,7 +13,7 @@
     let accountsTotal = 0;
 	const getAccounts = async () => {
 		//settings = await data.get("sessionSettings");
-		const request = await fetch.POSTJSONSILENT("Accounts", {dashboard:true});
+		const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
         if (request.ok) {
             accounts = await request.json();
             for (let a of accounts) {
