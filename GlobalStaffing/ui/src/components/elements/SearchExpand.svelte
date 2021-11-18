@@ -70,14 +70,14 @@
 <div class="bbSearch {className}" >
   <div class="p-r">
     <div class="input-group search {expandingSearch ? 'expanded' : ''}">
-      <span class="p-a translate-middle-y z4" style="top: 45%; cursor: pointer; margin-left: 12px" on:click={expandSearch}>  
+      <span class="p-a translate-middle-y z4" style="top: 45%; cursor: pointer; margin-left: 11px" on:click={expandSearch}>  
         {#if isSearching}
           <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
         {:else}
           <SvgIcon icon="search-find" fill="grey" className="svg-16" />
         {/if}
       </span>
-      <input type="text" bind:this={ref} class="form-control pl30 round" on:blur={handleOnblur} bind:value={searchString} on:keyup="{handleSearch}" placeholder="Search..." autocomplete="off">
+      <input type="text" bind:this={ref} class="form-control pl{expandingSearch ? '30' : '25'} round" on:blur={handleOnblur} bind:value={searchString} on:keyup="{handleSearch}" placeholder="Search..." autocomplete="off">
       <!-- <Input type="text" autoFocus={autoFocus} size={size} componentClass="pl30 round {componentClass}" bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" /> -->
 
     </div>
