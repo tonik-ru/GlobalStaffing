@@ -13,12 +13,12 @@
   export let element : string = '';
   export let child : string = ''; // child elements class name
   export let size : string = '';
-  export let autoFocus = undefined;
 
   let isSearching = false;
   let searchString = '';
   let recSearchTmr;
   let expandingSearch = false;
+  let ref;
 
   const getElement = (idClass) => {
     return document.getElementById(idClass) || document.getElementsByClassName(idClass)[0];
@@ -55,23 +55,30 @@
   }
 
   const expandSearch = () => {
-    expandingSearch = !expandingSearch;
+    expandingSearch = true;
+    ref && ref.focus();
+  }
+
+  const handleOnblur = () => {
+    console.log("onblur")
+    expandingSearch = false;
+
   }
 
 </script>
 
-<div class="bbSearch {className}">
+<div class="bbSearch {className}" >
   <div class="p-r">
-    <div class="input-group mb-3 search {expandingSearch ? 'expanded' : ''}">
-      <span class="p-a ms-3 translate-middle-y z4" style="top: 45%; cursor: pointer;" on:click={expandSearch}>  
+    <div class="input-group search {expandingSearch ? 'expanded' : ''}">
+      <span class="p-a translate-middle-y z4" style="top: 45%; cursor: pointer; margin-left: 12px" on:click={expandSearch}>  
         {#if isSearching}
           <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
         {:else}
           <SvgIcon icon="search-find" fill="grey" className="svg-16" />
         {/if}
       </span>
-      <!-- <input type="text" class="form-control pl40" bind:value={searchString} on:keyup="{handleSearch}" placeholder="Search..." autocomplete="off"> -->
-      <Input type="text" autoFocus={autoFocus} size={size} componentClass="pl40 {componentClass}" bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
+      <input type="text" bind:this={ref} class="form-control pl30 round" on:blur={handleOnblur} bind:value={searchString} on:keyup="{handleSearch}" placeholder="Search..." autocomplete="off">
+      <!-- <Input type="text" autoFocus={autoFocus} size={size} componentClass="pl30 round {componentClass}" bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" /> -->
 
     </div>
 
@@ -95,6 +102,10 @@
   .search.expanded {
       right: 0px;
       max-width:80%;
+  }
+
+  .round {
+    border-radius: 20px !important;
   }
 
 </style>
