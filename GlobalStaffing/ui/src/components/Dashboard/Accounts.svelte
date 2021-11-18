@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { sessionSettings } from '../../services/utilities/stores'
 	import { Context, Link, SvgIcon, Search } from '../../services/elements'
-	import Data from '../../services/utilities/data';
 	import fetch from '../../services/utilities/fetch';
 	import {FormatString} from '../../services/utilities/format';
 	import {Regex} from '../../services/utilities/regex';
@@ -34,7 +33,20 @@
 
     let promise = getAccounts();
 	
-	//getAccounts();
+	
+
+
+    const depositIntoAccount = id => {
+    }
+    const withdrawAccount = id => {
+    }
+    const transferFromAccount = id => {
+    }
+    const editAccount = id => {
+    }
+
+
+
     
 </script>
 
@@ -67,7 +79,17 @@
                                 </div>
                             {/if}
                         </div>
-                        <Context className="ms-auto" />
+                        <Context className="ms-auto" items={[
+                            {text: "Account Activity", value: "0", onClick: () => location.replace("/Transactions")},
+                            a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
+                            a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => depositIntoAccount(a.id)} : null,
+                            a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
+                            a.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
+                            {},
+                            a.blockchainInternalURL ? {text: "Internal Blockchain", value: "5", onClick: () => location.replace(a.blockchainInternalURL)} : null,
+                            a.blockchainExternalURL ? {text: "External Blockchain", value: "6", onClick: () => location.replace(a.blockchainExternalURL)} : null,
+                            {text: "Edit Account", value: "7", onClick: () => editAccount(a.id)}
+                        ]}/>
                     </div>
                     {#if a.typeAccount == "checking" || a.typeAccount == "rewardsaccount"}
                         <hr class="m0 p0" />

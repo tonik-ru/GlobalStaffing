@@ -3,8 +3,10 @@
     Developer: Nejc Fleimisch Bezlaj
     Example of use:
         <Context items={[
-            {name: "Edit", value: "1", onclick: () => functionName(optionalArg) },
-            {name: "Remove", value: "0", icon: 'cross' }
+            {text: "Edit", value: "1", onClick: () => functionName(optionalArg) },
+            {text: "Remove", value: "0", icon: 'cross' },
+            {},  // this is replaced with separator (<hr/>)
+            {text: "Something", value: "1", onClick: () => location.replace("/something") }
             ]}>
         </Context>
 -->
@@ -104,10 +106,16 @@
     {#if open}
     <div class="gs_cmw animated animated-fast" class:settingsPage in:ddAnimate >
         {#each items as item}
-            <span class="gs_cm_item" value="{item.value}" on:click="{item.onClick || undefined}">
-                {#if item.icon} <SvgIcon icon="{item.icon}" size="xs" /> {/if}
-                {item.text}
-            </span>
+            {#if item} 
+                {#if Object.keys(item).length == 0 }
+                    <hr>
+                {:else}
+                    <span class="gs_cm_item" value="{item.value}" on:click="{item.onClick || undefined}">
+                        {#if item.icon} <SvgIcon icon="{item.icon}" size="xs" /> {/if}
+                        {item.text}
+                    </span>
+                {/if}
+            {/if}
         {/each}
     </div>
     {/if}
