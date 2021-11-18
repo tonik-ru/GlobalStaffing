@@ -1,10 +1,6 @@
-// import global elements
-//import Dropdown from './components/elements/Dropdown.svelte';
-// import components
-//import GiftCards from './components/GiftCards.svelte';
-
 import App from './components/App.svelte';
 import Data from './services/utilities/data';
+import Storage from './services/utilities/storage';
 import _ from './services/utilities/languages';
 import { sessionSettings, balanceChange } from './services/utilities/stores'
 import { refreshToken } from './services/utilities/fetch'
@@ -14,6 +10,7 @@ let exportApps = [];
 let app : any;
 let componentName : any;
 let firstLoad = true;
+let storage = new Storage();
 
 const getSessionSettings = async (type?) => {
 	let prevSet = await new Data().get("sessionSettings");
@@ -49,16 +46,15 @@ const handleInit = async () => {
 	let settings = await getSessionSettings();
 
 	// HANDLE LANGUAGES
-	let storeddictDt = localStorage.getItem("dictDt") && localStorage.getItem("dictDt") != null && localStorage.getItem("dictDt") != "undefined" ? localStorage.getItem("dictDt") : undefined;
+	let storeddictDt = storage.get("dictDt") && storage.get("dictDt") != null && storage.get("dictDt") != "undefined" ? storage.get("dictDt") : undefined;
 	if (settings && settings.dictDt && storeddictDt && settings.dictDt == storeddictDt) {
 		console.log("dates match")
 		await _.LoadLanguage(false);
 	} else {
-		localStorage.setItem("dictDt", settings.dictDt);
+		storage.set("dictDt", settings.dictDt);
 		console.log("downloading dictionary");
 		await _.LoadLanguage(true);
 	}
-
 
 	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
 	let refreshTmr;

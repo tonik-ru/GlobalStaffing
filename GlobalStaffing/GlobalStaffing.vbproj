@@ -253,6 +253,7 @@
   <ItemGroup>
     <Content Include="Login.aspx" />
     <Content Include="UITestWrapped.aspx" />
+    <Content Include="ui\public\index.html" />
     <Content Include="ui\src\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-144x144.png" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-192x192.png" />
@@ -897,7 +898,6 @@
     <Content Include="Scripts\webapp.js" />
     <Content Include="Recipient.aspx" />
     <Content Include="ui\public\favicon.png" />
-    <Content Include="ui\public\index.aspx" />
     <Content Include="Users.aspx" />
     <Content Include="Schedule.aspx" />
     <Content Include="Profiles.aspx" />
