@@ -1581,7 +1581,7 @@ Public Class PendingTransactionHandler
 
                     Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbC.CoinCode, T.toAmount, Wto).ConfigureAwait(False)
                 Else
-                    Logger.Log("Step4 completed", String.Join(", ", "skipped mint BB: " & newConfirmStatus, If(wal IsNot Nothing, "wal exists", "wal is null"), wal?.CustomerID, fromCoin.CoinCode, fromCoin.Network))
+                    Logger.Log("Step4 completed", String.Join(", ", "skipped mint BB: " & newConfirmStatus, If(wal IsNot Nothing, "wal exists", "wal is null"), CustomerID, If(wal IsNot Nothing, wal.CustomerID, 0), fromCoin.CoinCode, fromCoin.Network))
                 End If
                 If detail IsNot Nothing Then
                     Await SaveTransactionDetailStatus(CN, newConfirmStatus, detail)
@@ -3528,6 +3528,7 @@ Public Class PendingTransactionHandler
             Dim coin As CryptoCoin = Coins.FindCoin(CheckingWallet.CoinCode, CheckingWallet.network)
 
             Dim amount = Await CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
+            If amount = 0 Then Return True
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", -1))
             pList.Add(New SqlParameter("@customerID", CustomerID))

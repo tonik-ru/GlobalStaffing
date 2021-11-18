@@ -302,9 +302,10 @@ Public Class IncomingTransactionHandler
                     '    Dim transactionID As Integer = dt.Rows(0).Item("id")
                     'End If
 
+                    If toWallet Is Nothing Then Continue For
+
                     Await Accounting(newID, fromAmountFiat, T.Coin.CoinCode, bbCoinCode, CoinAmount, toWallet, bbRow).ConfigureAwait(False)
 
-                    If toWallet Is Nothing Then Continue For
                     If refreshsubject.Contains(toWallet) = False Then
                         refreshsubject.Add(toWallet)
                     End If
