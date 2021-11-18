@@ -85,7 +85,7 @@
 	}
 
 	let thdr = document.getElementById("thdr");
-	thdr.remove();
+	if(thdr) thdr.remove();
 
 </script>
 
