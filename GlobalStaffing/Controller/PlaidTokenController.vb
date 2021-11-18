@@ -26,20 +26,18 @@ Public Class PlaidTokenController
     Public Shared client_id As String = ConfigurationManager.AppSettings.Item("plaidClientID")
     Public Shared PlaidEnv As PlaidApiClient.Environment = Val(ConfigurationManager.AppSettings.Item("plaidEnv"))
 
-    Public Shared ReadOnly Property Secret As String
-        Get
-            Select Case PlaidEnv
-                Case PlaidApiClient.Environment.Development
-                    Return ConfigurationManager.AppSettings.Item("plaidSecretDev")
-                Case PlaidApiClient.Environment.Production
-                    Return ConfigurationManager.AppSettings.Item("plaidSecretProduction")
-                Case PlaidApiClient.Environment.Sandbox
-                    Return ConfigurationManager.AppSettings.Item("plaidSecretSandbox")
-                Case Else
-                    Return ""
-            End Select
-        End Get
-    End Property
+    Public Shared Function Secret() As String
+        Select Case PlaidEnv
+            Case PlaidApiClient.Environment.Development
+                Return ConfigurationManager.AppSettings.Item("plaidSecretDev")
+            Case PlaidApiClient.Environment.Production
+                Return ConfigurationManager.AppSettings.Item("plaidSecretProduction")
+            Case PlaidApiClient.Environment.Sandbox
+                Return ConfigurationManager.AppSettings.Item("plaidSecretSandbox")
+            Case Else
+                Return ""
+        End Select
+    End Function
     Public Shared ReadOnly Property PLAID_ENV As String
         Get
             Select Case PlaidEnv

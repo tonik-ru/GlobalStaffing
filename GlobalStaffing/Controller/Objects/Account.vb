@@ -259,7 +259,7 @@ Public Class Account
         Public Property isPaymentAllowed As Boolean
         Public Property isDepositAllowed As Boolean
         Public Property isBB As Boolean
-
+        Public Property status As eStatus
         Public Sub New()
         End Sub
 

@@ -100,7 +100,7 @@ Public Class BalanceTrackingHandler
             Dim errText As String = Nothing
             Try
                 Dim Plaid As PlaidToken = PlaidTokens.FirstOrDefault(Function(x) x.ID = W.plaidID)
-                Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
+                Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret(), GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
                 Dim accounts As PlaidApiClient.Models.ListAccountsResponse = Nothing
 
                 accounts = client.GetBalances(Plaid.accessToken)

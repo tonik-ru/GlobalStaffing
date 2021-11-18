@@ -1765,7 +1765,7 @@ Public Class PendingTransactionHandler
             Dim pList As New List(Of SqlParameter)
             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
 
-            Dim details = T.Details.LastOrDefault(Function(x) x.isGas = False)
+            Dim details = T.Details.LastOrDefault(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True))
             Dim TE As New TransferEvent(coin, If(details IsNot Nothing, details.txID, info.it.txID)) With {.RawTx = details?.rawTx}
             Dim pk As String = Nothing
             If Not String.IsNullOrEmpty(details?.privateKeyID) Then

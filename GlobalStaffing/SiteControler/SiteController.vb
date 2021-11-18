@@ -764,10 +764,33 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth>
-    Public Function Accounts(<FromBody> req As AccountsInput) As HttpResponseMessage
-        Return restUsers.Accounts(Request, req)
+    Public Function getAccounts(<FromBody> req As AccountsInput) As HttpResponseMessage
+        Return restAccounts.getAccounts(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function saveAccount(<FromBody> req As SaveAccountInput) As HttpResponseMessage
+        Return restAccounts.SaveAccount(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getApps() As HttpResponseMessage
+        Return restAccounts.getApps(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getPlaids(<FromBody> req As getPlaidsInput) As HttpResponseMessage
+        Return restAccounts.getPlaids(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function getProxies(<FromBody> req As GetProxiesInput) As HttpResponseMessage
+        Return restAccounts.getProxies(Request, req)
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth>

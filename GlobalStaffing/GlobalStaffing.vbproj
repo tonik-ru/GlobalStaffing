@@ -995,7 +995,7 @@
       <DependentUpon>Contact.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="Controller\App.vb" />
+    <Compile Include="Controller\Objects\Dto\App.vb" />
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
     <Compile Include="Controller\Auth\SessionAuthAttribute.vb" />
     <Compile Include="Controller\Auth\UserAuthAttribute.vb" />
@@ -1014,8 +1014,11 @@
     <Compile Include="Controller\Objects\Dto\Country.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchInput.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchResult.vb" />
+    <Compile Include="Controller\Objects\Dto\getBankAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesResult.vb" />
+    <Compile Include="Controller\Objects\Dto\getPlaidsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetProxiesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecieptInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsResult.vb" />
@@ -1023,9 +1026,14 @@
     <Compile Include="Controller\Objects\Dto\LoginInput.vb" />
     <Compile Include="Controller\Objects\Dto\LoginResult.vb" />
     <Compile Include="Controller\Objects\Dto\LogoffInput.vb" />
+    <Compile Include="Controller\Objects\Dto\Plaid.vb" />
+    <Compile Include="Controller\Objects\Dto\PlaidAccountView1.vb" />
+    <Compile Include="Controller\Objects\Dto\Proxy.vb" />
     <Compile Include="Controller\Objects\Dto\RegisterInput.vb" />
     <Compile Include="Controller\Objects\Dto\RegisterResult.vb" />
     <Compile Include="Controller\Objects\Dto\RequestInvoicePaymentInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveAccountInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveAccountResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerGroupInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerPinInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />
@@ -1139,6 +1147,7 @@
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="SiteControler\gsException.vb" />
+    <Compile Include="SiteControler\restAccounts.vb" />
     <Compile Include="SiteControler\restCommon.vb" />
     <Compile Include="SiteControler\restRecipients.vb" />
     <Compile Include="SiteControler\restTransactions.vb" />

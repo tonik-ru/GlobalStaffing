@@ -565,7 +565,7 @@ Public Class siteTransfer
                 End If
             ElseIf Profile.toAddress.Replace("123", "") <> "" Then
                 toAddress = Profile.toAddress
-                If String.IsNullOrEmpty(network) Then
+                If String.IsNullOrEmpty(Profile.PreferredNetwork) = False Then
                     network = Profile.PreferredNetwork
                 End If
             Else
