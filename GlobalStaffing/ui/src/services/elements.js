@@ -16,6 +16,7 @@ import Ticket from './../components/elements/Ticket.svelte';
 import Label from './../components/elements/Label.svelte';
 import Countdown from './../components/elements/Countdown.svelte';
 import Search from './../components/elements/Search.svelte';
+import SearchExpand from './../components/elements/SearchExpand.svelte';
 import Steps from './../components/elements/Steps.svelte';
 import Phone from './../components/elements/Phone.svelte';
 import Image from './../components/elements/Image.svelte';
@@ -48,6 +49,7 @@ export {
     DataGrid,
     Countdown,
     Search,
+    SearchExpand,
     Steps,
     Phone,
     Image,
