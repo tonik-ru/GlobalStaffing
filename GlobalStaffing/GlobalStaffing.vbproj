@@ -1429,6 +1429,7 @@
     <Content Include="ui\src\components\Dashboard\Dashboard.svelte" />
     <Content Include="ui\src\components\loaders\ContentLoader.svelte" />
     <Content Include="ui\src\components\loaders\ActivityLoader.svelte" />
+    <Content Include="ui\src\components\elements\SearchExpand.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
