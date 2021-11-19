@@ -1066,7 +1066,7 @@ Public Class PendingTransactionHandler
 
                                 Try
                                     T.toAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False)
-                                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                     pList.Add(New SqlParameter("@toAmount", T.toAmount))
@@ -1075,6 +1075,8 @@ Public Class PendingTransactionHandler
                                     Dim status = Await bp.Process().ConfigureAwait(False)
                                     If status = eTransactionStatus.Complete Then
                                         newConfirmStatus = eTransactionStatus.bbBurn
+                                    ElseIf status = eTransactionStatus.Cancelled Then
+                                        newConfirmStatus = eTransactionStatus.Cancelled
                                     End If
                                 Catch ex As ReserveNotReadyException
                                     Return False
@@ -3410,8 +3412,8 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@fromCoinCode", T.toCoinCode))
             pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
             pList.Add(New SqlParameter("@fromAmount", amount))
-            pList.Add(New SqlParameter("@toAmount", amount))
-            pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+            pList.Add(New SqlParameter("@toAmount", T.fromAmount))
+            pList.Add(New SqlParameter("@fromAmountFiat", T.toAmountFiat))
             pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", eTransactionType.Refund))

@@ -482,9 +482,16 @@ Public Class BBTransactionProcessor
                                 Return eTransactionStatus.Processing
                             End If
                         ElseIf Status = eTransactionStatus.Cancelled Then
-                            Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                            Dim lastErr = "Reserve transaction was failed"
+                            Try
+                                Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                            Catch ex As Exception
+                                If ex.ToString.IndexOf("Transaction stuck id") < 0 Then
+                                    lastErr += ": " & ex.Message
+                                End If
+                            End Try
                             pList.Clear()
-                            pList.Add(New SqlParameter("@lastError", "Reserve transaction was failed"))
+                            pList.Add(New SqlParameter("@lastError", lastErr))
                             pList.Add(New SqlParameter("@id", T.id))
                             pList.Add(New SqlParameter("@customerID", T.CustomerID))
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
