@@ -41,10 +41,11 @@ import { onMount } from 'svelte';
 
 </script>
 
-<div bind:this={ref} class="bbSearchMini p-r d-flex justify-content-center align-items-center {className}" class:active={open} style="width:{width}px; height:{width}px; {side == 'right' ? 'margin-left: 95%;' : ''}" on:click={()=>open = true}>
-  <Search className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'}" {...$$restProps} />
+<div style="width: 100%; display:inline-block;">
+  <div bind:this={ref} class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right'? 'float-end' : ''}" class:active={open} style="width:{width}px; height:{width}px;" on:click={()=>open = true}>
+    <Search className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'}" {...$$restProps} />
+  </div>
 </div>
-
 <style>
   .bbSearchMini {cursor: pointer;}
   :global(.bbSearchMini .bbSearch) {top:0; width:100%; height:100%; transition:all 0.25s cubic-bezier(0, 0.48, 0, 0.99);}
