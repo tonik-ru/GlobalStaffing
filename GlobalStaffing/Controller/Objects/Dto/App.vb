@@ -31,6 +31,7 @@
     Public Property forwardToGroupID As Integer
 
     Public Property type As eAppType
+    Public Property status As eStatus
 
     Public Sub New()
     End Sub

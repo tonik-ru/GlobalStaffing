@@ -40,9 +40,9 @@ Public Class restAccounts
         Else
             W = New Account
             W.ID = -1
-            Select Case req.type
+            Select Case req.data.type
                 Case eAccountType.StorageWallet, eAccountType.Exchange, eAccountType.DebitCard, eAccountType.Bank
-                    W.Type = req.type
+                    W.Type = req.data.type
                 Case Else
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Type is not supported"})
             End Select
@@ -56,7 +56,7 @@ Public Class restAccounts
                     errors.Add(New DataItem With {.ID = "txtWalletName", .Value = "Account Name cannot exceed 100 characters"})
                 End If
                 If W.Type <> eAccountType.IncomeWallet AndAlso req.data.appID = 0 Then errors.Add(New DataItem With {.ID = "cboApp", .Value = "App is required"})
-                If req.type = eAccountType.StorageWallet AndAlso req.data.appID > 0 AndAlso ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> req.data.id AndAlso x.AppID = req.data.appID) IsNot Nothing Then
+                If req.data.type = eAccountType.StorageWallet AndAlso req.data.appID > 0 AndAlso ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> req.data.id AndAlso x.AppID = req.data.appID) IsNot Nothing Then
                     errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
                 End If
             End If
@@ -109,7 +109,7 @@ Public Class restAccounts
                 If req.data.status = eStatus.NewAdded Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
 
-                    If req.type = eAccountType.StorageWallet Then
+                    If req.data.type = eAccountType.StorageWallet Then
                         Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.CoinCode, W.Network)
                         Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
                         Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
@@ -187,6 +187,134 @@ Public Class restAccounts
         Return res
     End Function
 
+    Public Shared Function SaveApp(Request As HttpRequestMessage, req As SaveAppInput) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        If req.data.status = eStatus.Invalid OrElse req.data.status = eStatus.Existing Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Status is not supported"})
+        End If
+        If req.data.type = eAppType.None Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Type is not supported"})
+        End If
+
+
+        Dim app = req.data
+
+        If String.IsNullOrEmpty(app.bankID) = False AndAlso app.bankID.Contains("~") Then
+            Dim parts As String() = Split(app.bankID, "~")
+            If app.type = eAppType.DebitCard Then
+                app.cardExternalID = parts(0)
+                app.bankID = parts(1)
+                app.bankName = parts(2)
+            Else 'exchange
+                app.bankID = parts(0)
+                app.bankName = parts(1)
+                If app.status = eStatus.NewAdded AndAlso String.IsNullOrEmpty(app.name) Then
+                    app.name = app.bankName
+                End If
+            End If
+        End If
+
+        If errors.Count = 0 Then
+            If app.status <> eStatus.Deleted Then
+                If String.IsNullOrEmpty(app.name) Then errors.Add(New DataItem With {.ID = "txtAppName", .Value = "App Name is required"})
+
+                Select Case app.type
+                    Case eAppType.Wallet
+                        If app.status = eStatus.NewAdded AndAlso app.bankID = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is required"})
+                        If app.status = eStatus.NewAdded AndAlso app.bankID <> "< NEW >" Then
+                            If app.network <> "" Then
+                                Dim n = SessionBasket.AvailableNetworks(app.bankName).FirstOrDefault(Function(x) x.ID = app.network)
+                                If Regex.IsMatch(app.bankID, n.Value2) = False Then
+                                    errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
+                                End If
+                            ElseIf Common.isValidCoinAddress(app.bankName, app.bankID) = False Then
+                                errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
+                            End If
+                        End If
+
+                        If app.network <> "ETH" AndAlso app.network <> "BTC" Then
+                            errors.Add(New DataItem With {.ID = "cboNetwork", .Value = "Wallet Address is not valid"})
+                        End If
+                End Select
+
+                'If mode = "wallet" Then
+
+                '    If newRow AndAlso txtSecretKey <> "" AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID & " and bankName = '" & cboCoin & "'").Count > 0 Then
+                '        errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletExists")})
+                '    ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID & " and bankname = '" & cboCoin & "'").Count > 0 Then
+                '        errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletExists")})
+                '    End If
+                '    'If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
+                '    If cboCoin.Trim = "" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "coinRequired")})
+                '    If cboCoin.Trim.ToLower = "btc" AndAlso recreateInterval > 0 Then errors.Add(New DataItem With {.ID = "cboRecreate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "floatingBTC")})
+
+                '    If errors.Count = 0 Then
+                '        If String.IsNullOrEmpty(cboBank) Then
+                '            cboBank = ""
+                '        ElseIf cboBank.Contains("...") Then
+                '            cboBank = ""
+                '            If String.IsNullOrEmpty(txtSecretKey) = False Then
+                '                clearSecretKey = True
+                '            End If
+                '        ElseIf cboBank = "< NEW >" Then
+                '            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = cboCoin.ToLower AndAlso ((String.IsNullOrEmpty(Network) AndAlso x.Value.Network = "ETH") OrElse x.Value.Network = Network)).Value
+                '            Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+
+                '            cboBank = newWallet.Address
+                '            txtSecretKey = newWallet.EncodedKey
+
+                '            If SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Exists(Function(x) x.Value.isBBNetwork = True) Then
+                '                BBwallet = True
+                '            End If
+                '        ElseIf cboBank.Length > 10 AndAlso newRow = True Then
+                '            cboBank = cboBank
+                '            If String.IsNullOrEmpty(txtSecretKey) = False Then
+                '                clearSecretKey = True
+                '            End If
+                '            balanceAdjustment = True
+                '        End If
+
+                '        If BBwallet Then
+                '            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = "eth" AndAlso x.Value.Network = "ETH").Value
+                '            Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+                '            bbWalletAddress = newWallet.Address
+                '            bbWalletSecretKey = newWallet.EncodedKey
+                '        End If
+                '    End If
+
+                '    'floating wallet name changing
+                '    'If newRow Then
+                '    '    txtAppName &= " " & Right(cboBank, 5)
+                '    'End If
+                'ElseIf mode = "app" Then
+                '    If String.IsNullOrEmpty(txtSecretKey) = False Then
+                '        clearSecretKey = True
+                '    End If
+                '    Select Case ExchangeID
+                '        Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.Coinbase
+                '            If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "' and bankID = '" & cboBank.Replace("profile", "") & "'").Count > 0 Then
+                '                errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appApiExists")})
+                '            End If
+                '        Case Else
+                '            If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "'").Count > 0 Then
+                '                errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appApiExists")})
+                '            ElseIf cboLocked > 0 AndAlso SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and lockedType = " & cboLocked).Count > 0 Then
+                '                errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appApiExists2")})
+                '            End If
+                '    End Select
+                'ElseIf mode = "debit" Then
+                '    If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "cardRequired")})
+                '    If autoReplenish AndAlso (replenishAmount = 0 OrElse replenishMin = 0) Then
+                '        errors.Add(New DataItem With {.ID = "chkReplenish", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "replenishRequired")})
+                '    ElseIf autoReplenish AndAlso replenishAmount < 10 Then
+                '        errors.Add(New DataItem With {.ID = "txtReplenishAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "replenishMin")})
+                '    End If
+                'End If
+            End If
+        End If
+    End Function
 
     '--------------------------------
     Private Shared Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As List(Of LookupItem)

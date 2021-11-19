@@ -702,7 +702,7 @@ Public Class restUsers
                 output.pendingInvoices = DT.Rows(0).Item("count")
             End If
 
-            output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x))
+            output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
         End If
 
         If SessionBasket.CurrentVisitor.User IsNot Nothing Then
