@@ -350,7 +350,9 @@ Public Class PendingTransactionHandler
                                                                           x.reserveID = trID AndAlso
                                                                           x.investID = iID AndAlso
                                                                           (x.Status OrElse x.Status Is Nothing) AndAlso
-                                                                          (x.isGas = isGas OrElse x.fromAmount = amount)
+                                                                          (x.isGas = isGas OrElse x.fromAmount = amount) AndAlso
+                                                                          x.fromCoinCode.ToLower = coin.CoinCode.ToLower AndAlso
+                                                                          x.Network.ToLower = coin.Network.ToLower
                                                                    End Function)
 
         Dim te As TransferEvent = Nothing

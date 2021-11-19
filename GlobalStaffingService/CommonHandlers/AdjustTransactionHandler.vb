@@ -188,7 +188,15 @@ Public Class AdjustTransactionHandler
                 ElseIf D.dt.AddDays(3) > Now Then 'up to 3 days
                     If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                     Dim teNew = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, pk, sk, te.To, te.Coin, te.Amount, "safeLow", D.txID, New HexBigInteger(te.Nonce)).ConfigureAwait(False)
-                    Await GlobalStaffingCrypto.Crypto.SendTransaction(te.Coin, pk, teNew).ConfigureAwait(False)
+                    Try
+                        Await GlobalStaffingCrypto.Crypto.SendTransaction(te.Coin, pk, teNew).ConfigureAwait(False)
+                    Catch ex As Exception
+                        If ex.ToString.IndexOf("nonce too low") > -1 Then
+                            nonceToLow = True
+                        Else
+                            Throw New Exception("Error in gas price adjuster", ex)
+                        End If
+                    End Try
 
                     If teNew.TxID <> te.TxID Then
                         sentTransaction = True
