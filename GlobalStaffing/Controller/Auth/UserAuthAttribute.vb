@@ -29,10 +29,25 @@ Namespace Controller.Auth
                 Return
             End If
 
-            Dim statusResponse As HttpResponseMessage = Nothing
-            If siteCommon.CustomerStatusCheck(context.Request, False, Nothing, statusResponse) = False Then
-                context.ErrorResult = New ResponseMessageResult(statusResponse)
-                Return
+            Dim points As New List(Of String)
+            Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim ActiveUser = SessionBasket.CurrentVisitor.User
+
+            If SessionBasket.SystemState = Customer.eActiveStatus.Active OrElse ActiveUser.SuperUser Then
+                points.Add("system")
+
+                If ActiveCustomer Is Nothing OrElse ActiveCustomer.ActiveStatus = Customer.eActiveStatus.Active OrElse ActiveUser.SuperUser Then
+                    points.Add("customer")
+                ElseIf ActiveCustomer Is Nothing OrElse ActiveCustomer.ActiveStatus = Customer.eActiveStatus.ViewOnly OrElse ActiveUser.SuperUser Then
+                    points.Add("viewCustomer")
+                End If
+            End If
+            If ActiveUser.KYCBlockLevel = 0 Then
+                points.Add("kycUser")
+
+                If ActiveCustomer Is Nothing OrElse (ActiveCustomer.kycBlockLevel = 0 AndAlso ActiveCustomer.KYCMasterUserBlock = 0) Then
+                    points.Add("kycCustomer")
+                End If
             End If
 
             Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")

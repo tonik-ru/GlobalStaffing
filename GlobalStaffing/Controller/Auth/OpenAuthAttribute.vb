@@ -26,14 +26,16 @@ Namespace Controller.Auth
                 Return
             End If
 
-            Select Case Web.HttpContext.Current.Request.Url.AbsolutePath.ToLower
-                Case "some url"
-                    Dim statusResponse As HttpResponseMessage = Nothing
-                    If siteCommon.CustomerStatusCheck(context.Request, False, Nothing, statusResponse) = False Then
-                        context.ErrorResult = New ResponseMessageResult(statusResponse)
-                        Return
-                    End If
-            End Select
+            Dim points As New List(Of String)
+            Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim ActiveUser = SessionBasket.CurrentVisitor.User
+
+            If SessionBasket.SystemState = Customer.eActiveStatus.Active OrElse (ActiveUser IsNot Nothing AndAlso ActiveUser.SuperUser) Then
+                points.Add("system")
+                points.Add("customer")
+                points.Add("kycUser")
+                points.Add("kycCustomer")
+            End If
 
             Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
 
@@ -55,7 +57,7 @@ Namespace Controller.Auth
                     sessId = Web.HttpContext.Current.Session.SessionID
                 End Try
             End If
-            context.Principal = New Security.Principal.GenericPrincipal(New Security.Principal.GenericIdentity(sessId), New String() {})
+            context.Principal = New Security.Principal.GenericPrincipal(New Security.Principal.GenericIdentity(sessId), points.ToArray)
         End Function
 
         Public Function ChallengeAsync(context As HttpAuthenticationChallengeContext, cancellationToken As CancellationToken) As Task Implements IAuthenticationFilter.ChallengeAsync

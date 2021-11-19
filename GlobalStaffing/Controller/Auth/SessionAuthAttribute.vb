@@ -32,11 +32,27 @@ Namespace Controller.Auth
                 Return
             End If
 
-            Dim statusResponse As HttpResponseMessage = Nothing
-            If siteCommon.CustomerStatusCheck(context.Request, False, SessionBasket.CurrentVisitor.ActiveCustomer, statusResponse) = False Then
-                context.ErrorResult = New ResponseMessageResult(statusResponse)
-                Return
+            Dim points As New List(Of String)
+            Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim ActiveUser = SessionBasket.CurrentVisitor.User
+
+            If SessionBasket.SystemState = Customer.eActiveStatus.Active OrElse ActiveUser.SuperUser Then
+                points.Add("system")
+
+                If ActiveCustomer IsNot Nothing AndAlso (ActiveCustomer.ActiveStatus = Customer.eActiveStatus.Active OrElse ActiveUser.SuperUser) Then
+                    points.Add("customer")
+                ElseIf ActiveCustomer IsNot Nothing AndAlso (ActiveCustomer.ActiveStatus = Customer.eActiveStatus.ViewOnly OrElse ActiveUser.SuperUser) Then
+                    points.Add("viewCustomer")
+                End If
             End If
+            If ActiveUser.KYCBlockLevel = 0 Then
+                points.Add("kycUser")
+
+                If ActiveCustomer.kycBlockLevel = 0 AndAlso ActiveCustomer.KYCMasterUserBlock = 0 Then
+                    points.Add("kycCustomer")
+                End If
+            End If
+
 
             Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
 
@@ -63,7 +79,7 @@ Namespace Controller.Auth
                     Return
                 End Try
             End If
-            context.Principal = New Security.Principal.GenericPrincipal(New Security.Principal.GenericIdentity(sessId), New String() {})
+            context.Principal = New Security.Principal.GenericPrincipal(New Security.Principal.GenericIdentity(sessId), points.ToArray)
         End Function
 
         Public Function ChallengeAsync(context As HttpAuthenticationChallengeContext, cancellationToken As CancellationToken) As Task Implements IAuthenticationFilter.ChallengeAsync

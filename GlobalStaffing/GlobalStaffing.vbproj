@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -993,6 +990,7 @@
       <DependentUpon>Contact.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
     <Compile Include="Controller\Objects\Dto\App.vb" />
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
     <Compile Include="Controller\Auth\SessionAuthAttribute.vb" />
@@ -1037,6 +1035,7 @@
     <Compile Include="Controller\Objects\Dto\SaveAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAccountResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAppInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveAppResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerGroupInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerPinInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />

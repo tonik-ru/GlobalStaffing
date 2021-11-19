@@ -33,6 +33,8 @@
     Public Property type As eAppType
     Public Property status As eStatus
 
+    Public Property secretKey As String 'write only
+
     Public Sub New()
     End Sub
 
