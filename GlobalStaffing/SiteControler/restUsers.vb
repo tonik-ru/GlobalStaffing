@@ -245,7 +245,9 @@ Public Class restUsers
                     output.waitingURL = SessionBasket.WaitingURL
                 End If
             Else
-                Throw New gsException("unexpected route")
+                'do nothing
+                output.status = eLoginStatus.Success
+                'Throw New gsException("unexpected route")
             End If
         Else
             Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
@@ -669,7 +671,10 @@ Public Class restUsers
             output.isLoggedIn = True
             output.customerName = ActiveCustomer.Name
             output.isMasterUser = ActiveCustomer.IsMaster
-
+            If ActiveCustomer.kycBlockLevel > 0 OrElse ActiveCustomer.KYCMasterUserBlock > 0 Then
+                output.kycLevel = Math.Max(ActiveCustomer.kycBlockLevel, ActiveCustomer.KYCMasterUserBlock)
+            End If
+            output.customerState = ActiveCustomer.ActiveStatus
             If req.availableFunds Then
                 output.availableFunds = SessionBasket.AvailableFunds
             End If
@@ -707,6 +712,7 @@ Public Class restUsers
 
         If SessionBasket.CurrentVisitor.User IsNot Nothing Then
             output.firstName = SessionBasket.CurrentVisitor.User.Fname
+            output.kycLevel = Math.Max(output.kycLevel, SessionBasket.CurrentVisitor.User.KYCBlockLevel)
         End If
 
         Select Case output.currency
@@ -721,6 +727,7 @@ Public Class restUsers
         output.decimals = New Globalization.CultureInfo(output.locale).NumberFormat.CurrencyDecimalSeparator
         output.theme = SessionBasket.CurrentTheme("").ID
         output.dictDt = LabelMgr.DictionaryDate
+        output.systemState = SessionBasket.SystemState
 
         Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
         If String.IsNullOrEmpty(sid) = False Then

@@ -1,4 +1,4 @@
-﻿Public Class SessionSettingsResult
+﻿Public Class sessionSettingsResult
     Public Property locale As String
     Public Property currency As String
     Public Property cryptoDefault As String
@@ -20,4 +20,8 @@
     Public Property availableFunds As Decimal
     Public Property customerList As Dictionary(Of String, Object)
     Public Property pendingInvoices As Integer
+
+    Public Property customerState As Customer.eActiveStatus
+    Public Property systemState As Customer.eActiveStatus
+    Public Property kycLevel As Integer
 End Class
