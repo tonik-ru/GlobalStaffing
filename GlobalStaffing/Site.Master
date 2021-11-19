@@ -222,7 +222,7 @@
         <!-- TEMPORARY, REMOVE AFTER SPA SVELTE COMPLETED -->
         <div id="thdr"></div>
         <script>
-            if (!isMobile && !isTablet) {
+            if (!isMobile && !isTablet && !location.pathname.toLocaleLowerCase().startsWith("/login")) {
                 let h = localStorage.getItem("bbHdr");
                 if (h) {
                     let th = document.getElementById("thdr");

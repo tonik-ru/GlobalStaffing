@@ -19,6 +19,7 @@ a.bbLink:hover {text-decoration: underline;}
 .link-white { color: white !important;}
 .link-primary { color: var(--link-color) !important;}
 .link-primary:hover { color: var(--link-hover-color) !important; }
+.link-white {color:white !important;}
 .link-success { color: var(--link-success) !important;}
 .link-warning { color: var(--link-warning) !important;}
 .link-danger { color: var(--link-danger) !important;}

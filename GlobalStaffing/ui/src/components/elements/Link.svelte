@@ -14,7 +14,7 @@
   export let href : string = 'javascript:void(0)'; // TODO make 'href' required field
   export let target : string = ''
   export let text : string = '';
-  export let linkColor : string = 'primary';
+  export let kind : string = 'primary';
   export let onClick: any = [];
   export let modal : boolean = false;
   export let modalContent : string = "";
@@ -42,7 +42,7 @@
 
 
 <a
-  class="bbLink link-{linkColor} {className} {!text && !hasSlots ? "td-n" : ""}"
+  class="bbLink link-{kind} {className} {!text && !hasSlots ? "td-n" : ""}"
   {href}
   target={target ? target : undefined}
   on:click|stopPropagation={modal ? ()=>handleModal() : undefined}

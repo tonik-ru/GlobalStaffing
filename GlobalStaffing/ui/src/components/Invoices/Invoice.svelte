@@ -240,7 +240,7 @@
 											<div class="bg-lightgrey h-100 p-3 b-r-t-r b-r-b-r">
 												<span class="t-6 float-end text-end">{calcItemTotal(item["qty"], item["price"])}</span>
 												{#if i > 0}
-												<Link className="cb float-end" linkColor="danger" iconSize="xxxs" icon="trash-o" text="Delete Item" onClick={()=> invoice["items"][i]["status"] = 4} />
+												<Link className="cb float-end" kind="danger" iconSize="xxxs" icon="trash-o" text="Delete Item" onClick={()=> invoice["items"][i]["status"] = 4} />
 												{/if}
 											</div>
 										</div>

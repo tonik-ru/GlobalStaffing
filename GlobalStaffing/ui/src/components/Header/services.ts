@@ -10,5 +10,5 @@ export const switchCustomer = async (id) => {
     }
     obj.push(id)
     storage.set("switchCRecent", JSON.stringify(obj))
-    location.reload();
+    location.replace("/");
 }

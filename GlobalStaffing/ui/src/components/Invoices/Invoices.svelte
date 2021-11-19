@@ -159,7 +159,7 @@ Public Enum eInvoiceStatus As Integer
 					</div>
 					<div class="grid-column mor5 flex-1">
 						<Device type="mobile"><Label text="Status" className="fs80 my-1"/></Device>
-						<Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
+						<Link kind="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
 					</div>
 					<div class="grid-column action">
 						<div class="d-flex gap-1 justify-content-end">
@@ -205,7 +205,7 @@ Public Enum eInvoiceStatus As Integer
 					</div>
 					<div class="grid-column mor5 flex-1">
 						<Device type="mobile"><Label text="Status" className="fs80 my-1"/></Device>
-						<Link linkColor="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
+						<Link kind="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
 					</div>
 					<div class="grid-column action">
 						<div class="d-flex gap-1 justify-content-end">
