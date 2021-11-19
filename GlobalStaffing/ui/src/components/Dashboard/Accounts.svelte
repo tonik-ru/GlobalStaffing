@@ -58,7 +58,7 @@
             <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
         </div>
         <div>
-            <SearchExpand element="accounts_w" child="account_w" />
+            <SearchExpand element="accounts_w" child="account_w" side="right" />
         </div>
     </div>
     {#if accounts.length > 0}
