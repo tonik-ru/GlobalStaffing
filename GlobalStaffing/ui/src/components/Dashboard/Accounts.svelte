@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { sessionSettings } from '../../services/utilities/stores'
-	import { Context, Link, SvgIcon, Search } from '../../services/elements'
+	import { Context, Link, SvgIcon, Search, SearchExpand } from '../../services/elements'
 	import fetch from '../../services/utilities/fetch';
 	import {FormatString} from '../../services/utilities/format';
 	import {Regex} from '../../services/utilities/regex';
@@ -51,15 +51,17 @@
 </script>
 
 {#if parsedData}
-    <div class="d-flex flex-row align-items-center mb-3">
+    <div class="d-flex flex-row align-items-center mb-3 gap-3">
         <h5>My Accounts</h5>
         <div class="ms-auto text-end">
             <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency(accountsTotal)}</span>
             <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
         </div>
+        <div>
+            <SearchExpand element="accounts_w" child="account_w" />
+        </div>
     </div>
     {#if accounts.length > 0}
-        <Search element="accounts_w" child="account_w"/>
         <div class="d-flex gap-4 flex-column accounts_w">
             {#each accounts as a}
                 <div class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount}">

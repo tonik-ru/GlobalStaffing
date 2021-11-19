@@ -100,7 +100,14 @@
         customers = cList;
     }
 
-    
+    const toggleDarkMode = () => {
+        let dEl = document.documentElement;
+        if (dEl.getAttribute("data-theme")) {
+            dEl.removeAttribute("data-theme");
+        } else {
+            dEl.setAttribute('data-theme', 'dark');
+        }
+    }
     
     onMount(async() =>{
         getCustomers();
@@ -134,7 +141,7 @@
                 {/key}
         </div>
         <div class="bbCSw_ar_w flex-1 d-flex align-items-center">
-            <SvgIcon className="bbCSw_ar" icon="angle-down" size="xs" />
+            <SvgIcon className="bbCSw_ar" icon="arrow-down" size="xxxxs" />
         </div>
     {/if}
     {#if showSubMenu}
@@ -152,6 +159,7 @@
                         {/if}
                     </div>
                     <div class="flex-1 d-flex gap-1">
+                        <Button data-tip="Dark Mode" onClick={toggleDarkMode} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
                         <Button data-tip="Settings" onClick={()=> location.replace("/settings")} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
                         <Button data-tip="Logoff" onClick={userLogoff} icon="power-off" iconSize="xxxs" iconAlign="center" kind="danger" className="bbCSw_sc_i lout"  />
                     </div>
@@ -162,7 +170,7 @@
                 </div>
             </div>
 
-            <div class="bbCSw_list_w d-flex w100 h-100 overflow-h">
+            <div class="bbCSw_list_w d-flex w100 h-100 overflow-h hfc">
                 <div class="bbCSw_list p15 w100 db" use:createScrollBar>
                     {#if customers}
                         {#if customers["pinned"].length > 0}
@@ -222,7 +230,8 @@
     .bbCSw_ar_w {min-width:20px;}
     :global(.bbCSw .bbCSw_ar) {transition:all 0.2s ease; position: relative; right:-15px; transform:rotate(0deg)}
     :global(.bbCSw:hover .bbCSw_ar) { transform:rotate(180deg);}
-    .bbSubMenu { min-width:350px; cursor:initial; max-height:70vh;}
+    .bbSubMenu { min-width:350px; cursor:initial; max-height:70vh; height:fit-content; min-height:fit-content;}
+    .bbCSw_list_w {max-height:70vh;}
 
     :global(.bbCSw_sc_i) {border-radius:50px; padding:0;  width:32px; height:32px; display: flex; align-items: center; justify-content: center;}
     :global(.bbCSw_list_w .scroll-content) {padding-top:120px;}

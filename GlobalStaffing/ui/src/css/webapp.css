@@ -185,7 +185,9 @@ a.bbLink:hover {text-decoration: underline;}
 .maxW_8 { max-width: 800px !important; }
 .maxW_9 { max-width: 900px !important; }
 
+
 .ha { height:auto !important;}
+.hfc {height: fit-content !important; block-size: fit-content !important; height: -moz-fit-content !important;}
 .maxH_1 { max-height: 100px !important; }
 .maxH_2 { max-height: 200px !important; }
 .maxH_3 { max-height: 300px !important; }
@@ -514,7 +516,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .h-primary:hover .muted {color:white; }
 
 /* backgrounds */
-.bg-white { background: #fff; }
+.bg-white { background: var(--bg-white) !important; }
 .bg-lightgrey { /*background: #f7f7f7;*/ background: #F8F9FA; }
 .bg-grey {background: #E5E8EC; }
 .bg-default {background: var(--bg-default); }
@@ -522,6 +524,10 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bg-warning-text { color:var(--bg-warning-text);}
 .bg-success-text { color:var(--bg-success-text);}
 body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !important; }/* adds in webapp_low */ 
+[data-theme="dark"] body .bg-blur, [data-theme="dark"] body .bg-blur-light {background:rgb(20 19 27 / 93%) !important}
+
+/* DARK MODE */
+
 
 /* icons */
 .svg-success-circle { position:relative;}

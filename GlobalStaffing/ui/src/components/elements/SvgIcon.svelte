@@ -11,7 +11,7 @@ import 'external-svg-loader';
 import Login from '../Login/Login.svelte';
 
 export let icon : string = ''; // icon name from icons folder only. 
-export let size : string = ''; // sizes are sm, md, lg
+export let size : string = 'xs'; 
 export let iconAlign : string = '' // for parent component of SvgIcon, like Button
 export let className = "";
 export let coinCode : string = ""; // if coinCode exists icon will be replaced with crypto coin logo
@@ -30,7 +30,6 @@ if (fiatAmountHide && coinAmount != undefined) {
 
 //made compatible even if icon name passed with/wihtout .svg extension
 $: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLocaleLowerCase();
-$: size = size ? size : 'sm'
 
 //subfolder icons can be used by mentioning folder name like icon="crypto/btc"
 let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons/crypto/';
@@ -40,6 +39,11 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 
 <style>
 
+.xxxxs {
+    width: 14px;
+    flex-shrink: 0;
+    height: 14px;
+  }
   .xxxs {
     width: 16px;
     flex-shrink: 0;

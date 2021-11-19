@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -535,7 +538,6 @@
     <Content Include="ui\src\content\icons\amazon.svg" />
     <Content Include="ui\src\content\icons\android-time.svg" />
     <Content Include="ui\src\content\icons\angle-double-down.svg" />
-    <Content Include="ui\src\content\icons\angle-down.svg" />
     <Content Include="ui\src\content\icons\animated-warning.svg" />
     <Content Include="ui\src\content\icons\app\bill-animated.svg" />
     <Content Include="ui\src\content\icons\app\bill.svg" />
@@ -635,7 +637,6 @@
     <Content Include="ui\src\content\icons\usd.svg" />
     <Content Include="ui\src\content\icons\user-full.svg" />
     <Content Include="ui\src\content\icons\user-mini.svg" />
-    <Content Include="ui\src\content\icons\wallet-money.svg" />
     <Content Include="ui\src\content\icons\wallet.svg" />
     <Content Include="ui\src\content\icons\withdrawal.svg" />
     <Content Include="ui\src\content\images\apple-store.svg" />
