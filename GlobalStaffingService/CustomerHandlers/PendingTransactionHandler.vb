@@ -1055,11 +1055,15 @@ Public Class PendingTransactionHandler
                             End If
                             'Send coins to destination wallet
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = eAccountType.Exchange OrElse
+                            Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
                             (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                             (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
 
-                            If Not String.IsNullOrEmpty(T.fromWalletBB) Then
+                            If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso
+                                ((Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+                                (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None))) Then
+
                                 Try
                                     T.toAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False)
                                     T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
@@ -1565,7 +1569,7 @@ Public Class PendingTransactionHandler
                 If newConfirmStatus = eTransactionStatus.Complete AndAlso wal IsNot Nothing AndAlso wal.CustomerID = CustomerID AndAlso Not fromCoin.isbbEthBlockchain Then
                     Dim bbC = Coins.FindCoin(code, "BB")
                     Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, wal.BBaddress, T.toAmount, TE.TxID).ConfigureAwait(False)
-                    Logger.Log("Step4 completed", String.Join(", ", "executed mint BB: " & T.txID, taskID, wal.BBaddress, T.toAmount, bbC.CoinCode, bbC.Network))
+                    Logger.Log("Step4 completed", String.Join(", ", "executed mint BB: " & T.txID, taskID, wal.BBaddress, T.toAmount, bbC.CoinCode, bbC.Network), Logger.newID)
                     Dim pLst As New List(Of SqlParameter)
                     pLst.Add(New SqlParameter("@id", -1L))
                     pLst.Add(New SqlParameter("@customerID", CustomerID))
@@ -1583,7 +1587,7 @@ Public Class PendingTransactionHandler
 
                     Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbC.CoinCode, T.toAmount, Wto).ConfigureAwait(False)
                 Else
-                    Logger.Log("Step4 completed", String.Join(", ", "skipped mint BB: " & newConfirmStatus, If(wal IsNot Nothing, "wal exists", "wal is null"), CustomerID, If(wal IsNot Nothing, wal.CustomerID, 0), fromCoin.CoinCode, fromCoin.Network))
+                    Logger.Log("Step4 completed", String.Join(", ", "skipped mint BB: " & newConfirmStatus, If(wal IsNot Nothing, "wal exists", "wal is null"), CustomerID, If(wal IsNot Nothing, wal.CustomerID, 0), fromCoin.CoinCode, fromCoin.Network), Logger.newID)
                 End If
                 If detail IsNot Nothing Then
                     Await SaveTransactionDetailStatus(CN, newConfirmStatus, detail)
