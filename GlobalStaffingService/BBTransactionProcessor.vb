@@ -397,7 +397,11 @@ Public Class BBTransactionProcessor
                             End If
                             If RT.burnTaskID = 0 Then
 
-                                Await AccountingTransferComplete().ConfigureAwait(False)
+                                '-------------------------
+                                'TODO Anton to fix not found records and to protect duplicating records
+                                'Await AccountingTransferComplete().ConfigureAwait(False)
+                                '-------------------------
+
                                 ' burn BB sequence step(7)
 
                                 Dim taskID = Await GlobalStaffingCrypto.Crypto.BurnCoin(bbCoin, HandlerBase.bbWalletAddress, amountBB, "BB" & T.id.ToString()).ConfigureAwait(False)
