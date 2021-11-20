@@ -241,6 +241,7 @@ const handleClick = () => {
 }
 
 @media (max-width:768px) {
+    .bbHam {position:absolute; top:0; left:0;}
     .hamMenuGrid {
         grid-template-columns: repeat(3, 1fr);
         grid-column-gap: 15px;

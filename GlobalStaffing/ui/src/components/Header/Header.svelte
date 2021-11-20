@@ -106,7 +106,7 @@
 			<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo" src='/ui/src/contenttheme/{settings["theme"]}/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>
 		</Device>
 		<div class="container">
-			<div class="d-flex justify-content-start gap-2">
+			<div class="d-flex justify-content-start gap-2 p-r">
 				<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive={hamburgerActive} menus={menus} />
 					<Device type="desktop">
 						<div class="bbMenu d-flex gap-4 p-r align-items-center">
@@ -198,5 +198,9 @@
 
 	.bbSubMenu {margin-top:40px; transition:left 0.15s ease; min-width:150px;}
 	.bbSubMenu a {display:block; padding:5px; white-space: nowrap; word-break:keep-all;}
+
+	@media only screen and (max-width: 991px) {
+        :global(body.contextOpen header, body.sheetOpen header ) {z-index: 10 !important;}
+    }
 
 </style>

@@ -3434,7 +3434,8 @@ document.addEventListener('click', function (e) {
 
     /* SWITCH TABS */
     let OverlayBox = x0(".OverlayBox");
-    if (!isMobile || (isMobile && (OverlayBox || (window.innerWidth > 767 && e.target.classList.contains("switch_tab"))))) {
+    let settingsScreen = window.location.pathname.toLowerCase().startsWith("/settings") || window.location.pathname.toLowerCase().startsWith("/users")|| window.location.pathname.toLowerCase().startsWith("/billing")
+    if (!isMobile || (isMobile && ((OverlayBox && !settingsScreen) || (window.innerWidth > 767 && e.target.classList.contains("switch_tab"))))) {
         if (e.target.classList.contains("switch_tab") && !e.target.classList.contains("active")) {
             if (e.target.getAttribute("onclick") || (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0)) {
                 if (e.target.getAttribute("onclick") && e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
@@ -3646,34 +3647,10 @@ document.addEventListener("DOMContentLoaded", function (event) {
         let aParentTab = swTabSide.querySelector(".switch_tab.active");
         let stCompSide = x0(".switch_tabs_component.side > .switch_tabs_content > .switch_tab_box.active");
         if (aParentTab && stCompSide) {
-            //mobileHeaderPopulate(aParentTab);
-            //head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
-            //    goToExtraSlide(aParentTab);
-            //});
-            if (typeof CupertinoPane != "undefined") {
-                const settingsContent = x0('.Settings_content');
-                let cuperPane = x0(".cupertino-pane .content");
-                if (window.location.pathname.toLowerCase().startsWith("/settings")
-                    || window.location.pathname.toLowerCase().startsWith("/users")
-                    || window.location.pathname.toLowerCase().startsWith("/billing")) {
-                    controlName = "Settings";
-                    cuperPane.innerHTML = "";
-                    //extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
-                    cuperPane.appendChild(settingsContent);
-                }
-                //settingsContent.remove();
-                var myPane = new CupertinoPane(
-                    '.cupertino-pane',
-                    {
-                        backdrop: true,
-                        initialBreak: 'top',
-                        bottomClose: true,
-                        middle: { enabled: false },
-                        bottom: { enabled: false },
-                    }
-                );
-                myPane.present({ animate: true });
-            }
+            // CUPERTINO
+            head.ready(["jquery"], function () {
+                openSettingsPanel()
+            });
         }
     }
 
@@ -3877,32 +3854,10 @@ function switchTabsClick(a, parent, scroll) {
         if (isSide && isMobile) {
             let parentTab = x0("[data-id='" + tabBox + "']");
             /* TEMPORARY SETTINGS SCREEN FIX FOR MOBILE - REMOVE THE WHOLE LOGIC AFTER SVELTE CONVERSION */
-            if (typeof CupertinoPane != "undefined") {
-                const settingsContent = x0('.Settings_content');
-                let cuperPane = x0(".cupertino-pane .content");
-                if (window.location.pathname.toLowerCase().startsWith("/settings")
-                    || window.location.pathname.toLowerCase().startsWith("/users")
-                    || window.location.pathname.toLowerCase().startsWith("/billing")) {
-                    controlName = "Settings";
-                    cuperPane.innerHTML = "";
-                    //extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
-                    cuperPane.appendChild(settingsContent);
-                }
-                //settingsContent.remove();
-                var myPane = new CupertinoPane(
-                    '.cupertino-pane',
-                    {
-                        backdrop: true,
-                        initialBreak: 'top',
-                        bottomClose: true,
-                        middle: { enabled: false },
-                        bottom: { enabled: false },
-                        touchMoveStopPropagation: true
-                    }
-                );
-                myPane.present({ animate: true });
-            }
-            //goToExtraSlide(parentTab);
+            // CUPERTINO
+            head.ready(["jquery"], function () {
+                openSettingsPanel()
+            });
         }
 
         if (switchRun != "") {
@@ -3920,6 +3875,44 @@ function switchTabsClick(a, parent, scroll) {
     scrollToAnchor();
 
     scrollToSubTab();
+}
+
+function openSettingsPanel() {
+    let c = "<div class='editModuleBody transfers_ob widget ns no-edge'> <div class='app_pop_wrap'>" +
+        "<div class='app_pop_hdr d-none mdb p-r'><a href='javascript:void(0)' class='p-a' onClick='overlayBoxClose(true)'><svg class='icon-angle-down r90 svg-30'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg></a><h2 class='mSleek_title'>Settings</h2></div>" +
+        "<div class='app_pop_content p-3'></div>" +
+        "</div>" +
+        "</div>";
+    overlayBox.setup({
+        content: c,
+        width: 480,
+        padding: '0px',
+        customclass: "settings",
+        mobileSleek: true,
+        format: "mobilefull",
+        hideX: false,
+        onOpen: function () {
+            let settingsContent = x0('.Settings_content');
+            let cuperPane = x0(".OverlayBox .app_pop_content");
+            if (window.location.pathname.toLowerCase().startsWith("/settings")
+                || window.location.pathname.toLowerCase().startsWith("/users")
+                || window.location.pathname.toLowerCase().startsWith("/billing")) {
+                cuperPane.innerHTML = "";
+                cuperPane.appendChild(settingsContent);
+            }
+            overlayBox.setsize();
+        },
+        onBeforeClose: function () {
+            let settingsContent = x0('.Settings_content');
+            let setWrp = x0(".Settings_wrp");
+            if (window.location.pathname.toLowerCase().startsWith("/settings")
+                || window.location.pathname.toLowerCase().startsWith("/users")
+                || window.location.pathname.toLowerCase().startsWith("/billing")) {
+                //settingsContent.innerHTML = "";
+                setWrp.appendChild(settingsContent);
+            }
+        }
+    });
 }
 
 function showAddressQR(address, url, displayname) {

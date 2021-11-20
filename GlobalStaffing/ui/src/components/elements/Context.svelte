@@ -32,14 +32,22 @@
 
     export let settingsPage = false;
 
+    let body = document.body;
+
     let mBar = document.getElementById("mBar");
     $: if (open) {
         document.addEventListener('click', documentClick, true);
+        if (body) {
+            body.classList.add("sheetOpen");
+        }
         if (isMobile) {
             mBar.style.display = "none";
         }
     } else {
         document.removeEventListener('click', documentClick, true);
+        if (body) {
+            body.classList.remove("sheetOpen");
+        }
         if (isMobile) {
             mBar.style.display = "";
         }

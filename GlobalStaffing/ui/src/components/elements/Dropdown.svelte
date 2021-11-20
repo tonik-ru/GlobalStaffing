@@ -112,6 +112,9 @@
     
     let dispatchTmr;
     let newItemsObj = [];
+
+    let body = document.body;
+
     $: {
         
         let process = true;
@@ -333,10 +336,16 @@
                 //searchBar.focus({preventScroll: true});
             }, 400);
         }
+        if (body) {
+            body.classList.add("sheetOpen");
+        }
         if (isMobile && mBar) {
             mBar.style.display = "none";
         }
     } else {
+        if (body) {
+            body.classList.remove("sheetOpen");
+        }
         if (isMobile && mBar) {
             mBar.style.display = "";
         }
@@ -526,11 +535,8 @@
     .gs_cmw .fflag {width:24px; height:16px}
 
     @media only screen and (max-width: 767px) {
-        .gs_cmw {opacity:1 !important; left:100vw !important;}
-        /* for settings page only, temporary fix */
-        .settingsPage {
-            left: 200vw !important; 
-        }
+        .gs_cmw {opacity:1 !important;}
+
     }
     
 </style>

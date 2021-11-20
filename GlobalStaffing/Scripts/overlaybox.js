@@ -5,13 +5,18 @@ function overlayBoxClose(closeAll) {
     let s2fa = false;
     let ob = false;
     let forceCloseAll = closeAll || "";
-    if ($(".s2fa_box").is(":visible")) { s2fa = true; }
+    let s2fab = $(".s2fa_box");
+    if (s2fab && s2fab.is(":visible")) { s2fa = true; }
     if ($(".OverlayBox").is(":visible")) { ob = true; }
     if (s2fa) {
         close2fa(false);
         if (closeAll != true) {
             return false;
         }
+    }
+
+    if (typeof settings != "undefined" && $.isFunction(settings.onBeforeClose)) {
+        settings.onBeforeClose.call(this);
     }
 
     let bodyhtml = $('body, html');
@@ -84,7 +89,8 @@ var overlayBox = {
     setup: function (options) {
         let s2fa = false;
         let ob = false;
-        if ($(".s2fa_box").is(":visible")) { s2fa = true; }
+        let s2fab = $(".s2fa_box");
+        if (s2fab && s2fab.is(":visible")) { s2fa = true; }
         if ($(".OverlayBox").is(":visible")) { ob = true; }
         //let curSettings = "";
         //if (ob && !s2fa) { curSettings = settings }
@@ -115,6 +121,7 @@ var overlayBox = {
             resizeType: "fixed",
             showOverlay: true,
             onClose: null,
+            onBeforeClose: null,
             onOpen: null,
             format: "popup",
             renderInForm: false,
@@ -305,6 +312,10 @@ var overlayBox = {
         $('.OverlayBoxBG,.OverlayBoxClose').click(function () {
             if (settings.modal == true && $(this).hasClass('OverlayBoxBG')) {
                 return
+            }
+
+            if (typeof settings != "undefined" && $.isFunction(settings.onBeforeClose)) {
+                settings.onBeforeClose.call(this);
             }
 
             if (settings.showOverlay) {

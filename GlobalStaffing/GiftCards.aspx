@@ -36,10 +36,10 @@
 
                         <div class="dt w100">
 
-                            <select id="gcCountry" class="gcCountry form-select fl cn me-3 w20" onchange="getCountry(this)"></select>
-                            <select id="gcCategory" class="gcCategory form-select fl cn me-3 w20" onchange="getCategory(this)"></select>
+                            <%--<select id="gcCountry" class="gcCountry form-select fl cn me-3 w20" onchange="getCountry(this)"></select>
+                            <select id="gcCategory" class="gcCategory form-select fl cn me-3 w20" onchange="getCategory(this)"></select>--%>
 
-                            <div class="recSearchWrp gCards fr cr w30">
+                            <div class="recSearchWrp gCards w100">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/src/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Cards..." autocomplete="off">
                             </div>
@@ -73,59 +73,59 @@
 
     });*/
 
-    function gsFiltersLoad(data) {
-        if ((data == null || data == "") && typeof filtersLoaded == "undefined") {
-            executePost({
-                send: [{ action: "giftCardGetFilters" }],
-                data: "",
-                success: [{ "gsFiltersLoad": "data" }]
-            });
-            return;
-        }
-        let el_gsCountry = x0("#gcCountry");
-        let el_gcCategory = x0("#gcCategory");
-        let countryOptions = "<option value='' selected disabled>Country</option>";
-        data.countries.forEach(function (country) {
-            countryOptions += "<option value=" + country.countryCode + ">" + country.countryName + "</option>";
-        });
-        el_gsCountry.insertAdjacentHTML('beforeend', countryOptions);
+    //function gsFiltersLoad(data) {
+    //    if ((data == null || data == "") && typeof filtersLoaded == "undefined") {
+    //        executePost({
+    //            send: [{ action: "giftCardGetFilters" }],
+    //            data: "",
+    //            success: [{ "gsFiltersLoad": "data" }]
+    //        });
+    //        return;
+    //    }
+    //    let el_gsCountry = x0("#gcCountry");
+    //    let el_gcCategory = x0("#gcCategory");
+    //    let countryOptions = "<option value='' selected disabled>Country</option>";
+    //    data.countries.forEach(function (country) {
+    //        countryOptions += "<option value=" + country.countryCode + ">" + country.countryName + "</option>";
+    //    });
+    //    el_gsCountry.insertAdjacentHTML('beforeend', countryOptions);
 
-        let catOptions = "<option value='' selected disabled>Category</option>";
-        el_gcCategory.removeAttribute("disabled");
-        data.categories.forEach(function (categories, index) {
-            catOptions += "<option value=" + index + ">" + categories + "</option>";
-        });
-        el_gcCategory.insertAdjacentHTML('beforeend', catOptions);
+    //    let catOptions = "<option value='' selected disabled>Category</option>";
+    //    el_gcCategory.removeAttribute("disabled");
+    //    data.categories.forEach(function (categories, index) {
+    //        catOptions += "<option value=" + index + ">" + categories + "</option>";
+    //    });
+    //    el_gcCategory.insertAdjacentHTML('beforeend', catOptions);
         
-        filtersLoaded = true;
-    }
+    //    filtersLoaded = true;
+    //}
 
-    function getCountry(el) {
-        let cVal = el.value;
-        executePost({
-            send: [{ action: "giftCardGetList" }],
-            data: "country=" + cVal,
-            success: [{ "loadGiftCards": "data" }]
-        });
-    }
+    //function getCountry(el) {
+    //    let cVal = el.value;
+    //    executePost({
+    //        send: [{ action: "giftCardGetList" }],
+    //        data: "country=" + cVal,
+    //        success: [{ "loadGiftCards": "data" }]
+    //    });
+    //}
 
-    function getCategory(el) {
-        let cVal = el.value;
-        executePost({
-            send: [{ action: "giftCardGetList" }],
-            data: "category=" + cVal,
-            success: [{ "loadGiftCards": "data" }]
-        });
-    }
+    //function getCategory(el) {
+    //    let cVal = el.value;
+    //    executePost({
+    //        send: [{ action: "giftCardGetList" }],
+    //        data: "category=" + cVal,
+    //        success: [{ "loadGiftCards": "data" }]
+    //    });
+    //}
 
     function loadGiftCards(data) {
         //alert("LOAD GIFT CARDS");
     }
 
 
-    document.addEventListener('WebappReady', function (ev) {
-        gsFiltersLoad();
-    }, { passive: false });
+    //document.addEventListener('WebappReady', function (ev) {
+    //    gsFiltersLoad();
+    //}, { passive: false });
 
 
     var recSearchTmr;

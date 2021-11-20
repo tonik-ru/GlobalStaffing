@@ -21,6 +21,8 @@
 	let countries;
 	let states;
 
+	let ssnLbl = "Social Security Number / ID Number / Tax ID";
+
 	onMount(async()=> {
 		countries = await getCountries();
 	})
@@ -137,9 +139,70 @@ const handleFile = async (target) => {
 	//console.log(upload);
 }
 
+const launchWebSdk = (name) => {
+	let accessToken = "<%=sumSubToken%>";
+	if (accessToken != "" && accessToken != "ERROR") {
+		let applicantEmail = "";
+		let applicantPhone = "";
+
+		let snsWebSdkInstance = window["snsWebSdk"].Builder("<%=sumSubURL%>", name)
+			.withAccessToken(accessToken, () => {
+				// EXPIRATION HANDLER
+				/* generate a new token and launch WebSDK again */
+			})
+			.withConf({
+				lang: "en",
+				uiConf: {
+					customCss: "https://www.globaltest.com/Content/sumsub.css"
+				},
+				onMessage: (type, payload) => {
+					console.log('WebSDK onMessage', type, payload)
+					
+					////if (typeof type != "undefined" && type.toString() == "idCheck.onResize") {
+					////    let iframe = document.querySelector('#sum' + name + " iframe");
+					////    let el_section = iframe.contentWindow.querySelector("section.content");
+					////    console.log(el_section)
+					////}
+						
+					let status = "";
+					if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
+						status = payload.reviewStatus;
+					}
+					if (status == "pending") {
+						/* verification pending, show thank you */
+						// let el_divSumSub = x0(".divSumSub");
+						// let el_divThankyou = x0(".divThankyou");
+						// let el_kycAction = x0(".kycAction");
+						// let el_kycSteps = x0(".kycSteps");
+						// if (el_divSumSub) {
+						// 	el_divSumSub.remove();
+						// 	if (el_divThankyou) { el_divThankyou.style.display = ""; }
+						// 	el_kycAction.style.display = "none";
+						// 	if (el_kycSteps) {
+						// 		x0(".kyc_s.active") ? x0(".kyc_s.active").classList.remove("active") : void 0;
+						// 		x0(".kyc_s.active") ? x0(".kyc_s.active").classList.add("done") : void 0;
+						// 	}
+						// }
+						//__doPostBack('', '');
+					}
+				},
+				onError: (error) => {
+					console.log('WebSDK onError', error)
+				},
+			}).build()
+
+		snsWebSdkInstance.launch('#sumSubWrap');
+	}
+}
+
+
 </script>
 
 <!-- ##################### -->
+<svelte:head>
+	<script src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
+</svelte:head>
+
 
 <div class="registerPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
 
@@ -183,7 +246,7 @@ const handleFile = async (target) => {
 					</div>
 
 					<div class="col-12 col-md-4">
-						<Input label="Social Security Number" size="lg" bind:value={kycData.ssn} />
+						<Input label={ssnLbl} size="lg" bind:value={kycData.ssn} />
 					</div>
 					<div class="col-12 col-md-4">
 						<Input label="Gross Income" size="lg" bind:value={kycData.grossIncome} />
@@ -227,7 +290,7 @@ const handleFile = async (target) => {
 
 	<input type="file" id="bankStatements" on:change={handleFile} multiple />
 
-				<h6 class="mb-4 mt-5">Bank Connection</h6>
+				<h6 class="mb-4 mt-5">Bank Connection (Optional)</h6>
 
 				<span class="t-6 mb-0 fs90">Option 1:</span>
 				<p class="fs110 t-6 mb-4">Enter banking information manually</p>
@@ -252,7 +315,7 @@ const handleFile = async (target) => {
 
 				<span class="t-6 mb-0 fs90">Option 2:</span>
 				<p class="fs110 t-6 mb-4">Connect bank account using Plaid (US only)</p>
-				<Button text="Connect Using Plaid" kind="default round" icon="add-plus" iconSize="xxs" />
+				<Button text="Connect Using Plaid" kind="default round" icon="add-plus" iconSize="xxxs" />
 
 				<h6 class="mb-4 mt-5">Electronic Signature</h6>
 				<div class="row g-3">
@@ -270,7 +333,7 @@ const handleFile = async (target) => {
 		{/if}
 	
 		{#if activeStep == "identity"}
-			SUM SUB
+			<div id="sumSubPanel"></div>
 		{/if}
 
 	</div>

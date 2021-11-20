@@ -243,6 +243,7 @@
 	if (settings["firstName"] && !settings["customerName"]) {
 		userLogin();
 	}
+	
 
 	const resetView = async () => {
 		ask2FA = false;
@@ -356,7 +357,7 @@
 <!-- ##################### -->
 
 
-<main class="d-flex justify-content-center i-vc z2 p-r flex-{loginProcess ? "column" : "row"} {loginProcess ? "login" : (registerProcess ? "register" : "kyc")}" style="min-height:100vh">
+<main class="d-flex justify-content-center i-vc z2 p-2 p-md-0 p-r flex-{loginProcess ? "column" : "row"} {loginProcess ? "login" : (registerProcess ? "register" : "kyc")}" style="min-height:100vh">
 	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center">
 		<img class="logo {loginProcess ? "mb-3" : ""}" src="{src}/ContentTheme/{themeID}/logo-alt.png" alt="BBA Logo">
 	</div>
@@ -370,7 +371,7 @@
 							<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={user} size="xl" autoFocus />
 							<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? userLogin : undefined} } />
 							<p class="loginNote">Never share your login credentials with anyone else.</p>
-							<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="lg" className="w100" onClick={userLogin} />
+							<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="xl" className="w100" onClick={userLogin} />
 						</div>
 
 						<Link text="Forgot Password?" className="loginNote" kind="white" onClick={()=>switchMode("recover")} />
@@ -392,12 +393,12 @@
 						<h6 class="AlignCenter">Enter Your Token</h6>
 						<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
 						<div class="_2faTokenB AlignCenter dt">
-							<div class="d-flex justify-content-center mb-3">
+							<div class="d-flex justify-content-center mb-3 align-items-stretch">
 								<Input type="number" selectAll autocomplete="off" placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" onKeyUp={(e)=> {e.key == "Enter" ? submit2FA : undefined}} />
 								<Button text="Login" size="xl" className="btl0 bbl0" onClick={submit2FA} />
 							</div>
-							<div class="d-flex align-items-center justify-content-center">
-								<Checkbox text="Remember this device" bind:checked={rememberDevice}  />
+							<div class="d-flex align-items-center justify-content-center mmt-2">
+								<Checkbox text="Remember this device" className="mmt-2" bind:checked={rememberDevice}  />
 							</div>
 						</div>
 					</div>
@@ -650,6 +651,9 @@
 
 	._fullpage {height:100%; min-height:100vh;}
 	._fullpage_r {box-shadow: -50px 0px 90px rgb(7 29 62 / 29%);}
+
+
+	
 
 </style>
 

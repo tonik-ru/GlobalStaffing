@@ -3,20 +3,7 @@
 
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="cupertino-pane">
-        <div class="content"></div>    
-    </div>
-    <script src="https://unpkg.com/cupertino-pane/dist/cupertino-pane.min.js"></script>
-    <style>
-       body {
-  overscroll-behavior: contain;
-}
-        .cupertino-pane .Settings_content { display:table !important; width:100%;}
-        .cupertino-pane {
-            margin-top: 35px;
-        }
-        .cupertino-pane-wrapper { z-index:999;}
-    </style>
+
     <script>
         /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
         langdict.gl_DeviceInvalidated = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Device Invalidated") %>";
