@@ -33,6 +33,7 @@ Namespace Biz.Services.Accounting
         End Function
 
         Private Sub ValidateInput(item As AccountingRegisterItem)
+            Return
             If item.RecorderId = 0 Then Throw New ApplicationException("RecorderId is not set")
             If item.AccountIdDt = 0 Then Throw New ApplicationException("AccountIdDt is not set")
             If item.AccountIdCt = 0 Then Throw New ApplicationException("AccountIdCt is not set")
