@@ -21,15 +21,19 @@ Public Class BBTransactionProcessor
     Protected FiatCode As String
     Public SendReserves As Boolean
 
-    Public Sub New(T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0)
+    Public Sub New(T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
         'CustomerID = T.CustomerID
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Me.T = T
         amountBB = T.fromAmount
-        If amount > 0 Then
-            Me.amount = amount
+        If finalDestination Then
+            If amount > 0 Then
+                Me.amount = amount
+            Else
+                Me.amount = T.toAmount
+            End If
         Else
-            Me.amount = T.toAmount
+            Me.amount = amountBB
         End If
         Me.toAddress = toAddress
         Me.reserveID = reserveID
@@ -39,20 +43,24 @@ Public Class BBTransactionProcessor
 
         Task.Run(Async Function()
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
-                     Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.toAddress & "'")
-                     If drows.Length > 0 Then
-                         rCoin = coinList.FindCoin(T.toCoinCode, drows(0)("network").ToString)
-                     Else
-                         rCoin = coinList.FindCoin(T.toCoinCode, T.Network)
-                     End If
-                     If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.toCoinCode")
 
-                     'bbCoin = coinList.FindCoin(rCoin.bbCoinCode, "BB")
-                     drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'")
+                     Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'")
                      Dim tmpCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
                      bbCoin = coinList.FindCoin(tmpCoin.bbCoinCode, "BB")
 
                      If bbCoin Is Nothing OrElse Not bbCoin.isbbEthBlockchain Then Throw New ArgumentException("BB coin not found. tID:" & T.id.ToString, "T.fromCoinCode")
+
+                     If finalDestination Then
+                         drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.toAddress & "'")
+                         If drows.Length > 0 Then
+                             rCoin = coinList.FindCoin(T.toCoinCode, drows(0)("network").ToString)
+                         Else
+                             rCoin = coinList.FindCoin(T.toCoinCode, T.Network)
+                         End If
+                     Else
+                         rCoin = tmpCoin
+                     End If
+                     If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.toCoinCode")
 
                      If Not String.IsNullOrEmpty(T.toWalletBB) Then
                          bbCoinTo = coinList.FindCoin(T.toCoinCode, T.Network)
@@ -190,7 +198,7 @@ Public Class BBTransactionProcessor
             Dim bbdetails = T.Details.LastOrDefault(Function(x) x.txID = T.txIDBB)
             Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0).ConfigureAwait(False)
             If Status = eTransactionStatus.Complete Then
-                bbdetails.Status = True
+                If bbdetails IsNot Nothing Then bbdetails.Status = True
                 If SendReserves Then
                     If bbCoinTo IsNot Nothing Then
                         Dim pL As New List(Of SqlParameter)

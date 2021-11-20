@@ -2669,7 +2669,7 @@ Public Class PendingTransactionHandler
                                 toAddress = res.DepositAddress
                                 If wa Is Nothing AndAlso Not String.IsNullOrEmpty(toAddress) AndAlso wFrom.IsWalletSource Then
                                     If bbFromCoin IsNot Nothing Then
-                                        Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, fromAmount)
+                                        Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, fromAmount, False)
                                         bp.rtList.Clear()
                                         Dim status = Await bp.Process().ConfigureAwait(False)
                                         If status = eTransactionStatus.Cancelled Then
