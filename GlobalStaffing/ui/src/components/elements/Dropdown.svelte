@@ -536,7 +536,6 @@
 
     @media only screen and (max-width: 767px) {
         .gs_cmw {opacity:1 !important;}
-
     }
     
 </style>
