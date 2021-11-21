@@ -49,19 +49,19 @@ const handleClick = () => {
             
             <div class="hamMenuGrid">
                 <div in:fly={{y:15, delay:100, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center" on:click={()=>location.replace(menus["Dashboard"])}>
-                    <SvgIcon icon="/app/multicolor/mc-wallet" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-wallet" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Dashboard</span>
                 </div>
                  <div in:fly={{y:15, delay:120, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center" on:click={()=>location.replace("/settings")}>
-                    <SvgIcon icon="/app/multicolor/mc-settings" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-settings" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Settings</span>
                 </div>
                 <div in:fly={{y:15, delay:140, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center" on:click={switchUser}>
-                    <SvgIcon icon="/app/multicolor/mc-switch" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-switch" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Switch Customer</span>
                 </div>
                 <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center" on:click={userLogoff}>
-                    <SvgIcon icon="/app/multicolor/mc-logoff" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-logoff" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Logoff</span>
                 </div>
 
@@ -71,45 +71,45 @@ const handleClick = () => {
 
             <div class="hamMenuGrid">
                 <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Pay Bills"])}>
-                    <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Payments</span>
                 </div>
 
                 <div in:fly={{y:15, delay:180, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Transfer Funds"])}>
-                    <SvgIcon icon="/app/multicolor/mc-transfer" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-transfer" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Transfer</span>
                 </div>
 
                 <div in:fly={{y:15, delay:200, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Withdraw To Bank"])}>
-                    <SvgIcon icon="/app/multicolor/mc-withdraw" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-withdraw" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Withdraw</span>
                 </div>
 
                 {#if menus["Send Wire Transfer"]}
                 <div in:fly={{y:15, delay:210, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Send Wire Transfer"])}>
-                    <SvgIcon icon="/app/multicolor/mc-wire" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-wire" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Wire</span>
                 </div>
                 {/if}
 
                 <div in:fly={{y:15, delay:220, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace("/Schedule")}>
-                    <SvgIcon icon="/app/multicolor/mc-scheduledpay" className="mb-3" />
-                    <span class="t-6 fs90">Scheduled Payments</span>
+                    <SvgIcon icon="/app/multicolor/mc-scheduledpay" className="mb-3" size="sm" />
+                    <span class="t-6 fs90">Schedule</span>
                 </div>
                 <div in:fly={{y:15, delay:230, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Onetime Deposit"])}>
-                    <SvgIcon icon="/app/multicolor/mc-deposit" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-deposit" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Deposit</span>
                 </div>
 
                 {#if menus["Recurring Deposits"]}
                 <div in:fly={{y:15, delay:240, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Recurring Deposits"])}>
-                    <SvgIcon icon="/app/multicolor/mc-recurringdeposit" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Recurring Deposits</span>
                 </div>
                 {/if}
 
                 <div in:fly={{y:15, delay:250, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Gift Cards"])}>
-                    <SvgIcon icon="/app/multicolor/mc-giftcards" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-giftcards" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Gift Cards</span>
                 </div>
             </div>
@@ -119,23 +119,23 @@ const handleClick = () => {
             <div class="hamMenuGrid">
                 {#if menus["Recipients"]}
                 <div in:fly={{y:15, delay:260, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Recipients"])}>
-                    <SvgIcon icon="/app/multicolor/mc-recipients" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-recipients" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Recipients</span>
                 </div>
                 {/if}
                 {#if menus["Accounts"]}
                 <div in:fly={{y:15, delay:270, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Accounts"])}>
-                    <SvgIcon icon="/app/multicolor/mc-accounts" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-accounts" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Accounts</span>
                 </div>
                 {/if}
                 <div in:fly={{y:15, delay:280, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace("/users")}>
-                    <SvgIcon icon="/app/multicolor/mc-users" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-users" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Users</span>
                 </div>
                 {#if menus["New Customer"]}
                 <div in:fly={{y:15, delay:290, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["New Customer"])}>
-                    <SvgIcon icon="/app/multicolor/mc-newcustomer" className="mb-3" />
+                    <SvgIcon icon="/app/multicolor/mc-newcustomer" className="mb-3" size="sm" />
                     <span class="t-6 fs90">New Customer</span>
                 </div>
                 {/if}
@@ -147,43 +147,43 @@ const handleClick = () => {
                 <div class="hamMenuGrid">
                     {#if menus["Exchanges"]}
                     <div in:fly={{y:15, delay:300, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Exchanges"])}>
-                        <SvgIcon icon="/app/multicolor/mc-exchanges" className="mb-3" />
+                        <SvgIcon icon="/app/multicolor/mc-exchanges" className="mb-3" size="sm" />
                         <span class="t-6 fs90">Exchanges</span>
                     </div>
                     {/if}
                     {#if menus["Reserves"]}
                     <div in:fly={{y:15, delay:305, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Reserves"])}>
-                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" />
+                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" size="sm" />
                         <span class="t-6 fs90">Reserves</span>
                     </div>
                     {/if}
                     {#if menus["Cashflow"]}
                     <div in:fly={{y:15, delay:310, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Cashflow"])}>
-                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" />
+                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" size="sm" />
                         <span class="t-6 fs90">Cashflow</span>
                     </div>
                     {/if}
                     {#if menus["Proxies"]}
                     <div in:fly={{y:15, delay:315, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Proxies"])}>
-                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" />
+                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" size="sm" />
                         <span class="t-6 fs90">Proxies</span>
                     </div>
                     {/if}
                     {#if menus["Compliance"]}
                     <div in:fly={{y:15, delay:320, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Compliance"])}>
-                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" />
+                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" size="sm" />
                         <span class="t-6 fs90">Compliance</span>
                     </div>
                     {/if}
                     {#if menus["Blocked IPs"]}
                     <div in:fly={{y:15, delay:325, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Blocked IPs"])}>
-                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" />
+                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" size="sm" />
                         <span class="t-6 fs90">Blocked IPs</span>
                     </div>
                     {/if}
                     {#if menus["Reports"]}
                     <div in:fly={{y:15, delay:330, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Reports"])}>
-                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" />
+                        <SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" size="sm" />
                         <span class="t-6 fs90">Reports</span>
                     </div>
                     {/if}

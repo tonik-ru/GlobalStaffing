@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1515,6 +1518,7 @@
     <TypeScriptCompile Include="ui\src\services\utilities\regex.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\storage.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\stores.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\urls.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\validate.ts" />
   </ItemGroup>
   <PropertyGroup>

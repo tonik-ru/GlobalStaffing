@@ -1,6 +1,7 @@
 import fullPageLoader from '../../components/loaders/FullpageLoader'
 import Storage from './storage'
 import { CUSTOM_DOMAIN, LOCAL_DOMAIN } from './urls'
+import { userLogoff} from '../../components/Login/services'
 
 const storage = new Storage()
 
@@ -9,10 +10,10 @@ function handleURL(actionName = '') {
         actionName.startsWith("/api/Site/") ? actionName :
             "/api/Site/" + (actionName.startsWith("/") ? actionName.split("/")[1] : actionName);
 
-    if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5555") > -1 && actionName.indexOf("globaltest") == -1) {
+    if (window.location.origin.toLowerCase().indexOf("localhost:5555") > -1 && actionName.indexOf("globaltest") == -1) {
         actionName = CUSTOM_DOMAIN + actionName;
     }
-    if (window.location.origin.toLocaleLowerCase().indexOf("10.0.2.2:5001") > -1 && actionName.indexOf("globaltest") == -1) {
+    if (window.location.origin.toLowerCase().indexOf("10.0.2.2:5001") > -1 && actionName.indexOf("globaltest") == -1) {
         actionName = LOCAL_DOMAIN + actionName;
     }
 
@@ -179,14 +180,41 @@ export const refreshToken = async () => {
     }
 }
 
-const runFetch = async (actionName, config, silent : boolean=false) => {
+let expireTmr;
+const expireSession = () => {
+	let wait = ms => new Promise(r => setTimeout(r, ms));
+	let repeat = 
+		(ms, func) => new Promise(
+			r => (
+				expireTmr = setInterval(func, ms), 
+				wait(ms).then(r)
+			)
+        );
+    //20 minutes
+	repeat(1200000, () => {
+		Promise.all([userLogoff()]);
+	});
+}
+
+const redirectToLogin = () => {
+    if (!location.pathname.toLowerCase().startsWith("/login")) {
+        location.replace("/login");
+    }
+}
+
+const runFetch = async (actionName, config, silent: boolean = false) => {
+    if (actionName != "sessionSettings" && !location.pathname.toLowerCase().startsWith("/login")) {
+        clearInterval(expireTmr);
+        expireSession();
+    }
+    
     if (!silent) {
         fullPageLoader();
     }
     let run = await fetch(actionName, config);
     if (!run.ok) {
         let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
-        if (error && error.Message && error.Message == 'Token Expired') {
+        if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
             let rt = await refreshToken();
             if (rt) {
                 storage.set("sid", rt);
@@ -196,11 +224,13 @@ const runFetch = async (actionName, config, silent : boolean=false) => {
                 if (config && config.headers) {
                     config.headers.sid = rt;
                 } else {
-                    config = { headers: {"sid": rt}}
+                    config = { headers: { "sid": rt } }
                 }
                 // rerun initial fetch with new sid
                 run = await runFetch(actionName, config, silent);
             }
+        } else if (error && error.Message && error.Message.toLowerCase() == 'session expired') {
+            redirectToLogin();
         }
     }
     if (!silent) {

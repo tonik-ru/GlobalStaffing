@@ -51,7 +51,7 @@ class TranslationService {
 
     GetLabel(key) {
         let dictLabel = window["dictLabel"] ? window["dictLabel"] : "";
-        let k = key.toLocaleLowerCase();
+        let k = key.toLowerCase();
         if(typeof dictLabel == "object" && typeof dictLabel[k] != "undefined"){
             //console.log("from window variable: " + window["dictLabel"][key])
             return dictLabel[k];
@@ -62,7 +62,7 @@ class TranslationService {
 
     GetHelp(key) {
         let dictHelp = window["dictHelp"] ? window["dictHelp"] : "";
-        let k = key.toLocaleLowerCase();
+        let k = key.toLowerCase();
         if(typeof dictHelp == "object" && typeof dictHelp[k] != "undefined"){
             //console.log("from window variable: " + window["dictLabel"][key])
             return dictHelp[k];
@@ -73,7 +73,7 @@ class TranslationService {
 
     GetError(key) {
         let dictError = window["dictError"] ? window["dictError"] : "";
-        let k = key.toLocaleLowerCase();
+        let k = key.toLowerCase();
         if(typeof dictError == "object" && typeof dictError[k] != "undefined"){
             //console.log("from window variable: " + window["dictLabel"][key])
             return dictError[k];

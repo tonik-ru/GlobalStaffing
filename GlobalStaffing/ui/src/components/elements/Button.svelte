@@ -37,7 +37,6 @@
 
     // if icon_only is true then no margin issue. also default icon_align is left
     //$: icon_align = icon_only ? '' : icon_align == '' ? 'left' : icon_align;
-
     // VALIDATE
     if (validate) {
         import('../../services/utilities/validate').then(validator => {

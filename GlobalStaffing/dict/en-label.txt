@@ -481,6 +481,7 @@ Just started	Just started
 ETA	ETA
 EXPIRED	EXPIRED
 QBO Sync Error	QBO Sync Error
+Schedule	Schedule
 Scheduled	Scheduled
 Cancelling	Cancelling
 Transfer Started	Transfer Started

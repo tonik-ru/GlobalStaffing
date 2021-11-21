@@ -285,7 +285,7 @@
     .OBoxWrapper.full .OBox { max-height: 90vh !important; height:auto !important;}
     .OBoxWrapper.full .OBIcons {padding-top:0;}
     .OBoxWrapper.full .OBContent {box-shadow: var(--shadow-l); border-radius: var(--border-radius);}
-    .OBoxWrapper.full .OBFoot {margin-bottom: 30px;}
+    .OBoxWrapper.full .OBFoot {padding-bottom: 30px;}
     :global(.OBoxWrapper.full .OBFoot button.btn-primary) {width:100%; max-width: 350px;}
     
 </style>

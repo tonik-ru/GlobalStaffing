@@ -37,8 +37,13 @@ export const handleInit = async () => {
 	if (!firstLoad) return;
 
 	// HANDLE SETTINGS
-	
 	let settings = await getSessionSettings();
+
+	if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
+		 if (!location.pathname.toLowerCase().startsWith("/login")) {
+			location.replace("/login");
+		}
+	}
 
 	// HANDLE LANGUAGES
 	let storeddictDt = storage.get("dictDt") && storage.get("dictDt") != null && storage.get("dictDt") != "undefined" ? storage.get("dictDt") : undefined;

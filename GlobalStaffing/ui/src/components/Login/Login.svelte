@@ -243,6 +243,11 @@
 	if (settings["firstName"] && !settings["customerName"]) {
 		userLogin();
 	}
+
+	// redirect back to default if login state is 200px
+	if (settings["firstName"] && settings["customerName"] && settings["kycLevel"] == 0) {
+		location.replace("/")
+	}
 	
 
 	const resetView = async () => {

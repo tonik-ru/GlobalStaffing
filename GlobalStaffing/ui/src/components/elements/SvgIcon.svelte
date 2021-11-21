@@ -22,14 +22,14 @@ export let fill : string = "";
 export let fiatAmountHide = undefined
 
 if (fiatAmountHide && coinAmount != undefined) {
-  let c = coinCode.toLocaleLowerCase();
+  let c = coinCode.toLowerCase();
   if (c == "usdc" || c == "usdt" || c == "usd" || c == "eur") {
     coinAmount = "";
   }
 }
 
 //made compatible even if icon name passed with/wihtout .svg extension
-$: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLocaleLowerCase();
+$: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLowerCase();
 
 //subfolder icons can be used by mentioning folder name like icon="crypto/btc"
 let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons/crypto/';

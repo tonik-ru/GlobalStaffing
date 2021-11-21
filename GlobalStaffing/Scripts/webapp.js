@@ -5688,54 +5688,54 @@ function tcPopulate(data) {
     }
 }
 
-function payPopupSmartEvents(remove) {
-    let el_appContent = x0(".app_pop_content");
-    let el_app_pop_hdr = x0(".app_pop_hdr");
+//function payPopupSmartEvents(remove) {
+//    let el_appContent = x0(".app_pop_content");
+//    let el_app_pop_hdr = x0(".app_pop_hdr");
     
-    if (!el_appContent || !el_app_pop_hdr) return;
+//    if (!el_appContent || !el_app_pop_hdr) return;
     
-    el_appContent.classList.add("animate");
-    el_app_pop_hdr.classList.add("animate");
-    let ticking = false;
-    let touchStartY;
+//    el_appContent.classList.add("animate");
+//    el_app_pop_hdr.classList.add("animate");
+//    let ticking = false;
+//    let touchStartY;
 
-    function removeMinifyFromAppContent() {
-        el_app_pop_hdr.classList.remove("minifyUI");
-        el_appContent.classList.remove("minifyUI");
-    }
+//    function removeMinifyFromAppContent() {
+//        el_app_pop_hdr.classList.remove("minifyUI");
+//        el_appContent.classList.remove("minifyUI");
+//    }
 
-    el_appContent.addEventListener('scroll', function (e) {
-        if (!ticking) {
-            window.requestAnimationFrame(function () {
-                if (el_appContent.scrollTop > 5 ) {
-                    el_app_pop_hdr.classList.add("minifyUI");
-                    el_appContent.classList.add("minifyUI");
-                }
-                if (el_appContent.scrollTop === 0 && el_appContent.scrollHeight > window.innerHeight) {
-                    removeMinifyFromAppContent();
-                }
-                ticking = false;
-            });
-            ticking = true;
-        }
-    });
+//    el_appContent.addEventListener('scroll', function (e) {
+//        if (!ticking) {
+//            window.requestAnimationFrame(function () {
+//                if (el_appContent.scrollTop > 5 ) {
+//                    el_app_pop_hdr.classList.add("minifyUI");
+//                    el_appContent.classList.add("minifyUI");
+//                }
+//                if (el_appContent.scrollTop === 0 && el_appContent.scrollHeight > window.innerHeight) {
+//                    removeMinifyFromAppContent();
+//                }
+//                ticking = false;
+//            });
+//            ticking = true;
+//        }
+//    });
     
-    if (el_appContent.scrollHeight <= window.innerHeight)  {
-        el_appContent.addEventListener('touchstart', function (e) {
-            touchStartY = e.touches[0].clientY;
-            el_appContent.addEventListener('touchmove', function (e) {
-                if (el_app_pop_hdr.classList.contains("minifyUI")) {
-                    const verticalDifference = e.changedTouches[0].clientY - touchStartY;
-                    window.requestAnimationFrame(function () {
-                        if ((verticalDifference > 0 && verticalDifference < 15)) {
-                            removeMinifyFromAppContent();
-                        }
-                    });
-                }
-            });    
-        });    
-    }
-}
+//    if (el_appContent.scrollHeight <= window.innerHeight)  {
+//        el_appContent.addEventListener('touchstart', function (e) {
+//            touchStartY = e.touches[0].clientY;
+//            el_appContent.addEventListener('touchmove', function (e) {
+//                if (el_app_pop_hdr.classList.contains("minifyUI")) {
+//                    const verticalDifference = e.changedTouches[0].clientY - touchStartY;
+//                    window.requestAnimationFrame(function () {
+//                        if ((verticalDifference > 0 && verticalDifference < 15)) {
+//                            removeMinifyFromAppContent();
+//                        }
+//                    });
+//                }
+//            });    
+//        });    
+//    }
+//}
 
 function eventListeners(element, command) {
     if (element) {

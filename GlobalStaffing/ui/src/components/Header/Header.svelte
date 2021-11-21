@@ -48,7 +48,9 @@
 		},10)
 	}
 	
-	headerInit();
+	if (!location.pathname.toLowerCase().startsWith("/login")) {
+		headerInit();
+	}
 
 	let scrollY = 0;
 	let showSubMenu = false;
@@ -113,11 +115,7 @@
 							<!-- MENUS-->
 							<a href="{menus["Dashboard"]}">Dashboard</a>
 							<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
-							{#if menus["Recurring Deposits"]}
-								<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "deposit"} data-id="deposit">Deposit</a>
-							{:else}
-								<a href="{menus["Onetime Deposit"]}">Deposit</a>
-							{/if}
+							<a href="{menus["Onetime Deposit"]}">Deposit</a>
 							<a href="{menus["Recipients"]}">Recipients</a>
 							<a href="{menus["Accounts"]}">Accounts</a>
 							<a href="{menus["Gift Cards"]}">Gift Cards</a>
@@ -129,16 +127,16 @@
 							{#if showSubMenu}
 								<div use:subMenuEnter in:fly={{y:30, duration:300, easing:quintOut}} on:mouseenter={subMenuEnter} on:mouseleave={subMenuLeave} class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start" style="left:{subPositionLeft}px">
 									{#if subID == "payments"}
-										<a href={menus["Pay Bills"]}>Pay Bills</a>
-										<a href={menus["Transfer Funds"]}>Transfer Funds</a>
+										<a href={menus["Pay Bills"]}>Pay</a>
+										<a href={menus["Transfer Funds"]}>Transfer</a>
+										<a href={menus["Invoices"]}>Request</a>
 										<a href={menus["Withdraw To Bank"]}>Withdraw to Bank</a>
-										<a href={menus["Send Wire Transfer"]}>Send Wire Transfer</a>
-										<a href={menus["Invoices"]}>Invoices</a>
+										<a href={menus["Send Wire Transfer"]}>Send Wire</a>
 									{/if}
-									{#if subID == "deposit"}
+									<!-- {#if subID == "deposit"}
 										<a href={menus["Onetime Deposit"]}>Onetime Deposit</a>
 										<a href={menus["Recurring Deposits"]}>Recurring Deposits</a>
-									{/if}
+									{/if} -->
 									{#if subID == "backoffice"}
 										<div class="row g-5">
 											<div class="col-6">
@@ -200,6 +198,8 @@
 	.bbSubMenu a {display:block; padding:5px; white-space: nowrap; word-break:keep-all;}
 
 	@media only screen and (max-width: 991px) {
+		header {min-height:65px;}
+		:global(#thdr) {height:65px;}
         :global(body.contextOpen header, body.sheetOpen header ) {z-index: 10 !important;}
     }
 
