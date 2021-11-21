@@ -341,6 +341,11 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@type", -1))
                         pList.Add(New SqlParameter("@parentTransactionID", newID))
                         dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
+
+
+                        If bbCoin IsNot Nothing Then
+                            T.Coin = eCoin
+                        End If
                         If ServiceFee > 0 AndAlso dt.Select("type=2").Length = 0 Then
                             Await CreateServiceFeeTransactionAsync(T, newID).ConfigureAwait(False)
                         End If
@@ -408,9 +413,9 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@fromCoinCode", ev.Coin.CoinCode))
             pList.Add(New SqlParameter("@toCoinCode", ev.Coin.CoinCode))
             pList.Add(New SqlParameter("@fromAmount", fee))
-            'pList.Add(New SqlParameter("@toAmount", CoinAmount))
+            pList.Add(New SqlParameter("@toAmount", fee))
             pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
-            'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
+            pList.Add(New SqlParameter("@toAmountFiat", fromFiatAmount))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceFee))
             pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
@@ -463,9 +468,9 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@fromCoinCode", ev.Coin.CoinCode))
             pList.Add(New SqlParameter("@toCoinCode", ev.Coin.CoinCode))
             pList.Add(New SqlParameter("@fromAmount", fee))
-            'pList.Add(New SqlParameter("@toAmount", CoinAmount))
+            pList.Add(New SqlParameter("@toAmount", fee))
             pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
-            'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
+            pList.Add(New SqlParameter("@toAmountFiat", fromFiatAmount))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceTax))
             pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
