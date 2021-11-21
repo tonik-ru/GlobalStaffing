@@ -2360,13 +2360,13 @@ Public Class PendingTransactionHandler
                             End If
 
                             fromWallet = New WalletAccount With {
-                                            .address = If(fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet),
+                                            .address = If(info.ip IsNot Nothing, If(fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet), T.fromAddress),
                                             .coin = Coins.FindCoin(fromCoinCode, fromCoin.Network),
                                             .amount = T.fromAmount,
-                                            .privateKey = If(fromCoinCode.ToLower = "btc", info.ip.privateKeyBTC, info.ip.privateKey),
-                                            .privateKeyID = If(fromCoinCode.ToLower = "btc", info.ip.privateKeyIDBTC, info.ip.privateKeyID),
-                                            .signerKey = Nothing,
-                                            .signerKeyID = Nothing,
+                                            .privateKey = If(info.ip IsNot Nothing, If(fromCoinCode.ToLower = "btc", info.ip.privateKeyBTC, info.ip.privateKey), wFrom.PrivateKey),
+                                            .privateKeyID = If(info.ip IsNot Nothing, If(fromCoinCode.ToLower = "btc", info.ip.privateKeyIDBTC, info.ip.privateKeyID), wFrom.PrivateKeyID),
+                                            .signerKey = If(info.ip IsNot Nothing, Nothing, wFrom.SignerKey),
+                                            .signerKeyID = If(info.ip IsNot Nothing, Nothing, wFrom.SignerKeyID),
                                             .Tag = "fromWallet"
                                             }
                             Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
