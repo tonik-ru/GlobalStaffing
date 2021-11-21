@@ -2355,7 +2355,7 @@ Public Class PendingTransactionHandler
                         Else
                             Dim fromCoinCode As String = fromCoin.CoinCode
                             If fromCoin.isbbEthBlockchain Then
-                                fromCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = fromCoinCode.ToLower AndAlso x.Network.ToLower = wFrom.network)
+                                fromCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = fromCoinCode.ToLower AndAlso x.Network.ToLower = wFrom.network.ToLower)
                                 fromCoinCode = fromCoin.CoinCode
                             End If
 
