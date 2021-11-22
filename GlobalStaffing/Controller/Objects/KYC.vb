@@ -529,7 +529,7 @@ Public Class kycView1
         out.emailAddress = Me.emailAddress
         out.mobile = Me.mobile
         out.mobileCountryCode = Me.mobileCountryCode
-        out.emailVerified = Me.emailAddress
+        out.EmailVerified = Me.emailVerified
         out.MobileVerified = Me.mobileVerified
 
         If String.IsNullOrEmpty(Me.newssn) = False AndAlso Me.newssn.Length > 8 AndAlso String.IsNullOrEmpty(savedKYC.SsnID) Then
