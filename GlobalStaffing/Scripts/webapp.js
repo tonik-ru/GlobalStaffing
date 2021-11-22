@@ -5130,6 +5130,8 @@ var transfersCalculate = {
                 break;
 
             case "destintionaddress":
+                let el_hNetwork = x0(".OverlayBox #hNetwork");
+                if (el_hNetwork) el_hNetwork.value = "";
                 transfersCalculate.setup({
                     action: "transferTransferETA",
                     precheck: "",
@@ -5199,7 +5201,7 @@ var transfersCalculate = {
             error: "",
             errorElement: ""
         }, options);
-
+        
         let AMOUNT = "";
         if (!AMOUNT) { AMOUNT = x0("#txtAmount"); }
         if (!AMOUNT) { AMOUNT = x0(".txtAmount"); }

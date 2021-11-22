@@ -1295,7 +1295,7 @@ Public Class siteTransfer
             If IncludeAvailableNetworkHTML AndAlso networks.Count > 0 Then
                 Dim html As New StringBuilder
                 html.Append("<div class='netChoice_i'><div class='transfers_networks_labels'><span class='transferFunds_lbl'>Available Networks</span></div>")
-                html.Append("<div class='gsContextMenu mb-4 s__2' onclick='gsContextMenu(this,event)' data-dropdown data-update='availNetworks'>")
+                html.Append("<div class='gsContextMenu mb-4 s__2' onclick='gsContextMenu(this,event)' data-dropdown data-update='availNetworks' data-update2='hNetwork'>")
 
                 Dim activeNetwork = networks.FirstOrDefault(Function(x) x.Value4 = "True")
                 Dim an = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = activeNetwork.ID)
