@@ -104,21 +104,25 @@ Public Class BBTransactionProcessor
                 End If
             End If
             If amount > toCoinBalance Then
-                Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id, T.profileID, T.transactionSpeed).ConfigureAwait(False)
-                If list Is Nothing OrElse list.Count <> 1 Then
-                    If list IsNot Nothing Then
-                        For Each R In list
-                            R.Transaction.confirmStatus = eTransactionStatus.Cancelled
-                            R.Transaction.confirmDate = Now
-                            Await R.Transaction.SaveAsync(CN).ConfigureAwait(False)
-                        Next
+                Try
+                    Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id, T.profileID, T.transactionSpeed).ConfigureAwait(False)
+                    If list Is Nothing OrElse list.Count <> 1 Then
+                        If list IsNot Nothing Then
+                            For Each R In list
+                                R.Transaction.confirmStatus = eTransactionStatus.Cancelled
+                                R.Transaction.confirmDate = Now
+                                Await R.Transaction.SaveAsync(CN).ConfigureAwait(False)
+                            Next
+                        End If
+                        Throw New Exception("Not enough reserve to execute reserve transaction tID: " & T.id)
+                    Else
+                        list(0).Transaction.toWallet = toAddress
+                        list(0).Transaction.confirmStatus = eTransactionStatus.Pending
+                        RT = list(0).Transaction
                     End If
-                    Throw New Exception("Not enough reserve to execute reserve transaction tID: " & T.id)
-                Else
-                    list(0).Transaction.toWallet = toAddress
-                    list(0).Transaction.confirmStatus = eTransactionStatus.Pending
-                    RT = list(0).Transaction
-                End If
+                Catch ex As ReserveNotReadyException
+                    Return eTransactionStatus.Pending
+                End Try
             Else
                 Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
                 If wList.Count = 1 Then
