@@ -163,6 +163,17 @@
                 responseOK = false;
             }
         }
+    } else if (validate) {
+        postFunction = async () =>  {
+            if (validateFunction) {
+                valid = await validateFunction(validate);
+                if (!valid) return;
+            }
+            
+            if (valid) {
+                dispatch("submit");
+            }
+        }
     }
 
     let hcTmr;

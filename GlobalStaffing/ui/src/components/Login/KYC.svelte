@@ -17,18 +17,21 @@
 	let kycObj;
 	let passObj = {};
 	let kycData = data && data.data ? data.data : undefined;
+	let kycDataNew = {...kycData}
 
 	let countries;
 	let states;
 
-	let ssnLbl = "Social Security Number / ID Number / Tax ID";
+	let ssnLbl = "Social Security Number";
+
+	let kycComplete = false;
 
 	onMount(async()=> {
 		countries = await getCountries();
 	})
 
 	const requestStates = async (country) => {
-		states = await getStates();
+		states = await getStates(country);
 	}
 
 	//KYC fields
@@ -36,16 +39,26 @@
 
 	let activeStep = "";
 
-	const userLogin = async (object?) => {
+	const saveKYC = async (object?) => {
 		
-		const response = await fetch.POSTJSON("usersLogin", passObj);
+		if (kycDataNew) {
+			passObj = kycDataNew;
+		}
+
+		const response = await fetch.POSTJSON("saveKYC", passObj);
 		if (response.ok) {
 			kycObj = await response.json();
 			if (kycObj.data) {
-				kycData = kycObj.data;
+				kycDataNew = kycObj.data;
 			}
 
 			console.log(kycObj);
+
+			if (kycData && kycData.sumSubToken) {
+				wizardStep(2);
+				//kycComplete = true;
+			}
+
 		} else {
 			modalData = await response.json();
 			import('../modals/Error.svelte').then(res => {
@@ -55,17 +68,21 @@
 		}
 	}
 
+
+
 	const wizardStep = async (step) => {
 		if (step == 1) {
 			activeStep = "information";
+		} else if (step == 2) {
+			activeStep = "identity";
+			setTimeout(()=> {
+				launchWebSdk(kycData.sumSubFlow);
+			},200)
 		}
 	}
+
 	wizardStep(1);
 
-	const submitUserKYC = async () => {
-		userLogin();
-		//wizardStep(2)
-	}
 
 	 //OPEN TERMS FIRST STEP
 
@@ -140,12 +157,12 @@ const handleFile = async (target) => {
 }
 
 const launchWebSdk = (name) => {
-	let accessToken = "<%=sumSubToken%>";
+	let accessToken = kycData.sumSubToken;
 	if (accessToken != "" && accessToken != "ERROR") {
 		let applicantEmail = "";
 		let applicantPhone = "";
 
-		let snsWebSdkInstance = window["snsWebSdk"].Builder("<%=sumSubURL%>", name)
+		let snsWebSdkInstance = window["snsWebSdk"].Builder(kycData.sumSubURL, name)
 			.withAccessToken(accessToken, () => {
 				// EXPIRATION HANDLER
 				/* generate a new token and launch WebSDK again */
@@ -190,8 +207,7 @@ const launchWebSdk = (name) => {
 					console.log('WebSDK onError', error)
 				},
 			}).build()
-
-		snsWebSdkInstance.launch('#sumSubWrap');
+		snsWebSdkInstance.launch('#sumSubPanel');
 	}
 }
 
@@ -200,56 +216,58 @@ const launchWebSdk = (name) => {
 
 <!-- ##################### -->
 <svelte:head>
-	<script src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
+	<script async src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
 </svelte:head>
 
+{#if !kycComplete}
+	<div class="registerPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
 
-<div class="registerPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+		<h2>Account Verification</h2>
+		<span>kycReason</span>
 
-	<h2>Account Verification</h2>
-	<span>kycReason</span>
+		{#if activeStep != "identity"}
+			<Steps
+				className="mb-4 mt-5"
+				steps={[
+					{step: 'information', name: _.GetLabel("Information")}, 
+					{step: 'identity', name: _.GetLabel("Identity")},
+				]}
+				bind:activeStep
+			/>
+		{/if}
 
-	<Steps
-		className="mb-4 mt-5"
-		steps={[
-			{step: 'information', name: _.GetLabel("Information")}, 
-			{step: 'identity', name: _.GetLabel("Identity")},
-		]}
-		bind:activeStep
-	/>
-
-	<div class="_kyc d-flex flex-column p30 align-content-center align-items-start w100 bg-white b-r shadow-normal">
-			{#if kycData && activeStep == "information"}
-				<div class="w100">
+		{#if kycData && kycDataNew && activeStep == "information"}
+		<div class="_kyc d-flex flex-column p30 align-content-center align-items-start w100 bg-white b-r shadow-normal">
+			<div class="w100">
 
 				<h6 class="mb-4">User Information</h6>
 				<div class="row g-3">
 					<div class="col-12 col-md-6">
-						<Input required label={_.GetLabel("First Name")} size="lg" bind:value={kycData.firstName} />
+						<Input required label={_.GetLabel("First Name")} disabled={kycData.firstName} size="lg" bind:value={kycDataNew.firstName} />
 					</div>
 					<div class="col-12 col-md-6">
-						<Input required label={_.GetLabel("Last Name")} size="lg" bind:value={kycData.lastName} />
-					</div>
-
-					<div class="col-12 col-md-6">
-						<Input required label={_.GetLabel("Mobile Phone")} size="lg" bind:value={kycData.mobile} />
-					</div>
-					<div class="col-12 col-md-6">
-						<Input required type="email" label={_.GetLabel("Email Address")} size="lg" bind:value={kycData.emailAddress} />
+						<Input required label={_.GetLabel("Last Name")} disabled={kycData.firstName} size="lg" bind:value={kycDataNew.lastName} />
 					</div>
 
 					<div class="col-12 col-md-6">
-						<Input required type="date" label="Date of Birth" size="lg" bind:value={kycData.dob} />
+						<Input required label={_.GetLabel("Mobile Phone")} disabled={kycData.firstName} size="lg" bind:value={kycDataNew.mobile} />
 					</div>
 					<div class="col-12 col-md-6">
-						<Input label="Occupation" size="lg" bind:value={kycData.occupation} />
+						<Input required type="email" label={_.GetLabel("Email Address")} disabled={kycData.firstName} size="lg" bind:value={kycDataNew.emailAddress} />
+					</div>
+
+					<div class="col-12 col-md-6">
+						<Input required type="date" label="Date of Birth" disabled={kycData.firstName} size="lg" bind:value={kycDataNew.dob} />
+					</div>
+					<div class="col-12 col-md-6">
+						<Input label="Occupation" size="lg" disabled={kycData.occupation} bind:value={kycDataNew.occupation} />
 					</div>
 
 					<div class="col-12 col-md-4">
-						<Input label={ssnLbl} size="lg" bind:value={kycData.ssn} />
+						<Input label={ssnLbl} size="lg" required disabled={kycData.firstName} bind:value={kycDataNew.ssn} />
 					</div>
 					<div class="col-12 col-md-4">
-						<Input label="Gross Income" size="lg" bind:value={kycData.grossIncome} />
+						<Input label="Gross Income" size="lg" bind:value={kycDataNew.grossIncome} />
 					</div>
 					<div class="col-12 col-md-4">
 						<Dropdown label="Source of Income" size="lg" placeholder="Choose" items={[
@@ -266,40 +284,43 @@ const launchWebSdk = (name) => {
 				<h6 class="mb-4 mt-5">Address Information</h6>
 				<div class="row g-3">
 					<div class="col-12">
-						<Dropdown required label={_.GetLabel("Country")} items={countries} search flags placeholder="Choose Country" itemsConstructor="text:name,value:code" bind:selectedValue={kycData.countryCode} on:select={()=>requestStates(kycData.countryCode)} />
+						<Dropdown required label={_.GetLabel("Country")} items={countries} search flags placeholder="Choose Country" itemsConstructor="text:name,value:code" bind:selectedValue={kycDataNew.countryCode} on:select={()=>requestStates(kycDataNew.countryCode)} />
 					</div>
 					<div class="col-12">
-						<Input required label={_.GetLabel("Address 1")} size="lg" bind:value={kycData.address1} />
-					</div>
-
-					<div class="col-12">
-						<Input required label={_.GetLabel("Address 2")} size="lg" bind:value={kycData.address2}/>
-					</div>
-					<div class="col-12">
-						<Input required label={_.GetLabel("City")} bind:value={kycData.city} />
+						<Input required label={_.GetLabel("Address 1")} size="lg" bind:value={kycDataNew.address1} />
 					</div>
 
 					<div class="col-12">
-						<Dropdown required label={_.GetLabel("State")} items={states} bind:selectedValue={kycData.state} itemsConstructor="text:Value,value:ID" />
+						<Input label={_.GetLabel("Address 2")} size="lg" bind:value={kycDataNew.address2}/>
 					</div>
 					<div class="col-12">
-						<Input required label={_.GetLabel("Zip")} bind:value={kycData.postalCode} />
+						<Input required label={_.GetLabel("City")} bind:value={kycDataNew.city} />
+					</div>
+
+					<div class="col-12">
+						<Dropdown required label={_.GetLabel("State")} search items={states} bind:selectedValue={kycDataNew.state} itemsConstructor="text:Value,value:ID" />
+					</div>
+					<div class="col-12">
+						<Input required label={_.GetLabel("Zip")} bind:value={kycDataNew.postalCode} />
 					</div>
 				</div>
 
 
-	<input type="file" id="bankStatements" on:change={handleFile} multiple />
+				<input type="file" id="bankStatements" on:change={handleFile} multiple />
 
-				<h6 class="mb-4 mt-5">Bank Connection (Optional)</h6>
+				<hr class="my-5">
 
-				<span class="t-6 mb-0 fs90">Option 1:</span>
+				<h6 class="mb-1 mt-0">Bank Connection (Optional)</h6>
+				<p>Banking information is optional and will unlock withdraw to bank account features.</p>
+
+				<span class="t-6 mb-0 fs90 text-muted">Option 1:</span>
 				<p class="fs110 t-6 mb-4">Enter banking information manually</p>
 				<div class="row mb-4 g-3">
 					<div class="col-12 col-md-6">
-						<Input label={_.GetLabel("Routing #")} size="lg" bind:value={kycData.bankRoutingNum} />
+						<Input label={_.GetLabel("Routing #")} size="lg" bind:value={kycDataNew.bankRoutingNum} />
 					</div>
 					<div class="col-12 col-md-6">
-						<Input label={_.GetLabel("Account #")} size="lg" bind:value={kycData.bankAccountNum} />
+						<Input label={_.GetLabel("Account #")} size="lg" bind:value={kycDataNew.bankAccountNum} />
 					</div>
 					
 					<div class="col-12 col-md-6">
@@ -309,36 +330,48 @@ const launchWebSdk = (name) => {
 							]} />
 					</div>
 					<div class="col-12 col-md-6">
-						<Input label="Additional Information" bind:value={kycData.bankNotes}/>
+						<Input label="Additional Information" size="lg" bind:value={kycDataNew.bankNotes}/>
 					</div>
 				</div>
 
-				<span class="t-6 mb-0 fs90">Option 2:</span>
-				<p class="fs110 t-6 mb-4">Connect bank account using Plaid (US only)</p>
-				<Button text="Connect Using Plaid" kind="default round" icon="add-plus" iconSize="xxxs" />
+				{#if kycDataNew.countryCode == "US"}
+					<span class="t-6 mb-0 fs90 text-muted">Option 2:</span>
+					<p class="fs110 t-6 mb-4">Connect bank account using Plaid (US only)</p>
+					<Button text="Connect Using Plaid" kind="default round" icon="add-plus" iconSize="xxxs" />
+				{/if}
 
-				<h6 class="mb-4 mt-5">Electronic Signature</h6>
+				<hr class="my-5">
+
+				<h6 class="mb-4 mt-0">Electronic Signature</h6>
 				<div class="row g-3">
 					<div class="col-12">
-						<Input required label={_.GetLabel("Full Name")} size="lg" bind:value={kycData.electronicSignature1} />
+						<Input required label={_.GetLabel("Full Name")} size="lg" bind:value={kycDataNew.electronicSignature1} />
 					</div>
 					<div class="col-12">
-						<Checkbox className="t-6 mb-4 mt-3" required bind:checked={kycData.electronicSignature2} text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
+						<Checkbox className="t-6 mb-4 mt-3" required bind:checked={kycDataNew.electronicSignature2} text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
 					</div>
 				</div>
 				
-				<Button text="Submit For Approval" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={()=>submitUserKYC()} />
+				<Button text="Continue" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={()=>saveKYC()} />
 
+				</div>
+				
 			</div>
 		{/if}
-	
+
 		{#if activeStep == "identity"}
-			<div id="sumSubPanel"></div>
+			<div id="sumSubPanel" class="w100"></div>
 		{/if}
 
 	</div>
-</div>
+{:else}
+	<div class="kyc_complete z2 w100 d-flex flex-column align-items-center justify-content-center">
+		<div class="_kycdone d-flex flex-column p30 align-content-center align-items-start w100 bg-white b-r shadow-normal">
+			THANK YOU
 
+		</div>
+	</div>
+{/if}
 
 {#if modalOpen}
 <svelte:component

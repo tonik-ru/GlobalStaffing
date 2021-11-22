@@ -2,6 +2,6 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div id="bbaSvelte-Login"></div>
     <style>
-        header { display:none !important;}
+        #bbHeader header { display:none !important;}
     </style>
 </asp:Content>

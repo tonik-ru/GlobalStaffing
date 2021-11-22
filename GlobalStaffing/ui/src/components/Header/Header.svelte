@@ -177,12 +177,12 @@
 <svelte:window bind:scrollY={scrollY} />
 
 <style>
-	header {border-bottom:1px solid var(--border-color-light); padding:12px 0; z-index: 100; transition:padding 0.3s ease; height:65px;}
-	header.sticky {padding:5px 0; height:auto; top:0;}
-	header.hamActive {z-index: 505 !important;}
+	#bbHeader header {border-bottom:1px solid var(--border-color-light); padding:12px 0; z-index: 100; transition:padding 0.3s ease; height:65px;}
+	#bbHeader header.sticky {padding:5px 0; height:auto; top:0;}
+	#bbHeader header.hamActive {z-index: 505 !important;}
 	.hdrPh {height: 65px;}
 	.bbLogo {display:block; max-width:50px; max-height:28px; width:100%;}
-	header.sticky .bbLogo {max-height:26px;}
+	#bbHeader header.sticky .bbLogo {max-height:26px;}
 
 	:global(body.ham .topNotice) {display:none !important;}
 
@@ -191,16 +191,16 @@
 	.bbMenu > a[data-id] {margin-right:25px;}
 	.bbMenu > a[data-id]:after {content:""; position:absolute; top:calc(50% - 6px); right:-22px; display:block; width:12px; height:12px; transition:all 0.2s ease; background-color: var(--text-color); -webkit-mask-image: url(/ui/src/content/icons/arrow-down.svg);mask-image: url(/ui/src/content/icons/arrow-down.svg);}
 	.bbMenu > a[data-id]:hover:after, .bbMenu > a[data-id].active:after {background-color: var(--color-primary); transform:rotate(180deg);}
-	header.sticky .bbMenu > a {font-size: 14px;}
+	#bbHeader header.sticky .bbMenu > a {font-size: 14px;}
 	.bbMenu a:hover, .bbMenu a.active {color:var(--color-primary);}
 
 	.bbSubMenu {margin-top:40px; transition:left 0.15s ease; min-width:150px;}
 	.bbSubMenu a {display:block; padding:5px; white-space: nowrap; word-break:keep-all;}
 
 	@media only screen and (max-width: 991px) {
-		header {min-height:65px;}
+		#bbHeader header {min-height:65px;}
 		:global(#thdr) {height:65px;}
-        :global(body.contextOpen header, body.sheetOpen header ) {z-index: 10 !important;}
+        :global(body.contextOpen #bbHeader header, body.sheetOpen #bbHeader header ) {z-index: 10 !important;}
     }
 
 </style>

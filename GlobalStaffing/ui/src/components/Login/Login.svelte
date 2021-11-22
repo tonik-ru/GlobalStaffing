@@ -57,7 +57,6 @@
 	
 	let themeID = settings["theme"];
 
-
 	/* set initial mode */
 	let loginProcess = true;
 	let registerProcess = false;
@@ -73,7 +72,6 @@
 		loginProcess = true;
 		passResetCode = registerQuery.split("reset=")[1];
 		newPassword = true;
-
 	}
 
 
@@ -134,9 +132,7 @@
 		const res = await fetch.POSTJSON("usersLogin", passObj);
 		
 		if (res.ok) {
-			
 			loginObj = await res.json();
-
 			if (loginObj["captcha"] == true) {
 				fullPageLoader()
 				import('recaptcha-v3')
@@ -195,6 +191,7 @@
 			if (loginObj.status == 42) {
 				resetView();
 				switchMode("kyc");
+				return;
 			}
 
 			// LOGIN SUCCESSFUL
@@ -208,7 +205,7 @@
 				if (rememberDevice && loginObj["lad"]) {
 					storage.setCookie("lad", loginObj["lad"], 30);
 				}
-				if (window.location.pathname.toLowerCase().indexOf("login") > -1) {
+				if (window.location.pathname.toLowerCase().startsWith("/login")) {
 					fullPageLoader();
 					setTimeout(() => {
 						window.location.href = loginObj.waitingURL;
@@ -217,8 +214,6 @@
 					dispatch("success");
 				}
 			}
-			
-			console.log(loginObj);
 		} else {
 			modalData = await res.json();
 
@@ -238,17 +233,6 @@
 			}
 		}
 	}
-
-	// login only if firstName exists in sessionSettings // means user is logged in already
-	if (settings["firstName"] && !settings["customerName"]) {
-		userLogin();
-	}
-
-	// redirect back to default if login state is 200px
-	if (settings["firstName"] && settings["customerName"] && settings["kycLevel"] == 0) {
-		location.replace("/")
-	}
-	
 
 	const resetView = async () => {
 		ask2FA = false;
@@ -355,6 +339,23 @@
 	}
 
 	
+
+	/* LOAD STATES */
+	
+	// login only if firstName exists in sessionSettings // means user is logged in already
+	if (settings["firstName"] && !settings["customerName"]) {
+		userLogin();
+	}
+
+	// redirect back to default if login state is 200px
+	if (settings["firstName"] && settings["customerName"] && settings["kycLevel"] == 0) {
+		location.replace("/")
+	}
+
+	// reopen KYC form if kyc level not 0
+	if (settings["firstName"] && settings["customerName"] && settings["kycLevel"] != 0) {
+		userLogin();
+	}
 
 
 </script>
@@ -581,9 +582,9 @@
 					<Register query={registerQuery} on:reject={()=>{resetView(); switchMode("login")}} on:success={()=>{resetView(); switchMode("login")}} />
 				{/if}
 				{#if kyc}
-					<KYC data={loginObj} />
+					<KYC data={loginObj} on:login={userLogin} />
 				{/if}
-				<Button text="Cancel" kind="default round" className="mt-3" onClick={()=> {switchMode("login"); resetView();}} />
+				<Button text="Cancel" kind="default round" className="mt-3" onClick={userLogoff} />
 			</div>
 		</div>
 	{/if}
