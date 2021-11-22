@@ -946,6 +946,7 @@ Public Class PendingTransactionHandler
 
                         If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
                                 Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
+                                toCoin.Network.ToLower <> "sol" AndAlso
                                 fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
                                 Anonymous = eAnonymousType.None AndAlso
                                 P.exchangeSplit <= 1 AndAlso
