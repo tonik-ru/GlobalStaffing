@@ -52,6 +52,7 @@
     <Reference Include="System.Net" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Runtime.Caching" />
+    <Reference Include="System.ServiceModel" />
     <Reference Include="System.Web.DynamicData" />
     <Reference Include="System.Web.Entity" />
     <Reference Include="System.Web.ApplicationServices" />
@@ -106,10 +107,12 @@
     <Compile Include="Controllers\PaymentController.cs" />
     <Compile Include="Enums\OrderStatus.cs" />
     <Compile Include="Enums\OrderType.cs" />
+    <Compile Include="Extensions\Attributes\ValidationDateAttribute.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Helpers\DbManager.cs" />
+    <Compile Include="Helpers\DefaultData.cs" />
     <Compile Include="Helpers\NeutrinoApiClient.cs" />
     <Compile Include="Models\BaseResponse.cs" />
     <Compile Include="Models\ChargeRequest.cs" />
@@ -120,10 +123,20 @@
     <Compile Include="Models\ErrorResponse.cs" />
     <Compile Include="Models\GetDataRequest.cs" />
     <Compile Include="Models\GetDataResponse.cs" />
+    <Compile Include="Models\InvoiceCoin.cs" />
+    <Compile Include="Models\InvoiceCurrency.cs" />
+    <Compile Include="Models\InvoiceItem.cs" />
     <Compile Include="Models\MerchantCC.cs" />
     <Compile Include="Models\MerchantData.cs" />
     <Compile Include="Models\Neutrino\BinLookup.cs" />
     <Compile Include="Models\CreateRefundRequest.cs" />
+    <Compile Include="Models\RequestInvoicePaymentRequest.cs" />
+    <Compile Include="Models\RequestInvoicePaymentResponse.cs" />
+    <Compile Include="Models\SaveInvoiceAndGetPaymentResponse.cs" />
+    <Compile Include="Models\SaveInvoicePaymentRequest.cs" />
+    <Compile Include="Models\SaveInvoicePaymentResponse.cs" />
+    <Compile Include="Models\SaveInvoiceRequest.cs" />
+    <Compile Include="Models\SaveInvoiceResponse.cs" />
     <Compile Include="Models\SetDataRequest.cs" />
     <Compile Include="Models\SetDataResponse.cs" />
     <Compile Include="Models\SettleRequest.cs" />
@@ -147,6 +160,18 @@
     <ProjectReference Include="..\Common\Common.csproj">
       <Project>{201fdc64-6369-4555-a3af-a115fb196065}</Project>
       <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GlobalStaffingCrypto\GlobalStaffingCrypto.vbproj">
+      <Project>{fe0c44e2-d944-4a6f-8e8a-d63759cdf301}</Project>
+      <Name>GlobalStaffingCrypto</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GlobalStaffingTypes\GlobalStaffingTypes.vbproj">
+      <Project>{29F74FB4-772A-4F00-88DE-69B3EEA0C683}</Project>
+      <Name>GlobalStaffingTypes</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GlobalStaffing\GlobalStaffing.vbproj">
+      <Project>{cd8e53d2-b177-494b-ae08-1ceef98e43d7}</Project>
+      <Name>GlobalStaffing</Name>
     </ProjectReference>
     <ProjectReference Include="..\WyreApi\WyreApi.csproj">
       <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>

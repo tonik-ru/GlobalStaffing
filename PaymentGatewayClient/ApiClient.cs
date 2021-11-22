@@ -123,6 +123,45 @@ namespace PaymentGatewayClient
             });
         }
 
+        public Task<SaveInvoiceAndGetPaymentResponse> SaveInvoiceAndGetPayment(SaveInvoiceRequest saveInvoiceRequest)
+        {
+            return Task.Run(async () =>
+            {
+                var requestBody = new HttpRequestMessage(HttpMethod.Post, _baseUrl)
+                {
+                    Content = new StringContent(
+                        _jss.Serialize(saveInvoiceRequest),
+                        Encoding.UTF8, "application/json"
+                    )
+                };
+
+                var response = await SendRequest($"/api/Payment/SaveInvoiceAndGetPayment", requestBody).ConfigureAwait(false);
+                var resp = _jss.Deserialize<SaveInvoiceAndGetPaymentResponse>(ContentToString(response.Content));
+                return resp;
+
+            });
+        }
+
+        public Task<SaveInvoicePaymentResponse> SaveInvoicePayment(SaveInvoicePaymentRequest saveInvoicePaymentRequest)
+        {
+            return Task.Run(async () =>
+            {
+                var requestBody = new HttpRequestMessage(HttpMethod.Post, _baseUrl)
+                {
+                    Content = new StringContent(
+                        _jss.Serialize(saveInvoicePaymentRequest),
+                        Encoding.UTF8, "application/json"   
+                    )
+                };
+
+                var response = await SendRequest($"/api/Payment/SaveInvoicePayment", requestBody).ConfigureAwait(false);
+                var resp = _jss.Deserialize<SaveInvoicePaymentResponse>(ContentToString(response.Content));
+                return resp;
+
+            });
+        }
+
+
         private static string ContentToString(HttpContent httpContent)
         {
             return httpContent == null ? "" : httpContent.ReadAsStringAsync().Result;

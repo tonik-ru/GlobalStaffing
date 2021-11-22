@@ -45,12 +45,34 @@ namespace WyreApi
             return res;
         }
 
+        public async Task<List<string>> GetSupportedCountries()
+        {
+            var req = new RestRequest($"/v3/widget/supportedCountries", Method.GET);
+            var res = await ExecuteRequest<List<string>>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
         public async Task<AccountInfo> GetAccount(string accountId, bool masquerade = false)
         {
             var req = new RestRequest($"/v3/accounts/{accountId}?masqueradeAs={accountId}", Method.GET);
             if (masquerade)
                 req.AddQueryParameter("masqueradeAs", accountId);
             var res = await ExecuteRequest<AccountInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
+        public async Task<CheckLimitsResponse> CheckLimits(CheckLimitsRequest reqDto)
+        {
+            var req = new RestRequest($"/v3/widget/limits/calculate", Method.POST);
+            var r1 = new { profileFields = reqDto.AccountId };
+            var res = await ExecuteRequest<CheckLimitsResponse>(req, r1, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
+        public async Task<dynamic> GetLimits()
+        {
+            var req = new RestRequest($"/v3/limits", Method.GET);
+            var res = await ExecuteRequest<dynamic>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
@@ -99,6 +121,21 @@ namespace WyreApi
             var res = await ExecuteRequest<ProcessCardResponse>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
+
+        public async Task<RefundOrderResponse> RefundOrder(RefundOrderRequest r)
+        {
+            var req = new RestRequest($"/v3/orders/{r.OrderId}/refund/partner", Method.POST);
+            var res = await ExecuteRequest<RefundOrderResponse>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
+        public async Task<RefundOrderResponse> GetRefundDetails(string orderId)
+        {
+            var req = new RestRequest($"/v3/orders/{orderId}/refund/partner", Method.GET);
+            var res = await ExecuteRequest<RefundOrderResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
 
         public async Task<CreateWalletOrderReservationResponse> CreateWalletOrderReservation(CreateWalletOrderReservationRequest r)
         {

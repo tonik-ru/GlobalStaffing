@@ -38,8 +38,8 @@ namespace PaymentGateway.Biz.Services
                 new UserInfo
                 {
                     Id = ds.Tables[1].Rows[0].Field<int>("id"),
-                    ApiKey = ds.Tables[1].Rows[0].Field<string>("apiKey"),
-                    ApiSecret = ds.Tables[1].Rows[0].Field<string>("apiSecret"),
+                    ApiKey = ds.Tables[1].Rows[0].Field<string>("merchantApiKey"),
+                    ApiSecret = ds.Tables[1].Rows[0].Field<string>("merchantApiSecret"),
                     Name = ds.Tables[1].Rows[0].Field<string>("name"),
                     Wallet = ds.Tables[1].Rows[0].Field<string>("wallet"),
                     Coin = ds.Tables[1].Rows[0].Field<string>("coin"),

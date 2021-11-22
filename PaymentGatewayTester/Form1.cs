@@ -2,7 +2,10 @@
 using System;
 using System.Windows.Forms;
 using Newtonsoft.Json;
-using PaymentGatewayTester.Models;
+using PaymentGatewayClient;
+using PaymentGatewayClient.Model;
+using System.Linq;
+using PaymentGatewayTester.Views;
 
 namespace PaymentGatewayTester
 {
@@ -46,7 +49,7 @@ namespace PaymentGatewayTester
             {
                 double.TryParse(_settings.CreateChargeAmount, out double amount);
 
-                var createChargeResponse = await _apiClient.CreateCharge(new ChargeRequest
+                var createChargeResponse = await _apiClient.CreateCharge(new CreateChargeRequest
                 {
                     FirstName = _settings.CreateChargeFirstName,
                     LastName = _settings.CreateChargeLastName,
@@ -92,7 +95,7 @@ namespace PaymentGatewayTester
             {
                 int.TryParse(_settings.SettleChargeChargeId, out int chargeId);
 
-                var settleChargeResponse = await _apiClient.SettleCharge(new SettleRequest
+                var settleChargeResponse = await _apiClient.SettleCharge(new CreateSettleRequest
                 {
                     ChargeId = chargeId
                 });
@@ -110,6 +113,35 @@ namespace PaymentGatewayTester
 
         #endregion
 
+        #region Get Refund Details
+
+        private async void buttonGetRefundDetailsSendRequest_Click(object sender, EventArgs e)
+        {
+            InitializeApiClient();
+            buttonCreateRefundSendRequest.Enabled = false;
+
+            try
+            {
+                //int.TryParse(_settings.GetRefundDetailsChargeId, out int chargeId);
+
+                //var getRefundDetailsesponse = await _apiClient.GetRefundDetails(new CreateRefundRequest
+                //{
+                //    ChargeId = chargeId
+                //});
+
+                //_settings.GetRefundDetailsResponse = JsonConvert.SerializeObject(getRefundDetailsesponse, Formatting.Indented);
+            }
+            catch (Exception exc)
+            {
+                _settings.CreateRefundResponse = exc.ToString();
+            }
+
+            buttonCreateRefundSendRequest.Enabled = false;
+            RefreshBindings();
+        }
+
+        #endregion
+
         #region Create Refund
 
         private async void buttonCreateRefundSendRequest_Click(object sender, EventArgs e)
@@ -119,13 +151,11 @@ namespace PaymentGatewayTester
 
             try
             {
-                int.TryParse(_settings.SettleChargeChargeId, out int chargeId);
-                double.TryParse(_settings.CreateChargeAmount, out double amount);
+                int.TryParse(_settings.CreateRefundChargeId, out int chargeId);
 
                 var createRefundResponse = await _apiClient.CreateRefund(new CreateRefundRequest
                 {
-                    ChargeId = chargeId,
-                    Amount = amount
+                    ChargeId = chargeId
                 });
 
                 _settings.CreateRefundResponse = JsonConvert.SerializeObject(createRefundResponse, Formatting.Indented);
@@ -209,7 +239,122 @@ namespace PaymentGatewayTester
             RefreshBindings();
         }
 
+
         #endregion
+
+        #region Save Invoice And Get Payment
+
+        private async void buttonSaveInvoiceAndGetPaymentSendRequest_Click(object sender, EventArgs e)
+        {
+            InitializeApiClient();
+            buttonSaveInvoiceAndGetPaymentSendRequest.Enabled = false;
+
+            try
+            {
+                var invoiceDate = DateTime.Parse(_settings.SaveInvoiceAndGetPaymentInvoiceDate);
+                var expirationDate = DateTime.Parse(_settings.SaveInvoiceAndGetPaymentExpirationDate);
+                var dueDate = DateTime.Parse(_settings.SaveInvoiceAndGetPaymentDueDate);
+
+                var saveInvoiceAndGetPaymentResponse = await _apiClient.SaveInvoiceAndGetPayment(new SaveInvoiceRequest
+                {
+                    FirstName = _settings.SaveInvoiceAndGetPaymentFirstName,
+                    LastName = _settings.SaveInvoiceAndGetPaymentLastName,
+                    Email = _settings.SaveInvoiceAndGetPaymentEmail,
+                    Phone = _settings.SaveInvoiceAndGetPaymentPhone,
+                    Street1 = _settings.SaveInvoiceAndGetPaymentStreet1,
+                    Street2 = _settings.SaveInvoiceAndGetPaymentStreet2,
+                    Country = _settings.SaveInvoiceAndGetPaymentCountry,
+                    City = _settings.SaveInvoiceAndGetPaymentCity,
+                    State = _settings.SaveInvoiceAndGetPaymentState,
+                    PostalCode = _settings.SaveInvoiceAndGetPaymentPostalCode,
+                    Card = new DebitCard
+                    {
+                        Number = _settings.SaveInvoiceAndGetPaymentCardNumber,
+                        Month = _settings.SaveInvoiceAndGetPaymentCardMonth,
+                        Year = _settings.SaveInvoiceAndGetPaymentCardYear,
+                        Cvv = _settings.SaveInvoiceAndGetPaymentCardCvv
+                    },
+                    InvoiceDate = invoiceDate,
+                    DueDate = dueDate,
+                    ExpirationDate = expirationDate,
+                    Items = _settings.SaveInvoiceAndGetPaymentItems.Select(i => new InvoiceItem
+                    { Description = i.Description, Note = i.Note, Price = i.Price, Qty = i.Qty }
+                    ).ToList()
+                });
+
+                _settings.SaveInvoiceAndGetPaymentResponse = JsonConvert.SerializeObject(saveInvoiceAndGetPaymentResponse, Formatting.Indented);
+            }
+            catch (Exception exc)
+            {
+                _settings.SaveInvoiceAndGetPaymentResponse = exc.ToString();
+            }
+
+            buttonSaveInvoiceAndGetPaymentSendRequest.Enabled = true;
+            RefreshBindings();
+        }
+
+        #endregion
+
+        #region Save Invoice Payment
+
+        private async void buttonSaveInvoicePaymentSendRequest_Click(object sender, EventArgs e)
+        {
+            InitializeApiClient();
+            buttonSaveInvoicePaymentSendRequest.Enabled = false;
+
+            try
+            {
+                var saveInvoicePaymentResponse = await _apiClient.SaveInvoicePayment(new SaveInvoicePaymentRequest
+                {
+                    InvoiceId = _settings.SaveInvoicePaymentInvoiceId,
+                    CoinCode = _settings.SaveInvoicePaymentCoinCode,
+                    Network = _settings.SaveInvoicePaymentNetwork
+                });
+
+                _settings.SaveInvoicePaymentResponse = JsonConvert.SerializeObject(saveInvoicePaymentResponse, Formatting.Indented);
+            }
+            catch (Exception exc)
+            {
+                _settings.SaveInvoicePaymentResponse = exc.ToString();
+            }
+
+            buttonSaveInvoicePaymentSendRequest.Enabled = true;
+            RefreshBindings();
+        }
+
+        private void buttonSaveInvoiceAndGetPaymentAddItem_Click(object sender, EventArgs e)
+        {
+            var newItem = Models.TestSettings.InvoiceItem;
+            InvoiceItemForm form = new InvoiceItemForm(newItem);
+            form.ShowDialog();
+            if (form.DialogResult == System.Windows.Forms.DialogResult.OK)
+            {
+                _settings.SaveInvoiceAndGetPaymentItems.Add(newItem);
+            }
+    
+            RefreshBindings();
+        }
+
+        private void buttonSaveInvoiceAndGetPaymentRemoveItem_Click(object sender, EventArgs e)
+        {
+            _settings.SaveInvoiceAndGetPaymentItems.Remove(_settings.SaveInvoiceAndGetPaymentSelectedItem);
+            RefreshBindings();
+        }
+
+        private void listBoxSaveInvoiceAndGetPaymentItems_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (sender is ListBox lb)
+            {
+                if (_settings.SaveInvoiceAndGetPaymentSelectedItem == (Models.InvoiceItem)lb.SelectedItem) return;
+
+                _settings.SaveInvoiceAndGetPaymentSelectedItem = (Models.InvoiceItem)lb.SelectedItem;
+            }
+
+            RefreshBindings();
+        }
+
+        #endregion
+
 
     }
 }

@@ -69,7 +69,7 @@ namespace PaymentGateway.Controllers.Auth
                 if (string.IsNullOrEmpty(signature))
                 {
                     context.ErrorResult = new AuthenticationFailureResult("Signature is missing", context.Request);
-                    return;
+                    return; 
                 }
 
                 var userInfo = userService.GetUserByApiKey(apiKey, req.RequestUri.Segments[3], GetIP(false));
@@ -91,6 +91,7 @@ namespace PaymentGateway.Controllers.Auth
                 identity.AddClaim(new Claim("Wallet", userInfo.Wallet));
                 identity.AddClaim(new Claim("Coin", userInfo.Coin ?? ""));
                 identity.AddClaim(new Claim("FiatCode", userInfo.FiatCode ?? ""));
+                identity.AddClaim(new Claim("WyreAccount", userInfo.WyreAccount ?? ""));
 
                 var cp = new GenericPrincipal(identity, null);
                 context.Principal = cp;

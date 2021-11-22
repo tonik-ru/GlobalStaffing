@@ -62,7 +62,17 @@
     <Compile Include="Model\BaseResponse.cs" />
     <Compile Include="Model\GetDataRequest.cs" />
     <Compile Include="Model\GetDataResponse.cs" />
+    <Compile Include="Model\InvoiceCoin.cs" />
+    <Compile Include="Model\InvoiceCurrency.cs" />
+    <Compile Include="Model\InvoiceItem.cs" />
     <Compile Include="Model\MerchantData.cs" />
+    <Compile Include="Model\RequestInvoicePaymentRequest.cs" />
+    <Compile Include="Model\RequestInvoicePaymentResponse.cs" />
+    <Compile Include="Model\SaveInvoiceAndGetPaymentResponse.cs" />
+    <Compile Include="Model\SaveInvoicePaymentRequest.cs" />
+    <Compile Include="Model\SaveInvoicePaymentResponse.cs" />
+    <Compile Include="Model\SaveInvoiceRequest.cs" />
+    <Compile Include="Model\SaveInvoiceResponse.cs" />
     <Compile Include="Model\SetDataRequest.cs" />
     <Compile Include="Model\SetDataResponse.cs" />
     <Compile Include="Model\TimeConverter.cs" />

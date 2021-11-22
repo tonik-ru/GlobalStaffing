@@ -29,8 +29,8 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.bsSettings = new System.Windows.Forms.BindingSource(this.components);
             this.textBoxGatewayUrl = new System.Windows.Forms.TextBox();
+            this.bsSettings = new System.Windows.Forms.BindingSource(this.components);
             this.label1 = new System.Windows.Forms.Label();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.textBoxGatewaySecret = new System.Windows.Forms.TextBox();
@@ -79,12 +79,16 @@
             this.textBoxSettleChargeResponse = new System.Windows.Forms.TextBox();
             this.textBoxSettleChargeChargeId = new System.Windows.Forms.TextBox();
             this.label33 = new System.Windows.Forms.Label();
+            this.tabPageGetRefundDetails = new System.Windows.Forms.TabPage();
+            this.groupBox7 = new System.Windows.Forms.GroupBox();
+            this.buttonGetRefundDetailsSendRequest = new System.Windows.Forms.Button();
+            this.textBoxGetRefundDetailsResponse = new System.Windows.Forms.TextBox();
+            this.textBoxGetRefundDetailsChargeId = new System.Windows.Forms.TextBox();
+            this.label20 = new System.Windows.Forms.Label();
             this.tabPageCreateRefund = new System.Windows.Forms.TabPage();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.buttonCreateRefundSendRequest = new System.Windows.Forms.Button();
             this.textBoxCreateRefundResponse = new System.Windows.Forms.TextBox();
-            this.textBoxCreateRefundAmount = new System.Windows.Forms.TextBox();
-            this.label47 = new System.Windows.Forms.Label();
             this.textBoxCreateRefundChargeId = new System.Windows.Forms.TextBox();
             this.label48 = new System.Windows.Forms.Label();
             this.tabPageGetData = new System.Windows.Forms.TabPage();
@@ -125,6 +129,59 @@
             this.label76 = new System.Windows.Forms.Label();
             this.textBoxSetDataEmail = new System.Windows.Forms.TextBox();
             this.label77 = new System.Windows.Forms.Label();
+            this.tabPageSaveInvoiceAndGetPayment = new System.Windows.Forms.TabPage();
+            this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem = new System.Windows.Forms.Button();
+            this.buttonSaveInvoiceAndGetPaymentAddItem = new System.Windows.Forms.Button();
+            this.label41 = new System.Windows.Forms.Label();
+            this.listBoxSaveInvoiceAndGetPaymentItems = new System.Windows.Forms.ListBox();
+            this.saveInvoiceAndGetPaymentItemsBindingSource = new System.Windows.Forms.BindingSource(this.components);
+            this.textBoxSaveInvoiceAndGetPaymentExpirationDate = new System.Windows.Forms.TextBox();
+            this.label40 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentDueDate = new System.Windows.Forms.TextBox();
+            this.label39 = new System.Windows.Forms.Label();
+            this.buttonSaveInvoiceAndGetPaymentSendRequest = new System.Windows.Forms.Button();
+            this.textBoxSaveInvoiceAndGetPaymentCardCvv = new System.Windows.Forms.TextBox();
+            this.label12 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentCardMonth = new System.Windows.Forms.TextBox();
+            this.label21 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentCardYear = new System.Windows.Forms.TextBox();
+            this.label23 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentCardNumber = new System.Windows.Forms.TextBox();
+            this.label26 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentPostalCode = new System.Windows.Forms.TextBox();
+            this.label27 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentState = new System.Windows.Forms.TextBox();
+            this.label28 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentCountry = new System.Windows.Forms.TextBox();
+            this.label29 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentStreet2 = new System.Windows.Forms.TextBox();
+            this.label30 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentStreet1 = new System.Windows.Forms.TextBox();
+            this.label31 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentPhone = new System.Windows.Forms.TextBox();
+            this.label32 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentCity = new System.Windows.Forms.TextBox();
+            this.label34 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentLastName = new System.Windows.Forms.TextBox();
+            this.label35 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentResponse = new System.Windows.Forms.TextBox();
+            this.textBoxSaveInvoiceAndGetPaymentFirstName = new System.Windows.Forms.TextBox();
+            this.label36 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentEmail = new System.Windows.Forms.TextBox();
+            this.label37 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate = new System.Windows.Forms.TextBox();
+            this.label38 = new System.Windows.Forms.Label();
+            this.tabPageSaveInvoicePayment = new System.Windows.Forms.TabPage();
+            this.groupBox9 = new System.Windows.Forms.GroupBox();
+            this.textBoxSaveInvoicePaymentNetwork = new System.Windows.Forms.TextBox();
+            this.label22 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoicePaymentCoinCode = new System.Windows.Forms.TextBox();
+            this.label24 = new System.Windows.Forms.Label();
+            this.textBoxSaveInvoicePaymentInvoiceId = new System.Windows.Forms.TextBox();
+            this.label25 = new System.Windows.Forms.Label();
+            this.buttonSaveInvoicePaymentSendRequest = new System.Windows.Forms.Button();
+            this.textBoxSaveInvoicePaymentResponse = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.bsSettings)).BeginInit();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
@@ -132,17 +189,20 @@
             this.tabPageCreateCharge.SuspendLayout();
             this.tabPageSettleCharge.SuspendLayout();
             this.groupBox3.SuspendLayout();
+            this.tabPageGetRefundDetails.SuspendLayout();
+            this.groupBox7.SuspendLayout();
             this.tabPageCreateRefund.SuspendLayout();
             this.groupBox4.SuspendLayout();
             this.tabPageGetData.SuspendLayout();
             this.groupBox5.SuspendLayout();
             this.tabPageSetData.SuspendLayout();
             this.groupBox6.SuspendLayout();
+            this.tabPageSaveInvoiceAndGetPayment.SuspendLayout();
+            this.groupBox8.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.saveInvoiceAndGetPaymentItemsBindingSource)).BeginInit();
+            this.tabPageSaveInvoicePayment.SuspendLayout();
+            this.groupBox9.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // bsSettings
-            // 
-            this.bsSettings.DataSource = typeof(PaymentGatewayTester.Settings);
             // 
             // textBoxGatewayUrl
             // 
@@ -151,6 +211,10 @@
             this.textBoxGatewayUrl.Name = "textBoxGatewayUrl";
             this.textBoxGatewayUrl.Size = new System.Drawing.Size(382, 20);
             this.textBoxGatewayUrl.TabIndex = 0;
+            // 
+            // bsSettings
+            // 
+            this.bsSettings.DataSource = typeof(PaymentGatewayTester.Settings);
             // 
             // label1
             // 
@@ -543,9 +607,12 @@
             // 
             this.tabControl1.Controls.Add(this.tabPageCreateCharge);
             this.tabControl1.Controls.Add(this.tabPageSettleCharge);
+            this.tabControl1.Controls.Add(this.tabPageGetRefundDetails);
             this.tabControl1.Controls.Add(this.tabPageCreateRefund);
             this.tabControl1.Controls.Add(this.tabPageGetData);
             this.tabControl1.Controls.Add(this.tabPageSetData);
+            this.tabControl1.Controls.Add(this.tabPageSaveInvoiceAndGetPayment);
+            this.tabControl1.Controls.Add(this.tabPageSaveInvoicePayment);
             this.tabControl1.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.tabControl1.Location = new System.Drawing.Point(0, 133);
             this.tabControl1.Name = "tabControl1";
@@ -628,6 +695,70 @@
             this.label33.TabIndex = 1;
             this.label33.Text = "Charge Id";
             // 
+            // tabPageGetRefundDetails
+            // 
+            this.tabPageGetRefundDetails.Controls.Add(this.groupBox7);
+            this.tabPageGetRefundDetails.Location = new System.Drawing.Point(4, 22);
+            this.tabPageGetRefundDetails.Name = "tabPageGetRefundDetails";
+            this.tabPageGetRefundDetails.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageGetRefundDetails.Size = new System.Drawing.Size(792, 485);
+            this.tabPageGetRefundDetails.TabIndex = 5;
+            this.tabPageGetRefundDetails.Text = "Get Refund Details";
+            this.tabPageGetRefundDetails.UseVisualStyleBackColor = true;
+            // 
+            // groupBox7
+            // 
+            this.groupBox7.Controls.Add(this.buttonGetRefundDetailsSendRequest);
+            this.groupBox7.Controls.Add(this.textBoxGetRefundDetailsResponse);
+            this.groupBox7.Controls.Add(this.textBoxGetRefundDetailsChargeId);
+            this.groupBox7.Controls.Add(this.label20);
+            this.groupBox7.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.groupBox7.Location = new System.Drawing.Point(3, 3);
+            this.groupBox7.Name = "groupBox7";
+            this.groupBox7.Size = new System.Drawing.Size(786, 479);
+            this.groupBox7.TabIndex = 8;
+            this.groupBox7.TabStop = false;
+            this.groupBox7.Text = "Settings";
+            // 
+            // buttonGetRefundDetailsSendRequest
+            // 
+            this.buttonGetRefundDetailsSendRequest.Location = new System.Drawing.Point(33, 61);
+            this.buttonGetRefundDetailsSendRequest.Name = "buttonGetRefundDetailsSendRequest";
+            this.buttonGetRefundDetailsSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonGetRefundDetailsSendRequest.TabIndex = 9;
+            this.buttonGetRefundDetailsSendRequest.Text = "Send Request";
+            this.buttonGetRefundDetailsSendRequest.UseVisualStyleBackColor = true;
+            this.buttonGetRefundDetailsSendRequest.Click += new System.EventHandler(this.buttonGetRefundDetailsSendRequest_Click);
+            // 
+            // textBoxGetRefundDetailsResponse
+            // 
+            this.textBoxGetRefundDetailsResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "GetRefundDetailsResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxGetRefundDetailsResponse.Dock = System.Windows.Forms.DockStyle.Right;
+            this.textBoxGetRefundDetailsResponse.Location = new System.Drawing.Point(351, 16);
+            this.textBoxGetRefundDetailsResponse.Multiline = true;
+            this.textBoxGetRefundDetailsResponse.Name = "textBoxGetRefundDetailsResponse";
+            this.textBoxGetRefundDetailsResponse.ReadOnly = true;
+            this.textBoxGetRefundDetailsResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
+            this.textBoxGetRefundDetailsResponse.Size = new System.Drawing.Size(432, 460);
+            this.textBoxGetRefundDetailsResponse.TabIndex = 6;
+            // 
+            // textBoxGetRefundDetailsChargeId
+            // 
+            this.textBoxGetRefundDetailsChargeId.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "GetRefundDetailsChargeId", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxGetRefundDetailsChargeId.Location = new System.Drawing.Point(100, 19);
+            this.textBoxGetRefundDetailsChargeId.Name = "textBoxGetRefundDetailsChargeId";
+            this.textBoxGetRefundDetailsChargeId.Size = new System.Drawing.Size(234, 20);
+            this.textBoxGetRefundDetailsChargeId.TabIndex = 0;
+            // 
+            // label20
+            // 
+            this.label20.AutoSize = true;
+            this.label20.Location = new System.Drawing.Point(8, 22);
+            this.label20.Name = "label20";
+            this.label20.Size = new System.Drawing.Size(53, 13);
+            this.label20.TabIndex = 1;
+            this.label20.Text = "Charge Id";
+            // 
             // tabPageCreateRefund
             // 
             this.tabPageCreateRefund.Controls.Add(this.groupBox4);
@@ -643,8 +774,6 @@
             // 
             this.groupBox4.Controls.Add(this.buttonCreateRefundSendRequest);
             this.groupBox4.Controls.Add(this.textBoxCreateRefundResponse);
-            this.groupBox4.Controls.Add(this.textBoxCreateRefundAmount);
-            this.groupBox4.Controls.Add(this.label47);
             this.groupBox4.Controls.Add(this.textBoxCreateRefundChargeId);
             this.groupBox4.Controls.Add(this.label48);
             this.groupBox4.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -657,7 +786,7 @@
             // 
             // buttonCreateRefundSendRequest
             // 
-            this.buttonCreateRefundSendRequest.Location = new System.Drawing.Point(43, 86);
+            this.buttonCreateRefundSendRequest.Location = new System.Drawing.Point(33, 61);
             this.buttonCreateRefundSendRequest.Name = "buttonCreateRefundSendRequest";
             this.buttonCreateRefundSendRequest.Size = new System.Drawing.Size(234, 29);
             this.buttonCreateRefundSendRequest.TabIndex = 9;
@@ -676,23 +805,6 @@
             this.textBoxCreateRefundResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
             this.textBoxCreateRefundResponse.Size = new System.Drawing.Size(432, 460);
             this.textBoxCreateRefundResponse.TabIndex = 6;
-            // 
-            // textBoxCreateRefundAmount
-            // 
-            this.textBoxCreateRefundAmount.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "CreateRefundAmount", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.textBoxCreateRefundAmount.Location = new System.Drawing.Point(100, 45);
-            this.textBoxCreateRefundAmount.Name = "textBoxCreateRefundAmount";
-            this.textBoxCreateRefundAmount.Size = new System.Drawing.Size(234, 20);
-            this.textBoxCreateRefundAmount.TabIndex = 2;
-            // 
-            // label47
-            // 
-            this.label47.AutoSize = true;
-            this.label47.Location = new System.Drawing.Point(8, 48);
-            this.label47.Name = "label47";
-            this.label47.Size = new System.Drawing.Size(43, 13);
-            this.label47.TabIndex = 3;
-            this.label47.Text = "Amount";
             // 
             // textBoxCreateRefundChargeId
             // 
@@ -1086,6 +1198,524 @@
             this.label77.TabIndex = 3;
             this.label77.Text = "Email";
             // 
+            // tabPageSaveInvoiceAndGetPayment
+            // 
+            this.tabPageSaveInvoiceAndGetPayment.Controls.Add(this.groupBox8);
+            this.tabPageSaveInvoiceAndGetPayment.Location = new System.Drawing.Point(4, 22);
+            this.tabPageSaveInvoiceAndGetPayment.Name = "tabPageSaveInvoiceAndGetPayment";
+            this.tabPageSaveInvoiceAndGetPayment.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageSaveInvoiceAndGetPayment.Size = new System.Drawing.Size(792, 485);
+            this.tabPageSaveInvoiceAndGetPayment.TabIndex = 6;
+            this.tabPageSaveInvoiceAndGetPayment.Text = "Save Invoice And Get Payment";
+            this.tabPageSaveInvoiceAndGetPayment.UseVisualStyleBackColor = true;
+            // 
+            // groupBox8
+            // 
+            this.groupBox8.Controls.Add(this.buttonSaveInvoiceAndGetPaymentRemoveItem);
+            this.groupBox8.Controls.Add(this.buttonSaveInvoiceAndGetPaymentAddItem);
+            this.groupBox8.Controls.Add(this.label41);
+            this.groupBox8.Controls.Add(this.listBoxSaveInvoiceAndGetPaymentItems);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentExpirationDate);
+            this.groupBox8.Controls.Add(this.label40);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentDueDate);
+            this.groupBox8.Controls.Add(this.label39);
+            this.groupBox8.Controls.Add(this.buttonSaveInvoiceAndGetPaymentSendRequest);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentCardCvv);
+            this.groupBox8.Controls.Add(this.label12);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentCardMonth);
+            this.groupBox8.Controls.Add(this.label21);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentCardYear);
+            this.groupBox8.Controls.Add(this.label23);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentCardNumber);
+            this.groupBox8.Controls.Add(this.label26);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentPostalCode);
+            this.groupBox8.Controls.Add(this.label27);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentState);
+            this.groupBox8.Controls.Add(this.label28);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentCountry);
+            this.groupBox8.Controls.Add(this.label29);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentStreet2);
+            this.groupBox8.Controls.Add(this.label30);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentStreet1);
+            this.groupBox8.Controls.Add(this.label31);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentPhone);
+            this.groupBox8.Controls.Add(this.label32);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentCity);
+            this.groupBox8.Controls.Add(this.label34);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentLastName);
+            this.groupBox8.Controls.Add(this.label35);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentResponse);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentFirstName);
+            this.groupBox8.Controls.Add(this.label36);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentEmail);
+            this.groupBox8.Controls.Add(this.label37);
+            this.groupBox8.Controls.Add(this.textBoxSaveInvoiceAndGetPaymentInvoiceDate);
+            this.groupBox8.Controls.Add(this.label38);
+            this.groupBox8.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.groupBox8.Location = new System.Drawing.Point(3, 3);
+            this.groupBox8.Name = "groupBox8";
+            this.groupBox8.Size = new System.Drawing.Size(786, 479);
+            this.groupBox8.TabIndex = 7;
+            this.groupBox8.TabStop = false;
+            this.groupBox8.Text = "Settings";
+            // 
+            // buttonSaveInvoiceAndGetPaymentRemoveItem
+            // 
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Location = new System.Drawing.Point(429, 354);
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Name = "buttonSaveInvoiceAndGetPaymentRemoveItem";
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Size = new System.Drawing.Size(78, 29);
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.TabIndex = 38;
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Text = "Remove Item";
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.UseVisualStyleBackColor = true;
+            this.buttonSaveInvoiceAndGetPaymentRemoveItem.Click += new System.EventHandler(this.buttonSaveInvoiceAndGetPaymentRemoveItem_Click);
+            // 
+            // buttonSaveInvoiceAndGetPaymentAddItem
+            // 
+            this.buttonSaveInvoiceAndGetPaymentAddItem.Location = new System.Drawing.Point(340, 354);
+            this.buttonSaveInvoiceAndGetPaymentAddItem.Name = "buttonSaveInvoiceAndGetPaymentAddItem";
+            this.buttonSaveInvoiceAndGetPaymentAddItem.Size = new System.Drawing.Size(83, 29);
+            this.buttonSaveInvoiceAndGetPaymentAddItem.TabIndex = 37;
+            this.buttonSaveInvoiceAndGetPaymentAddItem.Text = "Add Item";
+            this.buttonSaveInvoiceAndGetPaymentAddItem.UseVisualStyleBackColor = true;
+            this.buttonSaveInvoiceAndGetPaymentAddItem.Click += new System.EventHandler(this.buttonSaveInvoiceAndGetPaymentAddItem_Click);
+            // 
+            // label41
+            // 
+            this.label41.AutoSize = true;
+            this.label41.Location = new System.Drawing.Point(393, 22);
+            this.label41.Name = "label41";
+            this.label41.Size = new System.Drawing.Size(32, 13);
+            this.label41.TabIndex = 36;
+            this.label41.Text = "Items";
+            // 
+            // listBoxSaveInvoiceAndGetPaymentItems
+            // 
+            this.listBoxSaveInvoiceAndGetPaymentItems.DataSource = this.saveInvoiceAndGetPaymentItemsBindingSource;
+            this.listBoxSaveInvoiceAndGetPaymentItems.FormattingEnabled = true;
+            this.listBoxSaveInvoiceAndGetPaymentItems.Location = new System.Drawing.Point(340, 45);
+            this.listBoxSaveInvoiceAndGetPaymentItems.Name = "listBoxSaveInvoiceAndGetPaymentItems";
+            this.listBoxSaveInvoiceAndGetPaymentItems.Size = new System.Drawing.Size(167, 303);
+            this.listBoxSaveInvoiceAndGetPaymentItems.TabIndex = 35;
+            this.listBoxSaveInvoiceAndGetPaymentItems.SelectedIndexChanged += new System.EventHandler(this.listBoxSaveInvoiceAndGetPaymentItems_SelectedIndexChanged);
+            // 
+            // saveInvoiceAndGetPaymentItemsBindingSource
+            // 
+            this.saveInvoiceAndGetPaymentItemsBindingSource.DataMember = "SaveInvoiceAndGetPaymentItems";
+            this.saveInvoiceAndGetPaymentItemsBindingSource.DataSource = this.bsSettings;
+            // 
+            // textBoxSaveInvoiceAndGetPaymentExpirationDate
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentExpirationDate", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.Location = new System.Drawing.Point(93, 359);
+            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.Name = "textBoxSaveInvoiceAndGetPaymentExpirationDate";
+            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentExpirationDate.TabIndex = 33;
+            // 
+            // label40
+            // 
+            this.label40.AutoSize = true;
+            this.label40.Location = new System.Drawing.Point(8, 362);
+            this.label40.Name = "label40";
+            this.label40.Size = new System.Drawing.Size(79, 13);
+            this.label40.TabIndex = 34;
+            this.label40.Text = "Expiration Date";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentDueDate
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentDueDate.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentDueDate", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentDueDate.Location = new System.Drawing.Point(93, 333);
+            this.textBoxSaveInvoiceAndGetPaymentDueDate.Name = "textBoxSaveInvoiceAndGetPaymentDueDate";
+            this.textBoxSaveInvoiceAndGetPaymentDueDate.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentDueDate.TabIndex = 31;
+            // 
+            // label39
+            // 
+            this.label39.AutoSize = true;
+            this.label39.Location = new System.Drawing.Point(8, 336);
+            this.label39.Name = "label39";
+            this.label39.Size = new System.Drawing.Size(53, 13);
+            this.label39.TabIndex = 32;
+            this.label39.Text = "Due Date";
+            // 
+            // buttonSaveInvoiceAndGetPaymentSendRequest
+            // 
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.Location = new System.Drawing.Point(127, 418);
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.Name = "buttonSaveInvoiceAndGetPaymentSendRequest";
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.TabIndex = 8;
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.Text = "Send Request";
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.UseVisualStyleBackColor = true;
+            this.buttonSaveInvoiceAndGetPaymentSendRequest.Click += new System.EventHandler(this.buttonSaveInvoiceAndGetPaymentSendRequest_Click);
+            // 
+            // textBoxSaveInvoiceAndGetPaymentCardCvv
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentCardCvv.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCardCvv", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentCardCvv.Location = new System.Drawing.Point(299, 307);
+            this.textBoxSaveInvoiceAndGetPaymentCardCvv.Name = "textBoxSaveInvoiceAndGetPaymentCardCvv";
+            this.textBoxSaveInvoiceAndGetPaymentCardCvv.Size = new System.Drawing.Size(35, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCardCvv.TabIndex = 29;
+            // 
+            // label12
+            // 
+            this.label12.AutoSize = true;
+            this.label12.Location = new System.Drawing.Point(240, 310);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(53, 13);
+            this.label12.TabIndex = 30;
+            this.label12.Text = "Card CVV";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentCardMonth
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentCardMonth.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCardMonth", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentCardMonth.Location = new System.Drawing.Point(93, 307);
+            this.textBoxSaveInvoiceAndGetPaymentCardMonth.Name = "textBoxSaveInvoiceAndGetPaymentCardMonth";
+            this.textBoxSaveInvoiceAndGetPaymentCardMonth.Size = new System.Drawing.Size(25, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCardMonth.TabIndex = 27;
+            // 
+            // label21
+            // 
+            this.label21.AutoSize = true;
+            this.label21.Location = new System.Drawing.Point(8, 310);
+            this.label21.Name = "label21";
+            this.label21.Size = new System.Drawing.Size(62, 13);
+            this.label21.TabIndex = 28;
+            this.label21.Text = "Card Month";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentCardYear
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentCardYear.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCardYear", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentCardYear.Location = new System.Drawing.Point(184, 307);
+            this.textBoxSaveInvoiceAndGetPaymentCardYear.Name = "textBoxSaveInvoiceAndGetPaymentCardYear";
+            this.textBoxSaveInvoiceAndGetPaymentCardYear.Size = new System.Drawing.Size(50, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCardYear.TabIndex = 25;
+            // 
+            // label23
+            // 
+            this.label23.AutoSize = true;
+            this.label23.Location = new System.Drawing.Point(124, 310);
+            this.label23.Name = "label23";
+            this.label23.Size = new System.Drawing.Size(54, 13);
+            this.label23.TabIndex = 26;
+            this.label23.Text = "Card Year";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentCardNumber
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentCardNumber.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCardNumber", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentCardNumber.Location = new System.Drawing.Point(93, 281);
+            this.textBoxSaveInvoiceAndGetPaymentCardNumber.Name = "textBoxSaveInvoiceAndGetPaymentCardNumber";
+            this.textBoxSaveInvoiceAndGetPaymentCardNumber.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCardNumber.TabIndex = 23;
+            // 
+            // label26
+            // 
+            this.label26.AutoSize = true;
+            this.label26.Location = new System.Drawing.Point(8, 284);
+            this.label26.Name = "label26";
+            this.label26.Size = new System.Drawing.Size(69, 13);
+            this.label26.TabIndex = 24;
+            this.label26.Text = "Card Number";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentPostalCode
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentPostalCode.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentPostalCode", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentPostalCode.Location = new System.Drawing.Point(93, 255);
+            this.textBoxSaveInvoiceAndGetPaymentPostalCode.Name = "textBoxSaveInvoiceAndGetPaymentPostalCode";
+            this.textBoxSaveInvoiceAndGetPaymentPostalCode.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentPostalCode.TabIndex = 21;
+            // 
+            // label27
+            // 
+            this.label27.AutoSize = true;
+            this.label27.Location = new System.Drawing.Point(8, 258);
+            this.label27.Name = "label27";
+            this.label27.Size = new System.Drawing.Size(61, 13);
+            this.label27.TabIndex = 22;
+            this.label27.Text = "PostalCode";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentState
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentState.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentState", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentState.Location = new System.Drawing.Point(200, 229);
+            this.textBoxSaveInvoiceAndGetPaymentState.Name = "textBoxSaveInvoiceAndGetPaymentState";
+            this.textBoxSaveInvoiceAndGetPaymentState.Size = new System.Drawing.Size(134, 20);
+            this.textBoxSaveInvoiceAndGetPaymentState.TabIndex = 19;
+            // 
+            // label28
+            // 
+            this.label28.AutoSize = true;
+            this.label28.Location = new System.Drawing.Point(162, 232);
+            this.label28.Name = "label28";
+            this.label28.Size = new System.Drawing.Size(32, 13);
+            this.label28.TabIndex = 20;
+            this.label28.Text = "State";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentCountry
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentCountry.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCountry", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentCountry.Location = new System.Drawing.Point(93, 229);
+            this.textBoxSaveInvoiceAndGetPaymentCountry.Name = "textBoxSaveInvoiceAndGetPaymentCountry";
+            this.textBoxSaveInvoiceAndGetPaymentCountry.Size = new System.Drawing.Size(63, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCountry.TabIndex = 17;
+            // 
+            // label29
+            // 
+            this.label29.AutoSize = true;
+            this.label29.Location = new System.Drawing.Point(8, 232);
+            this.label29.Name = "label29";
+            this.label29.Size = new System.Drawing.Size(43, 13);
+            this.label29.TabIndex = 18;
+            this.label29.Text = "Country";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentStreet2
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentStreet2.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentStreet2", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentStreet2.Location = new System.Drawing.Point(93, 202);
+            this.textBoxSaveInvoiceAndGetPaymentStreet2.Name = "textBoxSaveInvoiceAndGetPaymentStreet2";
+            this.textBoxSaveInvoiceAndGetPaymentStreet2.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentStreet2.TabIndex = 15;
+            // 
+            // label30
+            // 
+            this.label30.AutoSize = true;
+            this.label30.Location = new System.Drawing.Point(8, 205);
+            this.label30.Name = "label30";
+            this.label30.Size = new System.Drawing.Size(41, 13);
+            this.label30.TabIndex = 16;
+            this.label30.Text = "Street2";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentStreet1
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentStreet1.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentStreet1", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentStreet1.Location = new System.Drawing.Point(93, 176);
+            this.textBoxSaveInvoiceAndGetPaymentStreet1.Name = "textBoxSaveInvoiceAndGetPaymentStreet1";
+            this.textBoxSaveInvoiceAndGetPaymentStreet1.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentStreet1.TabIndex = 13;
+            // 
+            // label31
+            // 
+            this.label31.AutoSize = true;
+            this.label31.Location = new System.Drawing.Point(8, 179);
+            this.label31.Name = "label31";
+            this.label31.Size = new System.Drawing.Size(41, 13);
+            this.label31.TabIndex = 14;
+            this.label31.Text = "Street1";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentPhone
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentPhone.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentPhone", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentPhone.Location = new System.Drawing.Point(93, 150);
+            this.textBoxSaveInvoiceAndGetPaymentPhone.Name = "textBoxSaveInvoiceAndGetPaymentPhone";
+            this.textBoxSaveInvoiceAndGetPaymentPhone.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentPhone.TabIndex = 11;
+            // 
+            // label32
+            // 
+            this.label32.AutoSize = true;
+            this.label32.Location = new System.Drawing.Point(8, 153);
+            this.label32.Name = "label32";
+            this.label32.Size = new System.Drawing.Size(38, 13);
+            this.label32.TabIndex = 12;
+            this.label32.Text = "Phone";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentCity
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentCity.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentCity", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentCity.Location = new System.Drawing.Point(93, 124);
+            this.textBoxSaveInvoiceAndGetPaymentCity.Name = "textBoxSaveInvoiceAndGetPaymentCity";
+            this.textBoxSaveInvoiceAndGetPaymentCity.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentCity.TabIndex = 9;
+            // 
+            // label34
+            // 
+            this.label34.AutoSize = true;
+            this.label34.Location = new System.Drawing.Point(8, 127);
+            this.label34.Name = "label34";
+            this.label34.Size = new System.Drawing.Size(24, 13);
+            this.label34.TabIndex = 10;
+            this.label34.Text = "City";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentLastName
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentLastName.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentLastName", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentLastName.Location = new System.Drawing.Point(93, 97);
+            this.textBoxSaveInvoiceAndGetPaymentLastName.Name = "textBoxSaveInvoiceAndGetPaymentLastName";
+            this.textBoxSaveInvoiceAndGetPaymentLastName.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentLastName.TabIndex = 7;
+            // 
+            // label35
+            // 
+            this.label35.AutoSize = true;
+            this.label35.Location = new System.Drawing.Point(8, 100);
+            this.label35.Name = "label35";
+            this.label35.Size = new System.Drawing.Size(58, 13);
+            this.label35.TabIndex = 8;
+            this.label35.Text = "Last Name";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentResponse
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentResponse.Dock = System.Windows.Forms.DockStyle.Right;
+            this.textBoxSaveInvoiceAndGetPaymentResponse.Location = new System.Drawing.Point(513, 16);
+            this.textBoxSaveInvoiceAndGetPaymentResponse.Multiline = true;
+            this.textBoxSaveInvoiceAndGetPaymentResponse.Name = "textBoxSaveInvoiceAndGetPaymentResponse";
+            this.textBoxSaveInvoiceAndGetPaymentResponse.ReadOnly = true;
+            this.textBoxSaveInvoiceAndGetPaymentResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
+            this.textBoxSaveInvoiceAndGetPaymentResponse.Size = new System.Drawing.Size(270, 460);
+            this.textBoxSaveInvoiceAndGetPaymentResponse.TabIndex = 6;
+            // 
+            // textBoxSaveInvoiceAndGetPaymentFirstName
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentFirstName.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentFirstName", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentFirstName.Location = new System.Drawing.Point(93, 71);
+            this.textBoxSaveInvoiceAndGetPaymentFirstName.Name = "textBoxSaveInvoiceAndGetPaymentFirstName";
+            this.textBoxSaveInvoiceAndGetPaymentFirstName.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentFirstName.TabIndex = 4;
+            // 
+            // label36
+            // 
+            this.label36.AutoSize = true;
+            this.label36.Location = new System.Drawing.Point(8, 74);
+            this.label36.Name = "label36";
+            this.label36.Size = new System.Drawing.Size(57, 13);
+            this.label36.TabIndex = 5;
+            this.label36.Text = "First Name";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentEmail
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentEmail.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentEmail", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentEmail.Location = new System.Drawing.Point(93, 45);
+            this.textBoxSaveInvoiceAndGetPaymentEmail.Name = "textBoxSaveInvoiceAndGetPaymentEmail";
+            this.textBoxSaveInvoiceAndGetPaymentEmail.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentEmail.TabIndex = 2;
+            // 
+            // label37
+            // 
+            this.label37.AutoSize = true;
+            this.label37.Location = new System.Drawing.Point(8, 48);
+            this.label37.Name = "label37";
+            this.label37.Size = new System.Drawing.Size(32, 13);
+            this.label37.TabIndex = 3;
+            this.label37.Text = "Email";
+            // 
+            // textBoxSaveInvoiceAndGetPaymentInvoiceDate
+            // 
+            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoiceAndGetPaymentInvoiceDate", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.Location = new System.Drawing.Point(93, 19);
+            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.Name = "textBoxSaveInvoiceAndGetPaymentInvoiceDate";
+            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.Size = new System.Drawing.Size(241, 20);
+            this.textBoxSaveInvoiceAndGetPaymentInvoiceDate.TabIndex = 0;
+            // 
+            // label38
+            // 
+            this.label38.AutoSize = true;
+            this.label38.Location = new System.Drawing.Point(8, 22);
+            this.label38.Name = "label38";
+            this.label38.Size = new System.Drawing.Size(68, 13);
+            this.label38.TabIndex = 1;
+            this.label38.Text = "Invoice Date";
+            // 
+            // tabPageSaveInvoicePayment
+            // 
+            this.tabPageSaveInvoicePayment.Controls.Add(this.groupBox9);
+            this.tabPageSaveInvoicePayment.Location = new System.Drawing.Point(4, 22);
+            this.tabPageSaveInvoicePayment.Name = "tabPageSaveInvoicePayment";
+            this.tabPageSaveInvoicePayment.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageSaveInvoicePayment.Size = new System.Drawing.Size(792, 485);
+            this.tabPageSaveInvoicePayment.TabIndex = 8;
+            this.tabPageSaveInvoicePayment.Text = "Save Invoice Payment";
+            this.tabPageSaveInvoicePayment.UseVisualStyleBackColor = true;
+            // 
+            // groupBox9
+            // 
+            this.groupBox9.Controls.Add(this.textBoxSaveInvoicePaymentNetwork);
+            this.groupBox9.Controls.Add(this.label22);
+            this.groupBox9.Controls.Add(this.textBoxSaveInvoicePaymentCoinCode);
+            this.groupBox9.Controls.Add(this.label24);
+            this.groupBox9.Controls.Add(this.textBoxSaveInvoicePaymentInvoiceId);
+            this.groupBox9.Controls.Add(this.label25);
+            this.groupBox9.Controls.Add(this.buttonSaveInvoicePaymentSendRequest);
+            this.groupBox9.Controls.Add(this.textBoxSaveInvoicePaymentResponse);
+            this.groupBox9.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.groupBox9.Location = new System.Drawing.Point(3, 3);
+            this.groupBox9.Name = "groupBox9";
+            this.groupBox9.Size = new System.Drawing.Size(786, 479);
+            this.groupBox9.TabIndex = 8;
+            this.groupBox9.TabStop = false;
+            this.groupBox9.Text = "Settings";
+            // 
+            // textBoxSaveInvoicePaymentNetwork
+            // 
+            this.textBoxSaveInvoicePaymentNetwork.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoicePaymentNetwork", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoicePaymentNetwork.Location = new System.Drawing.Point(105, 82);
+            this.textBoxSaveInvoicePaymentNetwork.Name = "textBoxSaveInvoicePaymentNetwork";
+            this.textBoxSaveInvoicePaymentNetwork.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSaveInvoicePaymentNetwork.TabIndex = 18;
+            // 
+            // label22
+            // 
+            this.label22.AutoSize = true;
+            this.label22.Location = new System.Drawing.Point(13, 85);
+            this.label22.Name = "label22";
+            this.label22.Size = new System.Drawing.Size(47, 13);
+            this.label22.TabIndex = 19;
+            this.label22.Text = "Network";
+            // 
+            // textBoxSaveInvoicePaymentCoinCode
+            // 
+            this.textBoxSaveInvoicePaymentCoinCode.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoicePaymentCoinCode", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoicePaymentCoinCode.Location = new System.Drawing.Point(105, 56);
+            this.textBoxSaveInvoicePaymentCoinCode.Name = "textBoxSaveInvoicePaymentCoinCode";
+            this.textBoxSaveInvoicePaymentCoinCode.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSaveInvoicePaymentCoinCode.TabIndex = 16;
+            // 
+            // label24
+            // 
+            this.label24.AutoSize = true;
+            this.label24.Location = new System.Drawing.Point(13, 59);
+            this.label24.Name = "label24";
+            this.label24.Size = new System.Drawing.Size(56, 13);
+            this.label24.TabIndex = 17;
+            this.label24.Text = "Coin Code";
+            // 
+            // textBoxSaveInvoicePaymentInvoiceId
+            // 
+            this.textBoxSaveInvoicePaymentInvoiceId.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoicePaymentInvoiceId", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoicePaymentInvoiceId.Location = new System.Drawing.Point(105, 30);
+            this.textBoxSaveInvoicePaymentInvoiceId.Name = "textBoxSaveInvoicePaymentInvoiceId";
+            this.textBoxSaveInvoicePaymentInvoiceId.Size = new System.Drawing.Size(234, 20);
+            this.textBoxSaveInvoicePaymentInvoiceId.TabIndex = 14;
+            // 
+            // label25
+            // 
+            this.label25.AutoSize = true;
+            this.label25.Location = new System.Drawing.Point(13, 33);
+            this.label25.Name = "label25";
+            this.label25.Size = new System.Drawing.Size(54, 13);
+            this.label25.TabIndex = 15;
+            this.label25.Text = "Invoice Id";
+            // 
+            // buttonSaveInvoicePaymentSendRequest
+            // 
+            this.buttonSaveInvoicePaymentSendRequest.Location = new System.Drawing.Point(42, 122);
+            this.buttonSaveInvoicePaymentSendRequest.Name = "buttonSaveInvoicePaymentSendRequest";
+            this.buttonSaveInvoicePaymentSendRequest.Size = new System.Drawing.Size(234, 29);
+            this.buttonSaveInvoicePaymentSendRequest.TabIndex = 9;
+            this.buttonSaveInvoicePaymentSendRequest.Text = "Send Request";
+            this.buttonSaveInvoicePaymentSendRequest.UseVisualStyleBackColor = true;
+            this.buttonSaveInvoicePaymentSendRequest.Click += new System.EventHandler(this.buttonSaveInvoicePaymentSendRequest_Click);
+            // 
+            // textBoxSaveInvoicePaymentResponse
+            // 
+            this.textBoxSaveInvoicePaymentResponse.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.bsSettings, "SaveInvoicePaymentResponse", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.textBoxSaveInvoicePaymentResponse.Dock = System.Windows.Forms.DockStyle.Right;
+            this.textBoxSaveInvoicePaymentResponse.Location = new System.Drawing.Point(351, 16);
+            this.textBoxSaveInvoicePaymentResponse.Multiline = true;
+            this.textBoxSaveInvoicePaymentResponse.Name = "textBoxSaveInvoicePaymentResponse";
+            this.textBoxSaveInvoicePaymentResponse.ReadOnly = true;
+            this.textBoxSaveInvoicePaymentResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
+            this.textBoxSaveInvoicePaymentResponse.Size = new System.Drawing.Size(432, 460);
+            this.textBoxSaveInvoicePaymentResponse.TabIndex = 6;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1094,8 +1724,9 @@
             this.Controls.Add(this.tabControl1);
             this.Controls.Add(this.buttonSaveSettings);
             this.Controls.Add(this.groupBox1);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Name = "Form1";
-            this.Text = "Form1";
+            this.Text = "Payment Gateway Tester";
             ((System.ComponentModel.ISupportInitialize)(this.bsSettings)).EndInit();
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
@@ -1106,6 +1737,9 @@
             this.tabPageSettleCharge.ResumeLayout(false);
             this.groupBox3.ResumeLayout(false);
             this.groupBox3.PerformLayout();
+            this.tabPageGetRefundDetails.ResumeLayout(false);
+            this.groupBox7.ResumeLayout(false);
+            this.groupBox7.PerformLayout();
             this.tabPageCreateRefund.ResumeLayout(false);
             this.groupBox4.ResumeLayout(false);
             this.groupBox4.PerformLayout();
@@ -1115,6 +1749,13 @@
             this.tabPageSetData.ResumeLayout(false);
             this.groupBox6.ResumeLayout(false);
             this.groupBox6.PerformLayout();
+            this.tabPageSaveInvoiceAndGetPayment.ResumeLayout(false);
+            this.groupBox8.ResumeLayout(false);
+            this.groupBox8.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.saveInvoiceAndGetPaymentItemsBindingSource)).EndInit();
+            this.tabPageSaveInvoicePayment.ResumeLayout(false);
+            this.groupBox9.ResumeLayout(false);
+            this.groupBox9.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -1174,8 +1815,6 @@
         private System.Windows.Forms.Label label33;
         private System.Windows.Forms.GroupBox groupBox4;
         private System.Windows.Forms.TextBox textBoxCreateRefundResponse;
-        private System.Windows.Forms.TextBox textBoxCreateRefundAmount;
-        private System.Windows.Forms.Label label47;
         private System.Windows.Forms.TextBox textBoxCreateRefundChargeId;
         private System.Windows.Forms.Label label48;
         private System.Windows.Forms.GroupBox groupBox5;
@@ -1217,6 +1856,65 @@
         private System.Windows.Forms.Button buttonCreateRefundSendRequest;
         private System.Windows.Forms.Button buttonGetDataSendRequest;
         private System.Windows.Forms.Button buttonSetDataSendRequest;
+        private System.Windows.Forms.TabPage tabPageGetRefundDetails;
+        private System.Windows.Forms.GroupBox groupBox7;
+        private System.Windows.Forms.Button buttonGetRefundDetailsSendRequest;
+        private System.Windows.Forms.TextBox textBoxGetRefundDetailsResponse;
+        private System.Windows.Forms.TextBox textBoxGetRefundDetailsChargeId;
+        private System.Windows.Forms.Label label20;
+        private System.Windows.Forms.TabPage tabPageSaveInvoiceAndGetPayment;
+        private System.Windows.Forms.TabPage tabPageSaveInvoicePayment;
+        private System.Windows.Forms.GroupBox groupBox9;
+        private System.Windows.Forms.Button buttonSaveInvoicePaymentSendRequest;
+        private System.Windows.Forms.TextBox textBoxSaveInvoicePaymentResponse;
+        private System.Windows.Forms.TextBox textBoxSaveInvoicePaymentNetwork;
+        private System.Windows.Forms.Label label22;
+        private System.Windows.Forms.TextBox textBoxSaveInvoicePaymentCoinCode;
+        private System.Windows.Forms.Label label24;
+        private System.Windows.Forms.TextBox textBoxSaveInvoicePaymentInvoiceId;
+        private System.Windows.Forms.Label label25;
+        private System.Windows.Forms.GroupBox groupBox8;
+        private System.Windows.Forms.Button buttonSaveInvoiceAndGetPaymentSendRequest;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentCardCvv;
+        private System.Windows.Forms.Label label12;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentCardMonth;
+        private System.Windows.Forms.Label label21;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentCardYear;
+        private System.Windows.Forms.Label label23;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentCardNumber;
+        private System.Windows.Forms.Label label26;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentPostalCode;
+        private System.Windows.Forms.Label label27;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentState;
+        private System.Windows.Forms.Label label28;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentCountry;
+        private System.Windows.Forms.Label label29;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentStreet2;
+        private System.Windows.Forms.Label label30;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentStreet1;
+        private System.Windows.Forms.Label label31;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentPhone;
+        private System.Windows.Forms.Label label32;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentCity;
+        private System.Windows.Forms.Label label34;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentLastName;
+        private System.Windows.Forms.Label label35;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentResponse;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentFirstName;
+        private System.Windows.Forms.Label label36;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentEmail;
+        private System.Windows.Forms.Label label37;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentInvoiceDate;
+        private System.Windows.Forms.Label label38;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentExpirationDate;
+        private System.Windows.Forms.Label label40;
+        private System.Windows.Forms.TextBox textBoxSaveInvoiceAndGetPaymentDueDate;
+        private System.Windows.Forms.Label label39;
+        private System.Windows.Forms.Label label41;
+        private System.Windows.Forms.ListBox listBoxSaveInvoiceAndGetPaymentItems;
+        private System.Windows.Forms.BindingSource saveInvoiceAndGetPaymentItemsBindingSource;
+        private System.Windows.Forms.Button buttonSaveInvoiceAndGetPaymentRemoveItem;
+        private System.Windows.Forms.Button buttonSaveInvoiceAndGetPaymentAddItem;
     }
 }
 

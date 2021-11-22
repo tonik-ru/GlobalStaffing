@@ -1,9 +1,16 @@
-﻿using System.Xml.Serialization;
+﻿using PaymentGatewayTester.Models;
+using System.Collections.Generic;
+using System.Xml.Serialization;
 
 namespace PaymentGatewayTester
 {
     public class Settings
     {
+        public Settings()
+        {
+            SaveInvoiceAndGetPaymentItems = new List<InvoiceItem>();
+        }
+
 
         #region Settings
 
@@ -41,10 +48,16 @@ namespace PaymentGatewayTester
 
         #endregion
 
+        #region Get Refund Details
+
+        public string GetRefundDetailsChargeId { get; set; }
+        [XmlIgnore] public string GetRefundDetailsResponse { get; set; }
+
+        #endregion
+
         #region Create Refund
 
         public string CreateRefundChargeId { get; set; }
-        public string CreateRefundAmount { get; set; }
         [XmlIgnore] public string CreateRefundResponse { get; set; }
 
         #endregion
@@ -76,5 +89,38 @@ namespace PaymentGatewayTester
 
         #endregion
 
+        #region Save Invoice And Get Payment
+
+        public string SaveInvoiceAndGetPaymentFirstName { get; set; }
+        public string SaveInvoiceAndGetPaymentLastName { get; set; }
+        public string SaveInvoiceAndGetPaymentEmail { get; set; }
+        public string SaveInvoiceAndGetPaymentPhone { get; set; }
+        public string SaveInvoiceAndGetPaymentCity { get; set; }
+        public string SaveInvoiceAndGetPaymentStreet1 { get; set; }
+        public string SaveInvoiceAndGetPaymentStreet2 { get; set; }
+        public string SaveInvoiceAndGetPaymentCountry { get; set; }
+        public string SaveInvoiceAndGetPaymentState { get; set; }
+        public string SaveInvoiceAndGetPaymentPostalCode { get; set; }
+        public string SaveInvoiceAndGetPaymentCardNumber { get; set; }
+        public string SaveInvoiceAndGetPaymentCardYear { get; set; }
+        public string SaveInvoiceAndGetPaymentCardMonth { get; set; }
+        public string SaveInvoiceAndGetPaymentCardCvv { get; set; }
+        public string SaveInvoiceAndGetPaymentDueDate { get; set; }
+        public string SaveInvoiceAndGetPaymentInvoiceDate { get; set; }
+        public string SaveInvoiceAndGetPaymentExpirationDate { get; set; }
+        public List<InvoiceItem> SaveInvoiceAndGetPaymentItems { get; set; }
+        [XmlIgnore] public InvoiceItem SaveInvoiceAndGetPaymentSelectedItem { get; set; }
+        [XmlIgnore] public string SaveInvoiceAndGetPaymentResponse { get; set; }
+
+        #endregion
+
+        #region Save Invoice Payment
+
+        public int SaveInvoicePaymentInvoiceId { get; set; }
+        public string SaveInvoicePaymentCoinCode { get; set; }
+        public string SaveInvoicePaymentNetwork { get; set; }
+        [XmlIgnore] public string SaveInvoicePaymentResponse { get; set; }
+
+        #endregion
     }
 }

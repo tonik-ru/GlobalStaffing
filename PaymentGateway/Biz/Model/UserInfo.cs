@@ -10,5 +10,7 @@
         public string Coin { get; set; }
         public string FiatCode { get; set; }
         public string ErrorMsg { get; set; }
+
+        public string WyreAccount { get; set; }
     }
 }

@@ -26,6 +26,8 @@ Public Class InvoiceV2
     Public Property markPaidDate As DateTime
 
     Public Sub New()
+        publicInvoiceID = Guid.NewGuid.ToString
+        publicURL = Common.Encrypt(publicInvoiceID)
     End Sub
     Public Sub New(FillDefault As Boolean)
         If FillDefault Then

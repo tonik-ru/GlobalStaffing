@@ -1,4 +1,7 @@
-﻿namespace PaymentGatewayTester.Models
+﻿using System;
+using System.Collections.Generic;
+
+namespace PaymentGatewayTester.Models
 {
     public class TestSettings
     {
@@ -7,6 +10,13 @@
             return Sett;
         }
 
+        public static InvoiceItem InvoiceItem => new InvoiceItem
+        {
+            Description = "Test Item 1",
+            Note = "Note 1",
+            Price = 10,
+            Qty = 1
+        };
 
         private Settings Sett => new Settings
         {
@@ -41,7 +51,29 @@
             SetDataCardNumber = "41111111111111",
             SetDataCardMonth = "11",
             SetDataCardYear = "2025",
-            SetDataCardCvv = "123"
+            SetDataCardCvv = "123",
+
+            SaveInvoiceAndGetPaymentInvoiceDate = $"{DateTime.Now}",
+            SaveInvoiceAndGetPaymentDueDate = $"{DateTime.Now.AddDays(1)}",
+            SaveInvoiceAndGetPaymentExpirationDate = $"{DateTime.Now.AddDays(2)}",
+            SaveInvoiceAndGetPaymentFirstName = "Igor",
+            SaveInvoiceAndGetPaymentLastName = "Soshkin",
+            SaveInvoiceAndGetPaymentEmail = "swtest@mt2015.com",
+            SaveInvoiceAndGetPaymentPhone = "+12027953213",
+            SaveInvoiceAndGetPaymentStreet1 = "65 Mayberry promenade",
+            SaveInvoiceAndGetPaymentCountry = "US",
+            SaveInvoiceAndGetPaymentCity = "Staten Island",
+            SaveInvoiceAndGetPaymentState = "NJ",
+            SaveInvoiceAndGetPaymentPostalCode = "10312",
+            SaveInvoiceAndGetPaymentCardNumber = "41111111111111",
+            SaveInvoiceAndGetPaymentCardMonth = "11",
+            SaveInvoiceAndGetPaymentCardYear = "2025",
+            SaveInvoiceAndGetPaymentCardCvv = "123",
+
+            SaveInvoiceAndGetPaymentItems = new List<InvoiceItem> {
+                new InvoiceItem {Description = "Test item 1", Price = 5.20, Qty = 1, Note = "Note 1"},
+                new InvoiceItem {Description = "Test item 2", Price = 7.30, Qty = 1, Note = "Note 2"}
+            }
         };
     }
 }

@@ -51,6 +51,8 @@
     <Compile Include="ApiClient.cs" />
     <Compile Include="JsonNetSerializer.cs" />
     <Compile Include="Model\AccountModelConverter.cs" />
+    <Compile Include="Model\CheckLimitsRequest.cs" />
+    <Compile Include="Model\CheckLimitsResponse.cs" />
     <Compile Include="Model\CreateAccountRequest.cs" />
     <Compile Include="Model\CreateApiKeyResponse.cs" />
     <Compile Include="Model\CreatePaymentMethodRequestV2.cs" />
@@ -62,6 +64,8 @@
     <Compile Include="Model\ErrorResponse.cs" />
     <Compile Include="Model\OrderInfo.cs" />
     <Compile Include="Model\ProcessCardRequest.cs" />
+    <Compile Include="Model\RefundOrderRequest.cs" />
+    <Compile Include="Model\RefundOrderResponse.cs" />
     <Compile Include="Model\TransferList.cs" />
     <Compile Include="Model\TransferRequest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
