@@ -349,7 +349,7 @@ Public Class PendingTransactionHandler
                                                                           x.intermediateID = tiID AndAlso
                                                                           x.reserveID = trID AndAlso
                                                                           x.investID = iID AndAlso
-                                                                          (x.Status OrElse x.Status Is Nothing) AndAlso
+                                                                          (x.Status Is Nothing OrElse x.Status) AndAlso
                                                                           (x.isGas = isGas OrElse x.fromAmount = amount) AndAlso
                                                                           x.fromCoinCode.ToLower = coin.CoinCode.ToLower AndAlso
                                                                           x.Network.ToLower = coin.Network.ToLower
@@ -2241,6 +2241,7 @@ Public Class PendingTransactionHandler
                                                                           .gasLimit = gasAmount,
                                                                           .gasPrice = gasPrice,
                                                                           .toWallet = T.toAddress,
+                                                                          .fromCoinCode = fromCoin.CoinCode,
                                                                           .Network = fromCoin.Network}
                                     T.Details.Add(detail)
                                 End If
