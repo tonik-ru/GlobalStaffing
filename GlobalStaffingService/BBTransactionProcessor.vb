@@ -104,7 +104,7 @@ Public Class BBTransactionProcessor
                 End If
             End If
             If amount > toCoinBalance Then
-                Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id, T.profileID).ConfigureAwait(False)
+                Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id, T.profileID, T.transactionSpeed).ConfigureAwait(False)
                 If list Is Nothing OrElse list.Count <> 1 Then
                     If list IsNot Nothing Then
                         For Each R In list
