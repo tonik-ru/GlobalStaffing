@@ -330,6 +330,8 @@
     //let searchBar;
     $: if (open) {
         document.addEventListener('click', documentClick, true);
+        document.addEventListener('keydown', documentKeydown, true);
+        
         firstOpen = true;
         if (search) {
             setTimeout(() => {
@@ -351,6 +353,7 @@
         }
         if (firstOpen) {
             document.removeEventListener('click', documentClick, true);
+            document.removeEventListener('keydown', documentKeydown, true);
         }
     }
     /* document event to detect clicks outside element, will close context menu */
@@ -382,6 +385,48 @@
             }
         } catch(ex){console.log(ex);
         }
+    }
+
+    const documentKeydown = event => {  
+        event.preventDefault();
+        // Enter key        
+        if (event.key == 'Enter') {
+            if (selectedItem) {
+                open = false;
+                destroyScrollBar();
+                dispatch('select');
+            }
+        }
+        // Escape key
+        if (event.key == 'Escape') {
+            open = false;
+            destroyScrollBar();
+            selectedItem = undefined;
+            selectedValue = undefined;
+        }
+        // Up key
+        if (event.key == 'ArrowUp') {
+            if(!selectedItem) {
+                selectedItem = items[0];
+            } else {
+                let prevItem = items.findIndex(i => i == selectedItem) - 1;
+                if (prevItem >= 0) {
+                    selectedItem = items[prevItem];
+                }
+            }
+        }
+        // Down key
+        if (event.key == 'ArrowDown') {
+            if(!selectedItem) {
+                selectedItem = items[0];
+            } else {
+                let nextItem = items.findIndex(i => i == selectedItem) + 1;
+                if (nextItem < items.length) {
+                    selectedItem = items[nextItem];
+                }
+            }
+        }
+
     }
 
     var scrollBar = undefined;
