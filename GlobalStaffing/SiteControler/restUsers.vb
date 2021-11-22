@@ -207,6 +207,7 @@ Public Class restUsers
                     Try
                         Dim k As kycView1 = CheckKYC()
                         If k Is Nothing Then
+                            output.lauc = Common.Encrypt(V.User.ID & "~" & V.ActiveCustomer.ID)
                             output.status = eLoginStatus.Success
                             If SessionBasket.WaitingURL = "" Then
                                 output.waitingURL = "/"
@@ -237,13 +238,25 @@ Public Class restUsers
                         V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserCriticalAlert)
                     End If
                 End If
-                output.lauc = Common.Encrypt(V.User.ID & "~" & V.ActiveCustomer.ID)
-                output.status = eLoginStatus.Success
-                If SessionBasket.WaitingURL = "" Then
-                    output.waitingURL = "/"
-                Else
-                    output.waitingURL = SessionBasket.WaitingURL
-                End If
+
+                Try
+                    Dim k As kycView1 = CheckKYC()
+                    If k Is Nothing Then
+                        output.lauc = Common.Encrypt(V.User.ID & "~" & V.ActiveCustomer.ID)
+                        output.status = eLoginStatus.Success
+                        If SessionBasket.WaitingURL = "" Then
+                            output.waitingURL = "/"
+                        Else
+                            output.waitingURL = SessionBasket.WaitingURL
+                        End If
+                    Else
+                        output.status = eLoginStatus.needKYC
+                        output.data = k
+                        output.lookup = KYCLookup()
+                    End If
+                Catch ex As gsException
+                    output.errors.Add(New DataItem() With {.ID = "critical", .Value = ex.Message})
+                End Try
             Else
                 'do nothing
                 output.status = eLoginStatus.Success
