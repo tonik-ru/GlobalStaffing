@@ -388,9 +388,9 @@
     }
 
     const documentKeydown = event => {  
-        event.preventDefault();
         // Enter key        
         if (event.key == 'Enter') {
+            event.preventDefault();
             if (selectedItem) {
                 open = false;
                 destroyScrollBar();
@@ -399,6 +399,7 @@
         }
         // Escape key
         if (event.key == 'Escape') {
+            event.preventDefault();
             open = false;
             destroyScrollBar();
             selectedItem = undefined;
@@ -406,6 +407,7 @@
         }
         // Up key
         if (event.key == 'ArrowUp') {
+            event.preventDefault();
             if(!selectedItem) {
                 selectedItem = items[0];
             } else {
@@ -417,6 +419,7 @@
         }
         // Down key
         if (event.key == 'ArrowDown') {
+            event.preventDefault();
             if(!selectedItem) {
                 selectedItem = items[0];
             } else {
