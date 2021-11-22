@@ -431,7 +431,6 @@
 
     var scrollBar = undefined;
     const createScrollBar = (node) => {
-        debugger
         if (items.length > 5 || (sharedItems != undefined && sharedItems.length > 5)) {
             if (isDesktop) {
                 import ('smooth-scrollbar').then(module=> {
