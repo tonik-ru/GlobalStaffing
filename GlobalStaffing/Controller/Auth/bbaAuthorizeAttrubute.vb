@@ -18,7 +18,11 @@ Namespace Controller.Auth
                     If (p.IsInRole("customer") OrElse p.IsInRole("viewCustomer")) AndAlso p.IsInRole("kycCustomer") Then
                         Return True
                     End If
-
+                Case "savekyc"
+                    'bypass kyc
+                    If p.IsInRole("customer") Then
+                        Return True
+                    End If
                 Case Else
                     'strict access
                     If p.IsInRole("customer") AndAlso p.IsInRole("kycCustomer") Then
