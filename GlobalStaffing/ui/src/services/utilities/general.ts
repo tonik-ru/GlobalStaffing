@@ -29,7 +29,7 @@ export let isProduction; // rollup replaces on compile
 
 const screenMobile = window.matchMedia("only screen and (max-width: 760px)").matches;
 const screenTablet = window.matchMedia("only screen and (min-width: 768px) and (max-width: 991px)").matches;
-const screenDesktop = window.matchMedia("only screen and (min-width: 992)").matches;
+const screenDesktop = window.matchMedia('(min-width: 992px)').matches;
 const isMobile = screenMobile && ('ontouchstart' in document.documentElement && navigator.userAgent.match(/Mobi/));
 const isTablet = screenTablet && ('ontouchstart' in document.documentElement && navigator.userAgent.match(/Mobi/));
 const isDesktop = screenDesktop && !navigator.userAgent.match(/Mobi/)
