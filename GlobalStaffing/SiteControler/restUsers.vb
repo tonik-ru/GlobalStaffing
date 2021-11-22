@@ -1265,4 +1265,181 @@ Public Class restUsers
 
         Return output
     End Function
+
+
+    Public Enum eAuthenticateRequest
+        System = 0
+        Force = 1
+        Skip = 2
+    End Enum
+
+    Friend Shared Function AuthenticationNeeded(Request As HttpRequestMessage, req As UserAuthonticationInput, EventName As String, fiatAmount As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As UserAuthonticationResult
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim output As New UserAuthonticationResult With {.success = False}
+
+        If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
+            output.errors.Add(New DataItem() With {.ID = "critical", .Value = "System is paused"})
+        ElseIf ActiveCustomer.ActiveStatus <> Customer.eActiveStatus.Active Then
+            output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Account is restricted"})
+        End If
+
+        If output.errors.Count = 0 Then
+            Dim dangerScore As Integer = SessionBasket.CurrentVisitor.DangerMgr.DangerScore(True, fiatAmount, EventName)
+
+            If Password = eAuthenticateRequest.System Then Password = eAuthenticateRequest.Skip
+            If twoFA = eAuthenticateRequest.System Then twoFA = If(ActiveUser.SecurityType = "2fa-pin" OrElse ActiveUser.SecurityType = "2fa", eAuthenticateRequest.Force, eAuthenticateRequest.Skip)
+            If Pin = eAuthenticateRequest.System Then Pin = If(ActiveUser.SecurityType = "2fa-pin" OrElse ActiveUser.SecurityType = "pin", eAuthenticateRequest.Force, eAuthenticateRequest.Skip)
+            If SMS = eAuthenticateRequest.System Then SMS = eAuthenticateRequest.Skip
+            If Email = eAuthenticateRequest.System Then Email = eAuthenticateRequest.Skip
+            If Questions = eAuthenticateRequest.System Then Questions = eAuthenticateRequest.Skip
+
+            If (Pin = eAuthenticateRequest.Force OrElse twoFA = eAuthenticateRequest.Force) AndAlso
+                SMS = eAuthenticateRequest.Skip AndAlso
+                Email = eAuthenticateRequest.Skip AndAlso
+                Questions = eAuthenticateRequest.Skip AndAlso
+                Password = eAuthenticateRequest.Skip Then
+
+                If ActiveUser.SecurityType = "none" Then
+                    output.success = True
+                    Return output
+                End If
+            End If
+
+            Dim verificationFlag As String = ""
+
+            If String.IsNullOrEmpty(EventName) = False AndAlso req.eventID = 0 Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim DT As DataTable
+                Dim pList = New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@createdBy", SessionBasket.CurrentVisitor.User.ID))
+                pList.Add(New SqlParameter("@typeID", 12))
+                pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                pList.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
+                pList.Add(New SqlParameter("@details", EventName))
+                pList.Add(New SqlParameter("@flag", 1))
+                pList.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                pList.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+                DT = DB.ExecuteDT(CN, "spSaveEventLog", pList.ToArray)
+                output.eventID = DT.Rows(0).Item("id")
+
+                ActiveUser.VerificationAttempts += 1
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.CurrentVisitor
+            ElseIf req.eventID > 0 Then
+                output.eventID = req.eventID
+            End If
+
+            If Email = eAuthenticateRequest.Force Then
+                verificationFlag = "email"
+            End If
+            If SMS = eAuthenticateRequest.Force Then
+                verificationFlag &= "phone"
+            End If
+
+            If (twoFA = eAuthenticateRequest.Force AndAlso req.twoFA = "") OrElse
+                (Pin = eAuthenticateRequest.Force AndAlso req.pin = "") OrElse
+                (SMS = eAuthenticateRequest.Force AndAlso req.sms = "") OrElse
+                (Email = eAuthenticateRequest.Force AndAlso req.email = "") OrElse
+                (Questions = eAuthenticateRequest.Force AndAlso req.q1 = "") OrElse
+                (Password = eAuthenticateRequest.Force AndAlso req.pass = "") Then
+
+
+                If verificationFlag <> "" Then
+                    If siteKyc.VerifyStart(ActiveUser.KYCid, verificationFlag) = False Then
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Error sending security code"})
+                    End If
+                End If
+
+                output.twoFA = (twoFA = eAuthenticateRequest.Force)
+                output.pin = (Pin = eAuthenticateRequest.Force)
+                output.sms = (SMS = eAuthenticateRequest.Force)
+                output.email = (Email = eAuthenticateRequest.Force)
+                output.question = (Questions = eAuthenticateRequest.Force)
+                output.pass = (Password = eAuthenticateRequest.Force)
+
+            Else
+
+                If Pin = eAuthenticateRequest.Force Then '"2fa-pin" 
+                    If ActiveUser.Pin = req.pin Then
+                        output.pin = True
+                    End If
+                Else
+                    output.pin = True
+                End If
+
+                If output.pin AndAlso twoFA = eAuthenticateRequest.Force Then '"2fa-pin"
+                    Dim errors = SessionBasket.TwoFA(req.twoFA)
+                    If errors.Count = 0 Then
+                        output.twoFA = True
+                    End If
+                End If
+
+                If output.twoFA AndAlso Password = eAuthenticateRequest.Force Then
+                    If ActiveUser.Password = req.pass Then
+                        output.pass = True
+                    End If
+                Else
+                    output.pass = True
+                End If
+
+                If output.pass AndAlso Email = eAuthenticateRequest.Force Then
+                    Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
+                    If kyc.EmailVerificationCode = req.email AndAlso kyc.VerificationDate.AddMinutes(5) >= Now Then
+                        output.email = True
+                    End If
+                Else
+                    output.email = True
+                End If
+
+                If output.email = True AndAlso SMS = eAuthenticateRequest.Force Then
+                    Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
+                    If kyc.MobileVerificationCode = req.sms OrElse kyc.VerificationDate.AddMinutes(5) >= Now Then
+                        output.sms = True
+                    End If
+                Else
+                    output.sms = True
+                End If
+
+                If output.sms = True AndAlso Questions = eAuthenticateRequest.Force Then
+                    If ActiveUser.SecretQuestions(0).Value.ToLower.Trim = req.q1.ToLower.Trim AndAlso
+                                ActiveUser.SecretQuestions(1).Value.ToLower.Trim = req.q2.ToLower.Trim OrElse
+                                ActiveUser.SecretQuestions(2).Value.ToLower.Trim = req.q3.ToLower.Trim Then
+                        output.sms = True
+                    End If
+                Else
+                    output.sms = True
+                End If
+
+                If output.pin AndAlso output.twoFA AndAlso output.pass AndAlso output.email AndAlso output.sms Then
+                    output.success = True
+                End If
+
+                If output.success Then
+                    If output.eventID > 0 Then
+                        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                        Dim pList = New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@id", output.eventID))
+                        pList.Add(New SqlParameter("@flag", 0))
+                        DB.ExecuteDT(CN, "spSaveEventLog", pList.ToArray)
+
+                        ActiveUser.VerificationAttempts -= 1
+                        SessionBasket.CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                    End If
+                Else
+                    If output.eventID > 0 Then
+                        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                        Dim pList = New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@id", output.eventID))
+                        pList.Add(New SqlParameter("@flag", 2))
+                        DB.ExecuteDT(CN, "spSaveEventLog", pList.ToArray)
+                    End If
+                End If
+            End If
+        End If
+
+        Return output
+    End Function
 End Class

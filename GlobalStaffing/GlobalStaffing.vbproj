@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1058,6 +1055,11 @@
     <Compile Include="Controller\Objects\Dto\TransactionViewBank.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewQBO.vb" />
     <Compile Include="Controller\Objects\Dto\twoFA.vb" />
+    <Compile Include="Controller\Objects\Dto\UserAuthonticationInput.vb" />
+    <Compile Include="Controller\Objects\Dto\UserAuthonticationResult.vb" />
+    <Compile Include="Controller\Objects\Dto\WalletExportInput.vb" />
+    <Compile Include="Controller\Objects\Dto\WalletExportResult.vb" />
+    <Compile Include="Controller\Objects\Dto\WyreBankPaymentMethodInput.vb" />
     <Compile Include="Controller\Objects\GiftCard.vb" />
     <Compile Include="Controller\GiftCards\BitPayGiftCardProvider.vb" />
     <Compile Include="Controller\GiftCards\BitrefillGiftCardProvider.vb" />

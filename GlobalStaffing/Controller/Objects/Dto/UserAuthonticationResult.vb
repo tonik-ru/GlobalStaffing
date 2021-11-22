@@ -1,0 +1,14 @@
+﻿Public Class UserAuthonticationResult
+    'below are instructions to show  if eventID = 0
+    'when eventID > 0 below are response of which part validated or failed
+    Public Property twoFA As Boolean
+    Public Property pin As Boolean
+    Public Property sms As Boolean
+    Public Property email As Boolean
+    Public Property question As Boolean
+    Public Property pass As Boolean
+
+    Public Property eventID As Integer
+    Public Property success As Boolean
+    Public Property errors As List(Of DataItem)
+End Class

@@ -340,6 +340,27 @@ Public Class SiteController
     Public Function getDebitCards(<FromBody> req As getDebitCardsInput) As HttpResponseMessage
         Return restAccounts.getDebitCards(Request, req)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveApp(<FromBody> req As SaveAppInput) As HttpResponseMessage
+        Return restAccounts.SaveApp(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function wyreBankPaymentMethod(<FromBody> req As WyreBankPaymentMethodInput) As HttpResponseMessage
+        Return restAccounts.WyreBankPaymentMethod(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function walletExport(<FromBody> req As WalletExportInput) As HttpResponseMessage
+        Return restAccounts.WalletExport(Request, req)
+    End Function
+
+
+
 #End Region
 
 #Region "Deposits"

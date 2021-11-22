@@ -509,6 +509,153 @@ Public Class restAccounts
         Return res
     End Function
 
+    Public Shared Function WyreBankPaymentMethod(Request As HttpRequestMessage, req As WyreBankPaymentMethodInput) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+
+        If req.beneficiaryType = 0 Then 'individual
+            If String.IsNullOrEmpty(req.firstNameOnAccount) Then errors.Add(New DataItem With {.ID = "txtWireFirst", .Value = "First Name is required"})
+            If String.IsNullOrEmpty(req.lastNameOnAccount) Then errors.Add(New DataItem With {.ID = "txtWireLast", .Value = "Last Name Is required"})
+            If String.IsNullOrEmpty(req.beneficiaryPhoneNumber) Then errors.Add(New DataItem With {.ID = "txtWirePhone", .Value = "Phone is required"})
+        Else ' corporate
+            If String.IsNullOrEmpty(req.beneficiaryCompanyName) Then errors.Add(New DataItem With {.ID = "txtWireCompany", .Value = "Company is required"})
+            If String.IsNullOrEmpty(req.beneficiaryEinTin) Then errors.Add(New DataItem With {.ID = "txtWireEIN", .Value = "EIN is required"})
+            If String.IsNullOrEmpty(req.beneficiaryLandlineNumber) Then errors.Add(New DataItem With {.ID = "txtWireLandPhone", .Value = "Landline is required"})
+            If String.IsNullOrEmpty(req.beneficiaryEmailAddress) Then errors.Add(New DataItem With {.ID = "txtWireEmail", .Value = "Email is required"})
+        End If
+
+        If String.IsNullOrEmpty(req.accountNumber) Then errors.Add(New DataItem With {.ID = "txtWireAccount", .Value = "Account # is required"})
+        If String.IsNullOrEmpty(req.routingNumber) Then errors.Add(New DataItem With {.ID = "txtWireRouting", .Value = "Routing # is required"})
+
+        If errors.Count = 0 Then
+            'Dim ExchangeID As ExchangeService.Exchange = Val(ReqParams("cboExchange"))
+            'If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
+            '    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+            '    Dim list As New List(Of SqlParameter)
+
+            '    list.Add(New SqlParameter("@appID", ReqParams("id")))
+            '    list.Add(New SqlParameter("@BeneficiaryType", ReqParams("cboWireType")))
+            '    list.Add(New SqlParameter("@FirstNameOnAccount", ReqParams("txtWireFirst")))
+            '    list.Add(New SqlParameter("@LastNameOnAccount", ReqParams("txtWireLast")))
+            '    list.Add(New SqlParameter("@BeneficiaryCompanyName", ReqParams("txtWireCompany")))
+            '    list.Add(New SqlParameter("@Country", ReqParams("cboWireCountry")))
+            '    list.Add(New SqlParameter("@BeneficiaryName", ReqParams("txtWireName")))
+            '    list.Add(New SqlParameter("@BeneficiaryAddress", ReqParams("txtWireAddress")))
+            '    list.Add(New SqlParameter("@BeneficiaryAddress2", ReqParams("txtWireAddress2")))
+            '    list.Add(New SqlParameter("@BeneficiaryCity", ReqParams("txtWireCity")))
+            '    list.Add(New SqlParameter("@BeneficiaryEinTin", ReqParams("txtWireEIN")))
+            '    list.Add(New SqlParameter("@BeneficiaryPhoneNumber", ReqParams("txtWirePhone")))
+            '    list.Add(New SqlParameter("@BeneficiaryLandlineNumber", ReqParams("txtWireLandPhone")))
+            '    list.Add(New SqlParameter("@BeneficiaryEmailAddress", ReqParams("txtWireEmail")))
+            '    list.Add(New SqlParameter("@Currency", ReqParams("cboWireCurrency")))
+            '    list.Add(New SqlParameter("@AccountNumber", ReqParams("txtWireAccount")))
+            '    list.Add(New SqlParameter("@RoutingNumber", ReqParams("txtWireRouting")))
+            '    list.Add(New SqlParameter("@AccountType", ReqParams("cboWireAccount")))
+            '    list.Add(New SqlParameter("@SwiftBic", ReqParams("txtWireSwift")))
+
+            '    Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveWithdrawBank", list.ToArray)
+            '    SessionBasket.ResetExchangeBankAccounts(ReqParams("id"))
+            'Else 'sendwyre internal
+            Dim secretKey As String
+            If String.IsNullOrEmpty(req.secretKey) = False Then
+                secretKey = req.secretKey
+            Else
+                Dim vault As New VaultClient.DataManager(Nothing) With {
+                                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & req.appID)
+                secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("secretKeyID")))
+            End If
+
+            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim r As New ExchangeService.CreatePaymentMethodRequest
+            Dim p As New ExchangeService.BankPaymentMethodInfo
+            r.PaymentMethod = p
+            p.BeneficiaryType = req.beneficiaryType
+            p.FirstNameOnAccount = req.firstNameOnAccount
+            p.LastNameOnAccount = req.lastNameOnAccount
+            p.BeneficiaryCompanyName = req.beneficiaryCompanyName
+            p.Country = req.country
+            p.BeneficiaryName = req.beneficiaryName
+            p.BeneficiaryAddress = req.beneficiaryAddress
+            p.BeneficiaryAddress2 = req.beneficiaryAddress2
+            p.BeneficiaryCity = req.beneficiaryCity
+
+            p.BeneficiaryEinTin = req.beneficiaryEinTin
+            p.BeneficiaryPhoneNumber = req.beneficiaryPhoneNumber
+            p.BeneficiaryLandlineNumber = req.beneficiaryLandlineNumber
+            p.BeneficiaryEmailAddress = req.beneficiaryEmailAddress
+            p.Currency = req.currency
+            p.AccountNumber = req.accountNumber
+            p.RoutingNumber = req.routingNumber
+            p.AccountType = req.accountType
+            p.SwiftBic = req.swiftBic
+
+            Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, req.proxyID, True)
+
+            r.Proxy = New ExchangeService.ProxyAccount With {.RawData = proxy}
+            r.ExchangeAccount = New ExchangeService.ExchangeApi With {.ApiKey = req.apiKey, .ApiSecret = secretKey}
+
+            client.CreateSendWyrePaymentMethod(r)
+            SessionBasket.ResetExchangeBankAccounts(req.apiKey)
+            ' End If
+        End If
+
+        Dim res As HttpResponseMessage = If(errors.Count > 0, Net.HttpStatusCode.Ambiguous, Request.CreateResponse(Net.HttpStatusCode.OK))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function WalletExport(Request As HttpRequestMessage, req As WalletExportInput) As HttpResponseMessage
+        If req.Authontication Is Nothing Then
+            Throw New Exception("Authontication is missing")
+        End If
+
+        Dim output As New WalletExportResult
+
+        Dim auth = restUsers.AuthenticationNeeded(Request, req.Authontication, "walletExport", 0, "Wallet Export", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        output.Authontication = auth
+
+        If auth.success Then
+            Dim vault As New VaultClient.DataManager(Nothing) With {
+                                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            Dim R As DataRow = SessionBasket.Apps.Select("id = " & req.id)(0)
+
+            output.address = R("bankID").ToString
+            output.key = vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID")))
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            Dim DT As DataTable
+            params.Add(New SqlParameter("@createdBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@typeID", 7))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@appID", R("id")))
+            params.Add(New SqlParameter("@details", ""))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+            DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
+
+            params.Clear()
+            params.Add(New SqlParameter("@id", req.id))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@groupID", 0))
+            params.Add(New SqlParameter("@secretKeyExposedDate", Now))
+            params.Add(New SqlParameter("@secretKeyExposedBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+            DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     '--------------------------------
     Private Shared Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As List(Of LookupItem)
         Dim output As New List(Of LookupItem)
