@@ -36,6 +36,7 @@ Public Class CoinRates
             Try
                 Using client = New Net.WebClient()
                     Dim url As String = "https://api.binance.com/api/v1/ticker/allBookTickers"
+                    Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
 
                     Dim lookup = client.DownloadStringTaskAsync(url)
                     Dim delay = Task.Delay(30000)

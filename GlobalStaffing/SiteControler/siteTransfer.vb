@@ -1300,7 +1300,7 @@ Public Class siteTransfer
                 Dim activeNetwork = networks.FirstOrDefault(Function(x) x.Value4 = "True")
                 Dim an = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = activeNetwork.ID)
                 html.Append("<span class='netChoice_sp'>
-                            <div class='netChoice_n' data-id='" & activeNetwork.ID & "'><span>" & an.Value & " (" & activeNetwork.ID & ")</span></div>" &
+                            <div class='netChoice_n' data-id='" & activeNetwork.ID & "'><span>" & an.Value & " (" & activeNetwork.ID & ")</span><span>" & an.Value & "</span></div>" &
                             If(activeNetwork.Value > 0, "<span>Save: " & activeNetwork.Value & "</span>", "") & "
                         </span>")
                 html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
@@ -1310,11 +1310,11 @@ Public Class siteTransfer
                     an = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = N.ID)
                     html.Append("
                         <span class='gs_cm_item netChoice_sp" & If(N.Value4 = "True", " active", "") & "' value='" & N.ID & "'>
-                            <div class='netChoice_n' data-id='" & N.ID & "'><span>" & an.Value & " (" & N.ID & ")</span></div>" &
+                            <div class='netChoice_n' data-id='" & N.ID & "'><span>" & an.Value & " (" & N.ID & ")</span><span>" & an.Value & "</span></div>" &
                             If(N.Value > 0, "<span class='netChoice_s'>Save: " & N.Value & "</span>", "") & "
                         </span>
                     ")
-                    options &= ("<option value='" & N.Value & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & N.ID & "'>" & N.Value & "</Option>")
+                    options &= ("<option value='" & N.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & N.ID & "'>" & N.Value & "</Option>")
                     count += 1
                 Next
                 html.Append("</div>")
