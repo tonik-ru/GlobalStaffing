@@ -1143,7 +1143,7 @@ Public Class PendingTransactionHandler
                                     toAddress = info.ip.entryWalletBTC
                                 End If
 
-                                Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, amount)
+                                Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, amount, False)
                                 Dim status = Await bp.Process().ConfigureAwait(False)
                                 If status = eTransactionStatus.Cancelled Then
                                     newConfirmStatus = eTransactionStatus.Cancelled

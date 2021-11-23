@@ -369,7 +369,11 @@ Public Class BBTransactionProcessor
                                         End If
                                         Return eTransactionStatus.Cancelled
                                     End If
-                                    Await AccountingTakeReserve().ConfigureAwait(False)
+                                    Try
+                                        Await AccountingTakeReserve().ConfigureAwait(False)
+                                    Catch ex As Exception
+                                        Logger.Log("Accounting on BB", ex.ToString, Logger.newID)
+                                    End Try
                                     RT.txID = te.TxID
                                     RT.confirmStatus = eTransactionStatus.Processing
                                     RT.confirmDate = Now
@@ -390,7 +394,7 @@ Public Class BBTransactionProcessor
                         End If
                     ElseIf RT?.confirmStatus = eTransactionStatus.Processing OrElse RT?.confirmStatus = eTransactionStatus.Complete Then
 
-                        Dim details = T.Details.LastOrDefault(Function(x) x.txID = RT.txID OrElse (x.fromAmount = RT.amount AndAlso x.fromCoinCode.ToLower = RT.coinCode.ToLower))
+                        Dim details = T.Details.LastOrDefault(Function(x) x.txID.ToLower = RT.txID.ToLower OrElse (x.fromAmount = RT.amount * CDec(Math.Pow(10, rCoin.Decimals)) AndAlso x.fromCoinCode.ToLower = RT.coinCode.ToLower))
                         Dim TE As New TransferEvent(rCoin, If(details IsNot Nothing, details.txID, RT.txID)) With {.RawTx = details?.rawTx}
                         Dim pk As String = Nothing
                         If Not String.IsNullOrEmpty(details?.privateKeyID) Then
