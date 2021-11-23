@@ -341,7 +341,7 @@ lastName: "asda"*/
 				{/if}
 
 				<div class="d-flex gap-2">
-					<Button text="Back" kind="default btn-widi" size="xl" validate="_terms" onClick={()=>stepBack(1)} />
+					<Button text="Back" kind="default btn-w1" size="xl" validate="_terms" onClick={()=>stepBack(1)} />
 					<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>wizardStep(4)} />
 				</div>
 		</div>
@@ -355,7 +355,7 @@ lastName: "asda"*/
 			<Input required placeholder="SMS Code" size="xl" componentClass="text-center" className="align-self-center mb-4" style="max-width:200px" bind:value={smsCode}/>
 			
 			<div class="d-flex gap-2">
-				<Button text="Back" kind="default btn-widi" size="xl" validate="_terms" onClick={()=>wizardStep(2)} />
+				<Button text="Back" kind="default btn-w1" size="xl" validate="_terms" onClick={()=>wizardStep(2)} />
 				<Button text={_.GetLabel("Confirm")} size="xl" className="w100" validate="reg_3" onClick={()=>wizardStep(5)} />
 			</div>
 					

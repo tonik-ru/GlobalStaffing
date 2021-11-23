@@ -513,7 +513,7 @@
 					{/if}
 				</div>
 				<div class="w100 p20">
-					<Button text="Logoff" kind="default" className="btn-widi AlignCenter" onClick={userLogoff} />
+					<Button text="Logoff" kind="default" className="btn-w1 AlignCenter" onClick={userLogoff} />
 				</div>
 			</div>
 			{/if}
@@ -584,7 +584,7 @@
 				{#if kyc}
 					<KYC data={loginObj} on:login={userLogin} />
 				{/if}
-				<Button text="Cancel" kind="default round" className="mt-3" onClick={userLogoff} />
+				<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={userLogoff} />
 			</div>
 		</div>
 	{/if}

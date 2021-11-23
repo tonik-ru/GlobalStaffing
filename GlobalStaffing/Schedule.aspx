@@ -5,7 +5,7 @@
         <div class="container">
             <div class="content_title wBtn">
                 <h2><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Scheduled Payments") %></h2>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Payee</span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Payee</span></a>
             </div>
 
             <div class="switch_tabs">

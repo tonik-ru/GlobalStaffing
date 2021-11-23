@@ -24,5 +24,5 @@ export let onClick: any = [];
     {#if text != ""}
         <span class="messageText">{text}</span>
     {/if}
-    <Button text="{buttonText}" kind="primary round" className="btn-wide btn-glow AlignCenter" size="lg" onClick={onClick} />
+    <Button text="{buttonText}" kind="primary round" className="btn-w2 btn-glow AlignCenter" size="lg" onClick={onClick} />
 </div>

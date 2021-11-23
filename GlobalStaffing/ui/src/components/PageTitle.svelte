@@ -9,7 +9,7 @@
         <div class="pageTB_c d-flex justify-content-between i-vc w100 mb-4 mt-4">
             <h2 class="m0 p0 t-6">{title}</h2>
             <div class="justify-content-end">
-                <!-- <Button icon="plus" size="lg" text="Add New" className="btn-glow btn-wide"/> -->
+                <!-- <Button icon="plus" size="lg" text="Add New" className="btn-glow btn-w2"/> -->
                 <slot name="button"/>
             </div>
         </div>

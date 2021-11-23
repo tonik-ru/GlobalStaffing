@@ -69,7 +69,7 @@
                             </div>
                         </div>
 
-                        <button type="button" value="Search" onclick="search(1);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
+                        <button type="button" value="Search" onclick="search(1);" class="btn btn-primary btn-w2 btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultScheduled" class="trans_results"></div>
                     </div>
 
@@ -83,7 +83,7 @@
                             </div>
                         </div>
 
-                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
+                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary btn-w2 btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultQB" class="trans_results"></div>
                     </div>
 
@@ -188,7 +188,7 @@
                         <a href="javascript:void(0)" class="btn round btn-sm btn-default AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" onclick="toggleActive(this, 'trans_advtfilters1')"> <svg class='icon-plus svg-20'><use xlink:href='/ui/src/content/icons/icons.svg#icon-plus'></use></svg> Advanced Filters</a>
                         <%End if %>
 
-                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
+                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary btn-w2 btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultDebit" class="trans_results"></div>    
                     </div>
                 </div>

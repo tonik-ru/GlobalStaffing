@@ -7,13 +7,13 @@
 
                 <%If screenMode = "bill" Then%>
                 <h2><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay") %></h2>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></span></a>
                 <%elseIf screenMode = "withdraw" Then%>
                 <h2><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdraw") %></h2>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Withdrawal") %></span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Withdrawal") %></span></a>
                 <%else%>
                 <h2><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wire") %></h2>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-w2 btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></span></a>
                 <%End if%>
             </div>
 
@@ -72,15 +72,15 @@
                         <%If screenMode = "bill" Then%>
                             <span class="messageTitle"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First") %> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee") %>.</span>
                             <span class="messageText"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addPayeeInfo") %>.</span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></a>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></a>
                         <%elseIf screenMode = "wire" Then%>
                             <span class="messageTitle"<%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First") %> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wire Address") %>.</span>
                             <span class="messageText"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addWireIfno") %></span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></a>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></a>
                         <%else%>
                             <span class="messageTitle">Link Your First Withdrawal Address.</span>
                             <span class="messageText">You can create a link to your bank in the bank management settings<br>or by clicking the button below.</span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Link a Bank Account") %></a>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Link a Bank Account") %></a>
                         <%End if%>
                     </div>
 

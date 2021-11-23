@@ -259,7 +259,7 @@
                     </div>
                 </div>
 
-                <asp:Button id="butSave" runat="server" Text="Submit" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5"  ClientIDMode="Static"/>
+                <asp:Button id="butSave" runat="server" Text="Submit" CssClass="btn btn-primary btn-lg btn-w2 round btn-glow AlignCenter mt-5"  ClientIDMode="Static"/>
 
                 <a href="/" class="muted AlignCenter mt-3">Cancel</a>
 

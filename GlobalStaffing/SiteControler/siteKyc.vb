@@ -661,7 +661,7 @@ Public Class siteKyc
             html.Append("               <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Address</label><textarea name='txtAddress' cols='40' rows='4' class='form-control' " & readonlyMode & ">" & kyc.Address1 & LTrim(" " & kyc.Address2) & vbCrLf & kyc.City & ", " & kyc.State & " " & kyc.PostalCode & vbCrLf & kyc.CountryCode & "</textarea> </div>")
         End If
         html.Append("               </div>") 'end dcolumns-count2
-        html.Append("               <a href='" & sumSubURL & "/checkus/#/applicant/" & kyc.ApplicantID & "/basicInfo?clientId=chimpion.io' target='_blank' class='btn btn-primary btn-sm btn-wide AlignRight'>Open Sumsub</a>")
+        html.Append("               <a href='" & sumSubURL & "/checkus/#/applicant/" & kyc.ApplicantID & "/basicInfo?clientId=chimpion.io' target='_blank' class='btn btn-primary btn-sm btn-w2 AlignRight'>Open Sumsub</a>")
         html.Append("           </div>") 'end kyc_catbox
         html.Append("       </div>")
         html.Append("       <div class='col col-12 col-md-6 col-lg-6'>")
@@ -873,7 +873,7 @@ Public Class siteKyc
         Next
         html.Append("       </div>") 'end kycDelReject_r_w
         html.Append("       <div class='kycDetailReject_actb AlignCenter mt-4 mb-3'>")
-        html.Append("           <a href='javascript:void(0)' onclick='kycReject(" & customerID & "," & kyc.ID & ")' class='btn btn-danger btn-wide btn-lg round'>Reject</a>")
+        html.Append("           <a href='javascript:void(0)' onclick='kycReject(" & customerID & "," & kyc.ID & ")' class='btn btn-danger btn-w2 btn-lg round'>Reject</a>")
         html.Append("           <div class='custom-checkbox mt-3'><input type='checkbox' id='blockAccount' name='blockAccount'/><label class='form-label' for='blockAccount'>Block Account</label></div>")
         html.Append("       </div>")
         html.Append("   </div>") 'end kycDetailReject_inr

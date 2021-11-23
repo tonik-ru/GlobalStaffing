@@ -181,7 +181,7 @@
                                                     <asp:TextBox ID="txtPassConfirm" runat="server" CssClass="form-control req" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                 </div>
 
-                                                <input id="butPassword" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Change Password") %>" onclick="pa('resetpass')" class="btn btn-primary btn-wide fl cl" />
+                                                <input id="butPassword" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Change Password") %>" onclick="pa('resetpass')" class="btn btn-primary btn-w2 fl cl" />
                                             </div>
 
                                             <hr class="fl cb dt w100 p0 m0">
@@ -201,7 +201,7 @@
                                                     <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control req" TextMode="Password" pattern="[0-9]*" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                 </div>
 
-                                                <input id="butPin" type="button" runat="server" onclick="pa('resetpin')" class="btn btn-primary btn-wide fl cl" />
+                                                <input id="butPin" type="button" runat="server" onclick="pa('resetpin')" class="btn btn-primary btn-w2 fl cl" />
                                             </div>
 
                                             <hr class="fl cb dt w100 p0 m0">
@@ -209,7 +209,7 @@
                                             <div class="form_regular fl cb mb0 mp0 mpt30">
                                                 <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Two-Factor Authentication") %></h5>
                                                 <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "2faResetInfo") %></p>
-                                                <input id="but2fa" type="button" value="Reset Code" onclick="pa('reset2fa')" class="btn btn-primary btn-wide fl cl" />
+                                                <input id="but2fa" type="button" value="Reset Code" onclick="pa('reset2fa')" class="btn btn-primary btn-w2 fl cl" />
                                             </div>
                                         </div>
                                     </div>
@@ -269,7 +269,7 @@
                                                     <asp:TextBox ID="txtUserEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>
                                                     <small><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "verificationInfo2") %></small>
                                                 </div>
-                                                <input id="butSaveUser" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="saveUser()" class="btn btn-primary btn-wide" />
+                                                <input id="butSaveUser" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="saveUser()" class="btn btn-primary btn-w2" />
                                             </div>
                                         </div>
                                     </div>
@@ -332,7 +332,7 @@
                                                     <div id="approvalRules" style="display:none;"></div>
 
                                                 </div>--%>
-<%--                                                <input id="btnApprovalRules" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="pa('approvalrules')" class="btn btn-primary btn-wide" />--%>
+<%--                                                <input id="btnApprovalRules" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="pa('approvalrules')" class="btn btn-primary btn-w2" />--%>
                                             
                                             </div>
                                         </div>
@@ -389,7 +389,7 @@
                                                         <label class="form-label" for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Zip") %></label>
                                                         <asp:TextBox ID="txtZip" runat="server" CssClass="form-control req" TextMode="SingleLine" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                         <br>
-                                                        <input id="butSaveCustomerBilling" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
+                                                        <input id="butSaveCustomerBilling" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-w2 fl cl" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -428,7 +428,7 @@
                                                     <%End if %>
                                                 </div>
                                                 <hr>
-                                                <input id="butSaveCustomerQuickbooks" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
+                                                <input id="butSaveCustomerQuickbooks" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="saveCustomer()" class="btn btn-primary btn-w2 fl cl" />
                                                 <a href="javascript:void(qbReset())" class="btn btn-default fr cr"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reset QuickBooks Cache") %></a>
                                                 <a href="javascript:void(qbDelink())" class="btn btn-default fr cr"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove") %></a>
                                             </div>
@@ -512,7 +512,7 @@
 
                                         <hr>
 
-                                        <input id="butSaveNotification" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="pa('changenotify')" class="btn btn-primary btn-wide" />
+                                        <input id="butSaveNotification" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="pa('changenotify')" class="btn btn-primary btn-w2" />
                                     </div>
 
                                 </div>
@@ -661,7 +661,7 @@
                                                     </div>
                                                         <hr class="fl cb w100 dt p0 m0">
                                                         <div class="form_regular fl cb">
-                                                            <input id="butSaveGatewayFee" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save Settings") %>" class="btn btn-primary btn-wide" />
+                                                            <input id="butSaveGatewayFee" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save Settings") %>" class="btn btn-primary btn-w2" />
                                                         </div>
                                                 </div>
                                             </div>
@@ -807,7 +807,7 @@
                                                 <hr class="fl cb w100 dt p0 m0">
 
                                                 <div class="form_regular fl cb">
-                                                    <input id="butSaveCustomerSettings" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save Settings") %>" onclick="saveCustomer()" class="btn btn-primary btn-wide" />
+                                                    <input id="butSaveCustomerSettings" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save Settings") %>" onclick="saveCustomer()" class="btn btn-primary btn-w2" />
                                                 </div>
                                             </div>
                                         </div>
@@ -1048,7 +1048,7 @@
                                                     <hr class="fl cb w100 dt p0 m0">
 
                                                     <div class="form_regular fl cb">
-                                                        <input id="butSaveCustomerFee" type="button" value="Save Settings" onclick="saveCustomer()" class="btn btn-primary btn-wide" />
+                                                        <input id="butSaveCustomerFee" type="button" value="Save Settings" onclick="saveCustomer()" class="btn btn-primary btn-w2" />
                                                     </div>
                                             </div>
                                         </div>
