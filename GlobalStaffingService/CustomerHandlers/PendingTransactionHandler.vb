@@ -1910,7 +1910,8 @@ Public Class PendingTransactionHandler
                         If Not String.IsNullOrEmpty(T.txIDBB) AndAlso T.confirmStatusBB = eTransactionStatus.Complete Then
                             Dim bbCoin = Coins.FindCoin(coin.bbCoinCode, "BB")
                             If bbCoin IsNot Nothing Then
-                                Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.fromWalletBB, T.fromAmount, "RefundBB" & T.id).ConfigureAwait(False)
+                                Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
+                                Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, If(W IsNot Nothing, W.bbAddress, T.fromWalletBB), T.fromAmount, "RefundBB" & T.id).ConfigureAwait(False)
                                 If taskID > 0 Then
                                     pList.Clear()
                                     pList.Add(New SqlParameter("@id", -1L))
