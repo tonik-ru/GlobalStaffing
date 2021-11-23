@@ -1,8 +1,9 @@
 :root { --primary-color: #13171E !important; --orange-color: #1c60d6; --red-color: #1c60d6; }
-body { padding-left:20px !important; padding-right:20px !important;}
+body { padding-left:20px !important; padding-right:20px !important; min-height:350px;}
 section {max-width:100% !important;  background: white !important; border-radius: 5px !important; box-shadow: 0 3px 27px rgba(4, 28, 72, 0.05) !important; }
     section.transparent { background:none !important; box-shadow:none !important;}
 .iframe2 { margin:0 !important; padding:0 !important; min-height:353px !important;}
+section.content:last-of-type { margin-bottom:0 !important;}
 .sumsub-logo { display:none !important;}
 /* ==========================================================================
    MOBILE ONLY

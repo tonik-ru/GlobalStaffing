@@ -4,6 +4,7 @@
 	import {Button, Input, Dropdown, Checkbox, Steps} from './../../services/elements'
 	import {getCountries, getStates} from '../../services/misc/getCountriesStates'
 	import { createEventDispatcher, onMount } from 'svelte';
+	import Dropzone from "svelte-file-dropzone";
 
 	const dispatch = createEventDispatcher();
 
@@ -17,6 +18,7 @@
 	let kycObj;
 	let passObj = {};
 	let kycData = data && data.data ? data.data : undefined;
+	let kycLookup = data && data.lookup ? data.lookup : undefined;
 	let kycDataNew = {...kycData}
 
 	let countries;
@@ -84,133 +86,84 @@
 	wizardStep(1);
 
 
-	 //OPEN TERMS FIRST STEP
-
-	/*
-	accountPurpose: ""
-address1: ""
-address2: ""
-applicantID: "5fc52e615584b5345b46168e"
-approveDate: "1900-01-06T00:00:00"
-bankAccounType: 0
-bankAccountNum: ""
-bankNotes: ""
-bankRoutingNum: ""
-beneficialOwners: ['']
-businessAccountType: 0
-businessDate: "0001-01-01T00:00:00"
-city: ""
-companyType: 0
-countryCode: ""
-createDate: "2020-05-18T15:01:22.77"
-customerID: 0
-customerName: "NFB"
-depositNumber: 0
-depositVolume: 0
-dob: "0001-01-01T00:00:00"
-documents: []
-electronicSignature1: ""
-electronicSignature2: ""
-emailAddress: "osnejc@gmail.com"
-emailVerified: 1
-firstName: "Nate"
-grossIncome: 0
-id: 5
-incomeSource: 0
-kycMode: "user"
-lastName: "F"
-legalName: ""
-mobile: "40657644"
-mobileCountryCode: "SI"
-mobileVerified: 1
-newssn: null
-occupation: ""
-operatingAddress: ""
-postalCode: ""
-publicBusiness: 0
-rejectDate: "1900-01-06T00:00:00"
-rejectMessage: "Application contains following error(s)"
-rejectRequest: "4,5"
-ssn: ""
-state: ""
-sumSubFlow: "basic-kyc"
-sumSubToken: "_act-02efd23a-5425-404d-a8cf-e62e2414a856"
-sumSubURL: "https://test-api.sumsub.com"
-taxID: ""
-userID: 37
-website: ""
-whiteListRules: []
-withdrawNumber: 0
-withdrawVolume: 0
-	*/
-
-let documents = [];
-const handleFile = async (target) => {
-	//let data = await new FormData()
-	//data.append('file', target.target.files[0]);
-	//data.append('type', target.target.id);
-	documents.push(target)
-	console.log(documents);
-	
-	//const upload = await fetch.POSTFILE("SaveKYCdoc",data);
-	//console.log(upload);
-}
-
-const launchWebSdk = (name) => {
-	let accessToken = kycData.sumSubToken;
-	if (accessToken != "" && accessToken != "ERROR") {
-		let applicantEmail = "";
-		let applicantPhone = "";
-
-		let snsWebSdkInstance = window["snsWebSdk"].Builder(kycData.sumSubURL, name)
-			.withAccessToken(accessToken, () => {
-				// EXPIRATION HANDLER
-				/* generate a new token and launch WebSDK again */
-			})
-			.withConf({
-				lang: "en",
-				uiConf: {
-					customCss: "https://www.globaltest.com/Content/sumsub.css"
-				},
-				onMessage: (type, payload) => {
-					console.log('WebSDK onMessage', type, payload)
-					
-					////if (typeof type != "undefined" && type.toString() == "idCheck.onResize") {
-					////    let iframe = document.querySelector('#sum' + name + " iframe");
-					////    let el_section = iframe.contentWindow.querySelector("section.content");
-					////    console.log(el_section)
-					////}
-						
-					let status = "";
-					if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
-						status = payload.reviewStatus;
-					}
-					if (status == "pending") {
-						/* verification pending, show thank you */
-						// let el_divSumSub = x0(".divSumSub");
-						// let el_divThankyou = x0(".divThankyou");
-						// let el_kycAction = x0(".kycAction");
-						// let el_kycSteps = x0(".kycSteps");
-						// if (el_divSumSub) {
-						// 	el_divSumSub.remove();
-						// 	if (el_divThankyou) { el_divThankyou.style.display = ""; }
-						// 	el_kycAction.style.display = "none";
-						// 	if (el_kycSteps) {
-						// 		x0(".kyc_s.active") ? x0(".kyc_s.active").classList.remove("active") : void 0;
-						// 		x0(".kyc_s.active") ? x0(".kyc_s.active").classList.add("done") : void 0;
-						// 	}
-						// }
-						//__doPostBack('', '');
-					}
-				},
-				onError: (error) => {
-					console.log('WebSDK onError', error)
-				},
-			}).build()
-		snsWebSdkInstance.launch('#sumSubPanel');
+	let documents = [];
+	const handleFile = async (target) => {
+		//let data = await new FormData()
+		//data.append('file', target.target.files[0]);
+		//data.append('type', target.target.id);
+		documents.push(target)
+		console.log(documents);
+		
+		//const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+		//console.log(upload);
 	}
-}
 
+	const launchWebSdk = (name) => {
+		let accessToken = kycData.sumSubToken;
+		if (accessToken != "" && accessToken != "ERROR") {
+			let applicantEmail = "";
+			let applicantPhone = "";
+
+			let snsWebSdkInstance = window["snsWebSdk"].Builder(kycData.sumSubURL, name)
+				.withAccessToken(accessToken, () => {
+					// EXPIRATION HANDLER
+					/* generate a new token and launch WebSDK again */
+				})
+				.withConf({
+					lang: "en",
+					uiConf: {
+						customCss: "https://www.globaltest.com/Content/sumsub.css"
+					},
+					onMessage: (type, payload) => {
+						console.log('WebSDK onMessage', type, payload)
+						
+						////if (typeof type != "undefined" && type.toString() == "idCheck.onResize") {
+						////    let iframe = document.querySelector('#sum' + name + " iframe");
+						////    let el_section = iframe.contentWindow.querySelector("section.content");
+						////    console.log(el_section)
+						////}
+							
+						let status = "";
+						if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
+							status = payload.reviewStatus;
+						}
+						if (status == "pending") {
+							/* verification pending, show thank you */
+							// let el_divSumSub = x0(".divSumSub");
+							// let el_divThankyou = x0(".divThankyou");
+							// let el_kycAction = x0(".kycAction");
+							// let el_kycSteps = x0(".kycSteps");
+							// if (el_divSumSub) {
+							// 	el_divSumSub.remove();
+							// 	if (el_divThankyou) { el_divThankyou.style.display = ""; }
+							// 	el_kycAction.style.display = "none";
+							// 	if (el_kycSteps) {
+							// 		x0(".kyc_s.active") ? x0(".kyc_s.active").classList.remove("active") : void 0;
+							// 		x0(".kyc_s.active") ? x0(".kyc_s.active").classList.add("done") : void 0;
+							// 	}
+							// }
+							//__doPostBack('', '');
+						}
+					},
+					onError: (error) => {
+						console.log('WebSDK onError', error)
+					},
+				}).build()
+			snsWebSdkInstance.launch('#sumSubPanel');
+		}
+	}
+
+
+	 let files = {
+		accepted: [],
+		rejected: []
+	};
+
+	const handleFilesSelect = (e) => {
+		const { acceptedFiles, fileRejections } = e.detail;
+		files.accepted = [...files.accepted, ...acceptedFiles];
+		files.rejected = [...files.rejected, ...fileRejections];
+	}
 
 </script>
 
@@ -246,42 +199,92 @@ const launchWebSdk = (name) => {
 						<Input required label={_.GetLabel("First Name")} disabled={kycData.firstName} size="lg" bind:value={kycDataNew.firstName} />
 					</div>
 					<div class="col-12 col-md-6">
-						<Input required label={_.GetLabel("Last Name")} disabled={kycData.firstName} size="lg" bind:value={kycDataNew.lastName} />
+						<Input required label={_.GetLabel("Last Name")} disabled={kycData.lastName} size="lg" bind:value={kycDataNew.lastName} />
 					</div>
 
 					<div class="col-12 col-md-6">
-						<Input required label={_.GetLabel("Mobile Phone")} disabled={kycData.firstName} size="lg" bind:value={kycDataNew.mobile} />
+						<Input required label={_.GetLabel("Mobile Phone")} disabled={kycData.mobile} size="lg" bind:value={kycDataNew.mobile} />
 					</div>
 					<div class="col-12 col-md-6">
-						<Input required type="email" label={_.GetLabel("Email Address")} disabled={kycData.firstName} size="lg" bind:value={kycDataNew.emailAddress} />
+						<Input required type="email" label={_.GetLabel("Email Address")} disabled={kycData.emailAddress} size="lg" bind:value={kycDataNew.emailAddress} />
 					</div>
 
-					<div class="col-12 col-md-6">
-						<Input required type="date" label="Date of Birth" disabled={kycData.firstName} size="lg" bind:value={kycDataNew.dob} />
-					</div>
-					<div class="col-12 col-md-6">
-						<Input label="Occupation" size="lg" disabled={kycData.occupation} bind:value={kycDataNew.occupation} />
-					</div>
+					{#if kycData.kycMode == "user"}
+						<div class="col-12 col-md-6">
+							<Input required type="date" label="Date of Birth" disabled={kycData.dob} size="lg" bind:value={kycDataNew.dob} />
+						</div>
+						<div class="col-12 col-md-6">
+							<Input label="Occupation" size="lg" disabled={kycData.occupation} bind:value={kycDataNew.occupation} />
+						</div>
 
-					<div class="col-12 col-md-4">
-						<Input label={ssnLbl} size="lg" required disabled={kycData.firstName} bind:value={kycDataNew.ssn} />
-					</div>
-					<div class="col-12 col-md-4">
-						<Input label="Gross Income" size="lg" bind:value={kycDataNew.grossIncome} />
-					</div>
-					<div class="col-12 col-md-4">
-						<Dropdown label="Source of Income" size="lg" placeholder="Choose" items={[
-							{text: "Salary/Earnings", value: 1},
-							{text: "Personal Savings", value: 2},
-							{text: "Pensions", value: 3},
-							{text: "Inheritance", value: 4},
-							{text: "Investment", value: 5},
-							{text: "Other", value: 6}
-							]} />
-					</div>
+						<div class="col-12 col-md-4">
+							<Input label={ssnLbl} size="lg" required disabled={kycData.ssn} bind:value={kycDataNew.ssn} />
+						</div>
+						<div class="col-12 col-md-4">
+							<Input label="Gross Income" size="lg" bind:value={kycDataNew.grossIncome} />
+						</div>
+						<div class="col-12 col-md-4">
+							<Dropdown label="Source of Income" size="lg" placeholder="Choose" items={kycLookup.incomeSource} itemsConstructor="text:Value,value:ID" />
+						</div>
+					{/if}
 				</div>
 
-				<h6 class="mb-4 mt-5">Address Information</h6>
+				{#if kycData.kycMode != "user"}
+					<h6 class="mb-4 mt-5">Account Information</h6>
+					<div class="row g-3">
+						<div class="col-12 col-md-6">
+							<Dropdown required label="Purpose of This Account" placeholder="Choose" items={kycLookup.accountPurpose} itemsConstructor="text:Value,value:ID" bind:selectedValue={kycDataNew.accountPurpose} />
+						</div>
+						<div class="col-12 col-md-6">
+							<Dropdown required label="Expected Monthly Deposits" placeholder="Choose" items={kycLookup.monthlyDeposit} itemsConstructor="text:Value,value:ID" bind:selectedValue={kycDataNew.depositNumber} />
+						</div>
+						<div class="col-12 col-md-6">
+							<Dropdown required label="Expected Monthly Deposit Volume" placeholder="Choose" items={kycLookup.depositVolume} itemsConstructor="text:Value,value:ID"bind:selectedValue={kycDataNew.depositVolume} />
+						</div>
+						<div class="col-12 col-md-6">
+							<Dropdown required label="Expected Monthly Withdrawals" placeholder="Choose" items={kycLookup.monthlyWithdrawal} itemsConstructor="text:Value,value:ID" bind:selectedValue={kycDataNew.withdrawNumber} />
+						</div>
+						<div class="col-12 col-md-6">
+							<Dropdown required label="Expected Monthly Withdrawal Volume" placeholder="Choose" items={kycLookup.withdrawVolume} itemsConstructor="text:Value,value:ID" bind:selectedValue={kycDataNew.withdrawVolume} />
+						</div>
+					</div>
+
+					<h6 class="mb-4 mt-5">Business Information</h6>
+					<div class="row g-3">
+						<div class="col-12 col-md-6">
+							<Input required label="Legal Name" size="lg" bind:value={kycDataNew.legalName} />
+						</div>
+						<div class="col-12 col-md-6">
+							<Dropdown required label="Company Type" placeholder="Choose" items={kycLookup.companyType} itemsConstructor="text:Value,value:ID" bind:selectedValue={kycDataNew.companyType} />
+						</div>
+						<div class="col-12 col-md-6">
+							<Input required label="Tax Identification Number" bind:value={kycDataNew.taxID} />
+						</div>
+						<div class="col-12 col-md-6">
+							<Input type="date" required size="lg" label="Date of Business Established" bind:value={kycDataNew.businessDate} />
+						</div>
+						<div class="col-12 col-md-6">
+							<Dropdown required label="Is Your Institution Publicly Owned?" placeholder="Choose" bind:selectedValue={kycDataNew.publicBusiness} items={[
+								{text: "No", value: 0},
+								{text: "Yes", value: 1}
+								]}/>
+						</div>
+						<div class="col-12 col-md-6">
+							<Input label="Website" size="lg" bind:value={kycDataNew.website} />
+						</div>
+					</div>
+
+					<h6 class="mb-1 mt-5">Beneficial Owners</h6>
+					<p class="mb-3">Directly or indirectly owns more than 10% of the Applicant or has effective control over the Applicant.</p>
+					<div class="row g-3">
+						<div class="col-12">
+							<Input required size="lg" label="First And Last Name With Address (separate by comma)" bind:value={kycDataNew.beneficialOwners} />
+						</div>
+					</div>
+				{/if}
+
+				
+				<h6 class="mb-4 mt-5">{#if kycData.kycMode == "user"}Address Information{:else}Business Registered Address{/if}</h6>
 				<div class="row g-3">
 					<div class="col-12">
 						<Dropdown required label={_.GetLabel("Country")} items={countries} search flags placeholder="Choose Country" itemsConstructor="text:name,value:code" bind:selectedValue={kycDataNew.countryCode} on:select={()=>requestStates(kycDataNew.countryCode)} />
@@ -294,7 +297,7 @@ const launchWebSdk = (name) => {
 						<Input label={_.GetLabel("Address 2")} size="lg" bind:value={kycDataNew.address2}/>
 					</div>
 					<div class="col-12">
-						<Input required label={_.GetLabel("City")} bind:value={kycDataNew.city} />
+						<Input required size="lg" label={_.GetLabel("City")} bind:value={kycDataNew.city} />
 					</div>
 
 					<div class="col-12">
@@ -303,10 +306,12 @@ const launchWebSdk = (name) => {
 					<div class="col-12">
 						<Input required label={_.GetLabel("Zip")} bind:value={kycDataNew.postalCode} />
 					</div>
+					{#if kycData.kycMode != "user"}
+						<div class="col-12">
+							<Input label="Operating Address (if different)" size="lg" bind:value={kycDataNew.operatingAddress} />
+						</div>
+					{/if}
 				</div>
-
-
-				<input type="file" id="bankStatements" on:change={handleFile} multiple />
 
 				<hr class="my-5">
 
@@ -324,10 +329,7 @@ const launchWebSdk = (name) => {
 					</div>
 					
 					<div class="col-12 col-md-6">
-						<Dropdown label={_.GetLabel("Account Type")} placeholder="Choose" items={[
-							{text: "Checking", value: 1},
-							{text: "Saving", value: 2}
-							]} />
+						<Dropdown label={_.GetLabel("Account Type")} placeholder="Choose" items={kycLookup.accountType} itemsConstructor="text:Value,value:ID" />
 					</div>
 					<div class="col-12 col-md-6">
 						<Input label="Additional Information" size="lg" bind:value={kycDataNew.bankNotes}/>
@@ -341,6 +343,71 @@ const launchWebSdk = (name) => {
 				{/if}
 
 				<hr class="my-5">
+
+				{#if kycData.kycMode != "user"}
+					<h6 class="mb-1 mt-5">Business Verification</h6>
+					<p class="mb-4">All documents are required. Please provide the reason for not submitting any of the documents.</p>
+					
+					<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
+					<div class="row">
+						<div class="col-12 col-md-6">
+							<h6 class="mb-2">Bank Statements</h6>
+							<Dropzone containerClasses="b-r-i bg-white shadow-ticket b-0 c-p h-primary" on:drop={handleFilesSelect}>
+								<span class="db text-center">Drag & drop them here</span>
+								<span class="db text-center fs85 mb-2 mt-1">OR</span>
+								<Button kind="primary round btn-w1" text="Choose files to upload"></Button>
+							</Dropzone>
+							<ol>
+							{#each files.accepted as item}
+								<li>{item.name}</li>
+							{/each}
+							</ol>
+						</div>
+						<div class="col-12 col-md-6">
+							<h6 class="mb-2">Bank Statements</h6>
+							<Dropzone containerClasses="b-r-i bg-white shadow-ticket b-0 c-p h-primary" on:drop={handleFilesSelect}>
+								<span class="db text-center">Drag & drop them here</span>
+								<span class="db text-center fs85 mb-2 mt-1">OR</span>
+								<Button kind="primary round btn-w1" text="Choose files to upload"></Button>
+							</Dropzone>
+							<ol>
+							{#each files.accepted as item}
+								<li>{item.name}</li>
+							{/each}
+							</ol>
+						</div>
+						<div class="col-12 col-md-6">
+							<h6 class="mb-2">Bank Statements</h6>
+							<Dropzone containerClasses="b-r-i bg-white shadow-ticket b-0 c-p h-primary" on:drop={handleFilesSelect}>
+								<span class="db text-center">Drag & drop them here</span>
+								<span class="db text-center fs85 mb-2 mt-1">OR</span>
+								<Button kind="primary round btn-w1" text="Choose files to upload"></Button>
+							</Dropzone>
+							<ol>
+							{#each files.accepted as item}
+								<li>{item.name}</li>
+							{/each}
+							</ol>
+						</div>
+						<div class="col-12 col-md-6">
+							<h6 class="mb-2">Bank Statements</h6>
+							<Dropzone containerClasses="b-r-i bg-white shadow-ticket b-0 c-p h-primary" on:drop={handleFilesSelect}>
+								<span class="db text-center">Drag & drop them here</span>
+								<span class="db text-center fs85 mb-2 mt-1">OR</span>
+								<Button kind="primary round btn-w1" text="Choose files to upload"></Button>
+							</Dropzone>
+							<ol>
+							{#each files.accepted as item}
+								<li>{item.name}</li>
+							{/each}
+							</ol>
+						</div>
+					</div>
+
+					<Input label="Note" size="lg" />
+
+					<hr class="my-5">
+				{/if}
 
 				<h6 class="mb-4 mt-0">Electronic Signature</h6>
 				<div class="row g-3">
