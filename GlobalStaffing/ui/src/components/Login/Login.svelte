@@ -104,6 +104,7 @@
 	let passObj = {};
 
 	let kyc = false;
+	let kycComplete = false;
 
 	const userLogin = async (object?) => {
 		if (object) {
@@ -577,14 +578,16 @@
 	{/if}
 	{#if registerProcess || kyc}
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
-			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{kyc ? "start" : "center"}">
+			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{kyc && !kycComplete ? "start" : "center"}">
 				{#if registerProcess}
 					<Register query={registerQuery} on:reject={()=>{resetView(); switchMode("login")}} on:success={()=>{resetView(); switchMode("login")}} />
 				{/if}
 				{#if kyc}
-					<KYC data={loginObj} on:login={userLogin} />
+					<KYC data={loginObj} on:logout={userLogoff} on:complete={()=>kycComplete = true} />
 				{/if}
-				<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={userLogoff} />
+				{#if !kycComplete}
+					<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={userLogoff} />
+				{/if}
 			</div>
 		</div>
 	{/if}
@@ -635,6 +638,7 @@
 	:global(.loginNote) {display: block;color: white !important;text-align: center;padding: 10px 0; margin:0;font-size: 13px;font-weight: 600;text-shadow: 1px 2px 5px rgb(0 0 0 / 60%)}
 
 	._login {max-width:400px;}
+	:global(._login .bbInput input.error) {outline: none !important; background-color:#fff0f0 !important; }
 
 	._company {max-width:500px;}
 	.companyList {max-height:400px; overflow-x: hidden; overflow-y: auto;}

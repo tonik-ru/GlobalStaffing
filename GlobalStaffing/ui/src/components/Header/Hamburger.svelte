@@ -72,12 +72,17 @@ const handleClick = () => {
             <div class="hamMenuGrid">
                 <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Pay Bills"])}>
                     <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Payments</span>
+                    <span class="t-6 fs90">Pay</span>
                 </div>
 
                 <div in:fly={{y:15, delay:180, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Transfer Funds"])}>
                     <SvgIcon icon="/app/multicolor/mc-transfer" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Transfer</span>
+                </div>
+
+                <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Invoices"])}>
+                    <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
+                    <span class="t-6 fs90">Request</span>
                 </div>
 
                 <div in:fly={{y:15, delay:200, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Withdraw To Bank"])}>
