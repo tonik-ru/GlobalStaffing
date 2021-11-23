@@ -4,7 +4,7 @@ import {handleInit} from '../../src/main-shared';
 let app;
 
 const runApp = async () => {
-	await handleInit();
+	// await handleInit();
 
 	app = new App({
 		target: document.getElementById('app')

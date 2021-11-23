@@ -1,11 +1,11 @@
 
 /**
  * @roxi/routify 2.18.3
- * File generated Mon Nov 22 2021 13:13:10 GMT-0500 (Eastern Standard Time)
+ * File generated Tue Nov 23 2021 14:53:20 GMT-0500 (Eastern Standard Time)
  */
 
 export const __version = "2.18.3"
-export const __timestamp = "2021-11-22T18:13:10.295Z"
+export const __timestamp = "2021-11-23T19:53:20.827Z"
 
 //buildRoutes
 import { buildClientTree } from "@roxi/routify/runtime/buildRoutes"
@@ -48,6 +48,31 @@ export const _tree = {
       "path": "/_fallback",
       "id": "__fallback",
       "component": () => import('../src/pages/_fallback.svelte').then(m => m.default)
+    },
+    {
+      "isFile": true,
+      "isDir": false,
+      "file": "Dashboard.svelte",
+      "filepath": "/Dashboard.svelte",
+      "name": "Dashboard",
+      "ext": "svelte",
+      "badExt": false,
+      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Dashboard.svelte",
+      "importPath": "../src/pages/Dashboard.svelte",
+      "isLayout": false,
+      "isReset": false,
+      "isIndex": false,
+      "isFallback": false,
+      "isPage": true,
+      "ownMeta": {},
+      "meta": {
+        "recursive": true,
+        "preload": false,
+        "prerender": true
+      },
+      "path": "/Dashboard",
+      "id": "_Dashboard",
+      "component": () => import('../src/pages/Dashboard.svelte').then(m => m.default)
     },
     {
       "isFile": true,
