@@ -16,7 +16,7 @@ export const userLogoff = async () => {
 }
 
 export const switchUser = async () => {
-     let passObj = {};
+    let passObj = {};
     passObj["lauc"] = storage.getCookie("lauc");
     passObj["lld"] = storage.getCookie("lld");
     passObj["switch"] = true

@@ -106,12 +106,12 @@ const handleClick = () => {
                     <span class="t-6 fs90">Deposit</span>
                 </div>
 
-                {#if menus["Recurring Deposits"]}
+                <!-- {#if menus["Recurring Deposits"]}
                 <div in:fly={{y:15, delay:240, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Recurring Deposits"])}>
                     <SvgIcon icon="/app/multicolor/mc-recurringdeposit" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Recurring Deposits</span>
                 </div>
-                {/if}
+                {/if} -->
 
                 <div in:fly={{y:15, delay:250, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Gift Cards"])}>
                     <SvgIcon icon="/app/multicolor/mc-giftcards" className="mb-3" size="sm" />

@@ -74,7 +74,6 @@
 		newPassword = true;
 	}
 
-
 	let login = true;
 	let user;
 	let pass;
@@ -84,9 +83,9 @@
 	let companyList;
 	let companyFilter;
 
-	let ask2FA = false;
+	let enter2FA = false;
 	let create2FA = false;
-	let two2faCode;
+	let user2FACode;
 	let showManual2FA = false;
 
 	let askQuestions = false;
@@ -173,7 +172,7 @@
 				if (loginObj.data && loginObj.data.entryKey) { // add this when done testin:  && !loginObj.data.exists
 					create2FA = true;
 				} else {
-					ask2FA = true;
+					enter2FA = true;
 				}
 			}
 
@@ -236,7 +235,7 @@
 	}
 
 	const resetView = async () => {
-		ask2FA = false;
+		enter2FA = false;
 		create2FA = false;
 		askQuestions = false;
 	}
@@ -262,17 +261,8 @@
 		}
 	}
 
-	// const userLogoff = async () => {
-	// 	passObj["lauc"] = storage.getCookie("lauc");
-	// 	passObj["lld"] = storage.getCookie("lld");
-	// 	const response = await fetch.POSTJSON("usersLogoff", passObj);
-	// 	storage.deleteCookie("lauc");
-	// 	loginObj = undefined;
-	// 	location.reload();
-	// }
-
 	const submit2FA = async () => {
-		passObj["twoFA"] = two2faCode;
+		passObj["twoFA"] = user2FACode;
 		await userLogin(passObj);
 		delete passObj["twoFA"];
 	}
@@ -303,7 +293,7 @@
 				return 0;
 			});
 		}
-		const savePin = await fetch.POSTJSON("saveCustomerPin", {id:id, pinned:pin}); 
+		await fetch.POSTJSON("saveCustomerPin", {id:id, pinned:pin}); 
 		companyList = cList;
 
 	}
@@ -392,7 +382,7 @@
 			{/if}
 
 			<!-- 2FA -->
-			{#if loginObj && ask2FA}
+			{#if loginObj && enter2FA}
 				<div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
 					<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
 					<hr class="w100 m0 p0"/>
@@ -401,7 +391,7 @@
 						<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
 						<div class="_2faTokenB AlignCenter dt">
 							<div class="d-flex justify-content-center mb-3 align-items-stretch">
-								<Input type="number" selectAll autocomplete="off" placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={two2faCode} autoFocus className="w50" onKeyUp={(e)=> {e.key == "Enter" ? submit2FA : undefined}} />
+								<Input type="number" selectAll autocomplete="off" placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={user2FACode} autoFocus className="w50" onKeyUp={(e)=> {e.key == "Enter" ? submit2FA : undefined}} />
 								<Button text="Login" size="xl" className="btl0 bbl0" onClick={submit2FA} />
 							</div>
 							<div class="d-flex align-items-center justify-content-center mmt-2">
@@ -453,7 +443,7 @@
 								<Label text="Step 3" className="mb-1" />
 								<h6 class="db w100">Set up Authenticator</h6>
 								<p class="mb-4 db">Enter the six-digit token that the app generated for you.</p>
-								<Input size="xl" required componentClass="text-center" className="mb-2" placeholder="Token" bind:value={two2faCode} onKeyUp={(e)=> {e.key == "Enter" ? submit2FA : undefined}}/>
+								<Input size="xl" required componentClass="text-center" className="mb-2" placeholder="Token" bind:value={user2FACode} onKeyUp={(e)=> {e.key == "Enter" ? submit2FA : undefined}}/>
 								<Button text="Confirm" size="xl" className="w100" validate="_2faEnterNew" onClick={submit2FA} />
 							</div>
 
