@@ -202,7 +202,7 @@
                 {#if title != ""}
                     <div class="OBTitle df w100" class:pt0={icon} class:flex-jc={widget} class:justify-content-center={fullSize}>
                         {#if widget}
-                            <h3 class="mSleek_title text-center">{title}</h3>
+                            <h3 class="mSleek_title text-center wrap">{title}</h3>
                         {:else}
                             <h2 class="mSleek_title">{title}</h2>
                         {/if}

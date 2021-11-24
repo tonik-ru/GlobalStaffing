@@ -332,13 +332,12 @@
 	
 
 	/* LOAD STATES */
-	
 	// login only if firstName exists in sessionSettings // means user is logged in already
 	if (settings["firstName"] && !settings["customerName"]) {
 		userLogin();
 	}
 
-	// redirect back to default if login state is 200px
+	// redirect back to default if login state is 200
 	if (settings["firstName"] && settings["customerName"] && settings["kycLevel"] == 0) {
 		location.replace("/")
 	}

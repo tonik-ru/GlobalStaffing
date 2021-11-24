@@ -374,6 +374,7 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
 .nowrap { white-space: nowrap; }
 .wrap { white-space: pre-wrap; white-space: -moz-pre-wrap; white-space: -o-pre-wrap; word-wrap: break-word; word-break: normal; }
+.wb-all {word-break: break-all;}
 .fs120 { font-size: 120% !important; }
 .fs110 { font-size: 110% !important; }
 .fs100 { font-size: 100% !important; }

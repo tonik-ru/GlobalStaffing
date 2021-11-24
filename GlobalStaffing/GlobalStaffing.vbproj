@@ -1461,10 +1461,12 @@
     <Content Include="ui\src\components\elements\SearchExpand.svelte" />
     <Content Include="ui\src\components\elements\Action.svelte" />
     <Content Include="ui\src\components\BBA.svelte" />
-    <Content Include="ui\src\components\pages\accounts.svelte" />
-    <Content Include="ui\src\components\pages\index.svelte" />
-    <Content Include="ui\src\components\pages\settings.svelte" />
-    <Content Include="ui\src\components\pages\_fallback.svelte" />
+    <Content Include="ui\src\pages\accounts.svelte" />
+    <Content Include="ui\src\pages\index.svelte" />
+    <Content Include="ui\src\pages\settings.svelte" />
+    <Content Include="ui\src\pages\_fallback.svelte" />
+    <Content Include="ui\src\components\routed\NotFound.svelte" />
+    <Content Include="ui\src\components\routed\Settings.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
