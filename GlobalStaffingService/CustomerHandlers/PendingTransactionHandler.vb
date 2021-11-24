@@ -2382,7 +2382,7 @@ Public Class PendingTransactionHandler
                                 Return False
                             End If
 
-                            bbFromCoin = Nothing
+                            If info.ip IsNot Nothing Then bbFromCoin = Nothing
                         End If
 
 
