@@ -11,8 +11,8 @@
   import { onMount } from 'svelte';
   import { Label, Input } from '../../services/elements'
 
-  export let isRange = false;
-  export let label = 'Date';
+  export let isRange : boolean = false;
+  export let label : string = 'Date';
 
   let ref = null;
   let _ranges : object = {
