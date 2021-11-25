@@ -8,7 +8,6 @@
 <script lang="ts">
 
 import 'external-svg-loader';
-import Login from '../Login/Login.svelte';
 
 export let icon : string = ''; // icon name from icons folder only. 
 export let size : string = 'xs'; 
