@@ -8,8 +8,8 @@
 
 <script lang="ts">
 
-  import SvgIcon from './SvgIcon.svelte';
-
+  import { SvgIcon } from '../../services/elements'
+  
   export let src: string = '';
   export let alt: string = '';
   export let className: string = '';
