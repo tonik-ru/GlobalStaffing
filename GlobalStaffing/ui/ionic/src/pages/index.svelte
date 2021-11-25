@@ -1,7 +1,5 @@
 <script>
-  import Login from './Login.svelte';
-  import Dashboard from './Dashboard.svelte';
-</script>
+  import { goto } from "@roxi/routify";
 
-<Login />
-<!-- <Dashboard /> -->
+  $goto
+</script>
