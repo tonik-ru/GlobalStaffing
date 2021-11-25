@@ -13,7 +13,7 @@
 
   export let isRange = false;
   export let label = 'Date';
-  
+
   let ref = null;
   let _ranges : object = {
         singleMode: false,
@@ -39,7 +39,7 @@
 
 <div class="">
   <Label text={label}/>
-  <Input bind:this={ref} type="text" class="form-control" id="litepicker" />
+  <Input bind:this={ref} type="text" id="litepicker" />
   <!-- <input bind:this={ref} type="text" class="form-control" id="litepicker" /> -->
 </div>
 
