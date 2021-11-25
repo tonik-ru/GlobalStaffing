@@ -9,10 +9,11 @@
   import Litepicker from 'litepicker';
   import 'litepicker/dist/plugins/ranges';
   import { onMount } from 'svelte';
-
+  import { Label, Input } from '../../services/elements'
 
   export let isRange = false;
-
+  export let label = 'Date';
+  
   let ref = null;
   let _ranges : object = {
         singleMode: false,
@@ -36,10 +37,10 @@
 
 </script>
 
-<div class="content-item">
-  <div class="content-item-body" bind:this={ref}>
-    <input type="text" class="form-control" id="litepicker" />
-  </div>
+<div class="">
+  <Label text={label}/>
+  <Input bind:this={ref} type="text" class="form-control" id="litepicker" />
+  <!-- <input bind:this={ref} type="text" class="form-control" id="litepicker" /> -->
 </div>
 
 <style>
