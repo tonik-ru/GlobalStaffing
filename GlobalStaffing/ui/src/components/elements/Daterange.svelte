@@ -19,7 +19,13 @@
         singleMode: false,
         numberOfMonths: 2,
         numberOfColumns: 2,
-        plugins: ['ranges']     
+        plugins: ['ranges'],
+        resetButton: true,
+        autoApply: false,
+        buttonText: {
+            apply: 'Apply',
+            cancel: 'Cancel',
+          },  
       };
 
   onMount(() => {
@@ -44,11 +50,17 @@
 </div>
 
 <style>
-
+  /* Theming */
   :root {
     --litepicker-is-start-color-bg: var(--bs-blue) !important; 
     --litepicker-is-end-color-bg: var(--bs-blue) !important;
+    --litepicker-button-apply-color-bg: var(--bs-blue) !important;
+    --litepicker-button-cancel-color: var(--text-color) !important;
+    --litepicker-button-cancel-color-bg: var(--bg-default) !important;
     --litepicker-is-today-color: var(--litepicker-day-color) !important;
+  }
+  :global(.litepicker){
+    font-family: inherit;
   }
 
   :global(.litepicker[data-plugins*="ranges"] > .container__main > .container__predefined-ranges){
@@ -64,15 +76,25 @@
 
   :global(.litepicker[data-plugins*="ranges"][data-ranges-position="left"] > .container__main > .container__predefined-ranges button) {
     cursor: pointer;
-    font-weight: 500;
+    font-weight: 600;
     color: #6e7178;
     padding: 4px;
   }
 
+  :global(.litepicker .container__months .month-item-header div>.month-item-year){
+    font-weight: bold;
+  }
+  
   :global(.litepicker .container__days .day-item.is-today) {
     background-color: var(--litepicker-is-in-range-color);
   }
 
+  :global(.litepicker .container__footer){
+    background-color: var(--litepicker-container-months-color-bg) !important;
+    margin: 0 !important;
+    box-shadow:  0px 3px 3px 0px var(--litepicker-footer-box-shadow-color);
+
+  }
 
 </style>
 
