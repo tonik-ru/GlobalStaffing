@@ -9,7 +9,7 @@
 
 <script lang="ts">
 
-    //import Format from "../../services/utilities/format";
+    import {accountLocale} from '../../services/utilities/stores'
     import _ from '../../services/utilities/languages';
     import { onDestroy, onMount } from 'svelte';
     import Data from "../../services/utilities/data";
@@ -40,8 +40,6 @@
     export let disabled = false;
     /* End element options */
 
-    const settings = new Data().get("sessionSettings");
-
     let error= false;
     let errorMessage;
 
@@ -58,11 +56,11 @@
         isDate = true;
         type = "text"; // resets to text because if date type, browser will force its own calendar component
         if (value && !value.startsWith("000")) {
-            value = new Date(value).toLocaleDateString(settings["locale"]);
+            value = new Date(value).toLocaleDateString($accountLocale.locale);
         } else if (value && value.startsWith("000")) {value = "";}
         import('tiny-date-picker/dist/tiny-date-picker').then(res => {
             let tiny = res.default;
-            tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString(settings["locale"]));
+            tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
         });
     }
 

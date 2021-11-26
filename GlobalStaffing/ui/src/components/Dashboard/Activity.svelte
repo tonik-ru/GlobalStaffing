@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { sessionSettings, balanceChange } from '../../services/utilities/stores'
+	import { balanceChange } from '../../services/utilities/stores'
 	import { Progress, Button } from '../../services/elements'
 	import Data from '../../services/utilities/data';
 	import fetch from '../../services/utilities/fetch';
@@ -7,9 +7,6 @@
 	import {hover} from '../../services/utilities/general';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 
-	$: settings = $sessionSettings;
-    $: newBalance = $balanceChange;
-	
 	let transactions;
     let recent = [];
     let pending = [];
@@ -18,7 +15,6 @@
     let transactionsExist = false;
 
 	const getTransactions = async () => {
-		//settings = await data.get("sessionSettings");
 		const request = await fetch.POSTJSONSILENT("GetTransactions", {recentOnly:true});
         if (request.ok) {
             transactions = await request.json();
@@ -40,11 +36,10 @@
 	
 	getTransactions();
 
-    $: if (newBalance) {
+    $: if ($balanceChange) {
         getTransactions();
     }
     
-    let details = false;
     let showMoreTransactions = false;
     const openTransactions = async () => {
         let menus = await data.get("bbMenus");

@@ -39,6 +39,14 @@ export const handleInit = async () => {
 	// HANDLE SETTINGS
 	let settings = await getSessionSettings();
 
+
+	// setInterval(() => {
+	// 	let s = settings;
+	// 	s.availableFunds = Math.random();
+	// 	sessionSettings.update(value => value = s);
+		
+	// }, 5000)
+	
 	if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
 		 if (!location.pathname.toLowerCase().startsWith("/login")) {
 			location.replace("/login");

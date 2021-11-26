@@ -1,18 +1,14 @@
 <script lang="ts">
-	import { sessionSettings } from '../../services/utilities/stores'
 	import { Context, Link, SvgIcon, Search, SearchExpand } from '../../services/elements'
 	import fetch from '../../services/utilities/fetch';
 	import {FormatString} from '../../services/utilities/format';
 	import {Regex} from '../../services/utilities/regex';
 	import WalletLoader from '../loaders/WalletLoader.svelte';
 
-	$: settings = $sessionSettings;
-	
     let accounts = [];
     let parsedData = false;
     let accountsTotal = 0;
 	const getAccounts = async () => {
-		//settings = await data.get("sessionSettings");
 		const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
         if (request.ok) {
             accounts = await request.json();
@@ -25,9 +21,7 @@
                 }
             }
             parsedData = true;
-            console.log(accounts);
-            
-            
+            console.log(accounts); 
         }
 	}
 

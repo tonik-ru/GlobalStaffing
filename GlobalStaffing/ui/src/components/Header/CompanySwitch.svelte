@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { accountInformation } from '../../services/utilities/stores'
 	import fetch from '../../services/utilities/fetch';
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
@@ -9,9 +10,7 @@
     import { onMount } from 'svelte';
     import {switchCustomer} from './services'
     import {userLogoff} from '../Login/services'
-    import {isProduction} from '../../services/utilities/general'
 
-    export let data = [];
     export let device = "";
 
     let settings;
@@ -129,16 +128,16 @@
 
 
 <div class="bbCSw d-flex round bg-white shadow-ticket br-100 px-4 py-2 p-r" use:subMenu>
-    {#if data}
+    {#if $accountInformation}
         <div class="w100">
             <span class="db w100 t-8 bbCSw_fn">
-                {data["firstName"]}
-                {#if data["customerName"]}
-                    <span class="dib t-4 fs90">({data["customerName"]})</span>
+                {$accountInformation.firstName}
+                {#if $accountInformation.customerName}
+                    <span class="dib t-4 fs90">({$accountInformation.customerName})</span>
                 {/if}
             </span>
-            {#key data}
-                <span class="db w100 t-4 bbCSw_b text-muted">Available Balance: <b>{FormatString.Currency(data["availableFunds"])}</b></span>
+            {#key $accountInformation}
+                <span class="db w100 t-4 bbCSw_b text-muted">Available Balance: <b>{FormatString.Currency($accountInformation.availableFunds)}</b></span>
                 {/key}
         </div>
         <div class="bbCSw_ar_w flex-1 d-flex align-items-center">
@@ -151,11 +150,11 @@
                 <div class="d-flex align-items-center justify-content-center w100">
                     <div class="w100">
                         <span class="db t-6 fs110">
-                            {data["firstName"]}
+                            {$accountInformation.firstName}
                         </span>
-                        {#if data["customerName"]}
+                        {#if $accountInformation.customerName}
                             <span class="db t-4 fs90">
-                                {data["customerName"]}
+                                {$accountInformation.customerName}
                             </span>
                         {/if}
                     </div>

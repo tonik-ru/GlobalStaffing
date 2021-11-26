@@ -1,9 +1,10 @@
 <script lang="ts">
+	
+	import Accounts from './Accounts.svelte';
+	import Activity from './Activity.svelte';
 
-import Accounts from './Accounts.svelte';
-import Activity from './Activity.svelte';
-  
 </script>
+
 
 <!-- <div class="container">
 	<div class="row g-3 g-lg-4 g-xl-5">
