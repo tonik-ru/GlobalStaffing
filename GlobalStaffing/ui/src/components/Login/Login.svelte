@@ -8,7 +8,7 @@
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
 
-	import {userLogoff, Login, LoginInterface, screenLoad, stateLoad} from './services'
+	import {userLogoff, Login, LoginInterface, loginScreen, loginState} from './services'
 
 	const core = new Login;
 	const dispatch = createEventDispatcher();
@@ -17,20 +17,20 @@
 	let registerQuery = "";
 	if (window) registerQuery = window.location.search;
 	if (registerQuery.indexOf("invite=") > -1 || registerQuery.indexOf("register=") > -1) {
-		screenLoad("register");
+		loginScreen("register");
 	} else if (registerQuery.indexOf("reset=") > -1) {
-		screenLoad("login");
+		loginScreen("login");
 		core.passResetCode = registerQuery.split("reset=")[1];
-		stateLoad("reset");
+		loginState("reset");
 	} else {
-		screenLoad("login");
-		stateLoad("login");
+		loginScreen("login");
+		loginState("login");
 	}
 	
-	let modalOpen = false;
-	let modalProps = [];
-	let modalComponent;
-	let modalData = [];
+	// let modalOpen = false;
+	// let modalProps = [];
+	// let modalComponent;
+	// let modalData = [];
 
 	let showManual2FA = false;
 	let companyFilter = undefined;
@@ -50,7 +50,6 @@
 	if ($accountInformation.firstName && $accountInformation.customerName && $accountInformation.kycLevel != 0) {
 		core.userLogin();
 	}
-
 
 </script>
 
@@ -74,7 +73,7 @@
 							<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="xl" className="w100" onClick={()=>core.userLogin()} />
 						</div>
 
-						<Link text="Forgot Password?" className="loginNote" kind="white" onClick={()=>{stateLoad("reset")}} />
+						<Link text="Forgot Password?" className="loginNote" kind="white" onClick={()=>{loginState("reset")}} />
 						<!-- <Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
 						<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
 					{:else}
@@ -249,7 +248,7 @@
 						
 					</div>
 				</div>
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={()=>stateLoad("login")} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={()=>loginState("login")} />
 			{/if}
 			{#if $LoginInterface.states.recover}
 				<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
@@ -264,7 +263,7 @@
 						
 					</div>
 				</div>
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={()=>stateLoad("login")} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={()=>loginState("login")} />
 			{/if}
 			
 		</div>		
@@ -273,10 +272,10 @@
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
 			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{$LoginInterface.screens.kyc && !$LoginInterface.states.kyc_complete ? "start" : "center"}">
 				{#if $LoginInterface.screens.register}
-					<Register query={registerQuery} on:reject={()=>{stateLoad("login"); screenLoad("login")}} on:success={()=>{stateLoad("login"); screenLoad("login")}} />
+					<Register query={registerQuery} on:reject={()=>{loginState("login"); loginScreen("login")}} on:success={()=>{loginState("login"); loginScreen("login")}} />
 				{/if}
 				{#if $LoginInterface.screens.kyc}
-					<KYC data={$LoginInterface.objects.loginObj} on:logout={userLogoff} on:complete={()=>stateLoad("kyc_complete")} />
+					<KYC data={$LoginInterface.objects.loginObj} on:logout={userLogoff} on:complete={()=>loginState("kyc_complete")} />
 				{/if}
 				{#if !$LoginInterface.states.kyc_complete}
 					<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={userLogoff} />
@@ -289,12 +288,12 @@
 	</div>
 </main>
 
-{#if modalOpen}
+{#if $LoginInterface.objects.modal && $LoginInterface.objects.modal.modalOpen}
 <svelte:component
-    bind:open={modalOpen}
-    this={modalComponent}
-    data={modalData}
-    {...modalProps}
+    bind:open={$LoginInterface.objects.modal.modalOpen}
+    this={$LoginInterface.objects.modal.modalComponent}
+    data={$LoginInterface.objects.error ? $LoginInterface.objects.error : undefined}
+    {...$LoginInterface.objects.modal.modalProps ? $LoginInterface.objects.modal.modalProps : undefined}
 />
 {/if}
 

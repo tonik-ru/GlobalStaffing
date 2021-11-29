@@ -8,8 +8,6 @@
     export let data=[];
     export let width=800;
 
-    data = [{"captcha":false,"block":false,"status":0,"errors":[{"ID":"critical","Value":"System.Exception: {\"description\":\"App token not found\",\"code\":401,\"correlationId\":\"req-3e484d8e-492d-4c5a-b208-65a471d5684d\",\"errorCode\":4001,\"errorName\":\"app-token-not-found\"}\r\n   at SumSub.SumSubClient.<SendPost>d__43.MoveNext() in D:\\Projects\\GlobalStaffing\\SumSub\\SumSubClient.cs:line 709\r\n--- End of stack trace from previous location where exception was thrown ---\r\n   at System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()\r\n   at System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(Task task)\r\n   at SumSub.SumSubClient.<>c__DisplayClass24_0.<<GetAccessTokenAsync>b__0>d.MoveNext() in D:\\Projects\\GlobalStaffing\\SumSub\\SumSubClient.cs:line 254\r\n--- End of stack trace from previous location where exception was thrown ---\r\n   at System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()\r\n   at System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(Task task)\r\n   at SumSub.SumSubClient.GetAccessToken(String userId) in D:\\Projects\\GlobalStaffing\\SumSub\\SumSubClient.cs:line 46\r\n   at GlobalStaffing.restUsers.CheckKYC() in D:\\Projects\\GlobalStaffing\\GlobalStaffing\\SiteControler\\restUsers.vb:line 1082","Value2":null,"Value3":null,"Value4":null}],"waitingURL":null,"data":null,"lookup":null,"lauc":"wdV9JP32FiauN1fKt0zkTQ==","lld":"wftzi6JVzmRIIPENjE5BCZjS404fPqxNWsSNONhwdkg=","lad":"wftzi6JVzmRIIPENjE5BCWoLBlNtTXKt7bPt1Ky+1kZlBUY9WyYzpLsspLrmJiKrylUWpsRtokelNjL4UIIQZ5LReaDWygkIGRta9ZTSzC4="}]
-data = data.pop();
     let systemError = false;
     //let multiSEData = undefined;
     

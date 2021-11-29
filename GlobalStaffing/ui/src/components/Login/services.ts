@@ -3,7 +3,7 @@ import fetch from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
-import { sessionSettings } from '../../services/utilities/stores'
+import clone from 'just-clone';
 
 export const storage = new Storage();
 
@@ -26,46 +26,275 @@ const LoginMethods = {
     objects: {
         loginObj: undefined,
         companyList: undefined,
+        error: undefined,
+        modal: undefined,
     }
 }
-
-const LoginMethodsReset = {
-    screens: {
-        login: false,
-        register: false,
-        kyc : false
-    },
-    states: {
-        login: false,
-        reset: false,
-        recover: false,
-        enter2fa: false,
-        create2fa: false,
-        customers: false,
-        questions: false,
-        kyc_complete : false
-    },
-    objects: {
-        loginObj: undefined,
-        companyList: undefined,
-    }
-}
-
-export const LoginInterface = writable(LoginMethods);
-
-export const screenLoad = (screen) => {
+export const LoginInterface = writable(clone(LoginMethods));
+export const loginScreen = (screen) => {
     LoginInterface.update(value => {
-        value.screens = {...LoginMethodsReset.screens}
+        value.screens = {...LoginMethods.screens}
         value.screens[screen] = true;
         return value;
     });
 }
-export const stateLoad = (state) => {
+export const loginState = (state) => {
     LoginInterface.update(value => {
-        value.states = {...LoginMethodsReset.states}
+        value.states = {...LoginMethods.states}
         value.states[state] = true;
         return value;
     });
+}
+
+const RegisterMethods = {
+    states: {
+        terms: false,
+        //register: false,
+        registerForm: false,
+        activeStep : "",
+        regCompleted: false
+    },
+    objects: {
+        registerObj: undefined,
+        error: undefined,
+        modal: undefined,
+    }
+}
+export const RegisterInterface = writable(clone(RegisterMethods));
+export const registerState = (state) => {
+    RegisterInterface.update(value => {
+        value.states = {...RegisterMethods.states}
+        value.states[state] = true;
+        return value;
+    });
+}
+
+export class Register {
+
+    inviteKey: string;
+    registerKey: string;
+    passObj: object = {};
+	tempID: string;
+	email: string;
+	fName: string;
+	lName: string;
+	phoneN: string;
+	phoneC: string;
+	phoneDetails :any;
+	countryCode: string;
+	userName: string;
+	pass: string;
+	passConfirm: string;
+	q1: string;q2: string;q3: string;a1: string;a2: string;a3: string;
+	emailCode: string;
+	smsCode: string;
+
+    userRegister = async (object?) => {
+
+        const _RegisterInterface = get(RegisterInterface);
+
+		if (object) {
+			this.passObj = object;
+		}
+		if (this.inviteKey) {
+			this.passObj["inviteData"] = this.inviteKey;
+		} else if (this.registerKey) {
+			this.passObj["registerKey"] = this.registerKey;
+		}
+		if(this.tempID) {
+			this.passObj["tempID"] = this.tempID;
+		}
+		if(this.phoneDetails) {
+			this.passObj["phoneDetails"] = this.phoneDetails;
+		}
+
+		const response = await fetch.POSTJSON("usersRegister", this.passObj);
+		if (response.ok) {
+			_RegisterInterface.objects.registerObj = await response.json();
+            RegisterInterface.update(value => value = _RegisterInterface);
+
+			if (_RegisterInterface.objects.registerObj.tempID) {
+				this.tempID = _RegisterInterface.objects.registerObj.tempID;
+			}
+
+			if (_RegisterInterface.objects.registerObj.phoneDetails) {
+				this.phoneDetails = _RegisterInterface.objects.registerObj.phoneDetails;
+			}
+
+			// REGISTER STEP 1 - TERMS
+			if (this.passObj["wizardStep"] == 1) {
+                registerState("terms")
+			}
+
+			// REGISTER STEP 2 - REGISTER FORM
+            if (this.passObj["wizardStep"] == 2) {
+				// resetView();
+				// regCompleted = false;
+				// registerForm = true;
+                // register = true;
+                registerState("registerForm")
+                _RegisterInterface.states.activeStep = "user";
+
+				/* prefill fields if available (invite) */
+				if (_RegisterInterface.objects.registerObj["emailAddress"]) this.email = _RegisterInterface.objects.registerObj["emailAddress"];
+				if (_RegisterInterface.objects.registerObj["firstName"]) this.fName = _RegisterInterface.objects.registerObj["firstName"];
+				if (_RegisterInterface.objects.registerObj["lastName"]) this.lName = _RegisterInterface.objects.registerObj["lastName"];
+				
+			}
+
+            
+			// VERIFIED REGISTER FORM
+            if (this.passObj["wizardStep"] == 3) {
+                //_RegisterInterface.states.registerForm = false;
+                _RegisterInterface.states.activeStep = "verification";
+				// registerForm = false;
+				// activeStep = "verification";
+			}
+
+			// REGISTRATION COMPLETED // SUCCESS
+            if (this.passObj["wizardStep"] == 4) {
+                _RegisterInterface.states.registerForm = false;
+                _RegisterInterface.states.regCompleted = true;
+				// registerForm = false;
+				// regCompleted = true;
+				
+            }
+            
+            RegisterInterface.update(value => value = _RegisterInterface);
+			console.log(_RegisterInterface.objects.registerObj);
+		} else {
+			_RegisterInterface.objects.error = await response.json();
+            await import('../modals/Error.svelte').then(res => {
+                _RegisterInterface.objects.modal = {
+                    modalComponent : res.default,
+                    modalOpen : true
+                }
+			});
+
+			// decide either to take them back to reg step 1 (user info) or step 2 (security questions)
+			if (_RegisterInterface.objects.error && _RegisterInterface.objects.error["errors"] && _RegisterInterface.objects.error["wizardStep"] == 3) {
+				let eFirstStep;
+				let eSecondStep;
+				for (let er of _RegisterInterface.objects.error["errors"]) {
+					if (er.Value2 == "q") {
+						eSecondStep = true;
+					} else {
+						eFirstStep = true;
+					}
+				}
+				if (eFirstStep && !eSecondStep) {
+					_RegisterInterface.states.activeStep = "user";
+				} else if (!eFirstStep && eSecondStep) {
+					_RegisterInterface.states.activeStep = "security";
+				} else {
+					_RegisterInterface.states.activeStep = "user";
+				}
+			}
+
+            if (!this.inviteKey && !this.registerKey && _RegisterInterface.states.terms) {
+                _RegisterInterface.objects.modal = {
+                    dispatch: "reject"
+                }
+				// modalOnClose = () => {
+				// 	dispatch("reject");
+				// }
+                setTimeout(() => {
+                    _RegisterInterface.objects.modal = {
+                        modalOpen : false,
+                        modalComponent: undefined,
+                        dispatch: "reject"
+                    }
+                    RegisterInterface.update(value => value = _RegisterInterface);
+					// dispatch("reject");
+				}, 5000);
+            }
+            
+            RegisterInterface.update(value => value = _RegisterInterface);
+		}
+    }
+    
+
+    wizardStep = async (step) => {
+		let regParent = document.getElementById("registerFields");
+		if (regParent) regParent.scrollIntoView({behavior: 'smooth'});
+        const _RegisterInterface = get(RegisterInterface);
+
+		if (step == 1) {
+			this.passObj["wizardStep"] = 1;
+			this.userRegister();
+		}
+		if (step == 2) {
+
+            fullPageLoader()
+			import('recaptcha-v3')
+			.then(module => {
+				module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
+                    recaptcha.execute('submit').then((token) => {
+                        fullPageLoader(false);
+						try {
+							this.passObj["captcha"] = token;
+							// REG FORM
+							_RegisterInterface.states.activeStep = "user";
+							this.passObj["wizardStep"] = 2;
+							this.userRegister(this.passObj);
+						} catch (e) {
+							alert("Could not verify captcha. Please try again.")
+						}
+					});
+				});
+			});
+	
+		}
+		if (step == 3) {
+			// SECURITY QUESTIONS
+            registerState("registerForm");
+            _RegisterInterface.states.activeStep = "security";
+		}
+		if (step == 4) {
+			// REGISTER SEND
+			this.passObj["wizardStep"] = 3;
+			this.passObj["emailAddress"] = this.email;
+			this.passObj["firstName"] = this.fName;
+			this.passObj["lastName"] = this.lName;
+			this.passObj["phoneCountry"] = this.countryCode;
+			this.passObj["phone"] = this.phoneN;
+			this.passObj["username"] = this.userName;
+			this.passObj["password"] = this.pass;
+			this.passObj["q1"] = this.q1;
+			this.passObj["q2"] = this.q2;
+			this.passObj["q3"] = this.q3;
+			this.passObj["a1"] = this.a1;
+			this.passObj["a2"] = this.a2;
+			this.passObj["a3"] = this.a3;
+			this.userRegister(this.passObj);
+		}
+		if (step == 5) {
+			// ENTER SMS CODE
+			this.passObj["wizardStep"] = 4;
+			this.passObj["emailCode"] = this.emailCode;
+			this.passObj["smsCode"] = this.smsCode;
+			this.userRegister(this.passObj);
+        }
+        
+        RegisterInterface.update(value => value = _RegisterInterface);
+    }
+
+
+    stepBack = (step) => {
+        let regParent = document.getElementById("registerFields");
+		if (regParent) regParent.scrollIntoView({behavior: 'smooth'});
+        
+		if (step == 1) {
+            const _RegisterInterface = get(RegisterInterface);
+            registerState("registerForm")
+			_RegisterInterface.states.activeStep = "user";
+			this.passObj["wizardStep"] = 2;
+            RegisterInterface.update(value => value = _RegisterInterface);
+        }
+	}
+
+
+
 }
 
 export class Login {
@@ -113,7 +342,9 @@ export class Login {
 		const res = await fetch.POSTJSON("usersLogin", this.passObj);
 		
 		if (res.ok) {
-			_LoginInterface.objects.loginObj = await res.json();
+            _LoginInterface.objects.loginObj = await res.json();
+            LoginInterface.update(value => value = _LoginInterface);
+
 			if (_LoginInterface.objects.loginObj["captcha"] == true) {
 				fullPageLoader()
 				import('recaptcha-v3')
@@ -143,7 +374,7 @@ export class Login {
 
 			// COMPANY LIST
             if (_LoginInterface.objects.loginObj.status == 38) {
-                stateLoad("customers");
+                loginState("customers");
 				//resetView();
 				//companyList = _LoginInterface.objects.loginObj.data;
                 _LoginInterface.objects.companyList = _LoginInterface.objects.loginObj.data;
@@ -153,10 +384,10 @@ export class Login {
 			if (_LoginInterface.objects.loginObj.status == 20) {
 				//resetView();
                 if (_LoginInterface.objects.loginObj.data && _LoginInterface.objects.loginObj.data.entryKey) { // add this when done testin:  && !loginObj.data.exists
-                    stateLoad("create2fa")
+                    loginState("create2fa")
 					//create2FA = true;
 				} else {
-                    stateLoad("enter2fa")
+                    loginState("enter2fa")
 					//enter2FA = true;
 				}
 			}
@@ -165,20 +396,20 @@ export class Login {
 			if (_LoginInterface.objects.loginObj.status == 35) {
 				//resetView();
 				//askQuestions = true;
-                stateLoad("questions")
+                loginState("questions")
 			}
 
 			// RESET PASSWORD
 			if (_LoginInterface.objects.loginObj.status == 30) {
 				//switchMode("recover")
-                stateLoad("reset")
+                loginState("reset")
 			}
 
 			// KYC NEEDED
 			if (_LoginInterface.objects.loginObj.status == 42) {
 				//resetView();
 				//switchMode("kyc");
-                screenLoad("kyc")
+                loginScreen("kyc")
 				return;
 			}
 
@@ -193,7 +424,8 @@ export class Login {
 				if (this.rememberDevice && _LoginInterface.objects.loginObj["lad"]) {
 					storage.setCookie("lad", _LoginInterface.objects.loginObj["lad"], 30);
 				}
-				if (window.location.pathname.toLowerCase().startsWith("/login")) {
+                if (window.location.pathname.toLowerCase().startsWith("/login")) {
+                    LoginInterface.update(value => value = _LoginInterface);
 					fullPageLoader();
 					setTimeout(() => {
 						window.location.href = _LoginInterface.objects.loginObj.waitingURL;
@@ -203,23 +435,32 @@ export class Login {
             
             LoginInterface.update(value => value = _LoginInterface);
 
-		} else {
+        } else {
+            _LoginInterface.objects.error = await res.json();
 			//modalData = await res.json();
 
-			// // handle password reset code sent to user // else show error normally
-			// if (modalData && modalData["errors"] && modalData["errors"][0] && modalData["errors"][0].ID == "info" &&  modalData["errors"][0].Value == 'Password Required') {
-			// 	import('../modals/Success.svelte').then(res => {
-			// 		modalComponent = res.default;
-			// 		modalProps["title"] = "Password Reset Code Sent";
-			// 		modalProps["text"] = "We have sent you a reset password code into your inbox. Use it to set a new password.";
-			// 		modalOpen = true;
-			// 	});
-			// } else {
-			// 	import('../modals/Error.svelte').then(res => {
-			// 		modalComponent = res.default;
-			// 		modalOpen = true;
-			// 	});
-			// }
+			// handle password reset code sent to user // else show error normally
+			if (_LoginInterface.objects.error && _LoginInterface.objects.error["errors"] && _LoginInterface.objects.error["errors"][0] && _LoginInterface.objects.error["errors"][0].ID == "info" &&  _LoginInterface.objects.error["errors"][0].Value == 'Password Required') {
+                await import('../modals/Success.svelte').then(res => {
+                    _LoginInterface.objects.modal = {
+                        modalComponent: res.default,
+                        modalProps: {
+                            title : "Password Reset Code Sent",
+                            text : "We have sent you a reset password code into your inbox. Use it to set a new password.",
+                        },
+                        modalOpen : true
+                    }
+				});
+			} else {
+                await import('../modals/Error.svelte').then(res => {
+                    _LoginInterface.objects.modal = {
+                        modalComponent : res.default,
+                        modalOpen : true
+                    }
+				});
+			}
+
+            LoginInterface.update(value => value = _LoginInterface);
 		}
     }
 
