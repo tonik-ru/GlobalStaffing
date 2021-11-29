@@ -2963,6 +2963,9 @@ Public Class PendingTransactionHandler
                                 Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                             ElseIf String.IsNullOrEmpty(T.txID) Then
                                 Await FakeRefund(T.id).ConfigureAwait(False)
+                            ElseIf Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
+                                Dim bp As New BBTransactionProcessor(T, reserveID, Nothing, FiatCode, 0, False)
+                                Await bp.CancelRefund().ConfigureAwait(False)
                             End If
                             If T.reserveProfileID <> 0 Then
                                 Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)
@@ -3407,6 +3410,13 @@ Public Class PendingTransactionHandler
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@customerID", T.CustomerID))
+            pList.Add(New SqlParameter("@type", eTransactionType.Refund))
+            pList.Add(New SqlParameter("@includeRefunds", 1))
+            pList.Add(New SqlParameter("@parentTransactionID", T.id))
+            Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
+            If DS.Tables(0).Rows.Count > 0 Then Return
+            pList.Clear()
             pList.Add(New SqlParameter("@id", -1))
             pList.Add(New SqlParameter("@customerID", T.CustomerID))
             pList.Add(New SqlParameter("@fromWallet", T.toAddress))
@@ -3434,7 +3444,7 @@ Public Class PendingTransactionHandler
                 If txID = "" Then
                     Dim rT As New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
                     Await ReplenishmentHandler.ReplenishBBGasIfNeeded(rT, 0, 0, 0, EthReplenishment, bbWalletAddress, FiatCode, 0, T.fromCoinCode, T.toAddress, True).ConfigureAwait(False)
-                    Dim te = Await SendAsync(CN, rT, 0, 0, 0, bbWalletAddress, bbWalletPrivateKey, Nothing, Nothing, Nothing, T.fromAddress, bbCoin, amount * Math.Pow(10, bbCoin.Decimals), Nothing, Nothing, False, False, "refundBB" & T.id)
+                    Dim te = Await SendAsync(CN, rT, 0, 0, 0, bbWalletAddress, bbWalletPrivateKey, Nothing, Nothing, Nothing, T.fromWalletBB, bbCoin, amount * Math.Pow(10, bbCoin.Decimals), Nothing, Nothing, False, False, "refundBB" & T.id)
                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on RefundBB in SendAsync", te?.LastError)
                     If Not String.IsNullOrEmpty(te.TxID) Then
                         pList.Clear()

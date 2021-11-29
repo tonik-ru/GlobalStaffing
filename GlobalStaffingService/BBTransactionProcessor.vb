@@ -313,7 +313,7 @@ Public Class BBTransactionProcessor
 
                                 Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, app.bankID, app.SecretKey, app.SignerKey, app.secretKeyID, app.signerKeyID, RT.toWallet, rCoin, RT.amount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                    Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                                    Await PendingTransactionHandler.RefundBB(T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                                     If te?.LastError IsNot Nothing Then
                                         pList.Clear()
                                         pList.Add(New SqlParameter("@id", T.id))
@@ -358,7 +358,7 @@ Public Class BBTransactionProcessor
 
                                     Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, CDec(amount * Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString).ConfigureAwait(False)
                                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                        Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                                        Await PendingTransactionHandler.RefundBB(T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                                         If te?.LastError IsNot Nothing Then
                                             pList.Clear()
                                             pList.Add(New SqlParameter("@id", T.id))
@@ -504,7 +504,7 @@ Public Class BBTransactionProcessor
                         ElseIf Status = eTransactionStatus.Cancelled Then
                             Dim lastErr = "Reserve transaction was failed"
                             Try
-                                Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                                Await PendingTransactionHandler.RefundBB(T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                             Catch ex As Exception
                                 If ex.ToString.IndexOf("Transaction stuck id") < 0 Then
                                     lastErr += ": " & ex.Message
@@ -535,6 +535,30 @@ Public Class BBTransactionProcessor
             End If
         End If
         Return eTransactionStatus.Processing
+    End Function
+
+    Public Async Function CancelRefund() As Task
+        If RT IsNot Nothing Then
+            If Not String.IsNullOrEmpty(RT.txID) OrElse RT.confirmStatus = eTransactionStatus.Processing OrElse RT.confirmStatus = eTransactionStatus.Complete Then
+                'TODO check what to do with completed/incompleted/pending reserve transaction
+            Else
+                RT.confirmStatus = 3
+            End If
+            Await RT.SaveAsync(CN).ConfigureAwait(False)
+        End If
+        If Not String.IsNullOrEmpty(T.txIDBB) Then
+            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0).ConfigureAwait(False)
+            If Status = eTransactionStatus.Complete Then
+                Await PendingTransactionHandler.RefundBB(T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+            ElseIf Status = eTransactionStatus.Processing Then
+                'TODO wait completion and then refund
+            Else
+                T.confirmStatusBB = eTransactionStatus.Cancelled
+                Await PendingTransactionHandler.FakeRefund(T.id).ConfigureAwait(False)
+            End If
+        Else
+            Await PendingTransactionHandler.FakeRefund(T.id).ConfigureAwait(False)
+        End If
     End Function
 
     Public Async Function SetReserveTransactionHash(txID As String) As Task(Of Boolean)
