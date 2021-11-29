@@ -62,7 +62,9 @@
 
     modals += 1;
 
+    let closeRan = false;
     const close = async () => {
+        closeRan= true;
         modals -= 1;
         open = false;
         dispatch('close');  
@@ -82,6 +84,9 @@
     });
     
     onDestroy(()=> {
+        if (!closeRan) {
+            close();
+        }
         document.removeEventListener('click', documentClick, true);
         if (body && !bodyScroll) {
             body.classList.remove("hideScrollBar");

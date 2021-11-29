@@ -46,7 +46,8 @@
 	core.wizardStep(1); //OPEN TERMS FIRST STEP
 
 	$: activeStep = $RegisterInterface.states.activeStep;
-	
+	$: trackDispatch = $RegisterInterface.objects.modal ? $RegisterInterface.objects.modal.dispatch : undefined;
+
 
 	const login = () => {
 		//resetView();
@@ -185,7 +186,7 @@
     bind:open={$RegisterInterface.objects.modal.modalOpen}
     this={$RegisterInterface.objects.modal.modalComponent}
     data={$RegisterInterface.objects.error ? $RegisterInterface.objects.error : undefined}
-	on:close={()=> modalOnClose ? modalOnClose() : undefined}
+	on:close={()=> trackDispatch ? dispatch(trackDispatch) : undefined}
     {...$RegisterInterface.objects.modal.modalProps ? $RegisterInterface.objects.modal.modalProps : undefined}
 />
 {/if}

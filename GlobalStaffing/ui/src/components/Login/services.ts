@@ -172,7 +172,7 @@ export class Register {
 			});
 
 			// decide either to take them back to reg step 1 (user info) or step 2 (security questions)
-			if (_RegisterInterface.objects.error && _RegisterInterface.objects.error["errors"] && _RegisterInterface.objects.error["wizardStep"] == 3) {
+			if (_RegisterInterface.objects.error && _RegisterInterface.objects.error["errors"] && this.passObj["wizardStep"] == 3) {
 				let eFirstStep;
 				let eSecondStep;
 				for (let er of _RegisterInterface.objects.error["errors"]) {
@@ -191,18 +191,17 @@ export class Register {
 				}
 			}
 
-            if (!this.inviteKey && !this.registerKey && _RegisterInterface.states.terms) {
-                _RegisterInterface.objects.modal = {
+            if (!this.inviteKey && !this.registerKey) {
+                _RegisterInterface.objects.modal = {..._RegisterInterface.objects.modal,
                     dispatch: "reject"
                 }
 				// modalOnClose = () => {
 				// 	dispatch("reject");
 				// }
                 setTimeout(() => {
-                    _RegisterInterface.objects.modal = {
+                    _RegisterInterface.objects.modal = {..._RegisterInterface.objects.modal,
                         modalOpen : false,
                         modalComponent: undefined,
-                        dispatch: "reject"
                     }
                     RegisterInterface.update(value => value = _RegisterInterface);
 					// dispatch("reject");
@@ -544,7 +543,7 @@ export const userLogoff = async () => {
     storage.deleteCookie("lauc");
     storage.remove("bbMenus");
     //loginObj = undefined;
-    location.reload();
+    location.replace("/login");
 }
 
 export const switchUser = async () => {
@@ -554,7 +553,7 @@ export const switchUser = async () => {
     passObj["switch"] = true
     const response = await fetch.POSTJSON("usersLogoff", passObj);
     storage.remove("bbMenus");
-    location.reload();
+    location.replace("/login");
 }
 
 
