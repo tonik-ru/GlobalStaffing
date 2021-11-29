@@ -138,7 +138,7 @@
 		<div id="reg_2" class="w100 flex-column  {$RegisterInterface.states.activeStep == "security" ? "d-flex" : "d-none"}">
 			<h5 class="db text-center mb-4">Security Questions</h5>
 			<p class="fs90 mb-4">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
-				{#if $RegisterInterface.states.registerForm}
+				{#if $RegisterInterface.states.registerForm && $RegisterInterface.objects.registerObj && $RegisterInterface.objects.registerObj.questions != undefined}
 					<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={$RegisterInterface.objects.registerObj.questions[1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={core.q1}  />
 					<Input required label="Security Answer 1" size="xl" placeholder="Answer 1" className="mb-4 w100" bind:value={core.a1} />
 

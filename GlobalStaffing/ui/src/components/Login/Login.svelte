@@ -272,7 +272,7 @@
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
 			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{$LoginInterface.screens.kyc && !$LoginInterface.states.kyc_complete ? "start" : "center"}">
 				{#if $LoginInterface.screens.register}
-					<Register query={registerQuery} on:reject={()=>{loginState("login"); loginScreen("login")}} on:success={()=>{loginState("login"); loginScreen("login")}} />
+					<Register query={registerQuery} on:reject={userLogoff} on:success={()=>{loginState("login"); loginScreen("login")}} />
 				{/if}
 				{#if $LoginInterface.screens.kyc}
 					<KYC data={$LoginInterface.objects.loginObj} on:logout={userLogoff} on:complete={()=>loginState("kyc_complete")} />

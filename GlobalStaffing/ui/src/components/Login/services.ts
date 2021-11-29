@@ -191,7 +191,14 @@ export class Register {
 				}
 			}
 
-            if (!this.inviteKey && !this.registerKey) {
+			// if error is on first step (terms) // usually invalid invitation key or no register key
+			if (this.passObj["wizardStep"] == 1) {
+				_RegisterInterface.objects.modal = {..._RegisterInterface.objects.modal,
+                    dispatch: "reject"
+                }
+			}
+			
+			if (!this.inviteKey && !this.registerKey) {
                 _RegisterInterface.objects.modal = {..._RegisterInterface.objects.modal,
                     dispatch: "reject"
                 }
