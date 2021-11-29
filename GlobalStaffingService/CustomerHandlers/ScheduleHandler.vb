@@ -36,11 +36,17 @@ Public Class ScheduleHandler
             If S.NextTransaction <= Now Then
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = S.ProfileID)
                 If P IsNot Nothing Then
-                    Dim coin As CryptoCoin = Coins.FindCoin(S.CoinCode, S.Network)
-                    If coin Is Nothing Then Return
+                    Dim fromCoin As CryptoCoin = Nothing
+                    Dim wFrom = Customer.EntryWallet
+                    If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
+                        fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
+                    Else
+                        fromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+                    End If
+                    If fromCoin Is Nothing Then Return
                     Dim balance As Decimal = 0
-                    Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)
-                    balance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+                    Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, fromCoin).ConfigureAwait(False)
+                    balance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoin.CoinCode, FiatCode, CDec(B) / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
 
                     If P.Type = eDestinationProfileType.Wallet Then
                     End If
@@ -86,6 +92,13 @@ Public Class ScheduleHandler
                         pList.Add(New SqlParameter("@clonePublicInvoiceID", S.PublicInvoiceID))
                         pList.Add(New SqlParameter("@estimateFee", estimatedFee))
                         pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+                        If wFrom.IsBB Then
+                            pList.Add(New SqlParameter("@fromWalletBB", wFrom.bbWallet))
+                        End If
+                        Dim bbW = Await WalletPoolMgr.bbWallet(FeeServiceWallet).ConfigureAwait(False)
+                        If bbW IsNot Nothing Then
+                            pList.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+                        End If
                         Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                         Dim txID As Integer = dt.Rows(0)("id")
 
