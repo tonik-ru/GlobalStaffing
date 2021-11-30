@@ -22,11 +22,11 @@
         singleMode: false,
         numberOfMonths: 2,
         numberOfColumns: 2,
-        // plugins: ['ranges'],
         resetButton: true,
         autoApply: true,
         dropdowns: {
           "years": true,
+          "months": true,
         } 
       };
 
