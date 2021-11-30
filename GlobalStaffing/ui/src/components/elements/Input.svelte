@@ -63,10 +63,12 @@
         // });
         
         import('litepicker').then(res => {
+            import('litepicker/dist/plugins/mobilefriendly');
             let litepicker = res.default;
             new litepicker({
                 element: document.querySelector("#"+id),
                 format: "MM/DD/YYYY",
+                plugins: ['mobilefriendly'],
                 dropdowns: {
                     "minYear": 1970,
                     "maxYear": 2030,
