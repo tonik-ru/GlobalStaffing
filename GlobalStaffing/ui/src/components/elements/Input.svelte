@@ -67,6 +67,12 @@
             new litepicker({
                 element: document.querySelector("#"+id),
                 format: "MM/DD/YYYY",
+                dropdowns: {
+                    "minYear": 1970,
+                    "maxYear": 2030,
+                    "years": true,
+                    "months": true,
+                },
                 lang: $accountLocale.locale
             }); 
         })
