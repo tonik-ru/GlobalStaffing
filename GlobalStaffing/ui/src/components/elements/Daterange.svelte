@@ -41,7 +41,7 @@
         _ranges = {};
       }
       // removing left side ranges for mobile
-      if(isMobile) range = '';
+      if(isMobile || !isRange) range = '';
 
       const picker = new Litepicker({ 
         element: document.getElementById('litepicker'),
