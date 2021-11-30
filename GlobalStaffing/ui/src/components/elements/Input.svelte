@@ -57,10 +57,20 @@
         if (value && !value.startsWith("000")) {
             value = new Date(value).toLocaleDateString($accountLocale.locale);
         } else if (value && value.startsWith("000")) {value = "";}
-        import('tiny-date-picker/dist/tiny-date-picker').then(res => {
-            let tiny = res.default;
-            tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
-        });
+        // import('tiny-date-picker/dist/tiny-date-picker').then(res => {
+        //     let tiny = res.default;
+        //     tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
+        // });
+        
+        import('litepicker').then(res => {
+            let litepicker = res.default;
+            new litepicker({
+                element: document.querySelector("#"+id),
+                format: "DD/MM/YYYY",
+                lang: $accountLocale.locale
+            }); 
+        })
+
     } else if (type == "daterange" || (ref && ref.ariaCurrent == "date") || isDate ) {
         isDate = true;
         type = "text";
