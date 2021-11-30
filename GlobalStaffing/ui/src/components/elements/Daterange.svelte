@@ -23,7 +23,6 @@
         plugins: ['ranges'],
         resetButton: true,
         autoApply: true,
-        format: "MM/DD/YYYY",
         buttonText: {
             apply: 'Apply',
             cancel: 'Cancel',
@@ -34,9 +33,10 @@
     if(ref) {
       if(!isRange){
         _ranges = {}
-      } 
+      }
       const picker = new Litepicker({ 
         element: document.getElementById('litepicker'),
+        format: "MM/DD/YYYY",
         ..._ranges        
       });
     }
@@ -47,7 +47,7 @@
 
 <div class="bbDatarange {className}">
   {#if label}
-  <Label text={label}/>
+    <Label text={label}/>
   {/if}
   <Input bind:this={ref} type="daterange" id="litepicker" {...$$restProps} />
 </div>
