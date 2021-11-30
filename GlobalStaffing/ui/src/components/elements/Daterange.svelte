@@ -25,6 +25,7 @@
         resetButton: true,
         autoApply: true,
         dropdowns: {
+          "maxYear": 2030,
           "years": true,
           "months": true,
         } 
