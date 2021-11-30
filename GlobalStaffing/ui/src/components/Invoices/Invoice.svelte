@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {Unformat, FormatString} from '../../services/utilities/format';
-	import {Dropdown, Input, TextArea, Button, Link, Label, Daterange} from './../../services/elements';
+	import {Dropdown, Input, TextArea, Button, Link, Label} from './../../services/elements';
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import InvoiceStatus from './InvoiceStatus.svelte';
 
@@ -183,7 +183,6 @@
 			<div class="col-lg-6">
 				{#each workingData["invoices"] as invoice}
 					<div class="d-flex gap-3 mb-4">
-						<Daterange size="lg" required />
 						<Input required label="{_.GetLabel("Invoice Date")}" size="lg" type="date" placeholder="Invoice Date..." bind:value={invoice["invoiceDate"]} />
 						<Input required label="{_.GetLabel("Due Date")}" size="lg" type="date" placeholder="Due Date..." bind:value={invoice["dueDate"]} />
 						<Input required label="{_.GetLabel("Expiration Date")}" size="lg" type="date" max={invoice["invoiceDate"]} placeholder="Expiration Date..." bind:value={invoice["expirationDate"]} />
