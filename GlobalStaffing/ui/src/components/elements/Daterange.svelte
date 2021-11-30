@@ -8,8 +8,10 @@
 <script lang="ts">
   import Litepicker from 'litepicker';
   import 'litepicker/dist/plugins/ranges';
+  import 'litepicker/dist/plugins/mobilefriendly';
   import { onMount } from 'svelte';
   import { Label, Input } from '../../services/elements'
+  import { isMobile } from '../../services/utilities/general';
 
   export let isRange : boolean = true;
   export let label : string = '';
@@ -20,9 +22,12 @@
         singleMode: false,
         numberOfMonths: 2,
         numberOfColumns: 2,
-        plugins: ['ranges'],
+        // plugins: ['ranges'],
         resetButton: true,
         autoApply: true,
+        dropdowns: {
+          "years": true,
+        },
         buttonText: {
             apply: 'Apply',
             cancel: 'Cancel',
@@ -31,12 +36,17 @@
 
   onMount(() => {
     if(ref) {
+      let range = 'ranges';
       if(!isRange){
-        _ranges = {}
+        _ranges = {};
       }
+      // removing left side ranges for mobile
+      if(isMobile) range = '';
+
       const picker = new Litepicker({ 
         element: document.getElementById('litepicker'),
         format: "MM/DD/YYYY",
+        plugins: ['mobilefriendly', range ],
         ..._ranges        
       });
     }
