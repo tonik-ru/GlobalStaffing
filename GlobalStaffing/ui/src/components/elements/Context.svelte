@@ -20,6 +20,8 @@
     /* Element options */
     export let items = [];
     export let keepOpen = false; // if true it will keep context menu open when item is clicked
+    export let activate = false; // will toggle active class on item when clicked
+    export let single = false; // works with activate prop, it will only allow one item to be active at a time
     export let className : string = "";
     /* End element options */
 
@@ -71,6 +73,33 @@
                 open = false;
             },50)
         }
+        
+        if (activate && keepOpen && (event.target.classList.contains("gs_cm_item") || event.target.closest(".gs_cm_item"))) {
+            
+            if (event.target.classList.contains("gs_cm_item")) {
+                if (event.target.classList.contains("active")) {
+                    event.target.classList.remove("active");
+                } else {
+                    if (single) {
+                        ref.querySelectorAll(".gs_cm_item").forEach(el => {
+                            el.classList.remove("active");
+                        })
+                    }
+                    event.target.classList.add("active");
+                }
+            } else if (event.target.closest(".gs_cm_item")) {
+                if (event.target.closest(".gs_cm_item").classList.contains("active")) {
+                    event.target.closest(".gs_cm_item").classList.remove("active");
+                } else {
+                    if (single) {
+                        ref.querySelectorAll(".gs_cm_item").forEach(el => {
+                            el.classList.remove("active");
+                        })
+                    }
+                    event.target.closest(".gs_cm_item").classList.add("active");
+                }
+            }
+        }
     }
 
     const setMenuTopPosition = (context, position) => {
@@ -113,6 +142,7 @@
     >
     {#if open}
     <div class="gs_cmw animated animated-fast" class:settingsPage in:ddAnimate >
+        {#if items.length > 0}
         {#each items as item}
             {#if item} 
                 {#if Object.keys(item).length == 0 }
@@ -125,6 +155,8 @@
                 {/if}
             {/if}
         {/each}
+        {/if}
+        <slot/>
     </div>
     {/if}
 </div>
