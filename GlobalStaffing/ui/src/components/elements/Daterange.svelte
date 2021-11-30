@@ -11,8 +11,9 @@
   import { onMount } from 'svelte';
   import { Label, Input } from '../../services/elements'
 
-  export let isRange : boolean = false;
-  export let label : string = 'Date';
+  export let isRange : boolean = true;
+  export let label : string = '';
+  export let className : string = '';
 
   let ref = null;
   let _ranges : object = {
@@ -21,7 +22,8 @@
         numberOfColumns: 2,
         plugins: ['ranges'],
         resetButton: true,
-        autoApply: false,
+        autoApply: true,
+        format: "MM/DD/YYYY",
         buttonText: {
             apply: 'Apply',
             cancel: 'Cancel',
@@ -43,10 +45,11 @@
 
 </script>
 
-<div class="">
+<div class="bbDatarange {className}">
+  {#if label}
   <Label text={label}/>
-  <Input bind:this={ref} type="text" id="litepicker" />
-  <!-- <input bind:this={ref} type="text" class="form-control" id="litepicker" /> -->
+  {/if}
+  <Input bind:this={ref} type="daterange" id="litepicker" {...$$restProps} />
 </div>
 
 <style>

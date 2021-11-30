@@ -12,7 +12,6 @@
     import {accountLocale} from '../../services/utilities/stores'
     import _ from '../../services/utilities/languages';
     import { onDestroy, onMount } from 'svelte';
-    import Data from "../../services/utilities/data";
     import { Regex } from "../../services/utilities/regex";
     import { Label } from "../../services/elements";
 
@@ -62,6 +61,12 @@
             let tiny = res.default;
             tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
         });
+    } else if (type == "daterange" || (ref && ref.ariaCurrent == "date") || isDate ) {
+        isDate = true;
+        type = "text";
+        if (value && !value.startsWith("000")) {
+            value = new Date(value).toLocaleDateString($accountLocale.locale);
+        } else if (value && value.startsWith("000")) {value = "";}
     }
 
     let focusTmr;

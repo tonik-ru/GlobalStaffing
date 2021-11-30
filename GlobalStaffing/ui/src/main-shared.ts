@@ -3,6 +3,7 @@ import Storage from './services/utilities/storage';
 import _ from './services/utilities/languages';
 import { sessionSettings, balanceChange } from './services/utilities/stores'
 import { refreshToken } from './services/utilities/fetch'
+import { clearSession } from './components/Login/services'
 
 let firstLoad = true;
 let storage = new Storage();
@@ -48,7 +49,8 @@ export const handleInit = async () => {
 	// }, 5000)
 	
 	if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
-		 if (!location.pathname.toLowerCase().startsWith("/login")) {
+		if (!location.pathname.toLowerCase().startsWith("/login")) {
+			clearSession();
 			location.replace("/login");
 		}
 	}

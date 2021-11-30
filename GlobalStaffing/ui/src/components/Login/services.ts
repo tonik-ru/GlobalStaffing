@@ -541,14 +541,20 @@ export class Login {
 	}
 }
 
+export const clearSession = () => {
+	storage.deleteCookie("lauc");
+    storage.remove("bbMenus");
+    storage.remove("bbHdr");
+    storage.remove("sessionSettings");
+}
+
 export const userLogoff = async () => {
     let passObj = {};
     passObj["lauc"] = storage.getCookie("lauc");
     passObj["lld"] = storage.getCookie("lld");
     passObj["switch"] = false;
     const response = await fetch.POSTJSON("usersLogoff", passObj);
-    storage.deleteCookie("lauc");
-    storage.remove("bbMenus");
+	clearSession();
     //loginObj = undefined;
     location.replace("/login");
 }
@@ -559,7 +565,7 @@ export const switchUser = async () => {
     passObj["lld"] = storage.getCookie("lld");
     passObj["switch"] = true
     const response = await fetch.POSTJSON("usersLogoff", passObj);
-    storage.remove("bbMenus");
+    clearSession();
     location.replace("/login");
 }
 
