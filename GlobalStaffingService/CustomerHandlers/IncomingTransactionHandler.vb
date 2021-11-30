@@ -26,7 +26,8 @@ Public Class IncomingTransactionHandler
             Dim sameBlockchainCoins = Coins.Where(Function(x) x.isEthBlockchain).ToList()
             Dim startBlock = LastBlock + 1
 
-            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
+            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False)) - 6
+            'we dont need last 6 blocks. they may change! in other words: we need 6 confirmations (~1,5 minutes)
             Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
 
             '*******************************************
