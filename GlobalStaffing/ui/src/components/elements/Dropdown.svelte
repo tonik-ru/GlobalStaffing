@@ -116,20 +116,16 @@
     let body = document.body;
 
     $: {
+        //console.log("dd run");
         
         let process = true;
         let dispatchSelect = true;
         let ignoreSearch = false;
-        
+
         if (currentValue && currentValue == selectedValue && selectedItem) {
             process = false;
         }
-       
-        // if (id =="toAccountDD") {
-        //     debugger
-
-        // }
-       
+ 
         // if (!currentValue && !selectedValue && !selectedItem) {
         //     process = false;
         // }
@@ -137,7 +133,7 @@
         // prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
         if (currentValue && !selectedValue && !selectedItem) {
             selectedValue = currentValue;
-            console.log("dd cvupdate");
+            console.log("dd current value update");
         }
         
         /* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
@@ -167,6 +163,7 @@
             items = items && Object.values(items).length > 0 ? Object.values(items) : []; 
             isArray = Array.isArray(items);
         
+            
 
             /* Read custom items contructor string and change variable/keys to match the items object */
             if (itemsConstructor != "") {
@@ -238,12 +235,12 @@
                 
                 findItemInList = sItem;
 
-                if (sItem > -1) {
+                if (findItemInList > -1) {
                     if (selectedItem == undefined) {
                         if (hideSelectedFromList == undefined) {
-                            delete items[sItem]["selected"];
+                            delete items[findItemInList]["selected"];
                         }
-                        let itmVal = items[sItem][itemValueKey];
+                        let itmVal = items[findItemInList][itemValueKey];
                         selectedValue = itmVal;
                     }
                 }

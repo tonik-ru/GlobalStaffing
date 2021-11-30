@@ -38,19 +38,17 @@
 	let modalOpen = false;
 	let modalProps = {};
 	let modalComponent;
-	let modalData = [];
-	let modalOnClose;
+	// let modalData = [];
+	// let modalOnClose;
 
 	core.inviteKey = query && query.indexOf("invite=") > -1 ? query.split("invite=")[1] : "";
 	core.registerKey = query && query.indexOf("register=") > -1 ? query.split("register=")[1] : "";
-	core.wizardStep(1); //OPEN TERMS FIRST STEP
+	core.registerWizardStep(1); //OPEN TERMS FIRST STEP
 
 	$: activeStep = $RegisterInterface.states.activeStep;
 	$: trackDispatch = $RegisterInterface.objects.modal ? $RegisterInterface.objects.modal.dispatch : undefined;
 
-
 	const login = () => {
-		//resetView();
 		dispatch("success");
 	}
 
@@ -99,7 +97,7 @@
 				<Link text="Read {_.GetLabel("Privacy Policy")}" onClick={()=>readTerms(2)} />
 			</Checkbox>
 
-			<Button text="Continue" size="xl" className="w100" validate="_terms" onClick={()=>core.wizardStep(2)} />
+			<Button text="Continue" size="xl" className="w100" validate="_terms" onClick={()=>core.registerWizardStep(2)} />
 		</div>
 	</div>
 {/if}
@@ -131,7 +129,7 @@
 				<Input className="w100 mb-3" size="lg" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={core.passConfirm} />
 			{/if}
 
-			<Button text="Continue" size="xl" className="w100" validate="reg_1" onClick={()=>core.wizardStep(3)} />
+			<Button text="Continue" size="xl" className="w100" validate="reg_1" onClick={()=>core.registerWizardStep(3)} />
 
 		</div>
 
@@ -151,7 +149,7 @@
 
 				<div class="d-flex gap-2">
 					<Button text="Back" kind="default btn-w1" size="xl" validate="_terms" onClick={()=>core.stepBack(1)} />
-					<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>core.wizardStep(4)} />
+					<Button text="Continue" size="xl" className="w100" validate="reg_2" onClick={()=>core.registerWizardStep(4)} />
 				</div>
 		</div>
 
@@ -164,8 +162,8 @@
 			<Input required placeholder="SMS Code" size="xl" componentClass="text-center" className="align-self-center mb-4" style="max-width:200px" bind:value={core.smsCode}/>
 			
 			<div class="d-flex gap-2">
-				<Button text="Back" kind="default btn-w1" size="xl" validate="_terms" onClick={()=>core.wizardStep(2)} />
-				<Button text={_.GetLabel("Confirm")} size="xl" className="w100" validate="reg_3" onClick={()=>core.wizardStep(5)} />
+				<Button text="Back" kind="default btn-w1" size="xl" validate="_terms" onClick={()=>core.registerWizardStep(2)} />
+				<Button text={_.GetLabel("Confirm")} size="xl" className="w100" validate="reg_3" onClick={()=>core.registerWizardStep(5)} />
 			</div>
 					
 		</div>

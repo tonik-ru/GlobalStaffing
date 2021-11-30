@@ -54,10 +54,11 @@ export function arraysEqual(a, b) {
   // the array, you should sort both arrays here.
   // Please note that calling sort on an array will modify that array.
   // you might want to clone your array first.
-
-  for (var i = 0; i < a.length; ++i) {
-    if (a[i] !== b[i]) return false;
-  }
+    for (var i = 0; i < a.length; ++i) {
+        if (JSON.stringify(a[i]) !== JSON.stringify(b[i])) {
+            return false;
+        }
+    }
   return true;
 }
 

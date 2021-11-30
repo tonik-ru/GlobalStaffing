@@ -4,47 +4,11 @@ import Storage from '../../services/utilities/storage';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
+import {LOCATION_ORIGIN} from '../../services/utilities/urls'
 
 export const storage = new Storage();
 
-const LoginMethods = {
-    screens: {
-        login: false,
-        register: false,
-        kyc : false
-    },
-    states: {
-        login: false,
-        reset: false,
-        recover: false,
-        enter2fa: false,
-        create2fa: false,
-        customers: false,
-        questions: false,
-        kyc_complete : false
-    },
-    objects: {
-        loginObj: undefined,
-        companyList: undefined,
-        error: undefined,
-        modal: undefined,
-    }
-}
-export const LoginInterface = writable(clone(LoginMethods));
-export const loginScreen = (screen) => {
-    LoginInterface.update(value => {
-        value.screens = {...LoginMethods.screens}
-        value.screens[screen] = true;
-        return value;
-    });
-}
-export const loginState = (state) => {
-    LoginInterface.update(value => {
-        value.states = {...LoginMethods.states}
-        value.states[state] = true;
-        return value;
-    });
-}
+/* /////// REGISTRATION SERVICES /////// */
 
 const RegisterMethods = {
     states: {
@@ -220,7 +184,7 @@ export class Register {
     }
     
 
-    wizardStep = async (step) => {
+    registerWizardStep = async (step) => {
 		let regParent = document.getElementById("registerFields");
 		if (regParent) regParent.scrollIntoView({behavior: 'smooth'});
         const _RegisterInterface = get(RegisterInterface);
@@ -232,7 +196,7 @@ export class Register {
 		if (step == 2) {
 
             fullPageLoader()
-			import('recaptcha-v3')
+			await import('recaptcha-v3')
 			.then(module => {
 				module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
                     recaptcha.execute('submit').then((token) => {
@@ -301,6 +265,47 @@ export class Register {
 
 
 
+}
+
+/* /////// LOGIN SERVICES /////// */
+
+const LoginMethods = {
+    screens: {
+        login: false,
+        register: false,
+        kyc : false
+    },
+    states: {
+        login: false,
+        reset: false,
+        recover: false,
+        enter2fa: false,
+        create2fa: false,
+        customers: false,
+        questions: false,
+        kyc_complete : false
+    },
+    objects: {
+        loginObj: undefined,
+        companyList: undefined,
+        error: undefined,
+        modal: undefined,
+    }
+}
+export const LoginInterface = writable(clone(LoginMethods));
+export const loginScreen = (screen) => {
+    LoginInterface.update(value => {
+        value.screens = {...LoginMethods.screens}
+        value.screens[screen] = true;
+        return value;
+    });
+}
+export const loginState = (state) => {
+    LoginInterface.update(value => {
+        value.states = {...LoginMethods.states}
+        value.states[state] = true;
+        return value;
+    });
 }
 
 export class Login {
@@ -540,6 +545,130 @@ export class Login {
 		this.userLogin(this.passObj);
 	}
 }
+
+/* /////// KYC SERVICES /////// */
+
+export const KYCMethods = {
+    states: {
+        information: false,
+        identity: false,
+        kycComplete : false,
+		activeStep: "",
+    },
+    objects: {
+        kycData: undefined,
+        kycDataNew: undefined,
+		kycLookup: undefined,
+        error: undefined,
+        modal: undefined,
+    }
+}
+export const KYCInterface = writable(clone(KYCMethods));
+
+export class KYC {
+
+	passObj: object = {};
+	kycObj: object = {};
+	
+	saveKYC = async (object?) => {
+		const _KYCInterface = get(KYCInterface);
+		
+		if (_KYCInterface.objects.kycDataNew) {
+			this.passObj = _KYCInterface.objects.kycDataNew;
+		}
+
+		const response = await fetch.POSTJSON("saveKYC", this.passObj);
+		if (response.ok) {
+			this.kycObj = await response.json();
+			_KYCInterface.objects.kycDataNew = this.kycObj;
+            //KYCInterface.update(value => value = _KYCInterface);
+
+			if (this.kycObj["data"]) {
+				_KYCInterface.objects.kycDataNew = this.kycObj["data"];
+			}
+
+			console.log(this.kycObj);
+
+			if (_KYCInterface.objects.kycData && _KYCInterface.objects.kycData.sumSubToken && _KYCInterface.objects.kycData.kycMode == "user") {
+				this.wizardStep(2);
+			}
+			
+			// if Business - skip sumsub (for now) and show thank you
+			if (_KYCInterface.objects.kycData && _KYCInterface.objects.kycData.kycMode != "user") {
+				_KYCInterface.states.kycComplete = true;
+			}
+
+			KYCInterface.update(value => value = _KYCInterface);
+
+		} else {
+			_KYCInterface.objects.modal.modalData = await response.json();
+			await import('../modals/Error.svelte').then(res => {
+				_KYCInterface.objects.modal.modalComponent = res.default;
+				_KYCInterface.objects.modal.modalOpen = true;
+			});
+		}
+	}
+
+	wizardStep = async (step) => {
+		const _KYCInterface = get(KYCInterface);
+		if (step == 1) {
+			_KYCInterface.states.activeStep = "information";
+		} else if (step == 2) {
+			_KYCInterface.states.activeStep = "identity";
+			setTimeout(()=> {
+				this.launchWebSdk(_KYCInterface.objects.kycData.sumSubFlow);
+			},200)
+		}
+	}
+
+	launchWebSdk = (name) => {
+		const _KYCInterface = get(KYCInterface);
+		let accessToken = _KYCInterface.objects.kycData.sumSubToken;
+		if (accessToken != "" && accessToken != "ERROR") {
+			// let applicantEmail = "";
+			// let applicantPhone = "";
+
+			let snsWebSdkInstance = window["snsWebSdk"].Builder(_KYCInterface.objects.kycData.sumSubURL, name)
+				.withAccessToken(accessToken, () => {
+					// EXPIRATION HANDLER
+					/* generate a new token and launch WebSDK again */
+				})
+				.withConf({
+					lang: "en",
+					uiConf: {
+						customCss: LOCATION_ORIGIN + "/Content/sumsub.css"
+					},
+					onMessage: (type, payload) => {
+						console.log('WebSDK onMessage', type, payload)
+						
+						////if (typeof type != "undefined" && type.toString() == "idCheck.onResize") {
+						////    let iframe = document.querySelector('#sum' + name + " iframe");
+						////    let el_section = iframe.contentWindow.querySelector("section.content");
+						////    console.log(el_section)
+						////}
+							
+						let status = "";
+						if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
+							status = payload.reviewStatus;
+						}
+						if (status == "pending") {
+							/* show thank you */
+							_KYCInterface.states.kycComplete = true;
+							KYCInterface.update(value => value = _KYCInterface);
+						}
+					},
+					onError: (error) => {
+						console.log('WebSDK onError', error)
+					},
+				}).build()
+			snsWebSdkInstance.launch('#sumSubPanel');
+		}
+	}
+
+}
+
+
+/* /////// GENERAL SESSION/USER SERVICES /////// */
 
 export const clearSession = () => {
 	storage.deleteCookie("lauc");
