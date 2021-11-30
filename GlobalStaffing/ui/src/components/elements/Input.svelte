@@ -66,7 +66,7 @@
             let litepicker = res.default;
             new litepicker({
                 element: document.querySelector("#"+id),
-                format: "DD/MM/YYYY",
+                format: "MM/DD/YYYY",
                 lang: $accountLocale.locale
             }); 
         })
