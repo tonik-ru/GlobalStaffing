@@ -27,11 +27,7 @@
         autoApply: true,
         dropdowns: {
           "years": true,
-        },
-        buttonText: {
-            apply: 'Apply',
-            cancel: 'Cancel',
-          },  
+        } 
       };
 
   onMount(() => {
