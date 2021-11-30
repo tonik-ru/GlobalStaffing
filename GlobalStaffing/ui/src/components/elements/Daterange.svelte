@@ -45,7 +45,7 @@
 
 </script>
 
-<div class="bbDatarange {className}">
+<div class="bbDaterange {className}">
   {#if label}
     <Label text={label}/>
   {/if}
