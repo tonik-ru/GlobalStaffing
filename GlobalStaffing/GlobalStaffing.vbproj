@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1036,6 +1033,7 @@
     <Compile Include="Controller\Objects\Dto\RequestInvoicePaymentInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAccountResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveAccountSortOrderInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAppInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAppResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerGroupInput.vb" />

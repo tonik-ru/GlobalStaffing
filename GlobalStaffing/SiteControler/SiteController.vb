@@ -359,6 +359,11 @@ Public Class SiteController
         Return restAccounts.WalletExport(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveAccountSortOrder(<FromBody> req As SaveAccountSortOrderInput) As HttpResponseMessage
+        Return restAccounts.SaveAccountSortOrder(Request, req)
+    End Function
 
 
 #End Region

@@ -26,6 +26,42 @@ Public Class restAccounts
         Return res
     End Function
 
+    Public Shared Function SaveAccountSortOrder(Request As HttpRequestMessage, req As SaveAccountSortOrderInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim changed As Boolean = False
+        Dim prevOrder As Integer = 0
+
+        With SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim list As List(Of Account) = .Accounts.ToList
+            For counter As Integer = 0 To req.IDs.Count - 1
+                Dim W As Account = list(counter)
+                If W.ID <> req.IDs(counter) Then
+                    Dim z As Integer = counter
+                    W = .Accounts.FirstOrDefault(Function(x) x.ID = req.IDs(z))
+                    W.DisplayOrder = prevOrder + 1
+                    changed = True
+
+                    Dim params As List(Of SqlParameter)
+                    params = New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", W.ID))
+                    params.Add(New SqlParameter("@customerID", .ID))
+                    params.Add(New SqlParameter("@displayOrder", W.DisplayOrder))
+                    DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+                End If
+                prevOrder = W.DisplayOrder
+            Next
+
+            If changed Then
+                .Accounts.Sort()
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
+            End If
+        End With
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
     Public Shared Function SaveAccount(Request As HttpRequestMessage, req As SaveAccountInput) As HttpResponseMessage
         Dim errors As New List(Of DataItem)
 

@@ -235,9 +235,9 @@ Public Class PendingTransactionHandler
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
                                     Dim result = Await ProcessStep1(T).ConfigureAwait(False)
-                                    'If result = False Then
-                                    walletsInProgress.Add(T.fromAddress.ToString.ToLower) 'one transaction per wallet in single iteration to make sure there are enough gas and fee available
-                                    'End If
+                                    If T.confirmStatus = eTransactionStatus.Pending Then
+                                        walletsInProgress.Add(T.fromAddress.ToString.ToLower) 'one transaction per wallet in single iteration to make sure there are enough gas and fee available
+                                    End If
                                 Finally
                                     ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
                                 End Try
@@ -657,11 +657,11 @@ Public Class PendingTransactionHandler
 
     Private Async Function ProcessStep1(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep1")
+        Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
         Try
 
             'starting of transaction through reserves
             Dim pList As New List(Of SqlParameter)
-            Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
 
             Dim Wfrom = FindWallet(T.fromAddress)
             Dim Wto = FindWallet(T.toAddress)
@@ -1280,6 +1280,11 @@ Public Class PendingTransactionHandler
 
             Return (newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Pending)
         Finally
+            Try
+                T.confirmStatus = newConfirmStatus
+            Catch
+            End Try
+
             SubTask.Exit()
         End Try
     End Function
