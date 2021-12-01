@@ -160,7 +160,7 @@
                     (!filteringAssets || filterredAssets.includes(a["coinCode"]))
                 }
                     
-                    <div in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount}">
+                    <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount}">
                         <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i">
                             <div class="acc_i">
                                 <div class="acc_i_c p10 br-100 d-flex align-items-center justify-content-center">
