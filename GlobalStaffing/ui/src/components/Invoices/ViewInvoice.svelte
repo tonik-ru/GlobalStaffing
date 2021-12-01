@@ -122,7 +122,14 @@
         </div>
 
         <div class="mb-4 text-center text-md-start">
-            {#if invoice["invoices"][0].invoiceStatus != 3 && invoice["invoices"][0].invoiceStatus != 5 && invoice["invoices"][0].invoiceStatus != 6} <!-- not expired or partially paid expired or not waiting payment-->
+            <!--None = 0
+                Paid = 1
+                NotPaid = 2
+                Expired = 3
+                PartialPaid = 4
+                ExpiredPartialPaid = 5
+                WaitingPayment = 6-->
+            {#if invoice["invoices"][0].invoiceStatus == 0 || invoice["invoices"][0].invoiceStatus == 2 ||invoice["invoices"][0].invoiceStatus == 4} 
                 <h6 class="t-6">Unpaid Invoice</h6>
                 <p>Please pay the invoice by {FormatString.Date(invoice["invoices"][0].dueDate)}.</p>
                 <div class="d-flex gap-2 justify-content-md-start justify-content-center flex-column flex-md-row">
@@ -130,7 +137,7 @@
                     <Button text="Close" size="lg" kind="default" onClick={()=> window.close()}/>
                 </div>
             {:else}
-                <Button text="Close" size="lg" kind="primary" onClick={()=> window.close()}/>
+                <Button text="Close" size="lg" kind="primary btn-w1" onClick={()=> window.close()}/>
             {/if}
         </div>
     {/if}

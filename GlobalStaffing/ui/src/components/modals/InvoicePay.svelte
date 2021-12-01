@@ -51,8 +51,8 @@
     }
 
     const markPaid = async () => {
-        if (depositInfo) {
-            const response = await fetch.POSTJSON("SaveSelectedInvoicePayment", {publicID:invoice.publicURL, coinCode:asset, network:network});
+        if (depositInfo && depositInfo["depositAddress"]) {
+            const response = await fetch.POSTJSON("SaveSelectedInvoicePayment", {publicID:invoice.publicURL, coinCode:asset, network:network, walletAddress:depositInfo["depositAddress"] });
             if (response.ok) {
                 location.reload();
             }

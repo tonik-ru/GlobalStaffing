@@ -212,7 +212,7 @@
 				<Dropdown id="toAccountDD" disabled={workingData.invoices[0].invoiceStatus == 6} required items={workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={workingData.invoices[0].toAccountID} />
 			</div>
 		</div>
-		<div class="bg-white p-3">
+		<div class="bg-white p-3 ss">
 			<div class="row mb-4">
 				<div class="col-12">
 					{#each workingData["invoices"] as invoice}

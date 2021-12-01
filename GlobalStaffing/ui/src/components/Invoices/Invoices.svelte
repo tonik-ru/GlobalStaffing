@@ -213,12 +213,14 @@ Public Enum eInvoiceStatus As Integer
 								<div class="d-flex gap-1 opacity0">
 									<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
 									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
-									<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>loadInvoice(invoice["id"])} />
+									{#if invoice["invoiceStatus"] != 1 && invoice["invoiceStatus"] != 6}
+										<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>loadInvoice(invoice["id"])} />
+									{/if}
 								</div>
 								</Device>
 								<Context
 									items={[
-										{text:"Edit Invoice", onClick: ()=>loadInvoice(invoice["id"])},
+										invoice["invoiceStatus"] != 1 && invoice["invoiceStatus"] != 6 ? {text:"Edit Invoice", onClick: ()=>loadInvoice(invoice["id"])} : undefined,
 										{text:"View Invoice", onClick: ()=>viewInvoice(invoice["publicURL"])},
 										{text:"Payment Methods", onClick: ()=>showPaymentMehods(invoice["id"])},
 										{text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}

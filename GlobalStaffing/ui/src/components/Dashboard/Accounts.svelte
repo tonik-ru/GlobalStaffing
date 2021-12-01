@@ -212,6 +212,7 @@
                 }
                     
                     <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount}"
+                        class:isBB={a.isBB}
                         draggable="{dashSettings}"
                         on:dragstart={ event => dragstart(event, i) }
                         on:dragend={ dragend }
@@ -222,11 +223,16 @@
                         <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i">
                             <div class="acc_i">
                                 <div class="acc_i_c p10 br-100 d-flex align-items-center justify-content-center">
-                                    <SvgIcon icon="{a.typeAccount}" fill="white" />
+                                    <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coinCode.toLowerCase()}`}" fill="white" />
                                 </div>
                             </div>
-                            <div class="acc_n d-flex flex-column">
-                                <span class="fs80 text-muted lh-1">{a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}</span>
+                            <div class="acc_n d-flex flex-column ms-2">
+                                <span class="fs80 text-muted lh-1" class:mb-1={a.isBB}>
+                                    {#if a.isBB}
+                                        <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r" style="top:-1px"><SvgIcon icon="bolt" className="text-primary bbCoinBolt" />BB</span>
+                                    {/if}
+                                    {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
+                                </span>
                                 <Link text="{a.displayName}" kind="" className="t-6 fs100" />
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
                                     <div class="d-flex flex-row align-items-center flex-wrap gap-x-2">
@@ -251,8 +257,8 @@
                                     a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
                                     a.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
                                     {},
-                                    a.blockchainInternalURL ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
-                                    a.blockchainExternalURL ? {text: "External Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
+                                    a.blockchainInternalURL && a.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
+                                    a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
                                     {text: "Edit Account", value: "7", onClick: () => editAccount(a.id)}
                                 ]}/>
                             {/if}
@@ -262,11 +268,17 @@
                             <hr class="m0 p0" />
                             <div class="d-flex p20 pt-0 flex-wrap acc_psec">
                                 {#if a.typeAccount == "rewardsaccount"}
-                                    <div class="d-flex flex-row justify-content-around w100">
-                                        <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 flex-1">
-                                            <h5 class="t-ac6 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
-                                            <SvgIcon coinCode={a.coinCode} size="xxs" />
-                                            <span class="text-muted fs70 w100">Available Balance</span>
+                                    <div class="d-flex flex-row justify-content-around w100 align-items-start">
+                                        <div class="d-flex flex-column">
+                                            <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 flex-1">
+                                                <h5 class="t-ac6 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
+                                                <SvgIcon coinCode={a.coinCode} size="xxs" />
+                                                <span class="text-muted fs70 w100">Available Balance</span>
+                                            </div>
+                                            <div class="d-flex flex-column justify-content-start mt-2">
+                                                <span class="fs120">{FormatString.Currency(a.investedFiat)}</span>
+                                                <span class="text-muted fs70 w100">Available Balance</span>
+                                            </div>
                                         </div>
                                         
                                         <div class="d-flex flex-row justify-content-center flex-2">
@@ -284,15 +296,10 @@
                                                     <span class="text-muted fs70 w100">Unpaid Interest</span>
                                                 </div>
                                                 <span class="flex-break w100"></span>
-                                                <span class="fs90 mt-3 text-muted">Next Interest Payout: {FormatString.Date(a.investedPaydate)}</span>
+                                                <span class="fs90 mt-3 text-muted pt-1">Next Interest Payout: {FormatString.Date(a.investedPaydate)}</span>
                                             </div>
                                         </div>
                                         
-                                    </div>
-                                    <span class="flex-break w100"></span>
-                                    <div class="d-flex flex-column justify-content-start mt-2">
-                                        <span class="fs120">{FormatString.Currency(a.investedFiat)}</span>
-                                        <span class="text-muted fs70 w100">Available Balance</span>
                                     </div>
                                 {:else}
                                     <div class="d-flex flex-row align-items-center flex-wrap gap-x-2">
@@ -316,12 +323,18 @@
 {/if}
 
 <style>
-    .acc_i_c {width: 40px; height:40px; text-align: center; background-color:#51b938;}
+    .account_w:not(.isBB) .acc_i_c {width: 40px; height:40px; text-align: center; background-color:#51b938;}
     :global(.acc_i_c svg) {width:100% !important;}
-    :global(.type-checking .acc_i_c svg) {max-width:19px;}
-    .type-checking .acc_i_c {background-color:#4471dc;}
-    .type-rewardsaccount .acc_i_c {background-color:#aa62ed;}
-    .type-connector .acc_i_c {background-color:#F9BE18;}
+    :global(.type-checking:not(.isBB) .acc_i_c svg) {max-width:19px;}
+    .type-checking:not(.isBB) .acc_i_c {background-color:#4471dc;}
+    .type-rewardsaccount:not(.isBB) .acc_i_c {background-color:#aa62ed;}
+    .type-connector:not(.isBB) .acc_i_c {background-color:#F9BE18;}
+    
+    .account_w.isBB .acc_i_c  {padding:0 !important;}
+    :global(.account_w.isBB .acc_i_c svg)  {width:40px; height:40px;}
+    :global(.bbCoinBadge) {padding:3px 6px !important;}
+    :global(.bbCoinBolt) {width:10px !important; height:10px !important;}
+
     div[draggable="true"] {cursor: grab;}
 
     .dashScope { background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
