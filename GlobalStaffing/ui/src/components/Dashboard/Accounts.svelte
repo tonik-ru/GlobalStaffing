@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown } from '../../services/elements'
+	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device } from '../../services/elements'
 	import fetch from '../../services/utilities/fetch';
 	import {FormatString} from '../../services/utilities/format';
 	import {Regex} from '../../services/utilities/regex';
@@ -97,11 +97,13 @@
 
 {#if parsedData}
     <div class="d-flex flex-row align-items-center mb-3 gap-3" class:dashSettings={dashSettings}>
-        <h5>My Accounts</h5>
-        <div class="ms-auto text-end">
-            <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency(accountsTotal)}</span>
-            <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
-        </div>
+        <Device type="desktop">
+            <h5>My Accounts</h5>
+            <div class="ms-auto text-end">
+                <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency(accountsTotal)}</span>
+                <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
+            </div>
+        </Device>
         <div class="d-flex flex-row gap-2">
             <SearchExpand element="accounts_w" child="account_w" side="right" />
             <div class="d-flex flex-row bg-white p0 ss br-100">
@@ -188,8 +190,8 @@
                                     a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
                                     a.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
                                     {},
-                                    a.blockchainInternalURL ? {text: "Internal Blockchain", value: "5", onClick: () => location.replace(a.blockchainInternalURL)} : null,
-                                    a.blockchainExternalURL ? {text: "External Blockchain", value: "6", onClick: () => location.replace(a.blockchainExternalURL)} : null,
+                                    a.blockchainInternalURL ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
+                                    a.blockchainExternalURL ? {text: "External Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
                                     {text: "Edit Account", value: "7", onClick: () => editAccount(a.id)}
                                 ]}/>
                             {/if}
