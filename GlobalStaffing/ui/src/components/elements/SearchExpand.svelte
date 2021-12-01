@@ -12,7 +12,7 @@ import { onMount } from 'svelte';
 
   export let className = "";
   export let componentClass = "";
-  export let width = 38;
+  export let width = 40;
   export let side = "left";
 
   let ref;
