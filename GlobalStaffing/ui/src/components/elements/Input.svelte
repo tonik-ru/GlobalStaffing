@@ -75,7 +75,13 @@
                     "years": true,
                     "months": true,
                 },
-                lang: $accountLocale.locale
+                lang: $accountLocale.locale,
+                setup: (picker) => {
+                    picker.on('selected', (date) => {
+                        let { dateInstance } = date;
+                        value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
+                    });
+                },
             }); 
         })
 
