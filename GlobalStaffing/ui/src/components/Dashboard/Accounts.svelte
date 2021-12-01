@@ -132,7 +132,7 @@
 
                     <Label text="By Balance" className="px-3 mt-3" />
                     
-                    <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} >Hide Empty Accounts</span>
+                    <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span>
                     <div class="d-flex flex-row gap-2 px-3 mt-2">
                         <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" />
                         <Input size="sm" className="w100" format="currency" />
@@ -146,18 +146,21 @@
         <div class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
             {#each accounts as a,i}
                 {#if
-                    (!hideEmpty || hideEmpty && a.balanceFiat != 0) &&
-                    (!filtering ||
-                        ( 
-                            (filterChecking && a.typeAccount == "checking") ||
-                            (filterRegularAccount && a.typeAccount == "account") ||
-                            (filterRewards && a.typeAccount == "rewardsaccount") ||
-                            (filterBankAccounts && a.typeAccount == "bank") ||
-                            (filterConnectors && a.typeAccount == "connector") ||
-                            (filterDebitCards && a.typeAccount == "debitcard")
-                        )
-                    ) &&
-                    (!filteringAssets || filterredAssets.includes(a["coinCode"]))
+                    (a.favorite || dashSettings || (a.typeAccount == "checking" || a.typeAccount == "rewardsaccount") ) &&
+                    (dashSettings || (
+                        (!hideEmpty || hideEmpty && a.balanceFiat != 0) &&
+                        (!filtering ||
+                            ( 
+                                (filterChecking && a.typeAccount == "checking") ||
+                                (filterRegularAccount && a.typeAccount == "account") ||
+                                (filterRewards && a.typeAccount == "rewardsaccount") ||
+                                (filterBankAccounts && a.typeAccount == "bank") ||
+                                (filterConnectors && a.typeAccount == "connector") ||
+                                (filterDebitCards && a.typeAccount == "debitcard")
+                            )
+                        ) &&
+                        (!filteringAssets || filterredAssets.includes(a["coinCode"]))
+                    ))
                 }
                     
                     <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount}">
