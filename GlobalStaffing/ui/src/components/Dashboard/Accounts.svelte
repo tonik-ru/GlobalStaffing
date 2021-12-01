@@ -92,7 +92,50 @@
     }
     
     let dashSettings = false;
-    
+    let drag_index = null;
+    let drop_index = null;
+
+    const dragstart = (event, i) => {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.dropEffect = 'move';
+        drag_index = i;
+    }
+
+    const dragover = (event, i) => {
+        event.preventDefault();
+        if(drag_index || drag_index === 0) {
+            drop_index = i;
+        }
+    }
+
+    const drop = (event) => {
+        event.dataTransfer.dropEffect = 'move';
+
+        if (drag_index != drop_index && drop_index != null) {            
+            let temp = accounts.splice(drag_index, 1)[0];
+            accounts.splice(drop_index, 0, temp);
+            accounts = accounts;
+            
+            drag_index = null;
+            drop_index = null;
+            return;
+        }
+
+        drag_index = null;
+        drop_index = null;
+    }
+
+    const dragend = (event) => {
+        event.preventDefault();
+
+        if(drop_index || drop_index == 0){
+            drag_index = null;
+            drop_index = null;        
+            return;
+        }
+    }
+
+
 </script>
 
 {#if parsedData}
@@ -146,7 +189,10 @@
     </div>
     {#if accounts.length > 0}
         <div class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
-            {#each accounts as a,i}
+            {#each accounts as a, i (i)}
+                <!-- <div 
+                    animate:flip="{{delay: 250, duration: 250, easing: quintInOut}}"> -->
+
                 {#if
                     (a.favorite || dashSettings || (a.typeAccount == "checking" || a.typeAccount == "rewardsaccount") ) &&
                     (dashSettings || (
@@ -165,7 +211,14 @@
                     ))
                 }
                     
-                    <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount}">
+                    <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount}"
+                        draggable="{dashSettings}"
+                        on:dragstart={ event => dragstart(event, i) }
+                        on:dragend={ dragend }
+                        on:dragover={ event => dragover(event, i) }
+                        on:drop={ drop }
+                        
+                        >
                         <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i">
                             <div class="acc_i">
                                 <div class="acc_i_c p10 br-100 d-flex align-items-center justify-content-center">
@@ -182,6 +235,14 @@
                                     </div>
                                 {/if}
                             </div>
+
+                            {#if dashSettings}
+                                <div class="ms-auto">
+                                    <SvgIcon icon="braille" size="xs" />
+                                </div>
+                            {/if}
+                            
+
                             {#if !dashSettings}
                                 <Context className="ms-auto" items={[
                                     {text: "Account Activity", value: "0", onClick: () => location.replace("/Transactions")},
@@ -196,6 +257,7 @@
                                 ]}/>
                             {/if}
                         </div>
+                        
                         {#if a.typeAccount == "checking" || a.typeAccount == "rewardsaccount"}
                             <hr class="m0 p0" />
                             <div class="d-flex p20 pt-0 flex-wrap acc_psec">
@@ -243,6 +305,7 @@
                         {/if}
                     </div>
                 {/if}
+                <!-- </div> -->
             {/each}
         </div>
     {/if}
@@ -259,6 +322,7 @@
     .type-checking .acc_i_c {background-color:#4471dc;}
     .type-rewardsaccount .acc_i_c {background-color:#aa62ed;}
     .type-connector .acc_i_c {background-color:#F9BE18;}
+    div[draggable="true"] {cursor: grab;}
 
     .dashScope { background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
     :global(.dashScope .gs_cm_item.active) { position: relative; padding-left: 42px; }
