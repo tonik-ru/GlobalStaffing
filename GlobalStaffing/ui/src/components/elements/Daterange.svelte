@@ -16,8 +16,10 @@
   export let isRange : boolean = true;
   export let label : string = '';
   export let className : string = '';
+  export let startDate = null, endDate = null;
 
   let ref = null;
+  
   let _ranges : object = {
         singleMode: false,
         numberOfMonths: 2,
@@ -44,12 +46,29 @@
         element: document.getElementById('litepicker'),
         format: "MM/DD/YYYY",
         plugins: ['mobilefriendly', range ],
+        setup: (picker) => {
+        picker.on('selected', (date1, date2) => {          
+            startDate = date1;
+            endDate = date2;          
+          });
+        },
         ..._ranges        
       });
     }
 
   })
 
+  $: {
+    if(startDate){
+      let {dateInstance} = startDate;
+      startDate = new Date(dateInstance).toLocaleDateString('us-en');
+    }
+    if(endDate){
+      let {dateInstance} = endDate;
+      endDate = new Date(dateInstance).toLocaleDateString('us-en');
+    }
+
+  }
 </script>
 
 <div class="bbDaterange {className}">
