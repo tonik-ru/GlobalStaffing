@@ -57,18 +57,18 @@ Public Class BBTransactionProcessor
                          Else
                              rCoin = coinList.FindCoin(T.toCoinCode, T.Network)
                          End If
+                         If Not String.IsNullOrEmpty(T.toWalletBB) Then
+                             bbCoinTo = coinList.FindCoin(T.toCoinCode, T.Network)
+                             If bbCoinTo IsNot Nothing AndAlso Not String.IsNullOrEmpty(bbCoinTo.bbCoinCode) Then
+                                 bbCoinTo = coinList.FindCoin(bbCoinTo.bbCoinCode, "BB")
+                                 toAddress = T.toWalletBB
+                             End If
+                         End If
                      Else
                          rCoin = tmpCoin
                      End If
                      If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.toCoinCode")
 
-                     If Not String.IsNullOrEmpty(T.toWalletBB) Then
-                         bbCoinTo = coinList.FindCoin(T.toCoinCode, T.Network)
-                         If bbCoinTo IsNot Nothing AndAlso Not String.IsNullOrEmpty(bbCoinTo.bbCoinCode) Then
-                             bbCoinTo = coinList.FindCoin(bbCoinTo.bbCoinCode, "BB")
-                             toAddress = T.toWalletBB
-                         End If
-                     End If
 
                      Dim list = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
                      rtList = list.Where(Function(x) x.confirmStatus <> eTransactionStatus.Cancelled AndAlso x.confirmStatus <> eTransactionStatus.Complete).ToList
@@ -104,6 +104,7 @@ Public Class BBTransactionProcessor
                 End If
             End If
             If amount > toCoinBalance Then
+                Dim notEnough = False
                 Try
                     Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id, T.profileID, T.transactionSpeed).ConfigureAwait(False)
                     If list Is Nothing OrElse list.Count <> 1 Then
@@ -121,8 +122,17 @@ Public Class BBTransactionProcessor
                         RT = list(0).Transaction
                     End If
                 Catch ex As ReserveNotReadyException
-                    Return eTransactionStatus.Pending
+                    notEnough = True
                 End Try
+                If notEnough Then
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", T.id))
+                    pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@lastError", "Not enough " & rCoin.CoinCode & " reserve to execute reserve transaction"))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                    Return eTransactionStatus.Pending
+                End If
             Else
                 Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
                 If wList.Count = 1 Then
@@ -364,7 +374,7 @@ Public Class BBTransactionProcessor
                                             pList.Add(New SqlParameter("@id", T.id))
                                             pList.Add(New SqlParameter("@customerID", T.CustomerID))
                                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                            pList.Add(New SqlParameter("@lastError", te.LastError))
+                                            pList.Add(New SqlParameter("@lastError", te.LastError.Message))
                                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                         End If
                                         Return eTransactionStatus.Cancelled
@@ -435,8 +445,11 @@ Public Class BBTransactionProcessor
                                     pList.Add(New SqlParameter("@parentTransactionID", T.id))
 
                                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-
-                                    Await AccountingBurnCoin(CInt(DT.Rows(0)("id"))).ConfigureAwait(False)
+                                    Try
+                                        Await AccountingBurnCoin(CInt(DT.Rows(0)("id"))).ConfigureAwait(False)
+                                    Catch ex As Exception
+                                        Logger.Log("Accounting on BB", ex.ToString, Logger.newID)
+                                    End Try
 
 
                                     pList.Clear()

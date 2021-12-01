@@ -1788,10 +1788,24 @@ Public Class PendingTransactionHandler
             Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
 
+            If newConfirmStatus = eTransactionStatus.Unknown Then
+                Dim adjuster = New AdjustTransactionHandler
+                adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
+                details = Await adjuster.FindExecutedTransaction(details, T.Details).ConfigureAwait(False)
+                If details IsNot Nothing Then
+                    TE = New TransferEvent(coin, details.txID) With {.RawTx = details.rawTx}
+                    If Not String.IsNullOrEmpty(details?.privateKeyID) Then
+                        pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
+                    End If
+                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
+                End If
+            End If
+
             If newConfirmStatus <> eTransactionStatus.Processing Then
                 Dim detail = T.Details.LastOrDefault(Function(x) String.Compare(x.txID, TE.TxID, True) = 0)
                 Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, If(newConfirmStatus = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete), detail).ConfigureAwait(False)
             End If
+
 
 
             Dim skipFakeRefund As Boolean = False
@@ -2818,8 +2832,14 @@ Public Class PendingTransactionHandler
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
             If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay AndAlso P.Type <> eDestinationProfileType.BitRefill Then
                 If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
-                    Dim bp As New BBTransactionProcessor(T, reserveID, Nothing, FiatCode, 0, False)
-                    If bp.RT IsNot Nothing AndAlso bp.RT.confirmStatus <> eTransactionStatus.Cancelled AndAlso bp.RT.confirmStatus <> eTransactionStatus.Complete Then
+                    Dim toAddress = Nothing
+                    If T.exchangeTicketID > 0 Then
+                        Dim rslt As ExchangeTaskResult = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                        toAddress = rslt?.DepositAddress
+                    End If
+
+                    Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, 0, False)
+                    If bp.RT Is Nothing OrElse (bp.RT.confirmStatus <> eTransactionStatus.Cancelled AndAlso bp.RT.confirmStatus <> eTransactionStatus.Complete) Then
                         Dim status = Await bp.Process().ConfigureAwait(False)
                         If status <> eTransactionStatus.Cancelled AndAlso status <> eTransactionStatus.Complete Then
                             Return
@@ -3082,7 +3102,7 @@ Public Class PendingTransactionHandler
                 If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
                     Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
 
-                    If info.ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
+                    If result.Status = ExchangeTaskStatus.StatusCancelled Then
                         ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
                         newConfirmStatus = eTransactionStatus.Cancelled
                         If info.ip IsNot Nothing Then
@@ -3113,8 +3133,11 @@ Public Class PendingTransactionHandler
                                 Dim DTbook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pL.ToArray).ConfigureAwait(False)
 
                                 Dim bbRow = CInt(DTbook(0)("id"))
-
-                                Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, Wto).ConfigureAwait(False)
+                                Try
+                                    Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, Wto).ConfigureAwait(False)
+                                Catch ex As Exception
+                                    Logger.Log("Accounting on minting in Step8", ex.ToString, Logger.newID)
+                                End Try
                             End If
                             newConfirmStatus = eTransactionStatus.Complete
                             Dim pLst As New List(Of SqlParameter)
@@ -3170,7 +3193,11 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                             Dim filedGasAmount = result.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
-                            Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
+                            Try
+                                Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
+                            Catch ex As Exception
+                                Logger.Log("Accounting on Step8", ex.ToString, Logger.newID)
+                            End Try
                             Try
                                 GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
                             Catch ex As Exception
@@ -3219,9 +3246,11 @@ Public Class PendingTransactionHandler
                                 Dim DTbook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pL.ToArray).ConfigureAwait(False)
 
                                 Dim bbRow = CInt(DTbook(0)("id"))
-
-                                Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, Wto).ConfigureAwait(False)
-
+                                Try
+                                    Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, Wto).ConfigureAwait(False)
+                                Catch ex As Exception
+                                    Logger.Log("Accounting on minting in Step8", ex.ToString, Logger.newID)
+                                End Try
                             End If
                         End If
                         newConfirmStatus = eTransactionStatus.Complete
@@ -3256,7 +3285,11 @@ Public Class PendingTransactionHandler
                         Await InsertTransactionFeeDetailsAsync(feeId, T.id, T.fromAmountFiat, result.Fees, Direction).ConfigureAwait(False)
 
                         Dim filedGasAmount = result.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
-                        Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
+                        Try
+                            Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
+                        Catch ex As Exception
+                            Logger.Log("Accounting on Step8", ex.ToString, Logger.newID)
+                        End Try
                         'Try
                         '    GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
                         'Catch ex As Exception
