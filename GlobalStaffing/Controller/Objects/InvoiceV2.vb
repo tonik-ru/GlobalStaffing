@@ -7,7 +7,7 @@ Public Class InvoiceV2
     Public Property fromCustomerID As Integer
     Public Property toCustomerID As Integer
     Public Property toAccountID As Integer
-    'Public Property paymentMethods As List(Of InvoicePaymentMethod)
+    Public Property paymentMethods As List(Of InvoicePaymentMethod)
     Public Property payments As List(Of InvoiceTransaction)
     Public Overloads Property items As List(Of InvoiceV2Item)
     <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property publicInvoiceID As String
@@ -153,7 +153,14 @@ Public Class InvoiceV2
                 Me.items.Add(item)
             Next
 
-            'paymentMethods = New List(Of InvoicePaymentMethod)
+            paymentMethods = New List(Of InvoicePaymentMethod)
+            If selectedPayment IsNot Nothing Then
+                paymentMethods.Add(New InvoicePaymentMethod() With {.id = selectedPayment("id"),
+                                                        .coinCode = selectedPayment("coinCode").ToString,
+                                                        .network = selectedPayment("network").ToString,
+                                                        .walletAddress = selectedPayment("walletAddress").ToString,
+                                                        .status = eStatus.Existing})
+            End If
             'For Each rP As DataRow In R.GetChildRows("Methods")
             '    paymentMethods.Add(New InvoicePaymentMethod() With {.id = rP("id"),
             '                                            .coinCode = rP("coinCode").ToString,

@@ -410,6 +410,7 @@ Public Class restTransactions
         params.Add(New SqlParameter("@publicInvoiceID", publicInvoiceID))
         params.Add(New SqlParameter("@coinCode", req.coinCode))
         params.Add(New SqlParameter("@network", req.network))
+        params.Add(New SqlParameter("@walletAddress", req.walletAddress))
         DB.ExecuteDT(CN, "spSaveInvoiceSelectedPaymentMethod", params.ToArray)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
