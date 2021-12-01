@@ -44,7 +44,7 @@ import { onMount } from 'svelte';
 
 <div style="width: 100%; display:inline-block;">
   <div bind:this={ref} class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right'? 'float-end' : ''}" class:active={open} style="width:{width}px; height:{width}px;" on:click={()=>open = true}>
-    <Search className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
+    <Search isExpanded={open} className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
   </div>
 </div>
 <style>
