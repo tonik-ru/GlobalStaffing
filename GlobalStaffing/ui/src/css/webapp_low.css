@@ -199,7 +199,7 @@ html.no-touch .contextHover .hdr_companyList_mod label:hover { background: white
 .gsSubMenu { cursor: pointer; border-radius: 5px; border: 1px solid #DCE1E8; }
 .gsSubMenu span { white-space: nowrap; overflow: hidden; display: block; text-align: center; }
 .gsSubMenu span svg { width: 17px; }
-html.no-touch .gsSubMenu:hover { background-color: #d3d6e0; }
+html.no-touch .gsSubMenu:hover { background-color: var(--menu-button-bg-hover); }
 
 /* contextmenu search box */
 .contextHover .recSearchWrp { padding-left: 10px; padding-right: 0; margin: 0; background: white; position: relative; z-index: 10; background: #f8f8f8; }

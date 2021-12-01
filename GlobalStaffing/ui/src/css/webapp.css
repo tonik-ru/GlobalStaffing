@@ -636,6 +636,8 @@ html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color:
 .btn-default.wire { background: none; border: 1px solid var(--default-wire-border); }
 
 .btn-menubg { background: var(--menu-button-bg); color: var(--text-color); }
+.btn-white-default {background: var(--bg-white) !important; color: var(--text-color) !important;}
+.btn-white-default:hover, .btn-white-default.active {background: var(--menu-button-bg-hover) !important; color: var(--text-color) !important;}
 
 .btn-primary.light {background: #e7f3fb; border: 1px solid #93cdff; color:var(--link-color);}
 .btn-primary.light:hover {background: #ceeaff;}
@@ -824,7 +826,7 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 .gsContextMenu[data-customicon] > svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: calc(50% - 10px); }
 .gsContextMenu[data-customicon]:after {display:none !important;}
 .gsContextMenu:after { content: ""; width: 40px; height: 40px;  background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
-.gsContextMenu.active {background-color:#d3d6e0; z-index:11;}
+.gsContextMenu.active {background-color:var(--menu-button-bg-hover); z-index:11;}
 .gs_cmw, .gs_sub_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:100%; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
 .gs_cmw[data-scrollbar] { position:absolute; display:none;}
 .gs_cmw.wScroll { padding: 0; }
@@ -1462,7 +1464,7 @@ html.no-touch .usrGC_code .btn:hover { background: var(--bg-white); }
 
 
 /* DASHBOARD */
-.walletBox.checking { box-shadow: 0 4px 25px -10px rgba(40, 57, 97, 0.25); }
+/*.walletBox.checking { box-shadow: 0 4px 25px -10px rgba(40, 57, 97, 0.25); }
 .walletBox { background: var(--bg-white); border-radius: 5px; position: relative; margin-bottom: 30px; box-shadow: 0 4px 13px -9px rgba(16, 27, 53, 0.15); transition: all 0.2s ease; }
 .walletBox .title-bar { padding: 20px; background: var(--bg-white);; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #e4e4e4; position:relative; }
 .walletBox .title-bar .w_icon { width: 40px; margin-right: 8px; height: 40px; border-radius: 50%; padding: 9px; position: absolute; text-align:center;}
@@ -1498,10 +1500,10 @@ html.no-touch .usrGC_code .btn:hover { background: var(--bg-white); }
 .connector .w_type { color: #F9BE18; }
 .debitcard .w_type { color: #6B7598; }
 
-.dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }
+.dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }*/
 
 /*readonly wallet*/
-.w_rdonly { display: block; width: 26px; height: 26px; float: right; clear: none; border-radius: 50%; padding: 4px 0 0 0; margin: 7px; text-align: center; background: var(--bg-white);; border: 1px solid #ccd1dc; }
+/*.w_rdonly { display: block; width: 26px; height: 26px; float: right; clear: none; border-radius: 50%; padding: 4px 0 0 0; margin: 7px; text-align: center; background: var(--bg-white);; border: 1px solid #ccd1dc; }
 .w_rdonly svg { width: 18px !important; height: 18px !important; position: relative; margin-top: -2px; fill: #818c9c; }
 
 .w_edit { position: relative; }
@@ -1561,22 +1563,14 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 
 .w_totalAccBln { position:relative; top:-1px;}
 
-.dashScrope { background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
-.gsContextMenu.dashScrope > svg { width: 17px; height: 17px; top: calc(50% - 8px); left: calc(50% - 8px); }
-.dashScrope .gs_cm_item.active { position: relative; padding-left: 42px; }
-.dashScrope .gs_cm_item.active:before { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/src/content/icons/check-black.svg") center center no-repeat; background-size: 16px; }
-
-.dashSort{ background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position: relative; margin: -4px 0 0 4px; }
-.dashSort.active{ background: #d3d6e0; }
-.dashSort svg { width: 16px; height: 16px; top: calc(50% - 8px); left: calc(50% - 8px); fill: black; position: absolute; }
 
 .dashAcc { width: 100%; }
 .dashAccountsList.anim .dashAcc * { transition: all 0.2s ease; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 
-.feeRep_blcbox { padding: 20px; }
+.feeRep_blcbox { padding: 20px; }*/
 
 /* recent transactions*/
-.grid_regular.w_recenttbl { background: none; }
+/*.grid_regular.w_recenttbl { background: none; }
 .grid_regular.w_recenttbl table { margin-bottom: 0; }
 .grid_regular.w_recenttbl table th { font-size: 12px; padding: 10px 4px; }
 .grid_regular.w_recenttbl table th:first-of-type { padding-left: 13px; border-top-left-radius:5px; }
@@ -1602,7 +1596,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .w_recenttbl tbody[data-show-all="0"] tr { display: none; }
 .w_recenttbl tbody[data-show-all="0"] tr:nth-child(-n + 13) { display: table-row; }
 .w_rcnt_ac_n, .w_rcnt_ac_v { word-break: break-all; }
-.w_rcnt_ac_v.muted.smaller {white-space: pre-wrap; }
+.w_rcnt_ac_v.muted.smaller {white-space: pre-wrap; }*/
 
 /* gas station */
 .gasStation { margin-bottom:40px;}
@@ -2100,8 +2094,6 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .btn.walletsAddBtn { text-align: center; width: 27px; height: 27px; border-radius: 50%; padding-top: 5px; margin: -2px 0 0 7px; position: relative; }
     .w_totalAccBln span:first-of-type { font-size: 21px; line-height: 26px;}
     .w_totalAccBln span:last-of-type { font-size:12px;}
-    .dashSort, .dashScrope { width: 40px; height: 40px; background: var(--menu-button-bg); top: 3px; box-shadow:none;}
-    .dashSort { margin-left:9px;}
     .walletBox .title-bar { padding: 15px; }
     .wallet-content { padding:15px;}
     .w_cline .w_c_curr, .w_cline .w_c_curr a { font-size: 18px; line-height: 19px; }
@@ -2822,8 +2814,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
 
     /* CONTEXT MENU */
-    .gsContextMenu:hover { background-color: #d3d6e0; }
-    .dashSort:hover, .dashPin:hover { background: #d3d6e0; }
+    .gsContextMenu:hover { background-color: var(--menu-button-bg-hover); }
+    .dashSort:hover, .dashPin:hover { background: var(--menu-button-bg-hover); }
     .gs_cm_item:hover, .gsSubMenuItem:hover { font-weight: 600; letter-spacing: -0.1px; }
     .gs_cm_item.active:hover { letter-spacing: 0px; }
 

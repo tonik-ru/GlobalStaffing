@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {Unformat, FormatString} from '../../services/utilities/format';
-	import {Dropdown, Input, TextArea, Button, Link, Label, Daterange} from './../../services/elements';
+	import {Dropdown, Input, TextArea, Button, Link, Label} from './../../services/elements';
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import InvoiceStatus from './InvoiceStatus.svelte';
 

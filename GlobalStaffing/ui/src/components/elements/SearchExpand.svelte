@@ -11,6 +11,7 @@ import { onMount } from 'svelte';
   import { SvgIcon, Search } from '../../services/elements';
 
   export let className = "";
+  export let componentClass = "";
   export let width = 38;
   export let side = "left";
 
@@ -43,13 +44,14 @@ import { onMount } from 'svelte';
 
 <div style="width: 100%; display:inline-block;">
   <div bind:this={ref} class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right'? 'float-end' : ''}" class:active={open} style="width:{width}px; height:{width}px;" on:click={()=>open = true}>
-    <Search className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'}" {...$$restProps} />
+    <Search className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
   </div>
 </div>
 <style>
   .bbSearchMini {cursor: pointer;}
   :global(.bbSearchMini .bbSearch) {top:0; width:100%; height:100%; transition:all 0.25s cubic-bezier(0, 0.48, 0, 0.99);}
   :global(.bbSearchMini.active .bbSearch) {width:300px;}
+  :global(.bbSearchMini.active .btn-white-default) {background:var(--bg-white) !important;}
   :global(.bbSearchMini .bbSearch input.form-control) {border:none !important; background:none !important;}
   :global(.bbSearchMini .bbSearch .bbInput ) {position:relative; overflow: hidden !important; width:0px; background:none !important;}
   :global(.bbSearchMini.active .bbSearch .bbInput ) {width:100%;}

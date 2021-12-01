@@ -171,7 +171,7 @@
 
         function dashFilterAcc(a, x) {
             const ac = a || "";
-            const filterItems = document.querySelector(".dashScrope") || null;
+            const filterItems = document.querySelector(".dashScope") || null;
             let activeFilterItems;
             x.classList.toggle("active");
             let hideEmpty = ((ac === 'empty' && x.classList.contains("active")) || filterItems.querySelector(".gs_cmw > span.active[data-bn='empty']") !== null)
@@ -220,7 +220,7 @@
         }
 
         function dashFilterAccReset() {
-            const f = document.querySelector(".dashScrope") || null;
+            const f = document.querySelector(".dashScope") || null;
             var fo = f.querySelectorAll(".gs_cmw > span.active");
             let reordering = x0(".dashAccountsList").classList.contains("reodering");
 
@@ -242,7 +242,7 @@
         }
 
         function scopeRecheck() {
-            const f = document.querySelector(".dashScrope") || null;
+            const f = document.querySelector(".dashScope") || null;
             var fo = f.querySelectorAll(".gs_cm_item");
             let reordering = x0(".dashAccountsList").classList.contains("reodering");
             

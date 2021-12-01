@@ -21,137 +21,136 @@ Public Class Wallets
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
             isMobile = myBrowserCaps.IsMobileDevice And Request.UserAgent.ToLower.Contains("ipad") = False And Request.UserAgent.ToLower.Contains("mobile") = True
 
+
             Dim html As New StringBuilder
+            html.Append("<div id='bbaSvelte-Dashboard'></div>")
+
             If Page.IsPostBack = False Then
-                html.Append("<div class='row wallets_wrp g-3 g-lg-4 g-xl-5'>")
-                html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7'>")
-                Dim total As Decimal
-                html.Append("<div class='w100 dt mpr'>")
-                html.Append("   <div class='dt w100 wallets_topbar scaleInSlight'>")
-                html.Append("       <div class='wallets_twrp fl cl mfn mAlignCenter'>")
-                html.Append("           <span class='h5 t-6 fl cl mdn tdn'>My Accounts</span>")
-                'html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1 mme-0'><use xlink:href='/ui/src/content/icons/icons.svg#icon-plus-1'></use></svg><span class='mdn'>Add Account</span></a>")
-                html.Append("       </div>")
-                For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-                    total += SessionBasket.AvailableFunds(W.Address, W.CoinCode)
-                Next
-                TotalBalance = FormatCurrency(total)
-                html.Append("<div class='walTopTool fr cr'>")
-                'html.Append("<a href='javascript:void(0)' onclick='dashAccPinningAcc()' title='Show Only Pinned Accounts' class='dashPin fr cn ss active'><svg class='icon-pin'><use xlink:href='/ui/src/content/icons/icons.svg#icon-pin'></use></svg></a>")
-                html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Dashboard Display Settings' class='dashSort fr cn ss'><svg class='icon-settings svg'><use xlink:href='/ui/src/content/icons/icons.svg#icon-settings'></use></svg></a>")
-                html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); scopeRecheck()'data-customicon data-keepopen>")
-                html.Append("   <svg class='icon-filter'><use xlink:href='/ui/src/content/icons/icons.svg#icon-filter'></use></svg>")
-                html.Append("   <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
-                html.Append("       <span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='gs_cm_title_cmnd fr cn small text-default'>Clear all</a></span>")
-                html.Append("       <span class='gs_cm_subtitle'>By Type</span>")
-                html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
-                html.Append("       <span class='gs_cm_subtitle'>By Currency</span>")
-                html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x)
-                                                                                                Select Case x.Type
-                                                                                                    Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
-                                                                                                        Return True
-                                                                                                    Case Else
-                                                                                                        Return False
-                                                                                                End Select
-                                                                                            End Function).Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.CoinCode.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.CoinCode.ToLower.Replace(" ", "") & "', this)"">" & x.CoinCode & "</span>").Distinct.ToArray, " "))
-                html.Append("       <span class='gs_cm_subtitle'>Additional Filters</span>")
-                html.Append("       <span class='gs_cm_item' data-bn='empty' onclick=""dashFilterAcc('empty', this)"">Hide Empty Accounts</span>")
-                html.Append("   </div>")
-                html.Append("</div>") 'end gsContextMenu
-                html.Append("<div class='w_totalAccBln fr cn mfl'><span class='fr cb mfl mcb mdb'>" & TotalBalance & "</span><span class='fr cb muted mfl mcb mdb'>Total Accounts Balance</span></div>")
-                If isMobile Then
-                    'html.Append("<div class='d-grid gap-2'><a href='javascript:void(0)' onclick='goToSlide(2)' class='db btn jc-l btn-lg btn-menubg fl cb m_rtrans_bt' data-ta-arrow='right'></div>")
-                    html.Append("<a href='javascript:void(0)' onclick='tempShowRecentTransactions()' class='db btn jc-l btn-lg btn-menubg fl cb m_rtrans_bt w100' data-ta-arrow='right'>")
-                    html.Append("   <span class='m_trans_bbl animate bounceIn'>3</span>")
-                    html.Append("   <svg class='icon-android-time svg-30'><use xlink:href='/ui/src/content/icons/icons.svg#icon-android-time'></use></svg>
-                                <div class='text-left'>
-                                    <span class='db m_rtrans_l1'>Recent Transactions</span>
-                                    <span class='db m_rtrans_l2'>3 New (1 pending)</span>
-                                </div>")
-                    html.Append("</a>")
-                End If
-                html.Append("</div>") 'end walTopTool
-                html.Append("</div>") 'end wallets_topbar
+                'html.Append("<div class='row wallets_wrp g-3 g-lg-4 g-xl-5'>")
+                'html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7'>")
+                'Dim total As Decimal
+                'html.Append("<div class='w100 dt mpr'>")
+                'html.Append("   <div class='dt w100 wallets_topbar scaleInSlight'>")
+                'html.Append("       <div class='wallets_twrp fl cl mfn mAlignCenter'>")
+                'html.Append("           <span class='h5 t-6 fl cl mdn tdn'>My Accounts</span>")
+                ''html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1 mme-0'><use xlink:href='/ui/src/content/icons/icons.svg#icon-plus-1'></use></svg><span class='mdn'>Add Account</span></a>")
+                'html.Append("       </div>")
+                'For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+                '    total += SessionBasket.AvailableFunds(W.Address, W.CoinCode)
+                'Next
+                'TotalBalance = FormatCurrency(total)
+                'html.Append("<div class='walTopTool fr cr'>")
+                ''html.Append("<a href='javascript:void(0)' onclick='dashAccPinningAcc()' title='Show Only Pinned Accounts' class='dashPin fr cn ss active'><svg class='icon-pin'><use xlink:href='/ui/src/content/icons/icons.svg#icon-pin'></use></svg></a>")
+                'html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Dashboard Display Settings' class='dashSort fr cn ss'><svg class='icon-settings svg'><use xlink:href='/ui/src/content/icons/icons.svg#icon-settings'></use></svg></a>")
+                'html.Append("<div class='gsContextMenu hasTitle dashScope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); scopeRecheck()'data-customicon data-keepopen>")
+                'html.Append("   <svg class='icon-filter'><use xlink:href='/ui/src/content/icons/icons.svg#icon-filter'></use></svg>")
+                'html.Append("   <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
+                'html.Append("       <span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='gs_cm_title_cmnd fr cn small text-default'>Clear all</a></span>")
+                'html.Append("       <span class='gs_cm_subtitle'>By Type</span>")
+                'html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
+                'html.Append("       <span class='gs_cm_subtitle'>By Currency</span>")
+                'html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x)
+                '                                                                                Select Case x.Type
+                '                                                                                    Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
+                '                                                                                        Return True
+                '                                                                                    Case Else
+                '                                                                                        Return False
+                '                                                                                End Select
+                '                                                                            End Function).Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.CoinCode.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.CoinCode.ToLower.Replace(" ", "") & "', this)"">" & x.CoinCode & "</span>").Distinct.ToArray, " "))
+                'html.Append("       <span class='gs_cm_subtitle'>Additional Filters</span>")
+                'html.Append("       <span class='gs_cm_item' data-bn='empty' onclick=""dashFilterAcc('empty', this)"">Hide Empty Accounts</span>")
+                'html.Append("   </div>")
+                'html.Append("</div>") 'end gsContextMenu
+                'html.Append("<div class='w_totalAccBln fr cn mfl'><span class='fr cb mfl mcb mdb'>" & TotalBalance & "</span><span class='fr cb muted mfl mcb mdb'>Total Accounts Balance</span></div>")
+                'If isMobile Then
+                '    'html.Append("<div class='d-grid gap-2'><a href='javascript:void(0)' onclick='goToSlide(2)' class='db btn jc-l btn-lg btn-menubg fl cb m_rtrans_bt' data-ta-arrow='right'></div>")
+                '    html.Append("<a href='javascript:void(0)' onclick='tempShowRecentTransactions()' class='db btn jc-l btn-lg btn-menubg fl cb m_rtrans_bt w100' data-ta-arrow='right'>")
+                '    html.Append("   <span class='m_trans_bbl animate bounceIn'>3</span>")
+                '    html.Append("   <svg class='icon-android-time svg-30'><use xlink:href='/ui/src/content/icons/icons.svg#icon-android-time'></use></svg>
+                '                <div class='text-left'>
+                '                    <span class='db m_rtrans_l1'>Recent Transactions</span>
+                '                    <span class='db m_rtrans_l2'>3 New (1 pending)</span>
+                '                </div>")
+                '    html.Append("</a>")
+                'End If
+                'html.Append("</div>") 'end walTopTool
+                'html.Append("</div>") 'end wallets_topbar
 
-                html.Append("</div>")
+                'html.Append("</div>")
 
-                html.Append("<div class='dashAccountsList'>")
-                'OrElse x.Favorite
-                '.Where(Function(x) x.Type = eAccountType.IncomeWallet _
-                'OrElse x.Type = eAccountType.InterestWalet
-                For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-                    html.Append(WalletBox(W))
-                Next
-                html.Append("</div>")
+                'html.Append("<div class='dashAccountsList'>")
+                ''OrElse x.Favorite
+                ''.Where(Function(x) x.Type = eAccountType.IncomeWallet _
+                ''OrElse x.Type = eAccountType.InterestWalet
+                'For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+                '    html.Append(WalletBox(W))
+                'Next
+                'html.Append("</div>")
 
-                html.Append("       <div Class='row wallets'>")
-
-
-                html.Append("       </div>") 'end row wallets
-                html.Append("   </div>") 'end col-7
+                'html.Append("       <div Class='row wallets'>")
 
 
-                html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5'>")
-                'If isMobile = False Then ' mobile recent view loads with ajax request walletGetRecent
-                '    html.Append("<div id='bbaSvelte-Activity'></div>")
-                '    html.Append(siteWallets.GetRecentTransactions("html"))
+                'html.Append("       </div>") 'end row wallets
+                'html.Append("   </div>") 'end col-7
+
+
+                'html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5'>")
+
+                'html.Append("<div id='bbaSvelte-Activity'></div>")
+                'html.Append(siteWallets.GetRecentTransactions("html"))
+
+                'Dim balance As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value
+                'Dim formattedBalance As String
+                'If balance >= 0 Then
+                '    formattedBalance = FormatCurrency(balance)
+                'Else
+                '    formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
+                '    formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
+                'End If
+                'html.Append("<div class='gasStation'>")
+                'html.Append("   <span class='h6 t-6 mb-3 db mh5 scaleInSlight db cb'>Gas Station</span>")
+
+                'html.Append("   <span class='db fs90 t-6 muted'>Blockchain Gas Prices</span>")
+
+                'html.Append("   <div class='gas_netlist df w100 flex-sb jc-l'>")
+                'html.Append("       <a href='javascript:void(0)' data-gasid='ETH' onclick='gasHeat(""ETH"")' class='gas_net_i bg-white b-r shadow_s text-center text-default h-primary'>
+                '                            <b class='db'>" & FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)) & "</b>
+                '                            <i Class='db'>" & GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei</i>
+                '                            <span class='db muted'>ERC20 Blockchain</span>
+                '                        </a>")
+                'html.Append("       <a href='javascript:void(0)' data-gasid='BTC' onclick='gasHeat(""BTC"")' class='gas_net_i bg-white b-r shadow_s text-center text-default h-primary'>
+                '                            <b class='db'>" & FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast)) & "</b>
+                '                            <i Class='db'>" & GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat</i>
+                '                            <span class='db muted'>Bitcoin Blockchain</span>
+                '                        </a>")
+                'html.Append("   </div>") 'end gas_netlist
+
+                'html.Append("   <span class='db fs90 t-6 muted mt-3'>Your Gas Account</span>")
+                'html.Append("   <div class='gas_escrow mt-2 p15 bg-white shadow_s'><span class='fs90'>Your Balance: </span> <b id='w_escrowBalance'>" & formattedBalance & "</b> <a href='/Billing' class='btn btn-xxxs round btn-default fr mmt--1'>Manage</a></div>")
+                'html.Append("</div>") 'end gasStation
+
+                'If SessionBasket.CurrentTheme("").ProfitShareFriendAmount > 0 OrElse SessionBasket.CurrentTheme("").ProfitShareCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
+                '    Dim stats As DataItem = SessionBasket.ReferralStats
+                '    html.Append("<div class='referralBox scaleInSlight_3' style='border-top: 2px solid #ededed;padding-top: 30px;'>")
+                '    html.Append("   <div class='ref_box_hdrdt w100 dt'>")
+                '    html.Append("       <span class='p-r db fl cl' style='padding-left:38px;'><img src='/ui/src/content/icons/app/gift.svg' class='p-a l-l' width='31' style='top:2px;' /><span class='h6 t-6 db p0 m0'>Referral Payouts</span><span class='db' style='line-height:14px;'>Invite a friend and you'll earn <b>" & SessionBasket.CurrentTheme("").ProfitShareFriendAmount & "%</b> <a class='muted' style='font-size: 11px;' href='javascript:void(0)' onclick='referHelp()'>more info</a></span></span>")
+                '    html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""Users"", ""invite"", ""1"")' class='btn btn-primary fr cr mdn mmt--1'>Invite</a>")
+                '    html.Append("   </div>")
+                '    html.Append("   <div class='refbox_list df w100 flex-sb jc-l mt-2'>")
+                '    html.Append("       <div class='bg-white b-r shadow_s text-center'><span class='h5 t-6 db p0 text-warning mb-1'>" & FormatCurrency(stats.Value) & "</span><span class='muted small db'>Pending Payout</span></div>")
+                '    html.Append("       <div class='bg-white b-r shadow_s text-center'><span class='h5 t-6 db p0 text-success mb-1'>" & FormatCurrency(stats.Value2) & "</span><span class='muted small db'>Lifetime Payouts</span></div>")
+                '    html.Append("       <div class='bg-white b-r shadow_s text-center'><span class='h5 t-6 db p0 text-primary mb-1'>" & stats.Value3 & "</span><span class='muted small db'>Number of Referrals</span></div>")
+                '    html.Append("</div>") 'end ref_box_stats
+                '    html.Append("</div>") 'end referralBox
+                '    If isMobile Then
+                '        html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""Users"", ""invite"", ""1"")' class='btn btn-primary dn mdb mt-3'>Invite a Friend</a>")
+                '    End If
                 'End If
 
-                html.Append("<div id='bbaSvelte-Activity'></div>")
-                html.Append(siteWallets.GetRecentTransactions("html"))
-
-                Dim balance As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value
-                Dim formattedBalance As String
-                If balance >= 0 Then
-                    formattedBalance = FormatCurrency(balance)
-                Else
-                    formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
-                    formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
-                End If
-                html.Append("<div class='gasStation'>")
-                html.Append("   <span class='h6 t-6 mb-3 db mh5 scaleInSlight db cb'>Gas Station</span>")
-
-                html.Append("   <span class='db fs90 t-6 muted'>Blockchain Gas Prices</span>")
-
-                html.Append("   <div class='gas_netlist df w100 flex-sb jc-l'>")
-                html.Append("       <a href='javascript:void(0)' data-gasid='ETH' onclick='gasHeat(""ETH"")' class='gas_net_i bg-white b-r shadow_s text-center text-default h-primary'>
-                                            <b class='db'>" & FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)) & "</b>
-                                            <i Class='db'>" & GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei</i>
-                                            <span class='db muted'>ERC20 Blockchain</span>
-                                        </a>")
-                html.Append("       <a href='javascript:void(0)' data-gasid='BTC' onclick='gasHeat(""BTC"")' class='gas_net_i bg-white b-r shadow_s text-center text-default h-primary'>
-                                            <b class='db'>" & FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast)) & "</b>
-                                            <i Class='db'>" & GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat</i>
-                                            <span class='db muted'>Bitcoin Blockchain</span>
-                                        </a>")
-                html.Append("   </div>") 'end gas_netlist
-
-                html.Append("   <span class='db fs90 t-6 muted mt-3'>Your Gas Account</span>")
-                html.Append("   <div class='gas_escrow mt-2 p15 bg-white shadow_s'><span class='fs90'>Your Balance: </span> <b id='w_escrowBalance'>" & formattedBalance & "</b> <a href='/Billing' class='btn btn-xxxs round btn-default fr mmt--1'>Manage</a></div>")
-                html.Append("</div>") 'end gasStation
-
-                If SessionBasket.CurrentTheme("").ProfitShareFriendAmount > 0 OrElse SessionBasket.CurrentTheme("").ProfitShareCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
-                    Dim stats As DataItem = SessionBasket.ReferralStats
-                    html.Append("<div class='referralBox scaleInSlight_3' style='border-top: 2px solid #ededed;padding-top: 30px;'>")
-                    html.Append("   <div class='ref_box_hdrdt w100 dt'>")
-                    html.Append("       <span class='p-r db fl cl' style='padding-left:38px;'><img src='/ui/src/content/icons/app/gift.svg' class='p-a l-l' width='31' style='top:2px;' /><span class='h6 t-6 db p0 m0'>Referral Payouts</span><span class='db' style='line-height:14px;'>Invite a friend and you'll earn <b>" & SessionBasket.CurrentTheme("").ProfitShareFriendAmount & "%</b> <a class='muted' style='font-size: 11px;' href='javascript:void(0)' onclick='referHelp()'>more info</a></span></span>")
-                    html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""Users"", ""invite"", ""1"")' class='btn btn-primary fr cr mdn mmt--1'>Invite</a>")
-                    html.Append("   </div>")
-                    html.Append("   <div class='refbox_list df w100 flex-sb jc-l mt-2'>")
-                    html.Append("       <div class='bg-white b-r shadow_s text-center'><span class='h5 t-6 db p0 text-warning mb-1'>" & FormatCurrency(stats.Value) & "</span><span class='muted small db'>Pending Payout</span></div>")
-                    html.Append("       <div class='bg-white b-r shadow_s text-center'><span class='h5 t-6 db p0 text-success mb-1'>" & FormatCurrency(stats.Value2) & "</span><span class='muted small db'>Lifetime Payouts</span></div>")
-                    html.Append("       <div class='bg-white b-r shadow_s text-center'><span class='h5 t-6 db p0 text-primary mb-1'>" & stats.Value3 & "</span><span class='muted small db'>Number of Referrals</span></div>")
-                    html.Append("</div>") 'end ref_box_stats
-                    html.Append("</div>") 'end referralBox
-                    If isMobile Then
-                        html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""Users"", ""invite"", ""1"")' class='btn btn-primary dn mdb mt-3'>Invite a Friend</a>")
-                    End If
-                End If
-
-                html.Append("   </div>") 'end col-5
+                'html.Append("   </div>") 'end col-5
 
 
-                html.Append("</div>") 'end wallets_wrp
+                'html.Append("</div>") 'end wallets_wrp
                 phList.Controls.Add(New LiteralControl(html.ToString))
             End If
         Catch ex As Exception
@@ -437,7 +436,7 @@ Public Class Wallets
         html.Append("            </div>")
 
         'html.Append("            <div Class='wallet-action dt w100'>")
-        'html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary AlignCenter btn-glow-soft wire round btn-wider black'>Transfer</a>")
+        'html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary AlignCenter btn-glow-soft wire round btn-w3 black'>Transfer</a>")
         'html.Append("            </div>")
         html.Append("        </div>")
         html.Append("    </div>")

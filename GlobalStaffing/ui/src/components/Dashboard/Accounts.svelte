@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label } from '../../services/elements'
+	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown } from '../../services/elements'
 	import fetch from '../../services/utilities/fetch';
 	import {FormatString} from '../../services/utilities/format';
 	import {Regex} from '../../services/utilities/regex';
@@ -91,11 +91,12 @@
         checkFiltering();
     }
     
+    let dashSettings = false;
     
 </script>
 
 {#if parsedData}
-    <div class="d-flex flex-row align-items-center mb-3 gap-3">
+    <div class="d-flex flex-row align-items-center mb-3 gap-3" class:dashSettings={dashSettings}>
         <h5>My Accounts</h5>
         <div class="ms-auto text-end">
             <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency(accountsTotal)}</span>
@@ -104,40 +105,45 @@
         <div class="d-flex flex-row gap-2">
             <SearchExpand element="accounts_w" child="account_w" side="right" />
             <div class="d-flex flex-row bg-white p0 ss br-100">
-                <Context className="dashScrope hasTitle" keepOpen activate>
+                <Context className="dashScope hasTitle btn-white-default btr0 bbr0" keepOpen activate>
                     <span class="gs_cm_title">Filter Accounts</span>
-                    <Label text="By Type" />
-                    <span class="gs_cm_item" on:click={()=> {filterChecking = !filterChecking; checkFiltering()}} >Checking Account</span>
+                    <Label text="By Type" className="px-3 mt-2" />
+                    <span class="gs_cm_item" on:click={()=> {filterChecking = !filterChecking; checkFiltering()}} class:active={filterChecking}  >Checking Account</span>
                     {#if availableAccTypes.includes("account")}
-                        <span class="gs_cm_item" on:click={()=> {filterRegularAccount = !filterRegularAccount; checkFiltering()}} >Accounts</span>
+                        <span class="gs_cm_item" on:click={()=> {filterRegularAccount = !filterRegularAccount; checkFiltering()}} class:active={filterRegularAccount} >Accounts</span>
                     {/if}
                     {#if availableAccTypes.includes("rewardsaccount")}
-                        <span class="gs_cm_item" on:click={()=> {filterRewards = !filterRewards; checkFiltering()}} >Rewards Accounts</span>
+                        <span class="gs_cm_item" on:click={()=> {filterRewards = !filterRewards; checkFiltering()}} class:active={filterRewards} >Rewards Accounts</span>
                     {/if}
                     {#if availableAccTypes.includes("bank")}
-                        <span class="gs_cm_item" on:click={()=> {filterBankAccounts = !filterBankAccounts; checkFiltering()}} >Bank Accounts</span>
+                        <span class="gs_cm_item" on:click={()=> {filterBankAccounts = !filterBankAccounts; checkFiltering()}} class:active={filterBankAccounts} >Bank Accounts</span>
                     {/if}
                     {#if availableAccTypes.includes("connector")}
-                        <span class="gs_cm_item" on:click={()=> {filterConnectors = !filterConnectors; checkFiltering()}} >Connectors</span>
+                        <span class="gs_cm_item" on:click={()=> {filterConnectors = !filterConnectors; checkFiltering()}} class:active={filterConnectors} >Connectors</span>
                     {/if}
                     {#if availableAccTypes.includes("debitcard")}
-                        <span class="gs_cm_item" on:click={()=> {filterDebitCards = !filterDebitCards; checkFiltering()}} >Debit Cards</span>
+                        <span class="gs_cm_item" on:click={()=> {filterDebitCards = !filterDebitCards; checkFiltering()}} class:active={filterDebitCards} >Debit Cards</span>
                     {/if}
 
-                    <Label text="By Asset" />
+                    <Label text="By Asset" className="px-3 mt-3" />
                     {#each availableAssets as asset}
                         <span class="gs_cm_item" on:click={()=> filterAsset(asset)} >{asset}</span>
                     {/each}
 
+                    <Label text="By Balance" className="px-3 mt-3" />
+                    
                     <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} >Hide Empty Accounts</span>
-                    <Input label="Custom Filters" size="sm" />
+                    <div class="d-flex flex-row gap-2 px-3 mt-2">
+                        <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" />
+                        <Input size="sm" className="w100" format="currency" />
+                    </div>
                 </Context>
-                <Button kind="link p0" className="text-default" icon="settings" iconSize="xxs" />
+                <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={()=>dashSettings = !dashSettings} />
             </div>
         </div>
     </div>
     {#if accounts.length > 0}
-        <div class="d-flex gap-4 flex-column accounts_w">
+        <div class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
             {#each accounts as a,i}
                 {#if
                     (!hideEmpty || hideEmpty && a.balanceFiat != 0) &&
@@ -155,7 +161,7 @@
                 }
                     
                     <div in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount}">
-                        <div class="d-flex flex-row align-items-center w100 gap-2 p20">
+                        <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i">
                             <div class="acc_i">
                                 <div class="acc_i_c p10 br-100 d-flex align-items-center justify-content-center">
                                     <SvgIcon icon="{a.typeAccount}" fill="white" />
@@ -171,26 +177,63 @@
                                     </div>
                                 {/if}
                             </div>
-                            <Context className="ms-auto" items={[
-                                {text: "Account Activity", value: "0", onClick: () => location.replace("/Transactions")},
-                                a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
-                                a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => depositIntoAccount(a.address)} : null,
-                                a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
-                                a.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
-                                {},
-                                a.blockchainInternalURL ? {text: "Internal Blockchain", value: "5", onClick: () => location.replace(a.blockchainInternalURL)} : null,
-                                a.blockchainExternalURL ? {text: "External Blockchain", value: "6", onClick: () => location.replace(a.blockchainExternalURL)} : null,
-                                {text: "Edit Account", value: "7", onClick: () => editAccount(a.id)}
-                            ]}/>
+                            {#if !dashSettings}
+                                <Context className="ms-auto" items={[
+                                    {text: "Account Activity", value: "0", onClick: () => location.replace("/Transactions")},
+                                    a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
+                                    a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => depositIntoAccount(a.address)} : null,
+                                    a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
+                                    a.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
+                                    {},
+                                    a.blockchainInternalURL ? {text: "Internal Blockchain", value: "5", onClick: () => location.replace(a.blockchainInternalURL)} : null,
+                                    a.blockchainExternalURL ? {text: "External Blockchain", value: "6", onClick: () => location.replace(a.blockchainExternalURL)} : null,
+                                    {text: "Edit Account", value: "7", onClick: () => editAccount(a.id)}
+                                ]}/>
+                            {/if}
                         </div>
                         {#if a.typeAccount == "checking" || a.typeAccount == "rewardsaccount"}
                             <hr class="m0 p0" />
-                            <div class="d-flex p20 pt-0">
-                                <div class="d-flex flex-row align-items-center flex-wrap gap-x-2">
-                                    <h5 class="t-ac6 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
-                                    <SvgIcon coinCode={a.coinCode} size="xxs" />
-                                    <span class="text-muted fs70 w100">Available Balance</span>
-                                </div>
+                            <div class="d-flex p20 pt-0 flex-wrap acc_psec">
+                                {#if a.typeAccount == "rewardsaccount"}
+                                    <div class="d-flex flex-row justify-content-around w100">
+                                        <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 flex-1">
+                                            <h5 class="t-ac6 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
+                                            <SvgIcon coinCode={a.coinCode} size="xxs" />
+                                            <span class="text-muted fs70 w100">Available Balance</span>
+                                        </div>
+                                        
+                                        <div class="d-flex flex-row justify-content-center flex-2">
+                                            <div class="d-flex flex-row gap-x-5 ms-auto flex-wrap justify-content-start">
+                                                <div class="d-flex flex-column justify-content-start">
+                                                    <span class="fs120">{a.investAPR}%</span>
+                                                    <span class="text-muted fs70 w100">Interest Rate</span>
+                                                </div>
+                                                <div class="d-flex flex-column justify-content-start">
+                                                    <span class="fs120">{FormatString.Currency(a.investedEarnedFiat)}</span>
+                                                    <span class="text-muted fs70 w100">Earned Interest</span>
+                                                </div>
+                                                <div class="d-flex flex-column justify-content-start">
+                                                    <span class="fs120">{FormatString.Currency(a.investedUnpaidFiat)}</span>
+                                                    <span class="text-muted fs70 w100">Unpaid Interest</span>
+                                                </div>
+                                                <span class="flex-break w100"></span>
+                                                <span class="fs90 mt-3 text-muted">Next Interest Payout: {FormatString.Date(a.investedPaydate)}</span>
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
+                                    <span class="flex-break w100"></span>
+                                    <div class="d-flex flex-column justify-content-start mt-2">
+                                        <span class="fs120">{FormatString.Currency(a.investedFiat)}</span>
+                                        <span class="text-muted fs70 w100">Available Balance</span>
+                                    </div>
+                                {:else}
+                                    <div class="d-flex flex-row align-items-center flex-wrap gap-x-2">
+                                        <h5 class="t-ac6 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
+                                        <SvgIcon coinCode={a.coinCode} size="xxs" />
+                                        <span class="text-muted fs70 w100">Available Balance</span>
+                                    </div>
+                                {/if}
                             </div>
                         {/if}
                     </div>
@@ -211,6 +254,18 @@
     .type-checking .acc_i_c {background-color:#4471dc;}
     .type-rewardsaccount .acc_i_c {background-color:#aa62ed;}
     .type-connector .acc_i_c {background-color:#F9BE18;}
+
+    .dashScope { background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
+    :global(.dashScope .gs_cm_item.active) { position: relative; padding-left: 42px; }
+    :global(.dashScope .gs_cm_item.active:before) { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/src/content/icons/check-black.svg") center center no-repeat; background-size: 16px; }
+
+    :global(.dash_setBtn) {width:40px;}
+
+    .accounts_w {transition: gap 0.2s ease;}
+    .account_i {transition: padding 0.3s ease}
+    .dashSettings .account_w > hr, .dashSettings .acc_psec { display: none !important;}
+    .dashSettings .account_i {padding:15px !important; border-bottom:1px solid var(--border-color); border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important;}
+
 </style>
 
 
