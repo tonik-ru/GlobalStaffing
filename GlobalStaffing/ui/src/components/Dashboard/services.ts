@@ -1,4 +1,5 @@
 import { writable, get } from 'svelte/store';
+import fetch from '../../services/utilities/fetch';
 import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex'
@@ -68,9 +69,15 @@ export class Accounts {
         return _AccountsInterface.objects;
     }
 
-    favoriteAccount = (account) => {
+    favoriteAccount = async (account) => {
+        const _AccountsInterface = get(AccountsInterface);
+        let currentObject = _AccountsInterface.objects.accounts;
         let currentState = account.favorite;
+        let accound_id = account.id;
         account.favorite = !currentState;
-        console.log(account)
+        let findIndex = currentObject.findIndex(a => a.id == accound_id);
+        currentObject[findIndex] = { ...account };
+        await fetch.POSTJSONSILENT("accountsSave", account);
+        updateAccounts.objects("accounts", currentObject);
     }
 }
