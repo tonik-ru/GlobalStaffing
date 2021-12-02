@@ -38,7 +38,12 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 
 <style>
 
-.xxxxs {
+  .xxxxxs {
+    width: 12px;
+    flex-shrink: 0;
+    height: 12px;
+  }
+  .xxxxs {
     width: 14px;
     flex-shrink: 0;
     height: 14px;

@@ -599,6 +599,7 @@
     <Content Include="ui\src\content\icons\list-alt.svg" />
     <Content Include="ui\src\content\icons\lock.svg" />
     <Content Include="ui\src\content\icons\mask.svg" />
+    <Content Include="ui\src\content\icons\minimize.svg" />
     <Content Include="ui\src\content\icons\minus-1.svg" />
     <Content Include="ui\src\content\icons\minus.svg" />
     <Content Include="ui\src\content\icons\network.svg" />

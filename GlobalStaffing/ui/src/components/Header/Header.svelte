@@ -17,7 +17,7 @@
 
 	const headerInit = async () => {
 		menus = await data.get("bbMenus");
-		if (!menus && $accountInformation.isLoggedIn) {
+		if ($accountInformation.isLoggedIn && (!menus || (menus && !menus.Accounts))) {
 			menus = await data.download("sessionSettings", {menu:true}, {storageName:"bbMenus", scope:"headerMenu"});	
 		}
 

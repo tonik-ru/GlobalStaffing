@@ -91,6 +91,8 @@
     }
 
     let dashSettings = false;
+    let accountSmallList = false;
+    $: if (!dashSettings) {accountSmallList=false}
     let drag_index = null;
     let drop_index = null;
 
@@ -169,7 +171,7 @@
         <div class="d-flex flex-row gap-2">
             <SearchExpand element="accounts_w" child="account_w" side="right" />
             <div class="d-flex flex-row bg-white p0 ss br-100">
-                <Context className="dashScope hasTitle btn-white-default btr0 bbr0" keepOpen activate>
+                <Context className="dashScope hasTitle btn-white-default btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate>
                     <span class="gs_cm_title d-flex align-items-center w100">
                         Filter Accounts
                         <Button text="Clear All" size="xs" kind="default" className="ms-auto" onClick={clearAllFilters}/>
@@ -207,6 +209,9 @@
                 </Context>
                 <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={()=>dashSettings = !dashSettings} />
             </div>
+            {#if dashSettings}
+                <Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? "active": ""}" icon="minimize" iconSize="xxs" onClick={()=>accountSmallList = !accountSmallList} />
+            {/if}        
         </div>
     </div>
     {#if $AccountsInterface.objects.accounts.length > 0}
@@ -232,6 +237,7 @@
                     
                     <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item"
                         class:isBB={a.isBB}
+                        class:minimal={dashSettings && accountSmallList}
                         draggable="{dashSettings}"
                         on:dragstart={ event => dragstart(event, i) }
                         on:dragend={ dragend }
@@ -246,16 +252,18 @@
                                     <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coinCode.toLowerCase()}`}" fill="white" />
                                 </div>
                             </div>
-                            <div class="acc_n d-flex flex-column ms-2">
-                                <span class="fs80 text-muted lh-1" class:mb-1={a.isBB}>
-                                    {#if a.isBB}
-                                        <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r" style="top:-1px"><SvgIcon icon="bolt" className="text-primary bbCoinBolt" />BB</span>
-                                    {/if}
-                                    {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
-                                </span>
+                            <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"} ms-2">
+                                {#if !accountSmallList}
+                                    <span class="fs80 text-muted lh-1" class:mb-1={a.isBB}>
+                                        {#if a.isBB}
+                                            <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r" style="top:-1px"><SvgIcon icon="bolt" className="text-primary bbCoinBolt" />BB</span>
+                                        {/if}
+                                        {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
+                                    </span>
+                                {/if}
                                 <Link text="{a.displayName}" kind="" className="t-6 fs100" />
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
-                                    <div class="d-flex flex-row align-items-center flex-wrap gap-x-2">
+                                    <div class="d-flex flex-row align-items-center gap-x-2 {accountSmallList ? "ms-auto" : ""}">
                                         <span class="fs120 t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
                                         <SvgIcon coinCode={a.coinCode} coinAmount={a.balanceCoin} fiatAmountHide size="xxs" />
                                     </div>
@@ -263,9 +271,9 @@
                             </div>
 
                           
-                            <div class="ms-auto" class:dn-i={!dashSettings}>
+                            <div class="ms-auto nowrap" class:dn-i={!dashSettings} class:ps-2={accountSmallList}>
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
-                                    <Link onClick={()=>core.favoriteAccount(a)} icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted" data-tip="{a.favorite ? "Remove from" : "Add to"} favorites" />
+                                    <Link onClick={()=>core.favoriteAccount(a)} icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted" tooltip="{a.favorite ? "Remove from" : "Add to"} favorites" />
                                 {/if}
                                 <SvgIcon icon="braille" className="text-muted" size="xxxxs" />
                             </div>
@@ -369,12 +377,15 @@
     :global(.dashScope .gs_cm_item.active) { position: relative; padding-left: 42px; }
     :global(.dashScope .gs_cm_item.active:before) { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/src/content/icons/check-black.svg") center center no-repeat; background-size: 16px; }
 
-    :global(.dash_setBtn) {width:40px;}
+    :global(.dash_setBtn) {width:40px; min-width:40px !important;}
 
     .accounts_w {transition: gap 0.2s ease;}
     .account_i {transition: padding 0.3s ease}
     .dashSettings .account_w > hr, .dashSettings .acc_psec { display: none !important;}
     .dashSettings .account_i {padding:15px !important; border-bottom:1px solid var(--border-color); border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important;}
+
+    .minimal .account_i {padding:5px !important;}
+    .minimal .account_i .acc_i {zoom:0.5;}
 
 </style>
 
