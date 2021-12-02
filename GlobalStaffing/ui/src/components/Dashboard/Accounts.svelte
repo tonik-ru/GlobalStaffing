@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device } from '../../services/elements'
 	import {FormatString} from '../../services/utilities/format';
+    import { isMobile } from '../../services/utilities/general'
     import {AccountsInterface} from './services'
 	import WalletLoader from '../loaders/WalletLoader.svelte';
     import { scale } from 'svelte/transition';

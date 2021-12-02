@@ -240,6 +240,13 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 }
 
 function compareObjects(newArray, initialArray) {
+    /* Public Enum eStatus
+        Invalid = 0
+        Existing = 1
+        NewAdded = 2
+        Updated = 3
+        Deleted = 4
+    End Enum*/
    let a = initialArray;
     let b = newArray;
     let isDictionary = initialArray.constructor == Object ? true : false;

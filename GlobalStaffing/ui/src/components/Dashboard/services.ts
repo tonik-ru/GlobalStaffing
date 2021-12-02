@@ -75,9 +75,10 @@ export class Accounts {
         let currentState = account.favorite;
         let accound_id = account.id;
         account.favorite = !currentState;
+        account.status = 3 // update date Enum eStatus;
         let findIndex = currentObject.findIndex(a => a.id == accound_id);
         currentObject[findIndex] = { ...account };
-        await fetch.POSTJSONSILENT("accountsSave", account);
+        await fetch.POSTJSONSILENT("saveAccount", { data: account });
         updateAccounts.objects("accounts", currentObject);
     }
 }
