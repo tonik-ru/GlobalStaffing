@@ -90,11 +90,21 @@
 							<div class="bbMenu d-flex gap-4 p-r align-items-center">
 								<!-- MENUS-->
 								<a href="{menus["Dashboard"]}">Dashboard</a>
-								<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
-								<a href="{menus["Onetime Deposit"]}">Deposit</a>
-								<a href="{menus["Recipients"]}">Recipients</a>
-								<a href="{menus["Accounts"]}">Accounts</a>
-								<a href="{menus["Gift Cards"]}">Gift Cards</a>
+								{#if menus["Pay Bills"] || menus["Transfer Funds"] || menus["Invoices"] || menus["Withdraw To Bank"] || menus["Send Wire Transfer"]}
+									<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
+								{/if}
+								{#if menus["Onetime Deposit"]}
+									<a href="{menus["Onetime Deposit"]}">Deposit</a>
+								{/if}
+								{#if menus["Recipients"]}
+									<a href="{menus["Recipients"]}">Recipients</a>
+								{/if}
+								{#if menus["Accounts"]}
+									<a href="{menus["Accounts"]}">Accounts</a>
+								{/if}
+								{#if menus["Gift Cards"]}
+									<a href="{menus["Gift Cards"]}">Gift Cards</a>
+								{/if}
 								{#if $accountInformation.isMasterUser}
 									<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "backoffice"} data-id="backoffice">Backoffice</a>
 								{/if}
@@ -103,11 +113,21 @@
 								{#if showSubMenu}
 									<div use:subMenuEnter in:fly={{y:30, duration:300, easing:quintOut}} on:mouseenter={subMenuEnter} on:mouseleave={subMenuLeave} class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start" style="left:{subPositionLeft}px">
 										{#if subID == "payments"}
-											<a href={menus["Pay Bills"]}>Pay</a>
-											<a href={menus["Transfer Funds"]}>Transfer</a>
-											<a href={menus["Invoices"]}>Request</a>
-											<a href={menus["Withdraw To Bank"]}>Withdraw to Bank</a>
-											<a href={menus["Send Wire Transfer"]}>Send Wire</a>
+											{#if menus["Pay Bills"]}
+												<a href={menus["Pay Bills"]}>Pay</a>
+											{/if}
+											{#if menus["Transfer Funds"]}
+												<a href={menus["Transfer Funds"]}>Transfer</a>
+											{/if}
+											{#if menus["Invoices"]}
+												<a href={menus["Invoices"]}>Request</a>
+											{/if}
+											{#if menus["Withdraw To Bank"]}
+												<a href={menus["Withdraw To Bank"]}>Withdraw to Bank</a>
+											{/if}
+											{#if menus["Send Wire Transfer"]}
+												<a href={menus["Send Wire Transfer"]}>Send Wire</a>
+											{/if}
 										{/if}
 										<!-- {#if subID == "deposit"}
 											<a href={menus["Onetime Deposit"]}>Onetime Deposit</a>
@@ -117,16 +137,30 @@
 											<div class="row g-5">
 												<div class="col-6">
 													<Label text="System"/>
-													<a href={menus["New Customer"]}>New Customer</a>
-													<a href={menus["Compliance"]}>Compliance</a>
-													<a href={menus["Reserves"]}>Reserves</a>
-													<a href={menus["Exchanges"]}>Exchanges</a>
-													<a href={menus["Blocked IPs"]}>Blocked IPs</a>
-													<a href={menus["Reports"]}>Reports</a>
+													{#if menus["New Customer"]}
+														<a href={menus["New Customer"]}>New Customer</a>
+													{/if}
+													{#if menus["Compliance"]}
+														<a href={menus["Compliance"]}>Compliance</a>
+													{/if}
+													{#if menus["Reserves"]}
+														<a href={menus["Reserves"]}>Reserves</a>
+													{/if}
+													{#if menus["Exchanges"]}
+														<a href={menus["Exchanges"]}>Exchanges</a>
+													{/if}
+													{#if menus["Blocked IPs"]}
+														<a href={menus["Blocked IPs"]}>Blocked IPs</a>
+													{/if}
+													{#if menus["Reports"]}
+														<a href={menus["Reports"]}>Reports</a>
+													{/if}
 												</div>
 												<div class="col-6">
 													<Label text="Operation"/>
-													<a href={menus["Cashflow"]}>Cashflow</a>
+													{#if menus["Cashflow"]}
+														<a href={menus["Cashflow"]}>Cashflow</a>
+													{/if}
 												</div>
 											</div>
 										{/if}

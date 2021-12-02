@@ -67,28 +67,38 @@ const handleClick = () => {
 
             </div>
 
-            <Label text="Payments & Transfers" className="w100 mt-4 dti" />
+            {#if menus["Pay Bills"] || menus["Transfer Funds"] || menus["Invoices"] || menus["Withdraw To Bank"] || menus["Send Wire Transfer"] || menus["Onetime Deposit"] || menus["Gift Cards"]}
+                <Label text="Payments & Transfers" className="w100 mt-4 dti" />
+            {/if}
 
             <div class="hamMenuGrid">
-                <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Pay Bills"])}>
-                    <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Pay</span>
-                </div>
+                {#if menus["Pay Bills"]}
+                    <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Pay Bills"])}>
+                        <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">Pay</span>
+                    </div>
+                {/if}
 
-                <div in:fly={{y:15, delay:180, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Transfer Funds"])}>
-                    <SvgIcon icon="/app/multicolor/mc-transfer" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Transfer</span>
-                </div>
+                {#if menus["Transfer Funds"]}
+                    <div in:fly={{y:15, delay:180, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Transfer Funds"])}>
+                        <SvgIcon icon="/app/multicolor/mc-transfer" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">Transfer</span>
+                    </div>
+                {/if}
 
-                <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Invoices"])}>
-                    <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Request</span>
-                </div>
+                {#if menus["Invoices"]}
+                    <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Invoices"])}>
+                        <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">Request</span>
+                    </div>
+                {/if}
 
-                <div in:fly={{y:15, delay:200, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Withdraw To Bank"])}>
-                    <SvgIcon icon="/app/multicolor/mc-withdraw" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Withdraw</span>
-                </div>
+                {#if menus["Withdraw To Bank"]}
+                    <div in:fly={{y:15, delay:200, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Withdraw To Bank"])}>
+                        <SvgIcon icon="/app/multicolor/mc-withdraw" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">Withdraw</span>
+                    </div>
+                {/if}
 
                 {#if menus["Send Wire Transfer"]}
                 <div in:fly={{y:15, delay:210, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Send Wire Transfer"])}>
@@ -97,14 +107,19 @@ const handleClick = () => {
                 </div>
                 {/if}
 
-                <div in:fly={{y:15, delay:220, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace("/Schedule")}>
-                    <SvgIcon icon="/app/multicolor/mc-scheduledpay" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Schedule</span>
-                </div>
-                <div in:fly={{y:15, delay:230, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Onetime Deposit"])}>
-                    <SvgIcon icon="/app/multicolor/mc-deposit" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Deposit</span>
-                </div>
+                {#if menus["Pay Bills"]}
+                    <div in:fly={{y:15, delay:220, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace("/Schedule")}>
+                        <SvgIcon icon="/app/multicolor/mc-scheduledpay" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">Schedule</span>
+                    </div>
+                {/if}
+
+                {#if menus["Onetime Deposit"]}
+                    <div in:fly={{y:15, delay:230, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Onetime Deposit"])}>
+                        <SvgIcon icon="/app/multicolor/mc-deposit" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">Deposit</span>
+                    </div>
+                {/if}
 
                 <!-- {#if menus["Recurring Deposits"]}
                 <div in:fly={{y:15, delay:240, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Recurring Deposits"])}>
@@ -113,36 +128,38 @@ const handleClick = () => {
                 </div>
                 {/if} -->
 
-                <div in:fly={{y:15, delay:250, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Gift Cards"])}>
-                    <SvgIcon icon="/app/multicolor/mc-giftcards" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Gift Cards</span>
-                </div>
+                {#if menus["Gift Cards"]}
+                    <div in:fly={{y:15, delay:250, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Gift Cards"])}>
+                        <SvgIcon icon="/app/multicolor/mc-giftcards" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">Gift Cards</span>
+                    </div>
+                {/if}
             </div>
 
             <Label text="Manage" className="w100 mt-4 dti" />
 
             <div class="hamMenuGrid">
                 {#if menus["Recipients"]}
-                <div in:fly={{y:15, delay:260, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Recipients"])}>
-                    <SvgIcon icon="/app/multicolor/mc-recipients" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Recipients</span>
-                </div>
+                    <div in:fly={{y:15, delay:260, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Recipients"])}>
+                        <SvgIcon icon="/app/multicolor/mc-recipients" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">Recipients</span>
+                    </div>
                 {/if}
                 {#if menus["Accounts"]}
-                <div in:fly={{y:15, delay:270, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Accounts"])}>
-                    <SvgIcon icon="/app/multicolor/mc-accounts" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">Accounts</span>
-                </div>
+                    <div in:fly={{y:15, delay:270, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Accounts"])}>
+                        <SvgIcon icon="/app/multicolor/mc-accounts" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">Accounts</span>
+                    </div>
                 {/if}
                 <div in:fly={{y:15, delay:280, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace("/users")}>
                     <SvgIcon icon="/app/multicolor/mc-users" className="mb-3" size="sm" />
                     <span class="t-6 fs90">Users</span>
                 </div>
                 {#if menus["New Customer"]}
-                <div in:fly={{y:15, delay:290, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["New Customer"])}>
-                    <SvgIcon icon="/app/multicolor/mc-newcustomer" className="mb-3" size="sm" />
-                    <span class="t-6 fs90">New Customer</span>
-                </div>
+                    <div in:fly={{y:15, delay:290, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["New Customer"])}>
+                        <SvgIcon icon="/app/multicolor/mc-newcustomer" className="mb-3" size="sm" />
+                        <span class="t-6 fs90">New Customer</span>
+                    </div>
                 {/if}
             </div>
 

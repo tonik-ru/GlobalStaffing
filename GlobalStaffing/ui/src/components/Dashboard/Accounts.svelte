@@ -92,7 +92,13 @@
 
     let dashSettings = false;
     let accountSmallList = false;
+    let balanceFilter = false;
+    let balanceFilterMod = "<";
+    let balanceFilterAmount = undefined;
     $: if (!dashSettings) {accountSmallList=false}
+    $: if (balanceFilterAmount) {balanceFilter = true;}
+$:console.log(balanceFilterAmount)
+
     let drag_index = null;
     let drop_index = null;
 
@@ -203,13 +209,13 @@
                     
                     <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span>
                     <div class="d-flex flex-row gap-2 px-3 mt-2">
-                        <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" />
-                        <Input size="sm" className="w100" format="currency" />
+                        <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
+                        <Input size="sm" className="w100" format="currency" bind:value={balanceFilterAmount} />
                     </div>
                 </Context>
                 <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={()=>dashSettings = !dashSettings} />
             </div>
-            {#if dashSettings && isDesktop}
+            {#if dashSettings && isDesktop && $AccountsInterface.objects.accounts.length > 10}
                 <Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? "active": ""}" icon="minimize" iconSize="xxs" onClick={()=>accountSmallList = !accountSmallList} />
             {/if}        
         </div>
@@ -219,6 +225,7 @@
             {#each $AccountsInterface.objects.accounts as a, i (i)}
                 {#if
                     (a.favorite || dashSettings || (a.typeAccount == "checking" || a.typeAccount == "rewardsaccount") ) &&
+                    (!balanceFilter || (a.balanceFiat < balanceFilterAmount)) &&
                     (dashSettings || (
                         (!hideEmpty || hideEmpty && a.balanceFiat != 0) &&
                         (!filtering ||

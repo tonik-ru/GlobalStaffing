@@ -22,6 +22,7 @@
     export let name = "bbInput-" + randomN;
     export let type : string = "text";
     export let value :any = null;
+    export let valueUnmasked :any = null;
     export let label = "";
     export let size : string = ""; //lg
     export let className : string = "";
