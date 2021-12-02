@@ -242,11 +242,15 @@
                                 {/if}
                             </div>
 
-                            {#if dashSettings}
-                                <div class="ms-auto">
-                                    <SvgIcon icon="braille" size="xs" />
+                          
+                                <div class="ms-auto" class:dn-i={!dashSettings}>
+                                    {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
+                                        <Link icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted" data-tip="{a.favorite ? "Remove from" : "Add to"} favorites" />
+                                    {/if}
+                                    <SvgIcon icon="braille" className="text-muted" size="xxxxs" />
                                 </div>
-                            {/if}
+                           
+                            
                             
 
                             {#if !dashSettings}
