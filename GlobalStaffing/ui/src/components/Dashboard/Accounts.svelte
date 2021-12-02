@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device } from '../../services/elements'
 	import {FormatString} from '../../services/utilities/format';
-    import { isMobile } from '../../services/utilities/general'
+    import { isDesktop } from '../../services/utilities/general'
     import {AccountsInterface} from './services'
 	import WalletLoader from '../loaders/WalletLoader.svelte';
     import { scale } from 'svelte/transition';
@@ -209,7 +209,7 @@
                 </Context>
                 <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={()=>dashSettings = !dashSettings} />
             </div>
-            {#if dashSettings}
+            {#if dashSettings && isDesktop}
                 <Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? "active": ""}" icon="minimize" iconSize="xxs" onClick={()=>accountSmallList = !accountSmallList} />
             {/if}        
         </div>
