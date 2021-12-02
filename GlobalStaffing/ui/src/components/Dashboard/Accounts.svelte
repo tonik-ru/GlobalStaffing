@@ -76,6 +76,19 @@
         checkFiltering();
     }
     
+    const clearAllFilters = () => {
+        hideEmpty = false;
+        filtering = false;
+        filterChecking = false;
+        filterRegularAccount = false;
+        filterRewards = false;
+        filterBankAccounts = false;
+        filterConnectors = false;
+        filterDebitCards = false;
+        filterredAssets = [];
+        filteringAssets = false;
+    }
+
     let dashSettings = false;
     let drag_index = null;
     let drop_index = null;
@@ -155,7 +168,10 @@
             <SearchExpand element="accounts_w" child="account_w" side="right" />
             <div class="d-flex flex-row bg-white p0 ss br-100">
                 <Context className="dashScope hasTitle btn-white-default btr0 bbr0" keepOpen activate>
-                    <span class="gs_cm_title">Filter Accounts</span>
+                    <span class="gs_cm_title d-flex align-items-center w100">
+                        Filter Accounts
+                        <Button text="Clear All" size="xs" kind="default" className="ms-auto" onClick={clearAllFilters}/>
+                    </span>
                     <Label text="By Type" className="px-3 mt-2" />
                     <span class="gs_cm_item" on:click={()=> {filterChecking = !filterChecking; checkFiltering()}} class:active={filterChecking}  >Checking Account</span>
                     {#if $AccountsInterface.objects.availableAccTypes.includes("account")}
@@ -176,7 +192,7 @@
 
                     <Label text="By Asset" className="px-3 mt-3" />
                     {#each $AccountsInterface.objects.availableAssets as asset}
-                        <span class="gs_cm_item" on:click={()=> filterAsset(asset)} >{asset}</span>
+                        <span class="gs_cm_item" class:active={filterredAssets.length > 0 && filterredAssets.includes(asset)} on:click={()=> filterAsset(asset)} >{asset}</span>
                     {/each}
 
                     <Label text="By Balance" className="px-3 mt-3" />
@@ -222,9 +238,9 @@
                         on:drop={ drop }
                         
                         >
-                        <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i w100">
+                        <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i w100 justify-content-start">
                             <div class="acc_i">
-                                <div class="acc_i_c p10 br-100 d-flex align-items-center justify-content-center">
+                                <div class="acc_i_c p10 br-100 d-flex align-items-center justify-content-start">
                                     <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coinCode.toLowerCase()}`}" fill="white" />
                                 </div>
                             </div>
@@ -334,7 +350,7 @@
     }
 
     .account_w:not(.isBB) .acc_i_c {width: 40px; height:40px; text-align: center; background-color:#51b938;}
-    :global(.acc_i_c svg) {width:100% !important;}
+    /* :global(.acc_i_c svg) {width:100% !important;} */
     :global(.type-checking:not(.isBB) .acc_i_c svg) {max-width:19px;}
     .type-checking:not(.isBB) .acc_i_c {background-color:#4471dc;}
     .type-rewardsaccount:not(.isBB) .acc_i_c {background-color:#aa62ed;}
