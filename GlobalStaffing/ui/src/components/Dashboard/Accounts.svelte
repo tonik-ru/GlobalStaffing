@@ -101,8 +101,11 @@
         drag_index = i;
     }
 
-    const dragover = (event, i) => {
+    const dragover = (event, i, element_id) => {
         event.preventDefault();
+        let element = document.querySelector("div[data-id='"+element_id+"']");
+        element.classList.add("dragover");
+
         if(drag_index || drag_index === 0) {
             drop_index = i;
         }
@@ -125,8 +128,21 @@
         drop_index = null;
     }
 
+    const dragleave = (event, element_id) => {
+        event.preventDefault();
+
+        let element = document.querySelector("div[data-id='"+element_id+"']");
+        element.classList.remove("dragover");
+        return;
+    }
+
     const dragend = (event) => {
         event.preventDefault();
+
+        let element = document.querySelectorAll(".account-item");
+        element.forEach(element => {
+            element.classList.remove("dragover");            
+        });
 
         if(drop_index || drop_index == 0){
             drag_index = null;
@@ -190,9 +206,6 @@
     {#if accounts.length > 0}
         <div class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
             {#each accounts as a, i (i)}
-                <!-- <div 
-                    animate:flip="{{delay: 250, duration: 250, easing: quintInOut}}"> -->
-
                 {#if
                     (a.favorite || dashSettings || (a.typeAccount == "checking" || a.typeAccount == "rewardsaccount") ) &&
                     (dashSettings || (
@@ -211,12 +224,13 @@
                     ))
                 }
                     
-                    <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount}"
+                    <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item"
                         class:isBB={a.isBB}
                         draggable="{dashSettings}"
                         on:dragstart={ event => dragstart(event, i) }
                         on:dragend={ dragend }
-                        on:dragover={ event => dragover(event, i) }
+                        on:dragover={ event => dragover(event, i, a.id) }
+                        on:dragleave={ event => dragleave(event, a.id) }
                         on:drop={ drop }
                         
                         >
@@ -316,7 +330,6 @@
                         {/if}
                     </div>
                 {/if}
-                <!-- </div> -->
             {/each}
         </div>
     {/if}
@@ -327,6 +340,13 @@
 {/if}
 
 <style>
+    :global(.dragover){
+        margin-top: 6px;
+        transition: .3s linear;
+        background-color: #f8f8f8 !important;
+        transform: scale(1.02);   
+    }
+
     .account_w:not(.isBB) .acc_i_c {width: 40px; height:40px; text-align: center; background-color:#51b938;}
     :global(.acc_i_c svg) {width:100% !important;}
     :global(.type-checking:not(.isBB) .acc_i_c svg) {max-width:19px;}
