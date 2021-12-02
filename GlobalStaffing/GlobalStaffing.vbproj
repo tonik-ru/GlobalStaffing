@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1518,6 +1521,7 @@
     <TypeScriptCompile Include="ui\ionic\src\main.ts" />
     <TypeScriptCompile Include="ui\ionic\src\services\utilities\storage.ts" />
     <TypeScriptCompile Include="ui\ionic\vite.config.ts" />
+    <TypeScriptCompile Include="ui\src\components\Dashboard\services.ts" />
     <TypeScriptCompile Include="ui\src\components\Header\services.ts" />
     <TypeScriptCompile Include="ui\src\components\loaders\FullpageLoader.ts" />
     <TypeScriptCompile Include="ui\src\components\Login\services.ts" />
