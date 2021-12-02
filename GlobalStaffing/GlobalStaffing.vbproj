@@ -568,6 +568,7 @@
     <Content Include="ui\src\content\icons\cube.svg" />
     <Content Include="ui\src\content\icons\customer.svg" />
     <Content Include="ui\src\content\icons\cw.svg" />
+    <Content Include="ui\src\content\icons\darkmode.svg" />
     <Content Include="ui\src\content\icons\debitcard.svg" />
     <Content Include="ui\src\content\icons\deposit-full.svg" />
     <Content Include="ui\src\content\icons\dot-3.svg" />
@@ -764,6 +765,7 @@
     <Content Include="ui\src\services\approvals.js" />
     <Content Include="ui\src\services\elements.js" />
     <Content Include="ui\src\services\listComponents.js" />
+    <Content Include="ui\src\services\misc\markUpdate.js" />
     <Content Include="ui\src\services\tippy.js" />
     <Content Include="ui\src\services\utilities\execute.ts" />
     <Content Include="ui\src\services\utilities\fetch.ts" />
