@@ -25,6 +25,7 @@ export const updateAccounts = {
 export class Accounts {
 
     getAccounts = async () => {
+
 		const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
         if (request.ok) {
             const _AccountsInterface = get(AccountsInterface);
