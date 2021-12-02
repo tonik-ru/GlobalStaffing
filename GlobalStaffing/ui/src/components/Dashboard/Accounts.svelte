@@ -222,7 +222,7 @@
                         on:drop={ drop }
                         
                         >
-                        <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i">
+                        <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i w100">
                             <div class="acc_i">
                                 <div class="acc_i_c p10 br-100 d-flex align-items-center justify-content-center">
                                     <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coinCode.toLowerCase()}`}" fill="white" />

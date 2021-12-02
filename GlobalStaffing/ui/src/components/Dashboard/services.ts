@@ -1,7 +1,10 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
+import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex'
+
+let data = new Data;
 
 const AccountsMethods = {
     objects: {
@@ -13,9 +16,13 @@ const AccountsMethods = {
 }
 export const AccountsInterface = writable(clone(AccountsMethods));
 export const updateAccounts = {
-    objects : (key : string, object) => {
+    objects: (key: string = "", object) => {
         AccountsInterface.update(value => {
-            value.objects[key] = object;
+            if (key) {
+                value.objects[key] = object;
+            } else {
+                value.objects = object;
+            }
             console.log(value)
             return value;
         });
@@ -25,31 +32,41 @@ export const updateAccounts = {
 export class Accounts {
 
     getAccounts = async () => {
+        
+        let oldData = data.get("getAccounts");
+        if (oldData) {
+            let d = this.processAccounts(oldData);
+            updateAccounts.objects("accounts", d.accounts);
+        }
 
-		const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
-        if (request.ok) {
-            const _AccountsInterface = get(AccountsInterface);
+		// const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
+        const request = await data.download("getAccounts", { dashboard: true });
+        let d = this.processAccounts(request);
 
-            _AccountsInterface.objects.accounts = await request.json();
-            for (let a of _AccountsInterface.objects.accounts) {
-                if (a.typeName) {
-                    a["typeAccount"] = a.typeName.toLowerCase().replace(Regex.Space(),'').trim();
-                    if (!_AccountsInterface.objects.availableAccTypes.includes(a["typeAccount"])) {
-                        _AccountsInterface.objects.availableAccTypes.push(a["typeAccount"])
-                    }
-                    if (!_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
-                        _AccountsInterface.objects.availableAssets.push(a["coinCode"])
-                    }
+        updateAccounts.objects("", d);
+        //parsedData = true;
+        console.log(d.accounts); 
+    }
+
+    processAccounts = (accounts) => {
+        const _AccountsInterface = get(AccountsInterface);
+        _AccountsInterface.objects.accounts = accounts;
+        for (let a of _AccountsInterface.objects.accounts) {
+            if (a.typeName) {
+                a["typeAccount"] = a.typeName.toLowerCase().replace(Regex.Space(),'').trim();
+                if (!_AccountsInterface.objects.availableAccTypes.includes(a["typeAccount"])) {
+                    _AccountsInterface.objects.availableAccTypes.push(a["typeAccount"])
                 }
-                if (a.balanceFiat) {
-                    _AccountsInterface.objects.accountsTotal += a.balanceFiat
+                if (!_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
+                    _AccountsInterface.objects.availableAssets.push(a["coinCode"])
                 }
             }
-            AccountsInterface.update(value => value = _AccountsInterface);
-            //parsedData = true;
-            console.log(_AccountsInterface.objects.accounts); 
+            if (a.balanceFiat) {
+                _AccountsInterface.objects.accountsTotal += a.balanceFiat
+            }
         }
-	}
+        return _AccountsInterface.objects;
+    }
 
     favoriteAccount = (account) => {
         let currentState = account.favorite;
