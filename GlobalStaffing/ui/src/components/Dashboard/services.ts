@@ -84,14 +84,12 @@ export class Accounts {
 
     sortAccounts = async (accounts) => {
 
-        let _order = '{';
+        let ids = [];
         accounts && accounts.forEach(a => {
-            _order += a.id + ',';
+            ids.push(a.id)
         })
-        _order = _order.substring(0, _order.length - 1);
-        _order += '}';
         
-        await fetch.POSTJSONSILENT("saveAccountSortOrder", { IDs: _order });
+        await fetch.POSTJSONSILENT("saveAccountSortOrder", { IDs: ids });
     }
 
 }
