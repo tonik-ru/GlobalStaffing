@@ -1,40 +1,25 @@
 <script lang="ts">
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device } from '../../services/elements'
-	import fetch from '../../services/utilities/fetch';
 	import {FormatString} from '../../services/utilities/format';
-	import {Regex} from '../../services/utilities/regex';
+    import {AccountsInterface} from './services'
 	import WalletLoader from '../loaders/WalletLoader.svelte';
     import { scale } from 'svelte/transition';
+    import {Accounts, updateAccounts} from './services'
+    import { onMount } from 'svelte';
 
-    let accounts = [];
-    let parsedData = false;
-    let accountsTotal = 0;
-    let availableAccTypes = []
-    let availableAssets = []
-	const getAccounts = async () => {
-		const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
-        if (request.ok) {
-            accounts = await request.json();
-            for (let a of accounts) {
-                if (a.typeName) {
-                    a["typeAccount"] = a.typeName.toLowerCase().replace(Regex.Space(),'').trim();
-                    if (!availableAccTypes.includes(a["typeAccount"])) {
-                        availableAccTypes.push(a["typeAccount"])
-                    }
-                    if (!availableAssets.includes(a["coinCode"])) {
-                        availableAssets.push(a["coinCode"])
-                    }
-                }
-                if (a.balanceFiat) {
-                    accountsTotal += a.balanceFiat
-                }
-            }
-            parsedData = true;
-            console.log(accounts); 
-        }
-	}
+    let core = new Accounts;
 
-    let promise = getAccounts();
+    // let accounts = [];
+    // let parsedData = false;
+    // let accountsTotal = 0;
+    // let availableAccTypes = []
+    // let availableAssets = []
+	
+    onMount(()=> {
+        core.getAccounts();
+    })
+
+    //let promise = getAccounts();
 	
 	
 
@@ -113,7 +98,7 @@
 
     const drop = (event) => {
         event.dataTransfer.dropEffect = 'move';
-
+        let accounts = $AccountsInterface.objects.accounts;
         if (drag_index != drop_index && drop_index != null) {            
             let temp = accounts.splice(drag_index, 1)[0];
             accounts.splice(drop_index, 0, temp);
@@ -121,6 +106,8 @@
             
             drag_index = null;
             drop_index = null;
+
+            updateAccounts.objects("accounts", accounts);
             return;
         }
 
@@ -151,15 +138,16 @@
         }
     }
 
+    
 
 </script>
 
-{#if parsedData}
+{#if $AccountsInterface.objects.accounts.length > 0}
     <div class="d-flex flex-row align-items-center mb-3 gap-3" class:dashSettings={dashSettings}>
         <Device type="desktop">
             <h5>My Accounts</h5>
             <div class="ms-auto text-end">
-                <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency(accountsTotal)}</span>
+                <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
                 <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
             </div>
         </Device>
@@ -170,24 +158,24 @@
                     <span class="gs_cm_title">Filter Accounts</span>
                     <Label text="By Type" className="px-3 mt-2" />
                     <span class="gs_cm_item" on:click={()=> {filterChecking = !filterChecking; checkFiltering()}} class:active={filterChecking}  >Checking Account</span>
-                    {#if availableAccTypes.includes("account")}
+                    {#if $AccountsInterface.objects.availableAccTypes.includes("account")}
                         <span class="gs_cm_item" on:click={()=> {filterRegularAccount = !filterRegularAccount; checkFiltering()}} class:active={filterRegularAccount} >Accounts</span>
                     {/if}
-                    {#if availableAccTypes.includes("rewardsaccount")}
+                    {#if $AccountsInterface.objects.availableAccTypes.includes("rewardsaccount")}
                         <span class="gs_cm_item" on:click={()=> {filterRewards = !filterRewards; checkFiltering()}} class:active={filterRewards} >Rewards Accounts</span>
                     {/if}
-                    {#if availableAccTypes.includes("bank")}
+                    {#if $AccountsInterface.objects.availableAccTypes.includes("bank")}
                         <span class="gs_cm_item" on:click={()=> {filterBankAccounts = !filterBankAccounts; checkFiltering()}} class:active={filterBankAccounts} >Bank Accounts</span>
                     {/if}
-                    {#if availableAccTypes.includes("connector")}
+                    {#if $AccountsInterface.objects.availableAccTypes.includes("connector")}
                         <span class="gs_cm_item" on:click={()=> {filterConnectors = !filterConnectors; checkFiltering()}} class:active={filterConnectors} >Connectors</span>
                     {/if}
-                    {#if availableAccTypes.includes("debitcard")}
+                    {#if $AccountsInterface.objects.availableAccTypes.includes("debitcard")}
                         <span class="gs_cm_item" on:click={()=> {filterDebitCards = !filterDebitCards; checkFiltering()}} class:active={filterDebitCards} >Debit Cards</span>
                     {/if}
 
                     <Label text="By Asset" className="px-3 mt-3" />
-                    {#each availableAssets as asset}
+                    {#each $AccountsInterface.objects.availableAssets as asset}
                         <span class="gs_cm_item" on:click={()=> filterAsset(asset)} >{asset}</span>
                     {/each}
 
@@ -203,9 +191,9 @@
             </div>
         </div>
     </div>
-    {#if accounts.length > 0}
+    {#if $AccountsInterface.objects.accounts.length > 0}
         <div class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
-            {#each accounts as a, i (i)}
+            {#each $AccountsInterface.objects.accounts as a, i (i)}
                 {#if
                     (a.favorite || dashSettings || (a.typeAccount == "checking" || a.typeAccount == "rewardsaccount") ) &&
                     (dashSettings || (
@@ -257,15 +245,13 @@
                             </div>
 
                           
-                                <div class="ms-auto" class:dn-i={!dashSettings}>
-                                    {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
-                                        <Link icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted" data-tip="{a.favorite ? "Remove from" : "Add to"} favorites" />
-                                    {/if}
-                                    <SvgIcon icon="braille" className="text-muted" size="xxxxs" />
-                                </div>
+                            <div class="ms-auto" class:dn-i={!dashSettings}>
+                                {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
+                                    <Link onClick={()=>core.favoriteAccount(a)} icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted" data-tip="{a.favorite ? "Remove from" : "Add to"} favorites" />
+                                {/if}
+                                <SvgIcon icon="braille" className="text-muted" size="xxxxs" />
+                            </div>
                            
-                            
-                            
 
                             {#if !dashSettings}
                                 <Context className="ms-auto" items={[

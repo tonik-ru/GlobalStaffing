@@ -8,6 +8,7 @@
 <script lang="ts">
 
 import 'external-svg-loader';
+import {isProduction} from '../../services/utilities/general'
 
 export let icon : string = ''; // icon name from icons folder only. 
 export let size : string = 'xs'; 
@@ -32,7 +33,6 @@ $: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.sv
 
 //subfolder icons can be used by mentioning folder name like icon="crypto/btc"
 let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons/crypto/';
-
 
 </script>
 
@@ -109,7 +109,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 <span class="d-flex i-vc nowrap">
   {#key icon}
   <svg
-  data-cache="disabled"
+  data-cache={isProduction ? "86400" : "disabled"}
   data-src="{_source}{icon}.svg"
   data-unique-ids="disabled"
   data-css-scoping="disabled"
@@ -123,7 +123,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 {:else}
 {#key icon}
   <svg
-  data-cache="disabled"
+    data-cache={isProduction ? "86400" : "disabled"}
     data-src="{_source}{icon}.svg"
     data-unique-ids="disabled"
     data-css-scoping="disabled"
