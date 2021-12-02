@@ -263,7 +263,7 @@
                                 {/if}
                                 <Link text="{a.displayName}" kind="" className="t-6 fs100" />
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
-                                    <div class="d-flex flex-row align-items-center gap-x-2 {accountSmallList ? "ms-auto" : ""}">
+                                    <div class="d-flex flex-row align-items-center gap-x-2 acc_balance {accountSmallList ? "ms-auto" : ""}">
                                         <span class="fs120 t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
                                         <SvgIcon coinCode={a.coinCode} coinAmount={a.balanceCoin} fiatAmountHide size="xxs" />
                                     </div>
@@ -332,7 +332,7 @@
                                         
                                     </div>
                                 {:else}
-                                    <div class="d-flex flex-row align-items-center flex-wrap gap-x-2">
+                                    <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 acc_balance">
                                         <h5 class="t-ac6 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
                                         <SvgIcon coinCode={a.coinCode} size="xxs" />
                                         <span class="text-muted fs70 w100">Available Balance</span>
@@ -386,6 +386,7 @@
 
     .minimal .account_i {padding:5px !important;}
     .minimal .account_i .acc_i {zoom:0.5;}
+    .minimal .acc_balance {zoom:0.8;}
 
 </style>
 
