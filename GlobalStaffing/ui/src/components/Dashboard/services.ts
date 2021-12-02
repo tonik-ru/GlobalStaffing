@@ -50,6 +50,7 @@ export class Accounts {
     processAccounts = (accounts) => {
         const _AccountsInterface = get(AccountsInterface);
         _AccountsInterface.objects.accounts = accounts;
+        _AccountsInterface.objects.accountsTotal = 0;
         for (let a of _AccountsInterface.objects.accounts) {
             if (a.typeName) {
                 a["typeAccount"] = a.typeName.toLowerCase().replace(Regex.Space(),'').trim();
