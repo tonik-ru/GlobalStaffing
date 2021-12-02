@@ -675,6 +675,7 @@ export const clearSession = () => {
     storage.remove("bbMenus");
     storage.remove("bbHdr");
     storage.remove("sessionSettings");
+    storage.remove("getAccounts");
 }
 
 export const userLogoff = async () => {
