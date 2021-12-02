@@ -54,11 +54,6 @@ export default [{
                     customElement: false,
                 }
             }),
-            commonjs(),
-            typescript({
-                sourceMap: !production,
-                inlineSources: !production
-            }),
             postcss({
                 //autoModules: true,
                 extract: 'bba-bundle.css',
