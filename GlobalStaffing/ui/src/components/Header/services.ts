@@ -1,4 +1,5 @@
 import Storage from '../../services/utilities/storage';
+import { clearSession } from '../Login/services';
 
 const storage = new Storage();
     
@@ -9,6 +10,7 @@ export const switchCustomer = async (id) => {
         obj = JSON.parse(storedRecents);
     }
     obj.push(id)
+    clearSession();
     storage.set("switchCRecent", JSON.stringify(obj))
     location.replace("/");
 }

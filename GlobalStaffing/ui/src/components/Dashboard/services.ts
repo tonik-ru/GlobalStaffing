@@ -1,5 +1,4 @@
 import { writable, get } from 'svelte/store';
-import fetch from '../../services/utilities/fetch';
 import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex'
