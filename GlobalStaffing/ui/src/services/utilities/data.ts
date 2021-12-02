@@ -16,6 +16,17 @@ export default class Data {
         }
     }
 
+    remove(name: string) {
+        let wObj = window[name];
+        let lsObj = storage.get(name);
+        if (wObj) {
+            delete window[name];
+        }
+        if (lsObj && lsObj != "undefined") {
+            storage.remove(name);
+        }
+    }
+
     async download(actionName, arg?, options?) {
         /* options
             storageName - will replace storage name instead of default name which is taken from actionName

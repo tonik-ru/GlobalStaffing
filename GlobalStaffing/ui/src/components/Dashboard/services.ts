@@ -80,16 +80,16 @@ export class Accounts {
         currentObject[findIndex] = { ...account };
         await fetch.POSTJSONSILENT("saveAccount", { data: account });
         updateAccounts.objects("accounts", currentObject);
+        data.remove("getAccounts");
     }
 
     sortAccounts = async (accounts) => {
-
         let ids = [];
         accounts && accounts.forEach(a => {
             ids.push(a.id)
         })
-        
         await fetch.POSTJSONSILENT("saveAccountSortOrder", { IDs: ids });
+        data.remove("getAccounts");
     }
 
 }
