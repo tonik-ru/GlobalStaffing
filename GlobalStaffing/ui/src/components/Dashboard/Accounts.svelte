@@ -113,6 +113,7 @@
     const drop = (event) => {
         event.dataTransfer.dropEffect = 'move';
         let accounts = $AccountsInterface.objects.accounts;
+
         if (drag_index != drop_index && drop_index != null) {            
             let temp = accounts.splice(drag_index, 1)[0];
             accounts.splice(drop_index, 0, temp);
@@ -120,7 +121,7 @@
             
             drag_index = null;
             drop_index = null;
-
+            core.sortAccounts(accounts);
             updateAccounts.objects("accounts", accounts);
             return;
         }

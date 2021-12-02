@@ -23,7 +23,7 @@ export const updateAccounts = {
             } else {
                 value.objects = object;
             }
-            console.log(value)
+            // console.log(value)
             return value;
         });
     }
@@ -81,4 +81,17 @@ export class Accounts {
         await fetch.POSTJSONSILENT("saveAccount", { data: account });
         updateAccounts.objects("accounts", currentObject);
     }
+
+    sortAccounts = async (accounts) => {
+
+        let _order = '{';
+        accounts && accounts.forEach(a => {
+            _order += a.id + ',';
+        })
+        _order = _order.substring(0, _order.length - 1);
+        _order += '}';
+        
+        await fetch.POSTJSONSILENT("saveAccountSortOrder", { IDs: _order });
+    }
+
 }
