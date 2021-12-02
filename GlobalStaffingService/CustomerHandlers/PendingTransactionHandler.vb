@@ -3120,16 +3120,16 @@ Public Class PendingTransactionHandler
                         resetCache = True
                     Else
                         If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
-                            If Not String.IsNullOrEmpty(T.toWalletBB) Then
+                            If P.Type = eDestinationProfileType.Wallet AndAlso Not String.IsNullOrEmpty(T.toWalletBB) AndAlso Wto IsNot Nothing AndAlso Wto.customerID = CustomerID Then
                                 Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
-                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.SentAmount, result.txID).ConfigureAwait(False)
+                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.ExchangeAmount, result.txID).ConfigureAwait(False)
                                 Dim pL As New List(Of SqlParameter)
                                 pL.Add(New SqlParameter("@id", -1L))
                                 pL.Add(New SqlParameter("@customerID", CustomerID))
                                 pL.Add(New SqlParameter("@opCode", eBBOpCode.Mint))
                                 pL.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
                                 pL.Add(New SqlParameter("@address", T.toWalletBB))
-                                pL.Add(New SqlParameter("@amount", result.SentAmount))
+                                pL.Add(New SqlParameter("@amount", result.ExchangeAmount))
                                 pL.Add(New SqlParameter("@taskID", task))
                                 pL.Add(New SqlParameter("@txID", result.txID))
                                 pL.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
@@ -3145,14 +3145,16 @@ Public Class PendingTransactionHandler
                                 End Try
                             End If
                             newConfirmStatus = eTransactionStatus.Complete
-                            Dim pLst As New List(Of SqlParameter)
-                            pLst.Add(New SqlParameter("@customerID", CustomerID))
-                            pLst.Add(New SqlParameter("@id", info.it.ID))
-                            pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-                            'pLst.Add(New SqlParameter("@txID", T.txID))  'exchange txIDs
-                            Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
-                            If dtsave.Rows.Count = 0 Then
-                                Throw New Exception(" Cannot save intermediate transaction")
+                            If info.it IsNot Nothing Then
+                                Dim pLst As New List(Of SqlParameter)
+                                pLst.Add(New SqlParameter("@customerID", CustomerID))
+                                pLst.Add(New SqlParameter("@id", info.it.ID))
+                                pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                'pLst.Add(New SqlParameter("@txID", T.txID))  'exchange txIDs
+                                Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
+                                If dtsave.Rows.Count = 0 Then
+                                    Throw New Exception(" Cannot save intermediate transaction")
+                                End If
                             End If
                             'pList.Add(New SqlParameter("@txID", result.txID))  'exchange txIDs
 
@@ -3225,7 +3227,7 @@ Public Class PendingTransactionHandler
                         End If
 
                     ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso (Wto?.typeID = eAccountType.Exchange OrElse Not String.IsNullOrEmpty(result.txID)) Then
-                        If Not String.IsNullOrEmpty(T.toWalletBB) Then
+                        If Not String.IsNullOrEmpty(T.toWalletBB) AndAlso Wto IsNot Nothing AndAlso Wto.customerID = CustomerID Then
                             Dim taskID As Integer = 0
                             Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
                             Dim bbAmount As Decimal = 0
