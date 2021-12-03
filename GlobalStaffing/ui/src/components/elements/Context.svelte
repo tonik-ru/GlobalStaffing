@@ -166,11 +166,15 @@
 
 <style>
     .gsContextMenu {display:flex; align-items: center; justify-content: center; min-width: 40px;}
+    /* desktop only */
     @media only screen and (min-width: 991px) {
         .gsContextMenu:before {display:none !important;}
     }
     .gsContextMenu:after {background: none !important;}
+
+    /* mobile only */
     @media only screen and (max-width: 767px) {
+        .gsContextMenu.active {z-index: 101;}
        .gsContextMenu:not(.active):before {display:none !important;}
     }
 </style>

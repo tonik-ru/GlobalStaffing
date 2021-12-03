@@ -89,7 +89,7 @@
 						<Device type="desktop">
 							<div class="bbMenu d-flex gap-4 p-r align-items-center">
 								<!-- MENUS-->
-								<a href="{menus["Dashboard"]}">Dashboard</a>
+								<a href="/wallets">Dashboard</a>
 								{#if menus["Pay Bills"] || menus["Transfer Funds"] || menus["Invoices"] || menus["Withdraw To Bank"] || menus["Send Wire Transfer"]}
 									<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
 								{/if}
@@ -172,11 +172,11 @@
 						<Device type="mobile">
 							<div class="flex-1 align-items-center justify-content-center d-flex"><img class="bbLogo" src='/ui/src/contenttheme/{$themeID}/logo-icon.svg' alt="logo"></div>
 						</Device>
-						<Device type="desktop">
-							<div class="bbUser ms-auto" >
-								<CompanySwitch deviceType={$device}/>
-							</div>
-						</Device>
+						<div class="bbUser ms-auto" >
+							<CompanySwitch deviceType={$device}/>
+						</div>
+						<!-- <Device type="desktop">
+						</Device> -->
 				</div>
 			</div>
 			<div class="flex-1"></div>
