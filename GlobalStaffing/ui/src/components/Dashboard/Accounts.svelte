@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device } from '../../services/elements'
 	import {FormatString} from '../../services/utilities/format';
-    import { isDesktop } from '../../services/utilities/general'
+    import { isDesktop, isMobile } from '../../services/utilities/general'
     import {AccountsInterface} from './services'
 	import WalletLoader from '../loaders/WalletLoader.svelte';
     import { scale } from 'svelte/transition';
@@ -97,7 +97,7 @@
     let balanceFilterAmount = undefined;
     $: if (!dashSettings) {accountSmallList=false}
     $: if (balanceFilterAmount) {balanceFilter = true;}
-$:console.log(balanceFilterAmount)
+    $:console.log(balanceFilterAmount)
 
     let drag_index = null;
     let drop_index = null;
@@ -166,7 +166,7 @@ $:console.log(balanceFilterAmount)
 </script>
 
 {#if $AccountsInterface.objects.accounts.length > 0}
-    <div class="d-flex flex-row align-items-center mb-3 gap-3" class:dashSettings={dashSettings}>
+    <div class="d-flex flex-row align-items-center {isMobile ? 'flex-row-reverse': ''} mb-3 gap-3" class:dashSettings={dashSettings}>
         <Device type="desktop">
             <h5>My Accounts</h5>
             <div class="ms-auto text-end">
