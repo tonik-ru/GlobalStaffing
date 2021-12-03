@@ -712,7 +712,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function SaveTransaction(<FromBody> req As GetRecieptInput) As HttpResponseMessage
+    Public Function GetReciept(<FromBody> req As GetRecieptInput) As HttpResponseMessage
         Return restTransactions.GetReciept(Request, req)
     End Function
 

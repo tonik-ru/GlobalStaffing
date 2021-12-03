@@ -44,6 +44,20 @@ Namespace Controller.Auth
                 ElseIf ActiveCustomer IsNot Nothing AndAlso (ActiveCustomer.ActiveStatus = Customer.eActiveStatus.ViewOnly OrElse ActiveUser.SuperUser) Then
                     points.Add("viewCustomer")
                 End If
+
+                If ActiveCustomer IsNot Nothing Then
+                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowDepositSchedule Then points.Add("AllowDepositSchedule")
+                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowInternalInvoices Then points.Add("AllowInternalInvoices")
+                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowInvoices Then points.Add("AllowInvoices")
+                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowProfiles Then points.Add("AllowProfiles")
+                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowRecipient Then points.Add("AllowRecipient")
+                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowTransfer Then points.Add("AllowTransfer")
+                    If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowUsers Then points.Add("AllowUsers")
+
+                    If ActiveCustomer.IsMaster Then
+                        points.Add("master")
+                    End If
+                End If
             End If
             If ActiveUser.KYCBlockLevel = 0 Then
                 points.Add("kycUser")
@@ -52,7 +66,6 @@ Namespace Controller.Auth
                     points.Add("kycCustomer")
                 End If
             End If
-
 
             Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
 

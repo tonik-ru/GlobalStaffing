@@ -9,6 +9,9 @@ Public Class BatchHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            'since we using BB there is no reason to save on gas and make batches
+            Return
+
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactionBatch", Nothing).ConfigureAwait(False)
 
             For Each R As DataRow In DT.Rows

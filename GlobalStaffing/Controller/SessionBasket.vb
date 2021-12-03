@@ -48,6 +48,7 @@ Public Class SessionBasket
                 If String.IsNullOrEmpty(sessId) = False Then
                     Return sessId
                 Else
+                    Web.HttpContext.Current.Session.Item("hit") = Now
                     Return Web.HttpContext.Current.Session.SessionID
                 End If
             End If

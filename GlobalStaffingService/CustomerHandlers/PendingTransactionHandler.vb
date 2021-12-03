@@ -224,9 +224,7 @@ Public Class PendingTransactionHandler
                     End Try
                     If DS.Tables(0).Rows.Count > 0 Then
                         Dim reserve As Decimal = 0
-                        Dim transactions = DS.Tables(0).Select("type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "' 
-                                                                and type <> 3 
-                                                                and type <> 2", "id").Select(Function(x) New Transaction(CN, x))
+                        Dim transactions = DS.Tables(0).Select("type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "'", "id").Select(Function(x) New Transaction(CN, x))
 
                         For Each T As Transaction In transactions
                             If Service1.isPaused(CustomerID) Then Return

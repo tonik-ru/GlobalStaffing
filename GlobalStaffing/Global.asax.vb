@@ -82,22 +82,24 @@ Public Class Global_asax
             Dim Context As Web.HttpContext = Web.HttpContext.Current
             If Context.Session IsNot Nothing Then
 
-                Dim dt As DateTime
-                If DateTime.TryParse(Session("hit"), dt) = False Then
-                    dt = DateTime.MinValue
-                End If
+                'Dim dt As DateTime
+                'If DateTime.TryParse(Session("hit"), dt) = False Then
+                '    dt = DateTime.MinValue
+                'End If
 
-                If dt.AddMinutes(25) < Now AndAlso SessionBasket.CurrentVisitor.User IsNot Nothing Then
-                    SessionBasket.CurrentVisitor.User = Nothing
-                    SessionBasket.Visitor.IsDirty = True
-                    SessionBasket.Visitor = SessionBasket.Visitor
+                'If dt.AddMinutes(25) < Now AndAlso SessionBasket.CurrentVisitor.User IsNot Nothing Then
+                '    SessionBasket.CurrentVisitor.User = Nothing
+                '    SessionBasket.Visitor.IsDirty = True
+                '    SessionBasket.Visitor = SessionBasket.Visitor
 
-                    Web.HttpContext.Current.Items("sessionExpire") = 1
-                    Dim C_lauc = HttpContext.Current.Request.Cookies("lauc")
-                    Dim C_lld = HttpContext.Current.Request.Cookies("lld")
-                    SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
-                ElseIf Request.Url.AbsolutePath.ToLower.StartsWith("/api/site/") = False AndAlso
-                        Request.Url.AbsolutePath.ToLower.StartsWith("/api/sumsub/") = False AndAlso
+                '    Web.HttpContext.Current.Items("sessionExpire") = 1
+                '    Dim C_lauc = HttpContext.Current.Request.Cookies("lauc")
+                '    Dim C_lld = HttpContext.Current.Request.Cookies("lld")
+                '    SessionBasket.Visitor.RecordLogoff(C_lauc?.Value, C_lld?.Value)
+                'End If
+
+                If Request.Url.AbsolutePath.ToLower.StartsWith("/api/site/") = False AndAlso
+                    Request.Url.AbsolutePath.ToLower.StartsWith("/api/sumsub/") = False AndAlso
                     Request.Params("action") = "" Then
                     Context.Session.Item("hit") = Now
 
@@ -146,7 +148,6 @@ Public Class Global_asax
                             Response.Redirect("/wallets", True)
                             Exit Sub
                         End If
-
                     Else
                         Response.Redirect("~/Login", True)
                         Exit Sub

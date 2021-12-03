@@ -10,39 +10,174 @@ Namespace Controller.Auth
         Protected Overrides Function IsAuthorized(actionContext As HttpActionContext) As Boolean
             'Dim currentIdentity = actionContext.RequestContext.Principal.Identity
             Dim p = actionContext.RequestContext.Principal
-
-            Dim methodName = DirectCast(actionContext.ActionDescriptor, System.Web.Http.Controllers.ReflectedHttpActionDescriptor).ActionName
-            Select Case methodName.ToLower
-                Case "gettransactions", "getaccounts"
-                    'allow readonly
-                    If (p.IsInRole("customer") OrElse p.IsInRole("viewCustomer")) AndAlso p.IsInRole("kycCustomer") Then
-                        Return True
-                    End If
-                Case "savekyc"
-                    'bypass kyc
-                    If p.IsInRole("customer") Then
-                        Return True
-                    End If
-                Case Else
-                    'strict access
-                    If p.IsInRole("customer") AndAlso p.IsInRole("kycCustomer") Then
-                        Return True
-                    End If
-            End Select
-
+            Dim letItGo As Boolean = False
+            Dim methodName As String = ""
 
             If p.IsInRole("system") = False Then
                 errText = "System is offline"
-            ElseIf p.IsInRole("customer") = False AndAlso p.IsInRole("viewCustomer") = False Then
-                errText = "Account is locked"
-            ElseIf p.IsInRole("kycUser") = False Then
-                errText = "KYC Block"
-            ElseIf p.IsInRole("kycCustomer") = False Then
-                errText = "Account KYC Block"
-            Else
-                errText = "unauthorized route"
             End If
-            Return False
+
+            If String.IsNullOrEmpty(errText) Then
+                methodName = DirectCast(actionContext.ActionDescriptor, System.Web.Http.Controllers.ReflectedHttpActionDescriptor).ActionName
+                Select Case methodName.ToLower
+                    Case "gettransactions", "getaccounts"
+                        'allow readonly
+                        If (p.IsInRole("customer") OrElse p.IsInRole("viewCustomer")) AndAlso p.IsInRole("kycCustomer") Then
+                            letItGo = True
+                        End If
+                    Case "savekyc"
+                        'bypass kyc
+                        If p.IsInRole("customer") Then
+                            letItGo = True
+                        End If
+                    Case Else
+                        'strict access
+                        If p.IsInRole("customer") AndAlso p.IsInRole("kycCustomer") Then
+                            letItGo = True
+                        End If
+                End Select
+            End If
+
+
+            If Not letItGo Then
+                If errText = "" Then
+                    If p.IsInRole("customer") = False AndAlso p.IsInRole("viewCustomer") = False Then
+                        errText = "Account is locked"
+                    ElseIf p.IsInRole("kycUser") = False Then
+                        errText = "KYC Block"
+                    ElseIf p.IsInRole("kycCustomer") = False Then
+                        errText = "Account KYC Block"
+                    Else
+                        errText = "unauthorized route"
+                    End If
+                End If
+
+                Return False
+
+            Else
+                Select Case methodName.ToLower
+                    Case "availablebalance", "gasheatmap", "qrimg", "checkproxy", "checkappapi", "getwallet", "availablefees", "getdictionary"
+                        'common old - open permissions
+                        Return True
+                    Case "getcountries", "getstatesbycountry", "gettoken", "refreshtoken", "availablenetworks"
+                        'common - open permissions
+                        Return True
+                    Case "billingeditfeereplenish", "billingsavefeereplenish", "billingsavefeereplenishamount", "billinggetfeedetails"
+                        'billing old
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
+                    Case "walletsort", "walletforcebalancerefresh", "walletpreparefundcard", "walletinitiatefundcard", "walletcalctransferamount", "walletpreparetransfer", "walletstarttransfervalidate",
+                         "walletstarttransfer", "walletgetrecent"
+                        'wallets old
+                        If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
+                            Return True
+                        End If
+                    Case "accountssearch", "accountsedit", "accountssave", "accountsremove", "accountsbankaccount", "accountswyrebank", "accountsexport", "accountsgetbitpaycode", "accountsgetarchivewallets"
+                        'accounts old
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
+                    Case "getaccounts", "saveaccount", "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "wyrebankpaymentmethod", "walletexport", "saveaccountsortorder"
+                        'accounts new
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
+                    Case "depositwyredepositlist", "deposibuildwyredepositbox", "depositsavewyredeposit", "depositssearch", "depositsrenderhtml"
+                        'deposits old
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
+                    Case "depositschedulesearch", "depositscheduleedit", "depositschedulesave", "depositscheduleremove", "depositscheduleactiveflag", "depositschedulesingletransfer"
+                        'deposit schedule old
+                        If p.IsInRole("AllowDepositSchedule") Then
+                            Return True
+                        End If
+                    Case "giftcardgetcard", "giftcardgetfees", "giftcardinititate", "giftcardsearch", "giftcardmark", "giftcaredit", "giftcarsave", "giftcardgetlist", "giftcardgetfilters"
+                        'gift cards old
+                        If p.IsInRole("AllowProfiles") AndAlso p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
+                    Case "profilesedit", "profilessave", "profilesremove", "profilesqburl", "profilesactiveflag", "profilesavailablenetwork"
+                        'profiles old
+                        If p.IsInRole("AllowProfiles") Then
+                            Return True
+                        End If
+                    Case "recipientsedit", "recipientssave", "recipientsremove", "recipientsgetqblookup"
+                        'recipients old
+                        If p.IsInRole("AllowRecipient") Then
+                            Return True
+                        End If
+                    Case "recipientsget", "recipientsave", "recipientcustomersearch"
+                        'recipients new
+                        If p.IsInRole("AllowRecipient") Then
+                            Return True
+                        End If
+                    Case "scheduleedit", "schedulesave", "scheduleremove"
+                        'schedule old
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
+                    Case "transactionssearch", "transactionsrenderinvoice", "transactionssavenote", "transactionssaveinvoice", "transactionsinvoiceid", "transactionsresetinvoiceid", "transactionscancelinvoiceid",
+                         "transactionsmissingtransactions", "transactionsmapmissingtransactions", "transactionstransferstatus", "transactionstransactionstate", "transactionssaveqbstatus"
+                        'transactions old
+                        If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
+                            Return True
+                        End If
+                    Case "transactionsgetinvoices", "transactionssaveinvoicev2", "requestinvoicepayment", "saveselectedinvoicepayment", "gettransactions", "savetransaction", "getreciept", "savereceipt",
+                         "tasktransferstatus", "saveqbostatus"
+                        'transactions new
+                        If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
+                            Return True
+                        End If
+                    Case "transferrenderinvoice", "transferrenderlastinvoice", "transfersave", "transferinitiate", "transferinitiatequickpay", "transfertransfereta", "transferestimatetotal", "transferpreparequickpay"
+                        'pay old
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
+                    Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "savekycdoc"
+                        'users new - open permissions
+                        Return True
+                    Case "usersedit", "userssave", "userspassword", "usersresetpin", "usersreset2fa", "userssavenotifications", "userssaveconfirmpayment", "usersremopve", "userschangemaster", "userschangegroup",
+                         "userspincustomer", "usersavailablecompanies", "usersinvalidatedevice", "usersunblock", "usersedituserprofiles", "userssaveuserprofiles", "usersavedevice", "userssendinvite",
+                         "usersuserlookup", "userstransactionapprovalrules", "userssavecustomerapprovalrule", "userstransactionapproval", "userssavetransactionapproval", "usersgeneratemerchantapi",
+                         "userspreparemerchantcard", "userssavemerchantcard"
+                        'users old
+                        If p.IsInRole("AllowUsers") Then
+                            Return True
+                        End If
+                    Case "kycsearch", "kycsavekycstatus", "kycupload", "kycverifystart", "kycvalidate", "kyccountrystates", "kycdetails", "kycmonitoralerts", "kycbuildrequesttierbox", "kycrequesttiersave",
+                         "kycdocmark", "kycstatuschange", "kyctierchange", "kycrulesave"
+                        'kyc old
+                        If p.IsInRole("master") Then
+                            Return True
+                        End If
+                    Case "cashflowsearch", "cashflowsearchsuggest"
+                        'cashflow old
+                        If p.IsInRole("master") Then
+                            Return True
+                        End If
+                    Case "proxysearch", "proxysaveitem", "proxycheckproxy", "proxyremove", "proxycreatezone", "proxycreateproxy"
+                        'proxy old 
+                        If p.IsInRole("master") Then
+                            Return True
+                        End If
+                    Case "reservesendfunds"
+                        'resever old 
+                        If p.IsInRole("master") Then
+                            Return True
+                        End If
+                    Case Else
+                        errText = "unexpected route"
+                End Select
+
+
+                If String.IsNullOrEmpty(errText) Then
+                    errText = "not allowed"
+                End If
+
+                Return False
+            End If
 
         End Function
 
