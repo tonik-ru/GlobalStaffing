@@ -1475,6 +1475,8 @@
     <Content Include="ui\src\components\routed\NotFound.svelte" />
     <Content Include="ui\src\components\routed\Settings.svelte" />
     <Content Include="ui\src\components\elements\Daterange.svelte" />
+    <Content Include="ui\src\components\modals\PageEmpty.svelte" />
+    <Content Include="ui\src\components\Header\CustomersList.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
