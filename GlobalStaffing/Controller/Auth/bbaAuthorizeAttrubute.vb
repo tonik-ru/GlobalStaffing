@@ -12,6 +12,7 @@ Namespace Controller.Auth
             Dim p = actionContext.RequestContext.Principal
             Dim letItGo As Boolean = False
             Dim methodName As String = ""
+            Dim errText As String = ""
 
             If p.IsInRole("system") = False Then
                 errText = "System is offline"
@@ -124,7 +125,10 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
                             Return True
                         End If
-                    Case "transactionsgetinvoices", "transactionssaveinvoicev2", "requestinvoicepayment", "saveselectedinvoicepayment", "gettransactions", "savetransaction", "getreciept", "savereceipt",
+                    Case "transactionsgetinvoices"
+                        'transactions new - open permissions
+                        Return True
+                    Case "transactionssaveinvoicev2", "requestinvoicepayment", "saveselectedinvoicepayment", "gettransactions", "savetransaction", "getreciept", "savereceipt",
                          "tasktransferstatus", "saveqbostatus"
                         'transactions new
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
@@ -176,6 +180,7 @@ Namespace Controller.Auth
                     errText = "not allowed"
                 End If
 
+                Me.errText = errText
                 Return False
             End If
 
