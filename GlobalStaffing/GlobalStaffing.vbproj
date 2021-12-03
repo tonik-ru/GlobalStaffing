@@ -766,6 +766,7 @@
     <Content Include="ui\src\services\approvals.js" />
     <Content Include="ui\src\services\elements.js" />
     <Content Include="ui\src\services\listComponents.js" />
+    <Content Include="ui\src\services\misc\touchDrag.js" />
     <Content Include="ui\src\services\misc\markUpdate.js" />
     <Content Include="ui\src\services\tippy.js" />
     <Content Include="ui\src\services\utilities\execute.ts" />
