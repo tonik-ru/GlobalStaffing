@@ -52,7 +52,7 @@ Namespace Controller.Auth
                         errText = "unauthorized route"
                     End If
                 End If
-
+                Me.errText = errText
                 Return False
 
             Else
