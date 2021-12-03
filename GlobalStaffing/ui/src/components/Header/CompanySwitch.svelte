@@ -3,11 +3,11 @@
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
 	import {FormatString} from '../../services/utilities/format';
-	import {SvgIcon} from '../../services/elements'
+	import {SvgIcon, Link} from '../../services/elements'
     import { onMount } from 'svelte';
     import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
-    import CustomersList from './CustomersList.svelte'
+    import { device } from '../../services/utilities/general';
 
     export let deviceType = undefined;
 
@@ -54,6 +54,11 @@
 		}, 300)
 	}
 
+    const mobileSwitchScreen = async () => {
+        switchComponent = (await import('../modals/PageEmpty.svelte')).default;
+        modalOpen = true;
+    }
+
     const documentClick = event => {
         try{
             let bbSubMenu = document.querySelector(".bbSubMenu");
@@ -82,15 +87,22 @@
         }
     }
     
+    let switchComponent = undefined;
+    let modalOpen = false;
+    let modalData = undefined;
     onMount(async() =>{
         getCustomers();
+        
+        if (!$device.mobile) {
+            switchComponent = (await import('./CustomersList.svelte')).default;
+        }
     }) 
 
     
 
 </script>
 
-{#if deviceType.desktop}
+{#if deviceType.desktop || deviceType.tablet}
     <div class="bbCSw d-flex round bg-white shadow-ticket br-100 px-4 py-2 p-r" use:subMenu>
         {#if $accountInformation}
             <div class="w100">
@@ -110,12 +122,25 @@
         {/if}
         {#if showSubMenu}
             <div use:subMenuEnter in:fly={{y:30, duration:300, easing:quintOut}} on:mouseenter={subMenuEnter} on:mouseleave={subMenuLeave} class="bbSubMenu b-r bg-white shadow-menu p0 p-a z5 wfc align-self-start d-flex flex-column" style="top:110%;right:0px">
-                <CustomersList customers={customers} bind:preventCompClose={preventClose} bind:compTimer={subTmr} />
+                {#if switchComponent}
+                    <svelte:component this={switchComponent} customers={customers} bind:preventCompClose={preventClose} bind:compTimer={subTmr} ></svelte:component>
+                {:else}
+                    <SvgIcon icon="animated-fixed-loader" size="sm" className="AlignCenter my-3" />
+                {/if}
             </div>
         {/if}
     </div>
+{:else}
+    <Link icon="/app/multicolor/mc-switch" iconSize="xxs" onClick={mobileSwitchScreen} />
 {/if}
 
+
+{#if $device.mobile && switchComponent}
+<svelte:component
+    this={switchComponent} bind:open={modalOpen}
+    data={modalData}>
+</svelte:component>
+{/if}
 
 
 <style>

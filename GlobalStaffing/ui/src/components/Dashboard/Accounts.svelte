@@ -186,7 +186,7 @@
         <div class="{$device.mobile ? "d-flex flex-row shadow-ticket bg-white p20 w100 flex-wrap justify-content-between" : ""}">
             <Device type="mobile">
                 <div class="d-flex flex-column justify-content-center align-items-start">
-                    <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+                    <span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
                     <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
                 </div>
             </Device>
