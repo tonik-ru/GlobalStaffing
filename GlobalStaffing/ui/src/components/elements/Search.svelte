@@ -54,6 +54,13 @@
     handleSearch();
   }
 
+  $: {
+    //will false only for SearchExpand component
+    if(!isExpanded){
+      clearSearch();
+    }
+  }
+
 </script>
 
 <div class="bbSearch {className}">
