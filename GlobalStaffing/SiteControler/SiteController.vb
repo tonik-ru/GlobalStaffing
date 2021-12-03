@@ -808,13 +808,13 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveCustomerPin(<FromBody> req As SaveCustomerPinInput) As HttpResponseMessage
         Return restUsers.SaveCustomerPin(Request, req)
     End Function
 
     <HttpPost>
-    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveCustomerGroup(<FromBody> req As SaveCustomerGroupInput) As HttpResponseMessage
         Return restUsers.SaveCustomerGroup(Request, req)
     End Function
