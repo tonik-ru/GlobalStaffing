@@ -7,6 +7,7 @@
     import { scale } from 'svelte/transition';
     import {Accounts, updateAccounts} from './services'
     import { onMount } from 'svelte';
+    import '../../services/misc/touchDrag';
 
     let core = new Accounts;
 
