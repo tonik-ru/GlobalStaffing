@@ -7,7 +7,7 @@
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
-	import { isMobile } from '../../services/utilities/general';
+	import { device } from '../../services/utilities/general';
 
 /* 
 Public Enum eInvoiceStatus As Integer
@@ -163,7 +163,7 @@ Public Enum eInvoiceStatus As Integer
 					</div>
 					<div class="grid-column action">
 						<div class="d-flex gap-1 justify-content-end">
-							<div class="d-flex gap-1 {isMobile ? "" : "opacity0"}">
+							<div class="d-flex gap-1 {$device.mobile ? "" : "opacity0"}">
 								<Button size="sm" text="{invoice["invoiceStatus"] == 2 || invoice["invoiceStatus"] == 4 ? "Pay" : "View"}" kind="primary" data-tip="Pay Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
 								<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
 							</div>

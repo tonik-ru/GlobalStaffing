@@ -11,7 +11,7 @@
   import 'litepicker/dist/plugins/mobilefriendly';
   import { onMount } from 'svelte';
   import { Label, Input } from '../../services/elements'
-  import { isMobile } from '../../services/utilities/general';
+  import { device } from '../../services/utilities/general';
 
   export let isRange : boolean = true;
   export let label : string = '';
@@ -40,7 +40,7 @@
         _ranges = {};
       }
       // removing left side ranges for mobile
-      if(isMobile || !isRange) range = '';
+      if($device.mobile || !isRange) range = '';
 
       const picker = new Litepicker({ 
         element: document.getElementById('litepicker'),

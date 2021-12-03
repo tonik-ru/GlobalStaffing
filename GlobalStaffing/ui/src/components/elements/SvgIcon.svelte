@@ -19,7 +19,7 @@ export let coinAmount = undefined; // if coinCode exists icon will be replaced w
 export let showCoinCode = coinCode != "" ? true : false // will show coin code text next to icon
 export let text : string = "";
 export let fill : string = "";
-export let fiatAmountHide = undefined
+export let fiatAmountHide = undefined // hide fiat amount and stablecoins
 
 if (fiatAmountHide && coinAmount != undefined) {
   let c = coinCode.toLowerCase();
@@ -123,7 +123,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
   {...$$restProps}
   />
   {/key}
-  <span class="ms-1 nowrap lh-1">{coinAmount != undefined ? coinAmount + " " : ""}{coinCode}{text}</span>
+  <span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + " " : ""}{coinCode}{text}</span>
 </span>
 {:else}
 {#key icon}

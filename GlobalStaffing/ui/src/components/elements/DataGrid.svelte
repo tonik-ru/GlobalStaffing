@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 
   import {Table,Device,SvgIcon} from './../../services/elements'
-  import {isMobile} from './../../services/utilities/general'
+  import {device} from './../../services/utilities/general'
 
   let randomN = Math.floor(Math.random() * 10000);
   export let id : string = 'dg-' + randomN;
@@ -55,7 +55,7 @@
 
 </script>
 
-<div id={id} class="{!isMobile ? "grid_regular borderRadius shadow-normal" : "dt w100"}">
+<div id={id} class="{!$device.mobile ? "grid_regular borderRadius shadow-normal" : "dt w100"}">
   {#if search && id}
     <!-- id is mendatory for search feature -->
     <div class="dgSearch mt-4 mt-md-0 p-r z2 p-0 p-md-3 mb-4 mb-md-0">

@@ -11,7 +11,7 @@
     import {switchCustomer} from './services'
     import {userLogoff} from '../Login/services'
 
-    export let device = "";
+    export let deviceType = {};
 
     let settings;
 

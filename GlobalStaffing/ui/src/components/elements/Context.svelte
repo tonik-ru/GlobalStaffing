@@ -15,7 +15,7 @@
     import { fade, fly } from 'svelte/transition';
     import {expoOut} from 'svelte/easing';
     import {SvgIcon} from '../../services/elements';
-    import {isMobile} from '../../services/utilities/general'
+    import {device} from '../../services/utilities/general'
     
     /* Element options */
     export let items = [];
@@ -44,7 +44,7 @@
         if (body) {
             body.classList.add("sheetOpen");
         }
-        if (isMobile) {
+        if ($device.mobile && mBar) {
             mBar.style.display = "none";
         }
     } else {
@@ -52,7 +52,7 @@
         if (body) {
             body.classList.remove("sheetOpen");
         }
-        if (isMobile) {
+        if ($device.mobile && mBar) {
             mBar.style.display = "";
         }
     }
@@ -129,7 +129,7 @@
     }
 
     function ddAnimate(node, params) {
-        let type = isMobile ? fly(node, {y: 200, duration:600 , easing:expoOut, opacity:1}) : fade(node, {duration:250 , easing:expoOut})
+        let type = $device.mobile ? fly(node, {y: 200, duration:600 , easing:expoOut, opacity:1}) : fade(node, {duration:250 , easing:expoOut})
         return type;
     }
 

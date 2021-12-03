@@ -32,7 +32,7 @@
   import { onDestroy, onMount } from 'svelte';
 
   import { SvgIcon } from '../../services/elements';
-  import { isMobile } from '../../services/utilities/general';
+  import { device } from '../../services/utilities/general';
 
   export let tiny : boolean = false;
   export let search : boolean = false;
@@ -181,7 +181,7 @@
     </div>
   {/if}
   
-  <table {id} bind:this={ref} on:click={isMobile ? handleTableClick : undefined} class:mobileTable={isMobile && mobileColumnsIndex} class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}" >
+  <table {id} bind:this={ref} on:click={$device.mobile ? handleTableClick : undefined} class:mobileTable={$device.mobile && mobileColumnsIndex} class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}" >
     <slot />
   </table>
 </div>

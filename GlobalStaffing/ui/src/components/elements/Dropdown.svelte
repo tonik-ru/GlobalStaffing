@@ -29,7 +29,7 @@
     import {getContext} from 'svelte'
     import { onDestroy } from 'svelte';
     import { createEventDispatcher } from 'svelte';
-    import {isMobile, isDesktop,arraysEqual} from '../../services/utilities/general'
+    import {device,arraysEqual} from '../../services/utilities/general'
     import {Search} from '../../services/elements'
 
     const dispatch = createEventDispatcher();
@@ -338,14 +338,14 @@
         if (body) {
             body.classList.add("sheetOpen");
         }
-        if (isMobile && mBar) {
+        if ($device.mobile && mBar) {
             mBar.style.display = "none";
         }
     } else {
         if (body) {
             body.classList.remove("sheetOpen");
         }
-        if (isMobile && mBar) {
+        if ($device.mobile && mBar) {
             mBar.style.display = "";
         }
         if (firstOpen) {
@@ -432,7 +432,7 @@
     var scrollBar = undefined;
     const createScrollBar = (node) => {
         if (items.length > 5 || (sharedItems != undefined && sharedItems.length > 5)) {
-            if (isDesktop) {
+            if ($device.desktop) {
                 import ('smooth-scrollbar').then(module=> {
                     module.default.attachStyle();
                     scrollBar = new module.default(node, {alwaysShowTracks:true});
@@ -487,7 +487,7 @@
     });
 
     function ddAnimate(node, params) {
-        let type = isMobile ? fly(node, {y: 200, duration:600 , easing:expoOut, opacity:1}) : fade(node, {duration:250 , easing:expoOut})
+        let type = $device.mobile ? fly(node, {y: 200, duration:600 , easing:expoOut, opacity:1}) : fade(node, {duration:250 , easing:expoOut})
         return type;
     }
 

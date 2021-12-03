@@ -209,6 +209,7 @@
     {#if (icon != "" || coinCode != "") && iconAlign == 'right'}
         <SvgIcon {icon} size={iconSize} {coinCode} {showCoinCode} {iconAlign} className="button-{size}{text==""?" iconOnly":""}"/>
     {/if}
+    <slot/>
     </button>
 
 <!-- OverlayBox for post response message popups-->

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device } from '../../services/elements'
 	import {FormatString} from '../../services/utilities/format';
-    import { isDesktop, isMobile } from '../../services/utilities/general'
+    import { device } from '../../services/utilities/general'
     import {AccountsInterface} from './services'
 	import WalletLoader from '../loaders/WalletLoader.svelte';
     import { scale } from 'svelte/transition';
@@ -98,7 +98,7 @@
     let balanceFilterAmount = undefined;
     $: if (!dashSettings) {accountSmallList=false}
     $: if (balanceFilterAmount) {balanceFilter = true;}
-    $:console.log(balanceFilterAmount)
+$:console.log(balanceFilterAmount)
 
     let drag_index = null;
     let drop_index = null;
@@ -167,60 +167,88 @@
 </script>
 
 {#if $AccountsInterface.objects.accounts.length > 0}
-    <div class="d-flex flex-row align-items-center {isMobile ? 'flex-row-reverse': ''} mb-3 gap-3" class:dashSettings={dashSettings}>
-        <Device type="desktop">
+    <div class="d-flex flex-row align-items-center mb-{$device.mobile ? "4" : "3"} gap-3" class:dashSettings={dashSettings}>
+
+        <Device type="desktop,tablet">
             <h5>My Accounts</h5>
             <div class="ms-auto text-end">
                 <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
                 <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
             </div>
         </Device>
-        <div class="d-flex flex-row gap-2">
-            <SearchExpand element="accounts_w" child="account_w" side="right" />
-            <div class="d-flex flex-row bg-white p0 ss br-100">
-                <Context className="dashScope hasTitle btn-white-default btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate>
-                    <span class="gs_cm_title d-flex align-items-center w100">
-                        Filter Accounts
-                        <Button text="Clear All" size="xs" kind="default" className="ms-auto" onClick={clearAllFilters}/>
-                    </span>
-                    <Label text="By Type" className="px-3 mt-2" />
-                    <span class="gs_cm_item" on:click={()=> {filterChecking = !filterChecking; checkFiltering()}} class:active={filterChecking}  >Checking Account</span>
-                    {#if $AccountsInterface.objects.availableAccTypes.includes("account")}
-                        <span class="gs_cm_item" on:click={()=> {filterRegularAccount = !filterRegularAccount; checkFiltering()}} class:active={filterRegularAccount} >Accounts</span>
-                    {/if}
-                    {#if $AccountsInterface.objects.availableAccTypes.includes("rewardsaccount")}
-                        <span class="gs_cm_item" on:click={()=> {filterRewards = !filterRewards; checkFiltering()}} class:active={filterRewards} >Rewards Accounts</span>
-                    {/if}
-                    {#if $AccountsInterface.objects.availableAccTypes.includes("bank")}
-                        <span class="gs_cm_item" on:click={()=> {filterBankAccounts = !filterBankAccounts; checkFiltering()}} class:active={filterBankAccounts} >Bank Accounts</span>
-                    {/if}
-                    {#if $AccountsInterface.objects.availableAccTypes.includes("connector")}
-                        <span class="gs_cm_item" on:click={()=> {filterConnectors = !filterConnectors; checkFiltering()}} class:active={filterConnectors} >Connectors</span>
-                    {/if}
-                    {#if $AccountsInterface.objects.availableAccTypes.includes("debitcard")}
-                        <span class="gs_cm_item" on:click={()=> {filterDebitCards = !filterDebitCards; checkFiltering()}} class:active={filterDebitCards} >Debit Cards</span>
-                    {/if}
 
-                    <Label text="By Asset" className="px-3 mt-3" />
-                    {#each $AccountsInterface.objects.availableAssets as asset}
-                        <span class="gs_cm_item" class:active={filterredAssets.length > 0 && filterredAssets.includes(asset)} on:click={()=> filterAsset(asset)} >{asset}</span>
-                    {/each}
-
-                    <Label text="By Balance" className="px-3 mt-3" />
-                    
-                    <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span>
-                    <div class="d-flex flex-row gap-2 px-3 mt-2">
-                        <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
-                        <Input size="sm" className="w100" format="currency" bind:value={balanceFilterAmount} />
-                    </div>
-                </Context>
-                <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={()=>dashSettings = !dashSettings} />
+        <div class="{$device.mobile ? "d-flex flex-row shadow-ticket bg-white p20 w100 flex-wrap justify-content-between" : ""}">
+            <Device type="mobile">
+                <div class="d-flex flex-column justify-content-center align-items-start">
+                    <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+                    <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
+                </div>
+            </Device>
+            <div class="d-flex flex-row gap-2">
+                <SearchExpand element="accounts_w" child="account_w" side="right" />
+                <div class="d-flex flex-row bg-white p0 ss br-100">
+                    <Context className="dashScope hasTitle btn-white-default btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate>
+                        <span class="gs_cm_title d-flex align-items-center w100">
+                            Filter Accounts
+                            <Button text="Clear All" size="xs" kind="default" className="ms-auto" onClick={clearAllFilters}/>
+                        </span>
+                        <Label text="By Type" className="px-3 mt-2" />
+                        <span class="gs_cm_item" on:click={()=> {filterChecking = !filterChecking; checkFiltering()}} class:active={filterChecking}  >Checking Account</span>
+                        {#if $AccountsInterface.objects.availableAccTypes.includes("account")}
+                            <span class="gs_cm_item" on:click={()=> {filterRegularAccount = !filterRegularAccount; checkFiltering()}} class:active={filterRegularAccount} >Accounts</span>
+                        {/if}
+                        {#if $AccountsInterface.objects.availableAccTypes.includes("rewardsaccount")}
+                            <span class="gs_cm_item" on:click={()=> {filterRewards = !filterRewards; checkFiltering()}} class:active={filterRewards} >Rewards Accounts</span>
+                        {/if}
+                        {#if $AccountsInterface.objects.availableAccTypes.includes("bank")}
+                            <span class="gs_cm_item" on:click={()=> {filterBankAccounts = !filterBankAccounts; checkFiltering()}} class:active={filterBankAccounts} >Bank Accounts</span>
+                        {/if}
+                        {#if $AccountsInterface.objects.availableAccTypes.includes("connector")}
+                            <span class="gs_cm_item" on:click={()=> {filterConnectors = !filterConnectors; checkFiltering()}} class:active={filterConnectors} >Connectors</span>
+                        {/if}
+                        {#if $AccountsInterface.objects.availableAccTypes.includes("debitcard")}
+                            <span class="gs_cm_item" on:click={()=> {filterDebitCards = !filterDebitCards; checkFiltering()}} class:active={filterDebitCards} >Debit Cards</span>
+                        {/if}
+    
+                        <Label text="By Asset" className="px-3 mt-3" />
+                        {#each $AccountsInterface.objects.availableAssets as asset}
+                            <span class="gs_cm_item" class:active={filterredAssets.length > 0 && filterredAssets.includes(asset)} on:click={()=> filterAsset(asset)} >{asset}</span>
+                        {/each}
+    
+                        <Label text="By Balance" className="px-3 mt-3" />
+                        
+                        <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span>
+                        <div class="d-flex flex-row gap-2 px-3 mt-2">
+                            <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
+                            <Input size="sm" className="w100" format="currency" bind:value={balanceFilterAmount} />
+                        </div>
+                    </Context>
+                    <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={()=>dashSettings = !dashSettings} />
+                </div>
+                {#if dashSettings && $device.desktop && $AccountsInterface.objects.accounts.length > 10}
+                    <Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? "active": ""}" icon="minimize" iconSize="xxs" onClick={()=>accountSmallList = !accountSmallList} />
+                {/if}        
             </div>
-            {#if dashSettings && isDesktop && $AccountsInterface.objects.accounts.length > 10}
-                <Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? "active": ""}" icon="minimize" iconSize="xxs" onClick={()=>accountSmallList = !accountSmallList} />
-            {/if}        
+            
+            <Device type="mobile">
+                <span class="flex-break w100"></span>
+                <Button className="w100 mt-3" kind="default" size="md">
+                    <div class="d-flex flex-row w100 gap-3 align-items-center justify-content-start">
+                        <SvgIcon icon="time-left" />
+                        <span>Recent Transactions</span>
+                        <SvgIcon icon="arrow-right" className="ms-auto" size="xxxxs" />
+                    </div>
+                </Button>
+            </Device>
+
         </div>
+
+
     </div>
+
+
+
+
     {#if $AccountsInterface.objects.accounts.length > 0}
         <div class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
             {#each $AccountsInterface.objects.accounts as a, i (i)}
@@ -269,10 +297,10 @@
                                         {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
                                     </span>
                                 {/if}
-                                <Link text="{a.displayName}" kind="" className="t-6 fs100" />
+                                <Link text="{a.displayName}" kind="" className="t-6 fs100 mfs90 lh-sm" />
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
                                     <div class="d-flex flex-row align-items-center gap-x-2 acc_balance {accountSmallList ? "ms-auto" : ""}">
-                                        <span class="fs120 t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
+                                        <span class="fs120 mfs100 t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
                                         <SvgIcon coinCode={a.coinCode} coinAmount={a.balanceCoin} fiatAmountHide size="xxs" />
                                     </div>
                                 {/if}
@@ -306,15 +334,15 @@
                             <hr class="m0 p0" />
                             <div class="d-flex p20 pt-0 flex-wrap acc_psec">
                                 {#if a.typeAccount == "rewardsaccount"}
-                                    <div class="d-flex flex-row justify-content-around w100 align-items-start">
+                                    <div class="d-flex flex-{$device.mobile ? "column" : "row"} justify-content-around w100 align-items-start">
                                         <div class="d-flex flex-column">
                                             <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 flex-1">
-                                                <h5 class="t-ac6 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
+                                                <h5 class="t-6 mfs110 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
                                                 <SvgIcon coinCode={a.coinCode} size="xxs" />
                                                 <span class="text-muted fs70 w100">Available Balance</span>
                                             </div>
                                             <div class="d-flex flex-column justify-content-start mt-2">
-                                                <span class="fs120">{FormatString.Currency(a.investedFiat)}</span>
+                                                <span class="fs120 mfs110">{FormatString.Currency(a.investedFiat)}</span>
                                                 <span class="text-muted fs70 w100">Available Balance</span>
                                             </div>
                                         </div>
@@ -326,11 +354,11 @@
                                                     <span class="text-muted fs70 w100">Interest Rate</span>
                                                 </div>
                                                 <div class="d-flex flex-column justify-content-start">
-                                                    <span class="fs120">{FormatString.Currency(a.investedEarnedFiat)}</span>
+                                                    <span class="fs120 mfs100">{FormatString.Currency(a.investedEarnedFiat)}</span>
                                                     <span class="text-muted fs70 w100">Earned Interest</span>
                                                 </div>
                                                 <div class="d-flex flex-column justify-content-start">
-                                                    <span class="fs120">{FormatString.Currency(a.investedUnpaidFiat)}</span>
+                                                    <span class="fs120 mfs100">{FormatString.Currency(a.investedUnpaidFiat)}</span>
                                                     <span class="text-muted fs70 w100">Unpaid Interest</span>
                                                 </div>
                                                 <span class="flex-break w100"></span>
@@ -341,7 +369,7 @@
                                     </div>
                                 {:else}
                                     <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 acc_balance">
-                                        <h5 class="t-ac6 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
+                                        <h5 class="t-6 mfs110 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
                                         <SvgIcon coinCode={a.coinCode} size="xxs" />
                                         <span class="text-muted fs70 w100">Available Balance</span>
                                     </div>

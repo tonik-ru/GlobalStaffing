@@ -541,6 +541,7 @@
     <Content Include="ui\src\content\icons\animated-warning.svg" />
     <Content Include="ui\src\content\icons\app\bill-animated.svg" />
     <Content Include="ui\src\content\icons\app\bill.svg" />
+    <Content Include="ui\src\content\icons\arrow-right.svg" />
     <Content Include="ui\src\content\icons\arrow-up.svg" />
     <Content Include="ui\src\content\icons\at.svg" />
     <Content Include="ui\src\content\icons\bank.svg" />

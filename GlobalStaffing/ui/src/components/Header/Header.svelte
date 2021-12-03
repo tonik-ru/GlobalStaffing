@@ -174,7 +174,7 @@
 						</Device>
 						<Device type="desktop">
 							<div class="bbUser ms-auto" >
-								<CompanySwitch device={device()}/>
+								<CompanySwitch deviceType={$device}/>
 							</div>
 						</Device>
 				</div>
