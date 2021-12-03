@@ -7,7 +7,13 @@
     import { scale } from 'svelte/transition';
     import {Accounts, updateAccounts} from './services'
     import { onMount } from 'svelte';
-    import '../../services/misc/touchDrag';
+
+    
+    if($device.mobile){
+        import ('../../services/misc/moduleTouchDrag').then(imports => {
+            // do nothing, only import
+        })
+    }
 
     let core = new Accounts;
 
@@ -98,7 +104,7 @@
     let balanceFilterAmount = undefined;
     $: if (!dashSettings) {accountSmallList=false}
     $: if (balanceFilterAmount) {balanceFilter = true;}
-$:console.log(balanceFilterAmount)
+    $:console.log(balanceFilterAmount)
 
     let drag_index = null;
     let drop_index = null;
