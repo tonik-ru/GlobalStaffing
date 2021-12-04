@@ -424,6 +424,13 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+            If Not String.IsNullOrEmpty(CheckingWallet.bbAddress) Then
+                pList.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
+            End If
+            Dim wal = Await WalletPoolMgr.bbWallet(ServiceWallet).ConfigureAwait(False)
+            If wal IsNot Nothing AndAlso Not String.IsNullOrEmpty(wal.BBaddress) Then
+                pList.Add(New SqlParameter("@toWalletBB", wal.BBaddress))
+            End If
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Dim txID As Integer = dt.Rows(0)("id")
 
@@ -479,6 +486,13 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+            If Not String.IsNullOrEmpty(CheckingWallet.bbAddress) Then
+                pList.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
+            End If
+            Dim wal = Await WalletPoolMgr.bbWallet(ServiceWallet).ConfigureAwait(False)
+            If wal IsNot Nothing AndAlso Not String.IsNullOrEmpty(wal.BBaddress) Then
+                pList.Add(New SqlParameter("@toWalletBB", wal.BBaddress))
+            End If
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Dim txID As Integer = dt.Rows(0)("id")
 

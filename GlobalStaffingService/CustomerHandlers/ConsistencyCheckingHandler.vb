@@ -34,7 +34,8 @@ Public Class ConsistencyCheckingHandler
             End If
         End SyncLock
         If localLock Is Nothing Then Return
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim connectionStr As String = ConfigurationManager.ConnectionStrings("db").ConnectionString
+        Dim CN As New SqlConnection(connectionStr)
         If Await localLock.WaitAsync(2000) Then
             Try
                 Dim appList = SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).Where(Function(y) String.IsNullOrEmpty(y.bankID) = False AndAlso y.exchangeID = GlobalStaffingCrypto.ExchangeService.Exchange.None AndAlso y.plaidID = 0 AndAlso String.IsNullOrEmpty(y.apiKey)).ToList
@@ -43,7 +44,8 @@ Public Class ConsistencyCheckingHandler
                 Dim trList = DS.Tables(0).Select.Select(Function(x) New Transaction(CN, x)).ToList
                 Dim dicDS As New Dictionary(Of Integer, DataSet)
                 Dim tsk = trList.Select(Async Function(x)
-                                            Dim D = Await DB.ExecuteDSAsync(CN, "spGetSubTransactions", {New SqlParameter("@id", x.id)}).ConfigureAwait(False)
+                                            Dim conn As New SqlConnection(connectionStr)
+                                            Dim D = Await DB.ExecuteDSAsync(conn, "spGetSubTransactions", {New SqlParameter("@id", x.id)}).ConfigureAwait(False)
                                             D.Tables(0).TableName = "reserve"
                                             D.Tables(1).TableName = "inter"
                                             D.Tables(2).TableName = "interProfile"
@@ -58,14 +60,15 @@ Public Class ConsistencyCheckingHandler
                                             Return D
                                         End Function
                               )
-                For Each task In tsk
-                    Await task.ConfigureAwait(False)
-                Next
+                'For Each task In tsk
+                '    Await task.ConfigureAwait(False)
+                'Next
+                Await Task.WhenAll(tsk).ConfigureAwait(False)
 
                 For Each App In appList
                     Dim lst = trList.Where(Function(x) x.confirmDate >= fromDt AndAlso (x.fromAddress.ToLower = App.bankID.ToLower OrElse x.toAddress.ToLower = App.bankID.ToLower)).OrderByDescending(Function(x) x.id).ToList
                     For Each T In lst
-                        If (T.fromAddress = "n/a" AndAlso T.txID = "n/a" AndAlso T.ParentTxID = 0 AndAlso T.createDate = #2019-01-01#) OrElse T.createDate.AddYears(1) < Now Then
+                        If (T.type = eTransactionType.Incoming AndAlso T.fromAddress = "n/a" AndAlso T.txID = "n/a" AndAlso T.ParentTxID = 0 AndAlso T.createDate = #2019-01-01#) OrElse (T.type = eTransactionType.Incoming AndAlso T.createDate.AddYears(1) < Now) Then
                             Exit For
                         End If
                         Await CheckTransaction(App, T, trList, appList, dicDS(T.id)).ConfigureAwait(False)
