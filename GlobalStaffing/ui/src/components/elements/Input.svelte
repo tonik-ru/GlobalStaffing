@@ -158,6 +158,16 @@
         },300);
     }
 
+    let unmaskTmr;
+    const bindUnmasked = () => {
+        clearTimeout(unmaskTmr);
+        unmaskTmr = setTimeout(()=>  {
+            valueUnmasked = ref.getAttribute("value-nomask");
+            console.log(valueUnmasked);
+        },10);
+        
+    }
+
     const handlePassTyping = () => {
         clearTimeout(fixTmr);
         fixTmr = setTimeout(()=>  {
@@ -185,9 +195,10 @@
     class:error={error}
     bind:this={ref}
     bind:value="{value}"
-    on:input={onInput || undefined}
     on:input={format != "" && ref != null ? formatFix : undefined }
+    on:input={format == "currency" && ref ? bindUnmasked : undefined}
     on:input={type == "password" && required && required != "silent" ? handlePassTyping : undefined}
+    on:input={onInput || undefined}
     on:keypress={onKeyPress || undefined}
     on:keyup={onKeyUp || undefined}
     disabled={disabled || undefined}

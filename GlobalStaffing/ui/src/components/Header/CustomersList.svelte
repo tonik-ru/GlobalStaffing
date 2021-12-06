@@ -3,8 +3,7 @@
     import fetch from '../../services/utilities/fetch';
     import {switchCustomer} from './services'
     import {userLogoff} from '../Login/services'
-    import { onDestroy } from 'svelte';
-    import {Link, Button, SvgIcon, Search, Action} from '../../services/elements'
+    import {Link, Button, Search, Action} from '../../services/elements'
 
     export let customers = undefined;
     
@@ -15,6 +14,7 @@
 
     let companyFilter;
     var scrollBar;
+    let ref;
     const createScrollBar = (node) => {
         import ('smooth-scrollbar').then(module=> {
             module.default.attachStyle();
@@ -23,6 +23,12 @@
                 clearTimeout(subTmr);
             });
         });
+
+        return {
+            destroy() {
+                if (scrollBar) scrollBar.destroy();
+            }
+        }
     }
 
     const companyPin = async (pin,item,id) => {
@@ -46,13 +52,11 @@
                 return 0;
             });
         }
-        const savePin = await fetch.POSTJSON("saveCustomerPin", {id:id, pinned:pin}); 
-        customers = cList;
-    }
-
-    onDestroy(()=> {
         if (scrollBar) scrollBar.destroy();
-    });
+        customers = cList;
+        createScrollBar(ref);
+        const savePin = await fetch.POSTJSON("saveCustomerPin", {id:id, pinned:pin}); 
+    }
 
 </script>
 
@@ -85,7 +89,7 @@
 
     {#if customers}
         <div class="bbCSw_list_w d-flex w100 h-100 overflow-h hfc">
-            <div class="bbCSw_list p15 w100 db" use:createScrollBar>
+            <div class="bbCSw_list p15 w100 db" use:createScrollBar bind:this={ref}>
                 {#if customers["pinned"].length > 0}
                     <ul>
                         {#each customers["pinned"] as company,i}

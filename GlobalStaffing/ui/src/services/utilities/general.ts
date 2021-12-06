@@ -34,7 +34,7 @@ checkDevice();
 if (window) {
     window.addEventListener("resize", debounce(function (e) {
         checkDevice();
-    },150));
+    },50));
 }
 
 const src = process.env.DEVICE === "mobile" ? LOCAL_DOMAIN + '../../../../ui/src' : '/ui/src';

@@ -481,9 +481,10 @@
     }
 
     onDestroy(() => {
-        sharedItemsObj = [];
-        selectedValue = "";
-        selectedValue2 = "";
+        // RESEARCH IF THIS SHOULD EXIST OR NOT?
+        // sharedItemsObj = [];
+        // selectedValue = "";
+        // selectedValue2 = "";
     });
 
     function ddAnimate(node, params) {
