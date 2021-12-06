@@ -85,13 +85,13 @@
 		</div>
 		<hr class="w100 m0 p0"/>
 		<div class="w100 p30">
-			<Checkbox required className="mb-4">
+			<Checkbox required className="mb-4" align="start">
 				<span class="db t-6 fs110">{_.GetLabel("Terms of Use")}</span>
 				{_.GetHelp("termsInfo")}
 				<Link text="Read {_.GetLabel("Terms of Use")}" onClick={()=>readTerms(1)} />
 			</Checkbox>
 
-			<Checkbox required className="mb-4">
+			<Checkbox required className="mb-4" align="start">
 				<span class="db t-6 fs110">{_.GetLabel("Privacy Policy")}</span>
 				{_.GetHelp("privacyInfo")}
 				<Link text="Read {_.GetLabel("Privacy Policy")}" onClick={()=>readTerms(2)} />

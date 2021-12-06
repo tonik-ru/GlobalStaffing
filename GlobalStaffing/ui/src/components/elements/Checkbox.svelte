@@ -12,6 +12,8 @@
   export let text = "";
   export let checked = false;
   export let className = ""
+  export let componentClass = ""
+  export let align = "center"
   export let required = false;
   export let disabled = false;
   export let size = ""; // nothing = default, sm
@@ -48,7 +50,7 @@
   {...$$restProps}
   >
   <input id={id} type="checkbox" checked={checked}/>
-  <div class="d-flex flow-column align-items-center gap-2">
+  <div class="d-flex flow-column align-items-{align} gap-2 {componentClass}">
     <div class="cb db p-r"></div>
     <div class="cb_c">
       {text}<slot/>

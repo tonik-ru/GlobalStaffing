@@ -96,10 +96,15 @@
         filterredAssets = [];
         filteringAssets = false;
         balanceFilter = false;
+        balanceFilterAmount = undefined;
+        if (balanceFilterRef) {
+            balanceFilterRef.value = "";
+        }
     }
 
     let dashSettings = false;
     let accountSmallList = false;
+    let balanceFilterRef;
     let balanceFilter = false;
     let balanceFilterMod = "<";
     let balanceFilterAmount = undefined;
@@ -251,7 +256,7 @@
                         <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span>
                         <div class="d-flex flex-row gap-2 px-3 mt-2">
                             <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
-                            <Input size="sm" className="w100" format="currency" bind:valueUnmasked={balanceFilterAmount} onInput={handleBalanceFilter} />
+                            <Input size="sm" className="w100" format="currency" bind:valueUnmasked={balanceFilterAmount} bind:this={balanceFilterRef} onInput={handleBalanceFilter} />
                         </div>
                         <Checkbox text="Remember Filters (coming soon)" className="AlignCenter mt-3" size="sm" disabled />
                     </Context>

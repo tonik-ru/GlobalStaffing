@@ -133,7 +133,7 @@
 				<Dropdown search settingsPage id="fromID" label="From Account" disabled={isEdit} items={data["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
 				<Dropdown settingsPage id="triggerBy" label="Trigger By" disabled={isEdit} items={data["users"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:name,value:id"/>
 				<div class="flex-break mb-2"></div>
-				<Input id="amountFiat" type="text" bind:value={amountFiat} label="Trigger Amount" format="currency" />
+				<Input id="amountFiat" type="text" bind:value={amountFiat} label="Minimum Trigger Amount" format="currency" />
 				<Input id="dayInterval" name="dayInterval" type="number" bind:value={dayInterval} label="Day Interval" />
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 				

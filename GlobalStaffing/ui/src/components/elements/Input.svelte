@@ -217,3 +217,5 @@ import { FormatString } from '../../services/utilities/format';
     <span class="db w100 text-danger fs80">{errorMessage}</span>
     {/if}
 </div>
+
+<svelte:options accessors/>
