@@ -18,6 +18,7 @@
 
   let isSearching = false;
   let searchString = '';
+  let hasResult = [];
   let recSearchTmr;
 
   const getElement = (idClass) => {
@@ -30,6 +31,7 @@
 
     recSearchTmr = setTimeout( () => {
         isSearching = true;
+        hasResult = [];
 
         let _element = getElement(element),
         _child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);
@@ -38,6 +40,7 @@
         _child && _child.forEach( element => {
             if (element.textContent.toLowerCase().indexOf(searchString.toLowerCase()) >= 0){
                 element.classList.remove("dn-i")
+                hasResult.push(1);
             }else{
                 element.classList.add("dn-i")
             }
@@ -56,7 +59,7 @@
 
   $: {
     //will false only for SearchExpand component
-    if(!isExpanded){
+    if(!isExpanded && hasResult.length == 0){
       clearSearch();
     }
   }
