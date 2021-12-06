@@ -77,6 +77,7 @@ Public Class TransactionDetail
 
     Private Sub EnsureHexPrefixes()
         If String.Compare(Network, "TRX", True) = 0 Then Return
+        If String.Compare(Network, "BTC", True) = 0 Then Return
 
         txID = txID.EnsureHexPrefix
         rawTx = rawTx.EnsureHexPrefix
