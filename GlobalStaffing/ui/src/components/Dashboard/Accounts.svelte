@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device } from '../../services/elements'
+	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox } from '../../services/elements'
 	import {FormatString} from '../../services/utilities/format';
     import { device } from '../../services/utilities/general'
     import {AccountsInterface} from './services'
@@ -105,8 +105,6 @@
     let balanceFilterAmount = undefined;
     $: if (!dashSettings) {accountSmallList=false}
 
-$: console.log("mod" + balanceFilterMod)
-
     let unmaskTmr;
     const handleBalanceFilter = () => {
         clearTimeout(unmaskTmr);
@@ -120,6 +118,8 @@ $: console.log("mod" + balanceFilterMod)
         },50);
          
     }
+
+    $: anyFilter = hideEmpty || filtering || filteringAssets || balanceFilter;
 
     let drag_index = null;
     let drop_index = null;
@@ -191,7 +191,17 @@ $: console.log("mod" + balanceFilterMod)
     <div class="d-flex flex-row align-items-center mb-{$device.mobile ? "4" : "3"} gap-3" class:dashSettings={dashSettings}>
 
         <Device type="desktop,tablet">
-            <h5>My Accounts</h5>
+            <div class="d-flex flex-column flex-wrap">
+                <h5 class:mb0={anyFilter}>My Accounts</h5>
+                {#if anyFilter}
+                    <div class="fs80 d-flex flex-row gap-1 align-items-center mt-1">
+                        <span class="text-muted">Showing:</span>
+                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90">Keyword: x</span>
+                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90">Checking</span>
+                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90">USDT</span>
+                    </div>
+                {/if}
+            </div>
             <div class="ms-auto text-end">
                 <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
                 <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
@@ -206,9 +216,9 @@ $: console.log("mod" + balanceFilterMod)
                 </div>
             </Device>
             <div class="d-flex flex-row gap-2">
-                <SearchExpand element="accounts_w" child="account_w" side="right" />
+                <SearchExpand element="accounts_w" child="account_w" side="right"  />
                 <div class="d-flex flex-row bg-white p0 ss br-100">
-                    <Context className="dashScope hasTitle btn-white-default btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate>
+                    <Context className="dashScope hasTitle btn-{anyFilter ? "primary" : "white-default"} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate>
                         <span class="gs_cm_title d-flex align-items-center w100">
                             Filter Accounts
                             <Button text="Clear All" size="xs" kind="default" className="ms-auto" onClick={clearAllFilters}/>
@@ -243,6 +253,7 @@ $: console.log("mod" + balanceFilterMod)
                             <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
                             <Input size="sm" className="w100" format="currency" bind:valueUnmasked={balanceFilterAmount} onInput={handleBalanceFilter} />
                         </div>
+                        <Checkbox text="Remember Filters (coming soon)" className="AlignCenter mt-3" size="sm" disabled />
                     </Context>
                     <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={()=>dashSettings = !dashSettings} />
                 </div>
@@ -448,6 +459,8 @@ $: console.log("mod" + balanceFilterMod)
     .minimal .account_i {padding:5px !important;}
     .minimal .account_i .acc_i {zoom:0.5;}
     .minimal .acc_balance {zoom:0.8;}
+
+    .d_fltr_tbb {min-height: 22px; padding:2px 5px;}
 
 </style>
 

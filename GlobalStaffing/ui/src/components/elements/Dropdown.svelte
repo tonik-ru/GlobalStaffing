@@ -542,9 +542,9 @@
                     <Search element="{id}" autoFocus size="lg" child="gs_cm_item" className="mb-2" />
                 {/if}
                 
-                {#each items as item, i}
+                {#each items as item}
                     <span
-                        class="gs_cm_item wfc d-flex gap-2 flex-row justify-content-start align-items-center"
+                        class="gs_cm_item wfc minw100 d-flex gap-2 flex-row justify-content-start align-items-center"
                         class:active="{selectedItem == item}"
                         class:dn-i="{(hideSelectedFromList != undefined && selectedItem == item) || item.hidden || (sharedItemsObj != undefined && sharedItemsObj[item[itemValueKey]] != undefined) }"
                         value="{item[itemValueKey]}"

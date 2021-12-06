@@ -14,6 +14,7 @@
   export let className = ""
   export let required = false;
   export let disabled = false;
+  export let size = ""; // nothing = default, sm
 
   if (disabled) required = false;
 
@@ -37,9 +38,17 @@
 
 </script>
 
-<div bind:this={ref} class="bbCB {className} {disabled ? "disabled" : ""}" aria-checked={checked || undefined} aria-required={required || undefined} aria-disabled={disabled || undefined} on:click={handleClick}>
+<div
+  bind:this={ref}
+  class="bbCB {className} {disabled ? "disabled" : ""} {size}"
+  aria-checked={checked || undefined}
+  aria-required={required || undefined}
+  aria-disabled={disabled || undefined}
+  on:click={handleClick}
+  {...$$restProps}
+  >
   <input id={id} type="checkbox" checked={checked}/>
-  <div class="d-flex flow-column gap-2">
+  <div class="d-flex flow-column align-items-center gap-2">
     <div class="cb db p-r"></div>
     <div class="cb_c">
       {text}<slot/>
@@ -52,6 +61,8 @@
 .bbCB > div { cursor: pointer; }
 .bbCB .cb {width:21px; height:21px; min-width:21px;}
 .cb_c {line-height:21px;}
+.bbCB.sm .cb {width:16px; height:16px; min-width:16px;}
+.bbCB.sm .cb_c {line-height:21px; font-size:90%;}
 .bbCB.error .cb::before {border:2px solid var(--color-danger);}
 .bbCB .cb::before { position: absolute; top:0; left:0; display: block; width: 100%; border-radius: var(--border-radius); height: 100%; pointer-events: none; content: ""; background-color: #fff; border: 1px solid var(--border-color-dark); }
 .bbCB .cb::after { position: absolute; top:0; left:0; display: block; width: 100%; height: 100%; content: ""; background: no-repeat 50% / 50% 50%; }

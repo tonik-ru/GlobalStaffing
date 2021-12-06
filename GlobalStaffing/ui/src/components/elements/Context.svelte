@@ -166,6 +166,8 @@
 
 <style>
     .gsContextMenu {display:flex; align-items: center; justify-content: center; min-width: 40px;}
+    .gsContextMenu.btn-primary {background: var(--bg-primary) !important; } /* old code has background set and is confilcting with this case // example dashboard filter context button gets btn-primary if filters exists*/
+    .gsContextMenu.btn-primary * {color:var(--text-color);}
     /* desktop only */
     @media only screen and (min-width: 991px) {
         .gsContextMenu:before {display:none !important;}

@@ -14,6 +14,7 @@
     import { onDestroy, onMount } from 'svelte';
     import { Regex } from "../../services/utilities/regex";
     import { Label } from "../../services/elements";
+import { FormatString } from '../../services/utilities/format';
 
 
     /* Element options */
@@ -99,7 +100,10 @@
         if (format != "") {
             import('../../services/utilities/format').then(res => {
                 if (format.toLowerCase() == "currency") {
-                    new res.default().Currency(ref)
+                    new res.default().Currency(ref);
+                    if (valueUnmasked && !value) {
+                        value = FormatString.Currency(valueUnmasked);
+                    }
                 } 
             });
         }
