@@ -205,7 +205,9 @@ Public Class EthBase
                 selectedGasPrice = RecommendedGasPrice(gasSpeed)
             End If
         End If
-
+        If gasLimit Is Nothing Then
+            gasLimit = New HexBigInteger(Await EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False))
+        End If
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             If coin.CoinCode.ToLower = "btc" Then Return Nothing

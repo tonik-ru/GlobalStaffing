@@ -535,7 +535,7 @@ Public Class PendingTransactionHandler
 
         Dim Wfrom = New CustomerAccount With
         {
-            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = t.Network, .useIntermediate = eChoice.No},
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.Network, .useIntermediate = eChoice.No},
             .CoinCode = t.fromCoinCode,
             .typeID = eAccountType.StorageWallet
         }
