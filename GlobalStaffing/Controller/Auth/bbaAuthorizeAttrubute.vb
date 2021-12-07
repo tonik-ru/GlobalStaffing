@@ -10,7 +10,7 @@ Namespace Controller.Auth
         Protected Overrides Function IsAuthorized(actionContext As HttpActionContext) As Boolean
             'Dim currentIdentity = actionContext.RequestContext.Principal.Identity
             Dim p = actionContext.RequestContext.Principal
-            Dim letItGo As Boolean = False
+            Dim goodToGo As Boolean = False
             Dim methodName As String = ""
             Dim errText As String = ""
 
@@ -24,23 +24,23 @@ Namespace Controller.Auth
                     Case "gettransactions", "getaccounts"
                         'allow readonly
                         If (p.IsInRole("customer") OrElse p.IsInRole("viewCustomer")) AndAlso p.IsInRole("kycCustomer") Then
-                            letItGo = True
+                            goodToGo = True
                         End If
                     Case "savekyc"
                         'bypass kyc
                         If p.IsInRole("customer") Then
-                            letItGo = True
+                            goodToGo = True
                         End If
                     Case Else
                         'strict access
                         If p.IsInRole("customer") AndAlso p.IsInRole("kycCustomer") Then
-                            letItGo = True
+                            goodToGo = True
                         End If
                 End Select
             End If
 
 
-            If Not letItGo Then
+            If Not goodToGo Then
                 If errText = "" Then
                     If p.IsInRole("customer") = False AndAlso p.IsInRole("viewCustomer") = False Then
                         errText = "Account is locked"
@@ -57,11 +57,11 @@ Namespace Controller.Auth
 
             Else
                 Select Case methodName.ToLower
-                    Case "availablebalance", "gasheatmap", "qrimg", "checkproxy", "checkappapi", "getwallet", "availablefees", "getdictionary"
+                    Case "availablebalance", "gasheatmap", "qrimg", "checkproxy", "checkappapi", "getwallet", "availablefees", "availablefee", "getdictionary"
                         'common old - open permissions
                         Return True
                     Case "getcountries", "getstatesbycountry", "gettoken", "refreshtoken", "availablenetworks"
-                        'common - open permissions
+                        'common new - open permissions
                         Return True
                     Case "billingeditfeereplenish", "billingsavefeereplenish", "billingsavefeereplenishamount", "billinggetfeedetails"
                         'billing old

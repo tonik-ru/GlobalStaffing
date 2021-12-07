@@ -505,7 +505,6 @@ Public Class siteTransfer
         Dim toAddress As String = ""
         Dim network As String = ReqParams("hNetwork")
         Dim cboCurrency = Split(ReqParams("cboCurrency"), "-")
-        Dim CoinCurrency = ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
         Dim toCoin As String = profileRow("toCoinCode").ToString
         Dim enteredAmount As Decimal = Val(ReqParams("txtAmount"))
         Dim fees As Decimal = Val(ReqParams(FindKey("hFee")))
@@ -515,6 +514,11 @@ Public Class siteTransfer
         Dim prefill As Integer = Val(ReqParams("hPrefill"))
         Dim wireNote As String = ReqParams("txtWireNote")
 
+        If cboCurrency(0).ToLower = "usd" Then
+            cboCurrency(0) = "USDC"
+            cboCurrency(1) = "ETH"
+        End If
+        Dim CoinCurrency = ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
         Dim WalletFrom As Account = Nothing
 
         If String.IsNullOrEmpty(ReqParams("cboFrom")) = False Then
@@ -1087,6 +1091,11 @@ Public Class siteTransfer
 
         If cboCurrency(0) <> "" Then
             If cboCurrency(0).ToLower = "btc" Then network = "BTC"
+            If cboCurrency(0).ToLower = "usd" Then
+                cboCurrency(0) = "USDC"
+                cboCurrency(1) = "ETH"
+                network = "ETH"
+            End If
             CoinCurrency = ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
 
             If Profile Is Nothing Then
@@ -1216,14 +1225,14 @@ Public Class siteTransfer
             If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
                 Dim networkFee As Decimal
                 If CoinFrom.isBtcBlockchain Then
-                    networkFee = Bitcoin.EstimateFeeAsync(WalletFrom.PrivateKey, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest").GetAwaiter.GetResult  'got random address from explorer just for calculation
-                    networkFee = CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / Math.Pow(10, CoinFrom.Decimals)).GetAwaiter.GetResult
+                    networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(WalletFrom.PrivateKey, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
+                    networkFee = Task.Run(Async Function() Await CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / Math.Pow(10, CoinFrom.Decimals))).GetAwaiter.GetResult
                 Else
                     networkFee = GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)
                 End If
 
                 usdcBalanceReserved = networkFee * 1.2
-                balanceReserved = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdcBalanceReserved).GetAwaiter.GetResult())
+                balanceReserved = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdcBalanceReserved)).GetAwaiter.GetResult())
             End If
             If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then
                 Dim multiplier = Math.Pow(10, CoinCurrency.RoundingDigits)

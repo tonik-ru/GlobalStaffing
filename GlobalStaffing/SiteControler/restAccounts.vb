@@ -11,14 +11,16 @@ Public Class restAccounts
         If req.all Then
             output = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, Nothing)).ToList
         ElseIf req.dashboard Then
-            output = ActiveCustomer.Accounts.Where(Function(x)
-                                                       Select Case x.Type
-                                                           Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
-                                                               Return True
-                                                           Case Else
-                                                               Return False
-                                                       End Select
-                                                   End Function).Select(Function(x) New Account.AccountView3(x, ActiveCustomer)).ToList
+            output = ActiveCustomer.Accounts.Select(Function(x) New Account.AccountView3(x, ActiveCustomer)).ToList
+
+            'output = ActiveCustomer.Accounts.Where(Function(x)
+            '                                           Select Case x.Type
+            '                                               Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
+            '                                                   Return True
+            '                                               Case Else
+            '                                                   Return False
+            '                                           End Select
+            '                                       End Function).Select(Function(x) New Account.AccountView3(x, ActiveCustomer)).ToList
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

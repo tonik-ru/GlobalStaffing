@@ -161,7 +161,7 @@
         End If
 
 
-        If CDate(R("createDate")) > Now Then
+        If Common.ConvertDate(R("createDate")) > Now Then
             processState = 0
             processStateText = "Scheduled"
         ElseIf Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished Then

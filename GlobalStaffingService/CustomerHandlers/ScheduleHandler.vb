@@ -95,7 +95,7 @@ Public Class ScheduleHandler
                         If wFrom.IsBB Then
                             pList.Add(New SqlParameter("@fromWalletBB", wFrom.bbWallet))
                         End If
-                        Dim bbW = Await WalletPoolMgr.bbWallet(FeeServiceWallet).ConfigureAwait(False)
+                        Dim bbW = Await WalletPoolMgr.bbWallet(P.toAddress).ConfigureAwait(False)
                         If bbW IsNot Nothing Then
                             pList.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                         End If
