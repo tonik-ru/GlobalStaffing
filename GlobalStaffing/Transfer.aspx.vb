@@ -294,11 +294,11 @@ Public Class Transfer
 
             'recentVendors.Append("<div class='gs_addcont'>")
 
-            Try
-                screenMode = Page.RouteData.Values("type").ToString.ToLower
-            Catch
+            If Page.RouteData.Values.TryGetValue("type", screenMode) Then
+                screenMode = screenMode.ToLower().Trim()
+            Else
                 screenMode = "bill"
-            End Try
+            End If
 
             divTransaction.Attributes("class") &= " " & screenMode.ToLower.Trim
 

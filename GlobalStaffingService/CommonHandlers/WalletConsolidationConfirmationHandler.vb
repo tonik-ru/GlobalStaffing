@@ -9,6 +9,9 @@ Imports GlobalStaffingCrypto
 Public Class WalletConsolidationConfirmationHandler
     Inherits CommonHandlerBase
 
+    Private etherTokenService As EtherTokenService = ServiceFactory.GetEtherTokenService()
+    Private cs As CoinService = ServiceFactory.GetCoinService()
+
     Protected Overrides Async Function RunAsync() As Task
         Try
             Await RunAsyncImp()
@@ -18,8 +21,7 @@ Public Class WalletConsolidationConfirmationHandler
     End Function
 
     Private Async Function RunAsyncImp() As Task
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetPendingConsolidationTransactions")
-        Dim txs = dt.Select().Select(Function(x) New ConsolidationTransaction(x)).ToList()
+        Dim txs = Await ServiceFactory.GetConsolidationTransactionService().GetPendingConsolidationTransactions()
 
         For Each tx In txs
             Try
@@ -39,16 +41,24 @@ Public Class WalletConsolidationConfirmationHandler
             Return
         End If
 
-        Await SaveInAccountingRegister(ctx, tx)
-
-        Dim dstCoin = CoinList.FindCoin(ctx.ToCoinCode, ctx.Network)
-        'Dim newDstBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ctx.ToWallet, dstCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, dstCoin.Decimals))
-        Dim srcCoin = CoinList.FindCoin(ctx.FromCoinCode, ctx.Network)
-        'Dim newSrcBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ctx.FromWallet, srcCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, srcCoin.Decimals))
+        'we don't need this any more. everything should be done in respective procs of pending trnasactions handler
+        'Await SaveInAccountingRegister(ctx, tx)
 
         'load wallet, its ok to load from cache
         Dim wSrc = Await ReservePoolMgr.GetReserveWalletAsync(ctx.FromWalletId)
         Dim wDst = Await ReservePoolMgr.GetReserveWalletAsync(ctx.ToWalletId)
+
+        Dim dstCoin = CoinList.FindCoin(wDst.coinCode, wDst.network)
+        'Dim newDstBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ctx.ToWallet, dstCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, dstCoin.Decimals))
+        Dim srcCoin = CoinList.FindCoin(wSrc.coinCode, wDst.network)
+        'Dim newSrcBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ctx.FromWallet, srcCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, srcCoin.Decimals))
+
+
+        Dim totalFeeFiat = Await GetTotalFeeFiat(ctx, tx)
+        Dim pl = ParametersList.Create("id", ctx.Id) _
+            .Add("feeAmountFiat", totalFeeFiat)
+        Dim r = Await DB.ExecuteDTAsyncV2(CN, "spConfirmConsolidationTransaction", pl.ToArray())
+
 
         'refresh balance from blockchain
         'this may fail, so try/catch
@@ -59,8 +69,6 @@ Public Class WalletConsolidationConfirmationHandler
 
         End Try
 
-        Dim pl = ParametersList.Create("id", ctx.Id)
-        Dim r = Await DB.ExecuteDTAsyncV2(CN, "spConfirmConsolidationTransaction", pl.ToArray())
 
         'load once more, because we need updated PendingIncome
         wSrc = Await ReservePoolMgr.LoadReserveWalletAsync(ctx.FromWalletId)
@@ -71,6 +79,25 @@ Public Class WalletConsolidationConfirmationHandler
         Await ReservePoolMgr.SetWalletBalanceV2(wDst, wDst.WalletBalance)
 
         Logger.Log($"WalletConsolidationConfirmationHandler", $"Tx confirmed. CTID: {ctx.Id}")
+    End Function
+
+    Private Function GetTotalFeeFiat(ctx As ConsolidationTransaction, tx As Transaction) As Task(Of Decimal)
+        Dim valueFiatDiff = tx.toAmountFiat - tx.fromAmountFiat
+        Return Task.FromResult(valueFiatDiff)
+
+        'Dim td = Await GetTransactionDetailsAsync(tx.id)
+        'Dim fromCC = CoinList.FindCoin(tx.fromCoinCode, tx.Network)
+        'Dim feeFiat = td.GasFiat
+
+        ''we are missing withdrawal fee here!!!!
+        'Dim fees = Await GetFeeDetails(tx.id)
+        'Dim feeAmount = fees.Where(Function(x) x.TypeId = eExchangeFeeType.Conversion OrElse x.TypeId = eExchangeFeeType.Withdrawal) _
+        '    .Select(Function(x) -x.Amount) _
+        '    .DefaultIfEmpty() _
+        '    .Sum()
+
+        'feeFiat = feeFiat + feeAmount
+        'Return feeFiat
     End Function
 
     Private Async Function GetTransactionDetailsAsync(txId As Integer) As Task(Of TransactionDetail)
@@ -84,6 +111,7 @@ Public Class WalletConsolidationConfirmationHandler
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
 
+        Dim docMoves = New List(Of AccountingRegisterItem)()
         Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.ReserveConsolidation, ctx.Id)
         Dim arm = arMoves.FirstOrDefault()
         Dim td = Await GetTransactionDetailsAsync(tx.id)
@@ -118,7 +146,8 @@ Public Class WalletConsolidationConfirmationHandler
                     .WalletAddressCt = arm.WalletAddressCt,
                     .TransferReason = arm.TransferReason
                 }
-                Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(storno)
+                'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(storno)
+                docMoves.Add(storno)
             End If
         End If
 
@@ -151,7 +180,8 @@ Public Class WalletConsolidationConfirmationHandler
             .TransferReason = CType(ctx.TransferReason, eTransferReason)
         }
 
-        Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
+        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
+        docMoves.Add(ar)
 
         'add gas to register
         If gasFee > 0 Then
@@ -177,7 +207,8 @@ Public Class WalletConsolidationConfirmationHandler
                 .WalletAddressCt = ctx.ToWallet,
                 .TransferReason = eTransferReason.Gas
             }
-            Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arFee)
+            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arFee)
+            docMoves.Add(arFee)
 
         End If
 
@@ -204,7 +235,8 @@ Public Class WalletConsolidationConfirmationHandler
                 .AmountCoinCt = 0,
                 .TransferReason = eTransferReason.ExchangeCommission
             }
-            Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arFee)
+            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arFee)
+            docMoves.Add(arFee)
         End If
 
         Dim rateDiff = arm.AmountFiat - change - tx.toAmountFiat - If(gasIncluded, td.GasFiat, 0) - feeAmount
@@ -224,9 +256,11 @@ Public Class WalletConsolidationConfirmationHandler
                 .AmountCoinCt = 0,
                 .TransferReason = eTransferReason.RateDiff
             }
-            Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arRD)
+            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arRD)
+            docMoves.Add(arRD)
         End If
 
+        Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
     End Function
 
     Private Async Function GetFeeDetails(id As Integer) As Task(Of List(Of ExchangeFeeAmount))

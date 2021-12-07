@@ -29,6 +29,8 @@ Namespace BlockchainAccess.Stellar
         Public Property RecordsPerPage As Integer = 200
 
         Public Property ConsensusPeriodSeconds As Integer = 5
+        Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
+
 
         Public Sub New(serverAddress As String, servertType As ServerType, Optional standaloneNetworkPassphrase As String = "")
             stellarServer = New Server(serverAddress)
@@ -509,6 +511,18 @@ Namespace BlockchainAccess.Stellar
 
         Public Function IsValidCoin(coin As CryptoCoin) As Boolean Implements IBlockchainAccess.IsValidCoin
             Return coin.isStellarBlockchain()
+        End Function
+
+        Public Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
+            Return Task.FromResult(New Dictionary(Of String, BigInteger))
+        End Function
+
+        Public Function GetRecommendedFeeRates() As IDictionary(Of String, Decimal) Implements IBlockchainAccess.GetRecommendedFeeRates
+            Return _recommendedFeeRate
+        End Function
+
+        Public Function GetGasMultiplier(coinCode As String) As Decimal Implements IBlockchainAccess.GetGasMultiplier
+            Return 1
         End Function
     End Class
 End Namespace

@@ -155,6 +155,7 @@ Public Class ReplenishmentHandler
             T = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = GlobalStaffing.eTransferSpeed.Auto}
         End If
 
+        ' TODO: change here to NetworkFeeV2
         Dim lowLimit As Decimal = If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, GlobalStaffing.GasMgr.NetworkFee("USDC", GlobalStaffing.eTransferSpeed.Urgent), replenishment.LowLimit)
         Dim amountFiat As Decimal = If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, lowLimit * 2, replenishment.AmountFiat)
 

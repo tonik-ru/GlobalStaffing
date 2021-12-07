@@ -10,6 +10,7 @@ Namespace Biz.Services
         Private Shared accountingPlanService As Lazy(Of AccountingPlanService) = New Lazy(Of AccountingPlanService)()
         Private Shared accountingRegisterService As Lazy(Of AccountingRegisterService) = New Lazy(Of AccountingRegisterService)()
         Private Shared consolidationTransactionService As Lazy(Of ConsolidationTransactionService) = New Lazy(Of ConsolidationTransactionService)()
+        Private Shared etherTokenService As Lazy(Of EtherTokenService) = New Lazy(Of EtherTokenService)()
 
         Public Shared Function GetCache() As NamedCache
             Return CacheFactory.GetCache(SessionBasket.CacheName)
@@ -29,6 +30,10 @@ Namespace Biz.Services
 
         Public Shared Function GetConsolidationTransactionService() As ConsolidationTransactionService
             Return consolidationTransactionService.Value
+        End Function
+
+        Public Shared Function GetEtherTokenService() As EtherTokenService
+            Return etherTokenService.Value
         End Function
     End Class
 End Namespace

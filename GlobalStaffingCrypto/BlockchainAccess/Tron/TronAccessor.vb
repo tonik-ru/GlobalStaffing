@@ -16,6 +16,7 @@ Namespace BlockchainAccess
         Private latestBlockNum As Integer
         Private blockLock As SemaphoreSlim = New SemaphoreSlim(1, 1)
         Private apiClient As ApiClient
+        Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
 
         Public Sub New(apiUrl As String, apiSecret As String)
             Init(apiUrl, apiSecret)
@@ -237,6 +238,33 @@ Namespace BlockchainAccess
 
             If str.IndexOf("0x", StringComparison.OrdinalIgnoreCase) <> 0 Then str = "0x" & str
             Return str
+        End Function
+
+        Public Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
+            Dim output = New Dictionary(Of String, BigInteger)
+            output.Add("recommended", New BigInteger(280))
+            output.Add("safeLowTRX", New BigInteger(280))
+            output.Add("averageTRX", New BigInteger(280))
+            output.Add("fastTRX", New BigInteger(280))
+            output.Add("fastestTRX", New BigInteger(280))
+
+            Return Task.FromResult(output)
+        End Function
+
+        Public Function GetRecommendedFeeRates() As IDictionary(Of String, Decimal) Implements IBlockchainAccess.GetRecommendedFeeRates
+            Return _recommendedFeeRate
+        End Function
+
+        Public Function GetGasMultiplier(coinCode As String) As Decimal Implements IBlockchainAccess.GetGasMultiplier
+            Dim cc = coinCode.ToLower()
+            ' we need 29631 of energy for USDT transfer. each energy costs 280 TRX base units (0.000280 TRX)
+            If cc = "usdt" Then
+                Return 29631
+            Else
+                ' we need bandwidth. so when we 1/280*268*1000
+                ' so for GasPrice we get 280 * (1/280)*268*1000=268000 = 0.268 TRX
+                Return 1 / _recommendedFeeRate("recommended") * 268 * 1000
+            End If
         End Function
     End Class
 End Namespace

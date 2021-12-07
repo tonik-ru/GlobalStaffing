@@ -32,6 +32,18 @@ Namespace Biz.Services.Accounting
             Await DB.ExecuteNonQueryAsync(CN, "spSaveAccountingRegisterItem", pl.ToArray())
         End Function
 
+        Public Function AddMovementsAsync(items As List(Of AccountingRegisterItem)) As Task
+            Return AddMovementsAsync(items.ToArray())
+        End Function
+
+        Public Function AddMovementsAsync(ParamArray items As AccountingRegisterItem()) As Task
+            If items.Length = 0 Then Return Task.FromResult(True)
+
+            Dim strParam = Newtonsoft.Json.JsonConvert.SerializeObject(items)
+            Dim pl = ParametersList.Create("json", strParam)
+            Return DB.ExecuteNonQueryAsync(CN, "spSaveAccountingRegisterBatch", pl.ToArray())
+        End Function
+
         Private Sub ValidateInput(item As AccountingRegisterItem)
             Return
             If item.RecorderId = 0 Then Throw New ApplicationException("RecorderId is not set")

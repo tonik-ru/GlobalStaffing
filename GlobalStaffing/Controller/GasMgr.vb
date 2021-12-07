@@ -6,39 +6,57 @@ Imports Soss.Client
 Public Class GasMgr
     Friend Shared sharedLock As New Object
 
+    Public Shared Function GetGasMultiplier(coinCode As String, network As String) As Integer
+        Return GlobalStaffingCrypto.Crypto.GetGasMultiplier(coinCode, network)
+    End Function
+
+    Public Shared Function GetGasMultiplier(coin As CryptoCoin) As Integer
+        Return GetGasMultiplier(coin.CoinCode, coin.Network)
+    End Function
+
     Public Shared ReadOnly Property GasMultipier(CoinCode As String) As Integer
         Get
-            Select Case CoinCode.ToLower
-                Case "usdc", "usdt", "dai"
-                    Return 75000
-                Case "eth"
-                    Return 21000
-                Case "btc"
-                    Return 400
-                Case Else
-                    Return 0
-            End Select
+            Return GetGasMultiplier(CoinCode, Nothing)
+
+            'Select Case CoinCode.ToLower
+            '    Case "usdc", "usdt", "dai"
+            '        Return 75000
+            '    Case "eth"
+            '        Return 21000
+            '    Case "btc"
+            '        Return 400
+            '    Case Else
+            '        Return 0
+            'End Select
         End Get
     End Property
+
+    Public Shared Function ConvertTransferSpeedToKey(speed As eTransferSpeed) As String
+        Dim key As String = ""
+
+        Select Case speed
+            Case eTransferSpeed.Auto
+                key = "recommended"
+            Case eTransferSpeed.Safe
+                key = "safeLow"
+            Case eTransferSpeed.Normal
+                key = "average"
+            Case eTransferSpeed.Fast
+                key = "fast"
+            Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
+                key = "fastest"
+        End Select
+        Return key
+    End Function
+
 
     Public Shared Function NetworkFeeUnits(CoinCode As String, Speed As eTransferSpeed) As Decimal
         Select Case CoinCode.ToLower
             Case "usdc", "usdt", "dai", "eth", "btc"
                 Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
 
-                Dim key As String = ""
-                Select Case Speed
-                    Case eTransferSpeed.Auto
-                        key = "recommended"
-                    Case eTransferSpeed.Safe
-                        key = "safeLow"
-                    Case eTransferSpeed.Normal
-                        key = "average"
-                    Case eTransferSpeed.Fast
-                        key = "fast"
-                    Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
-                        key = "fastest"
-                End Select
+                Dim key = ConvertTransferSpeedToKey(Speed)
+
                 If CoinCode.ToLower = "btc" Then
                     key &= "BTC"
                 End If
@@ -48,6 +66,7 @@ Public Class GasMgr
                 If CoinCode.ToLower = "btc" Then
                     units = CDec(list(key))
                 Else
+                    ' this is in Gwei
                     units = CDec(list(key)) / 1000000000
                 End If
                 Return Math.Ceiling(units * 10) / 10
@@ -61,19 +80,8 @@ Public Class GasMgr
             Case "usdc", "usdt", "dai", "eth", "btc"
                 Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
 
-                Dim key As String = ""
-                Select Case Speed
-                    Case eTransferSpeed.Auto
-                        key = "recommended"
-                    Case eTransferSpeed.Safe
-                        key = "safeLow"
-                    Case eTransferSpeed.Normal
-                        key = "average"
-                    Case eTransferSpeed.Fast
-                        key = "fast"
-                    Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
-                        key = "fastest"
-                End Select
+                Dim key = ConvertTransferSpeedToKey(Speed)
+
                 If CoinCode.ToLower = "btc" Then
                     key &= "BTCUSDC"
                 Else
@@ -90,6 +98,30 @@ Public Class GasMgr
             Case Else
                 Return 0
         End Select
+    End Function
+
+    Public Shared Function NetworkFeeV2(coinCode As String, network As String, speed As eTransferSpeed) As Decimal
+        Dim coin = CryptoCoinService.Instance.ResolveCoin(coinCode, network)
+        Return NetworkFeeV2(coin, speed)
+    End Function
+
+    Public Shared Function NetworkFeeV2(coin As CryptoCoin, speed As eTransferSpeed) As Decimal
+        Dim coinCode = coin.CoinCode
+        Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
+
+        Dim key = ConvertTransferSpeedToKey(speed)
+
+        key = $"{key}{coin.Network}USDC"
+        Dim gasFee As BigInteger = 0
+        If Not list.TryGetValue(key, gasFee) Then
+            Return 0
+        End If
+
+        Dim nativeCoin = CryptoCoinService.Instance.GetNativeCoin(coin)
+
+        Dim cents As Decimal = gasFee * GetGasMultiplier(coin)
+        cents = cents / Math.Pow(10, nativeCoin.Decimals)
+        Return Math.Ceiling(cents * 100) / 100
     End Function
 
     Public Shared Async Function GasPriceAsync(Optional ForceRefresh As Boolean = False) As Task(Of Dictionary(Of String, BigInteger))
@@ -121,12 +153,22 @@ Public Class GasMgr
         Return output
     End Function
 
+    Private Shared Sub PopulateGasPrices(output As Dictionary(Of String, BigInteger), feeRatesStorage As Dictionary(Of String, Decimal), loadedPrices As Dictionary(Of String, BigInteger))
+        For Each pair In loadedPrices
+            If pair.Key.EndsWith("USDC") = False Then
+                feeRatesStorage(pair.Key) = pair.Value
+            End If
+            output.Add(pair.Key, pair.Value)
+        Next
+    End Sub
+
     Public Shared Async Function RefreshGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
         Dim t1 = RecommendedGasPriceAsync()
         Dim t2 = RecommendedFeeRateAsync()
+        Dim t3 = RecommendedFeeRateTronAsync()
         Dim delay = Task.Delay(30000)
 
-        If (Await Task.WhenAny(delay, Task.WhenAll(t1, t2)).ConfigureAwait(False)) Is delay Then
+        If (Await Task.WhenAny(delay, Task.WhenAll(t1, t2, t3)).ConfigureAwait(False)) Is delay Then
             Throw New gsException("Cannot get Gas Price")
         End If
 
@@ -139,13 +181,14 @@ Public Class GasMgr
             End If
             output.Add(pair.Key, pair.Value)
         Next
+
         Dim feeRate = t2.Result
-        For Each pair In feeRate
-            If pair.Key.EndsWith("USDC") = False Then
-                GlobalStaffingCrypto.Bitcoin.RecommendedFeeRate(pair.Key) = pair.Value
-            End If
-            output.Add(pair.Key, pair.Value)
-        Next
+        PopulateGasPrices(output, GlobalStaffingCrypto.Bitcoin.RecommendedFeeRate, feeRate)
+
+        Dim r1 = t3.Result
+        If r1 IsNot Nothing Then
+            PopulateGasPrices(output, GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(r1.Coin), r1.FeeRates)
+        End If
 
         Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
         Dim key As String = "Gas"
@@ -248,5 +291,32 @@ Public Class GasMgr
 
         Return output
 
+    End Function
+
+    Public Shared Function RecommendedFeeRateTronAsync() As Task(Of CoinFeeRate)
+        Dim trx = CryptoCoinService.Instance.ResolveCoin("TRX", "TRX")
+        If trx Is Nothing Then Return Task.FromResult(Of CoinFeeRate)(Nothing)
+        Return RecommendedFeeRateForCoinAsync(trx)
+    End Function
+
+    Public Shared Async Function RecommendedFeeRateForCoinAsync(coin As CryptoCoin) As Task(Of CoinFeeRate)
+        Dim prices = Await GlobalStaffingCrypto.Crypto.GetFeeRates(coin)
+
+        Dim defaultSpeed = "average"
+
+        Dim output = New Dictionary(Of String, BigInteger)()
+        For Each pair In prices
+            output.Add(pair.Key, pair.Value)
+
+            Dim Amount = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.NativeCoinCode, "USDC", CDec(pair.Value)).ConfigureAwait(False))
+
+            output.Add(pair.Key & "USDC", Amount)
+
+            If pair.Key = defaultSpeed Then
+                output.Add($"recommended{coin.Network}USDC", Amount)
+            End If
+        Next
+
+        Return New CoinFeeRate With {.Coin = coin, .FeeRates = output}
     End Function
 End Class

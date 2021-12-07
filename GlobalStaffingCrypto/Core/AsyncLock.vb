@@ -7,7 +7,7 @@ Imports System.Threading.Tasks
 Imports System.Runtime.CompilerServices
 
 Namespace Core
-    Module SemaphoreSlimExtensions
+    Public Module SemaphoreSlimExtensions
         <Extension()>
         Async Function UseWaitAsync(semaphore As SemaphoreSlim, Optional cancelToken As CancellationToken = Nothing) As Task(Of IDisposable)
             Await semaphore.WaitAsync(cancelToken).ConfigureAwait(False)

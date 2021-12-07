@@ -34,11 +34,11 @@ Public Class CoinRates
 
             Dim oldprot = Net.ServicePointManager.SecurityProtocol
             Try
-                Using client = New Net.WebClient()
+                Using client = New Http.HttpClient()
                     Dim url As String = "https://api.binance.com/api/v1/ticker/allBookTickers"
                     Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
 
-                    Dim lookup = client.DownloadStringTaskAsync(url)
+                    Dim lookup = client.GetStringAsync(url)
                     Dim delay = Task.Delay(30000)
 
                     If Await Task.WhenAny(delay, lookup).ConfigureAwait(False) Is delay Then

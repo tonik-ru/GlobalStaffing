@@ -52,7 +52,7 @@ Namespace Core.CacheManager
         End Function
 
         <Extension()>
-        Public Async Function ExecuteLocked(Of T)(cache As NamedCache, func As Func(Of Task(Of T)), lockKey As String, Optional maxRetries As Integer = 1, Optional millisecondsDelay As Integer = 1000) As Threading.Tasks.Task(Of T)
+        Public Async Function ExecuteLockedAsync(Of T)(cache As NamedCache, lockKey As String, func As Func(Of Task(Of T)), Optional maxRetries As Integer = 1, Optional millisecondsDelay As Integer = 1000) As Threading.Tasks.Task(Of T)
             Dim retryPull = False
             For i = 0 To maxRetries
                 Try

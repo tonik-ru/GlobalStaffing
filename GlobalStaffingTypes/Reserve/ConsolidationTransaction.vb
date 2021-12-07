@@ -15,8 +15,7 @@ Public Class ConsolidationTransaction
     Public Property Amount As Decimal
     Public Property CreateDate As DateTime
     Public Property FinishDate As DateTime?
-    Public Property IsSuccess As Boolean
-    Public Property IsDone As Boolean
+    Public Property ConfirmStatus As eTransactionStatus
     Public Property CustomerReserveRuleId As Integer?
     Public Property CustomerId As Integer
     Public Property FeeAmountFiat As Decimal
@@ -37,8 +36,7 @@ Public Class ConsolidationTransaction
         Amount = r.Field(Of Decimal)("amount")
         CreateDate = r.Field(Of DateTime)("createDate")
         FinishDate = r.Field(Of DateTime?)("finishDate")
-        IsSuccess = r.Field(Of Boolean)("isSuccess")
-        IsDone = r.Field(Of Boolean)("isDone")
+        ConfirmStatus = r.Field(Of eTransactionStatus)("ConfirmStatus")
         CustomerReserveRuleId = r.Field(Of Integer?)("customerReserveRuleId")
         CustomerId = r.Field(Of Integer)("customerId")
         FeeAmountFiat = r.Field(Of Decimal)("feeAmountFiat")

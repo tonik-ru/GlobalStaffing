@@ -750,7 +750,7 @@ Public Class siteWallets
                     networkFee = Bitcoin.EstimateFeeAsync(key, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest").GetAwaiter.GetResult()
                     networkFee = CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / Math.Pow(10, CoinFrom.Decimals)).GetAwaiter.GetResult
                 Else
-                    networkFee = GasMgr.NetworkFee(CoinFrom.CoinCode, eTransferSpeed.Immediate)
+                    networkFee = GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)
                 End If
 
                 usdcBalanceReserved = networkFee * 1.2
@@ -1138,7 +1138,7 @@ Public Class siteWallets
                         neededAmount = fromAmount
                     End If
 
-                    Dim btcFees As Decimal = Math.Round(CoinRates.GetAmountFromFiatAsync("BTC", "USD", GasMgr.NetworkFee(WalletFrom.CoinCode, eTransferSpeed.Normal)).GetAwaiter.GetResult, 8)
+                    Dim btcFees As Decimal = Math.Round(CoinRates.GetAmountFromFiatAsync("BTC", "USD", GasMgr.NetworkFeeV2(WalletFrom.CoinCode, WalletFrom.Network, eTransferSpeed.Normal)).GetAwaiter.GetResult, 8)
                     If neededAmount > coinAmount Then
                         errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
                     ElseIf neededAmount > coinAmount - btcFees Then

@@ -527,7 +527,7 @@ Public Class IncomingTransactionHandler
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
-
+        Dim docMoves = New List(Of AccountingRegisterItem)()
 
         Dim ar = New AccountingRegisterItem With
         {
@@ -551,7 +551,8 @@ Public Class IncomingTransactionHandler
             .TransferReason = eTransferReason.Incoming
         }
 
-        Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar).ConfigureAwait(False)
+        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar).ConfigureAwait(False)
+        docMoves.Add(ar)
 
         If bbRow > 0 Then
             Dim ar2 = New AccountingRegisterItem With
@@ -576,9 +577,10 @@ Public Class IncomingTransactionHandler
                 .TransferReason = eTransferReason.Incoming
             }
 
-            Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar2).ConfigureAwait(False)
-
+            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar2).ConfigureAwait(False)
+            docMoves.Add(ar2)
         End If
+        Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
     End Function
 
 End Class

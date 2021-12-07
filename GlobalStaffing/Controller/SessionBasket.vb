@@ -2400,7 +2400,9 @@ Public Class SessionBasket
             NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
             NeedWalletTransfer = True
             toAddress = Profile.toAddress
-            If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
+            Dim reservePoolExists = Task.Run(Async Function() Await ReservePoolMgr.ReserveExists(OutputCoin, usdAmount)).GetAwaiter().GetResult()
+            If NeedSameAssetExchange OrElse ((OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode) AndAlso
+                Not (FromAccount.IsBB AndAlso reservePoolExists)) Then
                 RequestRequired = True
             End If
             If Profile.Anonymous <> eAnonymousType.None Then
@@ -2718,7 +2720,7 @@ Public Class SessionBasket
             Next
         End If
         If RequestRequired = False Then
-            Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
+            Dim gas = GasMgr.NetworkFeeV2(OutputCoin, Speed) * transfers
             If InputCoin.isBtcBlockchain Then
                 'Dim te = Bitcoin.PrepareSendAsync(FromAccount.Address, pk, ToAccount.Address, InputCoin, amount, Speed).GetAwaiter.getresult()
             End If
@@ -2756,13 +2758,7 @@ Public Class SessionBasket
                 out.SendingFee = gas
             End If
             out.Type = x.Type
-            If InputCoin.isBtcBlockchain Then
-                out.Network = "BTC"
-            ElseIf InputCoin.isEthBlockchain Then
-                out.Network = "ETH"
-            Else
-                out.Network = "BB"
-            End If
+            out.Network = OutputCoin.Network
             out.Choosen = True
 
             out.FeeDetails = New SortedDictionary(Of String, Decimal)
@@ -2794,6 +2790,9 @@ Public Class SessionBasket
 
         If output.Count = 1 Then
             output(0).Choosen = True
+        Else
+            Dim bestMatch = output.FirstOrDefault(Function(x) String.Compare(x.Network, OutputCoin.Network, True) = 0)
+            If bestMatch IsNot Nothing Then bestMatch.Choosen = True
         End If
 
         output.Sort()

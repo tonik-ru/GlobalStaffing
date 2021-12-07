@@ -9,7 +9,7 @@ Public Class GasStationCollectionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim gas = GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
+            Dim gas = GasMgr.NetworkFeeV2("USDC", "ETH", eTransferSpeed.Fast)
 
             If gas <= 0 Then
                 Return

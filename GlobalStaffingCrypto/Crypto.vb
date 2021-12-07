@@ -22,9 +22,13 @@ Public Class Crypto
     End Sub
 
     Protected Shared Function ResolveChainAccessor(coin As CryptoCoin) As IBlockchainAccess
+        Return ResolveChainAccessor(coin?.Network)
+    End Function
+
+    Protected Shared Function ResolveChainAccessor(network As String) As IBlockchainAccess
         Dim accessor As IBlockchainAccess = Nothing
-        If String.IsNullOrEmpty(coin?.Network) Then Return Nothing
-        blockchainAccessors.TryGetValue(coin.Network.ToUpper(), accessor)
+        If String.IsNullOrEmpty(network) Then Return Nothing
+        blockchainAccessors.TryGetValue(network.ToUpper(), accessor)
         Return accessor
     End Function
 
@@ -864,6 +868,37 @@ Public Class Crypto
         Dim resp = Await client.BurnTokensAsync(req).ConfigureAwait(False)
         Return resp.TaskId
 
+    End Function
+
+    Public Shared Function GetFeeRates(coin As CryptoCoin) As Task(Of Dictionary(Of String, BigInteger))
+        Dim accessor = ResolveChainAccessor(coin)
+        If accessor Is Nothing Then Throw New ApplicationException($"Accessor not found for {coin.Network}")
+        Return accessor.GetFeeRates()
+    End Function
+
+    Public Shared Function GetRecommendedFeeRates(coin As CryptoCoin) As IDictionary(Of String, Decimal)
+        Dim accessor = ResolveChainAccessor(coin)
+        If accessor Is Nothing Then Throw New ApplicationException($"Accessor not found for {coin.Network}")
+        Return accessor.GetRecommendedFeeRates()
+    End Function
+
+    Public Shared Function GetGasMultiplier(coinCode As String, network As String) As Decimal
+        Dim accessor = ResolveChainAccessor(network)
+        If accessor IsNot Nothing Then
+            Return accessor.GetGasMultiplier(coinCode)
+        End If
+
+        Select Case coinCode.ToLower
+            Case "usdc", "usdt", "dai"
+                Return 75000
+            Case "eth"
+                Return 21000
+            Case "btc"
+                Return 400
+            Case Else
+                Return 0
+        End Select
+        Return 0
     End Function
 End Class
 

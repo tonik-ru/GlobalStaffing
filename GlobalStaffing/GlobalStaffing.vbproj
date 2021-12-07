@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -999,6 +996,8 @@
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
+    <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
+    <Compile Include="Controller\Objects\CoinFeeRate.vb" />
     <Compile Include="Controller\Objects\Dto\App.vb" />
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
     <Compile Include="Controller\Auth\SessionAuthAttribute.vb" />
@@ -1007,6 +1006,7 @@
     <Compile Include="Controller\Biz\Services\Accounting\AccountingRegisterService.vb" />
     <Compile Include="Controller\Biz\Services\BaseService.vb" />
     <Compile Include="Controller\Biz\Services\ConsolidationTransactionService.vb" />
+    <Compile Include="Controller\CryptoCoinService.vb" />
     <Compile Include="Controller\ErrorHandler\CommonExceptionHandler.vb" />
     <Compile Include="Controller\ErrorHandler\CommonExceptionLogger.vb" />
     <Compile Include="Controller\ErrorHandler\HttpRequestMessageExtensions.vb" />

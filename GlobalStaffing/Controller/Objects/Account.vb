@@ -168,6 +168,7 @@ Public Class Account
     End Property
 
     Public Function PrivateKey() As String
+        If PrivateKeyID = "5Kb8kLf9zgWQnogidDA76MzPL6TsZZY36hWXMssSzNydYXYB9KF" Then Return PrivateKeyID
         Dim vault As New VaultClient.DataManager(Nothing) With {
                                 .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                                 .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
