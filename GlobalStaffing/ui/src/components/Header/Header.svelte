@@ -120,7 +120,7 @@
 												<a href={menus["Transfer Funds"]}>Transfer</a>
 											{/if}
 											{#if menus["Invoices"]}
-												<a href={menus["Invoices"]}>Request</a>
+												<a href={menus["Invoices"]}>Invoices</a>
 											{/if}
 											{#if menus["Withdraw To Bank"]}
 												<a href={menus["Withdraw To Bank"]}>Withdraw to Bank</a>
@@ -172,9 +172,12 @@
 						<Device type="mobile">
 							<div class="flex-1 align-items-center justify-content-center d-flex"><img class="bbLogo" src='/ui/src/contenttheme/{$themeID}/logo-icon.svg' alt="logo"></div>
 						</Device>
-						<div class="bbUser ms-auto" >
-							<CompanySwitch deviceType={$device}/>
-						</div>
+						<Device type="desktop">
+
+							<div class="bbUser ms-auto" >
+								<CompanySwitch deviceType={$device}/>
+							</div>
+						</Device>
 						<!-- <Device type="desktop">
 						</Device> -->
 				</div>

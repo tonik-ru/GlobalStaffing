@@ -58,7 +58,7 @@
 
 </script>
 
-<div class="mb-4">
+<div id="rcTr" class="mb-4">
     {#if parsedData}
         {#if transactionsExist}
             {#if pending.length > 0}

@@ -188,7 +188,20 @@
         }
     }
 
-    
+    const showRecentTransactions = () => {
+        let recentTransactionSection = document.getElementById("rcTr");
+        if (recentTransactionSection) {
+            recentTransactionSection.scrollIntoView();
+        }
+    }
+
+    const accountActivity = id => {
+        if (id) {
+            location.replace(`Transactions?w=${id}`);
+        } else {
+            location.replace(`/Transactions`);
+        }
+    }
 
 </script>
 
@@ -198,14 +211,14 @@
         <Device type="desktop,tablet">
             <div class="d-flex flex-column flex-wrap">
                 <h5 class:mb0={anyFilter}>My Accounts</h5>
-                {#if anyFilter}
+                <!-- {#if anyFilter}
                     <div class="fs80 d-flex flex-row gap-1 align-items-center mt-1">
                         <span class="text-muted">Showing:</span>
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90">Keyword: x</span>
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90">Checking</span>
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90">USDT</span>
                     </div>
-                {/if}
+                {/if} -->
             </div>
             <div class="ms-auto text-end">
                 <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
@@ -221,7 +234,9 @@
                 </div>
             </Device>
             <div class="d-flex flex-row gap-2">
+                <Device type="desktop">
                 <SearchExpand element="accounts_w" child="account_w" side="right"  />
+                </Device>
                 <div class="d-flex flex-row bg-white p0 ss br-100">
                     <Context className="dashScope hasTitle btn-{anyFilter ? "primary" : "white-default"} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate>
                         <span class="gs_cm_title d-flex align-items-center w100">
@@ -269,7 +284,7 @@
             
             <Device type="mobile">
                 <span class="flex-break w100"></span>
-                <Button className="w100 mt-3" kind="default" size="md">
+                <Button className="w100 mt-3" kind="default" size="md" onClick={showRecentTransactions}>
                     <div class="d-flex flex-row w100 gap-3 align-items-center justify-content-start">
                         <SvgIcon icon="time-left" />
                         <span>Recent Transactions</span>
@@ -358,7 +373,7 @@
 
                             {#if !dashSettings}
                                 <Context className="ms-auto" items={[
-                                    {text: "Account Activity", value: "0", onClick: () => location.replace("/Transactions")},
+                                    {text: "Account Activity", value: "0", onClick: () => accountActivity(a.address)},
                                     a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
                                     a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => depositIntoAccount(a.address)} : null,
                                     a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,

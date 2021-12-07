@@ -89,7 +89,7 @@ const handleClick = () => {
                 {#if menus["Invoices"]}
                     <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Invoices"])}>
                         <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
-                        <span class="t-6 fs90">Request</span>
+                        <span class="t-6 fs90">Invoices</span>
                     </div>
                 {/if}
 
