@@ -1477,6 +1477,7 @@
     <Content Include="ui\src\components\elements\Daterange.svelte" />
     <Content Include="ui\src\components\modals\PageEmpty.svelte" />
     <Content Include="ui\src\components\Header\CustomersList.svelte" />
+    <Content Include="ui\src\components\elements\BottomSheet.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
