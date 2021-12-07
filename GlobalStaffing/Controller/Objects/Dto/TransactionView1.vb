@@ -58,6 +58,7 @@
     Public Property allowCancel As Boolean
     Public Property inputNeeded As Boolean
     Public Property inputResetNeeded As Boolean
+    Public Property outgoing As Boolean
 
     Public Sub New()
     End Sub
@@ -130,6 +131,8 @@
             W = ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
             If W Is Nothing Then
                 W = ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
+            Else
+                outgoing = True
             End If
         End If
         If W IsNot Nothing Then
