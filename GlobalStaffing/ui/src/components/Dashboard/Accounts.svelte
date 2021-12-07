@@ -353,7 +353,7 @@
                                         {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
                                     </span>
                                 {/if}
-                                <Link text="{a.displayName}" kind="" className="t-6 fs100 mfs90 lh-sm" />
+                                <Link text="{a.displayName}" kind="" className="t-6 fs100 mfs90 lh-sm" onClick={()=>depositIntoAccount(a.address)} />
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
                                     <div class="d-flex flex-row align-items-center gap-x-2 acc_balance {accountSmallList ? "ms-auto" : ""}">
                                         <span class="fs120 mfs100 t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
