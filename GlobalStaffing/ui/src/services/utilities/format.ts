@@ -4,6 +4,20 @@ import 'imask/esm/masked/number';
 
 const settings = new Data().get("sessionSettings");
 
+export const truncate = (fullStr, strLen = 19, separator = "...") => {
+    if (fullStr.length <= strLen) return fullStr;
+
+    var sepLen = separator.length,
+        charsToShow = strLen - sepLen,
+        frontChars = Math.ceil(charsToShow/2),
+        backChars = Math.floor(charsToShow/2);
+
+    return fullStr.substr(0, frontChars) + 
+           separator + 
+           fullStr.substr(fullStr.length - backChars);
+
+}
+
 export default class Format {
     Currency(inputElement) {
         let ref = inputElement;
@@ -75,3 +89,4 @@ export class Unformat {
         return string;
     }
 }
+

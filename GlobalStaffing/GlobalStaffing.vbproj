@@ -539,6 +539,7 @@
     <Content Include="ui\src\content\icons\android-time.svg" />
     <Content Include="ui\src\content\icons\angle-double-down.svg" />
     <Content Include="ui\src\content\icons\animated-warning.svg" />
+    <Content Include="ui\src\content\icons\apart.svg" />
     <Content Include="ui\src\content\icons\app\bill-animated.svg" />
     <Content Include="ui\src\content\icons\app\bill.svg" />
     <Content Include="ui\src\content\icons\arrow-right.svg" />
@@ -1482,6 +1483,7 @@
     <Content Include="ui\src\components\Header\CustomersList.svelte" />
     <Content Include="ui\src\components\elements\BottomSheet.svelte" />
     <Content Include="ui\src\components\Dashboard\AccountDetails.svelte" />
+    <Content Include="ui\src\components\elements\WalletAddress.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

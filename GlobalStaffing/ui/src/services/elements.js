@@ -24,6 +24,7 @@ import Image from './../components/elements/Image.svelte';
 import Progress from './../components/elements/Progress.svelte';
 import Daterange from './../components/elements/Daterange.svelte';
 import BottomSheet from './../components/elements/BottomSheet.svelte';
+import WalletAddress from './../components/elements/WalletAddress.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -59,5 +60,6 @@ export {
     Image,
     Progress,
     Daterange,
-    BottomSheet
+    BottomSheet,
+    WalletAddress
 };

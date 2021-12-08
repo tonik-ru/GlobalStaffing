@@ -1,12 +1,12 @@
 <script lang="ts">
 
     import PageEmpty from '../modals/PageEmpty.svelte'
-    import {SvgIcon, Label, Button, Progress} from '../../services/elements'
+    import {SvgIcon, Label, Button, Progress, WalletAddress, Device} from '../../services/elements'
+    import {device} from '../../services/utilities/general'
     import {FormatString} from '../../services/utilities/format'
     import { createEventDispatcher } from 'svelte'; 
     import QR from '../Invoices/QR.svelte'
-    import fetch from '../../services/utilities/fetch'
-    import {Transactions, AccountsInterface} from './services'
+    import {Transactions} from './services'
 
     export let open = false;
     export let data = undefined;
@@ -32,33 +32,33 @@
     {...$$restProps}
     on:close={()=> dispatch("close")}
 >
-    <div slot="subtitle" class="mt-2 d-flex w100 flex-row gap-1">
+    <div slot="subtitle" class=" d-flex w100 flex-row gap-1 flex-column flex-md-row">
 
         <div class="d-flex i-vc justify-content-between gap-1 w100">
-            <div class="d-flex i-vc justify-content-center gap-4">
-                <div class="d-flex flex-column align-items-center bg-white p-3 b-r ss">
-                    <QR value={data.address} size="150" title="{data.name}" text="Deposit {data.coinCode} only!"/>
+            <div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+                <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss" : "mz8"}">
+                    <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {data.coinCode} only!"/>
                     <span class="fs90">Deposit <span class="t-6">{data.coinCode}</span> only!</span>
                 </div>
-                <div>
-                    <Label text="Account Information"/>
+                <div class="mw100 {$device.mobile ? "d-flex flex-column align-items-center gap-1" : "gap-1"}">
+                    <Device type="desktop">
+                        <Label text="Account Information"/>
+                    </Device>
                     <h5 class="mb-1">{data.displayName}</h5>
-                    <span class="fs90 d-flex gap-2 mb-2 align-items-center t-6">{data.address} <Button kind="default" icon="clipboard" size="sm" data-tip="Copy to Clipboard" clipboard={data.address} /></span>
+                    <WalletAddress address={data.address} className="mb-2" />
                     <span class="d-flex gap-2"><span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coinCode} /></span>
-                    <span class="d-flex gap-2 mt-1"><span class="fs90 text-muted jc-c">Network:</span> {data.network}</span>
-                    <span class="d-flex gap-2"><span class="fs90 text-muted jc-c">Fiat Balance:</span> {FormatString.Currency(data.balanceFiat)}</span>
-                    <span class="d-flex gap-2"><span class="fs90 text-muted jc-c">Coin Balance:</span> {data.balanceCoin} {data.coinCode}</span>
-                    
-                    
+                    <span class="d-flex gap-2 mt-0 mt-md-1"><span class="fs90 text-muted jc-c">Network:</span> {data.network}</span>
+                    <span class="d-flex gap-2"><span class="fs90 text-muted jc-c">Fiat Balance:</span> <span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
+                    <span class="d-flex gap-2"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.balanceCoin} {data.coinCode}</span></span>
                 </div>
             </div>
         </div>
-        <div class="d-flex justify-content-start flex-column gap-2">
-            <Button text="Account Transactions" size="sm" icon="graph" kind="default round btn-w1" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+        <div class="d-flex justify-content-start flex-column gap-2 px-4 p-md-0">
+            <Button text="Account Transactions" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
             {#if data.isBB}
-                <Button text="Internal Blockchain" size="sm" icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
+                <Button text="Internal Blockchain" size="md" className="btn-md-sm"  icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
             {/if}
-            <Button text="{data.isBB ? "External " : "View "}Blockchain" size="sm" kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
+            <Button text="{data.isBB ? "External " : "View "}Blockchain" size="md" className="btn-md-sm"  kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
         </div>
     </div>
    
@@ -137,7 +137,7 @@
                                     </div>
                             {/each}
 
-                            <Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 AlignCenter" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+                            <Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 dAlignCenter" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
 
                         </div>
                     {:else}

@@ -297,6 +297,10 @@
     .OBoxWrapper.full .OBFoot {padding-bottom: 30px;}
     :global(.OBoxWrapper.full .OBFoot button.btn-primary) {width:100%; max-width: 350px;}
     
+    @media (max-width: 767px) {
+        .OBoxWrapper.full .OBox { max-height: 95vh !important; height:auto !important;}
+    }
+
 </style>
 
 <svelte:window

@@ -1959,7 +1959,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .form-control.small-text, .form-select.small-text { height: 36px; }
 
     .btn { min-height: 42px; line-height: 1.88; }
-    .btn-xxxs, .btn.btn-xxs, .btn-xs, .btn-sm, .btn-lg, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs, .mbtn-lg, .tbtn-lg { height: auto; min-height:auto; }
+    .btn-xxxs, .btn.btn-xxs, .btn-xs, .btn-sm, .btn-lg, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs, .mbtn-lg, .tbtn-lg { height: auto; min-height:30px; min-width:30px;}
 
     .mbtn-sm, .mbtn-group-sm > .btn { padding: 0.25rem 0.5rem; font-size: 0.875rem; line-height: 1.88; border-radius: 0.2rem; }
     .mbtn-xs, .mbtn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.88; }
@@ -2464,9 +2464,9 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 @media (min-width: 768px) and (max-width: 991px) {
     body.contextOpen, html.contextOpen { overflow: hidden !important; }
 
-    .dAlignLeft { text-align: left; }
-    .dAlignCenter, .btn.dAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
-    .dAlignRight, .btn.dAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
+    .tAlignLeft { text-align: left; }
+    .tAlignCenter, .btn.tAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
+    .tAlignRight, .btn.tAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
 
    .tor1 {order:1 !important;}
    .tor2 {order:2 !important;}
@@ -2694,9 +2694,13 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
 
 /* ==========================================================================
-   DESKTOPS ONLY
+   DESKTOP ONLY
    ========================================================================== */
 @media (min-width:992px) {
+
+    .dAlignLeft { text-align: left; }
+    .dAlignCenter, .btn.dAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
+    .dAlignRight, .btn.dAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
 
     /* backgrounds */
     .dbg-white { background: var(--bg-white); }
