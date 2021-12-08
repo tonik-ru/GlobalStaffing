@@ -190,8 +190,8 @@ const expireSession = () => {
 				wait(ms).then(r)
 			)
         );
-    //20 minutes
-	repeat(1200000, () => {
+    //20 minutes // 1200000
+	repeat(1200000 , () => {
 		Promise.all([userLogoff()]);
 	});
 }
@@ -203,7 +203,7 @@ const redirectToLogin = () => {
 }
 
 const runFetch = async (actionName, config, silent: boolean = false) => {
-    if (actionName != "sessionSettings" && !location.pathname.toLowerCase().startsWith("/login")) {
+    if (!actionName.toLowerCase().endsWith("sessionsettings") && !actionName.toLowerCase().endsWith("refreshtoken") && !location.pathname.toLowerCase().startsWith("/login")) {
         clearInterval(expireTmr);
         expireSession();
     }

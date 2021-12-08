@@ -117,7 +117,11 @@
     } else if (kind == "full") {
         fullSize = true;
         look = "light"
-        kind = "primary round";
+        if (message && singleAction) {
+            kind = "default round";
+        } else {
+            kind = "primary round";
+        }
     }  else if (kind == "crystal") {
         fullSize = true;
         look = "crystal"

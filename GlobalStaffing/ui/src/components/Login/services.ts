@@ -686,7 +686,9 @@ export const userLogoff = async () => {
     const response = await fetch.POSTJSON("usersLogoff", passObj);
 	clearSession();
     //loginObj = undefined;
-    location.replace("/login");
+    if (!location.pathname.toLowerCase().startsWith("/login")) {
+        location.replace("/login");
+    }
 }
 
 export const switchUser = async () => {
@@ -696,7 +698,9 @@ export const switchUser = async () => {
     passObj["switch"] = true
     const response = await fetch.POSTJSON("usersLogoff", passObj);
     clearSession();
-    location.replace("/login");
+    if (!location.pathname.toLowerCase().startsWith("/login")) {
+        location.replace("/login");
+    }
 }
 
 

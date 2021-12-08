@@ -12,14 +12,16 @@ export const getSessionSettings = async (type?) => {
 	let prevSet = await new Data().get("sessionSettings");
 	let prevAvailableFunds;
 	balanceChange.update(value => value = false);
-	if (prevSet && prevSet.availableFunds) {
+	if (prevSet && prevSet.availableFunds != undefined) {
 		prevAvailableFunds = prevSet.availableFunds;
 	}
 
 	let set = await new Data().download("sessionSettings", { availableFunds: true, escrow: true });
 	if (set && set.tokenDt) {
-		const dateNow = new Date().getTime();
-		const tokenDate = new Date(set.tokenDt).getTime();
+		// const dateNow = new Date().getTime();
+		// const tokenDate = new Date(set.tokenDt).getTime();
+		const dateNow = new Date(new Date().toUTCString()).getTime();
+		const tokenDate = new Date(new Date(set.tokenDt).toUTCString()).getTime();
 		const resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 		if (resultInMinutes < 3) {
 			await refreshToken();
@@ -36,7 +38,6 @@ export const getSessionSettings = async (type?) => {
 
 export const handleInit = async () => {
 	if (!firstLoad) return;
-
 	// HANDLE SETTINGS
 	let settings = await getSessionSettings();
 

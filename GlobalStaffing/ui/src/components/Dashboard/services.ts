@@ -11,7 +11,9 @@ const AccountsMethods = {
         accounts: [],
         availableAccTypes: [],
         availableAssets: [],
-        accountsTotal : 0
+        accountsTotal: 0,
+        details: false,
+        detailsData :undefined,
     }
 }
 export const AccountsInterface = writable(clone(AccountsMethods));
@@ -90,6 +92,20 @@ export class Accounts {
         })
         await fetch.POSTJSONSILENT("saveAccountSortOrder", { IDs: ids });
         data.remove("getAccounts");
+    }
+
+     details = object => {
+         const _AccountsInterface = get(AccountsInterface);
+         _AccountsInterface.objects.detailsData = object;
+         _AccountsInterface.objects.details = true;
+         updateAccounts.objects("", _AccountsInterface.objects);
+    }
+
+    detailsClose = () => {
+        const _AccountsInterface = get(AccountsInterface);
+         _AccountsInterface.objects.detailsData = undefined;
+         _AccountsInterface.objects.details = false;
+         updateAccounts.objects("", _AccountsInterface.objects);
     }
 
 }

@@ -6,6 +6,7 @@
   let randomN = Math.floor(Math.random() * 10000);
   export let id : string = 'dg-' + randomN;
   export let search : boolean = false;
+  export let className : string = "";
 
   let searchString = '';
   let isSearching = false;
@@ -55,7 +56,7 @@
 
 </script>
 
-<div id={id} class="{!$device.mobile ? "grid_regular borderRadius shadow-normal" : "dt w100"}">
+<div id={id} class="{!$device.mobile ? "grid_regular borderRadius shadow-normal" : "dt w100"} {className}">
   {#if search && id}
     <!-- id is mendatory for search feature -->
     <div class="dgSearch mt-4 mt-md-0 p-r z2 p-0 p-md-3 mb-4 mb-md-0">

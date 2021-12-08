@@ -7,34 +7,21 @@
     import { scale } from 'svelte/transition';
     import {Accounts, updateAccounts} from './services'
     import { onMount } from 'svelte';
-
+    import AccountDetails from './AccountDetails.svelte'
+    
+    let core = new Accounts;
     
     if($device.mobile){
         import ('../../services/misc/moduleTouchDrag').then(imports => {
             // do nothing, only import
         })
     }
-
-    let core = new Accounts;
-
-    // let accounts = [];
-    // let parsedData = false;
-    // let accountsTotal = 0;
-    // let availableAccTypes = []
-    // let availableAssets = []
 	
     onMount(()=> {
         core.getAccounts();
     })
 
-    //let promise = getAccounts();
-	
-	
-
-
-    const depositIntoAccount = address => {
-        window["quickDeposit"](address);
-    }
+    
     const withdrawAccount = id => {
         location.replace("/Pay/Withdraw")
     }
@@ -45,6 +32,9 @@
         window["redirectStorage"]("/Accounts", "editAcc", "accountW"+id)
     }
 
+    let showDetails = false;
+
+    /* ---------- FILTERS ---------- */
     let hideEmpty = false;
     let filtering = false;
     let filterChecking = false;
@@ -114,7 +104,6 @@
     const handleBalanceFilter = () => {
         clearTimeout(unmaskTmr);
         unmaskTmr = setTimeout(()=>  {
-            console.log(balanceFilterAmount);  
             if (balanceFilterAmount) {
                 balanceFilter = true;
             } else {
@@ -123,8 +112,8 @@
         },50);
          
     }
-
     $: anyFilter = hideEmpty || filtering || filteringAssets || balanceFilter;
+    /* ---------- END FILTERS ---------- */
 
     let drag_index = null;
     let drop_index = null;
@@ -208,6 +197,8 @@
 {#if $AccountsInterface.objects.accounts.length > 0}
     <div class="d-flex flex-row align-items-center mb-{$device.mobile ? "4" : "3"} gap-3" class:dashSettings={dashSettings}>
 
+        <!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
+
         <Device type="desktop,tablet">
             <div class="d-flex flex-column flex-wrap">
                 <h5 class:mb0={anyFilter}>My Accounts</h5>
@@ -271,7 +262,7 @@
                         <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span>
                         <div class="d-flex flex-row gap-2 px-3 mt-2">
                             <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
-                            <Input size="sm" className="w100" format="currency" bind:valueUnmasked={balanceFilterAmount} bind:this={balanceFilterRef} onInput={handleBalanceFilter} />
+                            <Input size="sm" className="w100" format="currency" placeholder="Amount..." bind:valueUnmasked={balanceFilterAmount} bind:this={balanceFilterRef} onInput={handleBalanceFilter} />
                         </div>
                         <Checkbox text="Remember Filters (coming soon)" className="AlignCenter mt-3" size="sm" disabled />
                     </Context>
@@ -298,8 +289,7 @@
 
     </div>
 
-
-
+    <!-- LIST OF ACCOUNTS-->
 
     {#if $AccountsInterface.objects.accounts.length > 0}
         <div class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
@@ -353,7 +343,7 @@
                                         {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
                                     </span>
                                 {/if}
-                                <Link text="{a.displayName}" kind="" className="t-6 fs100 mfs90 lh-sm" onClick={()=>depositIntoAccount(a.address)} />
+                                <Link text="{a.displayName}" kind="" className="t-6 fs100 mfs90 lh-sm" onClick={()=>core.details(a)} />
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
                                     <div class="d-flex flex-row align-items-center gap-x-2 acc_balance {accountSmallList ? "ms-auto" : ""}">
                                         <span class="fs120 mfs100 t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
@@ -375,7 +365,7 @@
                                 <Context className="ms-auto" items={[
                                     {text: "Account Activity", value: "0", onClick: () => accountActivity(a.address)},
                                     a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
-                                    a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => depositIntoAccount(a.address)} : null,
+                                    a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(a)} : null,
                                     a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
                                     a.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
                                     {},
@@ -441,6 +431,10 @@
     <WalletLoader width="100%" />
     <WalletLoader width="100%" />
     <WalletLoader width="100%" />
+{/if}
+
+{#if $AccountsInterface.objects.details}
+<AccountDetails open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={core.detailsClose} />
 {/if}
 
 <style>
