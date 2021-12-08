@@ -127,7 +127,7 @@
         look = "crystal"
         kind = "default round";
     }
-
+    
     /* document event to detect clicks outside element, will close context menu */
     const documentClick = event => {
         // if ( (event.target && ref) && event.target.classList.contains("bbModal") && !event.target.classList.contains("OBox") && !event.target.closest(".OBox")){

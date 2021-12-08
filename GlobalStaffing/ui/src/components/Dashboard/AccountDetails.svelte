@@ -29,6 +29,7 @@
     open={open}
     data={data}
     width=1000
+    kind="crystal"
     {...$$restProps}
     on:close={()=> dispatch("close")}
 >
@@ -137,16 +138,20 @@
                                     </div>
                             {/each}
 
-                            <Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 dAlignCenter" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+                            <Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
 
                         </div>
                     {:else}
-                        <span>No Recent Transactions</span>
-                        <Button text="View All Transactions" />
+                        <h6 class="mb-4">Recent Activity</h6>
+                        <div class="b-r bg-default text-center p-3">
+                            <span class="db text-center t-i mb-2">No Recent Activity</span>
+                            <Button text="View All Transactions" size="md" className="btn-md-sm" icon="graph" kind="white round btn-w1" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+                        </div>
                     {/if}
                 </div>
                 <div class="col col-12 col-md-4">
                     <h6 class="mb-4">Recent Recipients</h6>
+                    <p class="text-muted">Feature Coming Soon.</p>
                     <Button text="Make New Payment" size="md" icon="transaction" kind="primary round btn-w1 w100" onClick={()=>location.replace("/Pay/Bill")} />
                 </div>
             </div>

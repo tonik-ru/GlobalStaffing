@@ -8,6 +8,7 @@
     export let data = [];
     export let width = 900;
     export let actionText = "";
+    export let kind = "full"
 
     const dispatch = createEventDispatcher();
    
@@ -21,7 +22,7 @@
         this={Modal}
         title={title}
         width={width}
-        kind="crystal"
+        kind={kind}
         actionText={actionText ? actionText : undefined}
         message= {!actionText ? true : undefined}
         singleAction= {!actionText ? true : undefined}

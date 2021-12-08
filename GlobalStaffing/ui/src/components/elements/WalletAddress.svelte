@@ -7,7 +7,7 @@
 
 <script lang="ts">
 
-  import { Button, Device} from '../../services/elements';
+  import { Button} from '../../services/elements';
   import {device} from '../../services/utilities/general';
   import {truncate} from '../../services/utilities/format'
   export let address = "";
