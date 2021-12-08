@@ -23,6 +23,7 @@ import Phone from './../components/elements/Phone.svelte';
 import Image from './../components/elements/Image.svelte';
 import Progress from './../components/elements/Progress.svelte';
 import Daterange from './../components/elements/Daterange.svelte';
+import BottomSheet from './../components/elements/BottomSheet.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -57,5 +58,6 @@ export {
     Phone,
     Image,
     Progress,
-    Daterange
+    Daterange,
+    BottomSheet
 };

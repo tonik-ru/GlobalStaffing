@@ -30,12 +30,14 @@
       onBackdropTap: () => destroyPane(),
       onDidDismiss: () => destroyPane(),
     });
-
-    showPane();
-  })
+  });
 
   const showPane = () => {
     myPane.present({animate: true});
+  }
+
+  $: if (open) {
+    showPane();
   }
 
   const destroyPane = () => {
@@ -59,7 +61,6 @@
     .cupertino-pane {
         margin: 5px;
         padding: 10px;
-        background-color: rgb(216, 216, 230);
         border-radius: 15px;
         /* height: 100%;  */
     }

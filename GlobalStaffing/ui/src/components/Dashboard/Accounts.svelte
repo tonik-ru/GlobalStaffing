@@ -155,6 +155,8 @@
         }
     }
 
+    let openBS = false;
+
 </script>
 
 {#if $AccountsInterface.objects.accounts.length > 0}
