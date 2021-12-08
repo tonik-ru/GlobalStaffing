@@ -337,7 +337,8 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function ProcessTransferRequest(tr As WalletTransferRequest) As Task
-        Logger.Log($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
+        Dim logId = Guid.NewGuid().ToString()
+        Logger.Log($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}", logId)
 
         Dim reader = New AppSettingsReader()
         Dim customerId = ReservePoolMgr.GetConsolidationCustomerId()
@@ -417,7 +418,7 @@ Public Class ReserveHandler
 
         'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
 
-        Logger.Log($"ReserveHandler.ProcessTransferRequest.Done", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} created CTX: {ctxId}, txid: {txId}")
+        Logger.Log($"ReserveHandler.ProcessTransferRequest.Done", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} created CTX: {ctxId}, txid: {txId}", logId)
     End Function
 
     Private Function ConsolidationRuleMeetsConditions(p As ReservePool, reserveRule As ReserveRule, cWallet As ReserveWallet, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal) As Boolean
@@ -453,7 +454,7 @@ Public Class ReserveHandler
             End If
         End If
 
-        If rcr.ConditionType = eConsolidationConditionType.CheckConsolidationWallet AndAlso reserveRule.TargetBalanceCoin Then
+        If rcr.ConditionType = eConsolidationConditionType.CheckConsolidationWallet AndAlso reserveRule.TargetBalanceCoin > 0 Then
             Dim balancePercentOfTarget = (cWallet.Balance + collectedAmount) / reserveRule.TargetBalanceCoin * 100
             If balancePercentOfTarget < rcr.BalancePercent AndAlso w.Balance > rcr.MinAmountCoin AndAlso gasFeePercent < rcr.GasPricePercent Then
                 Return True
@@ -595,7 +596,7 @@ Public Class ReserveHandler
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountRequired)
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
-                Logger.Log("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
+                Logger.Log("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}", Guid.NewGuid().ToString())
                 Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
                 Return 0
             End If
@@ -624,7 +625,7 @@ Public Class ReserveHandler
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountRequired)
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
-                Logger.Log("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
+                Logger.Log("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}", Guid.NewGuid().ToString())
                 Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
                 Return 0
             End If
