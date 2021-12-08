@@ -366,7 +366,7 @@ Public Class SiteMaster
             If SessionBasket.IsLocalAccess Then
                 cacheVersion = "?v=" & rndNum
             Else
-                cacheVersion = "?v=121121"
+                cacheVersion = "?v=121122"
             End If
 
             'top
