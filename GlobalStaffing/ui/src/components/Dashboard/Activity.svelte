@@ -81,7 +81,7 @@
                                         {/if}
                                     </span>
                                 </div>
-                                <span class="fs90 t-6 ms-auto flex-1">{FormatString.Currency(p.toAmountFiat)}</span>
+                                <span class="fs90 t-6 ms-auto flex-1">{p.outgoing ? "-" : ""}{FormatString.Currency(p.toAmountFiat)}</span>
                                 
                             </div>
     
