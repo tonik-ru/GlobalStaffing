@@ -1,29 +1,25 @@
 <script lang="ts">
 
     import PageEmpty from '../modals/PageEmpty.svelte'
-    import {SvgIcon, Label, Button, DataGrid} from '../../services/elements'
+    import {SvgIcon, Label, Button, Progress} from '../../services/elements'
     import {FormatString} from '../../services/utilities/format'
     import { createEventDispatcher } from 'svelte'; 
     import QR from '../Invoices/QR.svelte'
     import fetch from '../../services/utilities/fetch'
+    import {Transactions, AccountsInterface} from './services'
 
     export let open = false;
     export let data = undefined;
 
+    const core = new Transactions;
     const dispatch = createEventDispatcher();
 
-    let promise = Promise.resolve([]);
-    const activity = async () => {
-        let toDate = new Date();
-        let fromDate = new Date();
-        fromDate = new Date(fromDate.setDate( toDate.getDate() - 20 ));
-        let activites = await fetch.POSTJSONSILENT("GetTransactions", {walletAddress:data.address, fromDate: fromDate, toDate:toDate });
-        let acData = activites.json();
-        if (activites.ok) {
-            return acData;
-        }
+    let promise = Promise.resolve(undefined);
+    const activity = async (walletAddress) => {
+        let a = await core.accountDetailsGetTransactions(walletAddress);
+        return await a;
     }
-    promise = activity();
+    promise = activity(data.address)
 
 </script>
 
@@ -41,7 +37,7 @@
         <div class="d-flex i-vc justify-content-between gap-1 w100">
             <div class="d-flex i-vc justify-content-center gap-4">
                 <div class="d-flex flex-column align-items-center bg-white p-3 b-r ss">
-                    <QR value={data.address} size="150"/>
+                    <QR value={data.address} size="150" title="{data.name}" text="Deposit {data.coinCode} only!"/>
                     <span class="fs90">Deposit <span class="t-6">{data.coinCode}</span> only!</span>
                 </div>
                 <div>
@@ -58,7 +54,7 @@
             </div>
         </div>
         <div class="d-flex justify-content-start flex-column gap-2">
-            <Button text="Account Transactions" size="sm" icon="transaction" kind="default round btn-w1" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+            <Button text="Account Transactions" size="sm" icon="graph" kind="default round btn-w1" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
             {#if data.isBB}
                 <Button text="Internal Blockchain" size="sm" icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
             {/if}
@@ -70,13 +66,57 @@
         loading
     {:then activities}
         <div class="recent">
-            {#if activities.length > 0}
-                <div class="row g-5">
-                    <div class="col col-8">
+            <div class="row g-5">
+                <div class="col col-12 col-md-8">
+                    {#if activities.recent.length > 0 || activities.pending.length > 0}
                         <h6 class="mb-4">Recent Activity</h6>
                         <div class="d-flex flex-column gap-2">
-                            {#each activities as activity}
-                                <div class="br-100 bg-default px-4 py-2 flex-column ">
+
+                            {#if activities.pending.length > 0}
+                                <Label text="Pending Transactions" />
+                            {/if}
+
+                            {#each activities.pending as activity}
+                                <div class="trans_p d-flex b-r bg-default px-3 py-2 flex-column" >
+                                    <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
+            
+                                        <div class="d-flex flex-column w100">
+                                            <div class="lh-1 mb-1">
+                                                <span class="text-muted fs80 lh-1">{FormatString.Date(activity.createDate)}</span>
+                                                <!-- <span class="text-muted fs80 lh-1"> | {activity.Account.name}</span> -->
+                                            </div>
+                                            <span class="fs90 t-4 lh-1">
+                                                {activity.name}
+                                                {#if activity.description}
+                                                    {activity.description}
+                                                {/if}
+                                            </span>
+                                        </div>
+                                        <span class="fs90 t-6 ms-auto flex-1">{activity.outgoing ? "-" : ""}{FormatString.Currency(activity.toAmountFiat)}</span>
+                                        
+                                    </div>
+            
+                                    <Progress className="mt-2 mb-2" progress={
+                                        activity.processStateText.toLowerCase() == "cancelling" ? 75 : 25 ||
+                                        activity.processStateText.toLowerCase() == "Waiting Admin Confirmation" ? 50 : 25
+                                    }/>
+            
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fs90 text-muted">Status: <span class="t-6">{activity.processStateText}</span></span>
+                                        {#if activity.allowCancel}
+                                            <Button icon="close" text="Cancel" kind="danger round" size="xs" onClick={()=>core.cancelTransaction(activity.ID)} />
+                                        {/if}
+                                    </div>
+            
+                                </div>
+                            {/each}
+
+                            {#if activities.recent.length > 0}
+                                <Label text="Recent Transactions" className="mt-3"/>
+                            {/if}
+
+                            {#each activities.recent as activity}
+                                <div class="b-r bg-default px-3 py-2 flex-column">
                                         <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
                 
                                             <div class="d-flex flex-column w100">
@@ -96,16 +136,20 @@
                                         </div>
                                     </div>
                             {/each}
+
+                            <Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 AlignCenter" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+
                         </div>
-                    </div>
-                    <div class="col col-4">
-                        <h6 class="mb-4">Recent Recipients</h6>
-                    </div>
+                    {:else}
+                        <span>No Recent Transactions</span>
+                        <Button text="View All Transactions" />
+                    {/if}
                 </div>
-            {:else}
-                <span>No Recent Transactions</span>
-                <Button text="View All Transactions" />
-            {/if}
+                <div class="col col-12 col-md-4">
+                    <h6 class="mb-4">Recent Recipients</h6>
+                    <Button text="Make New Payment" size="md" icon="transaction" kind="primary round btn-w1 w100" onClick={()=>location.replace("/Pay/Bill")} />
+                </div>
+            </div>
         </div>
     {:catch error}
         <p style="color: red">{error.message}</p>

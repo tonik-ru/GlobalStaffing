@@ -586,6 +586,7 @@
     <Content Include="ui\src\content\icons\gear-full.svg" />
     <Content Include="ui\src\content\icons\gift-full.svg" />
     <Content Include="ui\src\content\icons\giftcards.svg" />
+    <Content Include="ui\src\content\icons\graph.svg" />
     <Content Include="ui\src\content\icons\heart-o.svg" />
     <Content Include="ui\src\content\icons\heart.svg" />
     <Content Include="ui\src\content\icons\help-circled-1.svg" />

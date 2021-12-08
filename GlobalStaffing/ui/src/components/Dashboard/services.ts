@@ -13,7 +13,13 @@ const AccountsMethods = {
         availableAssets: [],
         accountsTotal: 0,
         details: false,
-        detailsData :undefined,
+        detailsData: undefined,
+        transactions: {
+            processed : false,
+            recent: [],
+            pending: [],
+            transactionsExist: false
+        }
     }
 }
 export const AccountsInterface = writable(clone(AccountsMethods));
@@ -107,3 +113,55 @@ export class Accounts {
 
 }
 
+export class Transactions {
+
+    getTransactions = async (walletAddress?) => {
+        let toDate, fromDate;
+        let tObject = {recent: [], pending: [], transactionsExist: false, processed: false};
+        if (walletAddress) {
+            toDate = new Date();
+            fromDate = new Date();
+            fromDate = new Date(fromDate.setDate( toDate.getDate() - 20 ));
+        }
+        let sendObj: object = walletAddress ? { walletAddress: walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
+        const request = await fetch.POSTJSONSILENT("GetTransactions", sendObj);
+        let transactions = []
+        if (request.ok) {
+            transactions = await request.json();
+            tObject.recent = [];
+            tObject.pending = [];
+            tObject.transactionsExist = false;
+            // parsedData = false;
+            for (let transaction of transactions) {
+                if (transaction.processState === 0 || transaction.processState === 1) {
+                    tObject.pending.push(transaction);
+                } else {
+                    tObject.recent.push(transaction);
+                }
+            }
+            tObject.transactionsExist = transactions.length > 0 ? true : false;
+            tObject.processed = true;
+            return tObject;
+            // parsedData = true;
+        } else {
+            return undefined;
+        }
+    }
+
+    dashboardRecentTransactions = async () => {
+        let transactions = await this.getTransactions();
+        updateAccounts.objects("transactions", transactions);
+	}
+    cancelTransaction = async (id) => {
+        const request = await fetch.POSTJSONSILENT("SaveTransaction", {ID: id, Cancel:true});
+        if (request.ok) {
+            this.dashboardRecentTransactions()
+        }
+    }
+
+    accountDetailsGetTransactions = async (wallet) => {
+        let transactions = await this.getTransactions(wallet);
+        updateAccounts.objects("transactions", transactions);
+        return transactions;
+	}
+}

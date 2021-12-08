@@ -6,39 +6,15 @@
 	import {FormatString} from '../../services/utilities/format';
 	import {hover} from '../../services/utilities/general';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+    import {Transactions, AccountsInterface} from './services'
 
-	let transactions;
-    let recent = [];
-    let pending = [];
+    const core = new Transactions;
 	let data = new Data();
-    let parsedData = false;
-    let transactionsExist = false;
 
-	const getTransactions = async () => {
-		const request = await fetch.POSTJSONSILENT("GetTransactions", {recentOnly:true});
-        if (request.ok) {
-            transactions = await request.json();
-            recent = [];
-            pending = [];
-            transactionsExist = false;
-            parsedData = false;
-            for (let transaction of transactions) {
-                if (transaction.processState === 0 || transaction.processState === 1) {
-                    pending.push(transaction);
-                } else {
-                    recent.push(transaction);
-                }
-            }
-            transactionsExist = transactions.length > 0 ? true : false;
-            parsedData = true;
-        }
-	}
-	
-	getTransactions();
+	core.dashboardRecentTransactions();
 
     $: if ($balanceChange) {
-        debugger
-        getTransactions();
+        core.dashboardRecentTransactions();
     }
     
     let showMoreTransactions = false;
@@ -49,23 +25,17 @@
         }
         
     }
-    
-    const cancelTransaction = async (id) => {
-        const request = await fetch.POSTJSONSILENT("SaveTransaction", {ID: id, Cancel:true});
-        if (request.ok) {
-            getTransactions()
-        }
-    }
+
 
 </script>
 
 <div id="rcTr" class="mb-4">
-    {#if parsedData}
-        {#if transactionsExist}
-            {#if pending.length > 0}
+    {#if $AccountsInterface.objects.transactions.processed}
+        {#if $AccountsInterface.objects.transactions.transactionsExist}
+            {#if $AccountsInterface.objects.transactions.pending.length > 0}
                 <span class="t-6 mb-2 dt w100">Pending Transactions</span>
                 <div class="d-flex flex-column gap-2 mb-4">
-                    {#each pending as p}
+                    {#each $AccountsInterface.objects.transactions.pending as p}
                         <div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column " use:hover >
                             <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
     
@@ -93,22 +63,22 @@
                             <div class="d-flex justify-content-between align-items-center transactionExtras">
                                 <span class="fs90 text-muted">Status: <span class="t-6">{p.processStateText}</span></span>
                                 {#if p.allowCancel}
-                                    <Button icon="close" text="Cancel" kind="danger round" size="xs" onClick={()=>cancelTransaction(p.ID)} />
+                                    <Button icon="close" text="Cancel" kind="danger round" size="xs" onClick={()=>core.cancelTransaction(p.ID)} />
                                 {/if}
                             </div>
     
                         </div>
                     {/each}
-                    {#if recent.length == 0}
+                    {#if $AccountsInterface.objects.transactions.recent.length == 0}
                     <Button text="See All Transactions" kind="default round" onClick={openTransactions} />
                     {/if}
                 </div>
             {/if}
     
-            {#if recent.length > 0}
+            {#if $AccountsInterface.objects.transactions.recent.length > 0}
                 <span class="t-6 mb-2 dt w100">Recent Transactions</span>
                 <div class="d-flex flex-column gap-2 mb-4">
-                    {#each recent as p,i}
+                    {#each $AccountsInterface.objects.transactions.recent as p,i}
                         <div class="{i > 4 && !showMoreTransactions ? "d-none" : "d-flex"} br-100 bg-default px-4 py-2 flex-column ">
                             <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
     
@@ -129,7 +99,7 @@
                             </div>
                         </div>
                     {/each}
-                    {#if recent.length > 4}
+                    {#if $AccountsInterface.objects.transactions.recent.length > 4}
                         {#if !showMoreTransactions}
                             <Button text="Show More" kind="default round" onClick={()=>showMoreTransactions = true} />
                         {:else}
