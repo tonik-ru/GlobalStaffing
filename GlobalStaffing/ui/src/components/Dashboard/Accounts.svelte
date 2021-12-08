@@ -11,21 +11,37 @@
     import Sortable from 'sortablejs';
 
     let core = new Accounts;
-	
+	let _sortable;
+
     onMount(()=> {
         core.getAccounts();
 
         setTimeout(() => {
             var el = document.getElementById('accountsList');
-            if(el){
-                Sortable.create(el, {
+            if(el){                
+                if(typeof _sortable !== 'undefined'){
+                    _sortable.destroy();
+                }
+
+                _sortable = Sortable.create(el, {
                     animation: 150,
                     delay: 80,
                     delayOnTouchOnly: true,
-                    onSort: (el) => {
-                        sortAccounts(el);
+                    dataIdAttr: 'data-id',
+                    onSort: () => {
+                        let ids = _sortable.toArray() || [];
+                        if(ids.length > 0){
+                            core.sortAccounts(ids);
+                        }
                     },
+                    // these are not working
+                    scroll: true, // Enable the plugin. Can be HTMLElement.
+                    forceAutoscrollFallback: true, // force autoscroll plugin to enable even when native browser autoscroll is available
+                    scrollSensitivity: 30,
+                    scrollSpeed: 10,
+                    bubbleScroll: true
                 });
+
             }
         }, 50)
     })
@@ -136,17 +152,6 @@
             location.replace(`Transactions?w=${id}`);
         } else {
             location.replace(`/Transactions`);
-        }
-    }
-
-    const sortAccounts = (element) => {
-        let ids = [];
-        if(element){
-            let items = element.target.querySelectorAll('#accountItem');
-            for (let i = 0; i < items.length; i++) {
-                ids.push(items[i].getAttribute("data-id"));
-            }
-            core.sortAccounts(ids);
         }
     }
 
