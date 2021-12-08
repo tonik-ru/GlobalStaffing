@@ -8,17 +8,26 @@
     import {Accounts, updateAccounts} from './services'
     import { onMount } from 'svelte';
     import AccountDetails from './AccountDetails.svelte'
-    
+    import Sortable from 'sortablejs';
+
     let core = new Accounts;
-    
-    if($device.mobile){
-        import ('../../services/misc/moduleTouchDrag').then(imports => {
-            // do nothing, only import
-        })
-    }
 	
     onMount(()=> {
         core.getAccounts();
+
+        setTimeout(() => {
+            var el = document.getElementById('accountsList');
+            if(el){
+                Sortable.create(el, {
+                    animation: 150,
+                    delay: 80,
+                    delayOnTouchOnly: true,
+                    onSort: (el) => {
+                        sortAccounts(el);
+                    },
+                });
+            }
+        }, 50)
     })
 
     
@@ -115,68 +124,6 @@
     $: anyFilter = hideEmpty || filtering || filteringAssets || balanceFilter;
     /* ---------- END FILTERS ---------- */
 
-    let drag_index = null;
-    let drop_index = null;
-
-    const dragstart = (event, i) => {
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.dropEffect = 'move';
-        drag_index = i;
-    }
-
-    const dragover = (event, i, element_id) => {
-        event.preventDefault();
-        let element = document.querySelector("div[data-id='"+element_id+"']");
-        element.classList.add("dragover");
-
-        if(drag_index || drag_index === 0) {
-            drop_index = i;
-        }
-    }
-
-    const drop = (event) => {
-        event.dataTransfer.dropEffect = 'move';
-        let accounts = $AccountsInterface.objects.accounts;
-
-        if (drag_index != drop_index && drop_index != null) {            
-            let temp = accounts.splice(drag_index, 1)[0];
-            accounts.splice(drop_index, 0, temp);
-            accounts = accounts;
-            
-            drag_index = null;
-            drop_index = null;
-            core.sortAccounts(accounts);
-            updateAccounts.objects("accounts", accounts);
-            return;
-        }
-
-        drag_index = null;
-        drop_index = null;
-    }
-
-    const dragleave = (event, element_id) => {
-        event.preventDefault();
-
-        let element = document.querySelector("div[data-id='"+element_id+"']");
-        element.classList.remove("dragover");
-        return;
-    }
-
-    const dragend = (event) => {
-        event.preventDefault();
-
-        let element = document.querySelectorAll(".account-item");
-        element.forEach(element => {
-            element.classList.remove("dragover");            
-        });
-
-        if(drop_index || drop_index == 0){
-            drag_index = null;
-            drop_index = null;        
-            return;
-        }
-    }
-
     const showRecentTransactions = () => {
         let recentTransactionSection = document.getElementById("rcTr");
         if (recentTransactionSection) {
@@ -189,6 +136,17 @@
             location.replace(`Transactions?w=${id}`);
         } else {
             location.replace(`/Transactions`);
+        }
+    }
+
+    const sortAccounts = (element) => {
+        let ids = [];
+        if(element){
+            let items = element.target.querySelectorAll('#accountItem');
+            for (let i = 0; i < items.length; i++) {
+                ids.push(items[i].getAttribute("data-id"));
+            }
+            core.sortAccounts(ids);
         }
     }
 
@@ -292,7 +250,7 @@
     <!-- LIST OF ACCOUNTS-->
 
     {#if $AccountsInterface.objects.accounts.length > 0}
-        <div class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
+        <div id="accountsList" class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
             {#each $AccountsInterface.objects.accounts as a, i (i)}
                 {#if
                     (a.favorite || dashSettings || (a.typeAccount == "checking" || a.typeAccount == "rewardsaccount") ) &&
@@ -317,15 +275,9 @@
                     ))
                 }
                     
-                    <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item"
+                    <div id="accountItem" data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item"
                         class:isBB={a.isBB}
                         class:minimal={dashSettings && accountSmallList}
-                        draggable="{dashSettings}"
-                        on:dragstart={ event => dragstart(event, i) }
-                        on:dragend={ dragend }
-                        on:dragover={ event => dragover(event, i, a.id) }
-                        on:dragleave={ event => dragleave(event, a.id) }
-                        on:drop={ drop }
                         
                         >
                         <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i w100 justify-content-start">
@@ -438,12 +390,6 @@
 {/if}
 
 <style>
-    :global(.dragover){
-        margin-top: 6px;
-        transition: .3s linear;
-        background-color: #f8f8f8 !important;
-        transform: scale(1.02);   
-    }
 
     .account_w:not(.isBB) .acc_i_c {width: 40px; height:40px; text-align: center; background-color:#51b938;}
     /* :global(.acc_i_c svg) {width:100% !important;} */
@@ -456,8 +402,6 @@
     :global(.account_w.isBB .acc_i_c svg)  {width:40px; height:40px;}
     :global(.bbCoinBadge) {padding:3px 6px !important;}
     :global(.bbCoinBolt) {width:10px !important; height:10px !important;}
-
-    div[draggable="true"] {cursor: grab;}
 
     .dashScope { background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
     :global(.dashScope .gs_cm_item.active) { position: relative; padding-left: 42px; }

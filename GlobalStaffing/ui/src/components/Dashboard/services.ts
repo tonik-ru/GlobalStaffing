@@ -86,10 +86,7 @@ export class Accounts {
     }
 
     sortAccounts = async (accounts) => {
-        let ids = [];
-        accounts && accounts.forEach(a => {
-            ids.push(a.id)
-        })
+        let ids = accounts.length ? accounts : [];
         await fetch.POSTJSONSILENT("saveAccountSortOrder", { IDs: ids });
         data.remove("getAccounts");
     }
