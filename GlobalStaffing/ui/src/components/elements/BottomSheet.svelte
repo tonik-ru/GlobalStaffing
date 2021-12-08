@@ -2,11 +2,13 @@
     BBA Bottom Sheet
     Developer: Kawsar Ahmed
     Example of use:
+      {#if open}
         <BottomSheet bind:open title="here title">
-				<div>
-					Slotted content here
-				</div>
-			</BottomSheet>
+          <div>
+            Slotted content here
+          </div>
+        </BottomSheet>
+      {/if}
 -->
 
 <script lang="ts">
@@ -59,6 +61,7 @@
         padding: 10px;
         background-color: rgb(216, 216, 230);
         border-radius: 15px;
+        /* height: 100%;  */
     }
     :global(.cupertino-pane-wrapper .destroy-button) {
       top: 20px !important;
