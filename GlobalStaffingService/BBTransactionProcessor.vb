@@ -246,6 +246,7 @@ Public Class BBTransactionProcessor
                                 pList.Clear()
                                 pList.Add(New SqlParameter("@id", rows(0)("id")))
                                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                pList.Add(New SqlParameter("@opTxId", result.TxId))
                                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
                             ElseIf result.IsFinished AndAlso Not result.IsSuccessful Then
                                 pList.Clear()
@@ -279,6 +280,7 @@ Public Class BBTransactionProcessor
                                 pList.Clear()
                                 pList.Add(New SqlParameter("@id", rows(0)("id")))
                                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                pList.Add(New SqlParameter("@opTxId", result.TxId))
                                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
                             ElseIf result.IsFinished AndAlso Not result.IsSuccessful Then
                                 pList.Clear()
@@ -500,6 +502,7 @@ Public Class BBTransactionProcessor
                                         pList.Clear()
                                         pList.Add(New SqlParameter("@id", DT.Rows(0)("id")))
                                         pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                        pList.Add(New SqlParameter("@opTxId", result.TxId))
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
                                     End If
 

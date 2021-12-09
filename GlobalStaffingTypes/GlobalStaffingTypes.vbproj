@@ -103,6 +103,7 @@
     <Compile Include="Accounting\AccountingRegisterItem.vb" />
     <Compile Include="BalanceTracker.vb" />
     <Compile Include="BalanceTrackerEntry.vb" />
+    <Compile Include="BBCoinBook.vb" />
     <Compile Include="BBwallet.vb" />
     <Compile Include="Coin.vb" />
     <Compile Include="Common.vb" />

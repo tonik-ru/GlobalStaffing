@@ -2,6 +2,7 @@
 Imports System.Data.SqlClient
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 
 <WorkingPeriod(60)>
@@ -154,8 +155,8 @@ Public Class IncomingTransactionHandler
 
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
-                    If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = T.From.ToLower Then Continue For
-                    If T.From = "0x0000000000000000000000000000000000000000" Then Continue For ' exclude coin mints
+                    Dim isValidTE = Await IsValidTransferEvent(T, refAddr)
+                    If Not isValidTE Then Continue For
 
                     Dim taskID As Integer = 0
 
@@ -391,6 +392,41 @@ Public Class IncomingTransactionHandler
             startBlock = endblock + 1
         End While
         Return endblock
+    End Function
+
+    Private Async Function IsValidTransferEvent(t As TransferEvent, refAddr As String) As Task(Of Boolean)
+        If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = t.From.ToLower Then Return False
+        If t.From <> "0x0000000000000000000000000000000000000000" Then Return True
+
+        'this is mint
+        Dim bbBook = Await FindBBCoinBookByOpTxId(t.TxID)
+        If bbBook Is Nothing Then
+            Logger.Log("IncomingTransactionHandler.runAsync", $"bbCoinBook not found. TxId: {t.TxID}, customerID: { CustomerID}", Guid.NewGuid().ToString())
+            Return False
+        End If
+
+        'initial mint?
+        If bbBook.ParentTransactionID Is Nothing Then Return True
+
+        Dim tx = Await FindTransactionById(bbBook.ParentTransactionID, CustomerID)
+        'if we didnt get tx by id, this means that tx belongs to a different customer
+        If tx Is Nothing Then Return True
+        'this check is redundant, but leave it here
+        If tx.CustomerID = CustomerID Then Return False
+
+        Return True
+    End Function
+
+    Private Async Function FindBBCoinBookByOpTxId(opTxId As String) As Task(Of BBCoinBook)
+        Dim pl = ParametersList.Create("opTxId", opTxId)
+        Dim r = Await DB.ExecuteListAsync(Of BBCoinBook)(CN, "spGetBBCoinBook", pl.ToArray())
+        Return r.FirstOrDefault()
+    End Function
+
+    Private Async Function FindTransactionById(id As Integer, customerId As Integer) As Task(Of Transaction)
+        Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("id", id).Add("customerID", customerId).Add("type", -1).ToArray()).ConfigureAwait(False)
+        Dim tx = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).FirstOrDefault()
+        Return tx
     End Function
 
     Private Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task

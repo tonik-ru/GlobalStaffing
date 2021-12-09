@@ -1,4 +1,5 @@
 ﻿Imports System.Net
+Imports System.Net.Http
 Imports System.Numerics
 Imports System.Threading
 Imports BitcoreClient
@@ -78,10 +79,10 @@ Public Class Bitcoin
 
         Dim url = InsightUrl + "address/" + address + "?unspent=true&limit=100000"
         Dim jsonUtxo As String = Nothing
-        Using wc As New WebClient()
+        Using wc As New HttpClient()
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                jsonUtxo = Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                jsonUtxo = Await wc.GetStringAsync(url).ConfigureAwait(False)
             Finally
                 NodeAccessLimit.Release(1)
             End Try
