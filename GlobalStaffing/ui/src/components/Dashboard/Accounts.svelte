@@ -160,9 +160,8 @@
 </script>
 
 {#if $AccountsInterface.objects.accounts.length > 0}
+    <!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
     <div class="d-flex flex-row align-items-center mb-{$device.mobile ? "4" : "3"} gap-3" class:dashSettings={dashSettings}>
-
-        <!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
 
         <Device type="desktop,tablet">
             <div class="d-flex flex-column flex-wrap">
@@ -248,7 +247,6 @@
                     </div>
                 </Button>
             </Device>
-
         </div>
 
 
@@ -381,6 +379,12 @@
                                 {/if}
                             </div>
                         {/if}
+                        
+                        <!-- additional action buttons -->
+                        <!-- <div class="d-flex">
+                            <Button text=""/>
+                        </div> -->
+
                     </div>
                 {/if}
             {/each}
