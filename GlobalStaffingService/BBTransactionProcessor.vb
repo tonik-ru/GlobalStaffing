@@ -219,7 +219,7 @@ Public Class BBTransactionProcessor
                         pL.Add(New SqlParameter("@customerID", T.CustomerID))
                         pL.Add(New SqlParameter("@parentTransactionID", T.id))
                         pL.Add(New SqlParameter("@txID", T.txIDBB))
-                        Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBookV2", pL.ToArray).ConfigureAwait(False)
+                        Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pL.ToArray).ConfigureAwait(False)
                         Dim rows = dtBook.Select("opCode=1")
                         Dim mintDone As Boolean = False, burnDone As Boolean = False
                         If rows.Length = 0 Then

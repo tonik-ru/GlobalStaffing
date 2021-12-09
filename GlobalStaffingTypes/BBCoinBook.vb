@@ -10,6 +10,7 @@ Public Class BBCoinBook
     Public Property Amount As Decimal?
     Public Property TaskID As Integer?
     Public Property TxID As String
+    Public Property opTxID As String
     Public Property UpdateDate As DateTime?
     Public Property ConfirmStatus As Byte?
     Public Property ParentTransactionID As Integer?
@@ -32,5 +33,6 @@ Public Class BBCoinBook
         UpdateDate = r.Field(Of DateTime?)("updateDate")
         ConfirmStatus = r.Field(Of Byte?)("confirmStatus")
         ParentTransactionID = r.Field(Of Integer?)("parentTransactionID")
+        opTxID = r.Field(Of String)("opTxId")
     End Sub
 End Class
