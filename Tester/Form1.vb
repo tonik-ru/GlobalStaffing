@@ -157,38 +157,16 @@ Public Class Form1
         'Await GlobalStaffingService.FloatingWalletHandler.RunAsync()
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
-<<<<<<< .mine
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.InvoicePaymentMapper))
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 27)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 5)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
-||||||| .r2909
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.InvoicePaymentMapper))
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 27)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 5)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
-=======
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 5)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 32)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
->>>>>>> .r2992
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 2)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
-<<<<<<< .mine
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 18)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 59)
-||||||| .r2909
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 18)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 59)
-=======
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 172)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 40)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 181)
->>>>>>> .r2992
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 172)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 121)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
@@ -199,7 +177,7 @@ Public Class Form1
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
 
-        'Await ConsistencyCheckingHandler.CheckCustomer(9, #9/1/2021#).ConfigureAwait(False)  '40,41,46,59,60,85,87
+        Await ConsistencyCheckingHandler.CheckCustomer(40, #10/1/2021#).ConfigureAwait(False)  '40,41,46,59,60,85,87
         'GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(12603).ConfigureAwait(False).GetAwaiter.GetResult()
         'spgetsubtransactions 41819
     End Sub
@@ -226,28 +204,26 @@ Public Class Form1
         Try
 
             Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+            'Dim coin As New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6, .Network = "ETH"}
+            'Dim coin As New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6, .Network = "ETH"}
+            'Dim coin as New CryptoCoin With {.CoinCode = "BTC", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "BTC"}
+            Dim coin As New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18, .Network = "ETH"}
 
-            Dim keyID = "d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve"
+            Dim keyID = "GKlTcQsIJMQOE+pNLtZ/VIjVHmLX0xcu87kc/UdXr6cNHCWXzPgtg7rPFEV9Fs8ARjonHa9GChqu7OVftvnCU+bO7bOzb55g7Rtz/Dg5UAmaXQnVFqmRJ6pmg9B8RLY0JW0eWFv6YuY7tG4KB4mDRg=="
+            'Dim keyID = "woYR6ioBUI0YN9jibbqo+LugBRIj27egcRfu97kH6FA+fa/s3LTk3Gt9uuBbCMKHAsAlw17bHVKaLJZakrA1C5k8QBrv664rmFUx5nZiKn4KNyhUdhuOkNU2mKdso6LOaGnNGxWybcEIAaE/PbCyRX0cl0f3oEo29SPvNeTnMtk="
             ''Dim signerKeyID = "FUl4EuKP1vUu1B5ZSyj1foftSXKaJLIxd2d6H2KdiwGRlvKRWCmxfihfbdcBJ5kIbPqpLrL3qPX3EKtl8OTqCxnzk+rDjeXAJQJhsbE3QfX75RbbqD/mfzDIYsTRZCf4CMEQggO5R8e2q1OrKbSOML9BKbr1M/1hB38ss2IapjxO8gGAuQj8AcZTwwptIFIr"
-            Dim toAddress = "0xE0a4C097a3c82baB66e90aad29559245F84FD36E"
-            Dim amount = 0.05
-            Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 18))
+
+            Dim toAddress = "0x2468705A36B2256fA4936d9536759B31d8D7B700"
+            Dim amount As Decimal = 0.02
+            Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, coin.Decimals))
             Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
             ''Dim sK = Await Common.GetVaultStringAsync(signerKeyID).ConfigureAwait(False)
             'Dim pK = ""
             Dim sK As String = Nothing
             Dim from = EthBase.GetWalletAddress(pK)
-            ''Dim from = "0x8Da7E4397c10715e6DcbF702832Bfc615d2606D7"
-            ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-            ''                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-            ''                                      coinAmount, "average",nothing).ConfigureAwait(False)
-            'Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(from, pK, sK, toAddress,
-            '                                  New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-            '                                  coinAmount, "fast", Nothing).ConfigureAwait(False)
             Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(from, pK, sK, toAddress,
-                                                  New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18, .Network = "ETH"},
-                                                  coinAmount, "fast", Nothing).ConfigureAwait(False)
-            Dim result = Await GlobalStaffingCrypto.Crypto.SendTransaction(New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18, .Network = "ETH"}, pK, te).ConfigureAwait(False)
+                                              coin, coinAmount, "fastest", Nothing).ConfigureAwait(False)
+            Dim result = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, pK, te).ConfigureAwait(False)
             result.ToString()
         Catch ex As Exception
             ex.ToString()
@@ -458,11 +434,11 @@ Public Class Form1
                                                                                  Return False
 
                                                                              End Function
-        Dim usdcCoin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6, .isBBNetwork = False}
-        Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True}
-        Dim bbUsdtCoin = New CryptoCoin With {.CoinCode = "BBUSDT", .ContractAddress = "0x5B1871cF72b58495425316EaD58Dce5eb769b15F", .Decimals = 6, .isBBNetwork = True}
-        Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True}
-        Dim bbEthCoin = New CryptoCoin With {.CoinCode = "BBETH", .ContractAddress = "0x25C48a1ebB90eA1817E4494f9E29640cB7444973", .Decimals = 18, .isBBNetwork = True}
+        Dim usdcCoin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
+        Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbUsdtCoin = New CryptoCoin With {.CoinCode = "BBUSDT", .ContractAddress = "0x5B1871cF72b58495425316EaD58Dce5eb769b15F", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbEthCoin = New CryptoCoin With {.CoinCode = "BBETH", .ContractAddress = "0x25C48a1ebB90eA1817E4494f9E29640cB7444973", .Decimals = 18, .isBBNetwork = True, .Network = "BB"}
 
         Dim frm As New BurnMintForm
         frm.btnAction.Text = "Mint BB"
@@ -506,11 +482,11 @@ Public Class Form1
                                                                                  Return False
 
                                                                              End Function
-        Dim usdcCoin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6, .isBBNetwork = False}
-        Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True}
-        Dim bbUsdtCoin = New CryptoCoin With {.CoinCode = "BBUSDT", .ContractAddress = "0x5B1871cF72b58495425316EaD58Dce5eb769b15F", .Decimals = 6, .isBBNetwork = True}
-        Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True}
-        Dim bbEthCoin = New CryptoCoin With {.CoinCode = "BBETH", .ContractAddress = "0x25C48a1ebB90eA1817E4494f9E29640cB7444973", .Decimals = 18, .isBBNetwork = True}
+        Dim usdcCoin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
+        Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbUsdtCoin = New CryptoCoin With {.CoinCode = "BBUSDT", .ContractAddress = "0x5B1871cF72b58495425316EaD58Dce5eb769b15F", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbEthCoin = New CryptoCoin With {.CoinCode = "BBETH", .ContractAddress = "0x25C48a1ebB90eA1817E4494f9E29640cB7444973", .Decimals = 18, .isBBNetwork = True, .Network = "BB"}
 
         Dim frm As New BurnMintForm
         frm.btnAction.Text = "Burn BB"
@@ -665,5 +641,58 @@ Public Class Form1
             Next
         Next
     End Function
+
+    Private Async Sub btnRefundBB_Click(sender As Object, e As EventArgs) Handles btnRefundBB.Click
+        Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+        Dim CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
+                                                                                 If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
+                                                                                 If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
+                                                                                 Return False
+
+                                                                             End Function
+        Dim usdcCoin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
+        Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbUsdtCoin = New CryptoCoin With {.CoinCode = "BBUSDT", .ContractAddress = "0x5B1871cF72b58495425316EaD58Dce5eb769b15F", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbEthCoin = New CryptoCoin With {.CoinCode = "BBETH", .ContractAddress = "0x25C48a1ebB90eA1817E4494f9E29640cB7444973", .Decimals = 18, .isBBNetwork = True, .Network = "BB"}
+
+        Dim frm As New BurnMintForm
+        frm.btnAction.Text = "Refund BB"
+        If frm.ShowDialog() = DialogResult.OK Then
+            Dim coin As CryptoCoin
+            Select Case frm.Coin
+                Case "BBUSDC"
+                    coin = bbUsdcCoin
+                Case "BBUSDT"
+                    coin = bbUsdtCoin
+                Case "BBETH"
+                    coin = bbEthCoin
+                Case "BBBTC"
+                    coin = bbBtcCoin
+                Case Else
+                    coin = bbUsdcCoin
+            End Select
+            Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(HandlerBase.bbWalletAddress, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+            If bal >= frm.Amount Then
+                Dim TE = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(HandlerBase.bbWalletAddress, HandlerBase.bbWalletPrivateKey, Nothing, frm.Address, coin, frm.Amount * CDec(Math.Pow(10, coin.Decimals)), "fast", Nothing).ConfigureAwait(False)
+                If Not String.IsNullOrEmpty(TE?.TxID) Then
+                    TE = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, HandlerBase.bbWalletPrivateKey, TE).ConfigureAwait(False)
+                    Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, HandlerBase.bbWalletPrivateKey, coin).ConfigureAwait(False)
+                    While status = eTransactionStatus.Processing
+                        Await Task.Delay(2000).ConfigureAwait(False)
+                        status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, HandlerBase.bbWalletPrivateKey, coin).ConfigureAwait(False)
+                    End While
+                    If status = eTransactionStatus.Complete Then
+                        MsgBox("Success: " & TE.TxID, MsgBoxStyle.Information)
+                    Else
+                        MsgBox("Refund BB failed", MsgBoxStyle.Critical)
+                    End If
+                End If
+            End If
+        Else
+            MsgBox("Refund BB failed. Not enough balance on bb burn wallet", MsgBoxStyle.Critical)
+        End If
+    End Sub
 End Class
 

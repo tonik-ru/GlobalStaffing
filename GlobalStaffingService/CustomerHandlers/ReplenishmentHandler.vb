@@ -159,6 +159,11 @@ Public Class ReplenishmentHandler
         Dim lowLimit As Decimal = If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, GlobalStaffing.GasMgr.NetworkFee("USDC", GlobalStaffing.eTransferSpeed.Urgent), replenishment.LowLimit)
         Dim amountFiat As Decimal = If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, lowLimit * 2, replenishment.AmountFiat)
 
+        If toAddress.StartsWith("DebitCard:") Then
+            lowLimit *= 2
+            amountFiat *= 2
+        End If
+
         If lowLimit <= 0 OrElse fiatAmount < lowLimit Then
             Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
             If originalToAddress.ToLower <> replenishment.FromAddress.ToLower AndAlso originalToAddress.ToLower <> PendingTransactionHandler.IntermediateReplenishment.FromAddress.ToLower Then

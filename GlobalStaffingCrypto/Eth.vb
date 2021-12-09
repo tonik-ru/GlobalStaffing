@@ -762,7 +762,7 @@ Public Class EthBase
         Dim wc As New WebClient
         Dim url As String
         Dim startDate = Await GetBlockDateAsync(web3, startblock).ConfigureAwait(False)
-        If startDate.AddDays(13) > Now Then
+        If coin.isBBNetwork OrElse startDate.AddDays(13) > Now Then
             If coin.CoinCode.ToLower = "eth" Then
                 url = NodeURL & "api/ETH/mainnet/address/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
             Else
@@ -871,7 +871,7 @@ Public Class EthBase
             log.Address = T.FromAddress.ToLower
             log.BlockHash = T.BlockHash
             log.BlockNumber = New HexBigInteger(T.BlockHeight)
-            log.Data = T.Data
+            log.Data = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(T.Data))
             If rec.Logs.Count > 0 Then
                 log.LogIndex = rec.Logs(0)("logIndex").ToString().HexToBigInteger(False).ToHexBigInteger
                 log.Removed = Boolean.Parse(rec.Logs(0)("removed").ToString())

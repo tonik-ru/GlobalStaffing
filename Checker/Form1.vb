@@ -310,7 +310,7 @@ Public Class Form1
                         End If
                         Dim amount As Decimal = bcAmount - dbAmount
                         Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), amount).ConfigureAwait(False)
-                        Report("   " & W.address & " DB: " & dbAmount & " BC: " & bcAmount & " Diff: " & dbAmount - bcAmount)
+                        Report("   " & W.address & " " & W.CoinCode & "(" & W.network & ") DB: " & dbAmount & " BC: " & bcAmount & " Diff: " & dbAmount - bcAmount)
 
                         If Not checkOnly Then
                             pList.Clear()
@@ -622,9 +622,9 @@ group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).
 
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim filepath As String = "d:\etherscan.csv"
-        Dim wallet As String = "0x5e17913b2545c20b1A5e342b93b58217Ebd72eBA"
+        Dim wallet As String = "0xE0a4C097a3c82baB66e90aad29559245F84FD36E"
         If Not IO.File.Exists(filepath) Then Return
-        Dim customerID As Integer = 13
+        Dim customerID As Integer = 33
         Dim dt1 As New DataTable
         Dim errList As New List(Of String)
         Using reader = IO.File.OpenText(filepath)
@@ -639,19 +639,24 @@ group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).
             Dim fromWallet As String = R("From").ToString.ToLower
             Dim toWallet As String = R("To").ToString.ToLower
             Dim Amount As Decimal = CDec(R("Value")) * 1000000
-            If fromWallet = wallet.ToLower Then
-                Dim rows = dt2.Select("txID='" & txID & "'")
-                If rows.Length = 0 Then
-                    errList.Add("Outgoing tx not found: " & txID)
-                ElseIf CDec(rows(0)("fromAmount")) <> Amount Then
-                    errList.Add("Outgoing tx wrong amount: " & txID)
-                End If
-            ElseIf toWallet = wallet.ToLower Then
-                Dim rows = dt3.Select("txID='" & txID & "'")
-                If rows.Length = 0 Then
-                    errList.Add("incoming tx not found: " & txID)
-                ElseIf CDec(rows(0)("toAmount")) * 1000000 <> Amount Then
-                    errList.Add("Incoming tx wrong amount: " & txID)
+            If Amount > 0 Then
+
+                If fromWallet.ToLower = wallet.ToLower Then
+                    Dim rows = dt2.Select("txID='" & txID & "'")
+                    If rows.Length = 0 Then
+                        errList.Add("Outgoing tx not found: " & txID)
+                    ElseIf CDec(rows(0)("fromAmount")) <> Amount Then
+                        errList.Add("Outgoing tx wrong amount: " & txID)
+                    ElseIf rows(0)("status").ToString <> "2" Then
+                        errList.Add("Outgoing tx wrong status: " & txID)
+                    End If
+                ElseIf toWallet = wallet.ToLower Then
+                    Dim rows = dt3.Select("txID='" & txID & "'")
+                    If rows.Length = 0 Then
+                        errList.Add("incoming tx not found: " & txID)
+                    ElseIf CDec(rows(0)("toAmount")) * 1000000 <> Amount Then
+                        errList.Add("Incoming tx wrong amount: " & txID)
+                    End If
                 End If
             End If
         Next
