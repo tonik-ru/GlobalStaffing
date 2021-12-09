@@ -122,7 +122,7 @@ Public Class restUsers
                         softError = Nothing
                     End If
                 ElseIf softError.ID <> "" AndAlso softError.ID = "1" Then
-                    Dim mes = BlockCheck(True, False, False, softError.Value2, softError.Value3, softError.Value4) = False
+                    Dim mes = BlockCheck(True, False, False, softError.Value2, softError.Value3, softError.Value4)
                     If mes <> "" Then
                         blockError = New DataItem() With {.ID = "critical", .Value = mes}
                         softError = Nothing
