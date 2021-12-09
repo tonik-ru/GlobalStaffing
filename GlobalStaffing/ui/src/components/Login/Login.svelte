@@ -37,19 +37,17 @@
 
 	/* LOAD STATES */
 	// login only if firstName exists in sessionSettings // means user is logged in already
-	if ($accountInformation.firstName && !$accountInformation.customerName) {
-		core.userLogin();
-	}
+	// if ($accountInformation.firstName && !$accountInformation.customerName) {
+	// 	core.userLogin();
+	// }
 
 	// redirect back to default if login state is 200
-	if ($accountInformation.loginStatus === 200) {
+	if ($accountInformation.loginStatus === 200 && $accountInformation.firstName && $accountInformation.customerName) {
 		location.replace("/")
-	} else {
-		core.userLogin();
 	}
 
 	// reopen KYC form if kyc level not 0
-	if ($accountInformation.firstName && $accountInformation.customerName && $accountInformation.kycLevel != 0) {
+	if ($accountInformation.loginStatus === 200 && $accountInformation.firstName && $accountInformation.customerName && $accountInformation.kycLevel != 0) {
 		core.userLogin();
 	}
 
