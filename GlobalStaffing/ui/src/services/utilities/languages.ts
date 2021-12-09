@@ -12,7 +12,7 @@ class TranslationService {
         if (dictLabel && dictHelp && dictError && !pull) return;
 
         if (pull) {
-            fetch.POST("getDictionary").then(res => res.json()).then(r => {
+            await fetch.POST("getDictionary").then(res => res.json()).then(r => {
                 window["dictLabel"] = r["1"];
                 window["dictHelp"] = r["2"];
                 window["dictError"] = r["3"];

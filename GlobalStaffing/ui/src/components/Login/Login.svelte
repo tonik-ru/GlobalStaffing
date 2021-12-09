@@ -44,6 +44,8 @@
 	// redirect back to default if login state is 200
 	if ($accountInformation.loginStatus === 200 && $accountInformation.firstName && $accountInformation.customerName) {
 		location.replace("/")
+	} else if ($accountInformation.loginStatus === 20) {
+		core.userLogin();
 	}
 
 	// reopen KYC form if kyc level not 0

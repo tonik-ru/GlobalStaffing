@@ -64,7 +64,7 @@ export const handleInit = async () => {
 	} else {
 		storage.set("dictDt", settings.dictDt);
 		console.log("downloading dictionary");
-		await _.LoadLanguage(true);
+ 		await _.LoadLanguage(true);
 	}
 
 	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
