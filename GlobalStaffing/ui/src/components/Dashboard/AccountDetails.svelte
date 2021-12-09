@@ -55,7 +55,7 @@
             </div>
         </div>
         <div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
-            <Button text="Account Transactions" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+            <Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
             {#if data.isBB}
                 <Button text="Internal Blockchain" size="md" className="btn-md-sm"  icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
             {/if}
