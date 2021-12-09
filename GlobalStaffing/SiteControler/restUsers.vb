@@ -676,8 +676,9 @@ Public Class restUsers
     End Function
 
     Public Shared Function sessionSettings(Request As HttpRequestMessage, req As SessionSettingsInput) As HttpResponseMessage
-        Dim output As New SessionSettingsResult
+        Dim output As New sessionSettingsResult
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim U = SessionBasket.CurrentVisitor.User
         If ActiveCustomer IsNot Nothing Then
             output.cryptoDefault = ActiveCustomer.coinCode & "-" & If(ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
             output.currency = ActiveCustomer.fiatCode & "-"
@@ -687,6 +688,16 @@ Public Class restUsers
             If ActiveCustomer.kycBlockLevel > 0 OrElse ActiveCustomer.KYCMasterUserBlock > 0 Then
                 output.kycLevel = Math.Max(ActiveCustomer.kycBlockLevel, ActiveCustomer.KYCMasterUserBlock)
             End If
+            If U.ResetPassRequired Then
+                output.loginStatus = eLoginStatus.passReset
+            ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
+                output.loginStatus = eLoginStatus.need2fa
+            ElseIf u.SecretQuestionsID = "" Then
+                output.loginStatus = eLoginStatus.missingQuestions
+            Else
+                output.loginStatus = eLoginStatus.Success
+            End If
+
             output.customerState = ActiveCustomer.ActiveStatus
             If req.availableFunds Then
                 output.availableFunds = SessionBasket.AvailableFunds

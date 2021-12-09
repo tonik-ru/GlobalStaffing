@@ -24,4 +24,5 @@
     Public Property customerState As Customer.eActiveStatus
     Public Property systemState As Customer.eActiveStatus
     Public Property kycLevel As Integer
+    Public Property loginStatus As eLoginStatus
 End Class
