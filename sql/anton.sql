@@ -31,7 +31,9 @@ IF EXISTS (SELECT * FROM sys.objects o WHERE o.name='spGetBBCoinBook')
 GO
 
 
-CREATE PROCEDURE [dbo].[spGetBBCoinBook] @id BIGINT = NULL
+ALTER PROCEDURE [dbo].[spGetBBCoinBook]
+	@id BIGINT = NULL
+   ,@customerID int = NULL
    ,@parentTransactionID INT = NULL
    ,@txID NVARCHAR(300) = NULL
    ,@opCode TINYINT = NULL
@@ -42,7 +44,8 @@ BEGIN
     FROM bbCoinBook
     WHERE (@id IS NOT NULL AND id = @id)
           OR
-           ((@parentTransactionID IS NULL OR @parentTransactionID = parentTransactionID)
+           ((@customerID IS NULL OR @customerID = customerID)
+		    AND (@parentTransactionID IS NULL OR @parentTransactionID = parentTransactionID)
             AND (@opCode IS NULL OR @opCode = opCode)
             AND (@txID IS NULL OR @txID = txID)
             AND (@opTxId IS NULL OR @opTxId = opTxId));
