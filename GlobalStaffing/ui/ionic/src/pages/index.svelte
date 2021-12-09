@@ -1,5 +1,5 @@
 <script>
-  import { goto } from "@roxi/routify";
-
-  $goto
+  import Login from './Login.svelte';
 </script>
+
+<Login />
