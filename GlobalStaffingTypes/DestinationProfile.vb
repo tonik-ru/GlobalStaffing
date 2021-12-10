@@ -60,6 +60,7 @@ Public Class DestinationProfile
     Public Property AddressName As String
     Public Property PublicAddressName As String
 
+    <Newtonsoft.Json.JsonIgnoreAttribute>
     Public ReadOnly Property withdrawSecretKey As String
         Get
             If String.IsNullOrEmpty(_withdrawSecretKey) Then

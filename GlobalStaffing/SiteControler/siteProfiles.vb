@@ -162,7 +162,7 @@ Public Class siteProfiles
         Dim aCoin As String = "Select a Coin"
         html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & ":</label><div class='col-sm-9'>
             <select id='cboCoin' name='cboCoin' class='form-select d-none' onchange='profilesEditXtra(this); profileNetworkGet(this)'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
-        For Each coin As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
+        For Each coin As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Where(Function(x) x.isTronBlockchain = False)
             html.Append("<option value='" & coin.CoinCode & "' " & If(Profile.toCoinCode = coin.CoinCode, " selected='selected' ", "") & ">" & coin.CoinCode & "</Option>")
             coins &= "<span class='gs_cm_item " & If(Profile.toCoinCode = coin.CoinCode, "active", "") & "' value='" & coin.CoinCode & "' " & If(Profile.toCoinCode = coin.CoinCode, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/ui/src/content/icons/crypto/" & coin.CoinCode.ToLower & ".svg' /><span class='p-r ms-1' style='top:2px;'>" & coin.CoinCode & "</span></span> </span>"
             If Profile.toCoinCode = coin.CoinCode Then

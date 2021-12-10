@@ -153,6 +153,13 @@ Public Class SiteController
     Public Function availableNetworks(<FromBody> req As AvailableNetworksInput) As HttpResponseMessage
         Return restCommon.AvailableNetworks(Request, req)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getBankAccount(<FromBody> req As getBankAccountInput) As HttpResponseMessage
+        Return restCommon.getBankAccount(Request, req)
+    End Function
+
     '<HttpPost> <ActionName("2fa")>
     'Public Function TwoFactorAuthonticate() As HttpResponseMessage
     '    Return SafeFunction(Function() siteCommon.TwoFactorAuthonticate(Request))
@@ -321,12 +328,6 @@ Public Class SiteController
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getPlaids(<FromBody> req As getPlaidsInput) As HttpResponseMessage
         Return restAccounts.getPlaids(Request, req)
-    End Function
-
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getBankAccount(<FromBody> req As getBankAccountInput) As HttpResponseMessage
-        Return restAccounts.getBankAccount(Request, req)
     End Function
 
     <HttpPost>

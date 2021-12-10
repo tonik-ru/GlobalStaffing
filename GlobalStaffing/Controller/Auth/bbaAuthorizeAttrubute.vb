@@ -79,6 +79,9 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
+                    Case "getaccounts"
+                        'accounts new - open permission
+                        Return True
                     Case "getaccounts", "saveaccount", "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "wyrebankpaymentmethod", "walletexport", "saveaccountsortorder"
                         'accounts new
                         If p.IsInRole("AllowTransfer") Then

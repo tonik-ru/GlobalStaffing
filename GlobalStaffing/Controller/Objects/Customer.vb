@@ -338,7 +338,7 @@ Public Class Customer
 
     Public ReadOnly Property PublicCoins As List(Of CryptoCoin)
         Get
-            Return AllCoins.Where(Function(x) x.Value.isBBNetwork = False AndAlso x.Value.isTronBlockchain = False).Select(Function(x) x.Value).ToList
+            Return AllCoins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) x.Value).ToList
         End Get
     End Property
     Public ReadOnly Property bbCoin(coinCode As String) As CryptoCoin

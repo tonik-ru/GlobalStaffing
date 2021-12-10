@@ -1,0 +1,256 @@
+﻿Imports System.Data.SqlClient
+Imports System.Net.Http
+Imports VaultClient
+
+Public Class restProfiles
+    Public Shared Function getProfileTypes(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output = SessionBasket.ProfileTypes.Select(Function(x) New LookupItem With {.ID = x.Key, .Value = x.Value}).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function getProfiles(Request As HttpRequestMessage, req As GetProfilesInput) As HttpResponseMessage
+        Dim output As New List(Of ProfileViewFull)
+
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+
+        If req.id = -1 Then
+            output.Add(New ProfileViewFull(True))
+        ElseIf req.clonefromid > 0 Then
+            Dim r = SessionBasket.Profiles.Select("id = " & req.clonefromid, "").Select(Function(x) New ProfileViewFull(x)).FirstOrDefault
+            r.id = -1
+            r.status = eStatus.NewAdded
+            output.Add(r)
+        Else
+            If req.sortColumn <> "" AndAlso req.sortDirection = "" Then
+                req.sortDirection = "asc"
+            ElseIf req.sortColumn = "" Then
+                req.sortColumn = "name"
+                req.sortDirection = "asc"
+            End If
+
+            If ActiveUser.ProfileRestrictions.Count = 0 Then
+                output = SessionBasket.Profiles.Select("", req.sortColumn & " " & req.sortDirection).Select(Function(x) New ProfileViewFull(x)).ToList
+            Else
+                Dim restrictions As List(Of Integer) = SessionBasket.CurrentVisitor.User.ProfileRestrictions
+                output = SessionBasket.Profiles.Select("", req.sortColumn & " " & req.sortDirection).Where(Function(x) restrictions.Contains(x("id"))).Select(Function(x) New ProfileViewFull(x)).ToList
+            End If
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function saveProfile(Request As HttpRequestMessage, req As ProfileViewFull) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+
+        Dim DT As DataTable
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim P As ProfileViewFull = req
+
+        If P.status = eStatus.Invalid OrElse P.status = eStatus.Existing Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Status is not supported"})
+        End If
+        If P.type = eDestinationProfileType.None Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Type is not supported"})
+        End If
+        If P.segment = ProfileViewFull.eSegment.None Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Segment is not supported"})
+        End If
+
+        If P.status <> eStatus.Deleted Then
+            If P.type = eDestinationProfileType.None Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
+            If String.IsNullOrEmpty(P.name) OrElse Len(P.name) < 2 Then
+                errors.Add(New DataItem With {.ID = "txtName", .Value = "Payee Name is required"})
+            End If
+            If P.addressID = 0 Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
+            If ActiveCustomer.HasPublicInvoice Then
+                If P.publicAddressID = 0 Then errors.Add(New DataItem With {.ID = "cboPublicAddress", .Value = "Public Recipient is required"})
+            End If
+            If P.toCoinCode Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
+
+            If P.segment = ProfileViewFull.eSegment.Bank Then
+                If P.withdrawAppID = 0 Then errors.Add(New DataItem With {.ID = "cboWithdrawApp", .Value = "Withdraw Bank is required"})
+            End If
+
+            Dim withdrawApp As DataRow = Nothing
+            Dim exchangeID As eExchangeType = eExchangeType.None
+
+            If P.withdrawAppID > 0 Then
+                withdrawApp = SessionBasket.Apps.Select("id = " & P.withdrawAppID)(0)
+                exchangeID = withdrawApp("exchangeID")
+            End If
+
+            If P.type = eDestinationProfileType.Withdraw Then 'wallet / withdrawal
+                If exchangeID = eExchangeType.BinanceJE OrElse exchangeID = eExchangeType.Binance Then
+                    Select Case P.toCoinCode.ToLower
+                        Case "eur", "gbp", "uah"
+                            'good to go
+                        Case Else
+                            errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only EUR and GBP allowed with withdrawal"})
+                    End Select
+                Else
+                    If P.toCoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
+                End If
+                If P.Anonymous > eAnonymousType.None Then
+                    'switch to binance route
+                    P.type = eDestinationProfileType.Exchange
+                End If
+            End If
+
+            If withdrawApp IsNot Nothing AndAlso (exchangeID = ExchangeService.Exchange.Coinbase OrElse exchangeID = ExchangeService.Exchange.SendWyre) Then
+                If P.toCoinCode.ToLower <> "usdc" Then
+                    errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with Coinbase or SendWyre"})
+                End If
+            End If
+
+            If P.type = eDestinationProfileType.BitPay OrElse P.type = eDestinationProfileType.BitRefill Then
+                P.preferredNetwork = ""
+                If P.toAddress.StartsWith("card:") = False Then
+                    P.toAddress = ""
+                End If
+            ElseIf withdrawApp IsNot Nothing AndAlso exchangeID = ExchangeService.Exchange.SendWyre Then
+                P.preferredNetwork = ""
+                P.toAddress = ""
+            ElseIf String.IsNullOrEmpty(P.toAddress) = False AndAlso P.toAddress.Contains("...") = False AndAlso p.Type <> eDestinationProfileType.Withdraw Then
+                If P.preferredNetwork <> "" Then
+                    Dim n = SessionBasket.AvailableNetworks(P.toCoinCode).FirstOrDefault(Function(x) x.ID = P.preferredNetwork)
+                    If Regex.IsMatch(P.toAddress, n.Value2) = False Then
+                        errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
+                    End If
+                ElseIf Common.isValidCoinAddress(p.toCoinCode, p.toAddress) = False Then
+                    errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
+                End If
+            Else
+                'network = ""
+                P.toAddress = ""
+            End If
+            If (P.Anonymous <> eAnonymousType.None OrElse P.toCoinCode.ToLower = "btc") AndAlso P.accountingCompanySale <> "" Then
+                errors.Add(New DataItem With {.ID = "txtSalesQB", .Value = "Sales QB is available for non-Anonymous with ETH based tokens"})
+            End If
+            If P.Anonymous = eAnonymousType.Monero AndAlso SessionBasket.Apps.Select("exchangeID=1 and locked=1 and lockedType=2").Count = 0 Then
+                errors.Add(New DataItem With {.ID = "cboAnonymous", .Value = "Anonymous Feature requires secondary exchange app"})
+            End If
+        ElseIf P.status = eStatus.Deleted AndAlso P.segment = ProfileViewFull.eSegment.Vendor Then
+            DT = SessionBasket.Profiles
+            Dim rows = DT.Select("id=" & P.id)
+            If rows(0)("totalSchedules") > 0 Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = rows(0)("totalSchedules").ToString & " Active Payment Schedule(s) exists for [" & rows(0)("name") & "] payee"})
+            End If
+        End If
+
+        If errors.Count = 0 Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As List(Of SqlParameter)
+            Dim addressChanged As Boolean = False
+
+            If P.addressID = -1 Then '"new"
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", P.name))
+                params.Add(New SqlParameter("@name", P.name))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@type", 1))
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                P.addressID = DT.Rows(0).Item("id")
+                SessionBasket.Addresses = Nothing
+                addressChanged = True
+            End If
+
+            If P.publicAddressID = -1 Then '"new"
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", P.name))
+                params.Add(New SqlParameter("@name", P.name))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@type", 2))
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                P.publicAddressID = DT.Rows(0).Item("id")
+                SessionBasket.Addresses = Nothing
+                addressChanged = True
+            End If
+
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", P.id))
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@name", P.name))
+            params.Add(New SqlParameter("@description", P.description))
+            params.Add(New SqlParameter("@AddressID", P.addressID))
+            If P.publicAddressID > 0 Then params.Add(New SqlParameter("@PublicAddressID", P.publicAddressID))
+            params.Add(New SqlParameter("@Type", If(P.status = eStatus.Deleted, "-1", P.type)))
+            If P.withdrawAppID > 0 Then params.Add(New SqlParameter("@withdrawAppID", P.withdrawAppID))
+            'params.Add(New SqlParameter("@withdrawExchangeID", Val(ExchangeID)))
+            'params.Add(New SqlParameter("@withdrawAPIKey", APIKey))
+            'If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))
+            'params.Add(New SqlParameter("@withdrawBankID", withdrawBankID))
+            'params.Add(New SqlParameter("@withdrawBankName", withdrawBankName))
+            'params.Add(New SqlParameter("@withdrawProxy", withdrawProxy))
+            If String.IsNullOrEmpty(P.toAddress) = False Then params.Add(New SqlParameter("@destinationWallet", P.toAddress))
+            If String.IsNullOrEmpty(P.incomingWallet) = False Then params.Add(New SqlParameter("@incomingWallet", P.incomingWallet))
+            params.Add(New SqlParameter("@toCoinCode", P.toCoinCode))
+            params.Add(New SqlParameter("@fiatLimit7day", P.fiatLimit7Day))
+            params.Add(New SqlParameter("@fiatLimit30day", P.fiatLimit30Day))
+            params.Add(New SqlParameter("@exchangeDelay", P.exchangeDelay))
+            params.Add(New SqlParameter("@exchangeSplit", P.exchangeSplit))
+            params.Add(New SqlParameter("@AnonymousType", P.Anonymous))
+            params.Add(New SqlParameter("@accountingCompanySale", P.accountingCompanySale))
+            params.Add(New SqlParameter("@accountingCompanySaleProxyID", P.accountingCompanySaleProxyID))
+            'params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
+            If String.IsNullOrEmpty(P.preferredNetwork) = False Then params.Add(New SqlParameter("@preferredNetwork", P.preferredNetwork))
+
+            DT = SessionBasket.Profiles
+            Dim rows As DataRow() = DT.Select("id=" & P.id)
+            If rows.Count > 0 Then
+                params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
+            Else
+                params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+            End If
+
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+            P.id = DT.Rows(0).Item("id") 'refresh if new record
+
+            SessionBasket.Profiles = Nothing
+            If addressChanged Then
+                SessionBasket.Addresses = Nothing
+                Dim dtAddresses = SessionBasket.Addresses
+            End If
+
+            If P.status = eStatus.NewAdded OrElse P.status = eStatus.Deleted Then
+                SessionBasket.Apps = Nothing
+            End If
+
+            If P.status = eStatus.NewAdded Then
+                Dim Entity As String = ""
+                Select Case P.segment
+                    Case ProfileViewFull.eSegment.Vendor : Entity = "Payee"
+                    Case ProfileViewFull.eSegment.Income : Entity = "Customer"
+                    Case ProfileViewFull.eSegment.Bank : Entity = "Bank Withdrawal"
+                    Case ProfileViewFull.eSegment.Wire : Entity = "Wire Transfer"
+                    Case Else : Entity = "unknown"
+                End Select
+                Notifications.SendNewEntityNotification(Entity, P.name)
+
+                ActiveCustomer.NewProfilesCount += 1
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.CurrentVisitor
+            End If
+        End If
+
+        Dim output As New SaveProfileResult
+        output.errors = errors
+        output.profile = If(P.status <> eStatus.Deleted, P, Nothing)
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+End Class

@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1033,6 +1030,7 @@
     <Compile Include="Controller\Objects\Dto\GetInvoicesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesResult.vb" />
     <Compile Include="Controller\Objects\Dto\getPlaidsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetProfilesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetProxiesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecieptInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsInput.vb" />
@@ -1044,6 +1042,7 @@
     <Compile Include="Controller\Objects\Dto\Network.vb" />
     <Compile Include="Controller\Objects\Dto\Plaid.vb" />
     <Compile Include="Controller\Objects\Dto\PlaidAccountView1.vb" />
+    <Compile Include="Controller\Objects\Dto\ProfileViewFull.vb" />
     <Compile Include="Controller\Objects\Dto\Proxy.vb" />
     <Compile Include="Controller\Objects\Dto\RegisterInput.vb" />
     <Compile Include="Controller\Objects\Dto\RegisterResult.vb" />
@@ -1056,6 +1055,7 @@
     <Compile Include="Controller\Objects\Dto\SaveCustomerGroupInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerPinInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveProfileResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveQBOStatusInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecieptInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientResult.vb" />
@@ -1173,6 +1173,7 @@
     <Compile Include="SiteControler\gsException.vb" />
     <Compile Include="SiteControler\restAccounts.vb" />
     <Compile Include="SiteControler\restCommon.vb" />
+    <Compile Include="SiteControler\restProfiles.vb" />
     <Compile Include="SiteControler\restRecipients.vb" />
     <Compile Include="SiteControler\restTransactions.vb" />
     <Compile Include="SiteControler\restUsers.vb" />
