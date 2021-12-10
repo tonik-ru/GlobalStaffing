@@ -45,12 +45,12 @@ Public Class restProfiles
         Return res
     End Function
 
-    Public Shared Function saveProfile(Request As HttpRequestMessage, req As ProfileViewFull) As HttpResponseMessage
+    Public Shared Function saveProfile(Request As HttpRequestMessage, req As saveProfileInput) As HttpResponseMessage
         Dim errors As New List(Of DataItem)
 
         Dim DT As DataTable
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim P As ProfileViewFull = req
+        Dim P As ProfileViewFull = req.data
 
         If P.status = eStatus.Invalid OrElse P.status = eStatus.Existing Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Status is not supported"})
@@ -116,13 +116,13 @@ Public Class restProfiles
             ElseIf withdrawApp IsNot Nothing AndAlso exchangeID = ExchangeService.Exchange.SendWyre Then
                 P.preferredNetwork = ""
                 P.toAddress = ""
-            ElseIf String.IsNullOrEmpty(P.toAddress) = False AndAlso P.toAddress.Contains("...") = False AndAlso p.Type <> eDestinationProfileType.Withdraw Then
+            ElseIf String.IsNullOrEmpty(P.toAddress) = False AndAlso P.toAddress.Contains("...") = False AndAlso P.type <> eDestinationProfileType.Withdraw Then
                 If P.preferredNetwork <> "" Then
                     Dim n = SessionBasket.AvailableNetworks(P.toCoinCode).FirstOrDefault(Function(x) x.ID = P.preferredNetwork)
                     If Regex.IsMatch(P.toAddress, n.Value2) = False Then
                         errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
                     End If
-                ElseIf Common.isValidCoinAddress(p.toCoinCode, p.toAddress) = False Then
+                ElseIf Common.isValidCoinAddress(P.toCoinCode, P.toAddress) = False Then
                     errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
                 End If
             Else
@@ -202,6 +202,7 @@ Public Class restProfiles
             params.Add(New SqlParameter("@AnonymousType", P.Anonymous))
             params.Add(New SqlParameter("@accountingCompanySale", P.accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxyID", P.accountingCompanySaleProxyID))
+            params.Add(New SqlParameter("@active", If(P.acitve, 1, 0)))
             'params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
             If String.IsNullOrEmpty(P.preferredNetwork) = False Then params.Add(New SqlParameter("@preferredNetwork", P.preferredNetwork))
 
@@ -247,6 +248,18 @@ Public Class restProfiles
         End If
 
         Dim output As New SaveProfileResult
+        If errors.Count = 0 AndAlso req.getQBurl Then
+            If P.accountingCompanySale.Replace(" ", "") <> "" Then
+                Dim X As New QbOnline.QbMain
+                Dim URL As String = X.GetLoginLinkUri(P.accountingCompanySale.Replace(" ", ""), "")
+
+                output.qbURL = URL
+            Else
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Company is required"})
+            End If
+        End If
+
+
         output.errors = errors
         output.profile = If(P.status <> eStatus.Deleted, P, Nothing)
         Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))

@@ -535,6 +535,26 @@ Public Class SiteController
     Public Function profilesAvailableNetwork() As HttpResponseMessage
         Return siteProfiles.AvailableNetwork(Request)
     End Function
+
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getProfiles(<FromBody> SearchRequest As GetProfilesInput) As HttpResponseMessage
+        Return restProfiles.getProfiles(Request, SearchRequest)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveProfile(<FromBody> req As saveProfileInput) As HttpResponseMessage
+        Return restProfiles.saveProfile(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getProfileTypes() As HttpResponseMessage
+        Return restProfiles.getProfileTypes(Request)
+    End Function
 #End Region
 
 

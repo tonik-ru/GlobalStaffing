@@ -1055,6 +1055,7 @@
     <Compile Include="Controller\Objects\Dto\SaveCustomerGroupInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerPinInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />
+    <Compile Include="Controller\Objects\Dto\saveProfileInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveProfileResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveQBOStatusInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecieptInput.vb" />
