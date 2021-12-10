@@ -106,162 +106,162 @@ Public Class WalletConsolidationConfirmationHandler
         Return res.FirstOrDefault()
     End Function
 
-    Private Async Function SaveInAccountingRegister(ctx As ConsolidationTransaction, tx As Transaction) As Task
-        Dim ars = ServiceFactory.GetAccountingRegisterService()
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
+    'Private Async Function SaveInAccountingRegister(ctx As ConsolidationTransaction, tx As Transaction) As Task
+    '    Dim ars = ServiceFactory.GetAccountingRegisterService()
+    '    Dim cs = ServiceFactory.GetCoinService()
+    '    Dim aps = ServiceFactory.GetAccountingPlanService()
 
-        Dim docMoves = New List(Of AccountingRegisterItem)()
-        Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.ReserveConsolidation, ctx.Id)
-        Dim arm = arMoves.FirstOrDefault()
-        Dim td = Await GetTransactionDetailsAsync(tx.id)
-        Dim fromCC = CoinList.FindCoin(tx.fromCoinCode, tx.Network)
-        'Dim gasIncluded = tx.fromCoinCode = tx.toCoinCode AndAlso (tx.fromAmount - td.GasUsed = tx.toAmount)
+    '    Dim docMoves = New List(Of AccountingRegisterItem)()
+    '    Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.ReserveConsolidation, ctx.Id)
+    '    Dim arm = arMoves.FirstOrDefault()
+    '    Dim td = Await GetTransactionDetailsAsync(tx.id)
+    '    Dim fromCC = CoinList.FindCoin(tx.fromCoinCode, tx.Network)
+    '    'Dim gasIncluded = tx.fromCoinCode = tx.toCoinCode AndAlso (tx.fromAmount - td.GasUsed = tx.toAmount)
 
-        'in some cases we may send less, than requested. so we need partial to storno for this amount
-        'if we send to binance we may send more (+gas)
-        Dim change = 0D
-        If arm IsNot Nothing Then
-            change = arm.AmountCoinCt - tx.fromAmount
-            Dim changeFiat = tx.toAmountFiat / tx.toAmount * change
-            If change <> 0 Then
-                Dim storno = New AccountingRegisterItem With
-                {
-                    .RecorderType = arm.RecorderType,
-                    .RecorderId = arm.RecorderId,
-                    .AccountIdDt = arm.AccountIdDt,
-                    .AccountIdCt = arm.AccountIdCt,
-                    .CustomerIdDt = arm.CustomerIdDt,
-                    .CustomerIdCt = arm.CustomerIdCt,
-                    .AmountFiat = -changeFiat,
-                    .CoinIdDt = arm.CoinIdDt,
-                    .CoinIdCt = arm.CoinIdCt,
-                    .AmountCoinDt = -change,
-                    .AmountCoinCt = -change,
-                    .WalletTypeDt = arm.WalletTypeDt,
-                    .WalletIdDt = arm.WalletIdDt,
-                    .WalletAddressDt = arm.WalletAddressDt,
-                    .WalletTypeCt = arm.WalletTypeCt,
-                    .WalletIdCt = arm.WalletIdCt,
-                    .WalletAddressCt = arm.WalletAddressCt,
-                    .TransferReason = arm.TransferReason
-                }
-                'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(storno)
-                docMoves.Add(storno)
-            End If
-        End If
+    '    'in some cases we may send less, than requested. so we need partial to storno for this amount
+    '    'if we send to binance we may send more (+gas)
+    '    Dim change = 0D
+    '    If arm IsNot Nothing Then
+    '        change = arm.AmountCoinCt - tx.fromAmount
+    '        Dim changeFiat = tx.toAmountFiat / tx.toAmount * change
+    '        If change <> 0 Then
+    '            Dim storno = New AccountingRegisterItem With
+    '            {
+    '                .RecorderType = arm.RecorderType,
+    '                .RecorderId = arm.RecorderId,
+    '                .AccountIdDt = arm.AccountIdDt,
+    '                .AccountIdCt = arm.AccountIdCt,
+    '                .CustomerIdDt = arm.CustomerIdDt,
+    '                .CustomerIdCt = arm.CustomerIdCt,
+    '                .AmountFiat = -changeFiat,
+    '                .CoinIdDt = arm.CoinIdDt,
+    '                .CoinIdCt = arm.CoinIdCt,
+    '                .AmountCoinDt = -change,
+    '                .AmountCoinCt = -change,
+    '                .WalletTypeDt = arm.WalletTypeDt,
+    '                .WalletIdDt = arm.WalletIdDt,
+    '                .WalletAddressDt = arm.WalletAddressDt,
+    '                .WalletTypeCt = arm.WalletTypeCt,
+    '                .WalletIdCt = arm.WalletIdCt,
+    '                .WalletAddressCt = arm.WalletAddressCt,
+    '                .TransferReason = arm.TransferReason
+    '            }
+    '            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(storno)
+    '            docMoves.Add(storno)
+    '        End If
+    '    End If
 
-        Dim gasIncluded = fromCC.IsNative
-        Dim gasCoin = Await cs.GetByCodeAsync(fromCC.NativeCoinCode)
-        Dim gasFee = td.GasUsed
-        Dim fromAmount = tx.fromAmount
-        If gasIncluded Then
-            fromAmount = fromAmount - gasFee
-        End If
-        Dim ar = New AccountingRegisterItem With
-        {
-            .RecorderType = eDocumentType.ReserveConsolidation,
-            .RecorderId = ctx.Id,
-            .AccountIdDt = aps.GetByCode("1").Id,
-            .AccountIdCt = aps.GetByCode("3").Id,
-            .CustomerIdDt = ctx.CustomerId,
-            .CustomerIdCt = ctx.CustomerId,
-            .AmountFiat = tx.toAmountFiat,
-            .CoinIdDt = (Await cs.GetByCodeAsync(ctx.ToCoinCode)).Id,
-            .CoinIdCt = (Await cs.GetByCodeAsync(ctx.FromCoinCode)).Id,
-            .AmountCoinDt = tx.toAmount,
-            .AmountCoinCt = fromAmount,
-            .WalletTypeDt = eWalletType.ReserveWallet,
-            .WalletIdDt = ctx.ToWalletId,
-            .WalletAddressDt = ctx.ToWallet,
-            .WalletTypeCt = eWalletType.ReserveWallet,
-            .WalletIdCt = ctx.FromWalletId,
-            .WalletAddressCt = ctx.FromWallet,
-            .TransferReason = CType(ctx.TransferReason, eTransferReason)
-        }
+    '    Dim gasIncluded = fromCC.IsNative
+    '    Dim gasCoin = Await cs.GetByCodeAsync(fromCC.NativeCoinCode)
+    '    Dim gasFee = td.GasUsed
+    '    Dim fromAmount = tx.fromAmount
+    '    If gasIncluded Then
+    '        fromAmount = fromAmount - gasFee
+    '    End If
+    '    Dim ar = New AccountingRegisterItem With
+    '    {
+    '        .RecorderType = eDocumentType.ReserveConsolidation,
+    '        .RecorderId = ctx.Id,
+    '        .AccountIdDt = aps.GetByCode("1").Id,
+    '        .AccountIdCt = aps.GetByCode("3").Id,
+    '        .CustomerIdDt = ctx.CustomerId,
+    '        .CustomerIdCt = ctx.CustomerId,
+    '        .AmountFiat = tx.toAmountFiat,
+    '        .CoinIdDt = (Await cs.GetByCodeAsync(ctx.ToCoinCode)).Id,
+    '        .CoinIdCt = (Await cs.GetByCodeAsync(ctx.FromCoinCode)).Id,
+    '        .AmountCoinDt = tx.toAmount,
+    '        .AmountCoinCt = fromAmount,
+    '        .WalletTypeDt = eWalletType.ReserveWallet,
+    '        .WalletIdDt = ctx.ToWalletId,
+    '        .WalletAddressDt = ctx.ToWallet,
+    '        .WalletTypeCt = eWalletType.ReserveWallet,
+    '        .WalletIdCt = ctx.FromWalletId,
+    '        .WalletAddressCt = ctx.FromWallet,
+    '        .TransferReason = CType(ctx.TransferReason, eTransferReason)
+    '    }
 
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
-        docMoves.Add(ar)
+    '    'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
+    '    docMoves.Add(ar)
 
-        'add gas to register
-        If gasFee > 0 Then
-            Dim accCt = If(gasIncluded, aps.GetByCode("3"), aps.GetByCode("1"))
-            Dim arFee = New AccountingRegisterItem With
-            {
-                .RecorderType = eDocumentType.ReserveConsolidation,
-                .RecorderId = ctx.Id,
-                .AccountIdDt = aps.GetByCode("7").Id,
-                .AccountIdCt = accCt.Id,
-                .CustomerIdDt = ctx.CustomerId,
-                .CustomerIdCt = ctx.CustomerId,
-                .AmountFiat = td.GasFiat,
-                .CoinIdDt = Nothing,
-                .CoinIdCt = gasCoin.Id,
-                .AmountCoinDt = 0,
-                .AmountCoinCt = td.GasUsed,
-                .WalletTypeDt = eWalletType.ReserveWallet,
-                .WalletIdDt = ctx.FromWalletId,
-                .WalletAddressDt = ctx.FromWallet,
-                .WalletTypeCt = eWalletType.ReserveWallet,
-                .WalletIdCt = ctx.ToWalletId,
-                .WalletAddressCt = ctx.ToWallet,
-                .TransferReason = eTransferReason.Gas
-            }
-            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arFee)
-            docMoves.Add(arFee)
+    '    'add gas to register
+    '    If gasFee > 0 Then
+    '        Dim accCt = If(gasIncluded, aps.GetByCode("3"), aps.GetByCode("1"))
+    '        Dim arFee = New AccountingRegisterItem With
+    '        {
+    '            .RecorderType = eDocumentType.ReserveConsolidation,
+    '            .RecorderId = ctx.Id,
+    '            .AccountIdDt = aps.GetByCode("7").Id,
+    '            .AccountIdCt = accCt.Id,
+    '            .CustomerIdDt = ctx.CustomerId,
+    '            .CustomerIdCt = ctx.CustomerId,
+    '            .AmountFiat = td.GasFiat,
+    '            .CoinIdDt = Nothing,
+    '            .CoinIdCt = gasCoin.Id,
+    '            .AmountCoinDt = 0,
+    '            .AmountCoinCt = td.GasUsed,
+    '            .WalletTypeDt = eWalletType.ReserveWallet,
+    '            .WalletIdDt = ctx.FromWalletId,
+    '            .WalletAddressDt = ctx.FromWallet,
+    '            .WalletTypeCt = eWalletType.ReserveWallet,
+    '            .WalletIdCt = ctx.ToWalletId,
+    '            .WalletAddressCt = ctx.ToWallet,
+    '            .TransferReason = eTransferReason.Gas
+    '        }
+    '        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arFee)
+    '        docMoves.Add(arFee)
 
-        End If
+    '    End If
 
-        'we are missing withdrawal fee here!!!!
-        Dim fees = Await GetFeeDetails(tx.id)
-        Dim feeAmount = fees.Where(Function(x) x.TypeId = eExchangeFeeType.Conversion OrElse x.TypeId = eExchangeFeeType.Withdrawal) _
-            .Select(Function(x) -x.Amount) _
-            .DefaultIfEmpty() _
-            .Sum()
+    '    'we are missing withdrawal fee here!!!!
+    '    Dim fees = Await GetFeeDetails(tx.id)
+    '    Dim feeAmount = fees.Where(Function(x) x.TypeId = eExchangeFeeType.Conversion OrElse x.TypeId = eExchangeFeeType.Withdrawal) _
+    '        .Select(Function(x) -x.Amount) _
+    '        .DefaultIfEmpty() _
+    '        .Sum()
 
-        If feeAmount <> 0 Then
-            Dim arFee = New AccountingRegisterItem With
-            {
-                .RecorderType = eDocumentType.ReserveConsolidation,
-                .RecorderId = ctx.Id,
-                .AccountIdDt = aps.GetByCode("7").Id,
-                .AccountIdCt = aps.GetByCode("3").Id,
-                .CustomerIdDt = ctx.CustomerId,
-                .CustomerIdCt = ctx.CustomerId,
-                .AmountFiat = feeAmount,
-                .CoinIdDt = Nothing,
-                .CoinIdCt = Nothing,
-                .AmountCoinDt = 0,
-                .AmountCoinCt = 0,
-                .TransferReason = eTransferReason.ExchangeCommission
-            }
-            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arFee)
-            docMoves.Add(arFee)
-        End If
+    '    If feeAmount <> 0 Then
+    '        Dim arFee = New AccountingRegisterItem With
+    '        {
+    '            .RecorderType = eDocumentType.ReserveConsolidation,
+    '            .RecorderId = ctx.Id,
+    '            .AccountIdDt = aps.GetByCode("7").Id,
+    '            .AccountIdCt = aps.GetByCode("3").Id,
+    '            .CustomerIdDt = ctx.CustomerId,
+    '            .CustomerIdCt = ctx.CustomerId,
+    '            .AmountFiat = feeAmount,
+    '            .CoinIdDt = Nothing,
+    '            .CoinIdCt = Nothing,
+    '            .AmountCoinDt = 0,
+    '            .AmountCoinCt = 0,
+    '            .TransferReason = eTransferReason.ExchangeCommission
+    '        }
+    '        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arFee)
+    '        docMoves.Add(arFee)
+    '    End If
 
-        Dim rateDiff = arm.AmountFiat - change - tx.toAmountFiat - If(gasIncluded, td.GasFiat, 0) - feeAmount
-        If rateDiff <> 0 Then
-            Dim arRD = New AccountingRegisterItem With
-            {
-                .RecorderType = eDocumentType.ReserveConsolidation,
-                .RecorderId = ctx.Id,
-                .AccountIdDt = aps.GetByCode("7").Id,
-                .AccountIdCt = aps.GetByCode("3").Id,
-                .CustomerIdDt = ctx.CustomerId,
-                .CustomerIdCt = ctx.CustomerId,
-                .AmountFiat = rateDiff,
-                .CoinIdDt = Nothing,
-                .CoinIdCt = Nothing,
-                .AmountCoinDt = 0,
-                .AmountCoinCt = 0,
-                .TransferReason = eTransferReason.RateDiff
-            }
-            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arRD)
-            docMoves.Add(arRD)
-        End If
+    '    Dim rateDiff = arm.AmountFiat - change - tx.toAmountFiat - If(gasIncluded, td.GasFiat, 0) - feeAmount
+    '    If rateDiff <> 0 Then
+    '        Dim arRD = New AccountingRegisterItem With
+    '        {
+    '            .RecorderType = eDocumentType.ReserveConsolidation,
+    '            .RecorderId = ctx.Id,
+    '            .AccountIdDt = aps.GetByCode("7").Id,
+    '            .AccountIdCt = aps.GetByCode("3").Id,
+    '            .CustomerIdDt = ctx.CustomerId,
+    '            .CustomerIdCt = ctx.CustomerId,
+    '            .AmountFiat = rateDiff,
+    '            .CoinIdDt = Nothing,
+    '            .CoinIdCt = Nothing,
+    '            .AmountCoinDt = 0,
+    '            .AmountCoinCt = 0,
+    '            .TransferReason = eTransferReason.RateDiff
+    '        }
+    '        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(arRD)
+    '        docMoves.Add(arRD)
+    '    End If
 
-        Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
-    End Function
+    '    Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
+    'End Function
 
     Private Async Function GetFeeDetails(id As Integer) As Task(Of List(Of ExchangeFeeAmount))
         Dim pl = ParametersList.Create("@transactionID", id)

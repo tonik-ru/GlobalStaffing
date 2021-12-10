@@ -623,6 +623,14 @@ Public Class BBTransactionProcessor
     End Property
 
     Protected Async Function AccountingTakeBB() As Task
+        Try
+            Await AccountingTakeBBImp()
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingTakeBBImp() As Task
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
@@ -688,6 +696,14 @@ Public Class BBTransactionProcessor
     End Function
 
     Protected Async Function AccountingTakeReserve() As Task
+        Try
+            Await AccountingTakeReserveImp()
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingTakeReserveImp() As Task
         Dim consolidationCustomerId = ReservePoolMgr.GetConsolidationCustomerId()
 
         Dim ars = ServiceFactory.GetAccountingRegisterService()
@@ -760,6 +776,14 @@ Public Class BBTransactionProcessor
     End Function
 
     Protected Async Function AccountingTransferComplete() As Task
+        Try
+            Await AccountingTransferCompleteImp()
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingTransferCompleteImp() As Task
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
@@ -950,6 +974,14 @@ Public Class BBTransactionProcessor
     End Function
 
     Protected Async Function AccountingBurnCoin(bbRow As Integer) As Task
+        Try
+            Await AccountingBurnCoinImp(bbRow)
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingBurnCoinImp(bbRow As Integer) As Task
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()

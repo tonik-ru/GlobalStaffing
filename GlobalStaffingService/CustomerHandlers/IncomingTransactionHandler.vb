@@ -560,6 +560,14 @@ Public Class IncomingTransactionHandler
     End Function
 
     Protected Async Function Accounting(tID As Integer, AmountFiat As Decimal, CoinCode As String, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount, bbRow As Integer) As Task
+        Try
+            Await AccountingImp(tID, AmountFiat, CoinCode, bbCoinCode, amount, toWallet, bbRow)
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingImp(tID As Integer, AmountFiat As Decimal, CoinCode As String, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount, bbRow As Integer) As Task
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()

@@ -3775,6 +3775,14 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Async Function AccountingStep1(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount) As Task
+        Try
+            Await AccountingStep1(T, coin, Wfrom)
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingStep1Imp(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount) As Task
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
@@ -3805,6 +3813,14 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Async Function AccountingStep4(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount, feeAmount As Decimal) As Task
+        Try
+            Await AccountingStep4Imp(T, coin, Wfrom, feeAmount)
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingStep4Imp(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount, feeAmount As Decimal) As Task
         ' do not process if this is BB transfer
         If Not String.IsNullOrEmpty(T.fromWalletBB) Then Return
 
@@ -3941,6 +3957,14 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Async Function AccountingStep6(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin, Wfrom As CustomerAccount, depositAddress As String) As Task
+        Try
+            Await AccountingStep6Imp(T, fromCoin, toCoin, Wfrom, depositAddress)
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingStep6Imp(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin, Wfrom As CustomerAccount, depositAddress As String) As Task
         ' do not process if this is BB transfer
         If Not String.IsNullOrEmpty(T.fromWalletBB) Then Return
 
@@ -4038,6 +4062,14 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Async Function AccountingStep7(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount, td As BlockchainDetail) As Task
+        Try
+            Await AccountingStep7Imp(T, coin, Wfrom, td)
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingStep7Imp(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount, td As BlockchainDetail) As Task
         If Not String.IsNullOrEmpty(T.fromWalletBB) Then Return
         Dim docMoves = New List(Of AccountingRegisterItem)()
 
@@ -4163,6 +4195,14 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Async Function AccountingStep8(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin, Wfrom As CustomerAccount, realFee As Decimal, feeAmount As Decimal, Wto As CustomerAccount) As Task
+        Try
+            Await AccountingStep8Imp(T, fromCoin, toCoin, Wfrom, realFee, feeAmount, Wto)
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingStep8Imp(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin, Wfrom As CustomerAccount, realFee As Decimal, feeAmount As Decimal, Wto As CustomerAccount) As Task
         'Throw New ApplicationException("FIXME")
         ' FIX ME!!! we should call this function AFTER we update T.ToAmount
 
@@ -4286,6 +4326,14 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Async Function AccountingMintCoin(bbRow As Integer, AmountFiat As Decimal, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount) As Task
+        Try
+            Await AccountingMintCoinImp(bbRow, AmountFiat, bbCoinCode, amount, toWallet)
+        Catch ex As Exception
+            Logger.Log("Accounting", ex.ToString, Logger.newID)
+        End Try
+    End Function
+
+    Protected Async Function AccountingMintCoinImp(bbRow As Integer, AmountFiat As Decimal, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount) As Task
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
