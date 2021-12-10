@@ -12,6 +12,7 @@
         "cap-run:android": "cap sync android && cap open android",
         "cap-run:ios": "cap sync ios && cap open ios",
         "#Dev: Platform": "These enable HMR (Hot module reloading) directly on the device - please check the readme.md for more on this.",
+        "dev:web": "run-p dev:start",
         "dev:ios": "run-p dev:start cap-run:ios",
         "dev:android": "run-p dev:start cap-run:android",
         "#Dev: Core": "These allow the code to be developed with HMR",
