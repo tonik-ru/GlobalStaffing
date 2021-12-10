@@ -257,7 +257,11 @@ Public Class Bitcoin
                 blockRemoveDates(blockNumber) = Now.AddDays(3)
             Else
                 Dim blk = Await client.GetBlockHeaderAsync(blockNumber).ConfigureAwait(False)
-                dt = blk.BlockTime.DateTime
+                If blk.BlockTime.DateTime.Kind = DateTimeKind.Unspecified Then
+                    dt = New DateTime(blk.BlockTime.DateTime.Ticks, DateTimeKind.Utc)
+                Else
+                    dt = blk.BlockTime.DateTime
+                End If
                 blockDates(blockNumber) = dt
                 blockRemoveDates(blockNumber) = Now.AddDays(3)
             End If
@@ -268,7 +272,7 @@ Public Class Bitcoin
         Return dt
     End Function
 
-    Private Shared Function FindStartBlock(startDate As Date) As Task(Of UInteger)
+    Public Shared Function FindStartBlock(startDate As Date) As Task(Of UInteger)
         Return FindStartBlock(startDate, 0)
     End Function
     Private Shared Async Function FindStartBlock(startDate As Date, StartBlock As UInteger) As Task(Of UInteger)
@@ -424,9 +428,9 @@ Public Class Bitcoin
 
                 If te.BlockDate < startDate Then Exit For
 
-                If te.BlockDate.Kind = DateTimeKind.Utc Then
-                    te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
-                End If
+                'If te.BlockDate.Kind = DateTimeKind.Utc Then
+                te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
+                'End If
 
                 ret.Add(te)
             Next
