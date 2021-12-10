@@ -165,7 +165,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 172)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 121)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 8)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
@@ -177,7 +177,7 @@ Public Class Form1
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
 
-        Await ConsistencyCheckingHandler.CheckCustomer(40, #10/1/2021#).ConfigureAwait(False)  '40,41,46,59,60,85,87
+        'Await ConsistencyCheckingHandler.CheckCustomer(40, #10/1/2021#).ConfigureAwait(False)  '40,41,46,59,60,85,87
         'GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(12603).ConfigureAwait(False).GetAwaiter.GetResult()
         'spgetsubtransactions 41819
     End Sub
@@ -693,6 +693,37 @@ Public Class Form1
         Else
             MsgBox("Refund BB failed. Not enough balance on bb burn wallet", MsgBoxStyle.Critical)
         End If
+    End Sub
+
+    Private Async Sub btnReplenishGas_Click(sender As Object, e As EventArgs) Handles btnReplenishGas.Click
+        Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+        Dim CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
+                                                                                 If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
+                                                                                 If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
+                                                                                 Return False
+
+                                                                             End Function
+        Try
+            Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+            Dim coin As New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18, .Network = "ETH"}
+
+            Dim keyID = "GKlTcQsIJMQOE+pNLtZ/VIjVHmLX0xcu87kc/UdXr6cNHCWXzPgtg7rPFEV9Fs8ARjonHa9GChqu7OVftvnCU+bO7bOzb55g7Rtz/Dg5UAmaXQnVFqmRJ6pmg9B8RLY0JW0eWFv6YuY7tG4KB4mDRg=="
+
+            Dim toAddress = "0x2468705A36B2256fA4936d9536759B31d8D7B700"
+            Dim amount As Decimal = 0.02
+            Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, coin.Decimals))
+            Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
+            Dim sK As String = Nothing
+            Dim from = EthBase.GetWalletAddress(pK)
+            Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(from, pK, sK, toAddress,
+                                              coin, coinAmount, "fastest", Nothing).ConfigureAwait(False)
+            Dim result = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, pK, te).ConfigureAwait(False)
+            result.ToString()
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+
     End Sub
 End Class
 

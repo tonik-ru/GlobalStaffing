@@ -1,32 +1,179 @@
-ALTER proc [dbo].[spGetTransactionDetails]
-	@transactionID int=null,
-	@status int=-1,
-	@txID nvarchar(300)=null,
-	@groupID nvarchar(50)=null
-as
-	select d.*, isnull(t.customerID,c2.id) 'customerID', t.transactionSpeeed , 'fiatCode' = isnull(c.fiatCode,c2.fiatCode)
-	from transactionDetails d
-	left join transactions t on d.transactionID = t.id
-	left join customer c on t.customerID = c.id
-	left join customer c2 on d.transactionID is null and d.groupID like 'tw-%' and c2.tempWallet = d.fromWallet 
-	where (
-			(@transactionID is null and dateadd(dd,3,dt)>getdate())
-				or @transactionID = transactionID
-			)
-		and (
-			(@status is null and status is null) 
-			or @status = status 
-			or (@status=-1 and (t.id is null 
-								or (t.confirmStatus != 2 and (t.confirmStatus != 3 or d.isGas = 1))
-							   )
-			)
-		)
-		and (
-			@txID is null
-			or (transactionID is not null and transactionID = (select top 1 transactionID from transactionDetails where txid=@txID))
-			or (groupID is not null and groupID = (select top 1 groupID from transactionDetails where txID=@txID))
-		)
-		and (
-			@groupID is null or groupID =@groupID 
-		)
+USE [globalStaffing]
 GO
+/****** Object:  StoredProcedure [dbo].[spInsertIncomingTransaction]    Script Date: 10.12.2021 23:05:43 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+ALTER proc [dbo].[spInsertIncomingTransaction]
+	@id int,
+	@customerID int,
+	@fromWallet nvarchar(50)=null,
+	@toWallet nvarchar(50)=null,
+	@coinCode nvarchar(20),
+	@network nvarchar(10),
+	@amount decimal(38,18),
+	@amountFiat money,
+	@txID nvarchar(128)=null,
+	@confirmStatus int=null,
+	@confirmDate datetime=null,
+	@createBy int=null,
+	@notes nvarchar(max)=null,
+	@agreementID int=null,
+	@createDate datetime=null,
+	@fromWalletBB nvarchar(50)=null,
+	@toWalletBB nvarchar(50)=null,
+	@txIDBB nvarchar(128)=null,
+	@confirmStatusBB int=null,
+	@invoiceID int=null
+AS
+	if @id<=0 and @fromWallet = @toWallet 
+	begin
+		--ignore transactions to itself
+		select 0 id, @id oldID
+	end
+	else if @id<=0 
+		and not exists(select top 1 1 from transactions where customerID = @customerID and ((txID =@txid and toWallet=@toWallet) or (txIDBB = @txIDBB and toWalletBB = @toWalletBB )))
+		and not exists(select top 1 1 from reserveTransactions where customerID = @customerID and txID = @txID and toWallet = @toWallet)
+	begin
+		if @createDate is null
+			set @createDate = getdate()
+
+		declare @newid int
+		declare @profileID int, @incomingName nvarchar(100)
+		declare @type int, @toGroupID int
+
+		select @profileID=id, @incomingName = name from destinationProfile where customerID= @customerID and profileType = 1 and deleteDate is null and incomingWallet = @fromWallet 
+		if @profileID is null
+			select @profileID=id, @incomingName = @fromWallet from destinationProfile where incomingTransfer=1 and customerID= @customerID and profileType = 1 and deleteDate is null
+
+		if @agreementID is null 
+			select @agreementID = id from agreement where entryWalletTxID = @txID 
+
+		if isnull(@toWallet,'')='' and @toWalletBB != ''
+		begin
+			select @toWallet = bankID
+			from customerApp 
+			where customerID = @customerID 
+			and bbWallet = @toWalletBB 
+			and deleteDate is null 
+			and archiveDate is null
+		end
+		if isnull(@fromWallet,'')='' and @fromWalletBB != ''
+		begin
+			select top 1 @fromWallet = bankID
+			from customerApp 
+			where bbWallet = @fromWalletBB 
+			and deleteDate is null 
+			and secretKeyID is not null
+			and archiveDate is null
+		end
+
+		select @type = 1, @toGroupID = groupID
+		from customerApp app 
+		where app.customerID = @customerID 
+			and exchangeID is null 
+			and bankID = @toWallet
+			and deleteDate is null
+
+		declare @msg nvarchar(max) = 'Incoming Wallet cannot be resolved toWallet: ' + isnull(@toWallet,'') + ' txID: ' + isnull(@txid,'')
+		if isnull(@type,0) != 1
+			THROW 50000,@msg,1
+
+
+		insert transactions (
+			customerID,
+			destinationProfileID,
+			fromWallet,
+			toWallet,
+			fromCoinCode,
+			toCoinCode,
+			network,
+			fromAmount,
+			fromAmountFiat,
+			toAmount,
+			toAmountFiat,
+			txID,
+			confirmStatus,
+			confirmDate,
+			type,
+			createDate,
+			createBy,
+			notes,
+			agreementID,
+			toGroupID,
+			fromWalletBB,
+			toWalletBB,
+			txIDBB,
+			confirmStatusBB,
+			externalPrivateInvoiceID 
+			)
+		select @customerID,
+			@profileID,
+			@fromWallet,
+			@toWallet,
+			@coinCode,
+			@coinCode,
+			@network, 
+			@amount,
+			@amountFiat,
+			@amount,
+			@amountFiat,
+			@txID,
+			@confirmStatus,
+			@confirmDate,
+			@type,
+			@createDate,
+			@createBy,
+			@notes,
+			@agreementID,
+			@toGroupID,
+			@fromWalletBB,
+			@toWalletBB,
+			@txIDBB,
+			@confirmStatusBB,
+			@invoiceID
+		   	
+
+		select @newid = SCOPE_IDENTITY()
+
+		declare @depositWalletID int = null
+		--declare @withdrawWalletID int = null
+		select @depositWalletID = (select top 1 id from customerAccount where appGroupID = (select top 1 groupID from vCustomerApp where customerID = @customerID and bankID = @toWallet) and deleteDate is null)
+		--select @withdrawWalletID = (select id from customerAccount where appid = (select top 1 id from customerApp where customerID = @customerID and bankID = @fromWallet))
+		if @depositWalletID is not null
+			insert into customerAccountBalance (accountID,transactionID,balance)
+			select @depositWalletID,@newid, dbo.fAvailableBalanace(@customerID,@toWallet, 0, '') --+ isnull(@amountFiat,0)   
+		/*if @withdrawWalletID is not null
+			insert into customerAccountBalance (accountID,transactionID,balance)
+			select @withdrawWalletID,@newid, dbo.fAvailableBalanace(@customerID,@fromWallet, 0) - isnull(@amountFiat,0) 
+		*/
+		select @newid id, @id oldID
+
+
+		select @incomingName 'incomename', t.url
+		from  customer c inner join theme t on c.themeID = t.id 
+		where c.id = @customerID 
+
+	end
+	else
+	begin
+		select @newid = id  from transactions where customerID = @customerID and (txID =@txid or txIDBB = @txIDBB)
+
+		if @newid is not null
+			update transactions
+			set confirmDate = @confirmDate,
+				createBy = isnull(createBy,@createBy),
+				notes = isnull(@notes,notes),
+				agreementID = isnull(@agreementID,agreementID),
+				createDate = isnull(@createDate,createDate),
+				fromWalletBB = isnull(@fromWalletBB,fromWalletBB),
+				toWalletBB = isnull(@toWalletBB,toWalletBB),
+				txIDBB = isnull(@txIDBB,txIDBB),				
+				externalPrivateInvoiceID = isnull(@invoiceID,externalPrivateInvoiceID)
+			where id = @newid
+		else
+			select @newid = parentTransactionID from reserveTransactions where customerid = @customerID and txID = @txID 
+
+		select @newid 'id', @newid 'oldID'
+	end

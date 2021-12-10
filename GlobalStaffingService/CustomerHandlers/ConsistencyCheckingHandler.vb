@@ -77,7 +77,7 @@ Public Class ConsistencyCheckingHandler
                     Dim teListETH = If(App.Network = "ETH", Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({App.bankID}, shCoinList.Where(Function(x) x.Network = "ETH" AndAlso x.CoinCode.ToLower = App.bankName.ToLower).ToList, fromDt).ConfigureAwait(False), Nothing)
                     Dim teListBTC = If(App.Network = "BTC", Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({App.bankID}, shCoinList.Where(Function(x) x.Network = "BTC").ToList, fromDt).ConfigureAwait(False), Nothing)
                     Dim teListBB = If(Not String.IsNullOrEmpty(App.bbWallet), Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({App.bbWallet}, shCoinList.Where(Function(x) x.Network = "BB").ToList, fromDt).ConfigureAwait(False), Nothing)
-
+                    Dim TE As TransferEvent
                     If teListETH IsNot Nothing Then
                         For Each TE In teListETH
                             Dim T = Await FindTransaction(TE, trList).ConfigureAwait(False)
@@ -88,12 +88,14 @@ Public Class ConsistencyCheckingHandler
                             End If
                         Next
                     End If
+                    TE = Nothing
                     If teListBTC IsNot Nothing Then
                         For Each TE In teListBTC
                             Dim T = Await FindTransaction(TE, trList).ConfigureAwait(False)
                             If T Is Nothing Then Logger.Log("Customer : " & CustomerID, "BTC Blockchain transaction not found in DB : " & TE.TxID)
                         Next
                     End If
+                    TE = Nothing
                     If teListBB IsNot Nothing Then
                         For Each TE In teListBB
                             Dim T = Await FindTransaction(TE, trList).ConfigureAwait(False)
@@ -160,7 +162,7 @@ Public Class ConsistencyCheckingHandler
             ElseIf T.fromCoinCode.ToLower = "trx" Then
                 fromCoin = shCoinList.FindCoin(T.fromCoinCode, "TRX")
             Else
-                fromCoin = shCoinList.FindCoin(T.fromCoinCode, T.Network)
+                fromCoin = shCoinList.FindCoin(T.fromCoinCode, App.Network)
             End If
             If fromCoin Is Nothing Then Throw New Exception("From coin not found")
             Dim toCoin As CryptoCoin

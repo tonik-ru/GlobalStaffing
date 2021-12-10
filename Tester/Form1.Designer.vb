@@ -51,6 +51,7 @@ Partial Class Form1
         Me.Button9 = New System.Windows.Forms.Button()
         Me.btnInitReserves = New System.Windows.Forms.Button()
         Me.btnRefundBB = New System.Windows.Forms.Button()
+        Me.btnReplenishGas = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
@@ -317,7 +318,7 @@ Partial Class Form1
         'btnInitReserves
         '
         Me.btnInitReserves.Location = New System.Drawing.Point(24, 508)
-        Me.btnInitReserves.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnInitReserves.Margin = New System.Windows.Forms.Padding(4)
         Me.btnInitReserves.Name = "btnInitReserves"
         Me.btnInitReserves.Size = New System.Drawing.Size(221, 44)
         Me.btnInitReserves.TabIndex = 19
@@ -333,6 +334,16 @@ Partial Class Form1
         Me.btnRefundBB.TabIndex = 0
         Me.btnRefundBB.Text = "Refund BB"
         Me.btnRefundBB.UseVisualStyleBackColor = True
+        '
+        'btnReplenishGas
+        '
+        Me.btnReplenishGas.Location = New System.Drawing.Point(276, 340)
+        Me.btnReplenishGas.Margin = New System.Windows.Forms.Padding(5, 6, 5, 6)
+        Me.btnReplenishGas.Name = "btnReplenishGas"
+        Me.btnReplenishGas.Size = New System.Drawing.Size(221, 44)
+        Me.btnReplenishGas.TabIndex = 0
+        Me.btnReplenishGas.Text = "Replenish Gas"
+        Me.btnReplenishGas.UseVisualStyleBackColor = True
         '
         'Form1
         '
@@ -364,6 +375,7 @@ Partial Class Form1
         Me.Controls.Add(Me.btnRefund)
         Me.Controls.Add(Me.btnRefundBB)
         Me.Controls.Add(Me.btnBurnBB)
+        Me.Controls.Add(Me.btnReplenishGas)
         Me.Controls.Add(Me.btnMintBB)
         Me.Controls.Add(Me.btnAnalyze)
         Me.Controls.Add(Me.btnTest2)
@@ -405,4 +417,5 @@ End Sub
     Friend WithEvents Button9 As Button
     Friend WithEvents btnInitReserves As Button
     Friend WithEvents btnRefundBB As Button
+    Friend WithEvents btnReplenishGas As Button
 End Class
