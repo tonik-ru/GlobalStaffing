@@ -31,7 +31,7 @@ IF EXISTS (SELECT * FROM sys.objects o WHERE o.name='spGetBBCoinBook')
 GO
 
 
-ALTER PROCEDURE [dbo].[spGetBBCoinBook]
+CREATE PROCEDURE [dbo].[spGetBBCoinBook]
 	@id BIGINT = NULL
    ,@customerID int = NULL
    ,@parentTransactionID INT = NULL
