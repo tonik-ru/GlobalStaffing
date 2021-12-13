@@ -1,20 +1,44 @@
 <script>
+  import { onMount } from 'svelte';
   import {accountInformation, themeID} from '../../../src/services/utilities/stores'
   import _ from '../../../src/services/utilities/languages';
   import {userLogoff, Login, LoginInterface, loginScreen, loginState} from '../../../src/components/Login/services';
 
   const core = new Login;
+
+  let username;
+
+  setTimeout(() => {
+    username.setFocus();
+  }, 1000);
 </script>
 
 <ion-content fullscreen>
-  <ion-item>
-    <ion-input placeholder="Username"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input placeholder="Password"></ion-input>
-  </ion-item>
-  <ion-button expand="full">Login</ion-button>
+  <div class="container ion-padding">
+    <ion-item lines="none">
+      <ion-input placeholder="Username" bind:this={username}></ion-input>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-input placeholder="Password"></ion-input>
+    </ion-item>
+    <p>Never share your login credentials with anyone else.</p>
+    <ion-button expand="full" shape="round">Login</ion-button>
+  </div>
 </ion-content>
 
 <style>
+  .container {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: center;;
+  }
+  ion-item {
+  }
+  ion-input {
+    border: 1px solid lightgray;
+    --padding-start: 20px !important;
+  }
 </style>
