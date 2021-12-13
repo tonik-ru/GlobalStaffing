@@ -107,10 +107,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowProfiles") Then
                             Return True
                         End If
-                    Case "getprofiles", "getprofiletypes"
-                        'profiles new - open permission
-                        Return True
-                    Case "saveprofile"
+                    Case "getprofiles", "getprofiletypes", "saveprofile"
                         'profiles new
                         If p.IsInRole("AllowProfiles") Then
                             Return True

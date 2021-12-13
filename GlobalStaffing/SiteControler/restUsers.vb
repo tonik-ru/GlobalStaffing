@@ -16,7 +16,7 @@ Public Class restUsers
         If V.User IsNot Nothing AndAlso req.twoFA <> "" Then
             Dim mes As String = V.Authonticate2FA(CN, req.twoFA)
             If mes <> "" Then
-                Dim bmes = BlockCheck(False, False, True, V.User.Mobile, V.User.Email, V.User.emailSecurityCode) = False
+                Dim bmes = BlockCheck(False, False, True, V.User.Mobile, V.User.Email, V.User.emailSecurityCode)
                 If bmes = "" Then
                     validationError = New DataItem() With {.ID = "critical", .Value = mes}
                 Else
@@ -756,7 +756,8 @@ Public Class restUsers
         Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
         If String.IsNullOrEmpty(sid) = False Then
             Dim parts As String() = Split(Common.Decrypt(sid), "~")
-            output.tokenDt = parts(0)
+            Dim dt = CDate(parts(1))
+            output.tokenDt = dt.ToUniversalTime
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
