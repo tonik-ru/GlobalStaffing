@@ -11,7 +11,6 @@ Public Class Service1
 
     Shared Sub New()
 
-        AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf AppDomainUnhandledException
     End Sub
 
     Sub New()
@@ -33,6 +32,7 @@ Public Class Service1
     End Sub
 
     Protected Overrides Sub OnStart(ByVal args() As String)
+        AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf AppDomainUnhandledException
         ExitRequested = False
         HandlerBase.ExitRequested = False
         CommonHandlerBase.ExitRequested = False
