@@ -56,7 +56,7 @@ Public Class Form1
         Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
 
-        Await Bitcoin.FindStartBlock(#2021-12-10 19:30#).ConfigureAwait(False)
+        'Await Bitcoin.FindStartBlock(#2021-12-10 19:30#).ConfigureAwait(False)
         'Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(13588).ConfigureAwait(False)
         'result.ToString()
         'Dim det = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync("0x4acf2d4f23e6ca34d23933be7f87ce1514e34455be618f03e0f1522d0911ace5", usdcRopsten)
@@ -166,7 +166,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 172)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 163)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 176)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))

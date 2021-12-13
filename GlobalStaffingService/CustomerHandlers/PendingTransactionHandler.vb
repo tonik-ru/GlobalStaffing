@@ -549,7 +549,7 @@ Public Class PendingTransactionHandler
 
         Dim Wfrom = New CustomerAccount With
         {
-            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.Network, .useIntermediate = eChoice.No},
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.network, .useIntermediate = eChoice.No},
             .CoinCode = t.fromCoinCode,
             .typeID = eAccountType.StorageWallet
         }
@@ -1849,14 +1849,14 @@ Public Class PendingTransactionHandler
                         Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
 
                         Dim withdrawToBank As Boolean = False
-                            If P.withdrawExchangeID > 0 Then
-                                withdrawToBank = True
-                            End If
+                        If P.withdrawExchangeID > 0 Then
+                            withdrawToBank = True
+                        End If
 
-                            newConfirmStatus = eTransactionStatus.Step6
+                        newConfirmStatus = eTransactionStatus.Step6
 
-                        Else
-                            newConfirmStatus = eTransactionStatus.Cancelled
+                    Else
+                        newConfirmStatus = eTransactionStatus.Cancelled
                     End If
                 End If
             Else
@@ -3636,14 +3636,14 @@ Public Class PendingTransactionHandler
             amount = ds.Tables(0).Rows(0)("fromAmount").ToString 'in case existing transaction was already there
 
             Dim fT As Transaction
+            Dim dsTx = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@id", tID)}).ConfigureAwait(False)
+            dsTx.Relations.Add(New DataRelation("Details", dsTx.Tables(0).Columns("id"), dsTx.Tables(1).Columns("transactionID")))
+            Dim txs = dsTx.Tables(0).Select().Select(Function(x) New Transaction(CN, x))
+            If txs.Count > 0 Then
+                fT = txs.First
+            End If
             If txID = "" Then
-                Dim dsTx = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@id", tID)}).ConfigureAwait(False)
-                dsTx.Relations.Add(New DataRelation("Details", dsTx.Tables(0).Columns("id"), dsTx.Tables(1).Columns("transactionID")))
-                Dim txs = dsTx.Tables(0).Select().Select(Function(x) New Transaction(CN, x))
                 If txs.Count > 0 Then
-                    fT = txs.First
-
-
                     If Not String.IsNullOrEmpty(fT.fromWalletBB) AndAlso String.IsNullOrEmpty(fT.toWalletBB) Then
                         Dim bb = New BBTransactionProcessor(fT, reserveID, fT.toAddress, FiatCode)
                         Await bb.Process().ConfigureAwait(False)
@@ -3717,6 +3717,17 @@ Public Class PendingTransactionHandler
 
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                 End If
+            ElseIf fT.confirmStatus = eTransactionStatus.Unknown Then
+
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", tID))
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@confirmDate", Now))
+                'pList.Add(New SqlParameter("@txID", te.TxID))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+
             End If
 
             Return False
