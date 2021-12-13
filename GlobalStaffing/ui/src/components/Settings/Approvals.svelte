@@ -1,4 +1,5 @@
 <script lang="ts">
+	import {accountInformation} from '../../services/utilities/stores'
 	import _ from '../../services/utilities/languages';
 	import { scale } from 'svelte/transition';
 	import {writable} from 'svelte/store';
@@ -116,7 +117,9 @@
 {:then data}
 	<h5>Custom Outgoin Rules</h5>
 	<p>All outgoing payments will require Admin to confirm via SMS</p>
-	<Button kind="primary" size="lg" icon="add-plus" text="Add New Rule" onClick="{() => addRule()}"/>
+	{#if $accountInformation.isMasterUser}
+		<Button kind="primary" size="lg" icon="add-plus" text="Add New Rule" onClick="{() => addRule()}"/>
+	{/if}
 	{#if NewRule}
 	<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
@@ -183,13 +186,15 @@
 					<span class="fs90">{rule['dayInterval']}</span>
 				</div>
 
-				<div class="wa">
-					<Context settingsPage items={[
-						{text: "Edit", value: rule["id"], onClick:()=>{editApp(rule["id"])} },
-						{text: "Remove", value: rule["id"], onClick: ()=>{OBAppROpen=true; appID=rule["id"]} }
-					]}/>
-				</div>
-
+				{#if $accountInformation.isMasterUser}
+					<div class="wa">
+						<Context settingsPage items={[
+							{text: "Edit", value: rule["id"], onClick:()=>{editApp(rule["id"])} },
+							{text: "Remove", value: rule["id"], onClick: ()=>{OBAppROpen=true; appID=rule["id"]} }
+						]}/>
+					</div>
+				{/if}
+				
 				<div class="flex-break"></div>
 				<div class="flex-1 df w100 mt-1">
 					<span class="flex-1 w100">

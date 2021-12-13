@@ -8,7 +8,7 @@
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
 
-	import {userLogoff, Login, LoginInterface, loginScreen, loginState, clearSession} from './services'
+	import {userLogoff, Login, LoginInterface, loginScreen, loginState} from './services'
 
 	const core = new Login;
 	const dispatch = createEventDispatcher();
