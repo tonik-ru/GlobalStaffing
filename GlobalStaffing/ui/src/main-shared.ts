@@ -20,8 +20,8 @@ export const getSessionSettings = async (type?) => {
 	if (set && set.tokenDt) {
 		// const dateNow = new Date().getTime();
 		// const tokenDate = new Date(set.tokenDt).getTime();
-		const dateNow = new Date(new Date().toUTCString()).getTime();
-		const tokenDate = new Date(new Date(set.tokenDt).toUTCString()).getTime();
+		const dateNow = new Date().getTime()
+		const tokenDate = new Date(set.tokenDt).getTime()
 		const resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 		if (resultInMinutes < 3) {
 			await refreshToken();

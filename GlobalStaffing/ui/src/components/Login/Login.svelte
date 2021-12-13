@@ -42,9 +42,10 @@
 	// }
 
 	// redirect back to default if login state is 200
-	if ($accountInformation.loginStatus === 200 && $accountInformation.firstName && $accountInformation.customerName) {
+	if ( $accountInformation.loginStatus === 200) {
 		location.replace("/")
-	} else if ($accountInformation.loginStatus === 20) {
+	} else if ($accountInformation.loginStatus > 0) {
+		// cases: customer switch
 		core.userLogin();
 	}
 
