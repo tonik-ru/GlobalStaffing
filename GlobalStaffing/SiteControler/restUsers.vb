@@ -725,16 +725,18 @@ Public Class restUsers
             output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
         End If
 
-        If U.ResetPassRequired Then
-            output.loginStatus = eLoginStatus.passReset
-        ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
-            output.loginStatus = eLoginStatus.need2fa
-        ElseIf U.SecretQuestionsID = "" Then
-            output.loginStatus = eLoginStatus.missingQuestions
-        ElseIf ActiveCustomer Is Nothing Then
-            output.loginStatus = eLoginStatus.chooseCustomer
-        Else
-            output.loginStatus = eLoginStatus.Success
+        If U IsNot Nothing Then
+            If U.ResetPassRequired Then
+                output.loginStatus = eLoginStatus.passReset
+            ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
+                output.loginStatus = eLoginStatus.need2fa
+            ElseIf U.SecretQuestionsID = "" Then
+                output.loginStatus = eLoginStatus.missingQuestions
+            ElseIf ActiveCustomer Is Nothing Then
+                output.loginStatus = eLoginStatus.chooseCustomer
+            Else
+                output.loginStatus = eLoginStatus.Success
+            End If
         End If
 
         If SessionBasket.CurrentVisitor.User IsNot Nothing Then
