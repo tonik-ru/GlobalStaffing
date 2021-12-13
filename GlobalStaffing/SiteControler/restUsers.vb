@@ -756,7 +756,7 @@ Public Class restUsers
         Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
         If String.IsNullOrEmpty(sid) = False Then
             Dim parts As String() = Split(Common.Decrypt(sid), "~")
-            Dim dt = CDate(parts(1))
+            Dim dt = CDate(parts(0))
             output.tokenDt = dt.ToUniversalTime
         End If
 

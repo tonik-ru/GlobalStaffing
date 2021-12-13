@@ -3635,7 +3635,7 @@ Public Class PendingTransactionHandler
             Dim txID = ds.Tables(0).Rows(0)("txID").ToString
             amount = ds.Tables(0).Rows(0)("fromAmount").ToString 'in case existing transaction was already there
 
-            Dim fT As Transaction
+            Dim fT As Transaction = Nothing
             Dim dsTx = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@id", tID)}).ConfigureAwait(False)
             dsTx.Relations.Add(New DataRelation("Details", dsTx.Tables(0).Columns("id"), dsTx.Tables(1).Columns("transactionID")))
             Dim txs = dsTx.Tables(0).Select().Select(Function(x) New Transaction(CN, x))
