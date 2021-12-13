@@ -688,15 +688,6 @@ Public Class restUsers
             If ActiveCustomer.kycBlockLevel > 0 OrElse ActiveCustomer.KYCMasterUserBlock > 0 Then
                 output.kycLevel = Math.Max(ActiveCustomer.kycBlockLevel, ActiveCustomer.KYCMasterUserBlock)
             End If
-            If U.ResetPassRequired Then
-                output.loginStatus = eLoginStatus.passReset
-            ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
-                output.loginStatus = eLoginStatus.need2fa
-            ElseIf u.SecretQuestionsID = "" Then
-                output.loginStatus = eLoginStatus.missingQuestions
-            Else
-                output.loginStatus = eLoginStatus.Success
-            End If
 
             output.customerState = ActiveCustomer.ActiveStatus
             If req.availableFunds Then
@@ -732,6 +723,18 @@ Public Class restUsers
             End If
 
             output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
+        End If
+
+        If U.ResetPassRequired Then
+            output.loginStatus = eLoginStatus.passReset
+        ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
+            output.loginStatus = eLoginStatus.need2fa
+        ElseIf U.SecretQuestionsID = "" Then
+            output.loginStatus = eLoginStatus.missingQuestions
+        ElseIf ActiveCustomer Is Nothing Then
+            output.loginStatus = eLoginStatus.chooseCustomer
+        Else
+            output.loginStatus = eLoginStatus.Success
         End If
 
         If SessionBasket.CurrentVisitor.User IsNot Nothing Then
