@@ -8,7 +8,7 @@
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
 
-	import {userLogoff, Login, LoginInterface, loginScreen, loginState} from './services'
+	import {userLogoff, Login, LoginInterface, loginScreen, loginState, clearSession} from './services'
 
 	const core = new Login;
 	const dispatch = createEventDispatcher();
@@ -40,20 +40,22 @@
 	// if ($accountInformation.firstName && !$accountInformation.customerName) {
 	// 	core.userLogin();
 	// }
-
 	// redirect back to default if login state is 200
 	if ( $accountInformation.loginStatus === 200) {
 		location.replace("/")
 	} else if ($accountInformation.loginStatus > 0) {
 		// cases: customer switch
 		core.userLogin();
-	}
-
-	// reopen KYC form if kyc level not 0
-	if ($accountInformation.loginStatus === 200 && $accountInformation.firstName && $accountInformation.customerName && $accountInformation.kycLevel != 0) {
+	} else if ($accountInformation.kycLevel != 0) {
+		// reopen KYC form if kyc level not 0
 		core.userLogin();
 	}
 
+	// goes to main:
+	//  else if (!$accountInformation.firstName) {
+		// or not $accountInformation.loginStatus === 200)
+		// or no customerName
+	// 	clearSession();
 </script>
 
 <!-- ##################### -->
