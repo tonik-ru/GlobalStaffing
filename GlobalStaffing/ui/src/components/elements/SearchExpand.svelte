@@ -9,26 +9,32 @@
 import { onMount } from 'svelte';
 
   import { SvgIcon, Search } from '../../services/elements';
-  import { device } from '../../services/utilities/general'
+  import { device, mobilesearch } from '../../services/utilities/general'
     
   export let className = "";
   export let componentClass = "";
   export let width = 40;
   export let side = "left";
-
+  
   let ref;
   let open = false;
+  let searchString = '';
+
   $: if (open) {
       document.addEventListener('click', documentClick, true);
       if (ref) {
         ref.querySelector("input").focus();
+        if($device.mobile){
+          // setting mobilesearch true only for mobile
+          mobilesearch.set(true);
+        }
       }
   } else {
       document.removeEventListener('click', documentClick, true);
   }
 
   const documentClick = event => {
-    if (event.target && (!event.target.classList.contains("bbSearchMini") && !event.target.closest(".bbSearchMini"))) {
+    if (event.target && !searchString && (!event.target.classList.contains("bbSearchMini") && !event.target.closest(".bbSearchMini"))) {
       open = false;
     }
   }
@@ -40,12 +46,14 @@ import { onMount } from 'svelte';
       searchIcon.style.maxHeight = width + "px";
     }
   });
-
+  
 </script>
 
 <div style="width: 100%; display:inline-block;">
-  <div bind:this={ref} class="bbSearchMini {$device.mobile ? 'mobile' : ''} p-r d-flex justify-content-center align-items-center {className} {side == 'right'? 'float-end' : ''}" class:active={open} style="width:{width}px; height:{width}px;" on:click={()=>open = true}>
-    <Search isExpanded={open} className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
+  <div bind:this={ref} class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right'? 'float-end' : ''}" class:active={open && !$mobilesearch} style="width:{width}px; height:{width}px;" on:click={()=>open = true}>
+    {#if !$mobilesearch}
+      <Search isExpanded={open} bind:searchString className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
+    {/if}
   </div>
 </div>
 

@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
   import { SvgIcon, Input } from '../../services/elements';
+  import { mobilesearch } from '../../services/utilities/general';
 
   export let className = "";
   export let componentClass = "";
@@ -14,10 +15,10 @@
   export let child : string = ''; // child elements class name
   export let size : string = ''; // child elements class name
   export let autoFocus = undefined;
+  export let searchString = '';
   export let isExpanded = true; // for SearchExpand
 
   let isSearching = false;
-  let searchString = '';
   let hasResult = [];
   let recSearchTmr;
 
@@ -57,6 +58,11 @@
     handleSearch();
   }
 
+  const closeMobileSearch = () => {
+    clearSearch();
+    mobilesearch.set(false);
+  }
+
   $: {
     //will false only for SearchExpand component
     if(!isExpanded && hasResult.length == 0){
@@ -81,6 +87,14 @@
       <span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
         <span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
           <SvgIcon icon="close" className="svg-10 p0 m0" />
+        </span>
+      </span>
+    {/if}
+
+    {#if searchString == '' && $mobilesearch }
+      <span class="p-a z3 translate-middle-y " style="top:28%; right: 0px; cursor: pointer;" on:click={closeMobileSearch}>
+        <span class=" p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+          <SvgIcon icon="cross" className="svg-13 p0 m0" />
         </span>
       </span>
     {/if}

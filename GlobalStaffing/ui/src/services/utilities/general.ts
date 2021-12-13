@@ -16,6 +16,8 @@ const DeviceMethods = {
     desktop: false
 }
 export const device = writable(DeviceMethods);
+export const mobilesearch = writable(false);
+
 const checkDevice = () => {
     DeviceMethods.mobile = false;
     DeviceMethods.tablet = false;
