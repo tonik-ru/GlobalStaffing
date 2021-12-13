@@ -207,6 +207,11 @@ Public Class EthBase
         End If
         If gasLimit Is Nothing Then
             gasLimit = New HexBigInteger(Await EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False))
+            If coin.CoinCode.ToLower = "eth" Then
+                If gasLimit.Value < 21000 Then gasLimit = New HexBigInteger(21000)
+            Else
+                If gasLimit.Value < 75000 Then gasLimit = New HexBigInteger(75000)
+            End If
         End If
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
