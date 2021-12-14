@@ -14,7 +14,7 @@
     import { onDestroy, onMount } from 'svelte';
     import { Regex } from "../../services/utilities/regex";
     import { Label } from "../../services/elements";
-import { FormatString } from '../../services/utilities/format';
+    import { FormatString } from '../../services/utilities/format';
 
 
     /* Element options */
@@ -167,7 +167,6 @@ import { FormatString } from '../../services/utilities/format';
         clearTimeout(unmaskTmr);
         unmaskTmr = setTimeout(()=>  {
             valueUnmasked = ref.getAttribute("value-nomask");
-            console.log(valueUnmasked);
         },10);
         
     }
