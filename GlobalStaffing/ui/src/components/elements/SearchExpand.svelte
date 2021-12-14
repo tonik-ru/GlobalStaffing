@@ -15,10 +15,10 @@ import { onMount } from 'svelte';
   export let componentClass = "";
   export let width = 40;
   export let side = "left";
+  export let searchString = '';
   
   let ref;
   let open = false;
-  let searchString = '';
 
   $: if (open) {
       document.addEventListener('click', documentClick, true);
@@ -46,7 +46,7 @@ import { onMount } from 'svelte';
       searchIcon.style.maxHeight = width + "px";
     }
   });
-  
+
 </script>
 
 <div style="width: 100%; display:inline-block;">

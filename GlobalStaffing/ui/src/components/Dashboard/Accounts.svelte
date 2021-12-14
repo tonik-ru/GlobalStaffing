@@ -15,10 +15,11 @@
 
     onMount(()=> {
         core.getAccounts();
-
+        
         setTimeout(() => {
-            var el = document.getElementById('accountsList');
-            if(el){                
+            var el = document.querySelector('#accountsList');
+
+            if(el){
                 if(typeof _sortable !== 'undefined'){
                     _sortable.destroy();
                 }
@@ -28,22 +29,16 @@
                     delay: 80,
                     delayOnTouchOnly: true,
                     dataIdAttr: 'data-id',
-                    onSort: () => {
+                    onEnd: () => {
                         let ids = _sortable.toArray() || [];
                         if(ids.length > 0){
                             core.sortAccounts(ids);
                         }
-                    },
-                    // these are not working
-                    scroll: true, // Enable the plugin. Can be HTMLElement.
-                    forceAutoscrollFallback: true, // force autoscroll plugin to enable even when native browser autoscroll is available
-                    scrollSensitivity: 30,
-                    scrollSpeed: 10,
-                    bubbleScroll: true
+                    }
                 });
 
             }
-        }, 50)
+        }, 100)
     })
 
     
@@ -90,7 +85,7 @@
                 filterredAssets.splice(index, 1);
             }
         }
-        
+        filterredAssets = filterredAssets;
         if (filterredAssets.length > 0) {
             filteringAssets = true;
         } else {
@@ -123,6 +118,7 @@
     let balanceFilter = false;
     let balanceFilterMod = "<";
     let balanceFilterAmount = undefined;
+
     $: if (!dashSettings) {accountSmallList=false}
 
     let unmaskTmr;
@@ -137,6 +133,7 @@
         },50);
          
     }
+    
     $: anyFilter = hideEmpty || filtering || filteringAssets || balanceFilter;
     /* ---------- END FILTERS ---------- */
 
@@ -156,6 +153,7 @@
     }
 
     let openBS = false;
+    let searchString = '';
 
 </script>
 
@@ -166,14 +164,64 @@
         <Device type="desktop,tablet">
             <div class="d-flex flex-column flex-wrap">
                 <h5 class:mb0={anyFilter}>My Accounts</h5>
-                <!-- {#if anyFilter}
+                {#if anyFilter}
                     <div class="fs80 d-flex flex-row gap-1 align-items-center mt-1">
                         <span class="text-muted">Showing:</span>
-                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90">Keyword: x</span>
-                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90">Checking</span>
-                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90">USDT</span>
+                        {#if filterChecking}
+                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterChecking = !filterChecking; checkFiltering()}}">
+                            Checking
+                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                        </span>
+                        {/if}
+                        {#if filterRegularAccount}
+                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterRegularAccount = !filterRegularAccount; checkFiltering()}}">
+                            Account
+                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                        </span>
+                        {/if}
+                        {#if filterRewards}
+                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterRewards = !filterRewards; checkFiltering()}}">
+                            Rewards Account
+                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                        </span>
+                        {/if}
+                        {#if filterBankAccounts}
+                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterBankAccounts = !filterBankAccounts; checkFiltering()}}">
+                            Bank Accounts
+                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                        </span>
+                        {/if}
+                        {#if filterDebitCards}
+                        <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterDebitCards = !filterDebitCards; checkFiltering()}}">
+                            Debit Card
+                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                        </span>
+                        {/if}
+                        {#if hideEmpty}
+                            <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} >
+                                Hide Empty Accounts
+                                <SvgIcon icon="cross" className="ml-1 svg-10" />
+                            </span>
+                        {/if}
+                        {#if balanceFilter}
+                            <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click={()=> {balanceFilter = !balanceFilter; balanceFilterAmount = undefined; checkFiltering()}} >
+                                {balanceFilterMod} {balanceFilterAmount}
+                                <SvgIcon icon="cross" className="ml-1 svg-10" />
+                            </span>
+                        {/if}
+                        {#if searchString != ''}
+                            <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90"  >
+                                {searchString}
+                                <!-- <SvgIcon icon="cross" className="ml-1 svg-10" /> -->
+                            </span>
+                        {/if}
+                        {#if filterredAssets.length}
+                            {#each filterredAssets as asset }
+                                <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" >{asset}</span>
+                            {/each}
+                        {/if}
                     </div>
-                {/if} -->
+                {/if}
             </div>
             <div class="ms-auto text-end">
                 <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
@@ -190,8 +238,9 @@
             </Device>
             <div class="d-flex flex-row gap-2">
                 <Device type="desktop">
-                <SearchExpand element="accounts_w" child="account_w" side="right"  />
+                    <SearchExpand element="accounts_w" child="account_w" side="right" bind:searchString/>
                 </Device>
+
                 <div class="d-flex flex-row bg-white p0 ss br-100">
                     <Context className="dashScope hasTitle btn-{anyFilter ? "primary" : "white-default"} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate>
                         <span class="gs_cm_title d-flex align-items-center w100">
@@ -202,7 +251,7 @@
                         <span class="gs_cm_item" on:click={()=> {filterChecking = !filterChecking; checkFiltering()}} class:active={filterChecking}  >Checking Account</span>
                         {#if $AccountsInterface.objects.availableAccTypes.includes("account")}
                             <span class="gs_cm_item" on:click={()=> {filterRegularAccount = !filterRegularAccount; checkFiltering()}} class:active={filterRegularAccount} >Accounts</span>
-                        {/if}
+                        {/if} 
                         {#if $AccountsInterface.objects.availableAccTypes.includes("rewardsaccount")}
                             <span class="gs_cm_item" on:click={()=> {filterRewards = !filterRewards; checkFiltering()}} class:active={filterRewards} >Rewards Accounts</span>
                         {/if}
@@ -280,7 +329,7 @@
                     ))
                 }
                     
-                    <div id="accountItem" data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item"
+                    <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item"
                         class:isBB={a.isBB}
                         class:minimal={dashSettings && accountSmallList}
                         
