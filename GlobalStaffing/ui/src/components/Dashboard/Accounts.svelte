@@ -392,6 +392,7 @@
 
                             {#if !dashSettings}
                                 <Context className="ms-auto" items={[
+                                    a.typeAccount == "debitcard" ? {text: "Fund Card", value: "1", onClick: () => window["prepareFundCard"](a.id) } : null,
                                     {text: "Account Activity", value: "0", onClick: () => accountActivity(a.address)},
                                     a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
                                     a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(a)} : null,
