@@ -45,7 +45,7 @@
                 return false
         }
 
-        function prepareFundCard(x, id) {
+        function prepareFundCard(id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
             const lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fund Card")%>';
