@@ -27,19 +27,25 @@
 </ion-content>
 
 <style>
+  ion-content {
+    /* --background: darkgrey; */
+  }
   .container {
     position: absolute;
     left: 0;
     right: 0;
     top: 50%;
     transform: translateY(-50%);
-    text-align: center;;
+    text-align: center;
   }
   ion-item {
+    margin-top: 20px;
+    --background: transparent;
   }
   ion-input {
-    border: 1px solid lightgray;
     --padding-start: 20px !important;
+    border: 1px solid lightgray;
+    border-radius: 10px;
   }
   .warning {
     margin-top: 15px;
