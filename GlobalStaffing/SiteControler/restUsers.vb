@@ -723,6 +723,13 @@ Public Class restUsers
             End If
 
             output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
+
+            Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
+            If String.IsNullOrEmpty(sid) = False Then
+                Dim parts As String() = Split(Common.Decrypt(sid), "~")
+                Dim dt = CDate(parts(0))
+                output.tokenDt = dt.ToUniversalTime
+            End If
         End If
 
         If U IsNot Nothing Then
@@ -737,11 +744,11 @@ Public Class restUsers
             Else
                 output.loginStatus = eLoginStatus.Success
             End If
-        End If
 
-        If SessionBasket.CurrentVisitor.User IsNot Nothing Then
-            output.firstName = SessionBasket.CurrentVisitor.User.Fname
-            output.kycLevel = Math.Max(output.kycLevel, SessionBasket.CurrentVisitor.User.KYCBlockLevel)
+            output.firstName = U.Fname
+            output.kycLevel = Math.Max(output.kycLevel, U.KYCBlockLevel)
+            output.uKycId = U.KYCid
+            output.isSuperUser = U.SuperUser
         End If
 
         Select Case output.currency
@@ -758,12 +765,7 @@ Public Class restUsers
         output.dictDt = LabelMgr.DictionaryDate
         output.systemState = SessionBasket.SystemState
 
-        Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
-        If String.IsNullOrEmpty(sid) = False Then
-            Dim parts As String() = Split(Common.Decrypt(sid), "~")
-            Dim dt = CDate(parts(0))
-            output.tokenDt = dt.ToUniversalTime
-        End If
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
