@@ -139,6 +139,8 @@
                     }
                 }, 100)
             })
+        }else{
+            _sortable.option("disabled", true);
         }
     }
     let unmaskTmr;
