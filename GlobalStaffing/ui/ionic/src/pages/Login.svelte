@@ -21,7 +21,7 @@
     <ion-item lines="none">
       <ion-input placeholder="Password"></ion-input>
     </ion-item>
-    <p>Never share your login credentials with anyone else.</p>
+    <p class="warning">Never share your login credentials with anyone else.</p>
     <ion-button expand="full" shape="round">Login</ion-button>
   </div>
 </ion-content>
@@ -40,5 +40,8 @@
   ion-input {
     border: 1px solid lightgray;
     --padding-start: 20px !important;
+  }
+  .warning {
+    margin-top: 15px;
   }
 </style>
