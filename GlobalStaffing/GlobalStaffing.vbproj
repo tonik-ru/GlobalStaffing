@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -568,6 +571,7 @@
     <Content Include="ui\src\content\icons\credit-card.svg" />
     <Content Include="ui\src\content\icons\cross-mark.svg" />
     <Content Include="ui\src\content\icons\cross.svg" />
+    <Content Include="ui\src\content\icons\crypto\eur.svg" />
     <Content Include="ui\src\content\icons\cube.svg" />
     <Content Include="ui\src\content\icons\customer.svg" />
     <Content Include="ui\src\content\icons\cw.svg" />

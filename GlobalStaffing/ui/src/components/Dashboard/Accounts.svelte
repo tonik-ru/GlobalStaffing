@@ -366,25 +366,25 @@
                         class:minimal={dashSettings && accountSmallList}
                         
                         >
-                        <div class="d-flex flex-row align-items-center w100 gap-2 p20 account_i w100 justify-content-start">
+                        <div class="d-flex flex-row align-items-center w100 gap-2 account_i w100 p15 justify-content-start">
                             <div class="acc_i">
                                 <div class="acc_i_c p10 br-100 d-flex align-items-center justify-content-start">
                                     <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coinCode.toLowerCase()}`}" fill="white" />
                                 </div>
                             </div>
-                            <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"} ms-2">
+                            <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"}" class:ms-0={dashSettings} class:ms-2={!dashSettings}>
                                 {#if !accountSmallList}
-                                    <span class="fs80 text-muted lh-1" class:mb-1={a.isBB}>
+                                    <span class="{!dashSettings ? "fs80" : "fs70"} text-muted lh-1" class:mb-1={a.isBB}>
                                         {#if a.isBB}
                                             <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r" style="top:-1px"><SvgIcon icon="bolt" className="text-primary bbCoinBolt" />BB</span>
                                         {/if}
                                         {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
                                     </span>
                                 {/if}
-                                <Link text="{a.displayName}" kind="" className="t-6 fs100 mfs90 lh-sm" onClick={()=>core.details(a)} />
+                                <Link text="{a.displayName}" kind="" className="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm" onClick={()=>core.details(a)} />
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
                                     <div class="d-flex flex-row align-items-center gap-x-2 acc_balance {accountSmallList ? "ms-auto" : ""}">
-                                        <span class="fs120 mfs100 t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
+                                        <span class="{!dashSettings ? "fs120 mfs100" : "fs90 mfs90"} t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
                                         <SvgIcon coinCode={a.coinCode} coinAmount={a.balanceCoin} fiatAmountHide size="xxs" />
                                     </div>
                                 {/if}
@@ -491,6 +491,8 @@
     .type-rewardsaccount:not(.isBB) .acc_i_c {background-color:#aa62ed;}
     .type-connector:not(.isBB) .acc_i_c {background-color:#F9BE18;}
     
+    .dashSettings .acc_i_c {zoom:0.7;}
+
     .account_w.isBB .acc_i_c  {padding:0 !important;}
     :global(.account_w.isBB .acc_i_c svg)  {width:40px; height:40px;}
     :global(.bbCoinBadge) {padding:3px 6px !important;}
@@ -505,11 +507,11 @@
     .accounts_w {transition: gap 0.2s ease;}
     .account_i {transition: padding 0.3s ease}
     .dashSettings .account_w > hr, .dashSettings .acc_psec { display: none !important;}
-    .dashSettings .account_i {padding:15px !important; border-bottom:1px solid var(--border-color); border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important;}
+    .dashSettings .account_i { border-bottom:1px solid var(--border-color); border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important;}
 
     .minimal .account_i {padding:5px !important;}
-    .minimal .account_i .acc_i {zoom:0.5;}
-    .minimal .acc_balance {zoom:0.8;}
+    .minimal .account_i .acc_i {zoom:0.6;}
+    .minimal .acc_balance {zoom:0.9;}
 
     .d_fltr_tbb {min-height: 22px; padding:2px 5px;}
 
