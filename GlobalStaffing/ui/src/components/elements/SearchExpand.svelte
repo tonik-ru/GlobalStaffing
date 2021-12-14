@@ -6,8 +6,7 @@
 
 -->
 <script lang="ts">
-import { onMount } from 'svelte';
-
+  import { onMount } from 'svelte';
   import { SvgIcon, Search } from '../../services/elements';
   import { device, mobilesearch } from '../../services/utilities/general'
     
@@ -24,9 +23,12 @@ import { onMount } from 'svelte';
       document.addEventListener('click', documentClick, true);
       if (ref) {
         ref.querySelector("input").focus();
-        if($device.mobile){
+        if($device.mobile && $$props.element && $$props.child){
           // setting mobilesearch true only for mobile
-          mobilesearch.set(true);
+          $mobilesearch.search = true;
+          $mobilesearch.searchParent = $$props.element;
+          $mobilesearch.searchChild = $$props.child;
+
         }
       }
   } else {
@@ -50,8 +52,8 @@ import { onMount } from 'svelte';
 </script>
 
 <div style="width: 100%; display:inline-block;">
-  <div bind:this={ref} class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right'? 'float-end' : ''}" class:active={open && !$mobilesearch} style="width:{width}px; height:{width}px;" on:click={()=>open = true}>
-    {#if !$mobilesearch}
+  <div bind:this={ref} class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right'? 'float-end' : ''}" class:active={open && !$mobilesearch.search} style="width:{width}px; height:{width}px;" on:click={()=>open = true}>
+    {#if !$mobilesearch.search}
       <Search isExpanded={open} bind:searchString className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
     {/if}
   </div>

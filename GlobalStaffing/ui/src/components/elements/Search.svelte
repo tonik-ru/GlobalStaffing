@@ -60,7 +60,8 @@
 
   const closeMobileSearch = () => {
     clearSearch();
-    mobilesearch.set(false);
+    $mobilesearch.search = false;
+
   }
 
   $: {
@@ -91,7 +92,7 @@
       </span>
     {/if}
 
-    {#if searchString == '' && $mobilesearch }
+    {#if searchString == '' && $mobilesearch.search }
       <span class="p-a z3 translate-middle-y " style="top:28%; right: 0px; cursor: pointer;" on:click={closeMobileSearch}>
         <span class=" p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
           <SvgIcon icon="cross" className="svg-13 p0 m0" />
