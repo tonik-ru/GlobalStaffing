@@ -36,6 +36,36 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 
 </script>
 
+{#if showCoinCode || text != ""}
+<span class="d-flex i-vc nowrap">
+  {#key icon}
+  <svg
+  data-cache={isProduction ? "86400" : "disabled"}
+  data-src="{_source}{icon}.svg"
+  data-unique-ids="disabled"
+  data-css-scoping="disabled"
+  fill={fill ? fill : "currentColor"}
+  class="{iconAlign} {size} {className}"
+  {...$$restProps}
+  />
+  {/key}
+  <span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + " " : ""}{coinCode}{text}</span>
+</span>
+{:else}
+{#key icon}
+  <svg
+    data-cache={isProduction ? "86400" : "disabled"}
+    data-src="{_source}{icon}.svg"
+    data-unique-ids="disabled"
+    data-css-scoping="disabled"
+    fill={fill ? fill : "currentColor"}
+    class="{iconAlign} {size} {className}"
+    {...$$restProps}
+  />
+  {/key}
+{/if}
+
+
 <style>
 
   .xxxxxs {
@@ -110,32 +140,3 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
   .iconOnly.right {margin-left: 0;}
 
 </style>
-{#if showCoinCode || text != ""}
-<span class="d-flex i-vc nowrap">
-  {#key icon}
-  <svg
-  data-cache={isProduction ? "86400" : "disabled"}
-  data-src="{_source}{icon}.svg"
-  data-unique-ids="disabled"
-  data-css-scoping="disabled"
-  fill={fill ? fill : "currentColor"}
-  class="{iconAlign} {size} {className}"
-  {...$$restProps}
-  />
-  {/key}
-  <span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + " " : ""}{coinCode}{text}</span>
-</span>
-{:else}
-{#key icon}
-  <svg
-    data-cache={isProduction ? "86400" : "disabled"}
-    data-src="{_source}{icon}.svg"
-    data-unique-ids="disabled"
-    data-css-scoping="disabled"
-    fill={fill ? fill : "currentColor"}
-    class="{iconAlign} {size} {className}"
-    {...$$restProps}
-  />
-  {/key}
-{/if}
-
