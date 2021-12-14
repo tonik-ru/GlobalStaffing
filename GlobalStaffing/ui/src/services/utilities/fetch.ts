@@ -181,7 +181,7 @@ export const refreshToken = async () => {
 }
 
 let expireTmr;
-const expireSession = () => {
+export const expireSession = () => {
 	let wait = ms => new Promise(r => setTimeout(r, ms));
 	let repeat = 
 		(ms, func) => new Promise(
