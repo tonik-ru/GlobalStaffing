@@ -23,8 +23,16 @@
     const transferFromAccount = id => {
         window["prepareTransfer"]("",id)
     }
-    const editAccount = id => {
-        window["redirectStorage"]("/Accounts", "editAcc", "accountW"+id)
+    const editAccount = object => {
+        let type = "accountW";
+        if (object.typeAccount == "debitcard") {
+            type = "accountD";
+        } else if (object.typeAccount == "bank") {
+            type = "accountB";
+        } else if (object.typeAccount == "connector") {
+            type = "accountC";
+        }
+        window["redirectStorage"]("/Accounts", "editAcc", type + object.id);
     }
 
     let showDetails = false;
@@ -368,7 +376,7 @@
                         >
                         <div class="d-flex flex-row align-items-center w100 gap-2 account_i w100 p15 justify-content-start">
                             <div class="acc_i">
-                                <div class="acc_i_c p10 br-100 d-flex align-items-center justify-content-start">
+                                <div class="acc_i_c p5 br-100 d-flex align-items-center justify-content-center">
                                     <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coinCode.toLowerCase()}`}" fill="white" />
                                 </div>
                             </div>
@@ -410,7 +418,7 @@
                                     {},
                                     a.typeAccount != "bank" && a.blockchainInternalURL && a.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
                                     a.typeAccount != "bank" && a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
-                                    {text: "Edit Account", value: "7", onClick: () => editAccount(a.id)}
+                                    {text: "Edit Account", value: a.id, onClick: () => editAccount(a)}
                                 ]}/>
                             {/if}
                         </div>
