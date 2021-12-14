@@ -8,37 +8,12 @@
     import {Accounts, updateAccounts} from './services'
     import { onMount } from 'svelte';
     import AccountDetails from './AccountDetails.svelte'
-    import Sortable from 'sortablejs';
 
     let core = new Accounts;
 	let _sortable;
 
     onMount(()=> {
         core.getAccounts();
-        
-        setTimeout(() => {
-            var el = document.querySelector('#accountsList');
-
-            if(el){
-                if(typeof _sortable !== 'undefined'){
-                    _sortable.destroy();
-                }
-
-                _sortable = Sortable.create(el, {
-                    animation: 150,
-                    delay: 80,
-                    delayOnTouchOnly: true,
-                    dataIdAttr: 'data-id',
-                    onEnd: () => {
-                        let ids = _sortable.toArray() || [];
-                        if(ids.length > 0){
-                            core.sortAccounts(ids);
-                        }
-                    }
-                });
-
-            }
-        }, 100)
     })
 
     
@@ -133,6 +108,39 @@
 
     $: if (!dashSettings) {accountSmallList=false}
 
+    const enableSortable = () => {
+        dashSettings = !dashSettings;
+
+        if(dashSettings){
+            import('sortablejs').then((module) => {
+                let Sortable = module.default;
+
+                setTimeout(() => {
+                    var el = document.querySelector('#accountsList');
+
+                    if(el){
+                        if(typeof _sortable !== 'undefined'){
+                            _sortable.destroy();
+                        }
+
+                        _sortable = Sortable.create(el, {
+                            animation: 150,
+                            delay: 80,
+                            delayOnTouchOnly: true,
+                            dataIdAttr: 'data-id',
+                            onEnd: () => {
+                                let ids = _sortable.toArray() || [];
+                                if(ids.length > 0){
+                                    core.sortAccounts(ids);
+                                }
+                            }
+                        });
+
+                    }
+                }, 100)
+            })
+        }
+    }
     let unmaskTmr;
     const handleBalanceFilter = () => {
         clearTimeout(unmaskTmr);
@@ -294,7 +302,7 @@
                         </div>
                         <Checkbox text="Remember Filters (coming soon)" className="AlignCenter mt-3" size="sm" disabled />
                     </Context>
-                    <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={()=>dashSettings = !dashSettings} />
+                    <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={enableSortable} />
                 </div>
                 {#if dashSettings && $device.desktop && $AccountsInterface.objects.accounts.length > 10}
                     <Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? "active": ""}" icon="minimize" iconSize="xxs" onClick={()=>accountSmallList = !accountSmallList} />
