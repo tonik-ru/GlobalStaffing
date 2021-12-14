@@ -114,20 +114,27 @@
         if(dashSettings){
             import('sortablejs').then((module) => {
                 let Sortable = module.default;
-
+                
+                
                 setTimeout(() => {
                     var el = document.querySelector('#accountsList');
-
+                    
                     if(el){
                         if(typeof _sortable !== 'undefined'){
                             _sortable.destroy();
                         }
-
+                        
                         _sortable = Sortable.create(el, {
-                            animation: 150,
+                            animation: 250,
                             delay: 80,
                             delayOnTouchOnly: true,
                             dataIdAttr: 'data-id',
+                            scroll: document.body, // or HTMLElement
+                            forceFallback: true,
+                            dragoverBubble: true,
+                            fallbackTolerance: $device.desktop ? 30: 0,
+                            scrollSensitivity: 150, // px, how near the mouse must be to an edge to start scrolling.
+                            scrollSpeed: 200, // px
                             onEnd: () => {
                                 let ids = _sortable.toArray() || [];
                                 if(ids.length > 0){
@@ -329,7 +336,7 @@
     <!-- LIST OF ACCOUNTS-->
 
     {#if $AccountsInterface.objects.accounts.length > 0}
-        <div id="accountsList" class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings}>
+        <div id="accountsList" class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings} class:ns={dashSettings}>
             {#each $AccountsInterface.objects.accounts as a, i (i)}
                 {#if
                     (a.favorite || dashSettings || (a.typeAccount == "checking" || a.typeAccount == "rewardsaccount") ) &&
@@ -401,8 +408,8 @@
                                     a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
                                     a.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
                                     {},
-                                    a.blockchainInternalURL && a.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
-                                    a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
+                                    a.typeAccount != "bank" && a.blockchainInternalURL && a.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
+                                    a.typeAccount != "bank" && a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
                                     {text: "Edit Account", value: "7", onClick: () => editAccount(a.id)}
                                 ]}/>
                             {/if}
