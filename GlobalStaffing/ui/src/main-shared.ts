@@ -25,7 +25,7 @@ export const getSessionSettings = async (type?) => {
 		if (resultInMinutes < 3 && resultInMinutes > 0) {
 			await refreshToken();
 		} else if (resultInMinutes <= 0) {
-			userLogoff();
+			userLogoff(true);
 		}
 		// pass balance change store
 		if (type && type == 1 && set.availableFunds != prevAvailableFunds) {

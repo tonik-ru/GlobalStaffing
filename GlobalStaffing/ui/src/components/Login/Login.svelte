@@ -82,7 +82,7 @@
 						<!-- <Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
 						<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
 					{:else}
-						<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={userLogoff} />
+						<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={()=>userLogoff()} />
 						<!-- <Button text="Switch" kind="primary" size="lg" className="w100" onClick={switchUser} /> -->
 					{/if}
 				</div>
@@ -107,7 +107,7 @@
 						</div>
 					</div>
 				</div>
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={userLogoff} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={()=>userLogoff()} />
 			{/if}
 			{#if $LoginInterface.objects.loginObj && $LoginInterface.states.create2fa}
 				<div class="_2faCreate d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
@@ -211,7 +211,7 @@
 					{/if}
 				</div>
 				<div class="w100 p20">
-					<Button text="Logoff" kind="default" className="btn-w1 AlignCenter" onClick={userLogoff} />
+					<Button text="Logoff" kind="default" className="btn-w1 AlignCenter" onClick={()=>userLogoff()} />
 				</div>
 			</div>
 			{/if}
@@ -277,13 +277,13 @@
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
 			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{$LoginInterface.screens.kyc && !$LoginInterface.states.kyc_complete ? "start" : "center"}">
 				{#if $LoginInterface.screens.register}
-					<Register query={registerQuery} on:reject={userLogoff} on:success={()=>{loginState("login"); loginScreen("login")}} />
+					<Register query={registerQuery} on:reject={()=>userLogoff()} on:success={()=>{loginState("login"); loginScreen("login")}} />
 				{/if}
 				{#if $LoginInterface.screens.kyc}
-					<KYC data={$LoginInterface.objects.loginObj} on:logout={userLogoff} on:complete={()=>loginState("kyc_complete")} />
+					<KYC data={$LoginInterface.objects.loginObj} on:logout={()=>userLogoff()} on:complete={()=>loginState("kyc_complete")} />
 				{/if}
 				{#if !$LoginInterface.states.kyc_complete}
-					<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={userLogoff} />
+					<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={()=>userLogoff()} />
 				{/if}
 			</div>
 		</div>

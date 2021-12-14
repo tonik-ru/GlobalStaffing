@@ -670,21 +670,23 @@ export class KYC {
 
 /* /////// GENERAL SESSION/USER SERVICES /////// */
 
-export const clearSession = () => {
-	storage.deleteCookie("lauc");
+export const clearSession = (auto = false) => {
+	if (auto == false) {
+		storage.deleteCookie("lauc");
+	}
     storage.remove("bbMenus");
     storage.remove("bbHdr");
     storage.remove("sessionSettings");
     storage.remove("getAccounts");
 }
 
-export const userLogoff = async () => {
+export const userLogoff = async (auto = false) => {
 	let passObj = {};
     passObj["lauc"] = storage.getCookie("lauc");
     passObj["lld"] = storage.getCookie("lld");
     passObj["switch"] = false;
     const response = await fetch.POSTJSON("usersLogoff", passObj);
-	clearSession();
+	clearSession(auto);
     //loginObj = undefined;
     if (!location.pathname.toLowerCase().startsWith("/login")) {
         location.replace("/login");
