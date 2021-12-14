@@ -3,7 +3,7 @@ import Storage from './services/utilities/storage';
 import _ from './services/utilities/languages';
 import { sessionSettings, balanceChange } from './services/utilities/stores'
 import { refreshToken } from './services/utilities/fetch'
-import { clearSession } from './components/Login/services'
+import { clearSession, userLogoff } from './components/Login/services'
 
 let firstLoad = true;
 let storage = new Storage();
@@ -18,13 +18,14 @@ export const getSessionSettings = async (type?) => {
 
 	let set = await new Data().download("sessionSettings", { availableFunds: true, escrow: true });
 	if (set && set.tokenDt) {
-		// const dateNow = new Date().getTime();
-		// const tokenDate = new Date(set.tokenDt).getTime();
+	
 		const dateNow = new Date().getTime()
 		const tokenDate = new Date(set.tokenDt).getTime()
 		const resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
-		if (resultInMinutes < 3) {
+		if (resultInMinutes < 3 && resultInMinutes > 0) {
 			await refreshToken();
+		} else if (resultInMinutes <= 0) {
+			userLogoff();
 		}
 		// pass balance change store
 		if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
@@ -40,8 +41,6 @@ export const handleInit = async () => {
 	if (!firstLoad) return;
 	// HANDLE SETTINGS
 	let settings = await getSessionSettings();
-
-
 	// setInterval(() => {
 	// 	let s = settings;
 	// 	s.availableFunds = Math.random();
@@ -81,5 +80,15 @@ export const handleInit = async () => {
 		if (settings && !settings.isLoggedIn) { clearInterval(refreshTmr); return false}
 		Promise.all([getSessionSettings(1)]);
 	});
+
+	if (document.visibilityState) {
+		document.addEventListener('visibilitychange', handleVisibilityChange, false);
+	}
+	function handleVisibilityChange() {
+		console.log(document.visibilityState)
+		if (document.visibilityState == "visible") {
+			getSessionSettings();
+		}
+	}
 }
 
