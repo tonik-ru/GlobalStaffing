@@ -58,7 +58,7 @@ export class FormatString {
         let format = settings["currencyFormat"];
         let locale = settings["locale"];
         let decimal = settings["decimals"];
-        string = string.toLocaleString(locale,  {minimumFractionDigits: 2});
+        string = string.toLocaleString(locale,  {minimumFractionDigits: 2, maximumFractionDigits: 2});
         string = format.replace("x", string);
         return string;
     }
