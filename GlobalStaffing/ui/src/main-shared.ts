@@ -24,7 +24,7 @@ export const getSessionSettings = async (type?) => {
 		const resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 		if (resultInMinutes < 3 && resultInMinutes > 0) {
 			await refreshToken();
-		} else if (resultInMinutes <= 0) {
+		} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith("/login")) {
 			userLogoff(true);
 		}
 		// pass balance change store

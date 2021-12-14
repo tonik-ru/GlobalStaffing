@@ -75,7 +75,7 @@
 							<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
 							<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={core.pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? ()=>core.userLogin() : undefined} } />
 							<p class="loginNote">Never share your login credentials with anyone else.</p>
-							<Button text={_.GetLabel("Login")} validate="_login" kind="primary" size="xl" className="w100" onClick={()=>core.userLogin()} />
+							<Button text={_.GetLabel("login")} validate="_login" kind="primary" size="xl" className="w100" onClick={()=>core.userLogin()} />
 						</div>
 
 						<Link text="Forgot Password?" className="loginNote" kind="white" onClick={()=>{loginState("reset")}} />
