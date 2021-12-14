@@ -94,6 +94,18 @@
         checkFiltering();
     }
     
+    const removeAssetFilter = (item) => {        
+        if(filterredAssets.length){
+            let index = filterredAssets.indexOf(item);
+            filterredAssets.splice(index,1);
+            filterredAssets = [...filterredAssets];
+        }
+        if(filterredAssets.length == 0){
+            filteringAssets = false;
+        }
+        checkFiltering();
+    }
+
     const clearAllFilters = () => {
         hideEmpty = false;
         filtering = false;
@@ -217,7 +229,10 @@
                         {/if}
                         {#if filterredAssets.length}
                             {#each filterredAssets as asset }
-                                <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" >{asset}</span>
+                                <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click={() => {removeAssetFilter(asset); }}>
+                                    {asset}
+                                    <SvgIcon icon="cross" className="ml-1 svg-10" />
+                                </span>
                             {/each}
                         {/if}
                     </div>
