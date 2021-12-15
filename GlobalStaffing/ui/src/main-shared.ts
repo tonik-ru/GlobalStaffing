@@ -65,8 +65,9 @@ export const handleInit = async () => {
  		await _.LoadLanguage(true);
 	}
 
-	expireSession(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
-
+	if (settings && settings.tokenDt && !settings.tokenDt.startsWith("000") && !location.pathname.toLowerCase().startsWith("/login")) {
+		expireSession(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
+	}
 	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
 	let refreshTmr;
 	let wait = ms => new Promise(r => setTimeout(r, ms));

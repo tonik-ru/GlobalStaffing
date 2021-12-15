@@ -202,7 +202,7 @@ export const expireSession = () => {
 			)
         );
     //20 minutes // 1200000
-	repeat(1200000 , () => {
+	repeat(1200000, () => {
 		Promise.all([userLogoff()]);
 	});
 }
