@@ -214,7 +214,7 @@ const redirectToLogin = () => {
 }
 
 const runFetch = async (actionName, config, silent: boolean = false) => {
-    if (!actionName.toLowerCase().endsWith("sessionsettings") && !actionName.toLowerCase().endsWith("refreshtoken") && !location.pathname.toLowerCase().startsWith("/login")) {
+    if (!actionName.toLowerCase().endsWith("sessionsettings") && !actionName.toLowerCase().endsWith("refreshtoken") && !actionName.toLowerCase().endsWith("getToken") && !location.pathname.toLowerCase().startsWith("/login")) {
         clearInterval(expireTmr);
         expireSession();
     }
