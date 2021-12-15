@@ -66,7 +66,7 @@ export class Accounts {
                 if (!_AccountsInterface.objects.availableAccTypes.includes(a["typeAccount"])) {
                     _AccountsInterface.objects.availableAccTypes.push(a["typeAccount"])
                 }
-                if (!_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
+                if (a["typeAccount"] != "connector" && !_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
                     _AccountsInterface.objects.availableAssets.push(a["coinCode"])
                 }
             }

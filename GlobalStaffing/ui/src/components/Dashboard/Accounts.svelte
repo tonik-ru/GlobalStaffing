@@ -383,10 +383,15 @@
                                     </span>
                                 {/if}
                                 <Link text="{a.displayName}" kind="" className="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm" onClick={()=>core.details(a)} />
+                                {#if a.typeAccount == "connector"}
+                                    <span class="fs80 lh-1 mt-1">{a.coinCode}</span>
+                                {/if}
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
                                     <div class="d-flex flex-row align-items-center gap-x-2 acc_balance {accountSmallList ? "ms-auto" : ""}">
                                         <span class="{!dashSettings ? "fs120 mfs100" : "fs90 mfs90"} t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
-                                        <SvgIcon coinCode={a.coinCode} coinAmount={a.balanceCoin} fiatAmountHide size="xxs" />
+                                        {#if a.typeAccount != "connector"}
+                                            <SvgIcon coinCode={a.coinCode} coinAmount={a.balanceCoin} fiatAmountHide size="xxs" />
+                                        {/if}
                                     </div>
                                 {/if}
                             </div>
@@ -424,7 +429,9 @@
                                         <div class="d-flex flex-column">
                                             <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 flex-1">
                                                 <h5 class="t-6 mfs110 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
-                                                <SvgIcon coinCode={a.coinCode} size="xxs" />
+                                                {#if a.typeAccount != "connector"}
+                                                    <SvgIcon coinCode={a.coinCode} size="xxs" />
+                                                {/if}
                                                 <span class="text-muted fs70 w100">Available Balance</span>
                                             </div>
                                             <div class="d-flex flex-column justify-content-start mt-2">
@@ -456,7 +463,9 @@
                                 {:else}
                                     <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 acc_balance">
                                         <h5 class="t-6 mfs110 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
-                                        <SvgIcon coinCode={a.coinCode} size="xxs" />
+                                        {#if a.typeAccount != "connector"}
+                                            <SvgIcon coinCode={a.coinCode} size="xxs" />
+                                        {/if}
                                         <span class="text-muted fs70 w100">Available Balance</span>
                                     </div>
                                 {/if}

@@ -51,7 +51,13 @@
                     {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
                         <WalletAddress address={data.address} className="mb-2" />
                     {/if}
-                    <span class="d-flex gap-2"><span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coinCode} /></span>
+                    <span class="d-flex gap-2">
+                        {#if data.typeAccount == "connector"}
+                            <span class="fs90 text-muted">{data.coinCode}</span>
+                        {:else}
+                            <span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coinCode} />
+                        {/if}
+                    </span>
                     <span class="d-flex gap-2 mt-0 mt-md-1"><span class="fs90 text-muted jc-c">Network:</span> {data.network}</span>
                     <span class="d-flex gap-2"><span class="fs90 text-muted jc-c">Fiat Balance:</span> <span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
                     <span class="d-flex gap-2"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.balanceCoin} {data.coinCode}</span></span>
