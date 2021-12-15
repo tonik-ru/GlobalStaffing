@@ -1,13 +1,11 @@
 <script lang="ts">
-	import {accountInformation, themeID} from '../../services/utilities/stores'
-	import _ from '../../services/utilities/languages';
-	import {src} from '../../services/utilities/general'
-	import {Button, Link, Input, Dropdown, Search,Label, Checkbox} from './../../services/elements'
-
 	import { createEventDispatcher } from 'svelte';
+	import _ from '../../services/utilities/languages';
+	import {accountInformation, themeID} from '../../services/utilities/stores'
+	import {Button, Link, Input, Dropdown, Search,Label, Checkbox} from './../../services/elements'
+	import {src} from '../../services/utilities/general'
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
-
 	import {userLogoff, Login, LoginInterface, loginScreen, loginState} from './services'
 
 	const core = new Login;
@@ -26,11 +24,6 @@
 		loginScreen("login");
 		loginState("login");
 	}
-	
-	// let modalOpen = false;
-	// let modalProps = [];
-	// let modalComponent;
-	// let modalData = [];
 
 	let showManual2FA = false;
 	let companyFilter = undefined;
@@ -51,11 +44,6 @@
 		core.userLogin();
 	}
 
-	// goes to main:
-	//  else if (!$accountInformation.firstName) {
-		// or not $accountInformation.loginStatus === 200)
-		// or no customerName
-	// 	clearSession();
 </script>
 
 <!-- ##################### -->
