@@ -4,7 +4,7 @@ Imports System.Web.Script.Serialization
 
 Public Class restCommon
     Public Shared Function getToken(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim tokenPlain As String = Now.AddMinutes(SessionBasket.tokenCacheMinutes) & "~" & Web.HttpContext.Current.Session.SessionID
+        Dim tokenPlain As String = Now.AddMinutes(SessionBasket.tokenCacheMinutes) & "~" & SessionBasket.CurrentSessionID
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Common.Encrypt(tokenPlain), Encoding.UTF8, "application/json")

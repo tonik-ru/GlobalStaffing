@@ -928,7 +928,7 @@ Public Class restUsers
         Return blockMessage
     End Function
 
-    Private Shared Function SecretQuestionList() As Dictionary(Of Integer, List(Of LookupItem))
+    Friend Shared Function SecretQuestionList() As Dictionary(Of Integer, List(Of LookupItem))
         Dim output As New Dictionary(Of Integer, List(Of LookupItem))
 
         Dim list As List(Of LookupItem)
@@ -1102,7 +1102,7 @@ Public Class restUsers
 
                     Dim userIDpass = V.User.ID
                     'userIDpass = 111112
-                    output.sumSubToken = sumSubClient.GetAccessToken("uid" & userIDpass).Token
+                    output.sumSubToken = sumSubClient.GetAccessToken("uid" & userIDpass, "basic-kyc").Token
                 Catch ex As Exception
                     output.sumSubToken = "ERROR"
                     Throw New gsException(ex.ToString)

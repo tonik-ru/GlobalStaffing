@@ -41,9 +41,9 @@ namespace SumSub
 
         #region Sync
 
-        public AccessToken GetAccessToken(string userId)
+        public AccessToken GetAccessToken(string userId, string levelName)
         {
-            return GetAccessTokenAsync(userId).GetAwaiter().GetResult();
+            return GetAccessTokenAsync(userId, levelName).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -52,9 +52,9 @@ namespace SumSub
         /// </summary>
         /// <param name="applicantModel" description="An object representing an applicant"></param>
         /// <returns>SumSub Applicant</returns>
-        public Applicant CreateApplicant(CreateApplicantModel applicantModel)
+        public Applicant CreateApplicant(CreateApplicantModel applicantModel, string levelName)
         {
-            return CreateApplicantAsync(applicantModel).GetAwaiter().GetResult();
+            return CreateApplicantAsync(applicantModel,levelName).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -247,11 +247,11 @@ namespace SumSub
 
         #region Async
 
-        public Task<AccessToken> GetAccessTokenAsync(string userId)
+        public Task<AccessToken> GetAccessTokenAsync(string userId, string levelName)
         {
             return Task.Run(async () =>
             {
-                var response = await SendPost($"/resources/accessTokens?userId={userId}",
+                var response = await SendPost($"/resources/accessTokens?userId={userId}&levelName={levelName}&ttlInSecs=600'",
                     new HttpRequestMessage()).ConfigureAwait(false);
 
                 return JsonConvert.DeserializeObject<AccessToken>(ContentToString(response.Content));
@@ -264,7 +264,7 @@ namespace SumSub
         /// </summary>
         /// <param name="applicantModel" description="An object representing an applicant"></param>
         /// <returns>SumSub Applicant</returns>
-        public Task<Applicant> CreateApplicantAsync(CreateApplicantModel applicantModel)
+        public Task<Applicant> CreateApplicantAsync(CreateApplicantModel applicantModel, string levelName)
         {
             return Task.Run(async () =>
             {
@@ -277,7 +277,7 @@ namespace SumSub
                     )
                 };
 
-                var response = await SendPost("/resources/applicants?levelName=basic-kyc-level", requestBody).ConfigureAwait(false);
+                var response = await SendPost($"/resources/applicants?levelName={levelName}", requestBody).ConfigureAwait(false);
                 var applicant = JsonConvert.DeserializeObject<Applicant>(ContentToString(response.Content));
                 return applicant;
             });

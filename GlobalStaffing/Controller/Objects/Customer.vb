@@ -565,4 +565,151 @@ Public Class Customer
         Public Property allowEditTag As String
         Public Property link As String
     End Class
+
+    Public Class CustomerView3
+        Public Property name As String
+        Public Property tag As String
+        Public Property activeStatus As eActiveStatus
+        Public Property serviceWallet As String
+        Public Property serviceFee As Decimal
+        Public Property taxFee As Decimal
+        Public Property exchangeFee As Decimal
+        Public Property accountingCompanyPublic As String
+        Public Property accountingCompanyPrivate As String
+        Public Property accountingTokenPublic As String
+        Public Property accountingTokenPrivate As String
+        Public Property accountingProxyPublicID As Integer
+        Public Property accountingProxyPrivateID As Integer
+        Public Property signerName As String
+        Public Property signerEmail As String
+        Public Property company As String
+        Public Property address1 As String
+        Public Property address2 As String
+        Public Property city As String
+        Public Property state As String
+        Public Property zip As String
+        Public Property country As String
+        Public Property phone As String
+        Public Property tempWallet As String
+        Public Property tempWalletPrivateKeyID As String
+        Public Property tempWalletAgreementHook As String
+        Public Property tempWalletRightSignatureAPI As String
+        Public Property refundWallet As String
+        Public Property refundWalletPrivateKeyID As String
+        Public Property outgoingAgreements As Boolean
+        Public Property tierID As Integer
+        Public Property confirmPaymentSMS As Boolean
+        Public Property signinAlertSMS As Boolean
+        Public Property backupWalletETH As String
+        Public Property backupWalletBTC As String
+        Public Property maxEthGasPrice As Decimal
+        Public Property defaultLanguage As String
+
+        Public Property historyDays As Integer
+
+        Public Property feeServiceWallet As String
+        Public Property feeWallet As Decimal
+        Public Property feeWalletType As eFeeType
+        Public Property feeWalletMin As Decimal
+        Public Property feeWalletMax As Decimal
+        Public Property feeExchange As Decimal
+        Public Property feeExchangeType As eFeeType
+        Public Property feeExchangeMin As Decimal
+        Public Property feeExchangeMax As Decimal
+        Public Property feeAnonymous As Decimal
+        Public Property feeAnonymousType As eFeeType
+        Public Property feeAnonymousMin As Decimal
+        Public Property feeAnonymousMax As Decimal
+        Public Property feeCard As Decimal
+        Public Property feeCardType As eFeeType
+        Public Property feeReplenishMin As Decimal
+        Public Property feeReplenishAmount As Decimal
+        Public Property feeWithdrawCB As Decimal
+        Public Property feeWithdrawCBType As eFeeType
+        Public Property feeWithdrawCBMin As Decimal
+        Public Property feeWithdrawCBMax As Decimal
+        Public Property feeWithdrawSWusdc As Decimal
+        Public Property feeWithdrawSWusdcType As eFeeType
+        Public Property feeWithdrawSWusdcMin As Decimal
+        Public Property feeWithdrawSWusdcMax As Decimal
+        Public Property feeWithdrawSWoth As Decimal
+        Public Property feeWithdrawSWothType As eFeeType
+        Public Property feeWithdrawSWothMin As Decimal
+        Public Property feeWithdrawSWothMax As Decimal
+
+        Public Sub New()
+        End Sub
+
+        Public Sub New(C As Customer)
+            Me.name = C.Name
+            Me.tag = C.Tag
+            Me.activeStatus = C.ActiveStatus
+            Me.serviceWallet = C.ServiceWallet
+            Me.serviceFee = C.ServiceFee
+            Me.taxFee = C.TaxFee
+            Me.exchangeFee = C.ExchangeFee
+            Me.accountingCompanyPublic = C.AccountingCompanyPublic
+            Me.accountingCompanyPrivate = C.AccountingCompanyPrivate
+            Me.accountingTokenPublic = C.AccountingTokenPublic
+            Me.accountingTokenPrivate = C.AccountingTokenPrivate
+            Me.accountingProxyPublicID = C.AccountingProxyPublicID
+            Me.accountingProxyPrivateID = C.AccountingProxyPrivateID
+            Me.signerName = C.SignerName
+            Me.signerEmail = C.SignerEmail
+            Me.company = C.company
+            Me.address1 = C.address1
+            Me.address2 = C.address2
+            Me.city = C.city
+            Me.state = C.state
+            Me.zip = C.zip
+            Me.country = C.country
+            Me.phone = C.phone
+            Me.tempWallet = C.TempWallet
+            Me.tempWalletPrivateKeyID = C.TempWalletPrivateKeyID
+            Me.tempWalletAgreementHook = C.TempWalletAgreementHook
+            Me.tempWalletRightSignatureAPI = C.TempWalletRightSignatureAPI
+            Me.refundWallet = C.RefundWallet
+            Me.refundWalletPrivateKeyID = C.RefundWalletPrivateKeyID
+            Me.outgoingAgreements = C.OutgoingAgreements
+            Me.tierID = C.TierID
+            Me.confirmPaymentSMS = C.ConfirmPaymentSMS
+            Me.signinAlertSMS = C.SigninAlertSMS
+            Me.backupWalletETH = C.BackupWalletETH
+            Me.backupWalletBTC = C.BackupWalletBTC
+            Me.maxEthGasPrice = C.MaxEthGasPrice
+            Me.defaultLanguage = C.DefaultLanguage
+
+            Me.historyDays = C.HistoryDays
+
+            Me.feeServiceWallet = C.FeeServiceWallet
+            Me.feeWallet = C.feeWallet
+            Me.feeWalletType = C.feeWalletType
+            Me.feeWalletMin = C.feeWalletMin
+            Me.feeWalletMax = C.feeWalletMax
+            Me.feeExchange = C.feeExchange
+            Me.feeExchangeType = C.feeExchangeType
+            Me.feeExchangeMin = C.feeExchangeMin
+            Me.feeExchangeMax = C.feeExchangeMax
+            Me.feeAnonymous = C.feeAnonymous
+            Me.feeAnonymousType = C.feeAnonymousType
+            Me.feeAnonymousMin = C.feeAnonymousMin
+            Me.feeAnonymousMax = C.feeAnonymousMax
+            Me.feeCard = C.feeCard
+            Me.feeCardType = C.feeCardType
+            Me.feeReplenishMin = C.feeReplenishMin
+            Me.feeReplenishAmount = C.feeReplenishAmount
+            Me.feeWithdrawCB = C.feeWithdrawCB
+            Me.feeWithdrawCBType = C.feeWithdrawCBType
+            Me.feeWithdrawCBMin = C.feeWithdrawCBMin
+            Me.feeWithdrawCBMax = C.feeWithdrawCBMax
+            Me.feeWithdrawSWusdc = C.feeWithdrawSWusdc
+            Me.feeWithdrawSWusdcType = C.feeWithdrawSWusdcType
+            Me.feeWithdrawSWusdcMin = C.feeWithdrawSWusdcMin
+            Me.feeWithdrawSWusdcMax = C.feeWithdrawSWusdcMax
+            Me.feeWithdrawSWoth = C.feeWithdrawSWoth
+            Me.feeWithdrawSWothType = C.feeWithdrawSWothType
+            Me.feeWithdrawSWothMin = C.feeWithdrawSWothMin
+            Me.feeWithdrawSWothMax = C.feeWithdrawSWothMax
+        End Sub
+    End Class
 End Class

@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1029,6 +1026,8 @@
     <Compile Include="Controller\Objects\Dto\CryptoCoinView1.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchInput.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchResult.vb" />
+    <Compile Include="Controller\Objects\Dto\Device.vb" />
+    <Compile Include="Controller\Objects\Dto\EventLog.vb" />
     <Compile Include="Controller\Objects\Dto\getBankAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\getDebitCardsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesInput.vb" />
@@ -1039,6 +1038,8 @@
     <Compile Include="Controller\Objects\Dto\GetRecieptInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetLookupDataResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetSettingsDataResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionsInput.vb" />
     <Compile Include="Controller\Objects\Dto\LoginInput.vb" />
     <Compile Include="Controller\Objects\Dto\LoginResult.vb" />
@@ -1180,6 +1181,7 @@
     <Compile Include="SiteControler\restCommon.vb" />
     <Compile Include="SiteControler\restProfiles.vb" />
     <Compile Include="SiteControler\restRecipients.vb" />
+    <Compile Include="SiteControler\restSettings.vb" />
     <Compile Include="SiteControler\restTransactions.vb" />
     <Compile Include="SiteControler\restUsers.vb" />
     <Compile Include="SiteControler\siteAccounts.vb" />

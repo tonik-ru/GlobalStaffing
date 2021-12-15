@@ -125,4 +125,37 @@ Public Class User
             Return "+" & countryR("countryPhoneCode")
         End Get
     End Property
+
+
+    Public Class UserView1
+        Public Property id As Integer
+        Public Property firstName As String
+        Public Property lastName As String
+        Public Property emailAddress As String
+        Public Property emailVerified As Boolean
+        Public Property mobile As String
+        Public Property mobileCountryCode As String
+        Public Property mobileVerified As Boolean
+
+        Public Property pinExists As Boolean
+        Public Property questionsExists As Boolean
+        Public Property emailSecretCodeExists As Boolean
+
+        Public Sub New()
+        End Sub
+
+        Public Sub New(U As User)
+            Me.id = U.ID
+            Me.firstName = U.Fname
+            Me.lastName = U.Lname
+            Me.emailAddress = U.Email
+            Me.mobile = U.Mobile
+            Me.mobileCountryCode = U.MobileCountryCode
+            Me.mobileVerified = U.MobileVerified
+
+            Me.pinExists = (U.Pin <> "")
+            Me.questionsExists = (U.SecretQuestionsID <> "")
+            Me.emailSecretCodeExists = (U.emailSecurityCode <> "")
+        End Sub
+    End Class
 End Class
