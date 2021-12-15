@@ -44,7 +44,7 @@ class Fetch {
                 sid = token;
                 storage.set("sid", sid);
                 storage.setCookie("sid", sid, 1);
-                storage.set("sidDt", new Date().toUTCString());
+                storage.set("sidDt", new Date(new Date().getTime() + (60000 * 15)).toUTCString()); // time + 15 minutes
                 window["sid"] = sid;
             }
             return sid;
@@ -180,7 +180,7 @@ export const refreshToken = async () => {
                 sid = token;
                 storage.set("sid", sid);
                 storage.setCookie("sid", sid, 1);
-                storage.set("sidDt", new Date().toUTCString());
+                storage.set("sidDt", new Date(new Date().getTime() + (60000 * 15)).toUTCString()); // time + 15 minutes
                 window["sid"] = sid;
                 return sid;
             } else {
@@ -230,7 +230,7 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
             if (rt) {
                 storage.set("sid", rt);
                 storage.setCookie("sid", rt, 1);
-                storage.set("sidDt", new Date().toUTCString());
+                storage.set("sidDt", new Date(new Date().getTime() + (60000 * 15)).toUTCString()); // time + 15 minutes
                 window["sid"] = rt;
                 // update config with new sid
                 if (config && config.headers) {
