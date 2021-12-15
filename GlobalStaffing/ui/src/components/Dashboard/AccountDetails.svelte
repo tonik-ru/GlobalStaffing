@@ -6,7 +6,7 @@
     import {FormatString} from '../../services/utilities/format'
     import { createEventDispatcher } from 'svelte'; 
     import QR from '../Invoices/QR.svelte'
-    import {Transactions} from './services'
+    import {Transactions, accountActivity} from './services'
 
     export let open = false;
     export let data = undefined;
@@ -37,16 +37,20 @@
 
         <div class="d-flex i-vc justify-content-between gap-1 w100">
             <div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-                <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss" : "mz8"}">
-                    <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {data.coinCode} only!"/>
-                    <span class="fs90">Deposit <span class="t-6">{data.coinCode}</span> only!</span>
-                </div>
+                {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                    <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss" : "mz8"}">
+                        <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {data.coinCode} only!"/>
+                        <span class="fs90">Deposit <span class="t-6">{data.coinCode}</span> only!</span>
+                    </div>
+                {/if}
                 <div class="mw100 {$device.mobile ? "d-flex flex-column align-items-center gap-1" : "gap-1"}">
                     <Device type="desktop">
                         <Label text="Account Information"/>
                     </Device>
                     <h5 class="mb-1">{data.displayName}</h5>
-                    <WalletAddress address={data.address} className="mb-2" />
+                    {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                        <WalletAddress address={data.address} className="mb-2" />
+                    {/if}
                     <span class="d-flex gap-2"><span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coinCode} /></span>
                     <span class="d-flex gap-2 mt-0 mt-md-1"><span class="fs90 text-muted jc-c">Network:</span> {data.network}</span>
                     <span class="d-flex gap-2"><span class="fs90 text-muted jc-c">Fiat Balance:</span> <span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
@@ -55,11 +59,15 @@
             </div>
         </div>
         <div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
-            <Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
-            {#if data.isBB}
-                <Button text="Internal Blockchain" size="md" className="btn-md-sm"  icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
+            {#if data.typeAccount != "connector"}
+                <Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>accountActivity(data)} />
             {/if}
-            <Button text="{data.isBB ? "External " : "View "}Blockchain" size="md" className="btn-md-sm"  kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
+            {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                {#if data.isBB}
+                    <Button text="Internal Blockchain" size="md" className="btn-md-sm"  icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
+                {/if}
+                <Button text="{data.isBB ? "External " : "View "}Blockchain" size="md" className="btn-md-sm"  kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
+            {/if}
         </div>
     </div>
    

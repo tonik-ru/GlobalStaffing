@@ -23,20 +23,28 @@ function handleURL(actionName = '') {
 class Fetch {
     async handleSessionID() {
         let sid;
-        if (window["sid"]) {
+        let forceGetSid = false;
+        let sidDt = storage.get("sidDt");
+        let dateSid = sidDt && sidDt != "undefined" ? new Date(sidDt).getTime() : new Date(Date.UTC(0, 0, 0, 0, 0, 0)).getTime();
+        let dateNow = new Date().getTime();
+        let resultInMinutes = Math.round((dateSid - dateNow) / 60000);
+        if (resultInMinutes < 0) forceGetSid = true;
+
+        if (!forceGetSid && window["sid"]) {
             return;
-        } else if (storage.get("sid")) {
+        } else if (!forceGetSid && storage.get("sid")) {
             sid = storage.get("sid");
             window["sid"] = sid;
             return;
         } else {
-            let res = await this.GETTOKEN("getToken") ;
+            let res = await this.GETTOKEN("getToken");
             let token;
             if (res.ok) {
                 token = await res.text();
                 sid = token;
                 storage.set("sid", sid);
                 storage.setCookie("sid", sid, 1);
+                storage.set("sidDt", new Date().toUTCString());
                 window["sid"] = sid;
             }
             return sid;
@@ -172,8 +180,11 @@ export const refreshToken = async () => {
                 sid = token;
                 storage.set("sid", sid);
                 storage.setCookie("sid", sid, 1);
+                storage.set("sidDt", new Date().toUTCString());
                 window["sid"] = sid;
                 return sid;
+            } else {
+                return undefined;
             }
     } catch (ex) {
         return undefined;
@@ -219,6 +230,7 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
             if (rt) {
                 storage.set("sid", rt);
                 storage.setCookie("sid", rt, 1);
+                storage.set("sidDt", new Date().toUTCString());
                 window["sid"] = rt;
                 // update config with new sid
                 if (config && config.headers) {

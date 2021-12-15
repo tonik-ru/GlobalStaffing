@@ -18,7 +18,6 @@ export const getSessionSettings = async (type?) => {
 
 	let set = await new Data().download("sessionSettings", { availableFunds: true, escrow: true });
 	if (set && set.tokenDt && !set.tokenDt.startsWith("000")) {
-	
 		const dateNow = new Date().getTime()
 		const tokenDate = new Date(set.tokenDt).getTime()
 		let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);

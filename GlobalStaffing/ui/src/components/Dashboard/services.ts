@@ -133,10 +133,10 @@ export class Transactions {
             tObject.transactionsExist = false;
             // parsedData = false;
             for (let transaction of transactions) {
-                if (transaction.processState === 0 || transaction.processState === 1) {
-                    tObject.pending.push(transaction);
-                } else {
+                if (transaction.confirmStatus === 2 || transaction.confirmStatus === 3) {
                     tObject.recent.push(transaction);
+                } else {
+                    tObject.pending.push(transaction);
                 }
             }
             tObject.transactionsExist = transactions.length > 0 ? true : false;
@@ -165,3 +165,23 @@ export class Transactions {
         return transactions;
 	}
 }
+
+export const accountActivity = (object) => {
+        // exchange no activtiy
+        // banks and cards = aid
+        // wallets = w
+        // connector/exchange activity not allowed
+        let t = "w";
+        let id = "";
+        if (object.typeAccount == "debitcard" || object.typeAccount == "bank") {
+            t = "aid";
+            id = object.id;
+        } else {
+            id = object.address;
+        }
+        if (id) {
+            location.replace(`Transactions?${t}=${id}`);
+        } else {
+            location.replace(`/Transactions`);
+        }
+    }

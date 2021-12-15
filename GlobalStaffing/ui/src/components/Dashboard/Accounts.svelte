@@ -5,7 +5,7 @@
     import {AccountsInterface} from './services'
 	import WalletLoader from '../loaders/WalletLoader.svelte';
     import { scale } from 'svelte/transition';
-    import {Accounts, updateAccounts} from './services'
+    import {Accounts, accountActivity} from './services'
     import { onMount } from 'svelte';
     import AccountDetails from './AccountDetails.svelte'
 
@@ -181,14 +181,7 @@
         }
     }
 
-    const accountActivity = id => {
-        if (id) {
-            location.replace(`Transactions?w=${id}`);
-        } else {
-            location.replace(`/Transactions`);
-        }
-    }
-
+    
     let openBS = false;
     let searchString = '';
 
@@ -410,7 +403,7 @@
                             {#if !dashSettings}
                                 <Context className="ms-auto" items={[
                                     a.typeAccount == "debitcard" ? {text: "Fund Card", value: "1", onClick: () => window["prepareFundCard"](a.id) } : null,
-                                    {text: "Account Activity", value: "0", onClick: () => accountActivity(a.address)},
+                                    a.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(a)} : null,
                                     a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
                                     a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(a)} : null,
                                     a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
