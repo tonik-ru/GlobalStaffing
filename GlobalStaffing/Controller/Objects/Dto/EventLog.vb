@@ -14,7 +14,7 @@
         score = Common.ConvertInteger(R("dangerScore"))
 
         If SessionBasket.CurrentVisitor.User.SuperUser Then
-            reasons = SessionBasket.CurrentVisitor.DangerMgr.DangerScoreCodes(R("dangerScoreReason").ToString
+            reasons = SessionBasket.CurrentVisitor.DangerMgr.DangerScoreCodes(R("dangerScoreReason").ToString)
         End If
 
         dt = Common.ConvertDate(R("dt"))
