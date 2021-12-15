@@ -37,11 +37,19 @@ Public Class SessionBasket
                     End If
                 End If
                 If String.IsNullOrEmpty(sessId) = False Then
+                    Dim parts As String() = Nothing
                     Try
-                        Dim parts As String() = Split(Common.Decrypt(sessId), "~")
+                        parts = Split(Common.Decrypt(sessId), "~")
                         sessId = parts(1)
                     Catch ex As Exception
                     End Try
+
+                    If String.IsNullOrEmpty(sessId) = False Then
+                        Dim dt As DateTime = CDate(parts(0))
+                        If dt.AddMinutes(tokenCacheMinutes * 2) < Now Then
+                            Throw New gsException("Old Token")
+                        End If
+                    End If
                 End If
 
 
