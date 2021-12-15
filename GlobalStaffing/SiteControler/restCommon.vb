@@ -20,7 +20,7 @@ Public Class restCommon
                 sessId = parts(1)
                 Dim dt As DateTime = CDate(parts(0))
                 If dt.AddMinutes(SessionBasket.tokenCacheMinutes * 2) < Now Then
-                    Throw New gsException("Old Token")
+                    Throw New gsException("Token Expired")
                 End If
             Catch ex As Exception
                 Throw New gsException("Bad Header")

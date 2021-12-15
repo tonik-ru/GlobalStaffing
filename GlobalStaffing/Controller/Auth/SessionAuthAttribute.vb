@@ -83,12 +83,12 @@ Namespace Controller.Auth
                 Try
                     Dim parts As String() = Split(Common.Decrypt(sessId), "~")
                     If CDate(parts(0)) < Now Then
-                        context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Token Expired"))
+                        context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Unauthorized, "Token Expired"))
                         Return
                     End If
                     sessId = parts(1)
                 Catch ex As Exception
-                    context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Header"))
+                    context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Unauthorized, "Bad Header"))
                     Return
                 End Try
             End If

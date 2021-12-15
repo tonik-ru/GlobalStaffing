@@ -52,9 +52,15 @@ Namespace Controller.Auth
             Else
                 Try
                     Dim parts As String() = Split(Common.Decrypt(sessId), "~")
+                    Dim dt As DateTime = CDate(parts(0))
+                    If dt.AddMinutes(SessionBasket.tokenCacheMinutes * 2) < Now Then
+                        context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Unauthorized, "Token Expired"))
+                        Return
+                    End If
                     sessId = parts(1)
                 Catch ex As Exception
-                    sessId = Web.HttpContext.Current.Session.SessionID
+                    context.ErrorResult = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Unauthorized, "Bad Header"))
+                    Return
                 End Try
             End If
             context.Principal = New Security.Principal.GenericPrincipal(New Security.Principal.GenericIdentity(sessId), points.ToArray)
