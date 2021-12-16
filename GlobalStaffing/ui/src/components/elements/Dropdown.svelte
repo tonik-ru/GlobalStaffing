@@ -457,24 +457,6 @@
         }
     }
 
-    let searchTmr;
-    const handleSearch = () => {
-        let items = dd.querySelectorAll('.gs_cm_item');
-        clearTimeout(searchTmr);
-        searchTmr = setTimeout(() => {
-            items.forEach( element => {
-                if (element.textContent.toLowerCase().indexOf(searchString.toLowerCase()) >= 0){
-                    element.style.display = '';
-                }else{
-                    element.style.display = 'none'
-                }
-            });
-            if (scrollBar) {
-                scrollBar.scrollTo(0, 0, 0)
-            }
-        }, 100)
-    }
-
     function ddClickOpen(target) {
         open = ref.contains(target) ? !open : false
         if(search) searchString = ''; // resetting search value
