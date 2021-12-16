@@ -55,6 +55,8 @@ Public Class IncomingTransactionHandler
                 blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
             End If
 
+        Catch ex As TaskNotReadyException
+            Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, ex)
         Finally
@@ -401,8 +403,16 @@ Public Class IncomingTransactionHandler
         'this is mint
         Dim bbBook = Await FindBBCoinBookByOpTxId(t.TxID)
         If bbBook Is Nothing Then
-            Logger.Log("IncomingTransactionHandler.runAsync", $"bbCoinBook not found. TxId: {t.TxID}, customerID: { CustomerID}", Guid.NewGuid().ToString())
-            Return False
+            bbBook = Await PopulateBBCoinBookDetails(t.TxID)
+        End If
+        If bbBook Is Nothing Then
+            Logger.Info("IncomingTransactionHandler.runAsync", $"bbCoinBook not found. TxId: {t.TxID}, customerID: { CustomerID}")
+
+            'ignore old transactions. something happened with TokensExchange?
+            If (DateTime.Now - t.BlockDate).TotalMinutes > 10 Then Return False
+
+            Throw New TaskNotReadyException With {.TxId = t.TxID}
+            'Return False
         End If
 
         'initial mint?
@@ -415,6 +425,19 @@ Public Class IncomingTransactionHandler
         If tx.CustomerID = CustomerID Then Return False
 
         Return True
+    End Function
+
+    Private Async Function PopulateBBCoinBookDetails(txId As String) As Task(Of BBCoinBook)
+        Dim result = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResultByTxId(txId).ConfigureAwait(False)
+        If Not result.IsFinished Then Return Nothing
+
+        Dim pl = ParametersList.Create("opCode", eBBOpCode.Mint) _
+            .Add("taskId", result.TaskId) _
+            .Add("opTxId", result.TxId) _
+            .Add("confirmStatus", If(result.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled))
+
+        Dim res = Await DB.ExecuteListAsync(Of BBCoinBook)(CN, "spSaveBBCoinBookStatus", pl.ToArray()).ConfigureAwait(False)
+        Return res.FirstOrDefault()
     End Function
 
     Private Async Function FindBBCoinBookByOpTxId(opTxId As String) As Task(Of BBCoinBook)
@@ -563,7 +586,7 @@ Public Class IncomingTransactionHandler
         Try
             Await AccountingImp(tID, AmountFiat, CoinCode, bbCoinCode, amount, toWallet, bbRow)
         Catch ex As Exception
-            Logger.Log("Accounting", ex.ToString, Logger.newID)
+            Logger.Info("Accounting", ex.ToString())
         End Try
     End Function
 

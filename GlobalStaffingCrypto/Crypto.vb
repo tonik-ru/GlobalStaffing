@@ -135,6 +135,11 @@ Public Class Crypto
         Return Await client.GetMintTokensTaskResultAsync(task).ConfigureAwait(False)
     End Function
 
+    Public Shared Async Function GetMintTokensTaskResultByTxId(txId As String) As Task(Of MintTokensResult)
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        Return Await client.GetMintTokensTaskResultByTxIdAsync(txId).ConfigureAwait(False)
+    End Function
+
     Public Shared Async Function GetBurnTokensTaskResult(task As Integer) As Task(Of BurnTokensResult)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Return Await client.GetBurnTokensTaskResultAsync(task).ConfigureAwait(False)

@@ -209,11 +209,23 @@
   <wsdl:message name="ITokensExchangeService_GetMintTokensTaskResult_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetMintTokensTaskResultResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetMintTokensTaskResultByTxId_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetMintTokensTaskResultByTxId" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetMintTokensTaskResultByTxId_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetMintTokensTaskResultByTxIdResponse" />
+  </wsdl:message>
   <wsdl:message name="ITokensExchangeService_GetBurnTokensTaskResult_InputMessage">
     <wsdl:part name="parameters" element="tns:GetBurnTokensTaskResult" />
   </wsdl:message>
   <wsdl:message name="ITokensExchangeService_GetBurnTokensTaskResult_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetBurnTokensTaskResultResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetBurnTokensTaskResultByTxId_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetBurnTokensTaskResultByTxId" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetBurnTokensTaskResultByTxId_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetBurnTokensTaskResultByTxIdResponse" />
   </wsdl:message>
   <wsdl:message name="ITokensExchangeService_GetAssetDetails_InputMessage">
     <wsdl:part name="parameters" element="tns:GetAssetDetails" />
@@ -368,9 +380,17 @@
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResult" message="tns:ITokensExchangeService_GetMintTokensTaskResult_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultResponse" message="tns:ITokensExchangeService_GetMintTokensTaskResult_OutputMessage" />
     </wsdl:operation>
+    <wsdl:operation name="GetMintTokensTaskResultByTxId">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultByTxId" message="tns:ITokensExchangeService_GetMintTokensTaskResultByTxId_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultByTxIdResponse" message="tns:ITokensExchangeService_GetMintTokensTaskResultByTxId_OutputMessage" />
+    </wsdl:operation>
     <wsdl:operation name="GetBurnTokensTaskResult">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult" message="tns:ITokensExchangeService_GetBurnTokensTaskResult_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultResponse" message="tns:ITokensExchangeService_GetBurnTokensTaskResult_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetBurnTokensTaskResultByTxId">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultByTxId" message="tns:ITokensExchangeService_GetBurnTokensTaskResultByTxId_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultByTxIdResponse" message="tns:ITokensExchangeService_GetBurnTokensTaskResultByTxId_OutputMessage" />
     </wsdl:operation>
     <wsdl:operation name="GetAssetDetails">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetAssetDetails" message="tns:ITokensExchangeService_GetAssetDetails_InputMessage" />
@@ -661,8 +681,26 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="GetMintTokensTaskResultByTxId">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultByTxId" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
     <wsdl:operation name="GetBurnTokensTaskResult">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBurnTokensTaskResultByTxId">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultByTxId" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

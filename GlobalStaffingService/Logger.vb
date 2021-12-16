@@ -148,6 +148,10 @@
         End Try
     End Sub
 
+    Public Shared Sub Info(where As String, err As String)
+        Log(where, err, newID())
+    End Sub
+
     Private Shared fileLock As New Object
     Private Shared Sub WriteLog(rec As String)
         SyncLock fileLock

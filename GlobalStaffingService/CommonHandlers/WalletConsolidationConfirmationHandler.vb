@@ -78,7 +78,7 @@ Public Class WalletConsolidationConfirmationHandler
         Await ReservePoolMgr.SetWalletBalanceV2(wSrc, wSrc.WalletBalance)
         Await ReservePoolMgr.SetWalletBalanceV2(wDst, wDst.WalletBalance)
 
-        Logger.Log($"WalletConsolidationConfirmationHandler", $"Tx confirmed. CTID: {ctx.Id}")
+        Logger.Info($"WalletConsolidationConfirmationHandler", $"Tx confirmed. CTID: {ctx.Id}")
     End Function
 
     Private Function GetTotalFeeFiat(ctx As ConsolidationTransaction, tx As Transaction) As Task(Of Decimal)

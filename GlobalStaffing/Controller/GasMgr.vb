@@ -105,6 +105,7 @@ Public Class GasMgr
         Return NetworkFeeV2(coin, speed)
     End Function
 
+    'this returns transfer fee in USDC
     Public Shared Function NetworkFeeV2(coin As CryptoCoin, speed As eTransferSpeed) As Decimal
         Dim coinCode = coin.CoinCode
         Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
@@ -124,15 +125,16 @@ Public Class GasMgr
         Return Math.Ceiling(cents * 100) / 100
     End Function
 
+    'for ex this returns 25 (if gas price is 25 gwei)
+    'and price in satoshies for BTC
+    'so this will match spSaveNetworkGas params
     Public Shared Function GetGasPriceForNetwork(coin As CryptoCoin, speed As eTransferSpeed) As Decimal
         Dim coinCode = coin.CoinCode
         Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
 
         Dim key = ConvertTransferSpeedToKey(speed)
-        Dim netKey = coin.Network
-        If coin.Network = "ETH" Then netKey = ""
 
-        key = $"{key}{netKey}"
+        key = $"{key}{coin.Network}"
         Dim gasFee As BigInteger = 0
         If Not list.TryGetValue(key, gasFee) Then
             Return 0
@@ -265,6 +267,9 @@ Public Class GasMgr
             Dim output As New Dictionary(Of String, BigInteger)
             For Each pair In prices
                 output.Add(pair.Key, pair.Value)
+                'add this line to match other networks format: fastETH, fastBTC, fastTRX
+                output.Add($"{pair.Key}ETH", pair.Value)
+
 
                 Dim Amount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USDC", CDec(pair.Value)).ConfigureAwait(False))
 

@@ -4,7 +4,7 @@ Public Class BBCoinBook
     Public Property Id As Integer
     Public Property CustomerID As Integer
     Public Property CreateDate As DateTime
-    Public Property OpCode As Byte
+    Public Property OpCode As eBBOpCode
     Public Property CoinCode As String
     Public Property Address As String
     Public Property Amount As Decimal?

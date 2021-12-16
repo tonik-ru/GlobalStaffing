@@ -7022,6 +7022,9 @@ Namespace ExchangeService
         Private IsSuccessfulField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TaskIdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TxIdField As String
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -7056,6 +7059,19 @@ Namespace ExchangeService
                 If (Me.IsSuccessfulField.Equals(value) <> true) Then
                     Me.IsSuccessfulField = value
                     Me.RaisePropertyChanged("IsSuccessful")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TaskId() As Integer
+            Get
+                Return Me.TaskIdField
+            End Get
+            Set
+                If (Me.TaskIdField.Equals(value) <> true) Then
+                    Me.TaskIdField = value
+                    Me.RaisePropertyChanged("TaskId")
                 End If
             End Set
         End Property
@@ -7101,6 +7117,9 @@ Namespace ExchangeService
         Private IsSuccessfulField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TaskIdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TxIdField As String
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -7135,6 +7154,19 @@ Namespace ExchangeService
                 If (Me.IsSuccessfulField.Equals(value) <> true) Then
                     Me.IsSuccessfulField = value
                     Me.RaisePropertyChanged("IsSuccessful")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TaskId() As Integer
+            Get
+                Return Me.TaskIdField
+            End Get
+            Set
+                If (Me.TaskIdField.Equals(value) <> true) Then
+                    Me.TaskIdField = value
+                    Me.RaisePropertyChanged("TaskId")
                 End If
             End Set
         End Property
@@ -8815,11 +8847,23 @@ Namespace ExchangeService
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResult", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultResponse")>  _
         Function GetMintTokensTaskResultAsync(ByVal mintTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.MintTokensResult)
         
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultByTxId", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultByTxIdResponse")>  _
+        Function GetMintTokensTaskResultByTxId(ByVal txId As String) As ExchangeService.MintTokensResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultByTxId", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultByTxIdResponse")>  _
+        Function GetMintTokensTaskResultByTxIdAsync(ByVal txId As String) As System.Threading.Tasks.Task(Of ExchangeService.MintTokensResult)
+        
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultResponse")>  _
         Function GetBurnTokensTaskResult(ByVal burnTaskId As Integer) As ExchangeService.BurnTokensResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultResponse")>  _
         Function GetBurnTokensTaskResultAsync(ByVal burnTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultByTxId", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultByTxIdResponse")>  _
+        Function GetBurnTokensTaskResultByTxId(ByVal txId As String) As ExchangeService.BurnTokensResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultByTxId", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultByTxIdResponse")>  _
+        Function GetBurnTokensTaskResultByTxIdAsync(ByVal txId As String) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetAssetDetails", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetAssetDetailsResponse")>  _
         Function GetAssetDetails(ByVal req As ExchangeService.GetAssetDetailsRequest) As ExchangeService.GetAssetDetailsResponse
@@ -9121,12 +9165,28 @@ Namespace ExchangeService
             Return MyBase.Channel.GetMintTokensTaskResultAsync(mintTaskId)
         End Function
         
+        Public Function GetMintTokensTaskResultByTxId(ByVal txId As String) As ExchangeService.MintTokensResult Implements ExchangeService.ITokensExchangeService.GetMintTokensTaskResultByTxId
+            Return MyBase.Channel.GetMintTokensTaskResultByTxId(txId)
+        End Function
+        
+        Public Function GetMintTokensTaskResultByTxIdAsync(ByVal txId As String) As System.Threading.Tasks.Task(Of ExchangeService.MintTokensResult) Implements ExchangeService.ITokensExchangeService.GetMintTokensTaskResultByTxIdAsync
+            Return MyBase.Channel.GetMintTokensTaskResultByTxIdAsync(txId)
+        End Function
+        
         Public Function GetBurnTokensTaskResult(ByVal burnTaskId As Integer) As ExchangeService.BurnTokensResult Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResult
             Return MyBase.Channel.GetBurnTokensTaskResult(burnTaskId)
         End Function
         
         Public Function GetBurnTokensTaskResultAsync(ByVal burnTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult) Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResultAsync
             Return MyBase.Channel.GetBurnTokensTaskResultAsync(burnTaskId)
+        End Function
+        
+        Public Function GetBurnTokensTaskResultByTxId(ByVal txId As String) As ExchangeService.BurnTokensResult Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResultByTxId
+            Return MyBase.Channel.GetBurnTokensTaskResultByTxId(txId)
+        End Function
+        
+        Public Function GetBurnTokensTaskResultByTxIdAsync(ByVal txId As String) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult) Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResultByTxIdAsync
+            Return MyBase.Channel.GetBurnTokensTaskResultByTxIdAsync(txId)
         End Function
         
         Public Function GetAssetDetails(ByVal req As ExchangeService.GetAssetDetailsRequest) As ExchangeService.GetAssetDetailsResponse Implements ExchangeService.ITokensExchangeService.GetAssetDetails

@@ -394,6 +394,20 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="GetMintTokensTaskResultByTxId">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="txId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetMintTokensTaskResultByTxIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q40="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetMintTokensTaskResultByTxIdResult" nillable="true" type="q40:MintTokensResult" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="GetBurnTokensTaskResult">
     <xs:complexType>
       <xs:sequence>
@@ -404,49 +418,63 @@
   <xs:element name="GetBurnTokensTaskResultResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q40="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetBurnTokensTaskResultResult" nillable="true" type="q40:BurnTokensResult" />
+        <xs:element xmlns:q41="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetBurnTokensTaskResultResult" nillable="true" type="q41:BurnTokensResult" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetBurnTokensTaskResultByTxId">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="txId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetBurnTokensTaskResultByTxIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q42="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetBurnTokensTaskResultByTxIdResult" nillable="true" type="q42:BurnTokensResult" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="GetAssetDetails">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q41="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q41:GetAssetDetailsRequest" />
+        <xs:element xmlns:q43="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q43:GetAssetDetailsRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="GetAssetDetailsResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q42="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetAssetDetailsResult" nillable="true" type="q42:GetAssetDetailsResponse" />
+        <xs:element xmlns:q44="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetAssetDetailsResult" nillable="true" type="q44:GetAssetDetailsResponse" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="CreateSendWyreDeposit">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q43="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q43:CreateDepositRequest" />
+        <xs:element xmlns:q45="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q45:CreateDepositRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="CreateSendWyreDepositResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q44="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="CreateSendWyreDepositResult" nillable="true" type="q44:ExchangeDepositDto" />
+        <xs:element xmlns:q46="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="CreateSendWyreDepositResult" nillable="true" type="q46:ExchangeDepositDto" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ListDeposits">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q45="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q45:ListDepositsRequest" />
+        <xs:element xmlns:q47="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q47:ListDepositsRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ListDepositsResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q46="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="ListDepositsResult" nillable="true" type="q46:ListDepositsResponse" />
+        <xs:element xmlns:q48="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="ListDepositsResult" nillable="true" type="q48:ListDepositsResponse" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -454,7 +482,7 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" name="exchangeTaskId" type="xs:int" />
-        <xs:element xmlns:q47="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="urgency" type="q47:ExchangeUrgency" />
+        <xs:element xmlns:q49="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="urgency" type="q49:ExchangeUrgency" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -466,28 +494,28 @@
   <xs:element name="CreateExchangeTaskForInvoice">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q48="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q48:CreateExchangeTaskForInvoiceRequest" />
+        <xs:element xmlns:q50="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q50:CreateExchangeTaskForInvoiceRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="CreateExchangeTaskForInvoiceResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q49="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="CreateExchangeTaskForInvoiceResult" nillable="true" type="q49:CreateExchangeTaskForInvoiceResult" />
+        <xs:element xmlns:q51="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="CreateExchangeTaskForInvoiceResult" nillable="true" type="q51:CreateExchangeTaskForInvoiceResult" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="GetExchangeTaskStatuses">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q50="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q50:GetTaskStatusListRequest" />
+        <xs:element xmlns:q52="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q52:GetTaskStatusListRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="GetExchangeTaskStatusesResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q51="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetExchangeTaskStatusesResult" nillable="true" type="q51:TaskStatusListResult" />
+        <xs:element xmlns:q53="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetExchangeTaskStatusesResult" nillable="true" type="q53:TaskStatusListResult" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

@@ -443,7 +443,7 @@ Public Class BBTransactionProcessor
                                     Try
                                         Await AccountingBurnCoin(CInt(DT.Rows(0)("id"))).ConfigureAwait(False)
                                     Catch ex As Exception
-                                        Logger.Log("Accounting on BB", ex.ToString, Logger.newID)
+                                        Logger.Info("Accounting on BB", ex.ToString())
                                     End Try
 
 
@@ -626,7 +626,7 @@ Public Class BBTransactionProcessor
         Try
             Await AccountingTakeBBImp()
         Catch ex As Exception
-            Logger.Log("Accounting", ex.ToString, Logger.newID)
+            Logger.Info("Accounting", ex.ToString())
         End Try
     End Function
 
@@ -699,7 +699,7 @@ Public Class BBTransactionProcessor
         Try
             Await AccountingTakeReserveImp()
         Catch ex As Exception
-            Logger.Log("Accounting", ex.ToString, Logger.newID)
+            Logger.Info("Accounting", ex.ToString())
         End Try
     End Function
 
@@ -779,7 +779,7 @@ Public Class BBTransactionProcessor
         Try
             Await AccountingTransferCompleteImp()
         Catch ex As Exception
-            Logger.Log("Accounting", ex.ToString, Logger.newID)
+            Logger.Info("Accounting", ex.ToString())
         End Try
     End Function
 
@@ -977,7 +977,7 @@ Public Class BBTransactionProcessor
         Try
             Await AccountingBurnCoinImp(bbRow)
         Catch ex As Exception
-            Logger.Log("Accounting", ex.ToString, Logger.newID)
+            Logger.Info("Accounting", ex.ToString())
         End Try
     End Function
 

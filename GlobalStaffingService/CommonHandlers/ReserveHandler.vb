@@ -337,7 +337,7 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function ProcessTransferRequest(tr As WalletTransferRequest) As Task
-        Dim logId = Guid.NewGuid().ToString()
+        Dim logId = Logger.newID()
         Logger.Log($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}", logId)
 
         Dim reader = New AppSettingsReader()
@@ -596,7 +596,7 @@ Public Class ReserveHandler
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountRequired)
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
-                Logger.Log("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}", Guid.NewGuid().ToString())
+                Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
                 Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
                 Return 0
             End If
@@ -625,7 +625,7 @@ Public Class ReserveHandler
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountRequired)
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
-                Logger.Log("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}", Guid.NewGuid().ToString())
+                Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
                 Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
                 Return 0
             End If

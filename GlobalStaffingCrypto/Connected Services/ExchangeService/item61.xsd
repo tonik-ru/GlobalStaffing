@@ -1021,6 +1021,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="IsFinished" type="xs:boolean" />
       <xs:element minOccurs="0" name="IsSuccessful" type="xs:boolean" />
+      <xs:element minOccurs="0" name="TaskId" type="xs:int" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
@@ -1029,6 +1030,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="IsFinished" type="xs:boolean" />
       <xs:element minOccurs="0" name="IsSuccessful" type="xs:boolean" />
+      <xs:element minOccurs="0" name="TaskId" type="xs:int" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
