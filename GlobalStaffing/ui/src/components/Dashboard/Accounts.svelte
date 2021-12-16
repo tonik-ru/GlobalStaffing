@@ -8,8 +8,10 @@
     import {Accounts, accountActivity} from './services'
     import { onMount } from 'svelte';
     import AccountDetails from './AccountDetails.svelte'
+    import Storage from '../../services/utilities/storage';
 
     let core = new Accounts;
+    const storage = new Storage();
 	let _sortable;
 
     onMount(()=> {
@@ -107,6 +109,27 @@
         }
     }
 
+    const setAllFilters = (existingFilters) => {
+
+        if(typeof existingFilters == 'object'){
+            hideEmpty = existingFilters.hideEmpty;
+            filtering = existingFilters.filtering;
+            filterChecking = existingFilters.filterChecking;
+            filterRegularAccount = existingFilters.filterRegularAccount;
+            filterRewards = existingFilters.filterRewards;
+            filterBankAccounts = existingFilters.filterBankAccounts;
+            filterConnectors = existingFilters.filterConnectors;
+            filterDebitCards = existingFilters.filterDebitCards;
+            filterredAssets = existingFilters.filterredAssets;
+            filteringAssets = existingFilters.filteringAssets;
+            balanceFilter = existingFilters.balanceFilter;
+            balanceFilterAmount = existingFilters.balanceFilterAmount;
+            if (balanceFilterRef) {
+                balanceFilterRef.value = balanceFilterAmount;
+            }
+        }
+    }
+
     let dashSettings = false;
     let accountSmallList = false;
     let balanceFilterRef;
@@ -122,16 +145,12 @@
         if(dashSettings){
             import('sortablejs').then((module) => {
                 let Sortable = module.default;
-                
-                
                 setTimeout(() => {
                     var el = document.querySelector('#accountsList');
-                    
                     if(el){
                         if(typeof _sortable !== 'undefined'){
                             _sortable.destroy();
                         }
-                        
                         _sortable = Sortable.create(el, {
                             animation: 250,
                             delay: 80,
@@ -150,7 +169,6 @@
                                 }
                             }
                         });
-
                     }
                 }, 100)
             })
@@ -184,6 +202,42 @@
     
     let openBS = false;
     let searchString = '';
+    let rememberFilter = false;
+
+    const saveFilters = () => {
+        
+        if(rememberFilter){
+            //TODO need to set logged in customer ID here
+            storage.set("customerFilter", JSON.stringify({id: 1, filters: {
+                hideEmpty: hideEmpty,
+                filtering: filtering,
+                filterChecking: filterChecking,
+                filterRegularAccount: filterRegularAccount,
+                filterRewards: filterRewards,
+                filterBankAccounts: filterBankAccounts,
+                filterConnectors: filterConnectors,
+                filterDebitCards: filterDebitCards,
+                filterredAssets: filterredAssets,
+                filteringAssets: filteringAssets,
+                balanceFilter: balanceFilter,
+                balanceFilterAmount: balanceFilterAmount
+            }}) );
+        }else{
+            storage.remove('customerFilter');
+        }
+
+    }
+    
+    onMount(() => {
+        let hasFilter = storage.get('customerFilter');
+        if(hasFilter){
+            hasFilter = JSON.parse(hasFilter)
+            if(hasFilter['id'] == 1){ //TODO need to set logged in customer ID here
+                rememberFilter = true;
+                setAllFilters(hasFilter['filters']);
+            }
+        }
+    });
 
 </script>
 
@@ -195,7 +249,7 @@
             <div class="d-flex flex-column flex-wrap">
                 <h5 class:mb0={anyFilter}>My Accounts</h5>
                 {#if anyFilter}
-                    <div class="fs80 d-flex flex-row gap-1 align-items-center mt-1">
+                    <div class="fs80 d-flex flex-row flex-wrap gap-1 align-items-center mt-1">
                         <span class="text-muted">Showing:</span>
                         {#if filterChecking}
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterChecking = !filterChecking; checkFiltering()}}">
@@ -227,6 +281,14 @@
                             <SvgIcon icon="cross" className="ml-1 svg-10" />
                         </span>
                         {/if}
+                        {#if filterredAssets.length}
+                            {#each filterredAssets as asset }
+                                <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click={() => {removeAssetFilter(asset); }}>
+                                    {asset}
+                                    <SvgIcon icon="cross" className="ml-1 svg-10" />
+                                </span>
+                            {/each}
+                        {/if}
                         {#if hideEmpty}
                             <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} >
                                 Hide Empty Accounts
@@ -245,14 +307,7 @@
                                 <!-- <SvgIcon icon="cross" className="ml-1 svg-10" /> -->
                             </span>
                         {/if}
-                        {#if filterredAssets.length}
-                            {#each filterredAssets as asset }
-                                <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click={() => {removeAssetFilter(asset); }}>
-                                    {asset}
-                                    <SvgIcon icon="cross" className="ml-1 svg-10" />
-                                </span>
-                            {/each}
-                        {/if}
+
                     </div>
                 {/if}
             </div>
@@ -310,7 +365,7 @@
                             <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
                             <Input size="sm" className="w100" format="currency" placeholder="Amount..." bind:valueUnmasked={balanceFilterAmount} bind:this={balanceFilterRef} onInput={handleBalanceFilter} />
                         </div>
-                        <Checkbox text="Remember Filters (coming soon)" className="AlignCenter mt-3" size="sm" disabled />
+                        <Checkbox text="Remember Filters" className="AlignCenter mt-3" size="sm" on:checked={saveFilters} bind:checked={rememberFilter} />
                     </Context>
                     <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={enableSortable} />
                 </div>
