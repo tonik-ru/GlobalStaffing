@@ -8,16 +8,19 @@
     import {Accounts, accountActivity} from './services'
     import { onMount } from 'svelte';
     import AccountDetails from './AccountDetails.svelte'
-    import Storage from '../../services/utilities/storage';
 
     let core = new Accounts;
-    const storage = new Storage();
 	let _sortable;
 
     onMount(()=> {
         core.getAccounts();
-    })
 
+        let hasFilter = core.getFilters('customername');
+        if(hasFilter){
+            rememberFilter = true;
+            setAllFilters(hasFilter)
+        }
+    })
     
     const withdrawAccount = id => {
         location.replace("/Pay/Withdraw")
@@ -54,6 +57,10 @@
             filtering = true;
         } else {
             filtering = false;
+        }
+        
+        if(rememberFilter){
+            saveFilters();
         }
     }
 
@@ -136,6 +143,7 @@
     let balanceFilter = false;
     let balanceFilterMod = "<";
     let balanceFilterAmount = undefined;
+    let rememberFilter = false;
 
     $: if (!dashSettings) {accountSmallList=false}
 
@@ -189,6 +197,27 @@
          
     }
     
+    const saveFilters = () => {
+        if(rememberFilter){
+            core.saveFilters("customername", {
+                hideEmpty,
+                filtering,
+                filterChecking,
+                filterRegularAccount,
+                filterRewards,
+                filterBankAccounts,
+                filterConnectors,
+                filterDebitCards,
+                filterredAssets,
+                filteringAssets,
+                balanceFilter,
+                balanceFilterAmount
+            })
+        }else{
+            core.remvoeFilter('customername')
+        }
+    }
+
     $: anyFilter = hideEmpty || filtering || filteringAssets || balanceFilter;
     /* ---------- END FILTERS ---------- */
 
@@ -199,45 +228,8 @@
         }
     }
 
-    
     let openBS = false;
     let searchString = '';
-    let rememberFilter = false;
-
-    const saveFilters = () => {
-        
-        if(rememberFilter){
-            //TODO need to set logged in customer ID here
-            storage.set("customerFilter", JSON.stringify({id: 1, filters: {
-                hideEmpty: hideEmpty,
-                filtering: filtering,
-                filterChecking: filterChecking,
-                filterRegularAccount: filterRegularAccount,
-                filterRewards: filterRewards,
-                filterBankAccounts: filterBankAccounts,
-                filterConnectors: filterConnectors,
-                filterDebitCards: filterDebitCards,
-                filterredAssets: filterredAssets,
-                filteringAssets: filteringAssets,
-                balanceFilter: balanceFilter,
-                balanceFilterAmount: balanceFilterAmount
-            }}) );
-        }else{
-            storage.remove('customerFilter');
-        }
-
-    }
-    
-    onMount(() => {
-        let hasFilter = storage.get('customerFilter');
-        if(hasFilter){
-            hasFilter = JSON.parse(hasFilter)
-            if(hasFilter['id'] == 1){ //TODO need to set logged in customer ID here
-                rememberFilter = true;
-                setAllFilters(hasFilter['filters']);
-            }
-        }
-    });
 
 </script>
 
