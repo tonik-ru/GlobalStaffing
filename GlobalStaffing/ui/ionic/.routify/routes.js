@@ -1,11 +1,11 @@
 
 /**
  * @roxi/routify 2.18.3
- * File generated Tue Dec 14 2021 12:53:47 GMT-0500 (Eastern Standard Time)
+ * File generated Thu Dec 16 2021 12:52:02 GMT-0500 (Eastern Standard Time)
  */
 
 export const __version = "2.18.3"
-export const __timestamp = "2021-12-14T17:53:47.184Z"
+export const __timestamp = "2021-12-16T17:52:02.829Z"
 
 //buildRoutes
 import { buildClientTree } from "@roxi/routify/runtime/buildRoutes"
@@ -48,6 +48,31 @@ export const _tree = {
       "path": "/_fallback",
       "id": "__fallback",
       "component": () => import('../src/pages/_fallback.svelte').then(m => m.default)
+    },
+    {
+      "isFile": true,
+      "isDir": false,
+      "file": "Auth.svelte",
+      "filepath": "/Auth.svelte",
+      "name": "Auth",
+      "ext": "svelte",
+      "badExt": false,
+      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Auth.svelte",
+      "importPath": "../src/pages/Auth.svelte",
+      "isLayout": false,
+      "isReset": false,
+      "isIndex": false,
+      "isFallback": false,
+      "isPage": true,
+      "ownMeta": {},
+      "meta": {
+        "recursive": true,
+        "preload": false,
+        "prerender": true
+      },
+      "path": "/Auth",
+      "id": "_Auth",
+      "component": () => import('../src/pages/Auth.svelte').then(m => m.default)
     },
     {
       "isFile": true,
@@ -148,81 +173,6 @@ export const _tree = {
       "path": "/index",
       "id": "_index",
       "component": () => import('../src/pages/index.svelte').then(m => m.default)
-    },
-    {
-      "isFile": true,
-      "isDir": false,
-      "file": "KYC.svelte",
-      "filepath": "/KYC.svelte",
-      "name": "KYC",
-      "ext": "svelte",
-      "badExt": false,
-      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/KYC.svelte",
-      "importPath": "../src/pages/KYC.svelte",
-      "isLayout": false,
-      "isReset": false,
-      "isIndex": false,
-      "isFallback": false,
-      "isPage": true,
-      "ownMeta": {},
-      "meta": {
-        "recursive": true,
-        "preload": false,
-        "prerender": true
-      },
-      "path": "/KYC",
-      "id": "_KYC",
-      "component": () => import('../src/pages/KYC.svelte').then(m => m.default)
-    },
-    {
-      "isFile": true,
-      "isDir": false,
-      "file": "Login.svelte",
-      "filepath": "/Login.svelte",
-      "name": "Login",
-      "ext": "svelte",
-      "badExt": false,
-      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Login.svelte",
-      "importPath": "../src/pages/Login.svelte",
-      "isLayout": false,
-      "isReset": false,
-      "isIndex": false,
-      "isFallback": false,
-      "isPage": true,
-      "ownMeta": {},
-      "meta": {
-        "recursive": true,
-        "preload": false,
-        "prerender": true
-      },
-      "path": "/Login",
-      "id": "_Login",
-      "component": () => import('../src/pages/Login.svelte').then(m => m.default)
-    },
-    {
-      "isFile": true,
-      "isDir": false,
-      "file": "Register.svelte",
-      "filepath": "/Register.svelte",
-      "name": "Register",
-      "ext": "svelte",
-      "badExt": false,
-      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Register.svelte",
-      "importPath": "../src/pages/Register.svelte",
-      "isLayout": false,
-      "isReset": false,
-      "isIndex": false,
-      "isFallback": false,
-      "isPage": true,
-      "ownMeta": {},
-      "meta": {
-        "recursive": true,
-        "preload": false,
-        "prerender": true
-      },
-      "path": "/Register",
-      "id": "_Register",
-      "component": () => import('../src/pages/Register.svelte').then(m => m.default)
     },
     {
       "isFile": true,

@@ -1,6 +1,5 @@
 <script>
-  import Login from './Login.svelte';
-  import Register from './Register.svelte';
+  import Auth from './Auth.svelte';
 </script>
 
-<Register />
+<Auth />
