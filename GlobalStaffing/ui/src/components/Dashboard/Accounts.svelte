@@ -130,6 +130,7 @@
             filterredAssets = existingFilters.filterredAssets;
             filteringAssets = existingFilters.filteringAssets;
             balanceFilter = existingFilters.balanceFilter;
+            balanceFilterMod = existingFilters.balanceFilterMod;
             balanceFilterAmount = existingFilters.balanceFilterAmount;
             if (balanceFilterRef) {
                 balanceFilterRef.value = balanceFilterAmount;
@@ -190,13 +191,14 @@
         unmaskTmr = setTimeout(()=>  {
             if (balanceFilterAmount) {
                 balanceFilter = true;
+                saveFilters();
             } else {
                 balanceFilter = false;
             }
         },50);
          
     }
-    
+
     const saveFilters = () => {
         if(rememberFilter){
             core.saveFilters({
@@ -211,12 +213,14 @@
                 filterredAssets,
                 filteringAssets,
                 balanceFilter,
+                balanceFilterMod,
                 balanceFilterAmount
             })
         }else{
             core.remvoeFilter()
         }
     }
+    $: if(balanceFilterMod && rememberFilter) saveFilters();
 
     $: anyFilter = hideEmpty || filtering || filteringAssets || balanceFilter;
     /* ---------- END FILTERS ---------- */
