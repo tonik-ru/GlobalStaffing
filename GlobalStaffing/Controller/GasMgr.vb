@@ -124,6 +124,25 @@ Public Class GasMgr
         Return Math.Ceiling(cents * 100) / 100
     End Function
 
+    Public Shared Function GetGasPriceForNetwork(coin As CryptoCoin, speed As eTransferSpeed) As Decimal
+        Dim coinCode = coin.CoinCode
+        Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
+
+        Dim key = ConvertTransferSpeedToKey(speed)
+        Dim netKey = coin.Network
+        If coin.Network = "ETH" Then netKey = ""
+
+        key = $"{key}{netKey}"
+        Dim gasFee As BigInteger = 0
+        If Not list.TryGetValue(key, gasFee) Then
+            Return 0
+        End If
+        Dim multiplier As Decimal = 1
+        If coin.Network = "ETH" Then multiplier = 1000000000
+
+        Return CDec(gasFee) / multiplier
+    End Function
+
     Public Shared Async Function GasPriceAsync(Optional ForceRefresh As Boolean = False) As Task(Of Dictionary(Of String, BigInteger))
         Dim key As String = "Gas"
 

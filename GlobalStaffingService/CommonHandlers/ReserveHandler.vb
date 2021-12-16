@@ -326,7 +326,7 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function GetGasFeePercentImp(coin As CryptoCoin) As Task(Of Double)
-        Dim networkFee = GasMgr.NetworkFeeV2(coin, eTransferSpeed.Normal)
+        Dim networkFee = GasMgr.GetGasPriceForNetwork(coin, eTransferSpeed.Normal)
 
         Dim pl = ParametersList.Create("coinCode", coin.CoinCode) _
             .Add("gasPrice", networkFee) _
@@ -422,7 +422,7 @@ Public Class ReserveHandler
     End Function
 
     Private Function ConsolidationRuleMeetsConditions(p As ReservePool, reserveRule As ReserveRule, cWallet As ReserveWallet, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal) As Boolean
-        If Not (rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckWallet OrElse rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckPool) Then
+        If Not (rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckWallet OrElse rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckPool OrElse rcr.ConditionType = eConsolidationConditionType.CheckConsolidationWallet) Then
             Return False
         End If
         Dim poolWallets = GetPoolWallets(p, reserveRule)
