@@ -7,6 +7,8 @@ import Storage from '../../services/utilities/storage';
 
 let data = new Data;
 const storage = new Storage();
+const settings = data.get("sessionSettings");
+const filterKey = settings['firstName'] + (settings['customerName'] ? settings['customerName'] : '');
 
 const AccountsMethods = {
     objects: {
@@ -114,19 +116,19 @@ export class Accounts {
          updateAccounts.objects("", _AccountsInterface.objects);
     }
 
-    getFilters = (key) => {
-        let hasFilter = storage.get(key);
+    getFilters = () => {
+        let hasFilter = storage.get(filterKey);
         if(hasFilter){
             return JSON.parse(hasFilter);        
         }
         return false;
     }
 
-    saveFilters = (key, filters) => {
-        storage.set(key, JSON.stringify(filters) );
+    saveFilters = (filters) => {
+        storage.set(filterKey, JSON.stringify(filters) );
     }
 
-    remvoeFilter = (filterKey) => {
+    remvoeFilter = () => {
         storage.remove(filterKey);
     }
 }

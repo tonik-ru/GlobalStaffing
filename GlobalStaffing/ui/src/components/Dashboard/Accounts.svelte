@@ -15,7 +15,7 @@
     onMount(()=> {
         core.getAccounts();
 
-        let hasFilter = core.getFilters('customername');
+        let hasFilter = core.getFilters();
         if(hasFilter){
             rememberFilter = true;
             setAllFilters(hasFilter)
@@ -199,7 +199,7 @@
     
     const saveFilters = () => {
         if(rememberFilter){
-            core.saveFilters("customername", {
+            core.saveFilters({
                 hideEmpty,
                 filtering,
                 filterChecking,
@@ -214,7 +214,7 @@
                 balanceFilterAmount
             })
         }else{
-            core.remvoeFilter('customername')
+            core.remvoeFilter()
         }
     }
 
