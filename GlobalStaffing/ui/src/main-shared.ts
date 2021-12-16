@@ -19,12 +19,24 @@ export const getSessionSettings = async (type?) => {
 	let set = await new Data().download("sessionSettings", { availableFunds: true, escrow: true });
 	if (set && set.tokenDt && !set.tokenDt.startsWith("000")) {
 		const dateNow = new Date().getTime()
-		const tokenDate = new Date(set.tokenDt).getTime()
+		let tokenDate = null;
+		let sidDt = storage.get("sidDt");
+		if (sidDt && sidDt != "undefined") {
+			tokenDate = new Date(sidDt).getTime();
+		} else {
+			tokenDate = new Date(set.tokenDt).getTime();
+		}
 		let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 		if (resultInMinutes < 3 && resultInMinutes > 0) {
 			await refreshToken();
 		} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith("/login")) {
-			userLogoff(true);
+			tokenDate = new Date(set.tokenDt).getTime();
+			resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
+			if (resultInMinutes < 0) {
+				userLogoff(true);
+			} else {
+				await refreshToken();
+			}
 		}
 		// pass balance change store
 		if (type && type == 1 && set.availableFunds != prevAvailableFunds) {

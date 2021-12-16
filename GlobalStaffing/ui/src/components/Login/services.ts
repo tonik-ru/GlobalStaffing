@@ -463,7 +463,7 @@ export class Login {
                     }
 				});
 			} else {
-                await import('../modals/Error.svelte').then(res => {
+				await import('../modals/Error.svelte').then(res => {
                     _LoginInterface.objects.modal = {
                         modalComponent : res.default,
                         modalOpen : true
@@ -681,25 +681,34 @@ export const clearSession = (auto = false) => {
 }
 
 export const userLogoff = async (auto = false) => {
+	fullPageLoader();
 	let passObj = {};
     passObj["lauc"] = storage.getCookie("lauc");
     passObj["lld"] = storage.getCookie("lld");
     passObj["switch"] = false;
     const response = await fetch.POSTJSON("usersLogoff", passObj);
 	clearSession(auto);
-    //loginObj = undefined;
-    if (!location.pathname.toLowerCase().startsWith("/login")) {
-        location.replace("/login");
-    }
+    
+	fullPageLoader(false);
+	if (auto) {
+		location.replace("/login?sessionexpired=1");
+	} else {
+		location.replace("/login");
+	}
+    // if (!location.pathname.toLowerCase().startsWith("/login")) {
+    //     location.replace("/login");
+    // }
 }
 
 export const switchUser = async () => {
+	fullPageLoader();
 	let passObj = {};
     passObj["lauc"] = storage.getCookie("lauc");
     passObj["lld"] = storage.getCookie("lld");
     passObj["switch"] = true
     const response = await fetch.POSTJSON("usersLogoff", passObj);
-    clearSession();
+	clearSession();
+	fullPageLoader(false);
     if (!location.pathname.toLowerCase().startsWith("/login")) {
         location.replace("/login");
     }

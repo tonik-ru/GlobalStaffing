@@ -78,3 +78,24 @@ export const hover = el => {
     el.onmouseenter = () => { hTmr = setTimeout(() => { el.classList.add("hover") },80) };
     el.onmouseleave = () => { clearTimeout(hTmr); hTmr = setTimeout(() => { el.classList.remove("hover") },0) };
 }
+
+
+export const removeURLQuery = (query) => {
+    var url = window.location.href.split('?')[0] + '?';
+    var sPageURL = decodeURIComponent(window.location.search.substring(1)),
+        sURLVariables = sPageURL.split('&'),
+        sParameterName,
+        i;
+
+    for (i = 0; i < sURLVariables.length; i++) {
+        sParameterName = sURLVariables[i].split('=');
+        if (sParameterName[0] != query) {
+            url = url + sParameterName[0] + '=' + sParameterName[1] + '&'
+        }
+    }
+    let newURL = url.substring(0, url.length - 1);
+    if (window.history) {
+        history.pushState({}, null, newURL);
+    }
+    return newURL;
+}

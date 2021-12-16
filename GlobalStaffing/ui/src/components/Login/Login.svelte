@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { createEventDispatcher } from 'svelte';
 	import _ from '../../services/utilities/languages';
 	import {accountInformation, themeID} from '../../services/utilities/stores'
-	import {Button, Link, Input, Dropdown, Search,Label, Checkbox} from './../../services/elements'
-	import {src} from '../../services/utilities/general'
+	import {Button, Link, Input, Dropdown, Search,Label, Checkbox, SvgIcon} from './../../services/elements'
+	import {src, removeURLQuery} from '../../services/utilities/general'
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
 	import {userLogoff, Login, LoginInterface, loginScreen, loginState} from './services'
 
 	const core = new Login;
-	const dispatch = createEventDispatcher();
+
+	let sessionExpired = false;
 
 	/* REGISTER AND KYC CONDITIONS PASS */
 	let registerQuery = "";
@@ -23,6 +23,11 @@
 	} else {
 		loginScreen("login");
 		loginState("login");
+	}
+
+	if (registerQuery.indexOf("sessionexpired=") > -1) {
+		sessionExpired = true;
+		removeURLQuery("sessionexpired");
 	}
 
 	let showManual2FA = false;
@@ -44,6 +49,10 @@
 		core.userLogin();
 	}
 
+	const expirationLogin = () => {
+		sessionExpired = false;
+	}
+
 </script>
 
 <!-- ##################### -->
@@ -58,20 +67,30 @@
 			<!-- LOGIN FORM -->
 			{#if $LoginInterface.states.login && !$LoginInterface.objects.loginObj && !$LoginInterface.states.reset}
 				<div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
-					{#if !$accountInformation.isLoggedIn}
-						<div class="w100">
-							<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
-							<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={core.pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? ()=>core.userLogin() : undefined} } />
-							<p class="loginNote">Never share your login credentials with anyone else.</p>
-							<Button text={_.GetLabel("login")} validate="_login" kind="primary" size="xl" className="w100" onClick={()=>core.userLogin()} />
+					{#if sessionExpired}
+						<div class="bg-white w100 b-r p-3 mb-3 ss">
+							<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
+							<span class="db w100 fs120 t-6 text-center mb-2">Your session has expired</span>
+							<span class="db text-center mb-3">Your session has expired due to inactivity.</span>
+							<Button text={_.GetLabel("login")} validate="_login" kind="primary" size="xl" className="w100 mb-2" onClick={expirationLogin} />
+							<Button text="Close" kind="link" size="sm" className="AlignCenter" onClick={()=>window.close()} />
 						</div>
-
-						<Link text="Forgot Password?" className="loginNote" kind="white" onClick={()=>{loginState("reset")}} />
-						<!-- <Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
-						<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
 					{:else}
-						<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={()=>userLogoff()} />
-						<!-- <Button text="Switch" kind="primary" size="lg" className="w100" onClick={switchUser} /> -->
+						{#if !$accountInformation.isLoggedIn}
+							<div class="w100">
+								<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
+								<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={core.pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? ()=>core.userLogin() : undefined} } />
+								<p class="loginNote">Never share your login credentials with anyone else.</p>
+								<Button text={_.GetLabel("login")} validate="_login" kind="primary" size="xl" className="w100" onClick={()=>core.userLogin()} />
+							</div>
+
+							<Link text="Forgot Password?" className="loginNote" kind="white" onClick={()=>{loginState("reset")}} />
+							<!-- <Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
+							<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
+						{:else}
+							<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={()=>userLogoff()} />
+							<!-- <Button text="Switch" kind="primary" size="lg" className="w100" onClick={switchUser} /> -->
+						{/if}
 					{/if}
 				</div>
 			{/if}

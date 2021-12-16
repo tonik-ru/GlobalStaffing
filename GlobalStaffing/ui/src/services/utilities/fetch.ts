@@ -22,6 +22,8 @@ function handleURL(actionName = '') {
 
 class Fetch {
     async handleSessionID() {
+        if (location.pathname.toLowerCase().startsWith("/login")) return;
+        
         let sid;
         let forceGetSid = false;
         let sidDt = storage.get("sidDt");
@@ -164,28 +166,28 @@ function findObjectByType(obj, newObj) {
 
 export const refreshToken = async () => {
     try {
-            let url = handleURL("refreshToken");
-            let currentSid;
-            if (window["sid"]) {
-                currentSid = window["sid"];
-            } else if (storage.get("sid")) {
-                currentSid = storage.get("sid");
-            }
-            // get new sid
-            let res = await fetch(url, { method: "POST", headers: { 'sid': currentSid } });
-            let token;
-            let sid;
-            if (res.ok) {
-                token = await res.text();
-                sid = token;
-                storage.set("sid", sid);
-                storage.setCookie("sid", sid, 1);
-                storage.set("sidDt", new Date(new Date().getTime() + (60000 * 15)).toUTCString()); // time + 15 minutes
-                window["sid"] = sid;
-                return sid;
-            } else {
-                return undefined;
-            }
+        let url = handleURL("refreshToken");
+        let currentSid;
+        if (window["sid"]) {
+            currentSid = window["sid"];
+        } else if (storage.get("sid")) {
+            currentSid = storage.get("sid");
+        }
+        // get refreshed sid
+        let res = await fetch(url, { method: "POST", headers: { 'sid': currentSid } });
+        let token;
+        let sid;
+        if (res.ok) {
+            token = await res.text();
+            sid = token;
+            storage.set("sid", sid);
+            storage.setCookie("sid", sid, 1);
+            storage.set("sidDt", new Date(new Date().getTime() + (60000 * 15)).toUTCString()); // time + 15 minutes
+            window["sid"] = sid;
+            return sid;
+        } else {
+            return undefined;
+        }
     } catch (ex) {
         return undefined;
     }
@@ -201,9 +203,9 @@ export const expireSession = () => {
 				wait(ms).then(r)
 			)
         );
-    //20 minutes // 1200000
-	repeat(1200000, () => {
-		Promise.all([userLogoff()]);
+    //19 minutes // 1140000
+	repeat(1140000, () => {
+		Promise.all([userLogoff(true)]);
 	});
 }
 

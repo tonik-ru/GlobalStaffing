@@ -57,7 +57,7 @@
                         {#if data.typeAccount == "connector"}
                             <span class="fs90 text-muted">{data.coinCode}</span>
                         {:else}
-                            <span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coinCode} />
+                            <span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coinCode} size={18} />
                         {/if}
                     </span>
                     <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {data.network}</span>
