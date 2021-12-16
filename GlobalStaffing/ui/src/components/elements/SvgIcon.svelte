@@ -11,7 +11,7 @@ import 'external-svg-loader';
 import {isProduction} from '../../services/utilities/general'
 
 export let icon : string = ''; // icon name from icons folder only. 
-export let size : string = 'xs'; 
+export let size : string | number = 'xs'; 
 export let iconAlign : string = '' // for parent component of SvgIcon, like Button
 export let className = "";
 export let coinCode : string = ""; // if coinCode exists icon will be replaced with crypto coin logo
@@ -46,7 +46,8 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
     data-unique-ids="disabled"
     data-css-scoping="disabled"
     fill={fill ? fill : "currentColor"}
-    class="{iconAlign} {size} {className}"
+    class="{iconAlign} {typeof size == "string" ? size : ""} {className}"
+    style={typeof size == "number" ? `width:${size}px;max-height:${size}px;` : undefined}
     {...$$restProps}
     />
     {/key}
@@ -60,7 +61,8 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
       data-unique-ids="disabled"
       data-css-scoping="disabled"
       fill={fill ? fill : "currentColor"}
-      class="{iconAlign} {size} {className}"
+      class="{iconAlign} {typeof size == "string" ? size : ""} {className}"
+      style={typeof size == "number" ? `width:${size}px;max-height:${size}px;` : undefined}
       {...$$restProps}
     />
     {/key}

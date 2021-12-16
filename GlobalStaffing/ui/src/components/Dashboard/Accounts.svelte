@@ -254,57 +254,57 @@
                         {#if filterChecking}
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterChecking = !filterChecking; checkFiltering()}}">
                             Checking
-                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                            <SvgIcon icon="close" size={6} className="ml-1 svg-10" />
                         </span>
                         {/if}
                         {#if filterRegularAccount}
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterRegularAccount = !filterRegularAccount; checkFiltering()}}">
-                            Account
-                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                            Accounts
+                            <SvgIcon icon="close" size={6} className="ml-1 svg-10" />
                         </span>
                         {/if}
                         {#if filterRewards}
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterRewards = !filterRewards; checkFiltering()}}">
-                            Rewards Account
-                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                            Rewards
+                            <SvgIcon icon="close" size={6} className="ml-1 svg-10" />
                         </span>
                         {/if}
                         {#if filterBankAccounts}
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterBankAccounts = !filterBankAccounts; checkFiltering()}}">
-                            Bank Accounts
-                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                            Banks
+                            <SvgIcon icon="close" size={6} className="ml-1 svg-10" />
                         </span>
                         {/if}
                         {#if filterDebitCards}
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterDebitCards = !filterDebitCards; checkFiltering()}}">
-                            Debit Card
-                            <SvgIcon icon="cross" className="ml-1 svg-10" />
+                            Cards
+                            <SvgIcon icon="close" size={6} className="ml-1 svg-10" />
                         </span>
                         {/if}
                         {#if filterredAssets.length}
                             {#each filterredAssets as asset }
                                 <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click={() => {removeAssetFilter(asset); }}>
                                     {asset}
-                                    <SvgIcon icon="cross" className="ml-1 svg-10" />
+                                    <SvgIcon icon="close" size={6} className="ml-1 svg-10" />
                                 </span>
                             {/each}
                         {/if}
                         {#if hideEmpty}
                             <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} >
-                                Hide Empty Accounts
-                                <SvgIcon icon="cross" className="ml-1 svg-10" />
+                                Hide Empty
+                                <SvgIcon icon="close" size={6} className="ml-1 svg-10" />
                             </span>
                         {/if}
                         {#if balanceFilter}
                             <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click={()=> {balanceFilter = !balanceFilter; balanceFilterAmount = undefined; checkFiltering()}} >
                                 {balanceFilterMod} {balanceFilterAmount}
-                                <SvgIcon icon="cross" className="ml-1 svg-10" />
+                                <SvgIcon icon="close" size={6} className="ml-1 svg-10" />
                             </span>
                         {/if}
                         {#if searchString != ''}
                             <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90"  >
                                 {searchString}
-                                <!-- <SvgIcon icon="cross" className="ml-1 svg-10" /> -->
+                                <!-- <SvgIcon icon="close" size={6} className="ml-1 svg-10" /> -->
                             </span>
                         {/if}
 

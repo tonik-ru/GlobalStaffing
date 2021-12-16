@@ -19,7 +19,8 @@ const AccountsMethods = {
             recent: [],
             pending: [],
             transactionsExist: false
-        }
+        },
+        detailsTransactions: undefined
     }
 }
 export const AccountsInterface = writable(clone(AccountsMethods));
@@ -121,7 +122,7 @@ export class Transactions {
         if (walletAddress) {
             toDate = new Date();
             fromDate = new Date();
-            fromDate = new Date(fromDate.setDate( toDate.getDate() - 20 ));
+            fromDate = new Date(fromDate.setDate( toDate.getDate() - 25 ));
         }
         let sendObj: object = walletAddress ? { walletAddress: walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
         const request = await fetch.POSTJSONSILENT("GetTransactions", sendObj);
@@ -161,7 +162,7 @@ export class Transactions {
 
     accountDetailsGetTransactions = async (wallet) => {
         let transactions = await this.getTransactions(wallet);
-        updateAccounts.objects("transactions", transactions);
+        updateAccounts.objects("detailsTransactions", {...transactions});
         return transactions;
 	}
 }

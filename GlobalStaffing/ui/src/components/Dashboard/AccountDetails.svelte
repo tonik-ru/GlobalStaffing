@@ -21,6 +21,8 @@
     }
     promise = activity(data.address)
 
+    let showingMore = false;
+
 </script>
 
 {#if open && data}
@@ -51,16 +53,16 @@
                     {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
                         <WalletAddress address={data.address} className="mb-2" />
                     {/if}
-                    <span class="d-flex gap-2">
+                    <span class="d-flex gap-2 align-items-center">
                         {#if data.typeAccount == "connector"}
                             <span class="fs90 text-muted">{data.coinCode}</span>
                         {:else}
                             <span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coinCode} />
                         {/if}
                     </span>
-                    <span class="d-flex gap-2 mt-0 mt-md-1"><span class="fs90 text-muted jc-c">Network:</span> {data.network}</span>
-                    <span class="d-flex gap-2"><span class="fs90 text-muted jc-c">Fiat Balance:</span> <span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
-                    <span class="d-flex gap-2"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.balanceCoin} {data.coinCode}</span></span>
+                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {data.network}</span>
+                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Fiat Balance:</span> <span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
+                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.balanceCoin} {data.coinCode}</span></span>
                 </div>
             </div>
         </div>
@@ -74,9 +76,12 @@
                 {/if}
                 <Button text="{data.isBB ? "External " : "View "}Blockchain" size="md" className="btn-md-sm"  kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
             {/if}
+            {#if data.typeAccount == "debitcard"}
+                <Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>window["prepareFundCard"](data.id)} />
+            {/if}
         </div>
     </div>
-   
+
     {#await promise}
         loading
     {:then activities}
@@ -130,8 +135,8 @@
                                 <Label text="Recent Transactions" className="mt-3"/>
                             {/if}
 
-                            {#each activities.recent as activity}
-                                <div class="b-r bg-default px-3 py-2 flex-column">
+                            {#each activities.recent as activity, i}
+                                <div class="b-r bg-default px-3 py-2 flex-column {i>10 && !showingMore ? "dn-i" : ""}">
                                         <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
                 
                                             <div class="d-flex flex-column w100">
@@ -151,8 +156,12 @@
                                         </div>
                                     </div>
                             {/each}
-
-                            <Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+                                
+                            {#if activities.recent.length > 10 && !showingMore}
+                                <Button text="Show More" size="md" kind="default round btn-w1 mt-2 dAlignCenter" onClick={()=> showingMore = true} />
+                            {:else}
+                                <Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+                            {/if}
 
                         </div>
                     {:else}
@@ -166,7 +175,7 @@
                 <div class="col col-12 col-md-4">
                     <h6 class="mb-4">Recent Recipients</h6>
                     <p class="text-muted">Feature Coming Soon.</p>
-                    <Button text="Make New Payment" size="md" icon="transaction" kind="primary round btn-w1 w100" onClick={()=>location.replace("/Pay/Bill")} />
+                    <Button text="New Payment" size="md" icon="transaction" kind="primary round btn-w1 w100" onClick={()=>location.replace("/Pay/Bill")} />
                 </div>
             </div>
         </div>
