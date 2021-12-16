@@ -3,8 +3,10 @@ import fetch from '../../services/utilities/fetch';
 import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex'
+import Storage from '../../services/utilities/storage';
 
 let data = new Data;
+const storage = new Storage();
 
 const AccountsMethods = {
     objects: {
@@ -98,7 +100,7 @@ export class Accounts {
         data.remove("getAccounts");
     }
 
-     details = object => {
+    details = object => {
          const _AccountsInterface = get(AccountsInterface);
          _AccountsInterface.objects.detailsData = object;
          _AccountsInterface.objects.details = true;
@@ -112,6 +114,21 @@ export class Accounts {
          updateAccounts.objects("", _AccountsInterface.objects);
     }
 
+    getFilters = (key) => {
+        let hasFilter = storage.get(key);
+        if(hasFilter){
+            return JSON.parse(hasFilter);        
+        }
+        return false;
+    }
+
+    saveFilters = (key, filters) => {
+        storage.set(key, JSON.stringify(filters) );
+    }
+
+    remvoeFilter = (filterKey) => {
+        storage.remove(filterKey);
+    }
 }
 
 export class Transactions {
