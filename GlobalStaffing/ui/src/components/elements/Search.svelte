@@ -66,7 +66,7 @@
 
   $: {
     //will false only for SearchExpand component
-    if(!isExpanded && hasResult.length == 0){
+    if(!isExpanded && hasResult.length == 0 && searchString){
       clearSearch();
     }
   }

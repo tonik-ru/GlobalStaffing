@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { SvgIcon, Search } from '../../services/elements';
+  import { Search } from '../../services/elements';
   import { device, mobilesearch } from '../../services/utilities/general'
     
   export let className = "";
