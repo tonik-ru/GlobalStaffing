@@ -6,6 +6,7 @@
 -->
 
 <script lang="ts">
+  import { createEventDispatcher } from "svelte";
 
   let randomN = Math.floor(Math.random() * 10000);  
   export let id = "bbCB-" + randomN;
@@ -18,6 +19,7 @@
   export let disabled = false;
   export let size = ""; // nothing = default, sm
 
+  const dispatch = createEventDispatcher();
   if (disabled) required = false;
 
   let ref;
@@ -35,7 +37,8 @@
 
     checked = !checked;
     if (ref && checked) ref.classList.remove("error");
-    
+    dispatch("checked", { checked });
+ 
   }
 
 </script>
