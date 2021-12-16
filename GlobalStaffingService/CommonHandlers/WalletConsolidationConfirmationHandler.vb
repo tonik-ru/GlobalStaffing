@@ -54,9 +54,8 @@ Public Class WalletConsolidationConfirmationHandler
         'Dim newSrcBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ctx.FromWallet, srcCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, srcCoin.Decimals))
 
 
-        Dim totalFeeFiat = Await GetTotalFeeFiat(ctx, tx)
-        Dim pl = ParametersList.Create("id", ctx.Id) _
-            .Add("feeAmountFiat", totalFeeFiat)
+        'Dim totalFeeFiat = Await GetTotalFeeFiat(ctx, tx)
+        Dim pl = ParametersList.Create("id", ctx.Id)
         Dim r = Await DB.ExecuteDTAsyncV2(CN, "spConfirmConsolidationTransaction", pl.ToArray())
 
 
@@ -81,9 +80,13 @@ Public Class WalletConsolidationConfirmationHandler
         Logger.Info($"WalletConsolidationConfirmationHandler", $"Tx confirmed. CTID: {ctx.Id}")
     End Function
 
-    Private Function GetTotalFeeFiat(ctx As ConsolidationTransaction, tx As Transaction) As Task(Of Decimal)
-        Dim valueFiatDiff = tx.toAmountFiat - tx.fromAmountFiat
-        Return Task.FromResult(valueFiatDiff)
+    Private Async Function GetTotalFeeFiat(ctx As ConsolidationTransaction, tx As Transaction) As Task(Of Decimal)
+        Dim pl = ParametersList.Create("transactionID", tx.id)
+        Dim res = Await DB.ExecuteScalarAsync(Of Decimal)(CN, "spGetTransactionDetails", pl.ToArray()).ConfigureAwait(False)
+        Return res
+
+        'Dim valueFiatDiff = tx.toAmountFiat - tx.fromAmountFiat
+        'Return Task.FromResult(valueFiatDiff)
 
         'Dim td = Await GetTransactionDetailsAsync(tx.id)
         'Dim fromCC = CoinList.FindCoin(tx.fromCoinCode, tx.Network)

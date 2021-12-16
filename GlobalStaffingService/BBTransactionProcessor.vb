@@ -886,6 +886,11 @@ Public Class BBTransactionProcessor
             docMovements.Add(ar2)
         End If
 
+
+        'TODO: add ReservePoolUsageFee
+        'do not settle second time!!!!
+        'settle it somewhere else and store it in transactionFees (for ex)
+
         Dim aF = (Await ReservePoolMgr.SettleReservePoolUsageFeeForTransaction(reserveID, RT.reserveWalletID, T.id, RT.amount).ConfigureAwait(False)).FeeAmountFiat
         If aF > 0 Then
             Dim ar3 = New AccountingRegisterItem With

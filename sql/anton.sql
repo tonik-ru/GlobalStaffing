@@ -1,13 +1,27 @@
-CREATE OR ALTER PROCEDURE [dbo].[spConfirmConsolidationTransaction] @id INTEGER
-	,@feeAmountFiat MONEY
+ALTER   PROCEDURE [dbo].[spConfirmConsolidationTransaction] @id INTEGER
 AS
 BEGIN
     DECLARE @confirmStatus INT
+	   ,@ctConfirmStatis INT
+       ,@transactionID INT
+       ,@feeAmountFiat MONEY;
 
     SELECT @confirmStatus = tx.confirmStatus
+       ,@transactionID = ct.transactionId
+	   ,@ctConfirmStatis = ct.confirmStatus
     FROM dbo.consolidationTransaction ct
         INNER JOIN dbo.transactions tx ON tx.id = ct.transactionId
     WHERE ct.id = @id;
+
+	IF @ctConfirmStatis = 2
+	BEGIN
+		RETURN 0
+    END
+
+
+    SELECT @feeAmountFiat = ISNULL(SUM(-amount), 0)
+    FROM dbo.transactionFees
+    WHERE transactionID = @transactionID;
 
     UPDATE ct
     SET ct.confirmStatus = CASE WHEN tx.confirmStatus = 2 THEN 2 ELSE 3 END
@@ -18,7 +32,7 @@ BEGIN
        ,ct.confirmDate = GETDATE()
     FROM dbo.consolidationTransaction ct
         INNER JOIN dbo.transactions tx ON ct.transactionId = tx.id
-        --INNER JOIN dbo.transactionDetails td ON td.transactionID = ct.transactionId
+    --INNER JOIN dbo.transactionDetails td ON td.transactionID = ct.transactionId
     WHERE ct.id = @id;
 
     IF @confirmStatus = 2
@@ -51,6 +65,7 @@ END;
 
 GO
 
+
 CREATE OR ALTER PROCEDURE [dbo].[spSaveBBCoinBookStatus] @opCode TINYINT
    ,@taskID INT
    ,@confirmStatus TINYINT
@@ -69,4 +84,3 @@ BEGIN
     SELECT * FROM dbo.bbCoinBook WHERE id = @id;
 END;
 GO
-
