@@ -128,7 +128,7 @@ export class Accounts {
         storage.set(filterKey, JSON.stringify(filters) );
     }
 
-    remvoeFilter = () => {
+    removeFilter = () => {
         storage.remove(filterKey);
     }
 }

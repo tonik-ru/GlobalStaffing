@@ -217,7 +217,7 @@
                 balanceFilterAmount
             })
         }else{
-            core.remvoeFilter()
+            core.removeFilter()
         }
     }
     $: if(balanceFilterMod && rememberFilter) saveFilters();
