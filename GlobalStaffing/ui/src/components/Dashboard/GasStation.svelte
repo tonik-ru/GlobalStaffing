@@ -59,12 +59,16 @@
   </div>
 
   <span class="flex-break fs-6 muted ms-2 mt-5 fw-600 mms-0">Escrow Account</span>
+
   <div class="d-flex flex-row px-2 mp0">
-      <div class="col shadow-ticket d-flex bg-white p-3">
+      <div class="col shadow-ticket d-flex justify-content-between bg-white p-3">
           <span class="d-flex">
             Your Account Balance: <span class="fw-bold"> &nbsp; $34</span>
           </span>
-          <a href='/Billing' class='btn btn-xxxs round btn-default fr mmt--1'>Manage</a>
+          <span class="d-flex">
+            <a href='/Billing' class='btn btn-xxxs round btn-default fr mmt--1'>Manage</a>
+          </span>
+    
       </div>
   </div>
 
