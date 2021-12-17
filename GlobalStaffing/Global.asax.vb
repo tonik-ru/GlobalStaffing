@@ -317,7 +317,7 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If SessionBasket.CurrentVisitor.ActiveCustomer.IsMaster = False AndAlso U.SuperUser = False Then
+                        If SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer = False AndAlso U.SuperUser = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
                                 Case "/exchanges", "/proxies", "/reserves", "/kyc", "/blockedips", "/reportadhoc"
                                     If Request.Params("action") <> "" Then
@@ -345,7 +345,7 @@ Public Class Global_asax
                             Exit Sub
                         End If
                     Case "/cashflow"
-                        If SessionBasket.CurrentVisitor.IsLoggedIn = False OrElse SessionBasket.CurrentVisitor.ActiveCustomer.IsMaster = False Then
+                        If SessionBasket.CurrentVisitor.IsLoggedIn = False OrElse SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer = False Then
                             SessionBasket.WaitingURL = Request.Url.AbsolutePath
                             Response.Redirect("~/Login?permission=0", True)
                             Exit Sub

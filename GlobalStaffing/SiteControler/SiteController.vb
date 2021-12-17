@@ -160,6 +160,12 @@ Public Class SiteController
         Return restCommon.getBankAccount(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function sessionSettings(<FromBody> req As SessionSettingsInput) As HttpResponseMessage
+        Return restCommon.sessionSettings(Request, req)
+    End Function
+
     '<HttpPost> <ActionName("2fa")>
     'Public Function TwoFactorAuthonticate() As HttpResponseMessage
     '    Return SafeFunction(Function() siteCommon.TwoFactorAuthonticate(Request))
@@ -847,15 +853,33 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function sessionSettings(<FromBody> req As SessionSettingsInput) As HttpResponseMessage
-        Return restUsers.sessionSettings(Request, req)
-    End Function
-
-    <HttpPost>
     <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveKYCdoc() As HttpResponseMessage
         Return restUsers.SaveKYCdoc(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function changePassword(<FromBody> req As ChangePasswordInput) As HttpResponseMessage
+        Return restUsers.ChangePassword(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function resetPin(<FromBody> req As ResetPinInput) As HttpResponseMessage
+        Return restUsers.ResetPin(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function reset2fa(<FromBody> req As reset2faInput) As HttpResponseMessage
+        Return restUsers.Reset2fa(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function resetQuestions(<FromBody> req As ResetQuestionsInput) As HttpResponseMessage
+        Return restUsers.ResetQuestions(Request, req)
     End Function
 
 

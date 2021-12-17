@@ -97,7 +97,7 @@ Public Class Customer
     Public Property feeWithdrawSWothType As eFeeType
     Public Property feeWithdrawSWothMin As Decimal
     Public Property feeWithdrawSWothMax As Decimal
-    Public Property IsMaster As Boolean
+    Public Property IsMasterCustomer As Boolean
     Public Property NewProfilesCount As Integer
     Public Property AvgPayment As Decimal
     Public Property GiftCardCount As Integer
@@ -291,7 +291,7 @@ Public Class Customer
             '                                                        End Function).ToList
             'End If
 
-            .IsMaster = Common.ConvertBoolean(R("masterCustomerID"))
+            .IsMasterCustomer = Common.ConvertBoolean(R("masterCustomerID"))
             .NewProfilesCount = Common.ConvertInteger(R("newProfiles"))
             .AvgPayment = Common.ConvertDecimal(R("avgPayment"))
             .GiftCardCount = Common.ConvertInteger(R("giftCards"))
@@ -570,6 +570,8 @@ Public Class Customer
         Public Property name As String
         Public Property tag As String
         Public Property activeStatus As eActiveStatus
+        Public Property entryWallet As String
+        Public Property entryWalletPrivateKeyExists As Boolean
         Public Property serviceWallet As String
         Public Property serviceFee As Decimal
         Public Property taxFee As Decimal
@@ -591,11 +593,11 @@ Public Class Customer
         Public Property country As String
         Public Property phone As String
         Public Property tempWallet As String
-        Public Property tempWalletPrivateKeyID As String
+        Public Property tempWalletPrivateKeyExists As Boolean
         Public Property tempWalletAgreementHook As String
         Public Property tempWalletRightSignatureAPI As String
         Public Property refundWallet As String
-        Public Property refundWalletPrivateKeyID As String
+        Public Property refundWalletPrivateKeyExists As Boolean
         Public Property outgoingAgreements As Boolean
         Public Property tierID As Integer
         Public Property confirmPaymentSMS As Boolean
@@ -637,6 +639,10 @@ Public Class Customer
         Public Property feeWithdrawSWothMin As Decimal
         Public Property feeWithdrawSWothMax As Decimal
 
+        Public Property tempWalletPrivateKey As String 'writeonly
+        Public Property refundWalletPrivateKey As String 'writeonly
+        Public Property entryWalletPrivateKey As String 'writeonly
+
         Public Sub New()
         End Sub
 
@@ -644,6 +650,8 @@ Public Class Customer
             Me.name = C.Name
             Me.tag = C.Tag
             Me.activeStatus = C.ActiveStatus
+            Me.entryWallet = C.EntryWallet.Address
+            Me.entryWalletPrivateKeyExists = (C.EntryWallet.PrivateKeyID <> "")
             Me.serviceWallet = C.ServiceWallet
             Me.serviceFee = C.ServiceFee
             Me.taxFee = C.TaxFee
@@ -665,11 +673,11 @@ Public Class Customer
             Me.country = C.country
             Me.phone = C.phone
             Me.tempWallet = C.TempWallet
-            Me.tempWalletPrivateKeyID = C.TempWalletPrivateKeyID
+            Me.tempWalletPrivateKeyExists = (C.TempWalletPrivateKeyID <> "")
             Me.tempWalletAgreementHook = C.TempWalletAgreementHook
             Me.tempWalletRightSignatureAPI = C.TempWalletRightSignatureAPI
             Me.refundWallet = C.RefundWallet
-            Me.refundWalletPrivateKeyID = C.RefundWalletPrivateKeyID
+            Me.refundWalletPrivateKeyExists = (C.RefundWalletPrivateKeyID <> "")
             Me.outgoingAgreements = C.OutgoingAgreements
             Me.tierID = C.TierID
             Me.confirmPaymentSMS = C.ConfirmPaymentSMS

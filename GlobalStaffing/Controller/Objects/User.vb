@@ -158,4 +158,19 @@ Public Class User
             Me.emailSecretCodeExists = (U.emailSecurityCode <> "")
         End Sub
     End Class
+
+    Public Class UserLookup
+        Public Property id As Integer
+        Public Property firstName As String
+        Public Property lastName As String
+
+        Public Sub New()
+        End Sub
+
+        Public Sub New(R As DataRow)
+            Me.id = R("id")
+            Me.firstName = R("fname").ToString
+            Me.lastName = R("lname").ToString
+        End Sub
+    End Class
 End Class

@@ -54,7 +54,7 @@ Namespace Controller.Auth
                     If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowTransfer Then points.Add("AllowTransfer")
                     If ActiveUser.SuperUser OrElse ActiveCustomer.Permission.AllowUsers Then points.Add("AllowUsers")
 
-                    If ActiveCustomer.IsMaster Then
+                    If ActiveCustomer.IsMasterCustomer Then
                         points.Add("master")
                     End If
                 End If
@@ -64,6 +64,10 @@ Namespace Controller.Auth
 
                 If ActiveCustomer.kycBlockLevel = 0 AndAlso ActiveCustomer.KYCMasterUserBlock = 0 Then
                     points.Add("kycCustomer")
+                End If
+
+                If ActiveUser.SuperUser Then
+                    points.Add("superUser")
                 End If
             End If
 

@@ -92,7 +92,7 @@ Public Class SiteMaster
                 AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
                 AllowCustomerProfile = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
 
-                IsMaster = SessionBasket.CurrentVisitor.ActiveCustomer.IsMaster
+                IsMaster = SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer
                 IsSuperUser = U.SuperUser
             End If
             If SessionBasket.CurrentVisitor?.Customers IsNot Nothing Then

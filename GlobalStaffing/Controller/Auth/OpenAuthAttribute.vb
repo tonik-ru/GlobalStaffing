@@ -35,6 +35,10 @@ Namespace Controller.Auth
                 points.Add("customer")
                 points.Add("kycUser")
                 points.Add("kycCustomer")
+
+                If ActiveUser IsNot Nothing AndAlso ActiveUser.SuperUser Then
+                    points.Add("superUser")
+                End If
             End If
 
             Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")

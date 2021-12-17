@@ -48,6 +48,10 @@ Namespace Controller.Auth
                 If ActiveCustomer Is Nothing OrElse (ActiveCustomer.kycBlockLevel = 0 AndAlso ActiveCustomer.KYCMasterUserBlock = 0) Then
                     points.Add("kycCustomer")
                 End If
+
+                If ActiveUser.SuperUser Then
+                    points.Add("superUser")
+                End If
             End If
 
             Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")

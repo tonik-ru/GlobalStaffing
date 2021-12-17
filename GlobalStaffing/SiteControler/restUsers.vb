@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports VaultClient
 
 Public Class restUsers
     Const captchaAttempts As Integer = 1
@@ -224,7 +225,7 @@ Public Class restUsers
                     End Try
                 Else
                     output.status = eLoginStatus.chooseCustomer
-                    output.data = CustomerList(V.Customers)
+                    output.data = restCommon.CustomerList(V.Customers)
 
                     If output.data("pinned").count = 0 AndAlso output.data("notpinned").count = 0 Then
                         Throw New gsException("Account is not available at this time")
@@ -675,103 +676,226 @@ Public Class restUsers
         Return res
     End Function
 
-    Public Shared Function sessionSettings(Request As HttpRequestMessage, req As SessionSettingsInput) As HttpResponseMessage
-        Dim output As New sessionSettingsResult
-        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim U = SessionBasket.CurrentVisitor.User
-        If ActiveCustomer IsNot Nothing Then
-            output.cryptoDefault = ActiveCustomer.coinCode & "-" & If(ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
-            output.currency = ActiveCustomer.fiatCode & "-"
-            output.isLoggedIn = True
-            output.customerName = ActiveCustomer.Name
-            output.isMasterUser = ActiveCustomer.IsMaster
-            If ActiveCustomer.kycBlockLevel > 0 OrElse ActiveCustomer.KYCMasterUserBlock > 0 Then
-                output.kycLevel = Math.Max(ActiveCustomer.kycBlockLevel, ActiveCustomer.KYCMasterUserBlock)
-            End If
+    Public Shared Function ChangePassword(Request As HttpRequestMessage, req As ChangePasswordInput) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+        Dim output As New ChangePasswordResult
 
-            output.customerState = ActiveCustomer.ActiveStatus
-            If req.availableFunds Then
-                output.availableFunds = SessionBasket.AvailableFunds
-            End If
-            If req.escrow Then
-                Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-                output.escrow = bal.Value
-            End If
-            If req.approvals Then
-                output.approvals = siteUsers.GetTransactionApprovals
-            End If
-            If req.gasPrices Then
-                Dim list As New List(Of LookupItem)
-                list.Add(New LookupItem() With {.ID = "gasPriceERC20usdc", .Value = FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast))})
-                list.Add(New LookupItem() With {.ID = "gasPriceERC20unit", .Value = GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei"})
-                list.Add(New LookupItem() With {.ID = "gasPriceBTCusdc", .Value = FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast))})
-                list.Add(New LookupItem() With {.ID = "gasPriceBTCunit", .Value = GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat"})
-            End If
-            If req.customers Then
-                output.customerList = CustomerList(SessionBasket.CurrentVisitor.Customers)
-            End If
-            If req.menu Then
-                output.headerMenu = HeaderMenus()
-            End If
-            If req.pendingInvoices Then
-                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-                params.Add(New SqlParameter("@pendingOnly", 1))
-                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetInvoiceForPayment", params.ToArray)
-                output.pendingInvoices = DT.Rows(0).Item("count")
-            End If
+        Dim itself As Boolean
+        If req.userID <= 0 Then
+            itself = True
+            req.userID = SessionBasket.CurrentVisitor.User.ID
+        ElseIf req.userID = SessionBasket.CurrentVisitor.User.ID Then
+            itself = True
+        End If
 
-            output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
-
-            Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
-            If String.IsNullOrEmpty(sid) = False Then
-                Dim parts As String() = Split(Common.Decrypt(sid), "~")
-                Dim dt = CDate(parts(0))
-                output.tokenDt = dt.ToUniversalTime
+        If Not itself Then
+            If Not Request.GetRequestContext.Principal.IsInRole("AllowUsers") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
             End If
         End If
 
-        If U IsNot Nothing Then
-            If U.ResetPassRequired Then
-                output.loginStatus = eLoginStatus.passReset
-            ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
-                output.loginStatus = eLoginStatus.need2fa
-            ElseIf U.SecretQuestionsID = "" Then
-                output.loginStatus = eLoginStatus.missingQuestions
-            ElseIf ActiveCustomer Is Nothing Then
-                output.loginStatus = eLoginStatus.chooseCustomer
+        If errors.Count = 0 Then
+            If itself AndAlso Encryptor.EncryptString128Bit(SessionBasket.CurrentVisitor.User.Password, Common.Key) <> req.passwordOld Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old Password is not correct"})
+            If String.IsNullOrEmpty(req.passwordNew) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password cannot be blank"})
+            If req.passwordNew <> req.confirmPassword Then errors.Add(New DataItem With {.ID = "txtPasswordC", .Value = "Password don't match"})
+            If Common.ValidatePassword(req.passwordNew) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
+        End If
+
+        If errors.Count = 0 Then
+            If itself Then
+                Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetPassword", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                output.authontication = auth
             Else
-                output.loginStatus = eLoginStatus.Success
+                Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetPassword", 0, "Authentication Needed")
+                output.authontication = auth
             End If
 
-            output.firstName = U.Fname
-            output.kycLevel = Math.Max(output.kycLevel, U.KYCBlockLevel)
-            output.uKycId = U.KYCid
-            output.isSuperUser = U.SuperUser
+            If output.authontication.success Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@id", req.userID))
+                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(req.passwordNew, Common.Key)))
+                params.Add(New SqlParameter("@passResetRequired", If(req.resetRequired = "1", 1, 0)))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+                DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+            End If
+        Else
+            output.errors = errors
         End If
 
-        Select Case output.currency
-            Case "USD-"
-                output.currencyFormat = "$x"
-            Case "EUR-"
-                output.currencyFormat = "x€"
-            Case "GBP-"
-                output.currencyFormat = "£x"
-        End Select
-        output.locale = Web.HttpContext.Current.Request.UserLanguages.First
-        output.decimals = New Globalization.CultureInfo(output.locale).NumberFormat.CurrencyDecimalSeparator
-        output.theme = SessionBasket.CurrentTheme("").ID
-        output.dictDt = LabelMgr.DictionaryDate
-        output.systemState = SessionBasket.SystemState
-
-
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
+    Public Shared Function Reset2fa(Request As HttpRequestMessage, req As reset2faInput) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+        Dim output As New ChangePasswordResult
+
+        Dim itself As Boolean
+        If req.userID <= 0 Then
+            itself = True
+            req.userID = SessionBasket.CurrentVisitor.User.ID
+        ElseIf req.userID = SessionBasket.CurrentVisitor.User.ID Then
+            itself = True
+        End If
+
+        If Not itself Then
+            If Not Request.GetRequestContext.Principal.IsInRole("AllowUsers") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
+            End If
+        End If
+
+        If itself Then
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "Reset2fa", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+            output.authontication = auth
+        Else
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "Reset2fa", 0, "Authentication Needed")
+            output.authontication = auth
+        End If
+
+        If output.authontication.success Then
+            Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@id", req.userID))
+            params.Add(New SqlParameter("@twoFactorKeyID", ""))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+            DB.ExecuteDT(CN, "spSaveUserDeviceInvalidate", New SqlParameter() {New SqlParameter("@userID", ReqParams("id"))})
+
+            If itself Then
+                If SessionBasket.CurrentVisitor.User.TwoFactorKeyID <> "" Then
+                    Dim vault As New DataManager(Nothing) With {
+                                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+                    vault.RemoveData(New StorageKey(SessionBasket.CurrentVisitor.User.TwoFactorKeyID))
+                End If
+
+                SessionBasket.CurrentVisitor.User.TwoFactorKeyID = ""
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
+
+                Notifications.SendUserNotification("2fa")
+            Else
+                'TODO .. remove old 2fa from vault
+            End If
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function ResetQuestions(Request As HttpRequestMessage, req As ResetQuestionsInput) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+        Dim output As New ResetQuestionsResult
+
+        Dim itself As Boolean
+        If req.userID <= 0 Then
+            itself = True
+            req.userID = SessionBasket.CurrentVisitor.User.ID
+        ElseIf req.userID = SessionBasket.CurrentVisitor.User.ID Then
+            itself = True
+        End If
+
+        If Not itself Then
+            If Not Request.GetRequestContext.Principal.IsInRole("AllowUsers") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
+            End If
+        End If
+
+        If itself Then
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetQuestions", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
+            output.authontication = auth
+        Else
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetQuestions", 0, "Authentication Needed")
+            output.authontication = auth
+        End If
+
+        If output.authontication.success Then
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@customerID", 0))
+            params.Add(New SqlParameter("@id", req.userID))
+            params.Add(New SqlParameter("@secretQuestionsID", ""))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
+            If itself Then
+                SessionBasket.CurrentVisitor.User.SecretQuestions = Nothing
+            Else
+                'TODO .. remove old questions from vault
+            End If
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function ResetPin(Request As HttpRequestMessage, req As ResetPinInput) As HttpResponseMessage
+        Dim output As New ResetPinResult
+        Dim errors As New List(Of DataItem)
+
+        Dim ID As Integer = SessionBasket.CurrentVisitor.User.ID
+
+
+        If SessionBasket.CurrentVisitor.User.Pin <> req.pinOld Then
+            errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Existing PIN is incorrect"})
+        End If
+        If req.pinNew <> req.pinConfirm Then
+            errors.Add(New DataItem With {.ID = "txtPinNew", .Value = "Pin	PIN didn't match"})
+        End If
+
+        If errors.Count = 0 Then
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetPin", 0, "Authentication Needed", Pin:=siteCommon.eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+            output.authontication = auth
+
+            If output.authontication.success Then
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@operatorUserID", ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@id", ID))
+                params.Add(New SqlParameter("@pin", req.pinNew))
+
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+                SessionBasket.CurrentVisitor.User.Pin = req.pinNew
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
+            End If
+        Else
+            output.errors = errors
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
     '---------------------------------------
 
@@ -954,34 +1078,6 @@ Public Class restUsers
         Return output
     End Function
 
-    Private Shared Function CustomerList(Customers As List(Of Customer)) As Dictionary(Of String, Object)
-        Dim V As Visitor = SessionBasket.CurrentVisitor
-        Dim output As New Dictionary(Of String, Object)
-
-        Dim groupCount As Integer = 0
-        Dim companyPinned As New List(Of Customer.CustomerView2)
-        Dim companyNotPinned As New List(Of Customer.CustomerView2)
-        Dim groups As String() = V.Customers.Where(Function(x) x.Tag <> "").Select(Function(x) x.Tag.ToUpper).Distinct.ToArray
-
-        For Each C As Customer In Customers
-            If C.Tag <> "" Then
-                groupCount += 1
-            End If
-
-            If C.PreferedCustomer Then
-                companyPinned.Add(New Customer.CustomerView2(C, V.User.ID))
-            Else
-                companyNotPinned.Add(New Customer.CustomerView2(C, V.User.ID))
-            End If
-        Next
-
-        output.Add("pinned", companyPinned)
-        output.Add("notpinned", companyNotPinned)
-        output.Add("groups", groups)
-
-        Return output
-    End Function
-
     Private Shared Function CheckKYC() As kycView1
         Dim V As Visitor = SessionBasket.CurrentVisitor
         Dim U As User = V.User
@@ -1102,7 +1198,7 @@ Public Class restUsers
 
                     Dim userIDpass = V.User.ID
                     'userIDpass = 111112
-                    output.sumSubToken = sumSubClient.GetAccessToken("uid" & userIDpass, "basic-kyc").Token
+                    output.sumSubToken = sumSubClient.GetAccessToken("uid" & userIDpass, "basic-kyc-level").Token
                 Catch ex As Exception
                     output.sumSubToken = "ERROR"
                     Throw New gsException(ex.ToString)
@@ -1254,37 +1350,7 @@ Public Class restUsers
         Return output
     End Function
 
-    Private Shared Function HeaderMenus() As Dictionary(Of String, String)
-        Dim output As New Dictionary(Of String, String)
-        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim UP As UserPermission = ActiveCustomer.Permission
-        Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser
 
-
-        output.Add("Dashboard", "/Wallets")
-        output.Add("Transaction", "/Transactions")
-        output.Add("Pay Bills", If(superUser OrElse UP.AllowTransfer, "/Pay/Bill", ""))
-        output.Add("Transfer Funds", If(superUser OrElse UP.AllowTransfer, "/Wallets?tb=1", ""))
-        output.Add("Withdraw To Bank", If(superUser OrElse UP.AllowTransfer, "/Pay/Withdraw", ""))
-        output.Add("Send Wire Transfer", If(superUser OrElse UP.AllowTransfer, "/Pay/Wire", ""))
-        output.Add("Invoices", If(superUser OrElse UP.AllowInvoices, "/invoices", ""))
-        output.Add("Onetime Deposit", If(superUser OrElse UP.AllowTransfer, "/Deposits", ""))
-        output.Add("Recurring Deposits", If(superUser OrElse UP.AllowDepositSchedule, "/DepositSchedule", ""))
-        output.Add("Recipients", If(superUser OrElse UP.AllowRecipient, "/Recipient", ""))
-        output.Add("Accounts", If(superUser OrElse UP.AllowTransfer, "/Accounts", ""))
-        output.Add("Gift Cards", If(superUser OrElse UP.AllowTransfer AndAlso UP.AllowProfiles, "/GiftCards", ""))
-
-        output.Add("New Customer", If(ActiveCustomer.IsMaster AndAlso (superUser OrElse UP.AllowUsers), "/NewCustomer", ""))
-        output.Add("Compliance", If(ActiveCustomer.IsMaster, "/KYC", ""))
-        output.Add("Reserves", If(ActiveCustomer.IsMaster AndAlso superUser, "/Reserves", ""))
-        output.Add("Exchanges", If(ActiveCustomer.IsMaster AndAlso superUser, "/Exchanges", ""))
-        output.Add("Proxies", If(ActiveCustomer.IsMaster, "/Proxies", ""))
-        output.Add("Blocked IPs", If(ActiveCustomer.IsMaster, "/blockedips", ""))
-        output.Add("Reports", If(ActiveCustomer.IsMaster, "/ReportAdhoc", ""))
-        output.Add("Cashflow", If(ActiveCustomer.IsMaster, "/Cashflow", ""))
-
-        Return output
-    End Function
 
 
     Public Enum eAuthenticateRequest

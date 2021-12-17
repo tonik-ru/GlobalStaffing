@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports VaultClient
 
 Public Class restSettings
     Public Shared Function GetLookupData(Request As HttpRequestMessage) As HttpResponseMessage
@@ -77,4 +78,520 @@ Public Class restSettings
         Return res
     End Function
 
+    Public Shared Function SaveDevices(Request As HttpRequestMessage, req As SaveDevicesInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        If String.IsNullOrEmpty(req.name) = False Then
+            DB.ExecuteDT(CN, "spSaveUserDevice", New SqlParameter() {New SqlParameter("@ids", Join(req.ids, ",")), New SqlParameter("@name", req.name)})
+        End If
+
+        If req.invalidate Then
+            Dim params As New List(Of SqlParameter)
+            If req.userID > 0 Then params.Add(New SqlParameter("@userID", req.userID))
+            If req.ids IsNot Nothing AndAlso req.ids.Count > 0 Then params.Add(New SqlParameter("@ids", req.ids))
+
+            DB.ExecuteDT(CN, "spSaveUserDeviceInvalidate", params.ToArray)
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function GetNotifications(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim output As New Notification
+        output.NotifyPaymentEmail = SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.Email)
+        output.NotifyPaymentSMS = SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.SMS)
+        output.NotifyPaymentCompleteEmail = SessionBasket.NotificationActivated(eNotificationType.PaymentComplete, eNotificationMethod.Email)
+        output.NotifyPaymentCompleteSMS = SessionBasket.NotificationActivated(eNotificationType.PaymentComplete, eNotificationMethod.SMS)
+        output.NotifyIncomeEmail = SessionBasket.NotificationActivated(eNotificationType.Income, eNotificationMethod.Email)
+        output.NotifyIncomeSMS = SessionBasket.NotificationActivated(eNotificationType.Income, eNotificationMethod.SMS)
+        output.NotifyNewPayeeEmail = SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.Email)
+        output.NotifyNewPayeeSMS = SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.SMS)
+
+        output.ConfirmOutgoing = C.ConfirmPaymentSMS
+        output.SigninAlertSMS = C.SigninAlertSMS
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveNotifications(Request As HttpRequestMessage, req As SaveNotificationsInput) As HttpResponseMessage
+        Dim U = SessionBasket.CurrentVisitor.User
+        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim saveUserNotification As Boolean
+        Dim saveCustomerNotification As Boolean
+
+        Dim verificationNeeded As Boolean = False
+        Dim notification = req.Notification
+
+        If notification.NotifyNewPayeeEmail <> SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.Email) Then
+            verificationNeeded = (notification.NotifyNewPayeeEmail = False)
+            saveUserNotification = True
+        End If
+        If notification.NotifyNewPayeeSMS <> SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.SMS) Then
+            verificationNeeded = (notification.NotifyNewPayeeSMS = False)
+            saveUserNotification = True
+        End If
+        If notification.NotifyPaymentEmail <> SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.Email) Then
+            verificationNeeded = (notification.NotifyPaymentEmail = False)
+            saveUserNotification = True
+        End If
+        If notification.NotifyPaymentSMS <> SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.SMS) Then
+            verificationNeeded = (notification.NotifyPaymentSMS = False)
+            saveUserNotification = True
+        End If
+        If notification.NotifyPaymentCompleteEmail <> SessionBasket.NotificationActivated(eNotificationType.PaymentComplete, eNotificationMethod.SMS) Then
+            saveUserNotification = True
+        End If
+        If notification.NotifyIncomeEmail <> SessionBasket.NotificationActivated(eNotificationType.Income, eNotificationMethod.SMS) Then
+            saveUserNotification = True
+        End If
+
+        If notification.SigninAlertSMS <> C.SigninAlertSMS Then
+            verificationNeeded = (notification.SigninAlertSMS = False)
+            saveCustomerNotification = True
+        End If
+
+        If notification.ConfirmOutgoing <> C.ConfirmPaymentSMS Then
+            verificationNeeded = (notification.ConfirmOutgoing = False)
+            saveCustomerNotification = True
+        End If
+
+        Dim output As New SaveNotificationsResult
+
+
+        Dim errors As New List(Of DataItem)
+
+        If U.Mobile = "" AndAlso (notification.NotifyPaymentSMS OrElse
+                                    notification.NotifyPaymentCompleteSMS OrElse
+                                    notification.NotifyIncomeSMS OrElse
+                                    notification.NotifyNewPayeeSMS) Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Mobile Phone number is required in order to activate SMS Notifications"})
+        End If
+        If U.Email = "" AndAlso (notification.NotifyPaymentEmail OrElse
+                                                                    notification.NotifyPaymentCompleteEmail OrElse
+                                                                    notification.NotifyIncomeEmail OrElse
+                                                                    notification.NotifyNewPayeeEmail) Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Email Addreess is required in order to activate Email Notifications"})
+        End If
+
+        If errors.Count = 0 Then
+            If verificationNeeded Then
+                Dim auth = restUsers.AuthenticationNeeded(Request, req.Authontication, "SaveNotifications", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                output.authontication = auth
+            End If
+
+            If verificationNeeded = False OrElse output.authontication.success Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+                If saveUserNotification Then
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@userID", U.ID))
+                    params.Add(New SqlParameter("@customerID", C.ID))
+                    params.Add(New SqlParameter("@paymentSMS", notification.NotifyPaymentSMS))
+                    params.Add(New SqlParameter("@paymentEmail", notification.NotifyPaymentEmail))
+                    params.Add(New SqlParameter("@incomeSMS", notification.NotifyIncomeSMS))
+                    params.Add(New SqlParameter("@incomeEmail", notification.NotifyIncomeEmail))
+                    params.Add(New SqlParameter("@newPayeeSMS", notification.NotifyNewPayeeSMS))
+                    params.Add(New SqlParameter("@newPayeeEmail", notification.NotifyNewPayeeEmail))
+                    params.Add(New SqlParameter("@paymentCompleteSMS", notification.NotifyPaymentCompleteSMS))
+                    params.Add(New SqlParameter("@paymentCompleteEmail", notification.NotifyPaymentCompleteEmail))
+
+                    DB.ExecuteDT(CN, "spSaveCustomerNotifications", params.ToArray)
+                    SessionBasket.Notifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+                End If
+
+                If saveCustomerNotification Then
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", C.ID))
+                    params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+                    params.Add(New SqlParameter("@signinAlertSMS", If(notification.SigninAlertSMS, 1, 0)))
+                    params.Add(New SqlParameter("@confirmPaymentSMS", If(notification.ConfirmOutgoing, 1, 0)))
+
+
+                    C.SigninAlertSMS = notification.SigninAlertSMS
+
+                    Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+                    C.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+                    SessionBasket.Visitor.IsDirty = True
+                    SessionBasket.Visitor = SessionBasket.Visitor
+                End If
+            End If
+        Else
+            output.errors = errors
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetApprovalRules(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New GetApprovalRulesResult
+
+        output.rules = SessionBasket.GetCustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Rows.OfType(Of DataRow).Select(Function(x) New ApprovalRule(x)).ToList
+        output.accounts = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.IsTransferAllowed).Select(Function(z) New Account.AccountView1(z)).ToList
+        output.profiles = SessionBasket.Profiles.Select("active=1").Select(Function(x) New ProfileView1(x)).ToList
+        output.users = SessionBasket.Users.Tables("User").Select.Select(Function(x) New User.UserLookup(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveApprovalRules(Request As HttpRequestMessage, Rule As ApprovalRule) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+        Dim output As New SaveApprovalRulesResult
+
+        If Rule.status = eStatus.Invalid OrElse Rule.status = eStatus.Existing Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Status is not supported"})
+        End If
+
+        If (Rule.ApproveBy5 <> 0 AndAlso (Rule.ApproveBy4 = 0 OrElse Rule.ApproveBy3 = 0 OrElse Rule.ApproveBy2a = 0 OrElse Rule.ApproveBy1a = 0)) OrElse
+            (Rule.ApproveBy4 <> 0 AndAlso (Rule.ApproveBy3 = 0 OrElse Rule.ApproveBy2a = 0 OrElse Rule.ApproveBy1a = 0)) OrElse
+            (Rule.ApproveBy3 <> 0 AndAlso (Rule.ApproveBy2a = 0 OrElse Rule.ApproveBy1a = 0)) OrElse
+            (Rule.ApproveBy2a <> 0 AndAlso Rule.ApproveBy1a = 0) Then
+
+            errors.Add(New DataItem With {.ID = "id", .Value = "Approve List cannot have gaps"})
+        End If
+
+        If errors.Count = 0 Then
+            If Rule.status = eStatus.NewAdded AndAlso Rule.ID = 0 Then
+                Rule.ID = -1
+            End If
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", Rule.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            If Rule.TriggerBy > 0 Then params.Add(New SqlParameter("@triggerBy", Rule.TriggerBy))
+            params.Add(New SqlParameter("@approveBy1a", Rule.ApproveBy1a))
+            params.Add(New SqlParameter("@approveBy1b", Rule.ApproveBy1b))
+            params.Add(New SqlParameter("@approveBy1c", Rule.ApproveBy1c))
+            params.Add(New SqlParameter("@approveBy2a", Rule.ApproveBy2a))
+            params.Add(New SqlParameter("@approveBy2b", Rule.ApproveBy2b))
+            params.Add(New SqlParameter("@approveBy2c", Rule.ApproveBy2c))
+            params.Add(New SqlParameter("@approveBy3", Rule.ApproveBy3))
+            params.Add(New SqlParameter("@approveBy4", Rule.ApproveBy4))
+            params.Add(New SqlParameter("@approveBy5", Rule.ApproveBy5))
+            params.Add(New SqlParameter("@fromAccountID", Rule.FromAccountID))
+            params.Add(New SqlParameter("@toType", Rule.ToType))
+            params.Add(New SqlParameter("@toID", Rule.ToID))
+            params.Add(New SqlParameter("@amountFiat", Rule.AmountFiat))
+            params.Add(New SqlParameter("@dayInterval", Rule.DayInterval))
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerApprovalRule", params.ToArray)
+
+            Rule.ID = DT.Rows(0)("id")
+            If Rule.status <> eStatus.Deleted Then
+                Rule.status = eStatus.Existing
+            End If
+            output.rule = Rule
+
+            SessionBasket.GetCustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+        Else
+            output.errors = errors
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveCustomer(Request As HttpRequestMessage, req As SaveCustomerInput) As HttpResponseMessage
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim customer = req.customer
+
+        Dim keyID As String = ""
+        If Customer.entryWalletPrivateKey <> "" Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            If String.IsNullOrEmpty(C.EntryWallet.PrivateKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.EntryWallet.PrivateKeyID))
+            End If
+
+            Dim temp As IStorageKey = vault.AddString(Customer.entryWalletPrivateKey)
+            keyID = temp.EncodedKey
+        End If
+
+        Dim tempKeyID As String = ""
+        If Customer.tempWalletPrivateKey <> "" Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            If String.IsNullOrEmpty(C.TempWalletPrivateKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.TempWalletPrivateKeyID))
+            End If
+
+            Dim temp As IStorageKey = vault.AddString(Customer.tempWalletPrivateKey)
+            tempKeyID = temp.EncodedKey
+        End If
+
+        Dim refundKeyID As String = ""
+        If Customer.refundWalletPrivateKey <> "" Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            If String.IsNullOrEmpty(C.RefundWalletPrivateKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.RefundWalletPrivateKeyID))
+            End If
+
+            Dim temp As IStorageKey = vault.AddString(Customer.refundWalletPrivateKey)
+            refundKeyID = temp.EncodedKey
+        End If
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", C.ID))
+        params.Add(New SqlParameter("@activeStatus", C.ActiveStatus))
+        params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+        params.Add(New SqlParameter("@name", Customer.Name))
+        params.Add(New SqlParameter("@tag", Customer.Tag))
+        If Customer.TierID > 0 Then params.Add(New SqlParameter("@tierID", Customer.TierID))
+        params.Add(New SqlParameter("@maxEthGasPrice", Customer.MaxEthGasPrice))
+        params.Add(New SqlParameter("@entryWallet", Customer.EntryWallet.Trim))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@tempWallet", Customer.TempWallet.Trim))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@refundWallet", Customer.RefundWallet.Trim))  'TODO: validate wallet type
+        If keyID <> "" Then
+            params.Add(New SqlParameter("@privateKeyID", keyID))
+            C.EntryWallet.PrivateKeyID = keyID
+        End If
+        If tempKeyID <> "" Then
+            params.Add(New SqlParameter("@tempWalletPrivateKeyID", tempKeyID))
+            C.TempWalletPrivateKeyID = tempKeyID
+        End If
+        If refundKeyID <> "" Then
+            params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundKeyID))
+            C.RefundWalletPrivateKeyID = refundKeyID
+        End If
+        params.Add(New SqlParameter("@tempWalletAgreementHook", Customer.TempWalletAgreementHook.Trim))
+        params.Add(New SqlParameter("@tempWalletRightSignatureAPI", Customer.TempWalletRightSignatureAPI.Trim))
+        params.Add(New SqlParameter("@serviceWallet", Customer.ServiceWallet.Trim))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@feeServiceWallet", Customer.FeeServiceWallet.Trim))
+        params.Add(New SqlParameter("@serviceFee", Customer.ServiceFee))
+        params.Add(New SqlParameter("@taxFee", Customer.TaxFee))
+        params.Add(New SqlParameter("@exchangeFee", Customer.ExchangeFee))
+        params.Add(New SqlParameter("@company", Customer.company))
+        params.Add(New SqlParameter("@address1", Customer.address1))
+        params.Add(New SqlParameter("@address2", Customer.address2))
+        params.Add(New SqlParameter("@city", Customer.city))
+        params.Add(New SqlParameter("@state", Customer.state))
+        params.Add(New SqlParameter("@zip", Customer.zip))
+        params.Add(New SqlParameter("@country", Customer.country))
+        params.Add(New SqlParameter("@phone", Customer.phone))
+        params.Add(New SqlParameter("@signerName", Customer.SignerName.Trim))
+        params.Add(New SqlParameter("@signerEmail", Customer.SignerEmail.Trim))
+        params.Add(New SqlParameter("@accountingCompanyPublic", Customer.AccountingCompanyPublic.Replace(" ", "")))
+        params.Add(New SqlParameter("@accountingCompanyPrivate", Customer.AccountingCompanyPrivate.Replace(" ", "")))
+        params.Add(New SqlParameter("@accountingProxyPrivateID", Customer.AccountingProxyPrivateID))
+        params.Add(New SqlParameter("@accountingProxyPublicID", Customer.AccountingProxyPublicID))
+        params.Add(New SqlParameter("@backupWalletETH", Customer.BackupWalletETH))
+        params.Add(New SqlParameter("@backupWalletBTC", Customer.BackupWalletBTC))
+        params.Add(New SqlParameter("@feeReplenishMin", Customer.feeReplenishMin))
+        params.Add(New SqlParameter("@feeExchange", Customer.feeExchange))
+        params.Add(New SqlParameter("@feeExchangeMin", Customer.feeExchangeMin))
+        params.Add(New SqlParameter("@feeExchangeMax", Customer.feeExchangeMax))
+        params.Add(New SqlParameter("@feeExchangeType", Customer.feeExchangeType))
+        params.Add(New SqlParameter("@feeWallet", Customer.feeWallet))
+        params.Add(New SqlParameter("@feeWalletMax", Customer.feeWalletMax))
+        params.Add(New SqlParameter("@feeWalletMin", Customer.feeWalletMin))
+        params.Add(New SqlParameter("@feeWalletType", Customer.feeWalletType))
+        params.Add(New SqlParameter("@feeAnonymous", Customer.feeAnonymous))
+        params.Add(New SqlParameter("@feeAnonymousMin", Customer.feeAnonymousMin))
+        params.Add(New SqlParameter("@feeAnonymousMax", Customer.feeAnonymousMax))
+        params.Add(New SqlParameter("@feeAnonymousType", Customer.feeAnonymousType))
+        params.Add(New SqlParameter("@feeCard", Customer.feeCard))
+        params.Add(New SqlParameter("@feeCardType", Customer.feeCardType))
+        params.Add(New SqlParameter("@feeWithdrawCB", Customer.feeWithdrawCB))
+        params.Add(New SqlParameter("@feeWithdrawCBMin", Customer.feeWithdrawCBMin))
+        params.Add(New SqlParameter("@feeWithdrawCBMax", Customer.feeWithdrawCBMax))
+        params.Add(New SqlParameter("@feeWithdrawCBType", Customer.feeWithdrawCBType))
+        params.Add(New SqlParameter("@feeWithdrawSWusdc", Customer.feeWithdrawSWusdc))
+        params.Add(New SqlParameter("@feeWithdrawSWusdcMin", Customer.feeWithdrawSWusdcMin))
+        params.Add(New SqlParameter("@feeWithdrawSWusdcMax", Customer.feeWithdrawSWusdcMax))
+        params.Add(New SqlParameter("@feeWithdrawSWusdcType", Customer.feeWithdrawSWusdcType))
+        params.Add(New SqlParameter("@feeWithdrawSWoth", Customer.feeWithdrawSWoth))
+        params.Add(New SqlParameter("@feeWithdrawSWothMin", Customer.feeWithdrawSWothMin))
+        params.Add(New SqlParameter("@feeWithdrawSWothMax", Customer.feeWithdrawSWothMin))
+        params.Add(New SqlParameter("@feeWithdrawSWothType", Customer.feeWithdrawSWothType))
+        params.Add(New SqlParameter("@language", C.DefaultLanguage))
+        params.Add(New SqlParameter("@historyDays", C.HistoryDays))
+
+        If Customer.OutgoingAgreements Then
+            params.Add(New SqlParameter("@outgoingAgreements", 1))
+        Else
+            params.Add(New SqlParameter("@outgoingAgreements", 0))
+        End If
+
+        C.ActiveStatus = Customer.ActiveStatus
+        C.Name = Customer.Name
+        C.Tag = Customer.Tag
+        C.MaxEthGasPrice = Customer.MaxEthGasPrice
+        C.TierID = Customer.TierID
+        C.EntryWallet.Address = Customer.EntryWallet
+        C.TempWallet = Customer.TempWallet
+        C.TempWalletAgreementHook = Customer.TempWalletAgreementHook
+        C.TempWalletRightSignatureAPI = Customer.TempWalletRightSignatureAPI
+        C.RefundWallet = Customer.RefundWallet
+        C.ServiceWallet = Customer.ServiceWallet
+        C.ServiceFee = Customer.ServiceFee
+        C.TaxFee = Customer.TaxFee
+        C.ExchangeFee = Customer.ExchangeFee
+        C.company = Customer.company
+        C.phone = Customer.phone
+        C.country = Customer.country
+        C.address1 = Customer.address1
+        C.address2 = Customer.address2
+        C.city = Customer.city
+        C.state = Customer.state
+        C.zip = Customer.zip
+        C.SignerName = Customer.SignerName
+        C.SignerEmail = Customer.SignerEmail
+        C.OutgoingAgreements = Customer.OutgoingAgreements
+        C.BackupWalletETH = Customer.BackupWalletETH
+        C.BackupWalletBTC = Customer.BackupWalletBTC
+
+        C.FeeServiceWallet = Customer.FeeServiceWallet
+        C.feeReplenishMin = Customer.feeReplenishMin
+        C.feeExchange = Customer.feeExchange
+        C.feeExchangeMin = Customer.feeExchangeMin
+        C.feeExchangeMax = Customer.feeExchangeMax
+        C.feeExchangeType = Customer.feeExchangeType
+        C.feeWallet = Customer.feeWallet
+        C.feeWalletMax = Customer.feeWalletMax
+        C.feeWalletMin = Customer.feeWalletMin
+        C.feeWalletType = Customer.feeWalletType
+        C.feeAnonymous = Customer.feeAnonymous
+        C.feeAnonymousMin = Customer.feeAnonymousMin
+        C.feeAnonymousMax = Customer.feeAnonymousMax
+        C.feeAnonymousType = Customer.feeAnonymousType
+        C.feeWithdrawCB = Customer.feeWithdrawCB
+        C.feeWithdrawCBType = Customer.feeWithdrawCBType
+        C.feeWithdrawCBMax = Customer.feeWithdrawCBMax
+        C.feeWithdrawCBMin = Customer.feeWithdrawCBMin
+        C.feeWithdrawSWusdc = Customer.feeWithdrawSWusdc
+        C.feeWithdrawSWusdcType = Customer.feeWithdrawSWusdcType
+        C.feeWithdrawSWusdcMax = Customer.feeWithdrawSWusdcMax
+        C.feeWithdrawSWusdcMin = Customer.feeWithdrawSWusdcMin
+        C.feeWithdrawSWoth = Customer.feeWithdrawSWoth
+        C.feeWithdrawSWothType = Customer.feeWithdrawSWothType
+        C.feeWithdrawSWothMax = Customer.feeWithdrawSWothMax
+        C.feeWithdrawSWothMin = Customer.feeWithdrawSWothMin
+        C.feeCard = Customer.feeCard
+        C.feeCardType = Customer.feeCardType
+        C.DefaultLanguage = Customer.DefaultLanguage
+        C.HistoryDays = Customer.HistoryDays
+
+        'If chkConfirmOutgoing.Enabled Then
+        '    C.ConfirmPaymentSMS = chkConfirmOutgoing.Checked
+        '    C.SigninAlertSMS = chkSigninAlertSMS.Checked
+        'End If
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        C.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim output As New SaveCustomerResult
+
+        If req.getQBurl Then
+            If customer.accountingCompanyPublic.Replace(" ", "") <> "" Then
+                Dim X As New QbOnline.QbMain
+                Dim URL As String = X.GetLoginLinkUri(customer.accountingCompanyPublic.Replace(" ", ""), "")
+                output.qbPublicURL = URL
+            End If
+
+            If customer.accountingCompanyPrivate.Replace(" ", "") <> "" Then
+                Dim X As New QbOnline.QbMain
+                Dim URL As String = X.GetLoginLinkUri(customer.accountingCompanyPrivate.Replace(" ", ""), "")
+                output.qbPrivateURL = URL
+            End If
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function ResetQbCache(Request As HttpRequestMessage) As HttpResponseMessage
+        SessionBasket.ResetQbCache()
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function DelinkQB(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        SessionBasket.ResetQbCache()
+
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", C.ID))
+        Dim dt As DataTable = DB.ExecuteDT(CN, "spClearAccountingToken", params.ToArray)
+        C.TimeStamp = dt.Rows(0).Item("timeStamp")
+        C.AccountingCompanyPrivate = ""
+        C.AccountingProxyPrivateID = 0
+        C.AccountingTokenPrivate = ""
+
+        SessionBasket.Addresses = Nothing
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function NewQBcategory(Request As HttpRequestMessage, req As NewQBcategoryInput) As HttpResponseMessage
+        Dim comp As String = ""
+        Dim token As String = ""
+        Dim proxy As String = ""
+
+        If req.privateCategory Then
+            token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPrivate
+            comp = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate
+            proxy = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPrivate
+
+            Dim client As New QbOnline.QbMain
+            Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token, proxy)
+
+            'client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Income, hActionValue2.Value, QbOnline.QbMain.eAccountClassification.Revenue)
+            client.CreateCategory(qbClient, req.accountType, req.name, req.categoryType)
+            SessionBasket.ResetQbCache()
+        End If
+
+        If req.publicCategory Then
+            token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPublic
+            comp = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic
+            proxy = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPublic
+
+            Dim client As New QbOnline.QbMain
+            Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token, proxy)
+
+            'client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Income, hActionValue2.Value, QbOnline.QbMain.eAccountClassification.Revenue)
+            client.CreateCategory(qbClient, req.accountType, req.name, req.categoryType)
+            SessionBasket.ResetQbCache()
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 End Class

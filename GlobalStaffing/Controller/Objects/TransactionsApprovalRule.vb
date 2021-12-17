@@ -1,5 +1,4 @@
-﻿<Serializable()>
-Public Class TransactionsApprovalRule
+﻿Public Class TransactionsApprovalRule
     Public Property ID As Integer
     Public Property Rule As ApprovalRule
     Public Property ApproveBy1aID As Integer

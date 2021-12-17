@@ -86,6 +86,104 @@ Public Class restCommon
         Return res
     End Function
 
+    Public Shared Function sessionSettings(Request As HttpRequestMessage, req As SessionSettingsInput) As HttpResponseMessage
+        Dim output As New sessionSettingsResult
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim U = SessionBasket.CurrentVisitor.User
+        If ActiveCustomer IsNot Nothing Then
+            output.cryptoDefault = ActiveCustomer.coinCode & "-" & If(ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
+            output.currency = ActiveCustomer.fiatCode & "-"
+            output.isLoggedIn = True
+            output.customerName = ActiveCustomer.Name
+            output.isMasterUser = (ActiveCustomer.MasterUserID = U.ID)
+            If ActiveCustomer.kycBlockLevel > 0 OrElse ActiveCustomer.KYCMasterUserBlock > 0 Then
+                output.kycLevel = Math.Max(ActiveCustomer.kycBlockLevel, ActiveCustomer.KYCMasterUserBlock)
+            End If
+
+            output.customerState = ActiveCustomer.ActiveStatus
+            If req.availableFunds Then
+                output.availableFunds = SessionBasket.AvailableFunds
+            End If
+            If req.escrow Then
+                Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+                output.escrow = bal.Value
+            End If
+            If req.approvals Then
+                output.approvals = siteUsers.GetTransactionApprovals
+            End If
+            If req.gasPrices Then
+                Dim list As New List(Of LookupItem)
+                list.Add(New LookupItem() With {.ID = "gasPriceERC20usdc", .Value = FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast))})
+                list.Add(New LookupItem() With {.ID = "gasPriceERC20unit", .Value = GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei"})
+                list.Add(New LookupItem() With {.ID = "gasPriceBTCusdc", .Value = FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast))})
+                list.Add(New LookupItem() With {.ID = "gasPriceBTCunit", .Value = GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat"})
+            End If
+            If req.customers Then
+                output.customerList = CustomerList(SessionBasket.CurrentVisitor.Customers)
+            End If
+            If req.menu Then
+                output.headerMenu = HeaderMenus()
+            End If
+            If req.pendingInvoices Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@pendingOnly", 1))
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetInvoiceForPayment", params.ToArray)
+                output.pendingInvoices = DT.Rows(0).Item("count")
+            End If
+
+            output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
+
+            Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
+            If String.IsNullOrEmpty(sid) = False Then
+                Dim parts As String() = Split(Common.Decrypt(sid), "~")
+                Dim dt = CDate(parts(0))
+                output.tokenDt = dt.ToUniversalTime
+            End If
+        End If
+
+        If U IsNot Nothing Then
+            If U.ResetPassRequired Then
+                output.loginStatus = eLoginStatus.passReset
+            ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
+                output.loginStatus = eLoginStatus.need2fa
+            ElseIf U.SecretQuestionsID = "" Then
+                output.loginStatus = eLoginStatus.missingQuestions
+            ElseIf ActiveCustomer Is Nothing Then
+                output.loginStatus = eLoginStatus.chooseCustomer
+            Else
+                output.loginStatus = eLoginStatus.Success
+            End If
+
+            output.firstName = U.Fname
+            output.kycLevel = Math.Max(output.kycLevel, U.KYCBlockLevel)
+            output.uKycId = U.KYCid
+            output.isSuperUser = U.SuperUser
+        End If
+
+        Select Case output.currency
+            Case "USD-"
+                output.currencyFormat = "$x"
+            Case "EUR-"
+                output.currencyFormat = "x€"
+            Case "GBP-"
+                output.currencyFormat = "£x"
+        End Select
+        output.locale = Web.HttpContext.Current.Request.UserLanguages.First
+        output.decimals = New Globalization.CultureInfo(output.locale).NumberFormat.CurrencyDecimalSeparator
+        output.theme = SessionBasket.CurrentTheme("").ID
+        output.dictDt = LabelMgr.DictionaryDate
+        output.systemState = SessionBasket.SystemState
+
+
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+
     '--------------------
     Friend Shared Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, appID As String, profileID As String, SelectedValue As String) As List(Of LookupItem)
         Dim output As New List(Of LookupItem)
@@ -144,4 +242,62 @@ Public Class restCommon
         Return output
     End Function
 
+    Friend Shared Function CustomerList(Customers As List(Of Customer)) As Dictionary(Of String, Object)
+        Dim V As Visitor = SessionBasket.CurrentVisitor
+        Dim output As New Dictionary(Of String, Object)
+
+        Dim groupCount As Integer = 0
+        Dim companyPinned As New List(Of Customer.CustomerView2)
+        Dim companyNotPinned As New List(Of Customer.CustomerView2)
+        Dim groups As String() = V.Customers.Where(Function(x) x.Tag <> "").Select(Function(x) x.Tag.ToUpper).Distinct.ToArray
+
+        For Each C As Customer In Customers
+            If C.Tag <> "" Then
+                groupCount += 1
+            End If
+
+            If C.PreferedCustomer Then
+                companyPinned.Add(New Customer.CustomerView2(C, V.User.ID))
+            Else
+                companyNotPinned.Add(New Customer.CustomerView2(C, V.User.ID))
+            End If
+        Next
+
+        output.Add("pinned", companyPinned)
+        output.Add("notpinned", companyNotPinned)
+        output.Add("groups", groups)
+
+        Return output
+    End Function
+    Private Shared Function HeaderMenus() As Dictionary(Of String, String)
+        Dim output As New Dictionary(Of String, String)
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim UP As UserPermission = ActiveCustomer.Permission
+        Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser
+
+
+        output.Add("Dashboard", "/Wallets")
+        output.Add("Transaction", "/Transactions")
+        output.Add("Pay Bills", If(superUser OrElse UP.AllowTransfer, "/Pay/Bill", ""))
+        output.Add("Transfer Funds", If(superUser OrElse UP.AllowTransfer, "/Wallets?tb=1", ""))
+        output.Add("Withdraw To Bank", If(superUser OrElse UP.AllowTransfer, "/Pay/Withdraw", ""))
+        output.Add("Send Wire Transfer", If(superUser OrElse UP.AllowTransfer, "/Pay/Wire", ""))
+        output.Add("Invoices", If(superUser OrElse UP.AllowInvoices, "/invoices", ""))
+        output.Add("Onetime Deposit", If(superUser OrElse UP.AllowTransfer, "/Deposits", ""))
+        output.Add("Recurring Deposits", If(superUser OrElse UP.AllowDepositSchedule, "/DepositSchedule", ""))
+        output.Add("Recipients", If(superUser OrElse UP.AllowRecipient, "/Recipient", ""))
+        output.Add("Accounts", If(superUser OrElse UP.AllowTransfer, "/Accounts", ""))
+        output.Add("Gift Cards", If(superUser OrElse UP.AllowTransfer AndAlso UP.AllowProfiles, "/GiftCards", ""))
+
+        output.Add("New Customer", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowUsers), "/NewCustomer", ""))
+        output.Add("Compliance", If(ActiveCustomer.IsMasterCustomer, "/KYC", ""))
+        output.Add("Reserves", If(ActiveCustomer.IsMasterCustomer AndAlso superUser, "/Reserves", ""))
+        output.Add("Exchanges", If(ActiveCustomer.IsMasterCustomer AndAlso superUser, "/Exchanges", ""))
+        output.Add("Proxies", If(ActiveCustomer.IsMasterCustomer, "/Proxies", ""))
+        output.Add("Blocked IPs", If(ActiveCustomer.IsMasterCustomer, "/blockedips", ""))
+        output.Add("Reports", If(ActiveCustomer.IsMasterCustomer, "/ReportAdhoc", ""))
+        output.Add("Cashflow", If(ActiveCustomer.IsMasterCustomer, "/Cashflow", ""))
+
+        Return output
+    End Function
 End Class

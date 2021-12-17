@@ -1,10 +1,8 @@
 ﻿Public Class ProfileViewFull
-    Public Property id As Integer
-    Public Property name As String
-    Public Property description As String
+    Inherits ProfileView1
+
     Public Property addressID As Integer
     Public Property publicAddressID As Integer
-    Public Property type As eDestinationProfileType
     Public Property withdrawApiKey As String
     Public Property withdrawBankName As String
     Public Property withdrawAppID As Integer
@@ -17,7 +15,6 @@
     Public Property withdrawExchangeID As Integer
     Public Property withdrawBankID As String
     Public Property withdrawProxy As String
-    Public Property toAddress As String
     Public Property toCoinCode As String
     Public Property createDate As Date
     Public Property fiatLimit7Day As Decimal
@@ -33,7 +30,6 @@
     Public Property incomingWallet As String
     Public Property acitve As Boolean
     Public Property status As eStatus
-    Public Property segment As eSegment
 
     Private withdrawSecretKeyID As String
 
@@ -49,10 +45,8 @@
     End Sub
 
     Public Sub New(R As DataRow)
-        id = GlobalStaffing.Common.ConvertInteger(R("id"))
-        name = GlobalStaffing.Common.ConvertString(R("name"))
+        MyBase.New(R)
 
-        description = R("description").ToString
         withdrawBankName = R("withdrawBankName").ToString
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
         publicAddressID = GlobalStaffing.Common.ConvertInteger(R("publicAddressID"))
@@ -63,7 +57,6 @@
         withdrawBankID = GlobalStaffing.Common.ConvertString(R("withdrawBankID"))
         withdrawProxy = GlobalStaffing.Common.ConvertString(R("withdrawProxy"))
         withdrawAppID = Common.ConvertInteger(R("withdrawAppID"))
-        toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         fiatLimit7Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit7day"))
@@ -87,31 +80,7 @@
             bankSettings = New BankSettings(rows(0))
         End If
 
-        If toAddress.StartsWith("card:") Then
-            segment = eSegment.GiftCard
-        ElseIf toAddress.StartsWith("DebitCard:") Then
-            segment = eSegment.DebitCard
-        ElseIf Common.ConvertInteger(R("incomingTransfer")) = 0 AndAlso incomingWallet = "" AndAlso withdrawExchangeID = 0 Then
-            segment = eSegment.Vendor
-        ElseIf (Common.ConvertInteger(R("incomingTransfer")) <> 0 OrElse incomingWallet <> "") AndAlso withdrawExchangeID = 0 Then
-            segment = eSegment.Income
-        ElseIf withdrawExchangeID = 7 OrElse (withdrawBankID <> "" AndAlso (withdrawExchangeID = 1 OrElse withdrawExchangeID = 2 OrElse withdrawExchangeID = 3 OrElse withdrawExchangeID = 4)) Then
-            segment = eSegment.Bank
-        ElseIf withdrawBankID = "" AndAlso (withdrawExchangeID = 3 OrElse withdrawExchangeID = 5) Then
-            segment = eSegment.Wire
-        End If
-
-
         status = eStatus.Existing
     End Sub
 
-    Public Enum eSegment
-        None = 0
-        Vendor = 1
-        Income = 2
-        Bank = 3
-        Wire = 4
-        GiftCard = 5
-        DebitCard = 6
-    End Enum
 End Class

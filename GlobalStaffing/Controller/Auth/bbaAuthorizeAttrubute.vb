@@ -150,6 +150,9 @@ Namespace Controller.Auth
                     Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "savekycdoc"
                         'users new - open permissions
                         Return True
+                    Case "changepassword", "resetpin", "reset2fa", "resetquestions"
+                        'users new - check inside logic
+                        Return True
                     Case "usersedit", "userssave", "userspassword", "usersresetpin", "usersreset2fa", "userssavenotifications", "userssaveconfirmpayment", "usersremopve", "userschangemaster", "userschangegroup",
                          "userspincustomer", "usersavailablecompanies", "usersinvalidatedevice", "usersunblock", "usersedituserprofiles", "userssaveuserprofiles", "usersavedevice", "userssendinvite",
                          "usersuserlookup", "userstransactionapprovalrules", "userssavecustomerapprovalrule", "userstransactionapproval", "userssavetransactionapproval", "usersgeneratemerchantapi",

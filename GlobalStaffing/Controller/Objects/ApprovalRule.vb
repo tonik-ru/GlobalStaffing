@@ -1,5 +1,4 @@
-﻿<Serializable()>
-Public Class ApprovalRule
+﻿Public Class ApprovalRule
     Public Property ID As Integer
     Public Property CreateDate As DateTime
     Public Property CreateBy As Integer
@@ -49,6 +48,8 @@ Public Class ApprovalRule
     Public Property AmountFiat As Decimal
     Public Property DayInterval As Integer
 
+    Public Property status As eStatus
+
     Public Sub New()
     End Sub
     Public Sub New(R As DataRow)
@@ -97,7 +98,7 @@ Public Class ApprovalRule
         FromAccountName = Common.ConvertString(R("FromAccountName"))
         ToID = Common.ConvertInteger(R("ToID"))
         ToType = Common.ConvertInteger(R("ToType"))
-        toName = Common.ConvertString(R("toName"))
+        ToName = Common.ConvertString(R("toName"))
         AmountFiat = Common.ConvertDecimal(R("AmountFiat"))
         DayInterval = Common.ConvertInteger(R("DayInterval"))
     End Sub
