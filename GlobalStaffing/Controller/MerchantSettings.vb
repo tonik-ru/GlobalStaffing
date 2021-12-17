@@ -1,6 +1,5 @@
 ﻿Imports System.Data.SqlClient
 
-<Serializable()>
 Public Class MerchantSettings
     Public CustomerID As Integer
     Public RefundPaySteps As eMerchantFeeRule
@@ -171,4 +170,5 @@ Public Class MerchantSettings
 
         Return True
     End Function
+
 End Class

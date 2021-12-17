@@ -1032,9 +1032,15 @@
     <Compile Include="Controller\Objects\Dto\CustomerSearchResult.vb" />
     <Compile Include="Controller\Objects\Dto\Device.vb" />
     <Compile Include="Controller\Objects\Dto\EventLog.vb" />
+    <Compile Include="Controller\Objects\Dto\GenerateMerchantAPIInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GenerateMerchantAPIResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetMerchantSettingsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetTransactionFeeDetailsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\TransactionFee.vb" />
     <Compile Include="Controller\Objects\Dto\GetApprovalRulesResult.vb" />
     <Compile Include="Controller\Objects\Dto\getBankAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\getDebitCardsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetTransactionFeesResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesResult.vb" />
     <Compile Include="Controller\Objects\Dto\getPlaidsInput.vb" />
@@ -1099,6 +1105,7 @@
     <Compile Include="Controller\Objects\Dto\StatesByCountryResult.vb" />
     <Compile Include="Controller\Objects\Dto\TaskTransferStatusInput.vb" />
     <Compile Include="Controller\Objects\Dto\TaskTransferStatusResult.vb" />
+    <Compile Include="Controller\Objects\Dto\TransactionFeeDetail.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewSchedule.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionView1.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewBank.vb" />
@@ -1205,6 +1212,7 @@
     </Compile>
     <Compile Include="SiteControler\gsException.vb" />
     <Compile Include="SiteControler\restAccounts.vb" />
+    <Compile Include="SiteControler\restBilling.vb" />
     <Compile Include="SiteControler\restCommon.vb" />
     <Compile Include="SiteControler\restProfiles.vb" />
     <Compile Include="SiteControler\restRecipients.vb" />

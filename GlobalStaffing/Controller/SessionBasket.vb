@@ -4045,6 +4045,8 @@ Public Class SessionBasket
             output = CType(cache.Retrieve(key, False), MerchantSettings)
 
             If output Is Nothing Then
+                Dim DT As DataTable = Nothing
+
                 Try
                     cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
@@ -4054,16 +4056,9 @@ Public Class SessionBasket
                         Using CN
                             Dim params As New List(Of SqlParameter)
                             params.Add(New SqlParameter("@customerID", CustomerID))
-                            Dim DT = DB.ExecuteDT(CN, "spGetMerchantSettings", params.ToArray)
+                            DT = DB.ExecuteDT(CN, "spGetMerchantSettings", params.ToArray)
 
-                            If DT.Rows.Count > 0 Then
-                                output = New MerchantSettings(DT.Rows(0))
-                            Else
-                                output = New MerchantSettings()
-                            End If
-                            output.CustomerID = CustomerID
-
-                            cache.Insert(key, output, New CreatePolicy(60, True), True, False)
+                            cache.Insert(key, DT, New CreatePolicy(60, True), True, False)
                         End Using
 
                     Catch ex As Exception
@@ -4076,6 +4071,13 @@ Public Class SessionBasket
                 Catch ex As Exception
                     Throw New Exception("Error getting MerchantSettings", ex)
                 End Try
+
+                If DT.Rows.Count > 0 Then
+                    output = New MerchantSettings(DT.Rows(0))
+                Else
+                    output = New MerchantSettings()
+                End If
+                output.CustomerID = CustomerID
             End If
 
             Web.HttpContext.Current.Items(key) = output
@@ -4089,7 +4091,7 @@ Public Class SessionBasket
                 cache.Remove(key)
                 Web.HttpContext.Current.Items(key) = Nothing
             Else
-                cache.Insert(key, value, New CreatePolicy(60, True), True, False)
+                Throw New Exception("not supported")
             End If
         End Set
     End Property

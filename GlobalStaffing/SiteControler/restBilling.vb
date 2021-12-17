@@ -1,0 +1,187 @@
+﻿Imports System.Data.SqlClient
+Imports System.Net.Http
+
+Public Class restBilling
+    Public Shared Function GetTransactionFees(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFees", New SqlClient.SqlParameter() {
+                                            New SqlClient.SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                            New SqlClient.SqlParameter("@fromDt", Today.AddMonths(-10))})
+
+        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim output As New GetTransactionFeesResult
+        output.transactions = DT.Select.Take(40).Select(Function(x) New TransactionFee(x))
+
+        output.feeReplenishAmount = C.feeReplenishAmount
+
+        output.terms = New List(Of LookupItem)
+        output.terms.Add(New LookupItem With {.ID = "Base Transaction Fee", .Value = C.ExchangeFee & "%"})
+        output.terms.Add(New LookupItem With {.ID = "Wallet To Wallet in same currency", .Value = FeeDescription(C.feeWalletType, C.feeWallet, C.feeWalletMin, C.feeWalletMax)})
+        output.terms.Add(New LookupItem With {.ID = "Other Exchange Operations", .Value = FeeDescription(C.feeExchangeType, C.feeExchange, C.feeExchangeMin, C.feeExchangeMax)})
+        output.terms.Add(New LookupItem With {.ID = "Anonymous", .Value = FeeDescription(C.feeAnonymousType, C.feeAnonymous, C.feeAnonymousMin, C.feeAnonymousMax)})
+        output.terms.Add(New LookupItem With {.ID = "Debit / Gift Cards", .Value = FeeDescription(C.feeCardType, C.feeCard, 0, 0)})
+        output.terms.Add(New LookupItem With {.ID = "FIAT Withdrawal Coinbase", .Value = FeeDescription(C.feeWithdrawCBType, C.feeWithdrawCB, C.feeWithdrawCBMin, C.feeWithdrawCBMax)})
+        output.terms.Add(New LookupItem With {.ID = "FIAT Withdrawal SendWyre (USD)", .Value = FeeDescription(C.feeWithdrawSWusdcType, C.feeWithdrawSWusdc, C.feeWithdrawSWusdcMin, C.feeWithdrawSWusdcMax)})
+        output.terms.Add(New LookupItem With {.ID = "FIAT Withdrawal SendWyre (USD)", .Value = FeeDescription(C.feeWithdrawSWothType, C.feeWithdrawSWoth, C.feeWithdrawSWothMin, C.feeWithdrawSWothMax)})
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetTransactionFeeDetails(Request As HttpRequestMessage, ID As Integer) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@transactionID", ID))
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetTransactionFeeDetails", params.ToArray)
+        DS.Tables(0).TableName = "info"
+        DS.Tables(1).TableName = "fees"
+        DS.Tables(2).TableName = "transactions"
+
+        Dim output As New GetTransactionFeeDetailsResult
+        output.fromAmount = DS.Tables("info").Rows(0)("fromAmountFiat")
+        output.toAmount = DS.Tables("info").Rows(0)("toAmountFiat")
+        output.fee = Math.Abs(DS.Tables("info").Rows(0)("serviceFee"))
+        output.withdrawLoss = DS.Tables("info").Rows(0)("withdrawLoss")
+
+        output.fees = New List(Of TransactionFeeDetail)
+
+        If DS.Tables("fees").Rows.Count > 0 AndAlso DS.Tables("info").Rows(0)("serviceFee") <> 0 Then
+            output.fees.Add(New TransactionFeeDetail With {.Type = "Service Fee", .Cost = Math.Abs(DS.Tables("info").Rows(0)("serviceFee"))})
+        End If
+
+        If DS.Tables("transactions").Rows.Count > 0 Then
+            output.fees.AddRange(DS.Tables("transactions").Rows.Cast(Of DataRow).Select(Function(x)
+                                                                                            Dim type As String
+                                                                                            If x("isGas") Then : type = "Gas"
+                                                                                            ElseIf Val(x("intermediateID").ToString) > 0 Then : type = "Proxy Transfer"
+                                                                                            ElseIf x("groupID").ToString <> "" Then : type = "Coin Exchange"
+                                                                                            Else : type = "Network Transfer"
+                                                                                            End If
+
+                                                                                            Return New TransactionFeeDetail With {.Type = type,
+                                                                                                        .Cost = Math.Abs(Val(x("gasFiat").ToString)),
+                                                                                                        .From = Left(x("fromWallet").ToString, 4) & "..." & Right(x("fromWallet").ToString, 4),
+                                                                                                        .[To] = Left(x("toWallet").ToString, 4) & "..." & Right(x("toWallet").ToString, 4)}
+                                                                                        End Function))
+        End If
+
+        If DS.Tables("fees").Rows.Count > 0 Then
+            output.fees.AddRange(DS.Tables("fees").Rows.Cast(Of DataRow).Where(Function(x) x("typeID") <> 5).Select(Function(x)
+                                                                                                                        Dim type As String
+                                                                                                                        Select Case x("typeID")
+                                                                                                                            Case 1 : type = "Transaction Cost"
+                                                                                                                            Case 2 : type = "Exchange"
+                                                                                                                            Case 3 : type = "Withdrawal"
+                                                                                                                            Case 4 : type = "Replenishment"
+                                                                                                                            Case 5 : type = If(x("amount") < 0, "Reserve Used", "Refund")
+                                                                                                                            Case Else : type = "unknown"
+                                                                                                                        End Select
+
+                                                                                                                        Return New TransactionFeeDetail With {.Type = type,
+                                                                                                                                    .Cost = Math.Abs(Val(x("amount")))}
+                                                                                                                    End Function))
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveReplenishAmount(Request As HttpRequestMessage, newAmount As Decimal) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@feeReplenishAmount", newAmount))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@versionStamp", SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp = DT.Rows(0).Item("timeStamp")
+        SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount = newAmount
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function ReplenishFeeAccount(Request As HttpRequestMessage, replenishAmount As Decimal) As HttpResponseMessage
+        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim errors As New List(Of DataItem)
+        If replenishAmount <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
+        If SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, replenishAmount, 0) < 0 Then
+            errors.Add(New DataItem With {.ID = "chkFund", .Value = "Not enough funds to proceed"})
+        End If
+
+        If errors.Count = 0 Then
+            Try
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+                Dim params As List(Of SqlParameter)
+                params = New List(Of SqlParameter)
+
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", Customer.ID))
+                params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
+                params.Add(New SqlParameter("@toWallet", Customer.FeeServiceWallet))
+                params.Add(New SqlParameter("@fromCoinCode", Customer.coinCode))
+                params.Add(New SqlParameter("@toCoinCode", "USDC"))
+                params.Add(New SqlParameter("@fromAmount", replenishAmount))
+                params.Add(New SqlParameter("@fromAmountFiat", replenishAmount))
+                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceReplenish))
+                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                params.Add(New SqlParameter("@confirmDate", Now))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+                If Customer.EntryWallet.IsBB Then
+                    params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
+                End If
+                Dim bbW = SessionBasket.AppBB(Customer.FeeServiceWallet)
+                If bbW IsNot Nothing Then
+                    params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+                End If
+                DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Catch ex As Exception
+                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message})
+            End Try
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+
+
+    '-----------------
+    Private Shared Function FeeDescription(Type As eFeeType, Amount As Decimal, Min As Decimal, Max As Decimal) As String
+        Dim output As String = ""
+        Select Case Type
+            Case eFeeType.None
+                output = LabelMgr.GetText(LabelMgr.eType.Label, "Gas Price")
+            Case eFeeType.Free
+                output = LabelMgr.GetText(LabelMgr.eType.Label, "Free")
+            Case eFeeType.GlossBased
+                output = Amount & LabelMgr.GetText(LabelMgr.eType.Label, "% from transaction amount")
+            Case eFeeType.Flat
+                output = FormatCurrency(Amount) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "per transaction")
+            Case eFeeType.CostBased
+                output = LabelMgr.GetText(LabelMgr.eType.Label, "Blockchain cost")
+        End Select
+        If Min > 0 AndAlso Max > 0 Then
+            output &= " " & LabelMgr.GetText(LabelMgr.eType.Label, "with minimum of") & " " & FormatCurrency(Min) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "and capped at") & " " & FormatCurrency(Max)
+        ElseIf Min > 0 Then
+            output &= " " & LabelMgr.GetText(LabelMgr.eType.Label, "with minimum of") & " " & FormatCurrency(Min)
+        ElseIf Max > 0 Then
+            output &= " " & LabelMgr.GetText(LabelMgr.eType.Label, "with cap of") & " " & FormatCurrency(Max)
+        End If
+
+        Return output
+    End Function
+End Class

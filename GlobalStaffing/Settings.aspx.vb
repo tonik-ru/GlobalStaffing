@@ -1147,7 +1147,7 @@ Public Class Settings
             Dim Settings = SessionBasket.MerchantSettings(C.ID)
             Settings.ChargeBackPaySteps = cboGatewayChargeback.SelectedValue
             Settings.Save(CN)
-            SessionBasket.MerchantSettings(C.ID) = Settings
+            SessionBasket.MerchantSettings(C.ID) = Nothing
         Catch ex As Exception
             If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] Is Not available") OrElse ex.InnerException.Message.Contains("Is outdated")) Then
                 Master.PopError(False, "Error", ex.InnerException.Message)
@@ -1163,7 +1163,7 @@ Public Class Settings
             Dim Settings = SessionBasket.MerchantSettings(C.ID)
             Settings.FeePaySteps = cboGatewayFee.SelectedValue
             Settings.Save(CN)
-            SessionBasket.MerchantSettings(C.ID) = Settings
+            SessionBasket.MerchantSettings(C.ID) = Nothing
         Catch ex As Exception
             If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] Is Not available") OrElse ex.InnerException.Message.Contains("Is outdated")) Then
                 Master.PopError(False, "Error", ex.InnerException.Message)
@@ -1179,7 +1179,7 @@ Public Class Settings
             Dim Settings = SessionBasket.MerchantSettings(C.ID)
             Settings.RefundPaySteps = cboGatewayRefunds.SelectedValue
             Settings.Save(CN)
-            SessionBasket.MerchantSettings(C.ID) = Settings
+            SessionBasket.MerchantSettings(C.ID) = Nothing
         Catch ex As Exception
             If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] Is Not available") OrElse ex.InnerException.Message.Contains("Is outdated")) Then
                 Master.PopError(False, "Error", ex.InnerException.Message)

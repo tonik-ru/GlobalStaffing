@@ -175,6 +175,30 @@ Public Class SiteController
 #Region "Billing"
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getTransactionFees() As HttpResponseMessage
+        Return restBilling.GetTransactionFees(Request)
+    End Function
+
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getTransactionFeeDetails(<FromBody> id As Integer) As HttpResponseMessage
+        Return restBilling.GetTransactionFeeDetails(Request, id)
+    End Function
+
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveReplenishAmount(<FromBody> newAmount As Decimal) As HttpResponseMessage
+        Return restBilling.SaveReplenishAmount(Request, newAmount)
+    End Function
+
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function replenishFeeAccount(<FromBody> replenishAmount As Decimal) As HttpResponseMessage
+        Return restBilling.ReplenishFeeAccount(Request, replenishAmount)
+    End Function
+
+
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function billingEditFeeReplenish() As HttpResponseMessage
         Return siteBilling.EditFeeReplenish(Request)
     End Function
@@ -1155,6 +1179,25 @@ Public Class SiteController
     Public Function newQBcategory(<FromBody> req As NewQBcategoryInput) As HttpResponseMessage
         Return restSettings.NewQBcategory(Request, req)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function generateMerchantAPI(<FromBody> req As GenerateMerchantAPIInput) As HttpResponseMessage
+        Return restSettings.GenerateMerchantAPI(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getMerchantSettings() As HttpResponseMessage
+        Return restSettings.GetMerchantSettings(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function SaveMerchantSettings(<FromBody> req As MerchantSettings) As HttpResponseMessage
+        Return restSettings.SaveMerchantSettings(Request, req)
+    End Function
+
 
 #End Region
 

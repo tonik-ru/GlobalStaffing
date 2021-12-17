@@ -63,6 +63,11 @@ Namespace Controller.Auth
                     Case "getcountries", "getstatesbycountry", "gettoken", "refreshtoken", "availablenetworks"
                         'common new - open permissions
                         Return True
+                    Case "gettransactionfees", "gettransactionfeedetails", "savereplenishamount", "replenishfeeaccount"
+                        'billing new
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
                     Case "billingeditfeereplenish", "billingsavefeereplenish", "billingsavefeereplenishamount", "billinggetfeedetails"
                         'billing old
                         If p.IsInRole("AllowTransfer") Then
@@ -190,7 +195,7 @@ Namespace Controller.Auth
                     Case "settingsgetlookupdata", "getsettingsdata", "geteventlog", "getdevices", "savedevices", "getnotifications", "savenotifications", "getapprovalrules"
                         'settings new - open permissions
                         Return True
-                    Case "saveapprovalrules"
+                    Case "saveapprovalrules", "generatemerchantapi", "getmerchantsettings", "savemerchantsettings"
                         'settings new 
                         If p.IsInRole("AllowUsers") Then
                             Return True

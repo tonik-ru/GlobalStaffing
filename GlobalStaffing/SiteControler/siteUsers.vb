@@ -575,6 +575,8 @@ Public Class siteUsers
     End Function
 
     Public Shared Function Unblock(Request As HttpRequestMessage) As HttpResponseMessage
+        'WASNT MOVED TO REST YET
+
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim UserID As Integer = Val(ReqParams("userid"))
 
@@ -1119,6 +1121,8 @@ Public Class siteUsers
     End Function
 
     Public Shared Function SaveTransactionApproval(Request As HttpRequestMessage) As HttpResponseMessage
+        'WASNT MOVED TO REST YET
+
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim transactionID As String = ReqParams("transactionID")
         Dim confirmed As Integer = ReqParams("confirmed") 'confirmed=1 or confirmed=0 to reject
@@ -1180,6 +1184,8 @@ Public Class siteUsers
     End Function
 
     Public Shared Function PrepareMerchantCard(Request As HttpRequestMessage) As HttpResponseMessage
+        'WASNT MOVED TO REST YET
+
         Dim html As New StringBuilder
 
         Dim DS As DataSet = SessionBasket.Countries
@@ -1291,6 +1297,7 @@ Public Class siteUsers
     End Function
 
     Public Shared Function SaveMerchantCard(Request As HttpRequestMessage) As HttpResponseMessage
+        'WASNT MOVED TO REST YET
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim errors As New List(Of DataItem)
@@ -1362,6 +1369,8 @@ Public Class siteUsers
     End Function
 
     Public Shared Function CreateNewCustomer(ServiceWallet As String, exchangeApiKey As String, exchangeSecretKey As String, UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String) As NewCustomerInfo
+        'WASNT MOVED TO REST YET
+
         Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),

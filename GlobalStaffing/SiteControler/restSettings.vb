@@ -603,4 +603,62 @@ Public Class restSettings
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+    Public Shared Function GenerateMerchantAPI(Request As HttpRequestMessage, req As GenerateMerchantAPIInput) As HttpResponseMessage
+        Dim output As New SaveNotificationsResult
+        Dim errors As New List(Of DataItem)
+
+        Dim auth = restUsers.AuthenticationNeeded(Request, req.Authontication, "merchantAPI", 0, "Authentication Needed")
+        output.authontication = auth
+
+        If output.authontication.success Then
+            Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+            If ActiveCustomer.MerchantApiKey = "" Then
+                ActiveCustomer.MerchantApiKey = Guid.NewGuid.ToString
+            End If
+
+            Dim key As Byte()
+            ReDim key(32)
+            Dim generator = System.Security.Cryptography.RandomNumberGenerator.Create()
+            generator.GetBytes(key)
+            ActiveCustomer.MerchantApiSecret = Convert.ToBase64String(key)
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@versionStamp", ActiveCustomer.TimeStamp))
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+            ActiveCustomer.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
+            output.apikey = ActiveCustomer.MerchantApiKey
+            output.secretKey = ActiveCustomer.MerchantApiSecret
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetMerchantSettings(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New GetMerchantSettingsResult
+        output.apiKey = SessionBasket.CurrentVisitor.ActiveCustomer.MerchantApiKey
+        output.Settings = SessionBasket.MerchantSettings(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveMerchantSettings(Request As HttpRequestMessage, Settings As MerchantSettings) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Settings.Save(CN)
+
+        SessionBasket.MerchantSettings(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 End Class
