@@ -16,6 +16,7 @@
         "@rollup/plugin-replace": "^2.4.2",
         "@rollup/plugin-typescript": "^8.0.0",
         "@roxi/routify": "^2.18.3",
+        "@toast-ui/chart": "^4.4.1",
         "@tsconfig/svelte": "^1.0.0",
         "autoprefixer": "^10.3.4",
         "cssnano": "^5.0.8",
