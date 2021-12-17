@@ -4,11 +4,12 @@ import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex'
 import Storage from '../../services/utilities/storage';
+import { accountInformation } from '../../services/utilities/stores';
 
 let data = new Data;
 const storage = new Storage();
-const settings = data.get("sessionSettings");
-const filterKey = settings['firstName'] + (settings['customerName'] ? settings['customerName'] : '');
+const accInfo = get(accountInformation);
+const filterKey = accInfo['firstName'] + (accInfo['customerName'] ? accInfo['customerName'] : '');
 
 const AccountsMethods = {
     objects: {
