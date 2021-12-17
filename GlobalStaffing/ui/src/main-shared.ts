@@ -50,14 +50,8 @@ export const getSessionSettings = async (type?) => {
 
 export const handleInit = async () => {
 	if (!firstLoad) return;
-	// HANDLE SETTINGS
+
 	let settings = await getSessionSettings();
-	// setInterval(() => {
-	// 	let s = settings;
-	// 	s.availableFunds = Math.random();
-	// 	sessionSettings.update(value => value = s);
-		
-	// }, 5000)
 	
 	if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
 		if (!location.pathname.toLowerCase().startsWith("/login")) {
@@ -72,7 +66,9 @@ export const handleInit = async () => {
 		console.log("dates match")
 		await _.LoadLanguage(false);
 	} else {
-		storage.set("dictDt", settings.dictDt);
+		if (settings.dictDt) {
+			storage.set("dictDt", settings.dictDt);
+		}
 		console.log("downloading dictionary");
  		await _.LoadLanguage(true);
 	}
