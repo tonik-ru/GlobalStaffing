@@ -153,6 +153,11 @@ Namespace Controller.Auth
                     Case "changepassword", "resetpin", "reset2fa", "resetquestions"
                         'users new - check inside logic
                         Return True
+                    Case "getusers", "saveuser", "savecustomermaster", "sendinvite", "getuserprofiles", "saveuserprofiles"
+                        'users new
+                        If p.IsInRole("AllowUsers") Then
+                            Return True
+                        End If
                     Case "usersedit", "userssave", "userspassword", "usersresetpin", "usersreset2fa", "userssavenotifications", "userssaveconfirmpayment", "usersremopve", "userschangemaster", "userschangegroup",
                          "userspincustomer", "usersavailablecompanies", "usersinvalidatedevice", "usersunblock", "usersedituserprofiles", "userssaveuserprofiles", "usersavedevice", "userssendinvite",
                          "usersuserlookup", "userstransactionapprovalrules", "userssavecustomerapprovalrule", "userstransactionapproval", "userssavetransactionapproval", "usersgeneratemerchantapi",
@@ -180,6 +185,24 @@ Namespace Controller.Auth
                     Case "reservesendfunds"
                         'resever old 
                         If p.IsInRole("master") Then
+                            Return True
+                        End If
+                    Case "settingsgetlookupdata", "getsettingsdata", "geteventlog", "getdevices", "savedevices", "getnotifications", "savenotifications", "getapprovalrules"
+                        'settings new - open permissions
+                        Return True
+                    Case "saveapprovalrules"
+                        'settings new 
+                        If p.IsInRole("AllowUsers") Then
+                            Return True
+                        End If
+                    Case "savecustomer"
+                        'settings new 
+                        If p.IsInRole("superUser") Then
+                            Return True
+                        End If
+                    Case "resetqbcache", "delinkqb", "newqbcategory"
+                        'settings new 
+                        If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
                     Case Else

@@ -122,6 +122,10 @@ Public Class restSettings
         Dim U = SessionBasket.CurrentVisitor.User
         Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
 
+        Dim output As New SaveNotificationsResult
+        Dim errors As New List(Of DataItem)
+
+
         Dim saveUserNotification As Boolean
         Dim saveCustomerNotification As Boolean
 
@@ -152,19 +156,23 @@ Public Class restSettings
         End If
 
         If notification.SigninAlertSMS <> C.SigninAlertSMS Then
-            verificationNeeded = (notification.SigninAlertSMS = False)
-            saveCustomerNotification = True
+            If C.MasterUserID <> U.ID Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Field available to master user only"})
+            Else
+                verificationNeeded = (notification.SigninAlertSMS = False)
+                saveCustomerNotification = True
+            End If
         End If
 
         If notification.ConfirmOutgoing <> C.ConfirmPaymentSMS Then
-            verificationNeeded = (notification.ConfirmOutgoing = False)
-            saveCustomerNotification = True
+            If C.MasterUserID <> U.ID Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Field available to master user only"})
+            Else
+                verificationNeeded = (notification.ConfirmOutgoing = False)
+                saveCustomerNotification = True
+            End If
         End If
 
-        Dim output As New SaveNotificationsResult
-
-
-        Dim errors As New List(Of DataItem)
 
         If U.Mobile = "" AndAlso (notification.NotifyPaymentSMS OrElse
                                     notification.NotifyPaymentCompleteSMS OrElse
@@ -214,6 +222,7 @@ Public Class restSettings
 
 
                     C.SigninAlertSMS = notification.SigninAlertSMS
+                    C.ConfirmPaymentSMS = notification.ConfirmOutgoing
 
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
                     C.TimeStamp = DT.Rows(0).Item("timeStamp")

@@ -622,6 +622,32 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function SaveCustomerMaster(Request As HttpRequestMessage, NewUserID As Integer) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+
+        If ActiveCustomer.MasterUserID <> ActiveUser.ID Then
+            Throw New gsException("Change is not allowed")
+        End If
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", ActiveCustomer.ID))
+        params.Add(New SqlParameter("@masterUserID", NewUserID))
+        params.Add(New SqlParameter("@updateBy", ActiveUser.ID))
+        params.Add(New SqlParameter("@versionStamp", ActiveCustomer.TimeStamp))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        ActiveCustomer.TimeStamp = DT.Rows(0).Item("timeStamp")
+        ActiveCustomer.MasterUserID = NewUserID
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
     Public Shared Function SaveKYC(Request As HttpRequestMessage, kyc As kycView1) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim oldID As Integer = kyc.id
@@ -896,6 +922,174 @@ Public Class restUsers
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function GetUsers(Request As HttpRequestMessage, req As GetUsersInput) As HttpResponseMessage
+        Dim output As New GetUsersResult
+        If req.users Then
+            output.users = SessionBasket.Users.Tables("User").Select.Select(Function(x) New User.UserViewPermissions(x)).ToList
+        End If
+        If req.newUser Then
+            If output.users Is Nothing Then
+                output.users = New List(Of User.UserViewPermissions)
+            End If
+            output.users.Add(New User.UserViewPermissions(True))
+        End If
+        If req.invites Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID)})
+            output.invites = DT.Select.Select(Function(x) New InviteView(x)).ToList
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveUser(Request As HttpRequestMessage, req As SaveUserInput) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+        Dim output As New SaveUserResult
+
+        Dim DT As DataTable
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim U = req.user
+
+        If U.status = eStatus.Invalid OrElse U.status = eStatus.Existing Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Status is not supported"})
+        ElseIf U.status <> eStatus.NewAdded Then
+            If U.id > 0 AndAlso U.inviteID > 0 Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "ID conflict"})
+            End If
+        End If
+
+        If U.status = eStatus.NewAdded Then
+            If String.IsNullOrEmpty(U.firstName) Then errors.Add(New DataItem With {.ID = "txtFname", .Value = "First Name is required"})
+            If String.IsNullOrEmpty(U.emailAddress) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
+            If U.inviteExpireMin < 1 Then errors.Add(New DataItem With {.ID = "cboExpire", .Value = "Expiration is required"})
+        Else
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "UserPermission", 0, "Authentication Needed")
+            output.authontication = auth
+        End If
+
+        If errors.Count = 0 Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+            If U.status = eStatus.NewAdded Then
+                Dim expireDate As DateTime = Now.AddMinutes(U.inviteExpireMin + 2)
+
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@fname", U.firstName))
+                params.Add(New SqlParameter("@lname", U.lastName))
+                params.Add(New SqlParameter("@emailAddress", U.emailAddress))
+                params.Add(New SqlParameter("@expireDate", expireDate))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(U.allowTransfer)))
+                params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(U.allowProfiles)))
+                params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(U.allowRecipient)))
+                params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(U.allowInvoices)))
+                params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(U.allowUsers)))
+                params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(U.allowDepositSchedule)))
+
+                DT = DB.ExecuteDT(CN, "spSaveUserInvite", params.ToArray)
+                U.inviteID = DT.Rows(0).Item("id") 'refresh if new record
+
+                Dim theme As Theme = SessionBasket.CurrentTheme("")
+                Dim link As String = "https://" & theme.URL & "/login?invite=" & HttpContext.Current.Server.UrlEncode(Common.Encrypt(expireDate & "," & U.inviteID))
+                theme.SendEmail(U.emailAddress, theme.Name & " invitation", "<p>" & U.firstName & "</p><p>Below is invitation link to your " & theme.Name & " account</p><a href='" & link & "'>Invitation</a>", "")
+            ElseIf U.id > 0 Then
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@id", U.id))
+                If U.status = eStatus.Deleted Then
+                    params.Add(New SqlParameter("@username", ""))
+                    If U.deleteAll Then
+                        params.Add(New SqlParameter("@removeFlag", 1))
+                    End If
+                Else
+                    params.Add(New SqlParameter("@username", U.username))
+                End If
+                params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(U.allowTransfer)))
+                params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(U.allowProfiles)))
+                params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(U.allowRecipient)))
+                params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(U.allowInvoices)))
+                params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(U.allowUsers)))
+                params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(U.allowDepositSchedule)))
+                params.Add(New SqlParameter("@allowInternalInvoices", Convert.ToInt16(U.allowInternalInvoices)))
+
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+                DT = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                U.id = DT.Rows(0).Item("id") 'refresh if new record
+            ElseIf U.inviteID > 0 AndAlso U.status = eStatus.Deleted Then
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", U.inviteID))
+                DB.ExecuteDT(CN, "spSaveUserInvite", params.ToArray)
+            End If
+        Else
+            output.errors = errors
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SendInvite(Request As HttpRequestMessage, inviteID As Integer) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteID)})
+        Dim R As DataRow = DT.Rows(0)
+
+        Dim Theme = SessionBasket.CurrentTheme("")
+
+        Dim link As String = "https://" & Theme.URL & "/login?invite=" & HttpContext.Current.Server.UrlEncode(Common.Encrypt(R("expireDate") & "," & inviteID))
+        Theme.SendEmail(R("emailAddress"), Theme.Name & " invitation", "<p>" & R("fname").ToString & "</p><p>Below is invitation link to your " & Theme.Name & " account</p><a href='" & link & "'>Invitation</a>", "")
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function GetUserProfiles(Request As HttpRequestMessage, userID As Integer) As HttpResponseMessage
+        Dim dtPermission As DataTable = SessionBasket.Users.Tables(1)
+        Dim output As New List(Of UserProfile)
+
+        For Each rP As DataRow In SessionBasket.Profiles.Select("active=1")
+            Dim checked As Boolean = dtPermission.Select("userid=" & userID & " and profileID =" & rP("id")).Count > 0
+
+            Dim x As New UserProfile With {.id = rP("id"), .name = rP("name").ToString, .type = rP("type"), .selected = checked}
+            output.Add(x)
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveUserProfiles(Request As HttpRequestMessage, req As SaveUserProfilesInput) As HttpResponseMessage
+        Dim output As New ResetPinResult
+
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+        Dim ids As String = Join(req.ids.Cast(Of String).ToArray, ",")
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        DB.ExecuteDT(CN, "spSaveUserDestinationProfile", New SqlParameter() {New SqlParameter("@createBy", ActiveUser.ID), New SqlParameter("@userID", req.userID), New SqlParameter("@profileIDs", ids)})
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function GetUserByEmail(Request As HttpRequestMessage, emailAddress As String) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", emailAddress), New SqlParameter("@scopeUserID", SessionBasket.CurrentVisitor.User.ID)})
+        Dim output = DT.Select.Select(Function(x) New User.UserLookup(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
 
     '---------------------------------------
 
@@ -1349,8 +1543,6 @@ Public Class restUsers
 
         Return output
     End Function
-
-
 
 
     Public Enum eAuthenticateRequest

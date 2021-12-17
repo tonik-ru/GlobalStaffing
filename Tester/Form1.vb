@@ -304,10 +304,10 @@ Public Class Form1
             applicant.Metadata = New List(Of SumSub.Models.Metadata)
             applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta1", .Value = "SomeValue1"})
             applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta2", .Value = "SomeValue2"})
-            Dim result = sumSubClient.CreateApplicant(applicant)
+            Dim result = sumSubClient.CreateApplicant(applicant, "")
             'Dim id = result.Id ' 5fd77b53824e5b0009661262
             Dim id = "5fd77b53824e5b0009661262"
-            Dim token = Await sumSubClient.GetAccessTokenAsync(id)
+            Dim token = Await sumSubClient.GetAccessTokenAsync(id, "")
 
             Dim getRequiredIdDocsResp = Await sumSubClient.GetRequiredIdDocsAsync(id)
             Dim changingRequiredDocumentSetLevel = Await sumSubClient.ChangingRequiredDocumentSetLevelAsync(id, "basic-kyc-level")

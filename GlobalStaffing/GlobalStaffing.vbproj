@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1049,6 +1046,9 @@
     <Compile Include="Controller\Objects\Dto\GetLookupDataResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetSettingsDataResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetUsersInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetUsersResult.vb" />
+    <Compile Include="Controller\Objects\Dto\InviteView.vb" />
     <Compile Include="Controller\Objects\Dto\LoginInput.vb" />
     <Compile Include="Controller\Objects\Dto\LoginResult.vb" />
     <Compile Include="Controller\Objects\Dto\LogoffInput.vb" />
@@ -1090,6 +1090,9 @@
     <Compile Include="Controller\Objects\Dto\SaveRecipientResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveSelectedInvoicePaymentInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveTransactionInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveUserInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveUserProfilesInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveUserResult.vb" />
     <Compile Include="Controller\Objects\Dto\SessionSettingsInput.vb" />
     <Compile Include="Controller\Objects\Dto\SessionSettingsResult.vb" />
     <Compile Include="Controller\Objects\Dto\StatesByCountryInput.vb" />
@@ -1103,6 +1106,7 @@
     <Compile Include="Controller\Objects\Dto\twoFA.vb" />
     <Compile Include="Controller\Objects\Dto\UserAuthonticationInput.vb" />
     <Compile Include="Controller\Objects\Dto\UserAuthonticationResult.vb" />
+    <Compile Include="Controller\Objects\Dto\UserProfile.vb" />
     <Compile Include="Controller\Objects\Dto\WalletExportInput.vb" />
     <Compile Include="Controller\Objects\Dto\WalletExportResult.vb" />
     <Compile Include="Controller\Objects\Dto\WyreBankPaymentMethodInput.vb" />

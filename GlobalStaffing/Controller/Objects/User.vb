@@ -159,10 +159,59 @@ Public Class User
         End Sub
     End Class
 
+    Public Class UserViewPermissions
+        Public Property id As Integer
+        Public Property firstName As String
+        Public Property lastName As String
+        Public Property emailAddress As String
+        Public Property username As String
+        Public Property allowTransfer As Boolean
+        Public Property allowProfiles As Boolean
+        Public Property allowRecipient As Boolean
+        Public Property allowInvoices As Boolean
+        Public Property allowUsers As Boolean
+        Public Property allowDepositSchedule As Boolean
+        Public Property allowInternalInvoices As Boolean
+
+        'invitation data -write only
+        Public Property inviteExpireMin As Integer
+        Public Property inviteID As Integer
+
+        Public Property status As eStatus
+        Public Property deleteAll As Boolean
+
+        Public Sub New()
+        End Sub
+        Public Sub New(FillDefault As Boolean)
+            If FillDefault Then
+                id = -1
+                inviteID = -1
+                status = eStatus.NewAdded
+            End If
+        End Sub
+        Public Sub New(R As DataRow)
+            id = R("id")
+            firstName = R("fname").ToString
+            lastName = R("lname").ToString
+            username = R("username").ToString
+            emailAddress = R("emailAddress").ToString
+            allowTransfer = Common.ConvertBoolean(R("allowTransfer"))
+            allowProfiles = Common.ConvertBoolean(R("allowProfiles"))
+            allowRecipient = Common.ConvertBoolean(R("allowRecipient"))
+            allowInvoices = Common.ConvertBoolean(R("allowInvoices"))
+            allowUsers = Common.ConvertBoolean(R("allowUsers"))
+            allowDepositSchedule = Common.ConvertBoolean(R("allowDepositSchedule"))
+            allowInternalInvoices = Common.ConvertBoolean(R("allowInternalInvoices"))
+
+            status = eStatus.Existing
+        End Sub
+    End Class
+
     Public Class UserLookup
         Public Property id As Integer
         Public Property firstName As String
         Public Property lastName As String
+        Public Property emailAddress As String
 
         Public Sub New()
         End Sub
@@ -171,6 +220,7 @@ Public Class User
             Me.id = R("id")
             Me.firstName = R("fname").ToString
             Me.lastName = R("lname").ToString
+            Me.emailAddress = R("emailAddress").ToString
         End Sub
     End Class
 End Class

@@ -882,6 +882,42 @@ Public Class SiteController
         Return restUsers.ResetQuestions(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getUsers(<FromBody> req As GetUsersInput) As HttpResponseMessage
+        Return restUsers.GetUsers(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveUser(<FromBody> req As SaveUserInput) As HttpResponseMessage
+        Return restUsers.SaveUser(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveCustomerMaster(<FromBody> userID As Integer) As HttpResponseMessage
+        Return restUsers.SaveCustomerMaster(Request, userID)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function sendInvite(<FromBody> inviteID As Integer) As HttpResponseMessage
+        Return restUsers.SendInvite(Request, inviteID)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getUserProfiles(<FromBody> userid As Integer) As HttpResponseMessage
+        Return restUsers.GetUserProfiles(Request, userid)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveUserProfiles(<FromBody> req As SaveUserProfilesInput) As HttpResponseMessage
+        Return restUsers.SaveUserProfiles(Request, req)
+    End Function
+
 
 
     <HttpPost>
@@ -1040,6 +1076,88 @@ Public Class SiteController
         Return siteUsers.SaveMerchantCard(Request)
     End Function
 #End Region
+
+#Region "Settings"
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function settingsGetLookupData() As HttpResponseMessage
+        Return restSettings.GetLookupData(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getSettingsData() As HttpResponseMessage
+        Return restSettings.GetSettingsData(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getEventLog() As HttpResponseMessage
+        Return restSettings.GetEventLog(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getDevices() As HttpResponseMessage
+        Return restSettings.GetDevices(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveDevices(<FromBody> req As SaveDevicesInput) As HttpResponseMessage
+        Return restSettings.SaveDevices(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getNotifications() As HttpResponseMessage
+        Return restSettings.GetNotifications(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNotifications(<FromBody> req As SaveNotificationsInput) As HttpResponseMessage
+        Return restSettings.SaveNotifications(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getApprovalRules() As HttpResponseMessage
+        Return restSettings.GetApprovalRules(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveApprovalRules(<FromBody> req As ApprovalRule) As HttpResponseMessage
+        Return restSettings.SaveApprovalRules(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveCustomer(<FromBody> req As SaveCustomerInput) As HttpResponseMessage
+        Return restSettings.SaveCustomer(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function resetQbCache() As HttpResponseMessage
+        Return restSettings.ResetQbCache(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function delinkQB() As HttpResponseMessage
+        Return restSettings.DelinkQB(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function newQBcategory(<FromBody> req As NewQBcategoryInput) As HttpResponseMessage
+        Return restSettings.NewQBcategory(Request, req)
+    End Function
+
+#End Region
+
 
 
 #Region "KYC"
