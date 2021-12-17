@@ -187,6 +187,18 @@ export class Transactions {
 	}
 }
 
+export class Gas {
+    
+    getGas = async (coinCode) => {
+        const request = await fetch.POSTJSONSILENT("gasHeatmap", {coinCode});
+        if (request.ok) {
+            let gas = await request.json();
+            return gas;
+        }
+    }
+}
+
+
 export const accountActivity = (object) => {
         // exchange no activtiy
         // banks and cards = aid

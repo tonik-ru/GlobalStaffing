@@ -1,4 +1,19 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import {Gas} from './services'
+  
+  const gas = new Gas;
+
+  onMount(() => {
+    getGas();
+  })
+
+  const getGas = () => {
+    gas.getGas('USD')
+    .then(res => {
+      console.log(res)
+    })
+  }
 
 </script>
 
