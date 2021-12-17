@@ -4,7 +4,8 @@ import Storage from '../../services/utilities/storage';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
-import {LOCATION_ORIGIN} from '../../services/utilities/urls'
+import { LOCATION_ORIGIN } from '../../services/utilities/urls'
+import { load } from 'recaptcha-v3'
 
 export const storage = new Storage();
 
@@ -31,6 +32,15 @@ export const registerState = (state) => {
         value.states[state] = true;
         return value;
     });
+}
+
+const runCaptcha = async () => {
+	fullPageLoader()
+	const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
+	const token = await recaptcha.execute('login');
+	console.log(token)
+	fullPageLoader(false)
+	return token;
 }
 
 export class Register {
@@ -195,25 +205,12 @@ export class Register {
 		}
 		if (step == 2) {
 
-            fullPageLoader()
-			await import('recaptcha-v3')
-			.then(module => {
-				module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
-                    recaptcha.execute('submit').then((token) => {
-                        fullPageLoader(false);
-						try {
-							this.passObj["captcha"] = token;
-							// REG FORM
-							_RegisterInterface.states.activeStep = "user";
-							this.passObj["wizardStep"] = 2;
-							this.userRegister(this.passObj);
-						} catch (e) {
-							alert("Could not verify captcha. Please try again.")
-						}
-					});
-				});
-			});
-	
+			const captcha = await runCaptcha();
+			this.passObj["captcha"] = captcha;
+			_RegisterInterface.states.activeStep = "user";
+			this.passObj["wizardStep"] = 2;
+			this.userRegister(this.passObj);
+
 		}
 		if (step == 3) {
 			// SECURITY QUESTIONS
@@ -350,25 +347,16 @@ export class Login {
 			this.passObj["lauc"] = this.lauc ? this.lauc : storage.getCookie("lauc");
 		}
 		
-		const res = await fetch.POSTJSON("usersLogin", this.passObj);
+		if (_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) {
+			const captcha = await runCaptcha();
+			this.passObj["captcha"] = captcha;
+		}
 		
+		const res = await fetch.POSTJSON("usersLogin", this.passObj);
 		if (res.ok) {
             _LoginInterface.objects.loginObj = await res.json();
             LoginInterface.update(value => value = _LoginInterface);
 
-			if (_LoginInterface.objects.loginObj["captcha"] == true) {
-				fullPageLoader()
-				import('recaptcha-v3')
-				.then(module => {
-					module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
-						recaptcha.execute('submit').then((token) => {
-							_LoginInterface.objects.loginObj["captcha"] = token;
-							fullPageLoader(false)
-							console.log("captcha token" + token)
-						});
-					});
-				});
-			}
 
 			// pass lad if received from server response, if no lad, remove it from cookies
 			if (_LoginInterface.objects.loginObj["lad"]) {
@@ -526,17 +514,9 @@ export class Login {
 
 	requestPassResetCode = async () => {
 		this.passObj["emailAddress"] = this.resetPassEmail;
-		fullPageLoader();
-		import('recaptcha-v3')
-		.then(module => {
-			module.load("6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr").then((recaptcha) => {
-				recaptcha.execute('submit').then((token) => {
-					fullPageLoader(false);
-					this.passObj["captcha"] = token;
-					this.userLogin(this.passObj);
-				});
-			});
-		});
+		const captcha = await runCaptcha();
+		this.passObj["captcha"] = captcha;
+		this.userLogin(this.passObj);
 	}
 	
     submitNewPassword = () => {

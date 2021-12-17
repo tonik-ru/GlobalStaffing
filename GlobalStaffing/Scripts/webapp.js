@@ -2848,11 +2848,13 @@ function checkWaitingApprovals() {
     if (hLoggedIn != "") {
         let el_topNotice = x0(".topNotice");
         if (el_topNotice.innerHTML.trim() == "") {
-            postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
-                if (JSON.parse(data).length > 0) {
-                    appRulesNotice();
-                }
-            });
+            setTimeout(() => {
+                postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
+                    if (JSON.parse(data).length > 0) {
+                        appRulesNotice();
+                    }
+                });
+            }, 1000)
         }
     }
 }

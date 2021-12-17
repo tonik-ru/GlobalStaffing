@@ -111,7 +111,9 @@
         if (autoFocus && ref) {
             clearTimeout(focusTmr);
             focusTmr = setTimeout(()=>  {
-                ref.focus({preventScroll: true});
+                if (ref) {
+                    ref.focus({preventScroll: true});
+                }
             },300);
         }
     });

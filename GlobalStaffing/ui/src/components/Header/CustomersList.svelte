@@ -76,7 +76,7 @@
             <div class="flex-1 d-flex gap-1">
                 <!-- <Button data-tip="Dark Mode (BETA)" onClick={toggleDarkMode} icon="darkmode" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " /> -->
                 <Button data-tip="Settings" onClick={()=> location.replace("/settings")} icon="settings" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " />
-                <Button data-tip="Logoff" onClick={()=>userLogoff(true)} icon="power-off" iconSize="xxxs" iconAlign="center" kind="danger" className="bbCSw_sc_i lout"  />
+                <Button data-tip="Logoff" onClick={()=>userLogoff()} icon="power-off" iconSize="xxxs" iconAlign="center" kind="danger" className="bbCSw_sc_i lout"  />
             </div>
         </div>
 
