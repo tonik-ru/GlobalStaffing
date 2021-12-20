@@ -108,10 +108,15 @@ Public Class restUsers
                             inviteID = inviteData(1)
                         ElseIf inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
                             Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
-                            inviteID = DT.Rows(0)("id")
-                            SessionBasket.SessionData("inviteData") = DT
+                            If DT.Rows(0)("expireDate") Is DBNull.Value OrElse CDate(DT.Rows(0)("expireDate")) > Now Then
+                                inviteID = DT.Rows(0)("id")
+                                SessionBasket.SessionData("inviteData") = DT
+                            Else
+                                Throw New gsException("Expired")
+                            End If
                         End If
                     Catch
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Invitation expired"})
                     End Try
                 End If
 
@@ -359,8 +364,12 @@ Public Class restUsers
                     inviteID = inviteData(1)
                 ElseIf inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
                     inviteDT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
-                    inviteID = inviteDT.Rows(0)("id")
-                    SessionBasket.SessionData("inviteData") = inviteDT
+                    If inviteDT.Rows(0)("expireDate") Is DBNull.Value OrElse CDate(inviteDT.Rows(0)("expireDate")) > Now Then
+                        inviteID = inviteDT.Rows(0)("id")
+                        SessionBasket.SessionData("inviteData") = inviteDT
+                    Else
+                        Throw New gsException("Expired")
+                    End If
                 End If
             Catch
                 output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Invitation expired"})
