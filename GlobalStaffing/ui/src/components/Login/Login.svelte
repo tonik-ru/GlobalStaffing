@@ -56,7 +56,7 @@
 <!-- ##################### -->
 
 
-<main class="d-flex justify-content-center i-vc z2 p-2 p-md-0 p-r flex-{$LoginInterface.screens.login || $LoginInterface.screens.invite ? "column" : "row"} {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "login" : ($LoginInterface.screens.register ? "register" : "kyc")}" style="min-height:100vh">
+<main class="d-flex justify-content-center i-vc z2 p-2 p-md-0 p-r flex-{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "row" : "column"} {$LoginInterface.screens.register ? "register" : $LoginInterface.screens.kyc ? "kyc" : "login"}" style="min-height:100vh">
 	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center">
 		<img class="logo {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/logo-alt.png" alt="BBA Logo">
 	</div>
