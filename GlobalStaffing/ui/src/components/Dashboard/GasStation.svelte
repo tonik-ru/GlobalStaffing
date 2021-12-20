@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {Gas} from './services'
-  import Charts from './Charts.svelte'
+  import HeatCharts from './HeatCharts.svelte'
   import { FormatString } from '../../services/utilities/format';
   import { accountInformation } from '../../services/utilities/stores'
 
@@ -41,7 +41,7 @@
   <span class="flex-break fs-6 muted ms-2 fw-600 mms-0">Blockchain Gas Prices</span>
 
   <div class="d-flex flex-row px-2 mp0">
-      <div class="d-flex flex-fill shadow-ticket d-flex flex-column bg-white p-4 me-2 form-select" on:click={()=> getGas('ETH')}>
+      <div class="d-flex flex-fill shadow-ticket d-flex flex-column bg-white p-4 me-2 cursor-p" on:click={()=> getGas('ETH')}>
           <span class="text-center mfs110 fs-5">
             <span class="fw-bold">$56.4</span> &nbsp; <span class="muted fw-bold">49 gwei</span>
           </span>
@@ -50,7 +50,7 @@
           </span>
 
       </div>
-      <div  class="d-flex flex-fill shadow-ticket d-flex flex-column bg-white p-4 ms-2 form-select" on:click={()=> getGas('BTC')}>
+      <div  class="d-flex flex-fill shadow-ticket d-flex flex-column bg-white p-4 ms-2 cursor-p" on:click={()=> getGas('BTC')}>
           <span class="text-center mfs110 fs-5">
             <span class="fw-bold">$56.4</span> &nbsp; <span class="muted fw-bold">96 sat</span>
           </span>
@@ -81,7 +81,7 @@
 {#if active && modalComponent}
     <svelte:component this={modalComponent} bind:open={active} width=700 kind="crystal" message singleAction >
         <div class="">
-           <Charts bind:data={gasData} />
+           <HeatCharts bind:chartData={gasData} />
         </div>
     </svelte:component>
 {/if}
@@ -89,6 +89,10 @@
 <style>
   .fw-600 {
     font-weight: 600;
+  }
+
+  .cursor-p {
+    cursor: pointer;
   }
 
 </style>
