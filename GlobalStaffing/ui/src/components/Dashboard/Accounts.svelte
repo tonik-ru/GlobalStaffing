@@ -433,7 +433,11 @@
                                         {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
                                     </span>
                                 {/if}
-                                <Link text="{a.displayName}" kind="" className="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm" onClick={()=>core.details(a)} />
+                                {#if a.typeAccount != "connector"}
+                                    <Link text="{a.displayName}" kind="" className="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm" onClick={()=>core.details(a)} />
+                                {:else}
+                                    <span class="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm">{a.displayName}</span>
+                                {/if}
                                 {#if a.typeAccount == "connector"}
                                     <span class="fs80 lh-1 mt-1">{a.coinCode}</span>
                                 {/if}
@@ -465,8 +469,8 @@
                                     a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
                                     a.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
                                     {},
-                                    a.typeAccount != "bank" && a.blockchainInternalURL && a.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
-                                    a.typeAccount != "bank" && a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
+                                    a.typeAccount != "bank" && a.typeAccount != "connector" && a.blockchainInternalURL && a.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
+                                    a.typeAccount != "bank" && a.typeAccount != "connector" && a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
                                     {text: "Edit Account", value: a.id, onClick: () => editAccount(a)}
                                 ]}/>
                             {/if}

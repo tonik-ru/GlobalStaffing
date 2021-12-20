@@ -5,77 +5,103 @@
 	import {src, removeURLQuery} from '../../services/utilities/general'
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
-	import {userLogoff, Login, LoginInterface, loginScreen, loginState} from './services'
+	import {userLogoff, Login, LoginInterface, loginScreen, loginState, loadState, handleInvite} from './services'
+	import { onMount } from 'svelte';
+	import {scale} from 'svelte/transition'
 
 	const core = new Login;
-
+	let showManual2FA = false;
+	let companyFilter = undefined;
 	let sessionExpired = false;
 
 	/* REGISTER AND KYC CONDITIONS PASS */
 	let registerQuery = "";
-	if (window) registerQuery = window.location.search;
-	if (registerQuery.indexOf("invite=") > -1 || registerQuery.indexOf("register=") > -1) {
-		loginScreen("register");
-	} else if (registerQuery.indexOf("reset=") > -1) {
-		loginScreen("login");
-		core.passResetCode = registerQuery.split("reset=")[1];
-		loginState("reset");
-	} else {
-		loginScreen("login");
-		loginState("login");
-	}
+	
+	onMount(async ()=> {
+		if (window) registerQuery = window.location.search;
+		await loadState(registerQuery);
 
-	if (registerQuery.indexOf("sessionexpired=") > -1) {
-		sessionExpired = true;
-		removeURLQuery("sessionexpired");
-	}
-
-	let showManual2FA = false;
-	let companyFilter = undefined;
-
-	/* LOAD STATES */
-	// login only if firstName exists in sessionSettings // means user is logged in already
-	// if ($accountInformation.firstName && !$accountInformation.customerName) {
-	// 	core.userLogin();
-	// }
-	// redirect back to default if login state is 200
-	if ( $accountInformation.loginStatus === 200) {
-		location.replace("/")
-	} else if ($accountInformation.loginStatus > 0) {
-		// cases: customer switch
-		core.userLogin();
-	} else if ($accountInformation.kycLevel != 0) {
-		// reopen KYC form if kyc level not 0
-		core.userLogin();
-	}
+		/* LOAD STATES */
+		// redirect back to default if login state is 200
+		
+		if (!$LoginInterface.screens.invite) {
+			if ( $accountInformation.loginStatus === 200) {
+				location.replace("/")
+			} else if ($accountInformation.loginStatus > 0) {
+				// cases: customer switch
+				core.waitingUI();
+				core.userLogin();
+			} else if ($accountInformation.kycLevel != 0) {
+				// reopen KYC form if kyc level not 0
+				core.waitingUI();
+				core.userLogin();
+			}
+		}
+	
+		/* HANDLE SESSION EXPIRED */
+		if (registerQuery.indexOf("sessionexpired=") > -1) {
+			sessionExpired = true;
+			removeURLQuery("sessionexpired");
+		}
+		
+	});
 
 	const expirationLogin = () => {
 		sessionExpired = false;
 	}
+	
 
 </script>
 
 <!-- ##################### -->
 
 
-<main class="d-flex justify-content-center i-vc z2 p-2 p-md-0 p-r flex-{$LoginInterface.screens.login ? "column" : "row"} {$LoginInterface.screens.login ? "login" : ($LoginInterface.screens.register ? "register" : "kyc")}" style="min-height:100vh">
+<main class="d-flex justify-content-center i-vc z2 p-2 p-md-0 p-r flex-{$LoginInterface.screens.login || $LoginInterface.screens.invite ? "column" : "row"} {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "login" : ($LoginInterface.screens.register ? "register" : "kyc")}" style="min-height:100vh">
 	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center">
-		<img class="logo {$LoginInterface.screens.login ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/logo-alt.png" alt="BBA Logo">
+		<img class="logo {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/logo-alt.png" alt="BBA Logo">
 	</div>
-	{#if $LoginInterface.screens.login}
-		<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
+	<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+		
+			<!-- INVITE ENTRY -->
+			{#if $LoginInterface.screens.invite && $accountInformation.loginStatus == 0}
+				<div in:scale={{duration:300, start:0.8, opacity:1}} class="_invite d-flex flex-column align-content-center align-items-center w100 shadow-normal">
+					<div class="bg-white w100 b-r p-4 ss">
+						<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
+						<span class="db w100 fs120 t-6 text-center mb-2">Invitation</span>
+						<span class="db text-center mb-4">You have been invited to access a customer account. Accept the invitation by either logging in with your existing account or register a new user account.</span>
+						<hr class="mt-2 dt w100 fl cb"/>
+						<div class="row my-3">
+							<div class="col-12 col-md-6">
+								<span class="AlignCenter fs110 t-6 mt-3">Existing Users</span>
+								<span class="AlignCenter fs80 t-4 mb-3 mt-1 text-center">You will be able to select a customer account during login.</span>
+								<Button text={_.GetLabel("login")} kind="primary" size="lg" className="w100 mb-2" onClick={()=>handleInvite("login")} />
+								</div>
+								<div class="col-12 col-md-6">
+									<span class="AlignCenter fs110 t-6 mt-3">New Users</span>
+									<span class="AlignCenter fs80 t-4 mb-3 mt-1 text-center">New user will linked to invitation sending customer account.</span>
+								<Button text={_.GetLabel("register")} kind="primary" size="lg" className="w100 mb-2" onClick={()=>handleInvite("register")} />
+							</div>
+						</div>
+					</div>
+					<Link text={_.GetLabel("cancel")} kind="white" className="loginNote AlignCenter" onClick={()=>userLogoff()} />
+				</div>
+			{/if}
+
 			<!-- LOGIN FORM -->
 			{#if $LoginInterface.states.login && !$LoginInterface.objects.loginObj && !$LoginInterface.states.reset}
 				<div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
+					<!-- SESSION EXPIRED MESSAGE -->
 					{#if sessionExpired}
 						<div class="bg-white w100 b-r p-3 mb-3 ss">
 							<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
-							<span class="db w100 fs120 t-6 text-center mb-2">Your session has expired</span>
+							<span class="db w100 fs120 t-6 text-center mb-2">Session expired</span>
 							<span class="db text-center mb-3">Your session has expired due to inactivity.</span>
 							<Button text={_.GetLabel("login")} validate="_login" kind="primary" size="xl" className="w100 mb-2" onClick={expirationLogin} />
 							<Button text="Close" kind="link" size="sm" className="AlignCenter" onClick={()=>window.close()} />
 						</div>
 					{:else}
+						<!-- NORMAL LOGIN SCREEN -->
 						{#if !$accountInformation.isLoggedIn}
 							<div class="w100">
 								<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
@@ -168,7 +194,7 @@
 
 			<!-- SELECT COMPANY -->
 			{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.states.customers}
-			<div class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r shadow-normal">
+			<div in:scale={{duration:300, start:0.8, opacity:1}} class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r shadow-normal">
 				<div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
 					<h6 class="mb0">Choose a Customer</h6>
 					<div class="d-flex gap-2 mt-3 w100">
@@ -342,6 +368,7 @@
 	:global(.loginNote) {display: block;color: white !important;text-align: center;padding: 10px 0; margin:0;font-size: 13px;font-weight: 600;text-shadow: 1px 2px 5px rgb(0 0 0 / 60%)}
 
 	._login {max-width:400px;}
+	._invite {max-width:600px;}
 	:global(._login .bbInput input.error) {outline: none !important; background-color:#fff0f0 !important; }
 
 	._company {max-width:500px;}

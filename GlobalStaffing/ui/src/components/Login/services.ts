@@ -1,13 +1,114 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
+// import {updateStore} from '../../services/utilities/stores';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '../../services/utilities/urls'
+import { getSessionSettings } from '../../main-shared'
 import { load } from 'recaptcha-v3'
 
+let invitationKey = "";
+
 export const storage = new Storage();
+
+/* /////// GENERAL SESSION/USER SERVICES /////// */
+
+export const clearSession = (auto = false) => {
+	if (auto == false) {
+		storage.deleteCookie("lauc");
+	}
+    storage.remove("bbMenus");
+    storage.remove("bbHdr");
+    storage.remove("sessionSettings");
+    storage.remove("getAccounts");
+}
+
+export const userLogoff = async (auto = false, refresh = true) => {
+	fullPageLoader();
+	let passObj = {};
+    passObj["lauc"] = storage.getCookie("lauc");
+    passObj["lld"] = storage.getCookie("lld");
+    passObj["switch"] = false;
+    const response = await fetch.POSTJSON("usersLogoff", passObj);
+	clearSession(auto);
+    
+	fullPageLoader(false);
+	
+	if (refresh) {
+		if (auto) {
+			location.replace("/login?sessionexpired=1");
+		} else {
+			location.replace("/login");
+		}
+	} else {
+		await getSessionSettings();
+	}
+    // if (!location.pathname.toLowerCase().startsWith("/login")) {
+    //     location.replace("/login");
+    // }
+}
+
+export const switchUser = async () => {
+	fullPageLoader();
+	let passObj = {};
+    passObj["lauc"] = storage.getCookie("lauc");
+    passObj["lld"] = storage.getCookie("lld");
+    passObj["switch"] = true
+    const response = await fetch.POSTJSON("usersLogoff", passObj);
+	clearSession();
+	fullPageLoader(false);
+    if (!location.pathname.toLowerCase().startsWith("/login")) {
+        location.replace("/login");
+    }
+}
+
+
+export const handleInvite = async (type) => {
+	if (type == "login") {
+		loginScreen("login");
+		loginState("login");
+	} else {
+		loginScreen("register");
+	}
+
+	// if (invitationKey) {
+	// 	let updateObj = new updateStore;
+	// 	updateObj.store = LoginInterface;
+	// 	updateObj.object = "states";
+	// 	updateObj.key = "inviteKey";
+	// 	updateObj.value = invitationKey;
+	// 	updateObj.update();
+	// }
+}
+
+const runCaptcha = async () => {
+	fullPageLoader()
+	const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
+	const token = await recaptcha.execute('login');
+	console.log(token)
+	fullPageLoader(false)
+	return token;
+}
+
+export const loadState = async (query) => {
+	if (query.indexOf("invite=") > -1) {
+		invitationKey = query.split("invite=")[1];
+		await userLogoff(false, false);
+		loginScreen("invite");
+	} else if (query.indexOf("register=") > -1) {
+		await userLogoff(false,false);
+		loginScreen("register");
+	} else if (query.indexOf("reset=") > -1) {
+		loginScreen("login");
+		// updateLogin.states("passResetCode", resetCode);
+		loginState("reset");
+	} else {
+		loginScreen("login");
+		loginState("login");
+	}
+}
 
 /* /////// REGISTRATION SERVICES /////// */
 
@@ -32,15 +133,6 @@ export const registerState = (state) => {
         value.states[state] = true;
         return value;
     });
-}
-
-const runCaptcha = async () => {
-	fullPageLoader()
-	const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
-	const token = await recaptcha.execute('login');
-	console.log(token)
-	fullPageLoader(false)
-	return token;
 }
 
 export class Register {
@@ -80,6 +172,11 @@ export class Register {
 		}
 		if(this.phoneDetails) {
 			this.passObj["phoneDetails"] = this.phoneDetails;
+		}
+
+		if (invitationKey) {
+			this.passObj["inviteData"] = invitationKey;
+			this.passObj["registerKey"] = "EtkjEzD3nTOL8q";
 		}
 
 		const response = await fetch.POSTJSON("usersRegister", this.passObj);
@@ -270,9 +367,11 @@ const LoginMethods = {
     screens: {
         login: false,
         register: false,
-        kyc : false
+		kyc: false,
+		invite: false
     },
-    states: {
+	states: {
+		waiting: false,
         login: false,
         reset: false,
         recover: false,
@@ -280,7 +379,9 @@ const LoginMethods = {
         create2fa: false,
         customers: false,
         questions: false,
-        kyc_complete : false
+		kyc_complete: false,
+		passResetCode : "",
+		inviteKey : ""
     },
     objects: {
         loginObj: undefined,
@@ -293,14 +394,14 @@ export const LoginInterface = writable(clone(LoginMethods));
 export const loginScreen = (screen) => {
     LoginInterface.update(value => {
         value.screens = {...LoginMethods.screens}
-        value.screens[screen] = true;
+		value.screens[screen] = true;
         return value;
     });
 }
 export const loginState = (state) => {
     LoginInterface.update(value => {
         value.states = {...LoginMethods.states}
-        value.states[state] = true;
+		value.states[state] = true;
         return value;
     });
 }
@@ -318,7 +419,7 @@ export class Login {
     rememberDevice : boolean;
     resetPassEmail: string;
     passResetCode: string;
-    user2FACode: string;
+	user2FACode: string;
 
     userLogin = async (object?) => {
 
@@ -334,6 +435,10 @@ export class Login {
 		if (!this.passObj["fingerprint"] && collectFingerprint()) {
 			this.fp = collectFingerprint();
 			this.passObj["fingerprint"] = this.fp;
+		}
+
+		if (invitationKey) {
+			this.passObj["inviteData"] = invitationKey;
 		}
 
 		// pass lad if exists in storage and is login process
@@ -461,7 +566,12 @@ export class Login {
 
             LoginInterface.update(value => value = _LoginInterface);
 		}
-    }
+	}
+	
+	waitingUI = () => {
+		const _LoginInterface = get(LoginInterface);
+		loginState("waiting");
+	}
 
 	submit2FA = async () => {
 		this.passObj["twoFA"] = this.user2FACode;
@@ -648,51 +758,6 @@ export class KYC {
 }
 
 
-/* /////// GENERAL SESSION/USER SERVICES /////// */
-
-export const clearSession = (auto = false) => {
-	if (auto == false) {
-		storage.deleteCookie("lauc");
-	}
-    storage.remove("bbMenus");
-    storage.remove("bbHdr");
-    storage.remove("sessionSettings");
-    storage.remove("getAccounts");
-}
-
-export const userLogoff = async (auto = false) => {
-	fullPageLoader();
-	let passObj = {};
-    passObj["lauc"] = storage.getCookie("lauc");
-    passObj["lld"] = storage.getCookie("lld");
-    passObj["switch"] = false;
-    const response = await fetch.POSTJSON("usersLogoff", passObj);
-	clearSession(auto);
-    
-	fullPageLoader(false);
-	if (auto) {
-		location.replace("/login?sessionexpired=1");
-	} else {
-		location.replace("/login");
-	}
-    // if (!location.pathname.toLowerCase().startsWith("/login")) {
-    //     location.replace("/login");
-    // }
-}
-
-export const switchUser = async () => {
-	fullPageLoader();
-	let passObj = {};
-    passObj["lauc"] = storage.getCookie("lauc");
-    passObj["lld"] = storage.getCookie("lld");
-    passObj["switch"] = true
-    const response = await fetch.POSTJSON("usersLogoff", passObj);
-	clearSession();
-	fullPageLoader(false);
-    if (!location.pathname.toLowerCase().startsWith("/login")) {
-        location.replace("/login");
-    }
-}
 
 
 

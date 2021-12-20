@@ -30,3 +30,30 @@ export const accountLocale = derived(sessionSettings, $sessionSettings => {
     return newObj2;
 });
 export const balanceChange = writable(false);
+
+
+interface storeObject {
+    store: any; // select existing writable store
+    object: string; // content/object of a store
+    key?: string; // optional key if object of objects
+    value: string | number; // value for selected object/key
+}
+export class updateStore implements storeObject {
+    store: any;
+    object: string;
+    key ?: string;
+    value: string | number;
+
+	update = () => {
+		if (this.store != undefined) {
+			this.store.update(value => {
+				if (this.key) {
+					value[this.object][this.key] = this.value;
+				} else {
+					value = value[this.object] = this.value;
+                }
+                return value;
+			});
+		}
+	}
+}
