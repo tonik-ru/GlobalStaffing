@@ -6,12 +6,8 @@
 
   export let chartData;
 
-  let chartOptions = {title: 'Prices', height: 400, width: 400};
+  let chartOptions = {title: 'Prices', height: 400};
   let ref;
-
-  if (!$device.mobile) {
-    chartOptions.width = 700;
-  }
 
   const theme = {
       series: {
