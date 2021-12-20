@@ -9,7 +9,6 @@
 
   let active = false;
   let modalComponent;
-  let body = document.body;
   let gasData = null;
 
   const getGas = (coinCode) => {
@@ -28,9 +27,6 @@
         import('../elements/Modal.svelte').then(component => {
             modalComponent = component.default;
         });
-        if (body) body.classList.add("ham");
-    } else {
-        if (body) body.classList.remove("ham");
     }
 }
 
