@@ -4051,12 +4051,12 @@ Public Class SessionBasket
                 Return output
             End If
 
+            Dim DT As DataTable = Nothing
+
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            output = CType(cache.Retrieve(key, False), MerchantSettings)
+            DT = CType(cache.Retrieve(key, False), DataTable)
 
-            If output Is Nothing Then
-                Dim DT As DataTable = Nothing
-
+            If DT Is Nothing Then
                 Try
                     cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
@@ -4081,14 +4081,14 @@ Public Class SessionBasket
                 Catch ex As Exception
                     Throw New Exception("Error getting MerchantSettings", ex)
                 End Try
-
-                If DT.Rows.Count > 0 Then
-                    output = New MerchantSettings(DT.Rows(0))
-                Else
-                    output = New MerchantSettings()
-                End If
-                output.CustomerID = CustomerID
             End If
+
+            If DT.Rows.Count > 0 Then
+                output = New MerchantSettings(DT.Rows(0))
+            Else
+                output = New MerchantSettings()
+            End If
+            output.CustomerID = CustomerID
 
             Web.HttpContext.Current.Items(key) = output
             Return output
