@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import {Gas} from './services'
   import Charts from './Charts.svelte'
+  import { FormatString } from '../../services/utilities/format';
+  import { accountInformation } from '../../services/utilities/stores'
 
   const gas = new Gas;
 
@@ -63,7 +65,8 @@
   <div class="d-flex flex-row px-2 mp0">
       <div class="col shadow-ticket d-flex justify-content-between bg-white p-3">
           <span class="d-flex">
-            Your Account Balance: <span class="fw-bold"> &nbsp; $34</span>
+            <!-- JUST A PLACEHOLDER, NEED TO CHANGE ACCORDING TO GAS ACCOUNT -->
+            Your Account Balance: <span class="fw-bold"> &nbsp; {FormatString.Currency($accountInformation.escrow)}</span>
           </span>
           <span class="d-flex">
             <a href='/Billing' class='btn btn-xxxs round btn-default fr mmt--1'>Manage</a>
