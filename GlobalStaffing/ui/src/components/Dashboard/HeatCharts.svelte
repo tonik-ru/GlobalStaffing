@@ -35,9 +35,9 @@
         formatter: (value) => `${value}`,
       },
       theme,
-      // legend: {
-      //     align: 'bottom',
-      // },
+      legend: {
+          align: 'bottom',
+      },
       series: {
         dataLabels: { visible: true }
       },
@@ -54,13 +54,20 @@
               y: chartData.y,
           },
         series: [
-          chartData.series1,
-          chartData.series2,
-          chartData.series3,
-          chartData.series4,
-          chartData.series5,
-          chartData.series6,
-          chartData.series7,
+          // chartData.series1,
+          // chartData.series2,
+          // chartData.series3,
+          // chartData.series4,
+          // chartData.series5,
+          // chartData.series6,
+          // chartData.series7,
+          [3, 4, 5, 6],
+          [33, 34, 35, 3],
+          [13, 14, 15, 16],
+          [3, 4, 51, 61],
+          [3, 4, 51, 16],
+          [3, 14, 51, 66],
+          [3, 4, 15, 62],
         ],
       }
       const chart = new HeatmapChart({el, data, options});
@@ -75,4 +82,3 @@
   <div bind:this={ref} style="min-height:400px;"></div>
 
 </div>
-
