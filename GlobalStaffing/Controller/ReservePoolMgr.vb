@@ -107,6 +107,16 @@ Public Class ReservePoolMgr
         Return dt.Select().Select(Function(x) New ReservePoolUsageFee(x)).First()
     End Function
 
+    Public Shared Async Function EstimateReservePoolUsageFee(reserveId As Integer, reserveWalletId As Integer, amountCoin As Decimal) As Task(Of ReservePoolUsageFee)
+        Dim pl = ParametersList.Create("reserveId", reserveId) _
+                   .Add("walletId", reserveWalletId) _
+                   .Add("amountCoin", amountCoin) _
+                   .Add("@estimate", True)
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSettleReservePoolUsageFee", pl.ToArray())
+        Return dt.Select().Select(Function(x) New ReservePoolUsageFee(x)).First()
+    End Function
+
+
 
     <Obsolete("no more reserves", False)>
     Public Shared Async Function ReservePoolAsync_old(ID As Integer, CoinCode As String, network As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
@@ -314,15 +324,17 @@ Public Class ReservePoolMgr
     '    End Using
     'End Function
 
-    Public Shared Async Function ReserveExists(coin As CryptoCoin, usdcAmount As Decimal) As Task(Of Boolean)
-        'se use ReservePoolAsyncImp instead of ReservePoolAsync because we do not care about pool lock
-        Dim pool = Await ReservePoolAsyncImp(1, coin.CoinCode, coin.Network).ConfigureAwait(False)
-        Dim coinWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = coin.Network.ToLower() AndAlso x.Balance > 0).ToList()
-        For Each cw In coinWallets
-            Dim usdcBalance = Await CoinRates.GetAmountFromCoinAsync(cw.coinCode, "USDC", cw.Balance)
-            If usdcBalance > usdcAmount Then Return True
-        Next
-        Return False
+    Public Shared Async Function ReserveExists(poolId As Integer, coin As CryptoCoin, usdcAmount As Decimal) As Task(Of Boolean)
+        'use ReservePoolAsyncImp instead of ReservePoolAsync because we do not care about pool lock
+        Dim amountCoin = Await CoinRates.GetAmountFromFiatAsync(coin.CoinCode, "USDC", usdcAmount)
+        Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, coin.Network).ConfigureAwait(False)
+        Return pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = coin.Network.ToLower() AndAlso x.Balance > amountCoin).Any()
+    End Function
+
+    Public Shared Async Function GetEstimatedReserve(poolId As Integer, coinCode As String, network As String, amountUsd As Decimal, transferSpeed As eTransferSpeed) As Task(Of ReserveAmount)
+        Dim amount = Await CoinRates.GetAmountFromFiatAsync(coinCode, "USDC", amountUsd)
+        Dim r = Await GetReserveV2(0, poolId, coinCode, network, amount, amount, False, 0, 0, transferSpeed)
+        Return r.FirstOrDefault()
     End Function
 
     Public Shared Async Function GetReserveV2(customerID As Integer, poolId As Integer, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, lockAmount As Boolean, parentTransactionID As Integer, destinationProfileID As Integer, Optional transferSpeed As eTransferSpeed = eTransferSpeed.Normal) As Task(Of List(Of ReserveAmount))
@@ -351,6 +363,12 @@ Public Class ReservePoolMgr
                 .OrderByDescending(Function(x) x.ID = consolidationWallet.ID) _
                 .ThenByDescending(Function(x) x.Balance) _
                 .FirstOrDefault()
+
+            'this is for estimation
+            If Not lockAmount Then
+                If w Is Nothing Then Return New List(Of ReserveAmount)()
+                Return New List(Of ReserveAmount) From {New ReserveAmount With {.Amount = amount, .Wallet = w}}
+            End If
 
             If w IsNot Nothing Then
                 Dim a = New ReserveAmount With

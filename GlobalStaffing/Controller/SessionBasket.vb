@@ -2386,6 +2386,7 @@ Public Class SessionBasket
             transfers += 1
         End If
 
+        Dim reserveWallet As ReserveAmount = Nothing
 
         If ProfileID > 0 Then
             Dim Profile As DestinationProfile
@@ -2400,7 +2401,9 @@ Public Class SessionBasket
             NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
             NeedWalletTransfer = True
             toAddress = Profile.toAddress
-            Dim reservePoolExists = Task.Run(Async Function() Await ReservePoolMgr.ReserveExists(OutputCoin, usdAmount)).GetAwaiter().GetResult()
+            reserveWallet = Task.Run(Async Function() Await ReservePoolMgr.GetEstimatedReserve(Customer.ReserveID, OutputCoin.CoinCode, OutputCoin.Network, usdAmount, Speed)).GetAwaiter().GetResult()
+            Dim reservePoolExists = reserveWallet IsNot Nothing
+
             If NeedSameAssetExchange OrElse ((OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode) AndAlso
                 Not (FromAccount.IsBB AndAlso reservePoolExists)) Then
                 RequestRequired = True
@@ -2724,6 +2727,13 @@ Public Class SessionBasket
             If InputCoin.isBtcBlockchain Then
                 'Dim te = Bitcoin.PrepareSendAsync(FromAccount.Address, pk, ToAccount.Address, InputCoin, amount, Speed).GetAwaiter.getresult()
             End If
+
+            If reserveWallet IsNot Nothing Then
+                Dim amountCoin = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(OutputCoin.CoinCode, "USDC", usdAmount)).GetAwaiter.GetResult())
+                Dim reserveUsageFee = Task.Run(Async Function() Await ReservePoolMgr.EstimateReservePoolUsageFee(Customer.ReserveID, reserveWallet.Wallet.ID, amountCoin)).GetAwaiter().GetResult().FeeAmountFiat
+                gas += reserveUsageFee
+            End If
+
             Dim x = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
 
             If FromAccount.IsBB Then
