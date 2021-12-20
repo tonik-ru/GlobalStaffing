@@ -11,7 +11,7 @@
 	// import '../../src/css/webapp_low.css';
 	// import '../../src/css/bootstrap.css';
 	// import '../../src/css/bootstrap_low.css';
-	import './css/global.css'
+	import './assets/css/global.css'
 
 </script>
 

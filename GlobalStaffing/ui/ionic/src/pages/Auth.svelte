@@ -1,7 +1,7 @@
 <script lang="ts">
     import LoginForm from '../components/LoginForm.svelte';
     import RegisterForm from '../components/RegisterForm.svelte';
-    import KycForm from '../components/KycForm.svelte';
+    import KYCForm from '../components/KYCForm.svelte';
 
 	import _ from '../../../src/services/utilities/languages';
 	import {src, removeURLQuery} from '../../../src/services/utilities/general';

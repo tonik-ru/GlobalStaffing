@@ -1,7 +1,5 @@
 <script>
 
-  const core = new Login;
-
   let username;
 
   setTimeout(() => {
