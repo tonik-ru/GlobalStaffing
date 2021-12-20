@@ -1,11 +1,4 @@
 <script>
-  import { onMount } from 'svelte';
-  import {accountInformation, themeID} from '../../../src/services/utilities/stores'
-  import _ from '../../../src/services/utilities/languages';
-  import {userLogoff, Login, LoginInterface, loginScreen, loginState} from '../../../src/components/Login/services';
-
-  const core = new Login;
-
   let username;
 
   setTimeout(() => {

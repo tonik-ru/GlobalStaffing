@@ -1,5 +1,5 @@
-import App from './App.svelte'
-import {handleInit} from '../../src/main-shared';
+import App from './App.svelte';
+// import {handleInit} from '../../src/main-shared';
 
 let app;
 
