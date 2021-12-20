@@ -1532,7 +1532,7 @@
     <Content Include="ui\src\components\Dashboard\AccountDetails.svelte" />
     <Content Include="ui\src\components\elements\WalletAddress.svelte" />
     <Content Include="ui\src\components\Dashboard\GasStation.svelte" />
-    <Content Include="ui\src\components\Dashboard\Charts.svelte" />
+    <Content Include="ui\src\components\Dashboard\HeatCharts.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
