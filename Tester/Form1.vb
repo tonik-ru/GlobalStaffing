@@ -184,7 +184,7 @@ Public Class Form1
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
 
-        Await ConsistencyCheckingHandler.CheckCustomer(97, #10/1/2021#).ConfigureAwait(False)  '40,41,46,59,60,85,87
+        'Await ConsistencyCheckingHandler.CheckCustomer(97, #10/1/2021#).ConfigureAwait(False)  '40,41,46,59,60,85,87
         'GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(12603).ConfigureAwait(False).GetAwaiter.GetResult()
         'spgetsubtransactions 41819
     End Sub
