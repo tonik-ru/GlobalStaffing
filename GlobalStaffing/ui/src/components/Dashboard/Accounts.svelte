@@ -233,7 +233,6 @@
     }
 
     let openBS = false;
-    let searchString = '';
 
 </script>
 
@@ -297,12 +296,6 @@
                                 <SvgIcon icon="close" size={6} className="ml-1 svg-10" />
                             </span>
                         {/if}
-                        {#if searchString != ''}
-                            <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90"  >
-                                {searchString}
-                                <!-- <SvgIcon icon="close" size={6} className="ml-1 svg-10" /> -->
-                            </span>
-                        {/if}
 
                     </div>
                 {/if}
@@ -322,7 +315,7 @@
             </Device>
             <div class="d-flex flex-row gap-2">
                 <Device type="desktop">
-                    <SearchExpand element="accounts_w" child="account_w" side="right" bind:searchString/>
+                    <SearchExpand element="accounts_w" child="account_w" side="right" />
                 </Device>
 
                 <div class="d-flex flex-row bg-white p0 ss br-100">
