@@ -20,6 +20,22 @@ function handleURL(actionName = '') {
     return actionName;
 }
 
+export const getToken = async () => {
+    let coreFetch = new Fetch;
+    let sid = "";
+    let res = await coreFetch.GETTOKEN("getToken");
+    let token;
+    if (res.ok) {
+        token = await res.text();
+        sid = token;
+        storage.set("sid", sid);
+        storage.setCookie("sid", sid, 1);
+        storage.set("sidDt", new Date(new Date().getTime() + (60000 * 15)).toUTCString()); // time + 15 minutes
+        window["sid"] = sid;
+    }
+    return sid;
+}
+
 class Fetch {
     async handleSessionID() {
         if (location.pathname.toLowerCase().startsWith("/login")) return;
@@ -39,17 +55,7 @@ class Fetch {
             window["sid"] = sid;
             return;
         } else {
-            let res = await this.GETTOKEN("getToken");
-            let token;
-            if (res.ok) {
-                token = await res.text();
-                sid = token;
-                storage.set("sid", sid);
-                storage.setCookie("sid", sid, 1);
-                storage.set("sidDt", new Date(new Date().getTime() + (60000 * 15)).toUTCString()); // time + 15 minutes
-                window["sid"] = sid;
-            }
-            return sid;
+            return await getToken();
         }
     }
 

@@ -2,11 +2,12 @@ import Data from './services/utilities/data';
 import Storage from './services/utilities/storage';
 import _ from './services/utilities/languages';
 import { sessionSettings, balanceChange } from './services/utilities/stores'
-import { refreshToken, expireSession } from './services/utilities/fetch'
+import { refreshToken, expireSession, getToken } from './services/utilities/fetch'
 import { clearSession, userLogoff } from './components/Login/services'
 
 let firstLoad = true;
 let storage = new Storage();
+let sessionRetry = 0;
 
 export const getSessionSettings = async (type?) => {
 	let prevSet = await new Data().get("sessionSettings");
@@ -42,7 +43,13 @@ export const getSessionSettings = async (type?) => {
 		if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
 			balanceChange.update(value => value = true);
 		}
-		
+	} else if (set && set.tokenDt && set.tokenDt.startsWith("000")) {
+		if (sessionRetry == 0) {
+			await getToken();
+			sessionRetry = 1;
+		} else {
+			alert("Could not create a user session. Please contact our support.")
+		}
 	}
 	sessionSettings.update(value => value = set);
 	return set;
