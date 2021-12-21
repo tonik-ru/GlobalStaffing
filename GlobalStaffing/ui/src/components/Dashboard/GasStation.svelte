@@ -3,7 +3,7 @@
   import {Gas} from './services'
   import HeatCharts from './HeatCharts.svelte'
   import { FormatString } from '../../services/utilities/format';
-  import { accountInformation } from '../../services/utilities/stores'
+  import { accountInformation, gasInfo } from '../../services/utilities/stores'
 
   const gas = new Gas;
 
@@ -31,6 +31,10 @@
 }
 
 </script>
+
+{#each $gasInfo.gasPrices as gas}
+  <span>{gas.Value}</span>
+{/each}
 
 <div class="d-flex flex-column mt-5 gap-2 mb-4 bg-lightgrey">
   <span class="flex-break fs-4 fw-bold mt-3 ms-2 mms-0">Gas Station</span>

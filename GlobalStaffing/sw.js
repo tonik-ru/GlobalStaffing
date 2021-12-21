@@ -5,7 +5,7 @@ workbox.setConfig({ debug: false })
 /* skip waiting and install new worker instantly. Testing this, if problems with lazy loading or similar appear, remove this function */
 workbox.core.skipWaiting();
 
-var cacheVersion = '121130';
+var cacheVersion = '121131';
 var cache_styles = 'v' + cacheVersion + ':css-cache';
 var cache_scripts = 'v' + cacheVersion + ':scripts-cache';
 var cache_images = 'v9.09:image-cache';

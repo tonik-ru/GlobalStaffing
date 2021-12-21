@@ -7,7 +7,7 @@ import { clearSession, userLogoff } from './components/Login/services'
 
 let firstLoad = true;
 let storage = new Storage();
-let sessionRetry = 0;
+// let sessionRetry = 0;
 
 export const getSessionSettings = async (type?) => {
 	let prevSet = await new Data().get("sessionSettings");
@@ -17,7 +17,12 @@ export const getSessionSettings = async (type?) => {
 		prevAvailableFunds = prevSet.availableFunds;
 	}
 
-	let set = await new Data().download("sessionSettings", { availableFunds: true, escrow: true });
+	let requestObj: object = { availableFunds: true, escrow: true }
+	// temporary check if dashboard // once we integrate router replace this logic to check for if dashboard component or something along these lines
+	if (location.pathname.toLowerCase().startsWith("/wallets")) {
+		requestObj = { availableFunds: true, escrow: true, gasPrices: true }
+	}
+	let set = await new Data().download("sessionSettings", requestObj);
 	if (set && set.tokenDt && !set.tokenDt.startsWith("000")) {
 		const dateNow = new Date().getTime()
 		let tokenDate = null;

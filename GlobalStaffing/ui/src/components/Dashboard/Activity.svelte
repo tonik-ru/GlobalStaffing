@@ -2,7 +2,6 @@
 	import { balanceChange } from '../../services/utilities/stores'
 	import { Progress, Button } from '../../services/elements'
 	import Data from '../../services/utilities/data';
-	import fetch from '../../services/utilities/fetch';
 	import {FormatString} from '../../services/utilities/format';
 	import {hover} from '../../services/utilities/general';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';

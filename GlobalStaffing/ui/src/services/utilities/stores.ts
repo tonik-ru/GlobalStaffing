@@ -20,14 +20,20 @@ export const tokenDate = derived(sessionSettings, $sessionSettings => $sessionSe
 export const themeID = derived(sessionSettings, $sessionSettings => $sessionSettings.theme);
 export const dictVersion = derived(sessionSettings, $sessionSettings => $sessionSettings.dictDt);
 export const accountLocale = derived(sessionSettings, $sessionSettings => {
-    const newObj2 = {
+    const newObj = {
         locale: $sessionSettings.locale,
         currency: $sessionSettings.currency,
         cryptoDefault: $sessionSettings.cryptoDefault,
         decimals: $sessionSettings.decimals,
         currencyFormat: $sessionSettings.currencyFormat,
     }
-    return newObj2;
+    return newObj;
+});
+export const gasInfo = derived(sessionSettings, $sessionSettings => {
+    const newObj = {
+        gasPrices: $sessionSettings.gasPrices,
+    }
+    return newObj;
 });
 export const balanceChange = writable(false);
 
