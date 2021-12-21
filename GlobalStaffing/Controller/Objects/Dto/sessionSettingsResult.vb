@@ -20,6 +20,7 @@
     Public Property availableFunds As Decimal
     Public Property customerList As Dictionary(Of String, Object)
     Public Property pendingInvoices As Integer
+    Public Property gasPrices As List(Of LookupItem)
 
     Public Property customerState As Customer.eActiveStatus
     Public Property systemState As Customer.eActiveStatus
