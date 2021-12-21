@@ -1,5 +1,5 @@
 <script>
-  // import Auth from './Auth.svelte';
+  import Auth from './Auth.svelte';
 </script>
 
-sdafasdfadsf
+<Auth />
