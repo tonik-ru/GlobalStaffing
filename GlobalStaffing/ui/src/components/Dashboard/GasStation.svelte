@@ -39,7 +39,7 @@
   <div class="d-flex flex-row px-2 mp0">
       <div class="d-flex flex-fill shadow-ticket d-flex flex-column bg-white p-4 me-2 cursor-p" on:click={()=> getGas('ETH')}>
           <span class="text-center mfs110 fs-5">
-            <span class="fw-bold">$56.4</span> &nbsp; <span class="muted fw-bold">49 gwei</span>
+            <span class="fw-bold">{FormatString.Currency(999)}</span>&nbsp; <span class="muted fw-bold">49 gwei</span>
           </span>
           <span class="text-center muted mfs90">
             ERC20 Blockchain
@@ -48,7 +48,7 @@
       </div>
       <div  class="d-flex flex-fill shadow-ticket d-flex flex-column bg-white p-4 ms-2 cursor-p" on:click={()=> getGas('BTC')}>
           <span class="text-center mfs110 fs-5">
-            <span class="fw-bold">$56.4</span> &nbsp; <span class="muted fw-bold">96 sat</span>
+            <span class="fw-bold">{FormatString.Currency(569)}</span>&nbsp; <span class="muted fw-bold">96 sat</span>
           </span>
           <span class="text-center muted mfs90">
             Bitcoin Blockchain

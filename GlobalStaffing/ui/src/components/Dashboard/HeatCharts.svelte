@@ -6,7 +6,6 @@
 
   export let chartData;
 
-  let chartOptions = {title: 'Prices', height: 400};
   let ref;
 
   const theme = {
@@ -24,7 +23,7 @@
   };
 
   const options = {
-      chart: chartOptions,
+      chart: {},
       xAxis: {
         title: 'Hour',
       },
@@ -47,27 +46,23 @@
     
     if(ref && chartData){
       let el = ref;
-      
+
+      let chartOptions = {title: chartData.title, height: 400};
+      options.chart = chartOptions;
+
       const data = {
         categories: {
               x: chartData.x,
               y: chartData.y,
           },
         series: [
-          // chartData.series1,
-          // chartData.series2,
-          // chartData.series3,
-          // chartData.series4,
-          // chartData.series5,
-          // chartData.series6,
-          // chartData.series7,
-          [3, 4, 5, 6],
-          [33, 34, 35, 3],
-          [13, 14, 15, 16],
-          [3, 4, 51, 61],
-          [3, 4, 51, 16],
-          [3, 14, 51, 66],
-          [3, 4, 15, 62],
+          chartData.series1,
+          chartData.series2,
+          chartData.series3,
+          chartData.series4,
+          chartData.series5,
+          chartData.series6,
+          chartData.series7,
         ],
       }
       const chart = new HeatmapChart({el, data, options});
@@ -78,7 +73,11 @@
 </script>
 
 <div class='editModuleBody'>
-  <h2 class='mSleek_title'>Average Transaction Price</h2>
+  <h2 class='chart-title'>Average Transaction Price</h2>
   <div bind:this={ref} style="min-height:400px;"></div>
 
 </div>
+
+<style>
+  .chart-title { line-height: 23px; font-size: 23px; text-align: center; margin-bottom: 25px; font-weight: 600; display: inline-block; margin: 0; }
+</style>
