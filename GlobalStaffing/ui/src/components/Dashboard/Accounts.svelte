@@ -191,10 +191,10 @@
         unmaskTmr = setTimeout(()=>  {
             if (balanceFilterAmount) {
                 balanceFilter = true;
-                saveFilters();
             } else {
                 balanceFilter = false;
             }
+            saveFilters();
         },50);
          
     }
