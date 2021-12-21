@@ -196,6 +196,8 @@ export class Gas {
         if (request.ok) {
             let gas = await request.json();
             return gas;
+        }else {
+            return undefined;
         }
     }
 }
