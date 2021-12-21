@@ -27,6 +27,7 @@ export const getSessionSettings = async (type?) => {
 		} else {
 			tokenDate = new Date(set.tokenDt).getTime();
 		}
+		
 		let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 		if (resultInMinutes < 3 && resultInMinutes > 0) {
 			await refreshToken();
@@ -44,12 +45,21 @@ export const getSessionSettings = async (type?) => {
 			balanceChange.update(value => value = true);
 		}
 	} else if (set && set.tokenDt && set.tokenDt.startsWith("000")) {
-		if (sessionRetry == 0) {
-			await getToken();
-			sessionRetry = 1;
+		let sid = storage.get("sid");
+		
+		if (sid && sid != "undefined") {
+			storage.remove("sid");
+			storage.deleteCookie("sid");
+			userLogoff();
 		} else {
-			alert("Could not create a user session. Please contact our support.")
+			await getToken();
 		}
+		// if (sessionRetry == 0) {
+		// 	await refreshToken();
+		// 	sessionRetry = 1;
+		// } else {
+		// 	alert("Could not create a user session. Please contact our support.")
+		// }
 	}
 	sessionSettings.update(value => value = set);
 	return set;

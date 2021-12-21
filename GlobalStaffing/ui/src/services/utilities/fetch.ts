@@ -38,7 +38,7 @@ export const getToken = async () => {
 
 class Fetch {
     async handleSessionID() {
-        if (location.pathname.toLowerCase().startsWith("/login")) return;
+        // if (location.pathname.toLowerCase().startsWith("/login")) return;
         
         let sid;
         let forceGetSid = false;
@@ -59,15 +59,16 @@ class Fetch {
         }
     }
 
-    static _config(config : RequestInit ={}){
+    static _config(config: RequestInit = {}) {
+        let sid = ""
+        if (window["sid"]) {
+            sid = window["sid"];
+        }
         let _config : RequestInit = { // setting default values here
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
             credentials: 'same-origin', // include, *same-origin, omit
-            headers: {
-                'Content-Type': 'application/json',
-                'sid': window["sid"]
-            },
+            headers: sid ? { 'Content-Type': 'application/json', 'sid': sid } : {'Content-Type': 'application/json'},
             redirect: 'follow', // manual, *follow, error
             referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
             //body: "" // body data type must match "Content-Type" header
@@ -172,6 +173,7 @@ function findObjectByType(obj, newObj) {
 
 export const refreshToken = async () => {
     try {
+        
         let url = handleURL("refreshToken");
         let currentSid;
         if (window["sid"]) {
@@ -226,7 +228,7 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
         clearInterval(expireTmr);
         expireSession();
     }
-    
+
     if (!silent) {
         fullPageLoader();
     }
