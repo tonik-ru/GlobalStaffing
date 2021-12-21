@@ -7,16 +7,17 @@
 	import {hover} from '../../services/utilities/general';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
     import {Transactions, AccountsInterface} from './services'
+    import GasStation from './GasStation.svelte';
 
     const core = new Transactions;
 	let data = new Data();
 
-	core.dashboardRecentTransactions();
+	core.dashboardRecentTransactions(); 
 
     $: if ($balanceChange) {
         core.dashboardRecentTransactions();
     }
-    
+
     let showMoreTransactions = false;
     const openTransactions = async () => {
         let menus = await data.get("bbMenus");
@@ -116,6 +117,9 @@
     {:else}
         <ActivityLoader/>
     {/if}
+    
+    <!-- <GasStation /> -->
+
 </div>
 
 <style>
