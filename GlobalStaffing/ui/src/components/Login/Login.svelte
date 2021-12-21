@@ -22,12 +22,12 @@
 		await loadState(registerQuery);
 
 		/* LOAD STATES */
-		// redirect back to default if login state is 200
 		
 		if (!$LoginInterface.screens.invite) {
-			if ( $accountInformation.loginStatus === 200) {
+			if ( $accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
+				// redirect back to dashboard if login state is 200
 				location.replace("/")
-			} else if ($accountInformation.loginStatus > 0) {
+			} else if ($accountInformation.loginStatus > 0 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 				// cases: customer switch
 				core.waitingUI();
 				core.userLogin();
@@ -35,6 +35,15 @@
 				// reopen KYC form if kyc level not 0
 				core.waitingUI();
 				core.userLogin();
+			} else if ($accountInformation.systemState == 2) {
+				// todo: show error on the login page and login form
+				core.waitingUI();
+				alert("System Offline");
+			} else {
+				if ($accountInformation.customerState == 2) {
+					core.waitingUI();
+					alert("Account is locked/hold");
+				}
 			}
 		}
 	
@@ -97,8 +106,7 @@
 							<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
 							<span class="db w100 fs120 t-6 text-center mb-2">Session expired</span>
 							<span class="db text-center mb-3">Your session has expired due to inactivity.</span>
-							<Button text={_.GetLabel("login")} validate="_login" kind="primary" size="xl" className="w100 mb-2" onClick={expirationLogin} />
-							<Button text="Close" kind="link" size="sm" className="AlignCenter" onClick={()=>window.close()} />
+							<Button text={_.GetLabel("login")} validate="_login" kind="primary" size="xl" className="w100" onClick={expirationLogin} />
 						</div>
 					{:else}
 						<!-- NORMAL LOGIN SCREEN -->

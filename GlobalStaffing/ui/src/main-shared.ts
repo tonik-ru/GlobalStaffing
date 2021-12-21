@@ -82,7 +82,7 @@ export const handleInit = async () => {
 		console.log("dates match")
 		await _.LoadLanguage(false);
 	} else {
-		if (settings.dictDt) {
+		if (settings && settings.dictDt) {
 			storage.set("dictDt", settings.dictDt);
 		}
 		console.log("downloading dictionary");

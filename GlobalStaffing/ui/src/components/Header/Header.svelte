@@ -70,8 +70,17 @@
 
 	let thdr = document.getElementById("thdr");
 	if(thdr) thdr.remove();
-	
+
+	/* HELLO BAR CASE
+	todo:
+	if ($accountInformation.systemState == 3) => show hello bar error saying their account is view only // aka annoying error
+
+	*/
+
+
 </script>
+
+
 
 <div id="bbHeader" class="container-fluid p0 m0 w100">
 	{#if menus}

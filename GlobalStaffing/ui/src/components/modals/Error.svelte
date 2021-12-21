@@ -9,6 +9,7 @@
     export let width=800;
 
     let systemError = false;
+    let securityError = false;
     //let multiSEData = undefined;
     
     if (data && data.length > 0 && data[0].ID) {
@@ -18,7 +19,6 @@
         } else {
             systemError = true;
         }
-
     }
 
     if (!systemError && data["errors"] && data["errors"].length == 1) {
@@ -28,6 +28,12 @@
             title = "Error Occurred";
             text = data["errors"][0].Value;
         }
+    }
+
+    if (data["Message"]) {
+        securityError = true;
+        title = "Error Occurred";
+        text = data["Message"];
     }
 
 

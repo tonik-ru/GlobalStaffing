@@ -7,12 +7,14 @@ export const accountInformation = derived(sessionSettings, $sessionSettings => {
         availableFunds: $sessionSettings.availableFunds,
         escrow: $sessionSettings.escrow,
         customerName: $sessionSettings.customerName,
+        customerState: $sessionSettings.customerState,
         firstName: $sessionSettings.firstName,
         isLoggedIn: $sessionSettings.isLoggedIn,
         isSuperUser: $sessionSettings.isSuperUser,
         isMasterUser: $sessionSettings.isMasterUser,
         kycLevel: $sessionSettings.kycLevel,
         loginStatus: $sessionSettings.loginStatus,
+        systemState: $sessionSettings.systemState,
     }
     return newObj;
 });
