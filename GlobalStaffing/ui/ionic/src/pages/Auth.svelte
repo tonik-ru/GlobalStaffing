@@ -5,10 +5,10 @@
     import KYCForm from '../components/KYCForm.svelte';
 
 	import _ from '../../../src/services/utilities/languages';
-	import {src} from '../../../src/services/utilities/general';
-	// import {accountInformation, themeID} from '../../../src/services/utilities/stores';
+	import {removeURLQuery} from '../../../src/services/utilities/general';
+	import {accountInformation, themeID} from '../../../src/services/utilities/stores';
 
-	// import {userLogoff, Login, LoginInterface, loginScreen, loginState} from '../../../src/components/Login/services';
+	import {userLogoff} from '../../../src/components/Login/services';
 
 	console.log('test13');
     // const core = new Login;
