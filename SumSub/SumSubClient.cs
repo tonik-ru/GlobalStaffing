@@ -251,7 +251,7 @@ namespace SumSub
         {
             return Task.Run(async () =>
             {
-                var response = await SendPost($"/resources/accessTokens?userId={userId}&levelName={levelName}&ttlInSecs=600'",
+                var response = await SendPost($"/resources/accessTokens?userId={HttpUtility.UrlEncode(userId)}&levelName={levelName}&ttlInSecs=600",
                     new HttpRequestMessage()).ConfigureAwait(false);
 
                 return JsonConvert.DeserializeObject<AccessToken>(ContentToString(response.Content));
