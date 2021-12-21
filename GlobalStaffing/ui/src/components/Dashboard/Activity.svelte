@@ -117,7 +117,7 @@
         <ActivityLoader/>
     {/if}
     
-    <!-- <GasStation /> -->
+    <GasStation />
 
 </div>
 
