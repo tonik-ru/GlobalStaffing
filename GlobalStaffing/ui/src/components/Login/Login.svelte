@@ -93,7 +93,7 @@
 				<div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
 					<!-- SESSION EXPIRED MESSAGE -->
 					{#if sessionExpired}
-						<div class="bg-white w100 b-r p-3 mb-3 ss">
+						<div class="bg-white w100 b-r p-4 mb-3 ss">
 							<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
 							<span class="db w100 fs120 t-6 text-center mb-2">Session expired</span>
 							<span class="db text-center mb-3">Your session has expired due to inactivity.</span>

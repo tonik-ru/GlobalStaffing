@@ -38,6 +38,7 @@ export const getToken = async () => {
 
 class Fetch {
     async handleSessionID() {
+        // commented-out because a vistor now gets sid too // observer for a while before removing
         // if (location.pathname.toLowerCase().startsWith("/login")) return;
         
         let sid;
@@ -141,35 +142,6 @@ class Fetch {
     }
 }
 
-function mapData(data) {
-    if (data) {
-        let params = typeof data == 'string' ? data : Object.keys(data).map(
-            function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
-        ).join('&');
-        return params;
-    } else { return ""}
-}
-
-function findObjectByType(obj, newObj) {
-    if (obj == null) return;
-    let a = Object.entries(obj);
-    let b = newObj != undefined ? Object.entries(newObj) : [];
-    for(let i in a){
-        if(a[i][1] != null && typeof a[i][1] == 'object'){
-            findObjectByType(a[i][1], b[i][1]);			
-        } else if(a[i][1] != null && typeof a[i][1] != 'object'){
-            if (obj["status"] == undefined) break;
-            if (b[i] != undefined && b[i][1] != undefined) {
-                if (a[i][1] !== b[i][1]  || a.length != b.length) {
-                    if (newObj["status"] != 4 && newObj["status"] != 2) { // not deleted and not new
-                        newObj["status"] = 3;
-                        break;
-                    }
-                } 
-            }
-        }
-    }
-}
 
 export const refreshToken = async () => {
     try {
@@ -217,12 +189,6 @@ export const expireSession = () => {
 	});
 }
 
-const redirectToLogin = () => {
-    if (!location.pathname.toLowerCase().startsWith("/login")) {
-        location.replace("/login");
-    }
-}
-
 const runFetch = async (actionName, config, silent: boolean = false) => {
     if (!actionName.toLowerCase().endsWith("sessionsettings") && !actionName.toLowerCase().endsWith("refreshtoken") && !actionName.toLowerCase().endsWith("gettoken") && !location.pathname.toLowerCase().startsWith("/login")) {
         clearInterval(expireTmr);
@@ -261,6 +227,12 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
     return run
 }
 
+const redirectToLogin = () => {
+    if (!location.pathname.toLowerCase().startsWith("/login")) {
+        location.replace("/login");
+    }
+}
+
 function compareObjects(newArray, initialArray) {
     /* Public Enum eStatus
         Invalid = 0
@@ -292,6 +264,34 @@ function compareObjects(newArray, initialArray) {
         }
     }
     return newArray;
+}
+function findObjectByType(obj, newObj) {
+    if (obj == null) return;
+    let a = Object.entries(obj);
+    let b = newObj != undefined ? Object.entries(newObj) : [];
+    for(let i in a){
+        if(a[i][1] != null && typeof a[i][1] == 'object'){
+            findObjectByType(a[i][1], b[i][1]);			
+        } else if(a[i][1] != null && typeof a[i][1] != 'object'){
+            if (obj["status"] == undefined) break;
+            if (b[i] != undefined && b[i][1] != undefined) {
+                if (a[i][1] !== b[i][1]  || a.length != b.length) {
+                    if (newObj["status"] != 4 && newObj["status"] != 2) { // not deleted and not new
+                        newObj["status"] = 3;
+                        break;
+                    }
+                } 
+            }
+        }
+    }
+}
+function mapData(data) {
+    if (data) {
+        let params = typeof data == 'string' ? data : Object.keys(data).map(
+            function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
+        ).join('&');
+        return params;
+    } else { return ""}
 }
 
 export default new Fetch();

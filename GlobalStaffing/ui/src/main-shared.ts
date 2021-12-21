@@ -7,7 +7,6 @@ import { clearSession, userLogoff } from './components/Login/services'
 
 let firstLoad = true;
 let storage = new Storage();
-// let sessionRetry = 0;
 
 export const getSessionSettings = async (type?) => {
 	let prevSet = await new Data().get("sessionSettings");
@@ -45,10 +44,11 @@ export const getSessionSettings = async (type?) => {
 				await refreshToken();
 			}
 		}
-		// pass balance change store
+
 		if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
 			balanceChange.update(value => value = true);
 		}
+
 	} else if (set && set.tokenDt && set.tokenDt.startsWith("000")) {
 		let sid = storage.get("sid");
 		
@@ -59,12 +59,6 @@ export const getSessionSettings = async (type?) => {
 		} else {
 			await getToken();
 		}
-		// if (sessionRetry == 0) {
-		// 	await refreshToken();
-		// 	sessionRetry = 1;
-		// } else {
-		// 	alert("Could not create a user session. Please contact our support.")
-		// }
 	}
 	sessionSettings.update(value => value = set);
 	return set;
