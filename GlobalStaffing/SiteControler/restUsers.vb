@@ -101,7 +101,7 @@ Public Class restUsers
                 Dim inviteID As Integer = 0
                 If String.IsNullOrWhiteSpace(req.inviteData) = False Then
                     Try
-                        inviteData = Split(Common.Decrypt(req.inviteData), ",")
+                        inviteData = Split(Common.Decrypt(HttpUtility.UrlDecode(req.inviteData)), ",")
 
                         Dim sessionInviteData As DataTable = SessionBasket.SessionData("inviteData")
                         If sessionInviteData IsNot Nothing AndAlso sessionInviteData.Rows(0)("id") = inviteData(1) Then

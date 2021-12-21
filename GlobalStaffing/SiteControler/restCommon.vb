@@ -134,19 +134,17 @@ Public Class restCommon
             End If
 
             output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
-
-            Try
-                Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
-                If String.IsNullOrEmpty(sid) = False Then
-                    Dim parts As String() = Split(Common.Decrypt(sid), "~")
-                    Dim dt = CDate(parts(0))
-                    output.tokenDt = dt.ToUniversalTime
-                End If
-            Catch
-            End Try
-
-
         End If
+
+        Try
+            Dim sid As String = Web.HttpContext.Current.Request.Headers("sid")
+            If String.IsNullOrEmpty(sid) = False Then
+                Dim parts As String() = Split(Common.Decrypt(sid), "~")
+                Dim dt = CDate(parts(0))
+                output.tokenDt = dt.ToUniversalTime
+            End If
+        Catch ex As Exception
+        End Try
 
         If U IsNot Nothing Then
             If U.ResetPassRequired Then
