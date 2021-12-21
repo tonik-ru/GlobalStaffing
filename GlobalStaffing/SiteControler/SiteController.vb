@@ -871,7 +871,7 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveKYC(<FromBody> req As kycView1) As HttpResponseMessage
         Return restUsers.SaveKYC(Request, req)
     End Function
