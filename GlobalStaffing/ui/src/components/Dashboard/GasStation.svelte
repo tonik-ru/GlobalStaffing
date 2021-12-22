@@ -8,7 +8,7 @@
     
   const gas = new Gas;
 
-  let active = false;
+  let activeModal = false;
   let modalComponent;
   let gasData = null;
   let ERC20unit = null;
@@ -48,8 +48,8 @@
   }
 
   const openModal = () => {
-    active = !active;
-    if (active) {
+    activeModal = !activeModal;
+    if (activeModal) {
         import('../elements/Modal.svelte').then(component => {
             modalComponent = component.default;
         });
@@ -102,11 +102,9 @@
 </div>
 
 
-{#if active && modalComponent}
-    <svelte:component this={modalComponent} bind:open={active} width=700 kind="crystal" message singleAction >
-        <div class="">
-           <HeatCharts bind:chartData={gasData} />
-        </div>
+{#if activeModal && modalComponent}
+    <svelte:component this={modalComponent} bind:open={activeModal} width=700 kind="crystal" message singleAction >
+        <HeatCharts bind:chartData={gasData} />
     </svelte:component>
 {/if}
 
