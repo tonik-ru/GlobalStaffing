@@ -9,20 +9,20 @@
   let ref;
 
   const theme = {
-      series: {
-          startColor: "#CCCDCF",
-          endColor: "#11181D",
-          borderWidth: 1,
-          borderColor: '#ffffff',
-          select: {
-              color: '#fff',
-              borderWidth: 2,
-              borderColor: '#80CEE1',
-          }
-      }
+      // series: {
+      //     startColor: "#CCCDCF",
+      //     endColor: "#11181D",
+      //     borderWidth: 1,
+      //     borderColor: '#ffffff',
+      //     select: {
+      //         color: '#fff',
+      //         borderWidth: 2,
+      //         borderColor: '#80CEE1',
+      //     }
+      // }
   };
 
-  const options = {
+  let options = {
       chart: {},
       xAxis: {
         title: 'Hour',
@@ -34,9 +34,9 @@
         formatter: (value) => `${value}`,
       },
       theme,
-      legend: {
-          align: 'bottom',
-      },
+      // legend: {
+      //     align: 'bottom',
+      // },
       series: {
         dataLabels: { visible: true }
       },
@@ -47,7 +47,7 @@
     if(ref && chartData){
       let el = ref;
 
-      let chartOptions = {title: chartData.title, height: 400};
+      let chartOptions = {title: chartData.title, height: 400 };
       options.chart = chartOptions;
 
       const data = {

@@ -59,25 +59,25 @@
 </script>
 
 <div class="d-flex flex-column mt-5 gap-2 mb-4 bg-lightgrey">
-  <span class="flex-break fs-4 fw-bold mt-3 ms-2 mms-0">Gas Station</span>
-  <span class="flex-break fs-6 muted ms-2 fw-600 mms-0">Blockchain Gas Prices</span>
+  <span class="flex-break t-6 mb-1 dt w100">Gas Station</span>
+  <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span>
 
   {#if ERC20usdc && BTCusdc}
-  <div class="d-flex flex-row px-2 mp0">
-      <div class="d-flex flex-fill shadow-ticket d-flex flex-column bg-white p-4 me-2 cursor-p" on:click={()=> getGas('ETH')}>
-          <span class="text-center mfs110 fs-5">
+  <div class="d-flex flex-row mp0 mb-3">
+      <div class="d-flex flex-fill ss b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" on:click={()=> getGas('ETH')}>
+          <span class="text-center mfs110 fs100">
             <span class="fw-bold">{ERC20usdc}</span>&nbsp; <span class="muted fw-bold">{ERC20unit}</span>
           </span>
-          <span class="text-center muted mfs90">
+          <span class="text-center muted fs80">
             ERC20 Blockchain
           </span>
 
       </div>
-      <div  class="d-flex flex-fill shadow-ticket d-flex flex-column bg-white p-4 ms-2 cursor-p" on:click={()=> getGas('BTC')}>
-          <span class="text-center mfs110 fs-5">
+      <div  class="d-flex flex-fill ss b-r d-flex flex-column bg-white p-4 ms-2 cursor-p h-primary" on:click={()=> getGas('BTC')}>
+          <span class="text-center mfs110 fs100">
             <span class="fw-bold">{BTCusdc}</span>&nbsp; <span class="muted fw-bold">{BTCunit}</span>
           </span>
-          <span class="text-center muted mfs90">
+          <span class="text-center muted fs80">
             Bitcoin Blockchain
           </span>
       </div>
@@ -85,12 +85,12 @@
   {:else}
     <ActivityLoader/>
   {/if}
-  <span class="flex-break fs-6 muted ms-2 mt-5 fw-600 mms-0">Escrow Account</span>
+  <span class="flex-break t-6 mb-1 dt w100 muted fs90">Your Gas Account</span>
 
-  <div class="d-flex flex-row px-2 mp0">
-      <div class="col shadow-ticket d-flex justify-content-between bg-white p-3">
-          <span class="d-flex">
-            Your Account Balance: <span class="fw-bold"> &nbsp; {FormatString.Currency($accountInformation.escrow)}</span>
+  <div class="d-flex flex-row mp0">
+      <div class="col ss b-r d-flex justify-content-between bg-white p-3">
+          <span class="d-flex align-items-center">
+            <span class="muted fs80 lh-1">Balance: </span><span class="t-6"> &nbsp; {FormatString.Currency($accountInformation.escrow)}</span>
           </span>
           <span class="d-flex">
             <a href='/Billing' class='btn btn-xxxs round btn-default fr mmt--1'>Manage</a>
