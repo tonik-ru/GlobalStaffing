@@ -66,12 +66,9 @@
     {#if $LoginInterface.states.login && !$LoginInterface.objects.loginObj && !$LoginInterface.states.reset}
         {#if sessionExpired}
 			<LoginForm />
-			test1
         {:else}
 			{#if !$accountInformation.isLoggedIn}
-				test2
 			{:else}
-				test3
 			{/if}
         {/if}
     {/if}
