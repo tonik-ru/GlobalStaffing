@@ -90,6 +90,7 @@ Public Class restCommon
         Dim output As New sessionSettingsResult
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim U = SessionBasket.CurrentVisitor.User
+
         If ActiveCustomer IsNot Nothing Then
             output.cryptoDefault = ActiveCustomer.coinCode & "-" & If(ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
             output.currency = ActiveCustomer.fiatCode & "-"
@@ -112,12 +113,15 @@ Public Class restCommon
                 output.approvals = siteUsers.GetTransactionApprovals
             End If
             If req.gasPrices Then
-                Dim list As New List(Of LookupItem)
-                list.Add(New LookupItem() With {.ID = "gasPriceERC20usdc", .Value = FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast))})
-                list.Add(New LookupItem() With {.ID = "gasPriceERC20unit", .Value = GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei"})
-                list.Add(New LookupItem() With {.ID = "gasPriceBTCusdc", .Value = FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast))})
-                list.Add(New LookupItem() With {.ID = "gasPriceBTCunit", .Value = GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat"})
-                output.gasPrices = list
+                Try
+                    Dim list As New List(Of LookupItem)
+                    list.Add(New LookupItem() With {.ID = "gasPriceERC20usdc", .Value = FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast))})
+                    list.Add(New LookupItem() With {.ID = "gasPriceERC20unit", .Value = GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei"})
+                    list.Add(New LookupItem() With {.ID = "gasPriceBTCusdc", .Value = FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast))})
+                    list.Add(New LookupItem() With {.ID = "gasPriceBTCunit", .Value = GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat"})
+                    output.gasPrices = list
+                Catch ex As Exception
+                End Try
             End If
             If req.customers Then
                 output.customerList = CustomerList(SessionBasket.CurrentVisitor.Customers)
@@ -179,8 +183,6 @@ Public Class restCommon
         output.theme = SessionBasket.CurrentTheme("").ID
         output.dictDt = LabelMgr.DictionaryDate
         output.systemState = SessionBasket.SystemState
-
-
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

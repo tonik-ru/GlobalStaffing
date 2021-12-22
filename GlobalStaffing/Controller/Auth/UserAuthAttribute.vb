@@ -36,23 +36,19 @@ Namespace Controller.Auth
             If SessionBasket.SystemState = Customer.eActiveStatus.Active OrElse ActiveUser.SuperUser Then
                 points.Add("system")
 
-                If ActiveCustomer Is Nothing OrElse ActiveCustomer.ActiveStatus = Customer.eActiveStatus.Active OrElse ActiveUser.SuperUser Then
-                    points.Add("customer")
-                ElseIf ActiveCustomer Is Nothing OrElse ActiveCustomer.ActiveStatus = Customer.eActiveStatus.ViewOnly OrElse ActiveUser.SuperUser Then
-                    points.Add("viewCustomer")
-                End If
+                points.Add("customer")
+                points.Add("viewCustomer")
             End If
-            If ActiveUser.KYCBlockLevel = 0 Then
-                points.Add("kycUser")
-
-                If ActiveCustomer Is Nothing OrElse (ActiveCustomer.kycBlockLevel = 0 AndAlso ActiveCustomer.KYCMasterUserBlock = 0) Then
-                    points.Add("kycCustomer")
-                End If
-
-                If ActiveUser.SuperUser Then
-                    points.Add("superUser")
-                End If
+            'If ActiveUser.KYCBlockLevel = 0 Then
+            points.Add("kycUser")
+            If ActiveCustomer Is Nothing OrElse (ActiveCustomer.kycBlockLevel = 0 AndAlso ActiveCustomer.KYCMasterUserBlock = 0) Then
+                points.Add("kycCustomer")
             End If
+
+            If ActiveUser.SuperUser Then
+                points.Add("superUser")
+            End If
+            'End If
 
             Dim sessId As String = Web.HttpContext.Current.Request.Headers("sid")
 

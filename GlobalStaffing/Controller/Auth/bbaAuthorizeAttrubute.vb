@@ -48,6 +48,8 @@ Namespace Controller.Auth
                         errText = "KYC Block"
                     ElseIf p.IsInRole("kycCustomer") = False Then
                         errText = "Account KYC Block"
+                    ElseIf p.IsInRole("customer") = False Then
+                        errText = "Account is in view only state"
                     Else
                         errText = "unauthorized route"
                     End If
