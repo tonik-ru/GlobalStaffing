@@ -204,8 +204,8 @@ Public Class Customer
             .MaxEthGasPrice = Common.ConvertDecimal(R("maxEthGasPrice"))
             .DefaultLanguage = If(R("language").ToString = "", "en", R("language").ToString)
             .BusinessAccountType = Common.ConvertInteger(R("businessAccountType"))
-            .MerchantApiKey = Common.ConvertInteger(R("MerchantApiKey"))
-            .MerchantApiSecret = Common.ConvertInteger(R("MerchantApiSecret"))
+            .MerchantApiKey = Common.ConvertString(R("MerchantApiKey"))
+            .MerchantApiSecret = Common.ConvertString(R("MerchantApiSecret"))
             .RunBatch = Common.ConvertBoolean(R("runBatch"))
 
 

@@ -1602,7 +1602,7 @@
 
     function merchNewApi() {
         executePost({
-            send: [{ action: "merchNewApi" }],
+            send: [{ action: "generateMerchantAPI" }],
             data: "",
             success: [{ "merchAPIReturn": "data" }]
         });

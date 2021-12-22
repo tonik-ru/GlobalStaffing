@@ -626,6 +626,9 @@ Public Class restSettings
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@MerchantApiKey", ActiveCustomer.MerchantApiKey))
+            params.Add(New SqlParameter("@merchantApiSecret", ActiveCustomer.MerchantApiSecret))
+
             params.Add(New SqlParameter("@versionStamp", ActiveCustomer.TimeStamp))
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
