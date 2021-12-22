@@ -66,7 +66,7 @@
   <div class="d-flex flex-row mp0 mb-3">
       <div class="d-flex flex-fill ss b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" on:click={()=> getGas('ETH')}>
           <span class="text-center mfs110 fs100">
-            <span class="fw-bold">{ERC20usdc}</span>&nbsp; <span class="muted fw-bold">{ERC20unit}</span>
+            <span class="t-6">{ERC20usdc}</span>&nbsp; <span class="muted t-4">{ERC20unit}</span>
           </span>
           <span class="text-center muted fs80">
             ERC20 Blockchain
@@ -75,7 +75,7 @@
       </div>
       <div  class="d-flex flex-fill ss b-r d-flex flex-column bg-white p-4 ms-2 cursor-p h-primary" on:click={()=> getGas('BTC')}>
           <span class="text-center mfs110 fs100">
-            <span class="fw-bold">{BTCusdc}</span>&nbsp; <span class="muted fw-bold">{BTCunit}</span>
+            <span class="t-6">{BTCusdc}</span>&nbsp; <span class="muted t-4">{BTCunit}</span>
           </span>
           <span class="text-center muted fs80">
             Bitcoin Blockchain

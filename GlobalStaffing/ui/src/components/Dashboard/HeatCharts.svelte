@@ -2,7 +2,6 @@
   import { HeatmapChart } from '@toast-ui/chart';
   import '@toast-ui/chart/dist/toastui-chart.min.css';
   import { onMount } from 'svelte';
-  import { device } from '../../services/utilities/general';
 
   export let chartData;
 

@@ -26,6 +26,7 @@
 		if (!$LoginInterface.screens.invite) {
 			if ( $accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 				// redirect back to dashboard if login state is 200
+				core.waitingUI();
 				location.replace("/")
 			} else if ($accountInformation.loginStatus > 0 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 				// cases: customer switch
