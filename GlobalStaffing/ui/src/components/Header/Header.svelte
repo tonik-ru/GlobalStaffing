@@ -118,7 +118,7 @@
 									{#if menus["Gift Cards"]}
 										<a href="{menus["Gift Cards"]}">Gift Cards</a>
 									{/if}
-									{#if $accountInformation.isMasterUser}
+									{#if menus["New Customer"] || menus["Compliance"] || menus["Reserves"] || menus["Exchanges"] || menus["Blocked IPs"] || menus["Reports"] || menus["Cashflow"]}
 										<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "backoffice"} data-id="backoffice">Backoffice</a>
 									{/if}
 

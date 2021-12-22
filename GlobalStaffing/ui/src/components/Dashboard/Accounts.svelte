@@ -347,13 +347,15 @@
                             <span class="gs_cm_item" class:active={filterredAssets.length > 0 && filterredAssets.includes(asset)} on:click={()=> filterAsset(asset)} >{asset}</span>
                         {/each}
     
-                        <Label text="By Balance" className="px-3 mt-3" />
+                        <Label text="Filter By Balance" className="px-3 mt-3" />
                         
-                        <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span>
-                        <div class="d-flex flex-row gap-2 px-3 mt-2">
+                        <div class="d-flex flex-row gap-2 px-3 mt-2 mb-2">
                             <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
                             <Input size="sm" className="w100" format="currency" placeholder="Amount..." bind:valueUnmasked={balanceFilterAmount} bind:this={balanceFilterRef} onInput={handleBalanceFilter} />
                         </div>
+
+                        <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span>
+                        
                         <Checkbox text="Remember Filters" className="AlignCenter mt-3" size="sm" on:checked={saveFilters} bind:checked={rememberFilter} />
                     </Context>
                     <Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? "active": ""}" icon="settings" iconSize="xxs" onClick={enableSortable} />
