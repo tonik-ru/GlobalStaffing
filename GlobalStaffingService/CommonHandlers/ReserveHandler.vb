@@ -179,11 +179,11 @@ Public Class ReserveHandler
 
         For Each p In pools
             Try
-                If Not p.ReserveRules.Any() Then Continue For
-
                 If Not isForced Then
                     Await RefreshBalances(p).ConfigureAwait(False)
                 End If
+
+                If Not p.ReserveRules.Any() Then Continue For
 
                 Dim transferReqToMasterWallet = New List(Of WalletTransferRequest)()
 
