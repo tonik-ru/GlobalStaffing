@@ -181,11 +181,11 @@ Public Class ReserveHandler
             Try
                 If Not p.ReserveRules.Any() Then Continue For
 
-                Dim transferReqToMasterWallet = New List(Of WalletTransferRequest)()
-
                 If Not isForced Then
                     Await RefreshBalances(p).ConfigureAwait(False)
                 End If
+
+                Dim transferReqToMasterWallet = New List(Of WalletTransferRequest)()
 
                 For Each r In p.ReserveRules
                     Dim convReq = Await GetTransferRequestsToMasterWallet(p, r)
