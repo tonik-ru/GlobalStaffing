@@ -6,6 +6,7 @@ import replace from '@rollup/plugin-replace';
 const aliases = getAliases();
 const preprocess = require('svelte-preprocess')
 
+const production = !process.env.ROLLUP_WATCH;
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -13,6 +14,7 @@ export default defineConfig({
     svelte({ preprocess: preprocess() }), 
     replace({
       'process.env.DEVICE': JSON.stringify('mobile'),
+      'process.env.PRODUCTION': production
     })],
   publicDir: './assets/',
   build: {
