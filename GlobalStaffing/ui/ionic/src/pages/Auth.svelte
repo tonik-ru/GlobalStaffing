@@ -63,16 +63,37 @@
 	}
 
 </script>
-<!-- {#if $LoginInterface.screens.login}
-    {#if $LoginInterface.states.login && !$LoginInterface.objects.loginObj && !$LoginInterface.states.reset}
-        {#if sessionExpired}
-			<LoginForm />
-        {:else}
-			{#if !$accountInformation.isLoggedIn}
-			{:else}
-			{/if}
-        {/if}
-    {/if}
-{/if}
 
-<LoginForm /> -->
+<!-- ##################### -->
+
+{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
+	<!-- INVITE ENTRY -->
+	{#if $LoginInterface.screens.invite && $accountInformation.loginStatus == 0}
+	{/if}
+
+	<!-- LOGIN FORM -->
+	{#if $LoginInterface.states.login && !$LoginInterface.objects.loginObj && !$LoginInterface.states.reset}
+	{/if}
+
+	<!-- 2FA -->
+	{#if $LoginInterface.objects.loginObj && $LoginInterface.states.enter2fa}
+	{/if}
+	{#if $LoginInterface.objects.loginObj && $LoginInterface.states.create2fa}
+	{/if}
+
+	<!-- SELECT COMPANY -->
+	{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.states.customers}
+	{/if}
+
+	<!-- SECURITY QUESTIONS -->
+	{#if $LoginInterface.objects.loginObj && $LoginInterface.states.questions}
+	{/if}
+
+	<!-- RESET PASSWORD -->
+	{#if $LoginInterface.states.reset}
+	{/if}
+	{#if $LoginInterface.states.recover}
+	{/if}
+{/if}
+{#if $LoginInterface.screens.register ||  $LoginInterface.screens.kyc}
+{/if}
