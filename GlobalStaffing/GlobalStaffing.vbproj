@@ -1535,6 +1535,7 @@
     <Content Include="ui\src\components\elements\WalletAddress.svelte" />
     <Content Include="ui\src\components\Dashboard\GasStation.svelte" />
     <Content Include="ui\src\components\Dashboard\HeatCharts.svelte" />
+    <Content Include="ui\src\components\modals\ModalHandler.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -1589,8 +1590,10 @@
     <TypeScriptCompile Include="ui\ionic\vite.config.ts" />
     <TypeScriptCompile Include="ui\src\components\Dashboard\services.ts" />
     <TypeScriptCompile Include="ui\src\components\Header\services.ts" />
+    <TypeScriptCompile Include="ui\src\components\Invoices\services.ts" />
     <TypeScriptCompile Include="ui\src\components\loaders\FullpageLoader.ts" />
     <TypeScriptCompile Include="ui\src\components\Login\services.ts" />
+    <TypeScriptCompile Include="ui\src\components\modals\modalHandler.ts" />
     <TypeScriptCompile Include="ui\src\main-shared.ts" />
     <TypeScriptCompile Include="ui\src\services\misc\getCountriesStates.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\data.ts" />

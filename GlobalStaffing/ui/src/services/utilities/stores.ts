@@ -40,25 +40,24 @@ export const gasInfo = derived(sessionSettings, $sessionSettings => {
 export const balanceChange = writable(false);
 
 
-interface storeObject {
+class StoreObject {
     store: any; // select existing writable store
-    object: string; // content/object of a store
+    object?: string; // content/object of a store
     key?: string; // optional key if object of objects
-    value: string | number; // value for selected object/key
+    value: any; // value for selected object/key OR whole object
 }
-export class updateStore implements storeObject {
-    store: any;
-    object: string;
-    key ?: string;
-    value: string | number;
-
+export class UpdateStore extends StoreObject {
 	update = () => {
 		if (this.store != undefined) {
-			this.store.update(value => {
-				if (this.key) {
-					value[this.object][this.key] = this.value;
-				} else {
-					value = value[this.object] = this.value;
+            this.store.update(value => {
+                if (this.object) {
+                    if (this.key) {
+                        value[this.object][this.key] = this.value;
+                    } else {
+                        value = value[this.object] = this.value;
+                    }
+                } else {
+                    value = this.value;
                 }
                 return value;
 			});

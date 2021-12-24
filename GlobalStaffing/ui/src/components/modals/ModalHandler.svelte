@@ -1,0 +1,97 @@
+<!--
+    BBA Modal Handler
+    Developer: Nejc Fleimisch Bezlaj
+    *This component has two different approaches to usage. It can be used to easily trigger a modal box from services/js/ts files.
+    ** One instance is added on App.svelte which serves as a universal modal box component, it is accessed using stores, class to use it is ModalCreate
+        -> This method supports all features, except dispatching into parent component. If you need dispatch, using second approach (described next)
+    *** Second way of using it is by adding it as component into your component <ModalHandler/> and accessing normally using props. Dispatch will work normally.
+-->
+<script type="ts">
+import { onDestroy } from 'svelte';
+
+    import {modalHandler, modalReset} from './modalHandler';
+    import { createEventDispatcher } from 'svelte';
+
+    export let type:string = "";
+    export let open: boolean = false;
+    export let data:any = undefined;
+    export let title : string ="";
+    export let text: string = "";
+    let component;
+
+    $: isInsert = open;
+    
+    const dispatch = createEventDispatcher();
+
+    const importModule = async (type) => {
+        console.log("run type select")
+        switch (type) {
+            case "Modal" || "modal":
+                await import('../elements/Modal.svelte').then(res => {
+                    component = res.default;
+                });
+                break; 
+            case "" || "Empty":
+                await import('../modals/Empty.svelte').then(res => {
+                    component = res.default;
+                });
+                break; 
+            case "Error" || "error":
+                await import('../modals/Error.svelte').then(res => {
+                    component = res.default;
+                });
+                break; 
+            case "Success" || "success":
+                await import('../modals/Success.svelte').then(res => {
+                    component = res.default;
+                });
+                break; 
+            case "PageEmpty" || "pageempty":
+                await import('../modals/PageEmpty.svelte').then(res => {
+                    component = res.default;
+                });
+                break; 
+        }
+    }
+
+    $: if (open || $modalHandler.modalOpen) {
+        importModule(isInsert ? type : $modalHandler.modalType);
+    }
+
+    const handleClose = () => {
+        modalReset();
+    }
+
+    onDestroy(()=> {
+        //alert("asdas")
+    })
+
+</script>
+<!-- MODAL INSERT VERSION -->
+{#if component && open}
+    <svelte:component
+        bind:open={open}
+        this={component}
+        data={data ? data : undefined}
+        title={title ? title : undefined}
+        text={text ? text : undefined}
+        {...$$restProps}
+         on:close={()=> dispatch("close")}
+    >
+        <slot/>
+    </svelte:component>
+{/if}
+
+<!-- MODAL CREATE VERSION -->
+{#if component && $modalHandler.modalOpen}
+    <svelte:component
+        bind:open={$modalHandler.modalOpen}
+        this={component}
+        data={$modalHandler.modalData ? $modalHandler.modalData : undefined}
+        {...$modalHandler.modalProps ? $modalHandler.modalProps : undefined}
+        title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
+        text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
+        on:close={handleClose}
+        on:close={()=> dispatch("close")}
+    />
+{/if}

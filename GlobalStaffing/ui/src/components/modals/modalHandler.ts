@@ -1,0 +1,55 @@
+import { writable } from 'svelte/store';
+
+class ModalInterface {
+    modalType:string = ""; // "" or "Empty", "Error", "Success", "PageEmpty"
+    modalComponent: object = undefined;
+    modalOpen: boolean = false;
+    modalData? = undefined;
+    modalProps? = undefined;
+    modalTitle? : string = "";
+    modalText? :string = "";
+}
+
+
+export class ModalInsert extends ModalInterface {
+    _modalObj: any;
+    insert = () => {
+        this._modalObj = {
+            modalType: this.modalType,
+            modalComponent: this.modalComponent,
+            modalOpen: this.modalOpen,
+            modalData: this.modalData ? this.modalData : undefined,
+            modalProps: this.modalProps ? this.modalProps : undefined,
+            modalTitle: this.modalTitle ? this.modalTitle : undefined,
+            modalText: this.modalText ? this.modalText : undefined,
+        }
+        return this._modalObj;
+    }
+
+}
+
+/*  ModalCreate Handler */
+/*  CALLS UNIVERSAL MODAL COMPONENT WHICH IS ADDED IN APP.SVELTE  */
+/*  Can be used for general modal cases, supports all the features except it can't work with dispatch
+    If you need dispatch feature, use modal handler within your component
+*/
+export const modalHandler = writable({ ...new ModalInterface });
+export class ModalCreate extends ModalInterface {
+    _modalObj: any;
+    create = () => {
+        this._modalObj = {
+            modalType : this.modalType,
+            modalComponent : this.modalComponent,
+            modalOpen : this.modalOpen,
+            modalData : this.modalData ? this.modalData : undefined,
+            modalProps: this.modalProps ? this.modalProps : undefined,
+            modalTitle: this.modalTitle ? this.modalTitle : undefined,
+            modalText: this.modalText ? this.modalText : undefined,
+        }
+
+        modalHandler.update(value => value = this._modalObj);
+    }
+}
+export const modalReset = () => {
+    modalHandler.update(value => value = {...new ModalInterface});
+}

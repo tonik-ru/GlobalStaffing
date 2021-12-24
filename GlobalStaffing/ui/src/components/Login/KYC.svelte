@@ -5,6 +5,7 @@
 	import { createEventDispatcher, onMount } from 'svelte';
 	import Dropzone from "svelte-file-dropzone";
 	import {KYC, KYCInterface, KYCMethods} from './services'
+	import ModalHandler from '../modals/ModalHandler.svelte'
 	
 	export let data = undefined;
 	
@@ -18,15 +19,6 @@
 
 	const core = new KYC;
 	const dispatch = createEventDispatcher();
-
-	// let modalOpen = false;
-	// let modalProps;
-	// let modalComponent;
-	// let modalData = [];
-
-	// let kycData = data && data.data ? data.data : undefined;
-	// let kycLookup = data && data.lookup ? data.lookup : undefined;
-	// let kycDataNew = {...kycData}
 
 	let countries;
 	let states;
@@ -353,13 +345,22 @@
 	</div>
 
 
-{#if $KYCInterface.objects.modal && $KYCInterface.objects.modal.modalOpen}
+<!-- {#if $KYCInterface.objects.modal && $KYCInterface.objects.modal.modalOpen}
 <svelte:component
     bind:open={$KYCInterface.objects.modal.modalOpen}
     this={$KYCInterface.objects.modal.modalComponent ? $KYCInterface.objects.modal.modalComponent : undefined}
     data={$KYCInterface.objects.modal.modalData ? $KYCInterface.objects.modal.modalData : undefined}
     {...$KYCInterface.objects.modal.modalProps ? $KYCInterface.objects.modal.modalProps : undefined}
 />
+{/if} -->
+
+{#if $KYCInterface.objects.modal && $KYCInterface.objects.modal.modalOpen}
+	<ModalHandler
+		bind:open={$KYCInterface.objects.modal.modalOpen}
+		type={$KYCInterface.objects.modal.modalType}
+		data={$KYCInterface.objects.modal.modalData ? $KYCInterface.objects.modal.modalData : undefined}
+		{...$KYCInterface.objects.modal.modalProps ? $KYCInterface.objects.modal.modalProps : undefined}
+	/>
 {/if}
 
 <style>

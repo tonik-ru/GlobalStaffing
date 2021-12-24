@@ -9,16 +9,7 @@
 	export let active = false;
 	export let passAction = null;
 	export let invoiceId = -1;
-	/* Load App Data */
-	/*
-    Invalid = 0
-    Existing = 1
-    NewAdded = 2
-    Updated = 3
-    Deleted = 4
-	*/
 
-	//let getData = writable(null);
 	let workingData = null;
 	let initialData = null; // deep copy of data object to compare at save
 	let selectedClient = null;

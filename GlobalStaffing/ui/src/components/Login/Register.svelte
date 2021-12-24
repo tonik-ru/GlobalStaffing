@@ -3,6 +3,7 @@
 	import {Button, Link, Input, Dropdown, Checkbox, Steps, Phone} from './../../services/elements'
 	import { createEventDispatcher } from 'svelte';
 	import {RegisterInterface, Register} from './services'
+	import ModalHandler from '../modals/ModalHandler.svelte'
 
 	export let query : string = "";
 
@@ -179,7 +180,7 @@
 	</div>
 {/if}
 
-{#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
+<!-- {#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
 <svelte:component
     bind:open={$RegisterInterface.objects.modal.modalOpen}
     this={$RegisterInterface.objects.modal.modalComponent}
@@ -187,8 +188,17 @@
 	on:close={()=> trackDispatch ? dispatch(trackDispatch) : undefined}
     {...$RegisterInterface.objects.modal.modalProps ? $RegisterInterface.objects.modal.modalProps : undefined}
 />
-{/if}
+{/if} -->
 
+{#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
+	<ModalHandler
+		bind:open={$RegisterInterface.objects.modal.modalOpen}
+		type={$RegisterInterface.objects.modal.modalType}
+		data={$RegisterInterface.objects.error ? $RegisterInterface.objects.error : undefined}
+		on:close={()=> trackDispatch ? dispatch(trackDispatch) : undefined}
+		{...$RegisterInterface.objects.modal.modalProps ? $RegisterInterface.objects.modal.modalProps : undefined}
+	/>
+{/if}
 
 
 <style>

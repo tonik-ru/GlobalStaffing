@@ -3,97 +3,30 @@
 	import fetch from '../../services/utilities/fetch'
 	import {FormatString} from '../../services/utilities/format';
 	import {Dates} from '../../services/utilities/Dates';
-	import {Button,Context, DataGrid, Label, Link, Device} from './../../services/elements'
+	import {Button,Context, DataGrid, Label, Link, Device, ModalHandler} from './../../services/elements'
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
 	import { device } from '../../services/utilities/general';
+	import {Invoices, InvoicesInterface} from './services'
+	import { onMount } from 'svelte';
+	import MissingData from '../MissingData.svelte'
 
-/* 
-Public Enum eInvoiceStatus As Integer
-        None = 0
-        Paid = 1
-        NotPaid = 2
-        Expired = 3
-        PartialPaid = 4
-        ExpiredPartialPaid = 5
-    End Enum
-*/
-
+	const invoices = new Invoices;
 	
-	let modalOpen = false;
-	let modalComponent;
+	// let modalOpen = false;
+	// let modalComponent;
 
-	let editInvoice = false;
-	let invoiceId= -1;
-	let missingData;
 	let passAction = undefined;
+
 	$: if (passAction != undefined) {
-		if (passAction == "reload") loadAllInvoices();
+		if (passAction == "reload") invoices.loadInvoices();
 		passAction = undefined;
 	}
 
-	let outgoingInvoices = [];
-	let hasOutgoing = false;
-	let incomingInvoices = [];
-	let hasIncoming = false;
-	async function loadAllInvoices() {
-		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:0});
-		if (response.ok) {
-			let invoicesListData = await response.json();
-			
-			/* temp-remove */
-			//invoicesListData.invoices[0].isOwner = false;
-			/* temp end*/
-
-			if (invoicesListData.invoices != undefined && invoicesListData.invoices.length == 0) {
-				import('../MissingData.svelte').then(res => {
-                    missingData = res.default;
-                });
-			}
-			
-			outgoingInvoices = []; //empty so on edit it doesn't add duplicated
-			incomingInvoices = [];
-			for (let invoice of invoicesListData.invoices) {
-				if (invoice.isOwner) {
-					outgoingInvoices.unshift(invoice);
-					hasOutgoing = true;
-				} else {
-					incomingInvoices.unshift(invoice);
-					hasIncoming = true;
-				}
-			}
-			console.log(invoicesListData);
-		}
-	}
-
-	loadAllInvoices();
-
-	const loadInvoice = (id?) => {
-		invoiceId=id;
-		editInvoice = true;
-	}
-
-	const deleteInvoice = async (id) => {
-		const save = await fetch.SAVEJSON("transactionsSaveInvoiceV2", {id:id, status:4});
-		if (save.ok) {
-			loadAllInvoices();
-		}
-	}
-
-	
-	let pm;
-	const showPaymentMehods = async (id) => {
-		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:id});
-		if (response.ok) {
-			let r = await response.json();
-			pm = r.invoices[0];
-			import('./../elements/Modal.svelte').then(component => {
-				modalComponent = component.default;
-				modalOpen = true;
-			})
-		}
-	}
+	onMount(async ()=> {
+		invoices.loadInvoices();
+	});
 
 	const viewInvoice = (id) => {
 		window.open("/invoice?url=" + id, '_blank');
@@ -119,10 +52,10 @@ Public Enum eInvoiceStatus As Integer
 
 <!-- ##################### -->
 
-<PageTitle title="{!editInvoice ? "Invoices" : (!invoiceId || invoiceId == -1 ? "New Invoice" : "Invoice #" + invoiceId)}">
+<PageTitle title="{!$InvoicesInterface.states.editInvoice ? "Invoices" : (!$InvoicesInterface.states.invoiceID || $InvoicesInterface.states.invoiceID == -1 ? "New Invoice" : "Invoice #" + $InvoicesInterface.states.invoiceID)}">
 	<svelte:fragment slot="button">
-		{#if !editInvoice}
-			<Button text="New Invoice" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={()=>loadInvoice()}/>
+		{#if !$InvoicesInterface.states.editInvoice}
+			<Button text="New Invoice" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={()=>invoices.loadInvoice()}/>
 		{/if}
 	</svelte:fragment>
 </PageTitle>
@@ -130,7 +63,7 @@ Public Enum eInvoiceStatus As Integer
 <div class="container mb-5">
 	
 
-	{#if hasIncoming && incomingInvoices.length > 0 && !editInvoice}
+	{#if $InvoicesInterface.states.hasIncoming && $InvoicesInterface.objects.incomingInvoices.length > 0 && !$InvoicesInterface.states.editInvoice}
 		<h6 class="mb-0 mb-md-3">Received Invoices</h6>
 		<div class="mb-4 dt w100">
 		<DataGrid search>
@@ -144,7 +77,7 @@ Public Enum eInvoiceStatus As Integer
 					<div class="grid-column action"></div>
 				</div>
 			</Device>
-			{#each incomingInvoices as invoice}
+			{#each $InvoicesInterface.objects.incomingInvoices as invoice}
 				<div class="grid-row flex-wrap" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
 					<div class="grid-column mor3 flex-1">
 						<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1"/></Device>
@@ -159,7 +92,7 @@ Public Enum eInvoiceStatus As Integer
 					</div>
 					<div class="grid-column mor5 flex-1">
 						<Device type="mobile"><Label text="Status" className="fs80 my-1"/></Device>
-						<Link kind="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
+						<Link kind="default" className="db fl cb" onClick={()=>invoices.showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
 					</div>
 					<div class="grid-column action">
 						<div class="d-flex gap-1 justify-content-end">
@@ -177,8 +110,8 @@ Public Enum eInvoiceStatus As Integer
 
 
 
-	{#if !editInvoice}
-	{#if hasOutgoing && outgoingInvoices.length > 0}
+	{#if !$InvoicesInterface.states.editInvoice}
+	{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
 		<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
 			<DataGrid search>
 				<Device type="desktop,tablet">
@@ -191,7 +124,7 @@ Public Enum eInvoiceStatus As Integer
 						<div class="grid-column action"></div>
 					</div>
 				</Device>
-				{#each outgoingInvoices as invoice}
+				{#each $InvoicesInterface.objects.outgoingInvoices as invoice}
 				<div class="grid-row flex-wrap" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
 					<div class="grid-column mor3 flex-1">
 						<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1"/></Device>
@@ -205,7 +138,7 @@ Public Enum eInvoiceStatus As Integer
 					</div>
 					<div class="grid-column mor5 flex-1">
 						<Device type="mobile"><Label text="Status" className="fs80 my-1"/></Device>
-						<Link kind="default" className="db fl cb" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
+						<Link kind="default" className="db fl cb" onClick={()=>invoices.showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
 					</div>
 					<div class="grid-column action">
 						<div class="d-flex gap-1 justify-content-end">
@@ -214,16 +147,16 @@ Public Enum eInvoiceStatus As Integer
 									<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
 									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
 									{#if invoice["invoiceStatus"] != 1 && invoice["invoiceStatus"] != 6}
-										<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>loadInvoice(invoice["id"])} />
+										<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>invoices.loadInvoice(invoice["id"])} />
 									{/if}
 								</div>
 								</Device>
 								<Context
 									items={[
-										invoice["invoiceStatus"] != 1 && invoice["invoiceStatus"] != 6 ? {text:"Edit Invoice", onClick: ()=>loadInvoice(invoice["id"])} : undefined,
+										invoice["invoiceStatus"] != 1 && invoice["invoiceStatus"] != 6 ? {text:"Edit Invoice", onClick: ()=>invoices.loadInvoice(invoice["id"])} : undefined,
 										{text:"View Invoice", onClick: ()=>viewInvoice(invoice["publicURL"])},
-										{text:"Payment Methods", onClick: ()=>showPaymentMehods(invoice["id"])},
-										{text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}
+										{text:"Payment Methods", onClick: ()=>invoices.showPaymentMehods(invoice["id"])},
+										{text:"Delete", onClick:()=>invoices.deleteInvoice(invoice["id"])}
 									]}/>
 							</div>
 					</div>
@@ -232,54 +165,39 @@ Public Enum eInvoiceStatus As Integer
 			</DataGrid>
 			<br><br><br>
 		{:else}
-			<svelte:component this={missingData} title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={()=>loadInvoice()}/>
+			{#if $InvoicesInterface.states.missingData}
+				<MissingData title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={()=>invoices.loadInvoice()} />
+			{/if}
 		{/if}
 	{:else}
-		<svelte:component this={Invoice} bind:active={editInvoice} invoiceId={invoiceId} bind:passAction={passAction}/>
+		<svelte:component this={Invoice} bind:active={$InvoicesInterface.states.editInvoice} invoiceId={$InvoicesInterface.states.invoiceID} bind:passAction={passAction}/>
 	{/if}
 
 
-	{#if modalOpen && pm}
-		<svelte:component this={modalComponent} title="Invoice Status" width="550" bind:open={modalOpen}  kind="noaction">
+	{#if $InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.modalOpen && $InvoicesInterface.objects.paymentMethods}
+		<ModalHandler type="Modal" title="Invoice Status" width="550" bind:open={$InvoicesInterface.objects.modal.modalOpen}  kind="noaction">
 			<Label text="Recipient Information" />
 			<div class="row g-3 mb-4">
 				<div class="col-12 col-lg-6">
-					<span class="fs110 t-6 db">{pm["recipient"].company}</span>
-					<span class="db">{pm["recipient"].address1}</span>
-					<span class="db">{pm["recipient"].city} {pm["recipient"].state} {pm["recipient"].zip}</span>
-					<span class="db">{pm["recipient"].email}</span>
+					<span class="fs110 t-6 db">{$InvoicesInterface.objects.paymentMethods["recipient"].company}</span>
+					<span class="db">{$InvoicesInterface.objects.paymentMethods["recipient"].address1}</span>
+					<span class="db">{$InvoicesInterface.objects.paymentMethods["recipient"].city} {$InvoicesInterface.objects.paymentMethods["recipient"].state} {$InvoicesInterface.objects.paymentMethods["recipient"].zip}</span>
+					<span class="db">{$InvoicesInterface.objects.paymentMethods["recipient"].email}</span>
 					
 				</div>
 				<div class="col-12 col-lg-6 text-end">
 					<span class="fs100 t-6 d-flex justify-content-end mb-1">
-						<InvoiceStatus className="fs90 db" status={pm["invoiceStatus"]} />
+						<InvoiceStatus className="fs90 db" status={$InvoicesInterface.objects.paymentMethods["invoiceStatus"]} />
 					</span>
-					<span class="fs90 db">Invoice Total: {FormatString.Currency(pm["totalValue"])}</span>
-					{#if pm["totalPaid"] > 0}
-					<span class="db fs90">Paid Amount: {pm["totalPaid"]}</span>
+					<span class="fs90 db">Invoice Total: {FormatString.Currency($InvoicesInterface.objects.paymentMethods["totalValue"])}</span>
+					{#if $InvoicesInterface.objects.paymentMethods["totalPaid"] > 0}
+					<span class="db fs90">Paid Amount: {$InvoicesInterface.objects.paymentMethods["totalPaid"]}</span>
 					{/if}
-					<span class="db fs90">Due Date: {FormatString.Date(pm["dueDate"])}</span>
+					<span class="db fs90">Due Date: {FormatString.Date($InvoicesInterface.objects.paymentMethods["dueDate"])}</span>
 				</div>
 			</div>
-			<!-- {#if pm.invoiceStatus != 3 && pm.invoiceStatus != 5}
-				<Label className="mt-4" text="Payment Addresses" />
-				{#each pm["paymentMethods"] as payment}
-					{#if payment["walletAddress"]}
-					<div class="row mb-2 pb-1 g-2 bb-lightgrey">
-						<div class="col-2 pe-3">
-							<SvgIcon coinCode={payment["coinCode"]} size="xs" />
-						</div>
-						<div class="col-9 justify-content-center align-self-center ps-2">
-							<span class="walletAddress t-6 fs80 nowrap lh-1">{payment["walletAddress"]}</span>
-						</div>
-						<div class="col-1">
-							<Button icon="clipboard" size="sm" kind="default" clipboard={payment["walletAddress"]} />
-						</div>
-					</div>
-					{/if}
-				{/each}
-			{/if} -->
-		</svelte:component>
+
+		</ModalHandler>
 	{/if}
 
 </div>

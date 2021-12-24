@@ -59,7 +59,6 @@
 	const expirationLogin = () => {
 		sessionExpired = false;
 	}
-	
 
 </script>
 
@@ -335,14 +334,14 @@
 	</div>
 </main>
 
-{#if $LoginInterface.objects.modal && $LoginInterface.objects.modal.modalOpen}
+<!-- {#if $LoginInterface.objects.modal && $LoginInterface.objects.modal.modalComponent && $LoginInterface.objects.modal.modalOpen}
 <svelte:component
     bind:open={$LoginInterface.objects.modal.modalOpen}
     this={$LoginInterface.objects.modal.modalComponent}
     data={$LoginInterface.objects.error ? $LoginInterface.objects.error : undefined}
     {...$LoginInterface.objects.modal.modalProps ? $LoginInterface.objects.modal.modalProps : undefined}
 />
-{/if}
+{/if} -->
 
 
 

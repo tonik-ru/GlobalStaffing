@@ -1,17 +1,19 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
-// import {updateStore} from '../../services/utilities/stores';
+// import {UpdateStore} from '../../services/utilities/stores';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '../../services/utilities/urls'
 import { getSessionSettings } from '../../main-shared'
 import { load } from 'recaptcha-v3'
+import { ModalCreate } from '../modals/modalHandler'
 
 let invitationKey = "";
 
 export const storage = new Storage();
+const modal = new ModalCreate();
 
 /* /////// GENERAL SESSION/USER SERVICES /////// */
 
@@ -87,7 +89,6 @@ const runCaptcha = async () => {
 	fullPageLoader()
 	const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
 	const token = await recaptcha.execute('login');
-	console.log(token)
 	fullPageLoader(false)
 	return token;
 }
@@ -235,12 +236,16 @@ export class Register {
 			console.log(_RegisterInterface.objects.registerObj);
 		} else {
 			_RegisterInterface.objects.error = await response.json();
-            await import('../modals/Error.svelte').then(res => {
-                _RegisterInterface.objects.modal = {
-                    modalComponent : res.default,
-                    modalOpen : true
-                }
-			});
+			// modal.modalType = "Error";
+			// modal.modalOpen = true;
+			// modal.modalData = _RegisterInterface.objects.error;
+			// modal.create();
+
+			_RegisterInterface.objects.modal = {
+				modalType: "Error",
+				modalData : _RegisterInterface.objects.error,
+				modalOpen : true
+			}
 
 			// decide either to take them back to reg step 1 (user info) or step 2 (security questions)
 			if (_RegisterInterface.objects.error && _RegisterInterface.objects.error["errors"] && this.passObj["wizardStep"] == 3) {
@@ -273,16 +278,12 @@ export class Register {
                 _RegisterInterface.objects.modal = {..._RegisterInterface.objects.modal,
                     dispatch: "reject"
                 }
-				// modalOnClose = () => {
-				// 	dispatch("reject");
-				// }
                 setTimeout(() => {
                     _RegisterInterface.objects.modal = {..._RegisterInterface.objects.modal,
                         modalOpen : false,
                         modalComponent: undefined,
                     }
                     RegisterInterface.update(value => value = _RegisterInterface);
-					// dispatch("reject");
 				}, 5000);
             }
             
@@ -545,23 +546,34 @@ export class Login {
 
 			// handle password reset code sent to user // else show error normally
 			if (_LoginInterface.objects.error && _LoginInterface.objects.error["errors"] && _LoginInterface.objects.error["errors"][0] && _LoginInterface.objects.error["errors"][0].ID == "info" &&  _LoginInterface.objects.error["errors"][0].Value == 'Password Required') {
-                await import('../modals/Success.svelte').then(res => {
-                    _LoginInterface.objects.modal = {
-                        modalComponent: res.default,
-                        modalProps: {
-                            title : "Password Reset Code Sent",
-                            text : "We have sent you a reset password code into your inbox. Use it to set a new password.",
-                        },
-                        modalOpen : true
-                    }
-				});
+				modal.modalType = "Success";
+				modal.modalOpen = true;
+				modal.modalProps = {
+					title : "Password Reset Code Sent",
+					text : "We have sent you a reset password code into your inbox. Use it to set a new password.",
+				}
+				modal.create();
+				// _LoginInterface.objects.modal = {
+				// 	// modalComponent: res.default,
+				// 	modalProps: {
+				// 		title : "Password Reset Code Sent",
+				// 		text : "We have sent you a reset password code into your inbox. Use it to set a new password.",
+				// 	},
+				// 	modalOpen : true
+				// }
+                // await import('../modals/Success.svelte').then(res => {
+				// });
 			} else {
-				await import('../modals/Error.svelte').then(res => {
-                    _LoginInterface.objects.modal = {
-                        modalComponent : res.default,
-                        modalOpen : true
-                    }
-				});
+				modal.modalType = "Error";
+				modal.modalOpen = true;
+				modal.modalData = _LoginInterface.objects.error;
+				modal.create();
+				// _LoginInterface.objects.modal = {
+				// 	// modalComponent : res.default,
+				// 	modalOpen : true
+				// }
+				// await import('../modals/Error.svelte').then(res => {
+				// });
 			}
 
             LoginInterface.update(value => value = _LoginInterface);
@@ -692,10 +704,16 @@ export class KYC {
 
 		} else {
 			_KYCInterface.objects.modal.modalData = await response.json();
-			await import('../modals/Error.svelte').then(res => {
-				_KYCInterface.objects.modal.modalComponent = res.default;
-				_KYCInterface.objects.modal.modalOpen = true;
-			});
+			
+			modal.modalType = "Error";
+			modal.modalOpen = true;
+			modal.modalData = _KYCInterface.objects.modal.modalData;
+			modal.create();
+
+			// await import('../modals/Error.svelte').then(res => {
+			// 	_KYCInterface.objects.modal.modalComponent = res.default;
+			// 	_KYCInterface.objects.modal.modalOpen = true;
+			// });
 		}
 	}
 
