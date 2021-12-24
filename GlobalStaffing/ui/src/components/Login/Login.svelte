@@ -7,9 +7,11 @@
 	import KYC from './KYC.svelte'
 	import {userLogoff, Login, LoginInterface, loginScreen, loginState, loadState, handleInvite} from './services'
 	import { onMount } from 'svelte';
-	import {scale} from 'svelte/transition'
+	import {scale} from 'svelte/transition';
+	import {ModalCreate} from '../modals/modalHandler'
 
 	const core = new Login;
+	const modalCreate = new ModalCreate;
 	let showManual2FA = false;
 	let companyFilter = undefined;
 	let sessionExpired = false;
@@ -23,6 +25,17 @@
 
 		/* LOAD STATES */
 		
+		if ($accountInformation.loginStatus === 200 && registerQuery.indexOf("permission=0") > -1) {
+			core.waitingUI();
+			userLogoff(false,false);
+			modalCreate.modalType = "Error";
+			modalCreate.modalTitle = "No Permissions To Access Account";
+			modalCreate.modalOpen = true;
+			modalCreate.create();
+			loadState(registerQuery)
+			return;
+		}
+
 		if (!$LoginInterface.screens.invite) {
 			if ( $accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 				// redirect back to dashboard if login state is 200
