@@ -1,8 +1,5 @@
 [
-  "/Auth",
   "/Dashboard",
-  "/Deposit",
-  "/GiftCards",
   "/index",
-  "/Settings"
+  "/Login/Login"
 ]
