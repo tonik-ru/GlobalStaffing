@@ -6,7 +6,7 @@
         "build": "rollup -c",
         "dev:start": "rollup -c -w",
         "dev:routify": "routify",
-        "dev": "run-p dev:routify dev:start",
+        "dev": "run-p dev:start",
         "start": "sirv public --single --no-clear --port 5555",
         "check": "svelte-check --tsconfig ./tsconfig.json"
     },
