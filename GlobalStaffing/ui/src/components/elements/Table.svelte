@@ -1,6 +1,4 @@
-﻿
-
-<!--
+﻿<!--
     BBA Table
     Developer: Kawsar Ahmed
     Example of use:
@@ -29,7 +27,7 @@
       </Table>
 -->
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onMount } from 'svelte';
 
   import { SvgIcon } from '../../services/elements';
   import { device } from '../../services/utilities/general';
@@ -39,7 +37,8 @@
   export let id : string = '';
   export let className : string = '';
   export let mobileColumnsIndex = undefined;
-
+  //mobileColumnsIndex is those column index show on mobile view
+  
   if (mobileColumnsIndex && mobileColumnsIndex.indexOf(",") > -1) {
     mobileColumnsIndex = mobileColumnsIndex.split(",");
   }
@@ -55,10 +54,6 @@
       mobileColumnsClass += " mc-" + col
     }
   }
-  
-  onDestroy(()=> {
-   
-  })
 
   onMount(()=> {
     // if (ref) {
@@ -69,8 +64,6 @@
   });
 
   const searchTable = () => {
-    // console.log("searching table data", searchString)
-
     clearTimeout(recSearchTmr);
     recSearchTmr = setTimeout(function () {
         isSearching = true;
@@ -88,11 +81,9 @@
                 if (td[a]) {
                     txtValue = td[a].textContent || td[a].innerText;
                     if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                        //tr[i].style.display = "";
                         found = true;
                         break tdsearch;
                     } else {
-                        //tr[i].style.display = "none";
                         found = false;
                     }
                 }
