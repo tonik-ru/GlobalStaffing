@@ -187,6 +187,11 @@ export class Transactions {
 	}
 }
 
+let gasObject = {
+    gasPrices: {},
+    activeModal: false,
+}
+
 export class Gas {
     
     getGas = async (coinCode) => {
@@ -195,7 +200,10 @@ export class Gas {
         const request = await fetch.POST("gasHeatmap", { coinCode: coinCode });
         if (request.ok) {
             let gas = await request.json();
-            return gas;
+            gasObject.gasPrices = gas;
+            gasObject.activeModal = true;
+            return gasObject;
+
         }else {
             return undefined;
         }

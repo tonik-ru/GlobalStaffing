@@ -5,7 +5,8 @@
   import { FormatString } from '../../services/utilities/format';
   import { accountInformation, gasInfo } from '../../services/utilities/stores'
   import ActivityLoader from '../loaders/ActivityLoader.svelte';
-    
+  import {ModalHandler} from '../../services/elements';
+
   const gas = new Gas;
 
   let activeModal = false;
@@ -42,18 +43,18 @@
       gas.getGas(coinCode)
       .then(res => {
         gasData = res;
-        openModal();
+        // openModal();
       })
     }
   }
 
   const openModal = () => {
     activeModal = !activeModal;
-    if (activeModal) {
-        import('../elements/Modal.svelte').then(component => {
-            modalComponent = component.default;
-        });
-    }
+    // if (activeModal) {
+    //     import('../elements/Modal.svelte').then(component => {
+    //         modalComponent = component.default;
+    //     });
+    // }
   }
 
 </script>
@@ -102,10 +103,10 @@
 </div>
 
 
-{#if activeModal && modalComponent}
-    <svelte:component this={modalComponent} bind:open={activeModal} width=700 kind="crystal" message singleAction >
-        <HeatCharts bind:chartData={gasData} />
-    </svelte:component>
+{#if gasData && gasData.activeModal } 
+  <ModalHandler type="Modal" bind:open={gasData.activeModal} width=700 kind="crystal" message singleAction >
+      <HeatCharts bind:chartData={gasData.gasPrices} />
+  </ModalHandler>
 {/if}
 
 <style>
