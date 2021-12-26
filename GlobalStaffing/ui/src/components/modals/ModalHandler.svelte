@@ -26,27 +26,32 @@ import { onDestroy } from 'svelte';
     const importModule = async (type) => {
         console.log("run type select")
         switch (type) {
-            case "Modal" || "modal":
+            case "Modal":
+            case "modal":
                 await import('../elements/Modal.svelte').then(res => {
                     component = res.default;
                 });
                 break; 
-            case "" || "Empty":
+            case "Empty":
+            case " ":
                 await import('../modals/Empty.svelte').then(res => {
                     component = res.default;
                 });
                 break; 
-            case "Error" || "error":
+            case "Error":
+            case "error":
                 await import('../modals/Error.svelte').then(res => {
                     component = res.default;
                 });
                 break; 
-            case "Success" || "success":
+            case "Success":
+            case "success":
                 await import('../modals/Success.svelte').then(res => {
                     component = res.default;
                 });
                 break; 
-            case "PageEmpty" || "pageempty":
+            case "PageEmpty":
+            case "pageempty":
                 await import('../modals/PageEmpty.svelte').then(res => {
                     component = res.default;
                 });
