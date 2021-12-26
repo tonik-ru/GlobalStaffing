@@ -104,7 +104,7 @@
 
 
 {#if gasData && gasData.activeModal } 
-  <ModalHandler type="Modal" bind:open={gasData.activeModal} width=700 kind="crystal" message singleAction >
+  <ModalHandler type="pageempty" bind:open={gasData.activeModal} width=700 kind="crystal" >
       <HeatCharts bind:chartData={gasData.gasPrices} />
   </ModalHandler>
 {/if}
