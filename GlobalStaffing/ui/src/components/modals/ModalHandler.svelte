@@ -55,7 +55,10 @@ import { onDestroy } from 'svelte';
                 await import('../modals/PageEmpty.svelte').then(res => {
                     component = res.default;
                 });
-                break; 
+                break;
+            default:
+                console.log("Modal type not found");
+                break;
         }
     }
 
