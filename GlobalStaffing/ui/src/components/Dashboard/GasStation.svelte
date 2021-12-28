@@ -4,7 +4,7 @@
   import HeatCharts from './HeatCharts.svelte'
   import { FormatString } from '../../services/utilities/format';
   import { accountInformation, gasInfo } from '../../services/utilities/stores'
-  import ActivityLoader from '../loaders/ActivityLoader.svelte';
+  import { ActivityLoader } from '../../services/loaders';
   import {ModalHandler} from '../../services/elements';
 
   const gas = new Gas;
@@ -63,7 +63,7 @@
   <span class="flex-break t-6 mb-1 dt w100">Gas Station</span>
   <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span>
 
-  {#if ERC20usdc && BTCusdc}
+  {#if ERC20usdc && BTCusdc }
   <div class="d-flex flex-row mp0 mb-3">
       <div class="d-flex flex-fill ss b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" on:click={()=> getGas('ETH')}>
           <span class="text-center mfs110 fs100">
@@ -104,16 +104,12 @@
 
 
 {#if gasData && gasData.activeModal } 
-  <ModalHandler type="pageempty" bind:open={gasData.activeModal} width=700 kind="crystal" >
+  <ModalHandler type="PageEmpty" bind:open={gasData.activeModal} width=700 kind="crystal" >
       <HeatCharts bind:chartData={gasData.gasPrices} />
   </ModalHandler>
 {/if}
 
 <style>
-  .fw-600 {
-    font-weight: 600;
-  }
-
   .cursor-p {
     cursor: pointer;
   }
