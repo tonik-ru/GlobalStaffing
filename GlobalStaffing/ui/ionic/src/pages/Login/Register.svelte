@@ -7,44 +7,16 @@
 
 	export let query : string = "";
 
-	/*
-	Public Enum eRegisterStep As Integer
-		None = 0
-		Start = 1
-		VerifyCaptcha = 2
-		VerifyRegistrationInfo = 3
-		Register = 4
-	End Enum
-	*/
-	//there is /usersLogin and /usersLogoff
-	
-	/*
-	
-	Public Class LoginInput
-		Public Property userid As String
-		Public Property pass As String
-		Public Property captcha As String
-		Public Property inviteData As String
-		Public Property fingerprint As String
-		Public Property lad As String
-		Public Property lauc As String
-		Public Property lld As String
-	End Class
-
-	*/
-
 	const core = new Register;
 	const dispatch = createEventDispatcher();
 
 	let modalOpen = false;
 	let modalProps = {};
 	let modalComponent;
-	// let modalData = [];
-	// let modalOnClose;
 
 	core.inviteKey = query && query.indexOf("invite=") > -1 ? query.split("invite=")[1] : "";
 	core.registerKey = query && query.indexOf("register=") > -1 ? query.split("register=")[1] : "";
-	core.registerWizardStep(1); //OPEN TERMS FIRST STEP
+	core.registerWizardStep(1);
 
 	$: activeStep = $RegisterInterface.states.activeStep;
 	$: trackDispatch = $RegisterInterface.objects.modal ? $RegisterInterface.objects.modal.dispatch : undefined;
