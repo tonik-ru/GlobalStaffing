@@ -4,7 +4,7 @@
 
     import {KYC, KYCInterface, KYCMethods} from '../../../../src/components/Login/services';
     import ModalHandler from '../../../../src/components/modals/ModalHandler.svelte';
-	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon} from '../../../../src/services/elements';
+		import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon} from '../../../../src/services/elements';
     import {getCountries, getStates} from '../../../../src/services/misc/getCountriesStates';
     import _ from '../../../../src/services/utilities/languages';
 	

@@ -1,11 +1,11 @@
 
 /**
  * @roxi/routify 2.18.3
- * File generated Mon Dec 27 2021 12:43:20 GMT-0500 (Eastern Standard Time)
+ * File generated Wed Dec 29 2021 14:56:35 GMT-0500 (Eastern Standard Time)
  */
 
 export const __version = "2.18.3"
-export const __timestamp = "2021-12-27T17:43:20.879Z"
+export const __timestamp = "2021-12-29T19:56:35.928Z"
 
 //buildRoutes
 import { buildClientTree } from "@roxi/routify/runtime/buildRoutes"
@@ -48,31 +48,6 @@ export const _tree = {
       "path": "/_fallback",
       "id": "__fallback",
       "component": () => import('../src/pages/_fallback.svelte').then(m => m.default)
-    },
-    {
-      "isFile": true,
-      "isDir": false,
-      "file": "Auth.svelte",
-      "filepath": "/Auth.svelte",
-      "name": "Auth",
-      "ext": "svelte",
-      "badExt": false,
-      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Auth.svelte",
-      "importPath": "../src/pages/Auth.svelte",
-      "isLayout": false,
-      "isReset": false,
-      "isIndex": false,
-      "isFallback": false,
-      "isPage": true,
-      "ownMeta": {},
-      "meta": {
-        "recursive": true,
-        "preload": false,
-        "prerender": true
-      },
-      "path": "/Auth",
-      "id": "_Auth",
-      "component": () => import('../src/pages/Auth.svelte').then(m => m.default)
     },
     {
       "isFile": true,
