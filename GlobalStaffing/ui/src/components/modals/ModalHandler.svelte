@@ -17,14 +17,15 @@ import { onDestroy } from 'svelte';
     export let data:any = undefined;
     export let title : string ="";
     export let text: string = "";
-    let component;
+    let component = undefined;
 
     $: isInsert = open;
-    
+
     const dispatch = createEventDispatcher();
 
     const importModule = async (type) => {
-        console.log("run type select")
+        console.log("run type select");
+        component = undefined;
         switch (type) {
             case "Modal":
             case "modal":
@@ -33,7 +34,7 @@ import { onDestroy } from 'svelte';
                 });
                 break; 
             case "Empty":
-            case " ":
+            case "":
                 await import('../modals/Empty.svelte').then(res => {
                     component = res.default;
                 });
@@ -57,12 +58,14 @@ import { onDestroy } from 'svelte';
                 });
                 break;
             default:
-                console.log("Modal type not found");
-                break;
+                await import('../elements/Modal.svelte').then(res => {
+                    component = res.default;
+                });
+                break; 
         }
     }
 
-    $: if (open || $modalHandler.modalOpen) {
+    $: if ((!$modalHandler && open) || ($modalHandler && $modalHandler.modalOpen)) { 
         importModule(isInsert ? type : $modalHandler.modalType);
     }
 

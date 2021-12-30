@@ -3,6 +3,7 @@ import { writable, derived } from 'svelte/store';
 // GENERAL STORES
 export const sessionSettings = writable(undefined);
 export const accountInformation = derived(sessionSettings, $sessionSettings => {
+    if ($sessionSettings == undefined) {return undefined;}
     const newObj = {
         availableFunds: $sessionSettings.availableFunds,
         escrow: $sessionSettings.escrow,
@@ -22,6 +23,7 @@ export const tokenDate = derived(sessionSettings, $sessionSettings => $sessionSe
 export const themeID = derived(sessionSettings, $sessionSettings => $sessionSettings.theme);
 export const dictVersion = derived(sessionSettings, $sessionSettings => $sessionSettings.dictDt);
 export const accountLocale = derived(sessionSettings, $sessionSettings => {
+    if ($sessionSettings == undefined) {return undefined;}
     const newObj = {
         locale: $sessionSettings.locale,
         currency: $sessionSettings.currency,
@@ -32,6 +34,7 @@ export const accountLocale = derived(sessionSettings, $sessionSettings => {
     return newObj;
 });
 export const gasInfo = derived(sessionSettings, $sessionSettings => {
+    if ($sessionSettings == undefined) {return undefined;}
     const newObj = {
         gasPrices: $sessionSettings.gasPrices,
     }

@@ -1,8 +1,7 @@
-import Data from '../utilities/data'
+import { get } from 'svelte/store';
 import IMask from 'imask/esm/imask';
 import 'imask/esm/masked/number';
-
-const settings = new Data().get("sessionSettings");
+import { accountLocale } from './stores'
 
 export const truncate = (fullStr, strLen = 19, separator = "...") => {
     if (fullStr.length <= strLen) return fullStr;
@@ -20,14 +19,15 @@ export const truncate = (fullStr, strLen = 19, separator = "...") => {
 
 export default class Format {
     Currency(inputElement) {
+        const accLocale = get(accountLocale);
         let ref = inputElement;
-        let decimal = settings["decimals"];
+        let decimal = accLocale.decimals;
         let thousandsSep = decimal == "." ? "," : ".";
-        if (ref != undefined && ref.value != undefined && ref.value.indexOf(settings["currencyFormat"].split("x")[0]) > -1) {
-            ref.value = ref.value.replace(settings["currencyFormat"].split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
+        if (ref != undefined && ref.value != undefined && ref.value.indexOf(accLocale.currencyFormat.split("x")[0]) > -1) {
+            ref.value = ref.value.replace(accLocale.currencyFormat.split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
         }
         let maskOptions = {
-            mask: settings["currencyFormat"], 
+            mask: accLocale.currencyFormat, 
             blocks: {
                 x: {
                     mask: Number,
@@ -55,23 +55,28 @@ export default class Format {
 
 export class FormatString {
     static Currency(string) {
-        let format = settings["currencyFormat"];
-        let locale = settings["locale"];
-        let decimal = settings["decimals"];
+        const accLocale = get(accountLocale);
+        let format = accLocale.currencyFormat
+        let locale = accLocale.locale
+        let decimal = accLocale.decimals
         string = string.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         let negative = false;
         if (string.startsWith("-")) {
             negative = true;
             string = string.substring(1);
         }
-        string = format.replace("x", string);
+        
+        if (format && format.indexOf("x") > -1) {
+            string = format.replace("x", string);
+        }
         if (negative) {
             string = "-" + string;
         }
         return string;
     }
     static Date(string) {
-        let locale = settings["locale"];
+        const accLocale = get(accountLocale);
+        let locale = accLocale.locale
         string = new Date(string).toLocaleDateString(locale);
         return string;
     }
@@ -79,9 +84,10 @@ export class FormatString {
 
 export class Unformat {
     static Currency(string) {
+        const accLocale = get(accountLocale);
         if (string != 0 && string != null && string != "" && typeof string != "number") {
-            let decimal = settings["decimals"];
-            string = string.replace(settings["currencyFormat"].split("x")[0],'');
+            let decimal = accLocale.decimals
+            string = string.replace(accLocale.currencyFormat.split("x")[0],'');
             if (decimal == ",") {
                 string = string.replace(/./g, '');
             } else {

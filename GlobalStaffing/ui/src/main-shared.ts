@@ -11,7 +11,7 @@ let storage = new Storage();
 export const getSessionSettings = async (type?) => {
 	let prevSet = await new Data().get("sessionSettings");
 	let prevAvailableFunds;
-	balanceChange.update(value => value = false);
+	await balanceChange.update(value => value = false);
 	if (prevSet && prevSet.availableFunds != undefined) {
 		prevAvailableFunds = prevSet.availableFunds;
 	}
@@ -22,6 +22,7 @@ export const getSessionSettings = async (type?) => {
 		requestObj = { availableFunds: true, escrow: true, gasPrices: true }
 	}
 	let set = await new Data().download("sessionSettings", requestObj);
+	
 	if (set && set.tokenDt && !set.tokenDt.startsWith("000")) {
 		const dateNow = new Date().getTime()
 		let tokenDate = null;
@@ -46,7 +47,7 @@ export const getSessionSettings = async (type?) => {
 		}
 
 		if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
-			balanceChange.update(value => value = true);
+			await balanceChange.update(value => value = true);
 		}
 
 	} else if (set && set.tokenDt && set.tokenDt.startsWith("000")) {
@@ -60,7 +61,8 @@ export const getSessionSettings = async (type?) => {
 			await getToken();
 		}
 	}
-	sessionSettings.update(value => value = set);
+
+	await sessionSettings.update(value => value = set);
 	return set;
 }
 

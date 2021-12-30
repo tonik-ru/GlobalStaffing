@@ -1,6 +1,7 @@
 import { writable } from 'svelte/store';
 
 class ModalInterface {
+    modalID: number = 1;
     modalType:string = ""; // "" or "Empty", "Error", "Success", "PageEmpty"
     modalComponent: object = undefined;
     modalOpen: boolean = false;
@@ -15,6 +16,7 @@ export class ModalInsert extends ModalInterface {
     _modalObj: any;
     insert = () => {
         this._modalObj = {
+            modalID : Math.floor(Math.random() * 10000),
             modalType: this.modalType,
             modalComponent: this.modalComponent,
             modalOpen: this.modalOpen,
@@ -38,6 +40,7 @@ export class ModalCreate extends ModalInterface {
     _modalObj: any;
     create = () => {
         this._modalObj = {
+            modalID : Math.floor(Math.random() * 10000),
             modalType : this.modalType,
             modalComponent : this.modalComponent,
             modalOpen : this.modalOpen,
@@ -46,7 +49,6 @@ export class ModalCreate extends ModalInterface {
             modalTitle: this.modalTitle ? this.modalTitle : undefined,
             modalText: this.modalText ? this.modalText : undefined,
         }
-
         modalHandler.update(value => value = this._modalObj);
     }
 }
