@@ -293,7 +293,7 @@ Public Class Global_asax
 
                         If U.SuperUser = False AndAlso UP.AllowInvoices = False AndAlso UP.AllowInternalInvoices = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
-                                Case "/transactions", "/wallets", "/invoices"
+                                Case "/transactions", "/invoices"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else

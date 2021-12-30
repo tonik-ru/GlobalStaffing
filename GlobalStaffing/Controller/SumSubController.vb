@@ -82,9 +82,15 @@ Public Class SumSubController
                 SessionBasket.KYC(dt.Rows(0).Item(0)) = Nothing
 
                 Dim kyc As KYC = SessionBasket.KYC(dt.Rows(0).Item(0))
+                If String.IsNullOrEmpty(kyc.MobileCountryCode) Then
+                    Throw New Exception("MobileCountryCode is missing. id: " & kyc.ID)
+                End If
+                If String.IsNullOrEmpty(kyc.CountryCode) Then
+                    Throw New Exception("CountryCode is missing. id: " & kyc.ID)
+                End If
+
                 Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & kyc.MobileCountryCode & "'")(0)
                 Dim countryPhoneCode = countryR("countryPhoneCode").ToString
-
                 countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & kyc.CountryCode & "'")(0)
                 Dim countryAbbr = countryR("countryCode3")
 

@@ -2966,7 +2966,7 @@ Public Class SessionBasket
             gasPrice = 5 - fees
         End If
 
-        If availableForFee - fees - gasPrice < Customer.feeReplenishMin Then
+        If Customer.IsMasterCustomer = False AndAlso availableForFee - fees - gasPrice < Customer.feeReplenishMin Then
             If Customer.feeReplenishMin < 0 Then 'post-pay
                 If Customer.feeReplenishAmount <= 0 OrElse Customer.feeReplenishAmount + availableForFee - fees < 0 Then
                     need = Math.Ceiling((fees + gasPrice + -availableForFee) * 100) / 100
@@ -2982,9 +2982,10 @@ Public Class SessionBasket
                     need = Customer.feeReplenishAmount
                 End If
             End If
-            If need > 0 Then
-                need += GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
-            End If
+            'below is increasing fee for no reason if transation is BB or in Tron
+            'If need > 0 Then
+            '    need += GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
+            'End If
         End If
 
         If need > 0 AndAlso need < 5 Then
