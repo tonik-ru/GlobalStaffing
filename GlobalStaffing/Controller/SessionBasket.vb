@@ -967,7 +967,8 @@ Public Class SessionBasket
                                                         .waitingTransaction = DT.Rows(0)("waitingTransaction"), 'value2
                                                         .interestFiatPending = DT.Rows(0)("interestFiatPending"),
                                                         .Total = DT.Rows(0)("amountFiatTotal"),
-                                                        .Dt = Common.ConvertDate(DT.Rows(0)("dt").ToString)
+                                                        .Dt = Common.ConvertDate(DT.Rows(0)("dt").ToString),
+                                                        .Earned = DT.Rows(0)("amountEarned")
                                                         }
 
                     End Using
