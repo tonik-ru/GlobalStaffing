@@ -1,12 +1,11 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon} from './../../services/elements'
+	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler} from './../../services/elements'
 	import {getCountries, getStates} from '../../services/misc/getCountriesStates'
 	import { createEventDispatcher, onMount } from 'svelte';
 	import Dropzone from "svelte-file-dropzone";
 	import {KYC, KYCInterface, KYCMethods} from './services'
-	import ModalHandler from '../modals/ModalHandler.svelte'
-	
+
 	export let data = undefined;
 	
 	KYCInterface.update(value => {

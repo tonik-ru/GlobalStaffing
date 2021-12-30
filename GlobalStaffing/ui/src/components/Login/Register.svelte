@@ -1,10 +1,9 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {Button, Link, Input, Dropdown, Checkbox, Steps, Phone} from './../../services/elements'
+	import {Button, Link, Input, Dropdown, Checkbox, Steps, Phone, ModalHandler} from './../../services/elements'
 	import { createEventDispatcher } from 'svelte';
 	import {RegisterInterface, Register} from './services'
-	import ModalHandler from '../modals/ModalHandler.svelte'
-
+	
 	export let query : string = "";
 
 	/*

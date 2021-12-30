@@ -1,7 +1,7 @@
 <script type="ts">
     import { onMount } from 'svelte';
     import Components from '../services/listComponents';
-    import ModalHandler from '../components/modals/ModalHandler.svelte'
+    import {ModalHandler} from '../services/elements'
     import '../services/tippy';
 
     export let component = "";
