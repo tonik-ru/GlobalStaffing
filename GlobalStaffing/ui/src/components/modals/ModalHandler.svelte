@@ -65,7 +65,7 @@ import { onDestroy } from 'svelte';
         }
     }
 
-    $: if ((!$modalHandler && open) || ($modalHandler && $modalHandler.modalOpen)) { 
+    $: if ((open) || ($modalHandler && $modalHandler.modalOpen)) { 
         importModule(isInsert ? type : $modalHandler.modalType);
     }
 
