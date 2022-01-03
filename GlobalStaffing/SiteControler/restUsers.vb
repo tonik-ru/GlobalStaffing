@@ -689,7 +689,7 @@ Public Class restUsers
     End Function
 
     Public Shared Function SaveKYCdoc(Request As HttpRequestMessage) As HttpResponseMessage
-        Throw New Exception("CODE NOT READY")
+        'Throw New Exception("CODE NOT READY")
         If Not Request.Content.IsMimeMultipartContent() Then
             Throw New Http.HttpResponseException(Net.HttpStatusCode.UnsupportedMediaType)
         End If
@@ -699,15 +699,60 @@ Public Class restUsers
 
         System.Threading.Tasks.Task.Run(Async Function() Await Request.Content.ReadAsMultipartAsync(Provider)).GetAwaiter.GetResult()
 
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim KYC = SessionBasket.KYC(ActiveCustomer.KYCid)
+        Dim docType As KYCdoc.eType = KYCdoc.eType.None
+        Try
+            docType = Provider.FormData("type")
+        Catch ex As Exception
+        End Try
+        If docType = KYCdoc.eType.None Then
+            Throw New Http.HttpResponseException(Net.HttpStatusCode.PreconditionFailed)
+        End If
+        'For Each key In Provider.FormData.AllKeys
+        '    For Each value In Provider.FormData.GetValues(key)
+        '        Debug.Print(value)
+        '    Next
+        'Next
+
         For Each file As MultipartFileData In Provider.FileData
-            Debug.Print(file.LocalFileName)
+            Dim f = New IO.FileInfo(file.LocalFileName)
+            If f.Length > 5 * (1024 * 1024) Then
+                Throw New Http.HttpResponseException(Net.HttpStatusCode.LengthRequired)
+            End If
+
+            Dim filename As String = file.Headers.ContentDisposition.FileName.Replace("""", "").ToLower
+
+            Select Case IO.Path.GetExtension(filename)
+                Case ".jpeg", ".jpg", ".jpe", ".bmp", ".gif", ".png", ".tif", ".tiff", ".webp"
+                    'good
+                Case Else
+                    Throw New Http.HttpResponseException(Net.HttpStatusCode.PreconditionFailed)
+            End Select
+
+            Dim m_Bytes As Byte()
+            Using helper As New IO.MemoryStream
+                Dim fs = New IO.FileStream(file.LocalFileName, IO.FileMode.Open, IO.FileAccess.Read)
+                Dim MS = New IO.MemoryStream()
+                fs.CopyTo(MS)
+                m_Bytes = MS.ToArray
+            End Using
+
+            Dim doc As New KYCdoc With {.ID = (KYC.Documents.Count + 1) * -1,
+                                            .typeID = docType,
+                                            .Filename = filename}
+            doc.SetImage(m_Bytes)
+            doc.IsDirty = False
+
+            KYC.Documents.Add(doc)
+
+            IO.File.Delete(file.LocalFileName)
         Next
 
-        For Each key In Provider.FormData.AllKeys
-            For Each value In Provider.FormData.GetValues(key)
-                Debug.Print(value)
-            Next
-        Next
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        KYC.Save(CN)
+        SessionBasket.KYC(KYC.ID) = KYC
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
