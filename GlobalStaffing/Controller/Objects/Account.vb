@@ -235,8 +235,8 @@ Public Class Account
                 balanceCoin = Math.Round(CDec(walletBalance.availableCoin), coin.RoundingDigits)
 
                 If type = eAccountType.InterestWalet Then
-                    investedFiat = walletBalance.Total
-                    investedEarnedFiat = If(walletBalance.waitingTransaction = 0, walletBalance.availableFiat - walletBalance.Total, -1)
+                    investedFiat = walletBalance.Total - walletBalance.Earned
+                    investedEarnedFiat = If(walletBalance.waitingTransaction = 0, walletBalance.Earned, -1)
                     investedUnpaidFiat = walletBalance.interestFiatPending
                     investedPaydate = New DateTime(Today.Year, Today.Month, 1).AddMonths(1).ToShortDateString
                 End If

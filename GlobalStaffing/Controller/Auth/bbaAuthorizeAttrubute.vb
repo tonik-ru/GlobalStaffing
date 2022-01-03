@@ -26,7 +26,7 @@ Namespace Controller.Auth
                         If (p.IsInRole("customer") OrElse p.IsInRole("viewCustomer")) AndAlso p.IsInRole("kycCustomer") Then
                             goodToGo = True
                         End If
-                    Case "savekyc"
+                    Case "savekyc", "savekycdoc"
                         'bypass kyc
                         If p.IsInRole("customer") Then
                             goodToGo = True
