@@ -1,6 +1,7 @@
 <script lang="ts">
+	import fetch from '../../services/utilities/fetch';
 	import _ from '../../services/utilities/languages';
-	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler} from './../../services/elements'
+	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler, Link} from './../../services/elements'
 	import {getCountries, getStates} from '../../services/misc/getCountriesStates'
 	import { createEventDispatcher, onMount } from 'svelte';
 	import Dropzone from "svelte-file-dropzone";
@@ -33,18 +34,24 @@
 		states = await getStates(country);
 	}
 	
-	let documents = [];
-	const handleFile = async (target) => {
+	//let documents = [];
+	const uploadFiles = async (acceptedFiles) => {
 		//let data = await new FormData()
 		//data.append('file', target.target.files[0]);
 		//data.append('type', target.target.id);
-		documents.push(target)
-		console.log(documents);
+		//documents.push(target)
+		//console.log(documents);
 		
-		//const upload = await fetch.POSTFILE("SaveKYCdoc",data);
-		//console.log(upload);
+		//let data = await new FormData();
+		const upload = await fetch.POSTFILE("SaveKYCdoc",acceptedFiles);
+		console.log(upload);
+		// acceptedFiles.forEach((file) => {
+			
+			
+		// });
+
 	}
-	
+
 	
 	$: activeStep = $KYCInterface.states.activeStep;
 	$: if ($KYCInterface.states.kycComplete) {
@@ -60,7 +67,16 @@
 		const { acceptedFiles, fileRejections } = e.detail;
 		files.accepted = [...files.accepted, ...acceptedFiles];
 		files.rejected = [...files.rejected, ...fileRejections];
+		uploadFiles(acceptedFiles)
+
 	}
+
+	const handleRemoveFile = (e, index) => {
+		files.accepted.splice(index, 1);
+		files.accepted = [...files.accepted];
+	}
+
+	console.log($KYCInterface)
 
 </script>
 
@@ -112,7 +128,7 @@
 
 						{#if $KYCInterface.objects.kycData.kycMode == "user"}
 							<div class="col-12 col-md-6">
-								<Input required type="date" label="Date of Birth" disabled={$KYCInterface.objects.kycData.dob} size="lg" bind:value={$KYCInterface.objects.kycDataNew.dob} />
+								<Input required type="date" label="Date of Birth" disabled={$KYCInterface.objects.kycData.dob && !$KYCInterface.objects.kycData.dob.startsWith("000")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.dob} />
 							</div>
 							<div class="col-12 col-md-6">
 								<Input label="Occupation" size="lg" disabled={$KYCInterface.objects.kycData.occupation} bind:value={$KYCInterface.objects.kycDataNew.occupation} />
@@ -252,11 +268,28 @@
 						<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
 						<div class="row">
 							<div class="col-12 col-md-6">
-								<h6 class="mb-2">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-white shadow-ticket b-0 c-p h-primary" on:drop={handleFilesSelect}>
-									<span class="db text-center">Drag & drop them here</span>
-									<span class="db text-center fs85 mb-2 mt-1">OR</span>
-									<Button kind="primary round btn-w1" text="Choose files to upload"></Button>
+								<h6 class="mb-3 fs100">Bank Statements</h6>
+								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={handleFilesSelect}>
+									<div class="p-2 d-flex gap-2 align-items-center">
+										<SvgIcon icon="upload" className="text-default" size="sm" />
+										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
+									</div>
+								</Dropzone>
+								<ol>
+								{#each files.accepted as item, i}
+									<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
+										<Button icon="trash-o" kind="danger" size="xs" onClick={e => handleRemoveFile(e, i)} />
+									</li>
+								{/each}
+								</ol>
+							</div>
+							<!-- <div class="col-12 col-md-6">
+								<h6 class="mb-3 fs100">Bank Statements</h6>
+								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" on:drop={handleFilesSelect}>
+									<div class="p-2 d-flex gap-2 align-items-center">
+										<SvgIcon icon="upload" className="text-default" size="sm" />
+										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
+									</div>
 								</Dropzone>
 								<ol>
 								{#each files.accepted as item}
@@ -265,11 +298,12 @@
 								</ol>
 							</div>
 							<div class="col-12 col-md-6">
-								<h6 class="mb-2">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-white shadow-ticket b-0 c-p h-primary" on:drop={handleFilesSelect}>
-									<span class="db text-center">Drag & drop them here</span>
-									<span class="db text-center fs85 mb-2 mt-1">OR</span>
-									<Button kind="primary round btn-w1" text="Choose files to upload"></Button>
+								<h6 class="mb-3 fs100">Bank Statements</h6>
+								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" on:drop={handleFilesSelect}>
+									<div class="p-2 d-flex gap-2 align-items-center">
+										<SvgIcon icon="upload" className="text-default" size="sm" />
+										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
+									</div>
 								</Dropzone>
 								<ol>
 								{#each files.accepted as item}
@@ -278,31 +312,19 @@
 								</ol>
 							</div>
 							<div class="col-12 col-md-6">
-								<h6 class="mb-2">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-white shadow-ticket b-0 c-p h-primary" on:drop={handleFilesSelect}>
-									<span class="db text-center">Drag & drop them here</span>
-									<span class="db text-center fs85 mb-2 mt-1">OR</span>
-									<Button kind="primary round btn-w1" text="Choose files to upload"></Button>
+								<h6 class="mb-3 fs100">Bank Statements</h6>
+								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" on:drop={handleFilesSelect}>
+									<div class="p-2 d-flex gap-2 align-items-center">
+										<SvgIcon icon="upload" className="text-default" size="sm" />
+										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
+									</div>
 								</Dropzone>
 								<ol>
 								{#each files.accepted as item}
 									<li>{item.name}</li>
 								{/each}
 								</ol>
-							</div>
-							<div class="col-12 col-md-6">
-								<h6 class="mb-2">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-white shadow-ticket b-0 c-p h-primary" on:drop={handleFilesSelect}>
-									<span class="db text-center">Drag & drop them here</span>
-									<span class="db text-center fs85 mb-2 mt-1">OR</span>
-									<Button kind="primary round btn-w1" text="Choose files to upload"></Button>
-								</Dropzone>
-								<ol>
-								{#each files.accepted as item}
-									<li>{item.name}</li>
-								{/each}
-								</ol>
-							</div>
+							</div> -->
 						</div>
 
 						<Input label="Note" size="lg" />
@@ -364,5 +386,8 @@
 
 <style>
 	.registerPage_i {max-width: 800px;}
+	ol {margin:10px 0; padding:0;}
+	ol li {margin:0; padding:0; font-size:12px; line-height:14px;}
+	ol li:not(:last-child) {margin-bottom: 5px;}
 </style>
 
