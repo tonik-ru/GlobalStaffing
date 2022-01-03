@@ -79,6 +79,7 @@
 		
 		for (let i = 0; i < getFiles.length; i++) {
 			data.append('file', getFiles[i]);
+			data.append('type', "bank statements");
 		}
 
 		const upload = await fetch.POSTFILE("SaveKYCdoc",data);

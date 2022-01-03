@@ -6765,7 +6765,9 @@ head.ready(["jquery"], function () {
         formatCurrency();
         activeLoad();
 
-        checkWaitingApprovals();
+        if (!location.pathname.toLowerCase().startsWith("/login")) {
+            checkWaitingApprovals();
+        }
 
         $(document).on("wheel", "input[type=number]", function (e) {
             $(this).blur();
