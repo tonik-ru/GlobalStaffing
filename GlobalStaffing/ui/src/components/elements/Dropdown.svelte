@@ -385,7 +385,26 @@
     }
 
     const documentKeydown = event => {  
-        // Enter key        
+        // Enter key
+        let _items = [], _visible = [], filteredItems = [];
+        _items = ref.querySelectorAll(".gs_cm_item");
+        
+        if(_items.length > 0){
+            for(let i = 0; i < _items.length; i++){
+                if(!_items[i].classList.contains("dn-i")){
+                    _visible.push(_items[i]);
+                }
+            }
+        }
+
+        _visible.forEach(function(item, index){
+            items.forEach(element => {
+                if(item.getAttribute('value') == element.id){
+                    filteredItems.push(element);
+                }
+            });
+        });
+
         if (event.key == 'Enter') {
             event.preventDefault();
             if (selectedItem) {
@@ -406,11 +425,11 @@
         if (event.key == 'ArrowUp') {
             event.preventDefault();
             if(!selectedItem) {
-                selectedItem = items[0];
+                selectedItem = filteredItems[0];
             } else {
-                let prevItem = items.findIndex(i => i == selectedItem) - 1;
+                let prevItem = filteredItems.findIndex(i => i == selectedItem) - 1;
                 if (prevItem >= 0) {
-                    selectedItem = items[prevItem];
+                    selectedItem = filteredItems[prevItem];
                 }
             }
         }
@@ -418,11 +437,11 @@
         if (event.key == 'ArrowDown') {
             event.preventDefault();
             if(!selectedItem) {
-                selectedItem = items[0];
+                selectedItem = filteredItems[0];
             } else {
-                let nextItem = items.findIndex(i => i == selectedItem) + 1;
-                if (nextItem < items.length) {
-                    selectedItem = items[nextItem];
+                let nextItem = filteredItems.findIndex(i => i == selectedItem) + 1;
+                if (nextItem < filteredItems.length) {
+                    selectedItem = filteredItems[nextItem];
                 }
             }
         }
