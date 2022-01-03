@@ -35,22 +35,27 @@
 	}
 	
 	//let documents = [];
-	const uploadFiles = async (acceptedFiles) => {
-		//let data = await new FormData()
-		//data.append('file', target.target.files[0]);
-		//data.append('type', target.target.id);
-		//documents.push(target)
-		//console.log(documents);
-		
-		//let data = await new FormData();
-		const upload = await fetch.POSTFILE("SaveKYCdoc",acceptedFiles);
-		console.log(upload);
-		// acceptedFiles.forEach((file) => {
+	// const uploadFiles = async (acceptedFiles) => {
+	// 	//let data = await new FormData()
+	// 	//data.append('file', target.target.files[0]);
+	// 	//data.append('type', target.target.id);
+	// 	//documents.push(target)
+	// 	//console.log(documents);
+	// 	console.log(acceptedFiles)
+	// 	let data = await new FormData();
+	// 	acceptedFiles.forEach(file => {
+	// 		data.append("file", file);
+	// 	})
+	// 	console.log(data)
+	// 	debugger
+	// 	//const upload = await fetch.POSTFILE("SaveKYCdoc",acceptedFiles);
+	// 	//console.log(upload);
+	// 	// acceptedFiles.forEach((file) => {
 			
 			
-		// });
+	// 	// });
 
-	}
+	// }
 
 	
 	$: activeStep = $KYCInterface.states.activeStep;
@@ -63,12 +68,22 @@
 		rejected: []
 	};
 
-	const handleFilesSelect = (e) => {
+	const handleFilesSelect = async (e) => {
 		const { acceptedFiles, fileRejections } = e.detail;
 		files.accepted = [...files.accepted, ...acceptedFiles];
 		files.rejected = [...files.rejected, ...fileRejections];
-		uploadFiles(acceptedFiles)
+		//uploadFiles(acceptedFiles)
 
+		let data = await new FormData();
+		let getFiles = e.detail.event.target.files;
+		
+		for (let i = 0; i < getFiles.length; i++) {
+			data.append('file', getFiles[i]);
+		}
+
+		const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+		console.log(upload);
+		
 	}
 
 	const handleRemoveFile = (e, index) => {
