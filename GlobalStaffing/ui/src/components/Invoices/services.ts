@@ -97,6 +97,29 @@ export class Invoices {
 
 }
 
+export class Recipient {
+
+    saveRecipient = async (recipient) => {
+        await fetch.SAVEJSON('recipientSave', recipient).then(res=>{
+            if (res.ok) {
+                return true;
+            } else {
+                return false;
+            }
+        });
+    }
+
+    loadNewRecipients = async (id) => {
+		const response = await fetch.POSTJSON("recipientsGet", {id:id, details:1, status:id == -1?0:1})
+        if (response.ok) {
+            let fullRecipient = await response.json();
+            let recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
+            return [fullRecipient, recipient];
+        }
+        return undefined;
+	}
+
+}
 
 
 /* 

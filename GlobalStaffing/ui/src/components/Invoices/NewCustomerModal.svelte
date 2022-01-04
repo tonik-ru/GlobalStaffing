@@ -2,14 +2,14 @@
     import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
     import {Modal, Input, Dropdown, Tabs} from '../../services/elements';
-    import { createEventDispatcher } from 'svelte';
+    import { createEventDispatcher, onMount } from 'svelte';
     import {Validate} from './../../services/utilities/validate';
     import {getCountries, getStates} from '../../services/misc/getCountriesStates'
+    import { Recipient } from './services';
 
     export let open = false;
     export let title = "New Customer";
     export let text = "";
-
     export let data;
 
     const dispatch = createEventDispatcher();
@@ -19,16 +19,15 @@
     let recipient;
     let fullRecipient;
     let countries;
-    async function newRecipient() {
-		const response = await fetch.POSTJSON("recipientsGet", {id:id, details:1, status:id == -1?0:1})
-		fullRecipient = await response.json();
-        recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
-        countries = await getCountries();
-	}
-
-    newRecipient();
-
     let states;
+    let activeComponent = "Contact";
+    let coreRecipient = new Recipient;
+
+    onMount(async() => {
+        [fullRecipient, recipient] = await coreRecipient.loadNewRecipients(id);
+        countries = await getCountries();
+    })
+
     const getState = async (country) => {
         states = await getStates(country);
     }
@@ -36,18 +35,13 @@
     const saveRecipient = async () => {
         let valid = await Validate("newCustomer");
         if (!valid) return false; 
-        await fetch.SAVEJSON('recipientSave', recipient).then(res=>{
-            if (res.ok) {
-                open = false;
-                dispatch("save");
-            } else {
-                alert("Error saving customer");
-            }
-        });
-        
+        if(coreRecipient.saveRecipient(recipient)){
+            open = false;
+            dispatch("save");
+        }else{
+            alert("Error saving customer");
+        }        
     }
-    
-    let activeComponent = "Contact";
     
 </script>
 
