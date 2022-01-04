@@ -403,6 +403,8 @@ Public Class restTransactions
             If publicInvoiceID = "" Then
                 Throw New gsException("Data corruption")
             End If
+        Else
+            Throw New gsException("Invoice not found")
         End If
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

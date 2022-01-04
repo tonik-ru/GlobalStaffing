@@ -140,10 +140,10 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
                             Return True
                         End If
-                    Case "transactionsgetinvoices", "requestinvoicepayment"
+                    Case "transactionsgetinvoices", "requestinvoicepayment", "saveselectedinvoicepayment"
                         'transactions new - open permissions
                         Return True
-                    Case "transactionssaveinvoicev2", "saveselectedinvoicepayment", "gettransactions", "savetransaction", "getreciept", "savereceipt",
+                    Case "transactionssaveinvoicev2", "gettransactions", "savetransaction", "getreciept", "savereceipt",
                          "tasktransferstatus", "saveqbostatus"
                         'transactions new
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
@@ -212,6 +212,8 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
+                    Case "gettickets"
+                        Return True
                     Case Else
                         errText = "unexpected route"
                 End Select

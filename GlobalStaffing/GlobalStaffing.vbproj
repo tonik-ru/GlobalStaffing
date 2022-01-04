@@ -1036,6 +1036,8 @@
     <Compile Include="Controller\Objects\Dto\GenerateMerchantAPIResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetMerchantSettingsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionFeeDetailsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\Ticket.vb" />
+    <Compile Include="Controller\Objects\Dto\TicketNote.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionFee.vb" />
     <Compile Include="Controller\Objects\Dto\GetApprovalRulesResult.vb" />
     <Compile Include="Controller\Objects\Dto\getBankAccountInput.vb" />
@@ -1217,6 +1219,7 @@
     <Compile Include="SiteControler\restProfiles.vb" />
     <Compile Include="SiteControler\restRecipients.vb" />
     <Compile Include="SiteControler\restSettings.vb" />
+    <Compile Include="SiteControler\restTickets.vb" />
     <Compile Include="SiteControler\restTransactions.vb" />
     <Compile Include="SiteControler\restUsers.vb" />
     <Compile Include="SiteControler\siteAccounts.vb" />

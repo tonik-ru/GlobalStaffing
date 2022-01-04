@@ -1353,4 +1353,12 @@ Public Class SiteController
     End Function
 #End Region
 
+#Region "Tickets"
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getTickets() As HttpResponseMessage
+        Return restTickets.GetTickets(Request)
+    End Function
+
+#End Region
 End Class
