@@ -82,7 +82,7 @@
         <SvgIcon icon="search-find" className="svg-16 align-vt" />
       {/if}
     </div>
-    <Input type="text" autoFocus={autoFocus} size={size} id="recSearchA" componentClass="pl40 {componentClass}" bind:value={searchString} onKeyUp="{handleSearch}" placeholder="Search..." autocomplete="off" />
+    <Input type="text" autoFocus={autoFocus} size={size} id="recSearchA" componentClass="pl40 {componentClass}" bind:value={searchString} onKeyDown="{handleSearch}" placeholder="Search..." autocomplete="off" />
 
     {#if searchString != '' && isExpanded}
       <span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
