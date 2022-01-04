@@ -84,7 +84,7 @@
 		if (linkedCusID != 0) {
 			workingData["invoices"][0]["fromCustomerID"] = linkedCusID;
 		} else {
-			searchPublichCompanies(recipient.company, recipient.zip);
+			searchPublicCompanies(recipient.company, recipient.zip);
 		}
 	}
 
@@ -100,7 +100,7 @@
 		});
 	}
 	
-	const searchPublichCompanies = async (companyName, zip) => {
+	const searchPublicCompanies = async (companyName, zip) => {
 		let customer = await fetch.POSTJSON('recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
 		if (customer.ok) {
 			let cJson = await customer.json();
