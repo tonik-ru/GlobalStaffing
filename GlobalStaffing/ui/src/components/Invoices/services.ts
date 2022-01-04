@@ -68,6 +68,15 @@ export class Invoices {
         updateStore.update();
     }
     
+    loadInvoiceByPublicID = async (url) => {
+        const response = await fetch.POSTJSON("transactionsGetInvoices", {publicID:url});
+        if (response.ok) {
+            let invoice = await response.json();  
+            return invoice;
+        }
+        return undefined        
+    }
+
     deleteInvoice = async (id) => {
 		const save = await fetch.SAVEJSON("transactionsSaveInvoiceV2", {id:id, status:4});
 		if (save.ok) {
@@ -94,6 +103,15 @@ export class Invoices {
 			// })
 		}
 	}
+
+    payInvoicePayment = async (invoice) => {
+        const response = await fetch.POSTJSON("RequestInvoicePayment", {publicID:invoice.invoices[0].publicURL, amountFiat: invoice.invoices[0].totalValue});
+        if (response.ok) {
+            let payObject = await response.json();
+            return payObject;
+        }
+        return undefined;
+    }
 
 }
 

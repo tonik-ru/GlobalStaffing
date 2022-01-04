@@ -34,12 +34,8 @@
             } else {
                 alert("Error saving customer");
             }
-        });
-        
+        });   
     }
-    
-
-    console.log(data);
     
     //selectedCompany = company["id"]
 </script>

@@ -4,37 +4,34 @@
     import {Label,Button} from '../../services/elements';
     import InvoiceStatus from './InvoiceStatus.svelte';
     import {FormatString} from '../../services/utilities/format';
+    import {Invoices} from './services';
+    import { onMount } from 'svelte';
 
+    let coreInvoices = new Invoices;
     let url = window.location.search;
     if (url) {
         url = url.split("url=")[1].split("id=")[0];
     }
     
     let invoice;
-    const loadInvoice = async () => {
-        const response = await fetch.POSTJSON("transactionsGetInvoices", {publicID:url});
-        if (response.ok) {
-            invoice = await response.json();  
-        }
-        console.log(invoice);
-        
-    }
-
-    loadInvoice();
-
     let modalComponent;
     let modalOpen;
     let passData;
 
+    onMount(async () => {
+        invoice = await coreInvoices.loadInvoiceByPublicID(url);
+    })
+
     const payInvoice = async () => {
-        const response = await fetch.POSTJSON("RequestInvoicePayment", {publicID:invoice.invoices[0].publicURL, amountFiat: invoice.invoices[0].totalValue});
-        if (response.ok) {
-            let payObject = await response.json();
+        const response = await coreInvoices.payInvoicePayment(invoice);
+        if (response) {
             import('./../modals/InvoicePay.svelte').then(component => {
                 modalComponent = component.default;
                 modalOpen = true;
-                passData = {invoice:invoice.invoices[0], payment:payObject}
+                passData = {invoice:invoice.invoices[0], payment:response}
             });
+        }else{
+            alert("There is an error with the payment request");
         }
         
     }
