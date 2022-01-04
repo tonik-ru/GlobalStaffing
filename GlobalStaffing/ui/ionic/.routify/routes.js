@@ -1,11 +1,11 @@
 
 /**
  * @roxi/routify 2.18.3
- * File generated Mon Jan 03 2022 13:39:59 GMT-0500 (Eastern Standard Time)
+ * File generated Tue Jan 04 2022 11:30:55 GMT-0500 (Eastern Standard Time)
  */
 
 export const __version = "2.18.3"
-export const __timestamp = "2022-01-03T18:39:59.814Z"
+export const __timestamp = "2022-01-04T16:30:55.907Z"
 
 //buildRoutes
 import { buildClientTree } from "@roxi/routify/runtime/buildRoutes"
@@ -75,103 +75,29 @@ export const _tree = {
       "component": () => import('../src/pages/index.svelte').then(m => m.default)
     },
     {
-      "isFile": false,
-      "isDir": true,
-      "file": "Login",
-      "filepath": "/Login",
+      "isFile": true,
+      "isDir": false,
+      "file": "Login.svelte",
+      "filepath": "/Login.svelte",
       "name": "Login",
-      "ext": "",
+      "ext": "svelte",
       "badExt": false,
-      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Login",
-      "children": [
-        {
-          "isFile": true,
-          "isDir": false,
-          "file": "KYC.svelte",
-          "filepath": "/Login/KYC.svelte",
-          "name": "KYC",
-          "ext": "svelte",
-          "badExt": false,
-          "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Login/KYC.svelte",
-          "importPath": "../src/pages/Login/KYC.svelte",
-          "isLayout": false,
-          "isReset": false,
-          "isIndex": false,
-          "isFallback": false,
-          "isPage": true,
-          "ownMeta": {},
-          "meta": {
-            "recursive": true,
-            "preload": false,
-            "prerender": true
-          },
-          "path": "/Login/KYC",
-          "id": "_Login_KYC",
-          "component": () => import('../src/pages/Login/KYC.svelte').then(m => m.default)
-        },
-        {
-          "isFile": true,
-          "isDir": false,
-          "file": "Login.svelte",
-          "filepath": "/Login/Login.svelte",
-          "name": "Login",
-          "ext": "svelte",
-          "badExt": false,
-          "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Login/Login.svelte",
-          "importPath": "../src/pages/Login/Login.svelte",
-          "isLayout": false,
-          "isReset": false,
-          "isIndex": false,
-          "isFallback": false,
-          "isPage": true,
-          "ownMeta": {},
-          "meta": {
-            "recursive": true,
-            "preload": false,
-            "prerender": true
-          },
-          "path": "/Login/Login",
-          "id": "_Login_Login",
-          "component": () => import('../src/pages/Login/Login.svelte').then(m => m.default)
-        },
-        {
-          "isFile": true,
-          "isDir": false,
-          "file": "Register.svelte",
-          "filepath": "/Login/Register.svelte",
-          "name": "Register",
-          "ext": "svelte",
-          "badExt": false,
-          "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Login/Register.svelte",
-          "importPath": "../src/pages/Login/Register.svelte",
-          "isLayout": false,
-          "isReset": false,
-          "isIndex": false,
-          "isFallback": false,
-          "isPage": true,
-          "ownMeta": {},
-          "meta": {
-            "recursive": true,
-            "preload": false,
-            "prerender": true
-          },
-          "path": "/Login/Register",
-          "id": "_Login_Register",
-          "component": () => import('../src/pages/Login/Register.svelte').then(m => m.default)
-        }
-      ],
+      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Login.svelte",
+      "importPath": "../src/pages/Login.svelte",
       "isLayout": false,
       "isReset": false,
       "isIndex": false,
       "isFallback": false,
-      "isPage": false,
+      "isPage": true,
       "ownMeta": {},
       "meta": {
         "recursive": true,
         "preload": false,
         "prerender": true
       },
-      "path": "/Login"
+      "path": "/Login",
+      "id": "_Login",
+      "component": () => import('../src/pages/Login.svelte').then(m => m.default)
     }
   ],
   "isLayout": false,

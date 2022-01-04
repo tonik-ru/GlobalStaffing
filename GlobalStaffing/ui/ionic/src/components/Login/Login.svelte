@@ -85,7 +85,8 @@
 		<img class="logo {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/logo-alt.png" alt="BBA Logo">
 	</div>
 	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
-		<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+	<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+		
 			<!-- INVITE ENTRY -->
 			{#if $LoginInterface.screens.invite && $accountInformation.loginStatus == 0}
 				<div in:scale={{duration:300, start:0.8, opacity:1}} class="_invite d-flex flex-column align-content-center align-items-center w100 shadow-normal">
@@ -332,10 +333,10 @@
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
 			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{$LoginInterface.screens.kyc && !$LoginInterface.states.kyc_complete ? "start" : "center"}">
 				{#if $LoginInterface.screens.register}
-					<!-- <Register query={registerQuery} on:reject={()=>userLogoff()} on:success={()=>{loginState("login"); loginScreen("login")}} /> -->
+					<Register query={registerQuery} on:reject={()=>userLogoff()} on:success={()=>{loginState("login"); loginScreen("login")}} />
 				{/if}
 				{#if $LoginInterface.screens.kyc}
-					<!-- <KYC data={$LoginInterface.objects.loginObj} on:logout={()=>userLogoff()} on:complete={()=>loginState("kyc_complete")} /> -->
+					<KYC data={$LoginInterface.objects.loginObj} on:logout={()=>userLogoff()} on:complete={()=>loginState("kyc_complete")} />
 				{/if}
 				{#if !$LoginInterface.states.kyc_complete}
 					<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={()=>userLogoff()} />
@@ -347,6 +348,17 @@
 		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{$themeID}/altStyle-1.jpg');"></div>
 	</div>
 </main>
+
+<!-- {#if $LoginInterface.objects.modal && $LoginInterface.objects.modal.modalComponent && $LoginInterface.objects.modal.modalOpen}
+<svelte:component
+    bind:open={$LoginInterface.objects.modal.modalOpen}
+    this={$LoginInterface.objects.modal.modalComponent}
+    data={$LoginInterface.objects.error ? $LoginInterface.objects.error : undefined}
+    {...$LoginInterface.objects.modal.modalProps ? $LoginInterface.objects.modal.modalProps : undefined}
+/>
+{/if} -->
+
+
 
 <style>
 	main {width:100vw; min-height:100vh; overflow:hidden;}
@@ -408,4 +420,5 @@
 	
 
 </style>
+
 
