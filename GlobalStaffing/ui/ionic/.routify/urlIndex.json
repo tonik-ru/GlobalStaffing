@@ -1,10 +1,6 @@
 [
-  "/Dashboard",
-  "/Deposit",
-  "/GiftCards",
   "/index",
   "/Login/KYC",
   "/Login/Login",
-  "/Login/Register",
-  "/Settings"
+  "/Login/Register"
 ]
