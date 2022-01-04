@@ -6,14 +6,11 @@
     export let open = false;
     export let title = "Invoice Created Successfully.";
     export let text = "";
-
     export let data=[];
 
     const dispatch = createEventDispatcher();
 
     console.log(data);
-    
-
     
     //selectedCompany = company["id"]
 </script>
