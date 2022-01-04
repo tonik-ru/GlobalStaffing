@@ -34,6 +34,7 @@
     export let onInput = undefined;
     export let onKeyPress = undefined;
     export let onKeyUp = undefined;
+    export let onKeyDown = undefined;
     export let ref = undefined;
     export let required = undefined; // checks if exist or "silent" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
@@ -206,6 +207,7 @@
     on:input={onInput || undefined}
     on:keypress={onKeyPress || undefined}
     on:keyup={onKeyUp || undefined}
+    on:keydown={onKeyDown || undefined}
     disabled={disabled || undefined}
     placeholder="{placeholder}"
     aria-disabled={disabled || undefined}
