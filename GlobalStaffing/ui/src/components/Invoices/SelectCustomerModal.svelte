@@ -3,15 +3,15 @@
 	import fetch from '../../services/utilities/fetch'
     import {Modal, Ticket, Button} from '../../services/elements';
     import { createEventDispatcher } from 'svelte';
-
+    import { Recipient } from './services';
+    
     export let open = false;
     export let title = "Link Recipient to Company";
     export let text = "Here is a list of public companies we found based on your selected recipient's name and postal code. Please select for the list or add a new one.";
-
     export let data;
     
     let selectedCompany="";
-
+    let coreRecipient = new Recipient;
     const dispatch = createEventDispatcher();
 
     const newRecipient = () => {
@@ -27,14 +27,12 @@
         let recipient = data.recipient;
         recipient["status"] = 3;
         recipient["linkedCustomerID"] = ticketValue;
-        await fetch.POSTJSON('recipientSave', recipient).then(res=>{
-            if (res.ok) {
-                open = false;
-                dispatch("save");
-            } else {
-                alert("Error saving customer");
-            }
-        });   
+        if(coreRecipient.saveRecipient(recipient)){
+            open = false;
+            dispatch("save");
+        }else{
+            alert("Error saving customer");
+        }
     }
     
     //selectedCompany = company["id"]
