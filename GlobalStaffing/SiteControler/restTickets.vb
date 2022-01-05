@@ -44,9 +44,31 @@ Public Class restTickets
     End Function
 
     Public Shared Function GetTickets(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+
+        Dim sceList As sceAccount()
+        Dim sceA As sceAccount
+        Dim sceC As sceContact
+        Try
+            Dim r = New With {
+                .EmailAddress = ActiveUser.Email,
+                .IncludeCustomFields = False
+            }
+            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+            sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
+            sceA = sceList.First
+            sceC = sceA.Contacts.First
+        Catch ex As WebException
+            Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+            Throw New Exception(errText)
+        End Try
+
+
         Dim req = New With {
                 .ProjectID = sceProjectID,
-                .ReportedFrom = Today.AddMonths(-1)
+                .ReportedFrom = Today.AddMonths(-1),
+                .AccountIDs = New Integer() {sceA.ID},
+                .ContactIDs = New Integer() {sceC.ID}
             }
 
         Dim DS As DataSet
@@ -117,7 +139,8 @@ Public Class restTickets
             sceC = sceA.Contacts.First
         End If
 
-        Dim newT As New sceTicket With {.ID = -1,
+        Dim newT As New sceTicket With {.ID = req.ticket.id,
+                                        .status = If(req.ticket.id <= 0, 1, 4),
                                         .Summary = req.ticket.summary,
                                         .AccountID = sceA.ID,
                                         .ContactID = sceC.ID,
@@ -131,7 +154,12 @@ Public Class restTickets
                                                                                                                          .filename = x.filename,
                                                                                                                          .name = x.name,
                                                                                                                          .notes = x.notes,
-                                                                                                                         .data = x.data}).ToArray
+                                                                                                                         .data = x.data}).ToArray,
+                                        .Notes = req.ticket.notes.Select(Function(x) New sceTicketNote With {.id = x.id,
+                                                                                                             .note = x.note,
+                                                                                                             .subject = x.subject,
+                                                                                                             .type = 3,
+                                                                                                             .TaskID = 0}).ToArray
                                         }
 
 
@@ -235,8 +263,11 @@ Public Class restTickets
         Public CustomValue6 As String
 
         Public Attachments As sceAttachment()
+        Public Notes As sceTicketNote()
 
         Public OriginalID As Integer
+
+        Public status As Integer 'sce eStatus
     End Class
     Public Class sceAttachment
         Public id As Integer
@@ -245,5 +276,12 @@ Public Class restTickets
         Public notes As String
 
         Public data As Byte()
+    End Class
+    Public Class sceTicketNote
+        Public id As Integer
+        Public note As String
+        Public subject As String
+        Public type As Integer
+        Public TaskID As Integer
     End Class
 End Class
