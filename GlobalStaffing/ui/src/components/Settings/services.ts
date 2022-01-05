@@ -10,6 +10,7 @@ export class Approvals {
 
   getRulesData = async () => {
     const response = await fetch.POST("usersTransactionApprovalRules", {})
+    // const response = await fetch.POST("getApprovalRules", {})
     if(response.ok) {
       // rulesData = await response.json();
 
