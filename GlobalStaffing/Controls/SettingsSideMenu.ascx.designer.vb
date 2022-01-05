@@ -12,7 +12,7 @@ Option Explicit On
 
 
 Partial Public Class SettingsSideMenu
-    
+
     '''<summary>
     '''lnkSecurity control.
     '''</summary>
@@ -21,7 +21,7 @@ Partial Public Class SettingsSideMenu
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkSecurity As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
+
     '''<summary>
     '''lnkCustomer control.
     '''</summary>
@@ -30,7 +30,7 @@ Partial Public Class SettingsSideMenu
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkCustomer As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
+
     '''<summary>
     '''lnkUsers control.
     '''</summary>
@@ -39,7 +39,7 @@ Partial Public Class SettingsSideMenu
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkUsers As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
+
     '''<summary>
     '''lnkNotify control.
     '''</summary>
@@ -48,7 +48,7 @@ Partial Public Class SettingsSideMenu
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkNotify As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
+
     '''<summary>
     '''lnkBilling control.
     '''</summary>
@@ -57,7 +57,7 @@ Partial Public Class SettingsSideMenu
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkBilling As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
+
     '''<summary>
     '''lnkAccounting control.
     '''</summary>
@@ -66,7 +66,7 @@ Partial Public Class SettingsSideMenu
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkAccounting As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
+
     '''<summary>
     '''lnkGateway control.
     '''</summary>
@@ -75,13 +75,4 @@ Partial Public Class SettingsSideMenu
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkGateway As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
-    '''lnkKYC control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkKYC As Global.System.Web.UI.HtmlControls.HtmlAnchor
 End Class

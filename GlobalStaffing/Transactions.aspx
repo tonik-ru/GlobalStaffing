@@ -214,7 +214,11 @@
         var loading = document.querySelector(".loadingAnimation");
 
         function download(type) {
-
+            let wAddress = "";
+            let el_hWallet = document.getElementById("hWallet");
+            if (el_hWallet && el_hWallet.value != "") {
+                wAddress = el_hWallet.value;
+            }
             window.open('/Transactions?action=download&type=' + encodeURI(type)
                 + '&cboType=' + encodeURI(document.getElementById('cboType').value)
                 + '&txtFromDate=' + encodeURI(document.getElementById('txtFromDate').value)
@@ -223,6 +227,7 @@
                 + '&cboProfile=' + encodeURI(document.getElementById('cboProfile').value)
                 + '&cboStatus=' + encodeURI(document.getElementById('cboStatus').value)
                 + '&cboInvoice=' + encodeURI(document.getElementById('cboInvoice').value)
+                + '&w=' + wAddress
             );
 
         }

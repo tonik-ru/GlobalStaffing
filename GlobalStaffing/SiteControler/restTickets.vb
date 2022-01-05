@@ -13,7 +13,7 @@ Public Class restTickets
         wc.Headers(HttpRequestHeader.ContentType) = "application/json"
         Dim req2 = New With {
                 .ProjectID = 2615,
-                .ReportedFrom = Today.AddMonths(-6)
+                .ReportedFrom = Today.AddMonths(-1)
             }
         Dim DS As DataSet
         Try
