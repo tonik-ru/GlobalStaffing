@@ -5,7 +5,9 @@
 	import {Dropdown, Input, TextArea, Button, Link, Label} from './../../services/elements';
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import InvoiceStatus from './InvoiceStatus.svelte';
-
+	import { Invoices } from './services';
+	import { onMount } from 'svelte';
+	
 	export let active = false;
 	export let passAction = null;
 	export let invoiceId = -1;
@@ -17,45 +19,44 @@
 	let modalComponent;
 	let modalOpen = false;
 	let passData;
-
-	
-	
+	let modalCloseEvent;
 
 	let warnEditAwaitPayment = false;
+	let itemsTotal : any = FormatString.Currency(0);
+	let coreInvoices = new Invoices;
 
-	async function loadNewInvoice() {
-		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
-		if (response.ok) {
-			workingData = await response.json();  
+	const loadNewInvoice = async () => {
+		// const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
+		let res = await coreInvoices.loadNewInvoice(invoiceId);
+		if (res) {
+			workingData = res;
 			initialData = JSON.parse(JSON.stringify(workingData));
 			if (workingData.invoices[0].recipient) {
 				selectedClient = workingData.invoices[0].recipient.id;
 				recipientSelect();
 			}
 			calcTotalAll();
-		} else {
-
-		}
-
-		console.log(workingData);
-		
+		}	
 	}
 
-	loadNewInvoice();
+	// loadNewInvoice();
+	onMount(async() => {
+		loadNewInvoice();
+	})
 
 	const reloadRecipients = async () => {
 		console.log("reload recipients");
 		let rememberRecipient = selectedClient;
-		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1});
-		if (response.ok) {
-			let rr = await response.json();
-			workingData.recipient = rr.recipient;
+		// const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1});
+		let res = await coreInvoices.loadNewInvoice(invoiceId);
+		if (res) {
+			// let rr = res;
+			workingData.recipient = res.recipient;
 			await recipientSelect();
 			selectedClient = rememberRecipient;
 		}
 	}
 	
-	let itemsTotal : any = FormatString.Currency(0);
 	const calcTotalAll = () => {
 		itemsTotal = 0;
 		if (workingData) {
@@ -92,11 +93,8 @@
 		import('./NewCustomerModal.svelte').then(component => {
 			modalComponent = component.default;
 			modalOpen = true;
-			if (id) {
-				passData=id;
-			} else {
-				passData = "";
-			}
+			if (id) { passData=id; } 
+			else { passData = ""; }
 		});
 	}
 	
@@ -116,7 +114,6 @@
 		}
 	}
 
-	let modalCloseEvent;
 	const invoiceSaved = (event) => {
 		import('./InvoiceSaveConfirm.svelte').then(component => {
 			modalComponent = component.default;

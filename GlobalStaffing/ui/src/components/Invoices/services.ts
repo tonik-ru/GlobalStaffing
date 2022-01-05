@@ -113,6 +113,14 @@ export class Invoices {
         return undefined;
     }
 
+    loadNewInvoice = async (invoiceId) => {
+        const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
+        if(response.ok){
+            return await response.json();  
+        }
+        return undefined;
+    }
+
 }
 
 export class Recipient {
