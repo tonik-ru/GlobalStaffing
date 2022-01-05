@@ -40,7 +40,6 @@
 		}	
 	}
 
-	// loadNewInvoice();
 	onMount(async() => {
 		loadNewInvoice();
 	})
@@ -51,7 +50,6 @@
 		// const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1});
 		let res = await coreInvoices.loadNewInvoice(invoiceId);
 		if (res) {
-			// let rr = res;
 			workingData.recipient = res.recipient;
 			await recipientSelect();
 			selectedClient = rememberRecipient;
@@ -86,16 +84,16 @@
 		if (linkedCusID != 0) {
 			workingData["invoices"][0]["fromCustomerID"] = linkedCusID;
 		} else {	
-			searchPublicCompanies(recipient.company, recipient.zip);
-			// let res = await coreRecipient.searchPublicCompanies(recipient);
-			// if(res){
-			// 	let [detailedRecipient, cJson] = res;
-			// 	import('./SelectCustomerModal.svelte').then(component => {
-			// 		modalComponent = component.default;
-			// 		modalOpen = true;
-			// 		passData = {recipient: detailedRecipient.recipients[0], companies: cJson.customers};
-			// 	})
-			// }
+			// searchPublicCompanies(recipient.company, recipient.zip);
+			let res = await coreRecipient.searchPublicCompanies(recipient);
+			if(res){
+				let [detailedRecipient, cJson] = res;
+				import('./SelectCustomerModal.svelte').then(component => {
+					modalComponent = component.default;
+					modalOpen = true;
+					passData = {recipient: detailedRecipient.recipients[0], companies: cJson.customers};
+				})
+			}
 		}
 	}
 
@@ -108,21 +106,21 @@
 		});
 	}
 	
-	const searchPublicCompanies = async (companyName, zip) => {
-		let customer = await fetch.POSTJSON('recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
-		if (customer.ok) {
-			let cJson = await customer.json();
-			if (cJson.customers.length > 0) {
-				let getRec = await fetch.POSTJSON("recipientsGet", {id:recipient.id, details:1});
-				let detailedRecipient = await getRec.json();
-				import('./SelectCustomerModal.svelte').then(component => {
-					modalComponent = component.default;
-					modalOpen = true;
-					passData = {recipient:detailedRecipient.recipients[0], companies:cJson.customers};
-				})
-			}
-		}
-	}
+	// const searchPublicCompanies = async (companyName, zip) => {
+	// 	let customer = await fetch.POSTJSON('recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
+	// 	if (customer.ok) {
+	// 		let cJson = await customer.json();
+	// 		if (cJson.customers.length > 0) {
+	// 			let getRec = await fetch.POSTJSON("recipientsGet", {id:recipient.id, details:1});
+	// 			let detailedRecipient = await getRec.json();
+	// 			import('./SelectCustomerModal.svelte').then(component => {
+	// 				modalComponent = component.default;
+	// 				modalOpen = true;
+	// 				passData = {recipient:detailedRecipient.recipients[0], companies:cJson.customers};
+	// 			})
+	// 		}
+	// 	}
+	// }
 
 	const invoiceSaved = (event) => {
 		import('./InvoiceSaveConfirm.svelte').then(component => {
