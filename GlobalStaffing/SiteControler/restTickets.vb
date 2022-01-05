@@ -1,8 +1,11 @@
 ﻿Imports System.Net
 Imports System.Net.Http
+Imports Soss.Client
 
 Public Class restTickets
-    Public Shared Function GetTickets(Request As HttpRequestMessage) As HttpResponseMessage
+    Private Shared sceProjectID As Integer = 2615
+
+    Private Shared Function client() As WebClient
         'shoppingcartelite - import/update customers
         Dim apiKey As String = "p3xopepgzeqyflnmhh4z4t"
         Dim apiSecret As String = "gqukmdxb5gr3l4bnikwnum"
@@ -11,13 +14,44 @@ Public Class restTickets
         Dim wc As New WebClient()
         wc.Headers.Add("sce-auth", apiKey & ":" & apiAccess & ":" & apiSecret & ":")
         wc.Headers(HttpRequestHeader.ContentType) = "application/json"
-        Dim req2 = New With {
-                .ProjectID = 2615,
+
+        Return wc
+    End Function
+
+    Public Shared Function GetTicketBoards(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim DS As DataSet
+
+        Dim key As String = "ticketBoards"
+        Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
+        DS = TryCast(cache.Retrieve(key, False), DataSet)
+
+        If DS Is Nothing Then
+            Try
+                Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/GetTicketServiceBoards", "")
+                DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
+            Catch ex As WebException
+                Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+                Throw New Exception(errText)
+            End Try
+            cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
+        End If
+
+        Dim list = DS.Tables(0).Select.Select(Function(x) New TicketBoard(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(list), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetTickets(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim req = New With {
+                .ProjectID = sceProjectID,
                 .ReportedFrom = Today.AddMonths(-1)
             }
+
         Dim DS As DataSet
         Try
-            Dim r2 = wc.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/GetTickets", Newtonsoft.Json.JsonConvert.SerializeObject(req2))
+            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/GetTickets", Newtonsoft.Json.JsonConvert.SerializeObject(req))
             DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
         Catch ex As WebException
             Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
@@ -30,4 +64,186 @@ Public Class restTickets
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(list), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function AddTicket(Request As HttpRequestMessage, req As AddTicketInput) As HttpResponseMessage
+        Dim sceList As sceAccount()
+        Dim sceA As sceAccount
+        Dim sceC As sceContact
+        Try
+            Dim r = New With {
+                .EmailAddress = req.email,
+                .IncludeCustomFields = False
+            }
+            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+            sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
+        Catch ex As WebException
+            Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+            Throw New Exception(errText)
+        End Try
+
+        If sceList.Count > 0 Then
+            sceA = sceList(0)
+            sceC = sceA.Contacts.FirstOrDefault(Function(x) x.ID = sceA.PrimaryContactID)
+        Else
+            Dim newC = New sceContact With {.ID = -1,
+                                        .Email = req.email,
+                                        .FirstName = req.fname,
+                                        .LastName = req.lname,
+                                        .Password = "guestCheckout!",
+                                        .IsActive = True,
+                                        .Phone1 = req.phone,
+                                        .Phone1Country = req.phoneCountryCode
+            }
+            Dim newA = New sceAccount With {.ID = -1,
+                                        .IsActive = True,
+                                        .AccountPhone1 = newC.Phone1,
+                                        .AccountPhone1Country = newC.Phone1Country,
+                                        .Company = newC.Email,
+                                        .Contacts = New sceContact() {newC}
+                                        }
+
+
+            Try
+                Dim r = New With {
+                    .Account = newA
+                }
+                Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/SaveAccount", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+                sceA = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount))
+            Catch ex As WebException
+                Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+                Throw New Exception(errText)
+            End Try
+
+            sceC = sceA.Contacts.First
+        End If
+
+        Dim newT As New sceTicket With {.ID = -1,
+                                        .Summary = req.ticket.summary,
+                                        .AccountID = sceA.ID,
+                                        .ContactID = sceC.ID,
+                                        .BoardID = req.ticket.boardID,
+                                        .TaskID = req.ticket.taskID,
+                                        .StatusID = 1,
+                                        .PriorityID = req.ticket.prioirtyID,
+                                        .ProjectID = sceProjectID,
+                                        .SourceID = 1,
+                                        .Attachments = req.ticket.attachments.Select(Function(x) New sceAttachment With {.id = x.id,
+                                                                                                                         .filename = x.filename,
+                                                                                                                         .name = x.name,
+                                                                                                                         .notes = x.notes,
+                                                                                                                         .data = x.data}).ToArray
+                                        }
+
+
+        Dim sceT As sceTicket
+        Try
+            Dim r = New With {
+                    .Ticket = newT
+                }
+            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/SaveTicket", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+            sceT = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceTicket))
+        Catch ex As WebException
+            Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+            Throw New Exception(errText)
+        End Try
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(sceT.ID, Encoding.UTF8, "application/json")
+        Return res
+
+    End Function
+
+
+
+
+
+    Public Class sceAccount
+        Public Company As String = ""
+        Public CreateDate As DateTime
+        Public Fax As String = ""
+        Public FaxCountry As String = ""
+        Public ID As Integer
+        Public PrimaryContactID As Integer
+        Public TypeID As Integer
+
+        Public AccountPhone1 As String = ""
+        Public AccountPhone2 As String = ""
+        Public AccountPhone1Country As String = ""
+        Public AccountPhone2Country As String = ""
+        Public Title As String = ""
+        Public Website As String = ""
+        Public AvailableNet As Double
+        Public PastDueBalance As Double
+        Public NotYetDueBalance As Double
+        Public Availablecredit As Double
+        Public WdLevelID As Integer
+
+        Public IsActive As Boolean 'for insert
+        Public OriginalID As Integer 'for insert
+
+        Public Contacts As sceContact()
+    End Class
+    Public Class sceContact
+        Public ID As Integer
+        Public Email As String = ""
+        Public Email2 As String = ""
+        Public Email3 As String = ""
+        Public FirstName As String = ""
+        Public Prefix As String = ""
+        Public Suffix As String = ""
+        Public MiddleName As String = ""
+        Public LastName As String = ""
+        Public Phone1 As String = ""
+        Public Phone1Country As String = ""
+        Public Phone2 As String = ""
+        Public Phone2Country As String = ""
+        Public Phone3 As String = ""
+        Public Phone3Country As String = ""
+        Public DOB As DateTime
+        Public Gender As String = ""
+
+        Public Password As String 'for insert
+        Public IsActive As Boolean 'for insert
+        Public OriginalID As Integer 'for insert
+
+    End Class
+    Public Class sceTicket
+        Public ID As Integer
+        Public Summary As String
+        Public BoardID As Integer
+        Public TaskID As Integer
+        Public AccountID As Integer
+        Public ContactID As Integer
+        Public StatusID As Integer
+
+        Public ProjectID As Integer
+        Public TagID As Integer
+        Public ImpactID As Integer
+        Public PriorityID As Integer
+
+        Public SourceID As Integer
+        Public Deadline As DateTime
+        Public HighlightColor As String
+        Public Probability As Integer
+        Public Score As Integer
+        Public ScoreLock As Boolean
+        Public CustomValue1 As String
+        Public CustomValue2 As String
+        Public CustomValue3 As String
+        Public CustomValue4 As String
+        Public CustomValue5 As String
+        Public CustomValue6 As String
+
+        Public Attachments As sceAttachment()
+
+        Public OriginalID As Integer
+    End Class
+    Public Class sceAttachment
+        Public id As Integer
+        Public filename As String
+        Public name As String
+        Public notes As String
+
+        Public data As Byte()
+    End Class
 End Class

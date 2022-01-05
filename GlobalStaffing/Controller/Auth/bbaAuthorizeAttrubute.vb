@@ -212,7 +212,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "gettickets"
+                    Case "gettickets", "getticketboards"
                         Return True
                     Case Else
                         errText = "unexpected route"

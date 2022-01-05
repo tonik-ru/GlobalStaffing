@@ -13,10 +13,14 @@
     Public Property customValue5 As String
     Public Property customValue6 As String
     Public Property summary As String
+    Public Property boardID As Integer
+    Public Property taskID As Integer
+    Public Property prioirtyID As Integer
+
     Public Property loadTimeStamp As DateTime
 
     Public Property notes As New List(Of TicketNote)
-
+    Public Property attachments As New List(Of TicketAttachment)
 
     Public Sub New()
     End Sub
@@ -30,8 +34,12 @@
         Me.createDate = Common.ConvertDate(R.Item("createDate"))
         Me.status = R.Item("statusName").ToString
         Me.impact = R.Item("impactName").ToString
-        Me.LastUpdateDate = Common.ConvertDate(R.Item("lastUpdateDate"))
+        Me.prioirtyID = Common.ConvertInteger(R.Item("priorityID"))
+        Me.lastUpdateDate = Common.ConvertDate(R.Item("lastUpdateDate"))
         Me.Summary = R.Item("summary").ToString()
+
+        Me.boardID = R.Item("serviceBoardID")
+        Me.taskID = Common.ConvertInteger(R.Item("serviceBoardTaskID"))
 
         Me.CustomValue1 = Common.ConvertString(R.Item("CustomValue1"))
         Me.CustomValue2 = Common.ConvertString(R.Item("CustomValue2"))
@@ -47,6 +55,7 @@
         End If
 
         notes = R.GetChildRows("Notes").Where(Function(x) x("type") = 1 Or x("type") = 3).Select(Function(x) New TicketNote(x)).ToList
+        attachments = R.GetChildRows("Attachments").Select(Function(x) New TicketAttachment(x)).ToList
     End Sub
 
 End Class

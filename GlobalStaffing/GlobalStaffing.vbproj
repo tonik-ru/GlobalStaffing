@@ -1010,6 +1010,7 @@
     <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
     <Compile Include="Controller\Objects\CoinFeeRate.vb" />
+    <Compile Include="Controller\Objects\Dto\AddTicketInput.vb" />
     <Compile Include="Controller\Objects\Dto\App.vb" />
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
     <Compile Include="Controller\Auth\SessionAuthAttribute.vb" />
@@ -1041,6 +1042,8 @@
     <Compile Include="Controller\Objects\Dto\GetMerchantSettingsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionFeeDetailsResult.vb" />
     <Compile Include="Controller\Objects\Dto\Ticket.vb" />
+    <Compile Include="Controller\Objects\Dto\TicketAttachment.vb" />
+    <Compile Include="Controller\Objects\Dto\TicketBoard.vb" />
     <Compile Include="Controller\Objects\Dto\TicketNote.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionFee.vb" />
     <Compile Include="Controller\Objects\Dto\GetApprovalRulesResult.vb" />
