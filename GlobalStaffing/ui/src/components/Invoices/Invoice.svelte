@@ -5,7 +5,7 @@
 	import {Dropdown, Input, TextArea, Button, Link, Label} from './../../services/elements';
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import InvoiceStatus from './InvoiceStatus.svelte';
-	import { Invoices } from './services';
+	import { Invoices, Recipient } from './services';
 	import { onMount } from 'svelte';
 	
 	export let active = false;
@@ -24,6 +24,7 @@
 	let warnEditAwaitPayment = false;
 	let itemsTotal : any = FormatString.Currency(0);
 	let coreInvoices = new Invoices;
+	let coreRecipient = new Recipient;
 
 	const loadNewInvoice = async () => {
 		// const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
@@ -76,7 +77,7 @@
 		return FormatString.Currency(calc)
 	}
 
-	const recipientSelect = () => {	
+	const recipientSelect = async () => {	
 		console.log("select recipients");
 		workingData["invoices"][0]["addressID"] = selectedClient;
 		recipient = workingData["recipient"].find(a => a.id == selectedClient);
@@ -84,8 +85,17 @@
 		let linkedCusID = recipient["linkedCustomerID"];
 		if (linkedCusID != 0) {
 			workingData["invoices"][0]["fromCustomerID"] = linkedCusID;
-		} else {
+		} else {	
 			searchPublicCompanies(recipient.company, recipient.zip);
+			// let res = await coreRecipient.searchPublicCompanies(recipient);
+			// if(res){
+			// 	let [detailedRecipient, cJson] = res;
+			// 	import('./SelectCustomerModal.svelte').then(component => {
+			// 		modalComponent = component.default;
+			// 		modalOpen = true;
+			// 		passData = {recipient: detailedRecipient.recipients[0], companies: cJson.customers};
+			// 	})
+			// }
 		}
 	}
 

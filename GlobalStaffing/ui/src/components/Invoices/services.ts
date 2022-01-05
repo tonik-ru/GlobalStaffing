@@ -145,6 +145,20 @@ export class Recipient {
         return undefined;
 	}
 
+    searchPublicCompanies = async (recipient) => {
+		let customer = await fetch.POSTJSON('recipientCustomerSearch', {Phrase: recipient.company, PostalCode: recipient.zip});
+		if (customer.ok) {
+			let cJson = await customer.json();
+			if (cJson.customers.length > 0) {
+				let getRec = await fetch.POSTJSON("recipientsGet", {id: recipient.id, details:1});
+				let detailedRecipient = await getRec.json();
+                return [detailedRecipient, cJson];
+			}
+            return undefined;
+		}
+        return undefined;
+	}
+
 }
 
 
