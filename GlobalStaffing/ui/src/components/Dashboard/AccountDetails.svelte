@@ -132,7 +132,7 @@
                             {/each}
 
                             {#if activities.recent.length > 0}
-                                <Label text="Recent Transactions" className="mt-3"/>
+                                <Label text="Recent Activity" className="mt-3"/>
                             {/if}
 
                             {#each activities.recent as activity, i}
@@ -142,6 +142,9 @@
                                             <div class="d-flex flex-column w100">
                                                 <div class="lh-1 mb-1">
                                                     <span class="text-muted fs80 lh-1">{FormatString.Date(activity.createDate)}</span>
+                                                    {#if activity.confirmStatus == 3}
+                                                        <span class="text-muted fs80 lh-1"> | Cancelled</span>
+                                                    {/if}
                                                     <!-- <span class="text-muted fs80 lh-1"> | {activity.Account.name}</span> -->
                                                 </div>
                                                 <span class="fs90 t-4 lh-1">
@@ -151,7 +154,23 @@
                                                     {/if}
                                                 </span>
                                             </div>
-                                            <span class="fs90 t-6 ms-auto flex-1">{activity.outgoing ? "-" : ""}{FormatString.Currency(activity.toAmountFiat)}</span>
+                                            <span class="fs90 t-6 ms-auto flex-1 text-end"
+                                                data-tip={activity.confirmStatus == 3 || activity.lastError ? activity.confirmStatus == 3 && !activity.lastError ? "Cancelled" : activity.lastError ? activity.lastError : "Error Occurred" : undefined}
+                                                class:c-p={activity.confirmStatus == 3 || activity.lastError}
+                                                >
+                                                
+                                                <span class="d-flex gap-1 align-items-center">
+                                                    <span>
+                                                        {activity.outgoing ? "-" : ""}{FormatString.Currency(activity.toAmountFiat)}
+                                                    </span>
+                                                    {#if activity.confirmStatus == 3 || activity.lastError}
+                                                        <!-- if transaction cancelled-->
+                                                        <SvgIcon icon="warning-red" size="xxxs" />
+                                                    {/if}
+                                                </span>
+                                            </span>
+
+                                            
                                             
                                         </div>
                                     </div>

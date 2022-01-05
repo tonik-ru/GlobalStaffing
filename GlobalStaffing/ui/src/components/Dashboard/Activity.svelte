@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { balanceChange } from '../../services/utilities/stores'
-	import { Progress, Button } from '../../services/elements'
+	import { Progress, Button, SvgIcon } from '../../services/elements'
 	import Data from '../../services/utilities/data';
 	import {FormatString} from '../../services/utilities/format';
 	import {hover} from '../../services/utilities/general';
@@ -32,6 +32,7 @@
 <div id="rcTr" class="mb-4">
     {#if $AccountsInterface.objects.transactions.processed}
         {#if $AccountsInterface.objects.transactions.transactionsExist}
+            <!-- PENDING TRANSACTIONS -->
             {#if $AccountsInterface.objects.transactions.pending.length > 0}
                 <span class="t-6 mb-2 dt w100">Pending Transactions</span>
                 <div class="d-flex flex-column gap-2 mb-4">
@@ -75,8 +76,9 @@
                 </div>
             {/if}
     
+            <!-- RECENT TRANSACTIONS -->
             {#if $AccountsInterface.objects.transactions.recent.length > 0}
-                <span class="t-6 mb-2 dt w100">Recent Transactions</span>
+                <span class="t-6 mb-2 dt w100">Recent Activity</span>
                 <div class="d-flex flex-column gap-2 mb-4">
                     {#each $AccountsInterface.objects.transactions.recent as p,i}
                         <div class="{i > 4 && !showMoreTransactions ? "d-none" : "d-flex"} br-100 bg-default px-4 py-2 flex-column ">
@@ -86,6 +88,10 @@
                                     <div class="lh-1 mb-1">
                                         <span class="text-muted fs80 lh-1">{FormatString.Date(p.createDate)}</span>
                                         <span class="text-muted fs80 lh-1"> | {p.Account.name}</span>
+                                        {#if p.confirmStatus == 3}
+                                            <span class="text-muted fs80 lh-1"> | Cancelled</span>
+                                        {/if}
+
                                     </div>
                                     <span class="fs90 t-4 lh-1">
                                         {p.name}
@@ -94,7 +100,21 @@
                                         {/if}
                                     </span>
                                 </div>
-                                <span class="fs90 t-6 ms-auto flex-1">{p.outgoing ? "-" : ""}{FormatString.Currency(p.toAmountFiat)}</span>
+                                <span class="fs90 t-6 ms-auto flex-1 text-end"
+                                    data-tip={p.confirmStatus == 3 || p.lastError ? p.confirmStatus == 3 && !p.lastError ? "Cancelled" : p.lastError ? p.lastError : "Error Occurred" : undefined}
+                                    class:c-p={p.confirmStatus == 3 || p.lastError}
+                                    >
+                                    
+                                    <span class="d-flex gap-1 align-items-center">
+                                        <span>
+                                            {p.outgoing ? "-" : ""}{FormatString.Currency(p.toAmountFiat)}
+                                        </span>
+                                        {#if p.confirmStatus == 3 || p.lastError}
+                                            <!-- if transaction cancelled-->
+                                            <SvgIcon icon="warning-red" size="xxxs" />
+                                        {/if}
+                                    </span>
+                                </span>
                                 
                             </div>
                         </div>
