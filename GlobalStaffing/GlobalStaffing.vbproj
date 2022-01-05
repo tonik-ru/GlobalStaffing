@@ -254,6 +254,7 @@
     <Import Include="System.Web.UI.HtmlControls" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Helpdesk.aspx" />
     <Content Include="Login.aspx" />
     <Content Include="UITestWrapped.aspx" />
     <Content Include="ui\ionic\.gitignore" />
@@ -1169,6 +1170,13 @@
     <Compile Include="Core\CacheManager\CacheExtensions.vb" />
     <Compile Include="Core\CacheManager\CacheLock.vb" />
     <Compile Include="Controller\Biz\DbConnectionFactory.vb" />
+    <Compile Include="Helpdesk.aspx.designer.vb">
+      <DependentUpon>Helpdesk.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Helpdesk.aspx.vb">
+      <DependentUpon>Helpdesk.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="invoice.aspx.designer.vb">
       <DependentUpon>invoice.aspx</DependentUpon>
     </Compile>
