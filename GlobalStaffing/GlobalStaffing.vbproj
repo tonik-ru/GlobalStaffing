@@ -1537,6 +1537,7 @@
     <Content Include="ui\src\components\Dashboard\GasStation.svelte" />
     <Content Include="ui\src\components\Dashboard\HeatCharts.svelte" />
     <Content Include="ui\src\components\modals\ModalHandler.svelte" />
+    <Content Include="ui\src\components\Settings\ApprovalsNew.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
