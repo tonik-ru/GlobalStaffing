@@ -30,21 +30,20 @@
 		workingData = $InvoicesInterface.data.workingData;
 		initialData = $InvoicesInterface.data.initialData;
 	}
+	$: {
+		if($InvoicesInterface.data.selectedClient){
+			selectedClient = $InvoicesInterface.data.selectedClient;
+		}
+	}
+	$: {
+		if($InvoicesInterface.data.recipient){
+			recipient = $InvoicesInterface.data.recipient;
+		}
+	}
 
 	onMount(async() => {
 		loadNewInvoice();
 	})
-
-	const reloadRecipients = async () => {
-		console.log("reload recipients");
-		let rememberRecipient = selectedClient;
-		let res = await coreInvoices.loadNewInvoice(invoiceId);
-		if (res) {
-			workingData.recipient = res.recipient;
-			await recipientSelect();
-			selectedClient = rememberRecipient;
-		}
-	}
 
 	const recipientSelect = async () => {
 		coreRecipient.recipientSelect(selectedClient);
@@ -57,25 +56,6 @@
 					passData = $InvoicesInterface.objects.modal.passData;
 				})			
 		}
-		// console.log("select recipients");
-		// workingData["invoices"][0]["addressID"] = selectedClient;
-		// recipient = workingData["recipient"].find(a => a.id == selectedClient);
-
-		// if (!recipient) return;
-		// let linkedCusID = recipient["linkedCustomerID"];
-		// if (linkedCusID != 0) {
-		// 	workingData["invoices"][0]["fromCustomerID"] = linkedCusID;
-		// } else {
-		// 	let res = await coreRecipient.searchPublicCompanies(recipient);
-		// 	if(res){
-		// 		let [detailedRecipient, cJson] = res;
-		// 		import('./SelectCustomerModal.svelte').then(component => {
-		// 			modalComponent = component.default;
-		// 			modalOpen = true;
-		// 			passData = {recipient: detailedRecipient.recipients[0], companies: cJson.customers};
-		// 		})
-		// 	}
-		// }
 	}
 
 	const addNewRecipient = (id=null) => {
@@ -242,7 +222,7 @@
 			data={passData}
 			bind:passAction={passAction}
 			on:newRecipient={()=>addNewRecipient()}
-			on:save={()=>reloadRecipients()}
+			on:save={()=> coreRecipient.reloadRecipients(invoiceId)}
 			on:close={typeof modalCloseEvent == "function" ? ()=>modalCloseEvent() : undefined}
 		/>
 		<!-- <ModalHandler
