@@ -2,6 +2,9 @@ import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore } from '../../services/utilities/stores'
+import {Unformat, FormatString} from '../../services/utilities/format';
+
+export let itemsTotal : any = writable(FormatString.Currency(0));
 
 const updateStore = new UpdateStore;
 
@@ -11,16 +14,26 @@ const InvoicesMethods = {
         hasIncoming: false,
         missingData: false,
         invoiceID: -1,
-        editInvoice : false
+        editInvoice : false,
+        warnEditAwaitPayment: false,
     },
     objects: {
         outgoingInvoices : [],
         incomingInvoices: [],
         paymentMethods: [],
         modal : undefined
+    },
+    data: {
+        workingData: null,
+        initialData: null,
+        passData: null,
+        selectedClient: null,
+        recipient: null,
     }
+
 }
 export const InvoicesInterface = writable(clone(InvoicesMethods));
+export let SelectedClient = writable(null);
 
 export class Invoices {
 
@@ -115,11 +128,52 @@ export class Invoices {
 
     loadNewInvoice = async (invoiceId) => {
         const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
+        // let workingData = null, initialData = null;
+        const _InvoicesInterface = get(InvoicesInterface);
+
         if(response.ok){
-            return await response.json();  
+                let _response = await response.json();
+                _InvoicesInterface.data.workingData = _response;
+                _InvoicesInterface.data.initialData = JSON.parse(JSON.stringify(_response));
+                if (_response.invoices[0].recipient) {
+                    SelectedClient = _response.invoices[0].recipient.id;
+                    // recipientSelect();
+                }
+                this.calcTotalAll();
+                
+            updateStore.store = InvoicesInterface;
+            updateStore.value = _InvoicesInterface;
+            updateStore.update();
+            return _response;
         }
         return undefined;
     }
+
+    calcTotalAll = () => {
+        
+        const _InvoicesInterface = get(InvoicesInterface);
+        let workingData = _InvoicesInterface.data.workingData;
+		let _itemsTotalValue = 0;
+		if (workingData) {
+			for (let item of workingData.invoices[0].items) {
+				_itemsTotalValue = (Number(Unformat.Currency(item["price"])) * item["qty"]) + Number(_itemsTotalValue);
+			}
+			if (workingData.invoices[0].invoiceStatus == 6) {
+				_InvoicesInterface.states.warnEditAwaitPayment = true
+			}
+		}
+		_itemsTotalValue = FormatString.Currency(_itemsTotalValue);
+
+        updateStore.store = InvoicesInterface;
+        updateStore.value = _InvoicesInterface;
+        updateStore.update();
+
+        updateStore.store = itemsTotal;
+        updateStore.value = _itemsTotalValue;
+        updateStore.update();
+
+	}
+
 
 }
 
