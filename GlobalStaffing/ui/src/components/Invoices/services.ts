@@ -225,6 +225,7 @@ export class Recipient {
 
         let recipient = workingData["recipient"].find(a => a.id == selectedClient );
         _InvoicesInterface.data.recipient = recipient;
+        _InvoicesInterface.data.selectedClient = selectedClient;
 
 		if (!recipient) return;
 		let linkedCusID = recipient["linkedCustomerID"];
@@ -251,6 +252,24 @@ export class Recipient {
 
 	}
 
+    reloadRecipients = async (invoiceId) => {
+		console.log("reload recipients");
+        
+        const _InvoicesInterface = get(InvoicesInterface); 
+        const _InvoiceClass = new Invoices;
+
+		let rememberRecipient = _InvoicesInterface.data.selectedClient;
+		let res = await _InvoiceClass.loadNewInvoice(invoiceId);
+		if (res) {
+			// workingData.recipient = res.recipient;
+            _InvoicesInterface.data.workingData.recipient = res.recipient;
+			await this.recipientSelect(rememberRecipient);
+			// selectedClient = rememberRecipient;
+		}
+        updateStore.store = InvoicesInterface;
+        updateStore.value = _InvoicesInterface;
+        updateStore.update();
+	}
 
 }
 
