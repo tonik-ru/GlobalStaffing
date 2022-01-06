@@ -213,6 +213,38 @@ export class Recipient {
         return undefined;
 	}
 
+    recipientSelect = async (selectedClient) => {	
+		// console.log("select recipients");
+        const _InvoicesInterface = get(InvoicesInterface);        
+        let workingData = _InvoicesInterface.data.workingData;
+		workingData["invoices"][0]["addressID"] = selectedClient;
+
+        let recipient = workingData["recipient"].find(a => a.id == selectedClient );
+        _InvoicesInterface.data.recipient = recipient;
+
+		if (!recipient) return;
+		let linkedCusID = recipient["linkedCustomerID"];
+		if (linkedCusID != 0) {
+			workingData["invoices"][0]["fromCustomerID"] = linkedCusID;
+		} else {
+			let res = await this.searchPublicCompanies(recipient);
+			if(res){
+				let [detailedRecipient, cJson] = res;
+
+				// import('./SelectCustomerModal.svelte').then(component => {
+				// 	modalComponent = component.default;
+				// 	modalOpen = true;
+				// 	passData = {recipient: detailedRecipient.recipients[0], companies: cJson.customers};
+				// })
+			}
+		}
+        updateStore.store = InvoicesInterface;
+        updateStore.value = _InvoicesInterface;
+        updateStore.update();
+
+	}
+
+
 }
 
 
