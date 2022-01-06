@@ -174,6 +174,10 @@ export class Invoices {
 
 	}
 
+    calcItemTotal = (qty,price) => {
+		let calc = Number(Unformat.Currency(price)) * Number(qty);
+		return FormatString.Currency(calc)
+	}
 
 }
 
@@ -230,7 +234,10 @@ export class Recipient {
 			let res = await this.searchPublicCompanies(recipient);
 			if(res){
 				let [detailedRecipient, cJson] = res;
-
+                _InvoicesInterface.objects.modal = {
+                    selectCustomerModal: true,
+                    passData: {recipient: detailedRecipient.recipients[0], companies: cJson.customers},
+                };
 				// import('./SelectCustomerModal.svelte').then(component => {
 				// 	modalComponent = component.default;
 				// 	modalOpen = true;
