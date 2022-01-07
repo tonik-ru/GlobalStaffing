@@ -28,7 +28,7 @@
 
 	const loadNewInvoice = async () => {
 		// const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
-		let res = await coreInvoices.loadNewInvoice(invoiceId);
+		let res = await coreInvoices.loadNewInvoice();
 		if (res) {
 			workingData = res;
 			initialData = JSON.parse(JSON.stringify(workingData));
@@ -48,7 +48,7 @@
 		console.log("reload recipients");
 		let rememberRecipient = selectedClient;
 		// const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1});
-		let res = await coreInvoices.loadNewInvoice(invoiceId);
+		let res = await coreInvoices.loadNewInvoice();
 		if (res) {
 			workingData.recipient = res.recipient;
 			await recipientSelect();

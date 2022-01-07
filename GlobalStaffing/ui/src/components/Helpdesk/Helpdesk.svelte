@@ -1,10 +1,10 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 	
-	import {HelpdeskInterface, Helpdesk,} from './services'
+	import {HelpdeskInterface, Helpdesk} from './services'
 	import ActivityLoader from '../loaders/ActivityLoader.svelte'
 	import {FormatString} from '../../services/utilities/format'
-	import {SvgIcon, Button} from '../../services/elements'
+	import {SvgIcon, Button, TextArea} from '../../services/elements'
 	import PageTitle from '../PageTitle.svelte'
 
 	const core = new Helpdesk
@@ -51,6 +51,8 @@ import { onMount } from 'svelte';
 							</div>
 							<SvgIcon icon="arrow-right" />
 						</div>
+						<TextArea label="Write a response" />
+						<Button text="Submit" onClick={()=>core.submitTicket(ticket.id)} />
 					{/each}
 				</div>
 			{/if}

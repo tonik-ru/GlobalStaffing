@@ -21,6 +21,7 @@ export class Helpdesk {
     loadTickets = async () => {
         const _HelpdeskInterface = get(HelpdeskInterface);
         const response = await fetch.POSTJSONSILENT("gettickets", {});
+        const boards = await fetch.POSTJSONSILENT("GetTicketBoards", {});
         if (response.ok) {
             let tickets = await response.json();
             console.log(tickets);
@@ -31,10 +32,14 @@ export class Helpdesk {
             updateStore.value = tickets;
             updateStore.update();
         }
+        if (boards.ok) {
+            console.log(boards)
+        }
     }
-        //     updateStore.store = InvoicesInterface;
-        //     updateStore.value = _InvoicesInterface;
-        //     updateStore.update();
-		// }
+
+    submitTicket = async (id?) => {
+        const ticketID = id ? id : -1;
+        const response = await fetch.POSTJSON("addTicket", {id:ticketID});
+    }
 
 }

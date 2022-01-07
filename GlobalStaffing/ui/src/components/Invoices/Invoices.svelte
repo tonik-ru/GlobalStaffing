@@ -4,7 +4,7 @@
 	import {FormatString} from '../../services/utilities/format';
 	import {Dates} from '../../services/utilities/Dates';
 	import {Button,Context, DataGrid, Label, Link, Device, ModalHandler} from './../../services/elements'
-	import Invoice from './Invoice.svelte';
+	import Invoice from './InvoiceNew.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
 	import { device } from '../../services/utilities/general';
@@ -55,7 +55,7 @@
 <PageTitle title="{!$InvoicesInterface.states.editInvoice ? "Invoices" : (!$InvoicesInterface.states.invoiceID || $InvoicesInterface.states.invoiceID == -1 ? "New Invoice" : "Invoice #" + $InvoicesInterface.states.invoiceID)}">
 	<svelte:fragment slot="button">
 		{#if !$InvoicesInterface.states.editInvoice}
-			<Button text="New Invoice" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={()=>invoices.loadInvoice()}/>
+			<Button text="New Invoice" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={()=>invoices.loadInvoice(-1)}/>
 		{/if}
 	</svelte:fragment>
 </PageTitle>
@@ -170,7 +170,7 @@
 			{/if}
 		{/if}
 	{:else}
-		<svelte:component this={Invoice} bind:active={$InvoicesInterface.states.editInvoice} invoiceId={$InvoicesInterface.states.invoiceID} bind:passAction={passAction}/>
+		<svelte:component this={Invoice} bind:passAction={passAction}/>
 	{/if}
 
 

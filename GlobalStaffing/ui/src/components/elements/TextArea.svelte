@@ -26,9 +26,9 @@
     /* End element options */
 
 
-    onDestroy(() => {
-        value = "";
-    });
+    // onDestroy(() => {
+    //     value = "";
+    // });
 
     /* HIGHLIGHT ON INPUT FOCUS OPTION */
     let highlightOnFocus = undefined;

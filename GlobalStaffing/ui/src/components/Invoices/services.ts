@@ -15,7 +15,7 @@ const InvoicesMethods = {
         missingData: false,
         invoiceID: -1,
         editInvoice : false,
-        warnEditAwaitPayment: false,
+        warnEditAwaitPayment: false
     },
     objects: {
         outgoingInvoices : [],
@@ -125,22 +125,22 @@ export class Invoices {
         return undefined;
     }
 
-    loadNewInvoice = async (invoiceId) => {
-        const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
-        // let workingData = null, initialData = null;
+    loadNewInvoice = async () => {
         const _InvoicesInterface = get(InvoicesInterface);
+        const response = await fetch.POSTJSON("transactionsGetInvoices", {id:_InvoicesInterface.states.invoiceID,details:1})
+        // let workingData = null, initialData = null;
         const _RecipientClass = new Recipient;
-
-        if(response.ok){
-                let _response = await response.json();
-                _InvoicesInterface.data.workingData = _response;
-                _InvoicesInterface.data.initialData = JSON.parse(JSON.stringify(_response));
-                if (_response.invoices[0].recipient) {
-                    // SelectedClient = _response.invoices[0].recipient.id;
-                    _InvoicesInterface.data.selectedClient = _response.invoices[0].recipient.id;
-                    _RecipientClass.recipientSelect(_response.invoices[0].recipient.id);
-                }
-                this.calcTotalAll();
+        
+        if (response.ok) {
+            let _response = await response.json();
+            _InvoicesInterface.data.workingData = _response;
+            _InvoicesInterface.data.initialData = JSON.parse(JSON.stringify(_response));
+            if (_response.invoices[0].recipient) {
+                // SelectedClient = _response.invoices[0].recipient.id;
+                _InvoicesInterface.data.selectedClient = _response.invoices[0].recipient.id;
+                _RecipientClass.recipientSelect(_response.invoices[0].recipient.id);
+            }
+            this.calcTotalAll();
                 
             updateStore.store = InvoicesInterface;
             updateStore.value = _InvoicesInterface;
@@ -148,6 +148,18 @@ export class Invoices {
             return _response;
         }
         return undefined;
+    }
+
+    closeInvoice = () => {
+        let _InvoicesInterface = get(InvoicesInterface);
+        _InvoicesInterface.states.editInvoice = false;
+        _InvoicesInterface.data.workingData = null;
+        _InvoicesInterface.data.initialData = null;
+        _InvoicesInterface.data.recipient = null;
+        _InvoicesInterface.data.selectedClient = null;
+        updateStore.store = InvoicesInterface;
+        updateStore.value = _InvoicesInterface;
+        updateStore.update();
     }
 
     calcTotalAll = () => {
@@ -260,7 +272,7 @@ export class Recipient {
         const _InvoiceClass = new Invoices;
 
 		let rememberRecipient = _InvoicesInterface.data.selectedClient;
-		let res = await _InvoiceClass.loadNewInvoice(invoiceId);
+		let res = await _InvoiceClass.loadNewInvoice();
 		if (res) {
 			// workingData.recipient = res.recipient;
             _InvoicesInterface.data.workingData.recipient = res.recipient;
