@@ -2,10 +2,12 @@
 	import {accountInformation} from '../../services/utilities/stores'
 	import _ from '../../services/utilities/languages';
 	import { scale } from 'svelte/transition';
-	import {writable} from 'svelte/store';
-	import fetch from '../../services/utilities/fetch'
 	import ApprovalsLoader from '../loaders/ApprovalsLoader.svelte';
 	import {Button, Input, Dropdown, DropdownGroup, Context, Modal} from '../../services/elements';
+	import { Approvals, rulesData } from './services';
+	import { onMount } from 'svelte';
+	
+	let coreApprovals = new Approvals;
 
 	let NewRule = false;
 	let isEdit = false;
@@ -63,18 +65,18 @@
 		cVisRules += 1;
 	}
 
-	/* Load App Data */
-	let getData = writable(null);
 	let getDataRes = null;
-	async function appDataLoad() {
-		if ($getData == null) {
-			const response = await fetch.POST("usersTransactionApprovalRules", {})
-			$getData = await response.json();  
-			getDataRes = $getData;
-		}
-		return $getData;
+	let appRules = null;
+
+	const load = async () => {
+		await coreApprovals.getRulesData();
+		appRules = $rulesData;
+		getDataRes = $rulesData;
 	}
-	let appRules = appDataLoad(); 
+
+	onMount(async() => {
+		load();
+	})
 
 	/* Edit App */
 	async function editApp(id) {
@@ -104,17 +106,10 @@
 
 </script>
 
-<!-- {_.GetLabel("pay")}
-{_.GetLabel("settings")} -->
-
-
-
-<!-- <button on:click|preventDefault="{()=>appRules = appDataLoad()}">reload</button>
-	<button on:click|preventDefault="{()=>$getData=null}">clear api cache</button> -->
-{#await appRules}
+{#if !$rulesData}
 	<ApprovalsLoader width="900" height="120" />
 	<ApprovalsLoader width="900" height="120" />
-{:then data}
+{:else}
 	<h5>Custom Outgoin Rules</h5>
 	<p>All outgoing payments will require Admin to confirm via SMS</p>
 	{#if $accountInformation.isMasterUser}
@@ -133,8 +128,8 @@
 				]} />
 				<Dropdown settingsPage id="toID" label="To Account" disabled={isEdit} items={toAccountsList} forceDefault={fdef} bind:selectedValue={toID} itemsConstructor="{itemConst}"/>
 				<div class="flex-break mb-2"></div>
-				<Dropdown search settingsPage id="fromID" label="From Account" disabled={isEdit} items={data["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
-				<Dropdown settingsPage id="triggerBy" label="Trigger By" disabled={isEdit} items={data["users"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:name,value:id"/>
+				<Dropdown search settingsPage id="fromID" label="From Account" disabled={isEdit} items={$rulesData["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
+				<Dropdown settingsPage id="triggerBy" label="Trigger By" disabled={isEdit} items={$rulesData["users"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:name,value:id"/>
 				<div class="flex-break mb-2"></div>
 				<Input id="amountFiat" type="text" bind:value={amountFiat} label="Minimum Trigger Amount" format="currency" />
 				<Input id="dayInterval" name="dayInterval" type="number" bind:value={dayInterval} label="Day Interval" />
@@ -154,16 +149,16 @@
 				postURL="usersSaveCustomerApprovalRule"
 				postForm='appRuleCont_i'
 				successMessage="Approval rule created successfully."
-				on:submit={()=>{NewRule = false;$getData=null;appRules = appDataLoad();}}
+				on:submit={()=>{NewRule = false; load();}}
 			/>
 			<Button size="lg" text="{_.GetLabel("cancel")}" kind="default" onClick={() => NewRule = false}/>
 	</div>
 	{/if}
 
 	<!-- Check for exisint approvals rules and show them on screen -->
-	{#if Object.values(data["rules"]).length > 0 && !NewRule}
+	{#if Object.values($rulesData["rules"]).length > 0 && !NewRule}
 		<h6 class="t-6 mt-4" class:dn-i={cVisRules == 0}>Approval Rules</h6>
-		{#each Object.values(data["rules"]) as rule,index }
+		{#each Object.values($rulesData["rules"]) as rule,index }
 			<div in:scale="{{duration:150 + (index > 10 ? 400 : index*100) , start: 0.95}}" class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m" data-id="{rule['id']}">
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
@@ -211,6 +206,9 @@
 						{#if typeof rule['approveBy4'] != "undefined" && rule['approveBy4']['name'] != ""}
 							<span class="apprule-usern">{ rule['approveBy4']['name']}</span>
 						{/if}
+						{#if typeof rule['approveBy5'] != "undefined" && rule['approveBy5']['name'] != ""}
+							<span class="apprule-usern">{ rule['approveBy5']['name']}</span>
+						{/if}
 					</span>
 				</div>
 
@@ -233,7 +231,5 @@
 		postData="{{id:appID}}"
 	/>
 	{/if}
+{/if}
 
-{:catch error}
-	<div class="alert alert-danger test123">Problem loading Approvals Component.</div>
-{/await}

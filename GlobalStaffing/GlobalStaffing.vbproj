@@ -1512,7 +1512,6 @@
     <Content Include="ui\src\components\Login\Register.svelte" />
     <Content Include="ui\src\components\elements\Checkbox.svelte" />
     <Content Include="ui\src\components\elements\Steps.svelte" />
-    <Content Include="ui\src\components\Settings\Approvals.svelte" />
     <Content Include="ui\src\components\elements\Phone.svelte" />
     <Content Include="ui\src\components\elements\Image.svelte" />
     <Content Include="ui\src\components\Header\CompanySwitch.svelte" />
@@ -1551,7 +1550,7 @@
     <Content Include="ui\src\components\Dashboard\GasStation.svelte" />
     <Content Include="ui\src\components\Dashboard\HeatCharts.svelte" />
     <Content Include="ui\src\components\modals\ModalHandler.svelte" />
-    <Content Include="ui\src\components\Settings\ApprovalsNew.svelte" />
+    <Content Include="ui\src\components\Settings\Approvals.svelte" />
     <Content Include="ui\src\components\Helpdesk\Helpdesk.svelte" />
     <Content Include="ui\src\components\Invoices\InvoiceNew.svelte" />
     <None Include="Web.Debug.config">
