@@ -33,7 +33,6 @@ const InvoicesMethods = {
 
 }
 export const InvoicesInterface = writable(clone(InvoicesMethods));
-export let SelectedClient = writable(null);
 
 export class Invoices {
 
@@ -130,14 +129,16 @@ export class Invoices {
         const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
         // let workingData = null, initialData = null;
         const _InvoicesInterface = get(InvoicesInterface);
+        const _RecipientClass = new Recipient;
 
         if(response.ok){
                 let _response = await response.json();
                 _InvoicesInterface.data.workingData = _response;
                 _InvoicesInterface.data.initialData = JSON.parse(JSON.stringify(_response));
                 if (_response.invoices[0].recipient) {
-                    SelectedClient = _response.invoices[0].recipient.id;
-                    // recipientSelect();
+                    // SelectedClient = _response.invoices[0].recipient.id;
+                    _InvoicesInterface.data.selectedClient = _response.invoices[0].recipient.id;
+                    _RecipientClass.recipientSelect(_response.invoices[0].recipient.id);
                 }
                 this.calcTotalAll();
                 
