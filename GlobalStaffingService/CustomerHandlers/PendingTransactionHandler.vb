@@ -42,12 +42,14 @@ Public Class PendingTransactionHandler
     Public Sub New()
         ars = ServiceFactory.GetAccountingRegisterService()
         aps = ServiceFactory.GetAccountingPlanService()
+        cs = ServiceFactory.GetCoinService()
     End Sub
 
     Const ReplenishmentReserve As Decimal = 0.0015
 
     Protected aps As AccountingPlanService
     Protected ars As AccountingRegisterService
+    Protected cs As CoinService
 
     Shared Property Rnd As Random
 
@@ -569,104 +571,6 @@ Public Class PendingTransactionHandler
         }
         Return Wfrom
     End Function
-
-    Private Async Function AddAccountingRegisterForStep1(tx As Transaction) As Task
-        'If Not (tx.confirmStatus = eTransactionStatus.Processing Or
-        '     tx.confirmStatus = eTransactionStatus.ProcessingInt Or tx.confirmStatus = eTransactionStatus.Step6) Then
-
-        '    Return
-        'End If
-
-        Dim ars = ServiceFactory.GetAccountingRegisterService()
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
-
-        Dim fromCC = CoinList.FindCoin(tx.fromCoinCode, tx.Network)
-        Dim transferReason = eTransferReason.ClientTransaction
-        Dim fromWalletId = 0
-        If tx.type = eTransactionType.Consolidation Then
-            'Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, tx.fromCoinCode, tx.from).ConfigureAwait(False)
-            'Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower() = tx.fromAddress.ToLower())
-            Throw New ApplicationException("Fix me")
-            fromWalletId = 10
-            transferReason = eTransferReason.ReserveConsolidation
-        Else
-            Dim wFrom = FindWallet(tx.fromAddress)
-            fromWalletId = wFrom.appID
-        End If
-
-        Dim ar = New AccountingRegisterItem With
-        {
-            .RecorderType = eDocumentType.Transaction,
-            .RecorderId = tx.id,
-            .AccountIdDt = aps.GetByCode("3").Id,
-            .AccountIdCt = aps.GetByCode("1").Id,
-            .CustomerIdDt = tx.CustomerID,
-            .CustomerIdCt = tx.CustomerID,
-            .AmountFiat = tx.fromAmountFiat,
-            .CoinIdDt = (Await cs.GetByCodeAsync(tx.fromCoinCode)).Id,
-            .CoinIdCt = (Await cs.GetByCodeAsync(tx.fromCoinCode)).Id,
-            .AmountCoinDt = tx.fromAmount,
-            .AmountCoinCt = tx.fromAmount,
-            .WalletTypeDt = If(tx.type = eTransactionType.Consolidation, eWalletType.ReserveWallet, eWalletType.Application),
-            .WalletIdDt = fromWalletId,
-            .WalletAddressDt = tx.fromAddress,
-            .WalletTypeCt = If(tx.type = eTransactionType.Consolidation, eWalletType.ReserveWallet, eWalletType.Application),
-            .WalletIdCt = fromWalletId,
-            .WalletAddressCt = tx.fromAddress,
-            .TransferReason = transferReason
-        }
-
-        Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(ar)
-    End Function
-    'Private Async Function Acc2(tx As Transaction) As Task
-    '    'If Not (tx.confirmStatus = eTransactionStatus.Processing Or
-    '    '     tx.confirmStatus = eTransactionStatus.ProcessingInt Or tx.confirmStatus = eTransactionStatus.Step6) Then
-
-    '    '    Return
-    '    'End If
-
-    '    Dim ars = ServiceFactory.GetAccountingRegisterService()
-    '    Dim cs = ServiceFactory.GetCoinService()
-    '    Dim aps = ServiceFactory.GetAccountingPlanService()
-
-    '    Dim fromCC = CoinList.FindCoin(tx.fromCoinCode, tx.Network)
-    '    Dim transferReason = eTransferReason.ClientTransaction
-    '    Dim fromWalletId = 0
-    '    If tx.type = eTransactionType.Consolidation Then
-    '        Dim cts = ServiceFactory.GetConsolidationTransactionService()
-    '        Dim ctx = Await cts.GetConsolidationTransactionByTransactionId(tx.id)
-    '        fromWalletId = ctx.FromWalletId
-    '        transferReason = DirectCast(ctx.TransferReason, eTransferReason)
-    '    Else
-    '        Dim wFrom = FindWallet(tx.fromAddress)
-    '        fromWalletId = wFrom.appID
-    '    End If
-
-    '    Dim ar = New AccountingRegisterItem With
-    '    {
-    '        .RecorderType = eDocumentType.Transaction,
-    '        .RecorderId = tx.id,
-    '        .AccountIdDt = aps.GetByCode("3").Id,
-    '        .AccountIdCt = aps.GetByCode("1").Id,
-    '        .CustomerIdDt = tx.CustomerID,
-    '        .CustomerIdCt = tx.CustomerID,
-    '        .AmountFiat = tx.fromAmountFiat,
-    '        .CoinIdDt = (Await cs.GetByCodeAsync(tx.fromCoinCode)).Id,
-    '        .CoinIdCt = (Await cs.GetByCodeAsync(tx.fromCoinCode)).Id,
-    '        .AmountCoinDt = tx.fromAmount,
-    '        .AmountCoinCt = tx.fromAmount,
-    '        .WalletTypeDt = If(tx.type = eTransactionType.Consolidation, eWalletType.ReserveWallet, eWalletType.Application),
-    '        .WalletIdDt = fromWalletId,
-    '        .WalletAddressDt = tx.fromAddress,
-    '        .WalletTypeCt = If(tx.type = eTransactionType.Consolidation, eWalletType.ReserveWallet, eWalletType.Application),
-    '        .WalletIdCt = fromWalletId,
-    '        .WalletAddressCt = tx.fromAddress,
-    '        .TransferReason = transferReason
-    '    }
-
-    '    Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
-    'End Function
 
     Private Async Function ProcessStep1(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep1")
@@ -3795,10 +3699,6 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Async Function AccountingStep1Imp(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount) As Task
-        Dim ars = ServiceFactory.GetAccountingRegisterService()
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
-
         Dim ar = New AccountingRegisterItem With
         {
             .RecorderType = eDocumentType.Transaction,
@@ -3818,7 +3718,8 @@ Public Class PendingTransactionHandler
             .WalletTypeCt = eWalletType.Application,
             .WalletIdCt = Wfrom.appID,
             .WalletAddressCt = T.fromAddress,
-            .TransferReason = eTransferReason.ClientTransaction
+            .TransferReason = eTransferReason.ClientTransaction,
+            .RecorderStep = 1
         }
 
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(ar).ConfigureAwait(False)
@@ -3835,11 +3736,41 @@ Public Class PendingTransactionHandler
     Protected Async Function AccountingStep4Imp(T As Transaction, coin As CryptoCoin, Wfrom As CustomerAccount, feeAmount As Decimal) As Task
         ' do not process if this is BB transfer
         If Not String.IsNullOrEmpty(T.fromWalletBB) Then Return
+        Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, T.id)
+        If arMoves.Any(Function(x) x.RecorderStep.HasValue AndAlso x.RecorderStep.Value = 4) Then Return
+        Dim armDt3 = arMoves.FirstOrDefault(Function(x) x.AccountIdDt = aps.GetByCode("3").Id)
+        Dim armCt1 = arMoves.FirstOrDefault(Function(x) x.AccountIdCt = aps.GetByCode("1").Id)
 
-        Dim ars = ServiceFactory.GetAccountingRegisterService()
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
         Dim docMoves = New List(Of AccountingRegisterItem)()
+
+        'THIS IS THE THING WE MUST CHANGE
+        'we didnt add Dt3-Ct1. so add this here
+        If T.type = eTransactionType.ServiceReplenish AndAlso armCt1 Is Nothing Then
+            Dim ar1 = New AccountingRegisterItem With
+            {
+                .RecorderType = eDocumentType.Transaction,
+                .RecorderId = T.id,
+                .AccountIdDt = aps.GetByCode("3").Id,
+                .AccountIdCt = aps.GetByCode("1").Id,
+                .CustomerIdDt = CustomerID,
+                .CustomerIdCt = CustomerID,
+                .AmountFiat = T.fromAmountFiat,
+                .CoinIdDt = (Await cs.GetByCodeAsync(coin.CoinCode)).Id,
+                .CoinIdCt = (Await cs.GetByCodeAsync(coin.CoinCode)).Id,
+                .AmountCoinDt = T.fromAmount,
+                .AmountCoinCt = T.fromAmount,
+                .WalletTypeDt = Nothing,
+                .WalletIdDt = Nothing,
+                .WalletAddressDt = T.toAddress,
+                .WalletTypeCt = eWalletType.Application,
+                .WalletIdCt = Wfrom.appID,
+                .WalletAddressCt = T.fromAddress,
+                .TransferReason = eTransferReason.ClientTransaction,
+                .RecorderStep = 4
+            }
+            docMoves.Add(ar1)
+            armDt3 = ar1
+        End If
 
         Dim ar = New AccountingRegisterItem With
         {
@@ -3859,16 +3790,16 @@ Public Class PendingTransactionHandler
             .WalletAddressDt = Nothing,
             .WalletTypeCt = Nothing,
             .WalletIdCt = Nothing,
-            .WalletAddressCt = T.toAddress,
-            .TransferReason = eTransferReason.ClientTransaction
+            .WalletAddressCt = armDt3.WalletAddressDt,
+            .TransferReason = eTransferReason.ClientTransaction,
+            .RecorderStep = 4
         }
-
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar).ConfigureAwait(False)
         docMoves.Add(ar)
 
-        Dim td = T.Details.FirstOrDefault(Function(x) x.Status.HasValue AndAlso x.Status = True AndAlso x.isGas = False)
+        Dim td = T.Details.FirstOrDefault(Function(x) x.Status.HasValue AndAlso x.Status.Value = True AndAlso x.isGas = False)
 
-        Dim ar2 = New AccountingRegisterItem With
+        'for native coin, we already took money. so use 3 for AccountDt
+        ar = New AccountingRegisterItem With
         {
             .RecorderType = eDocumentType.Transaction,
             .RecorderId = T.id,
@@ -3881,39 +3812,17 @@ Public Class PendingTransactionHandler
             .CoinIdCt = (Await cs.GetByCodeAsync(coin.NativeCoinCode)).Id,
             .AmountCoinDt = 0,
             .AmountCoinCt = td.GasUsed,
-            .WalletTypeDt = eWalletType.Application,
-            .WalletIdDt = Wfrom.appID,
-            .WalletAddressDt = Wfrom.address,
-            .WalletTypeCt = Nothing,
-            .WalletIdCt = Nothing,
-            .WalletAddressCt = T.toAddress,
-            .TransferReason = eTransferReason.Gas
+            .WalletTypeDt = Nothing,
+            .WalletIdDt = Nothing,
+            .WalletAddressDt = Nothing,
+            .WalletTypeCt = If(coin.IsNative, Nothing, CType(eWalletType.Application, eWalletType?)),
+            .WalletIdCt = If(coin.IsNative, Nothing, CType(Wfrom.appID, Integer?)),
+            .WalletAddressCt = If(coin.IsNative, armDt3.WalletAddressDt, T.fromAddress),
+            .TransferReason = eTransferReason.Gas,
+            .RecorderStep = 4
         }
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar2).ConfigureAwait(False)
-        docMoves.Add(ar2)
+        docMoves.Add(ar)
 
-        'Dim ar3 = New AccountingRegisterItem With
-        '{
-        '    .RecorderType = eDocumentType.Transaction,
-        '    .RecorderId = T.id,
-        '    .AccountIdDt = aps.GetByCode("8").Id,
-        '    .AccountIdCt = aps.GetByCode("7").Id,
-        '    .CustomerIdDt = T.CustomerID,
-        '    .CustomerIdCt = Nothing,
-        '    .AmountFiat = feeAmount,
-        '    .CoinIdDt = Nothing,
-        '    .CoinIdCt = Nothing,
-        '    .AmountCoinDt = 0,
-        '    .AmountCoinCt = 0,
-        '    .WalletTypeDt = Nothing,
-        '    .WalletIdDt = Nothing,
-        '    .WalletAddressDt = Nothing,
-        '    .WalletTypeCt = Nothing,
-        '    .WalletIdCt = Nothing,
-        '    .WalletAddressCt = Nothing,
-        '    .TransferReason = eTransferReason.CustomerFee
-        '}
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar3).ConfigureAwait(False)
 
         Dim ar4 = New AccountingRegisterItem With
         {
@@ -3934,9 +3843,9 @@ Public Class PendingTransactionHandler
             .WalletTypeCt = Nothing,
             .WalletIdCt = Nothing,
             .WalletAddressCt = Nothing,
-            .TransferReason = eTransferReason.Gas
+            .TransferReason = eTransferReason.Gas,
+            .RecorderStep = 4
         }
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar4).ConfigureAwait(False)
         docMoves.Add(ar4)
 
         If feeAmount > 0 Then
@@ -3959,10 +3868,36 @@ Public Class PendingTransactionHandler
                 .WalletTypeCt = Nothing,
                 .WalletIdCt = Nothing,
                 .WalletAddressCt = Nothing,
-                .TransferReason = eTransferReason.CustomerFee
+                .TransferReason = eTransferReason.CustomerFee,
+                .RecorderStep = 4
             }
-            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar5).ConfigureAwait(False)
             docMoves.Add(ar5)
+        End If
+
+        If T.type = eTransactionType.ServiceReplenish Then
+            ar = New AccountingRegisterItem With
+            {
+                .RecorderType = eDocumentType.Transaction,
+                .RecorderId = T.id,
+                .AccountIdDt = aps.GetByCode("8.1").Id,
+                .AccountIdCt = aps.GetByCode("9").Id,
+                .CustomerIdDt = CustomerID,
+                .CustomerIdCt = CustomerID,
+                .AmountFiat = T.toAmountFiat,
+                .CoinIdDt = (Await cs.GetByCodeAsync(coin.CoinCode)).Id,
+                .CoinIdCt = (Await cs.GetByCodeAsync(coin.CoinCode)).Id,
+                .AmountCoinDt = 0,
+                .AmountCoinCt = 0,
+                .WalletTypeDt = Nothing,
+                .WalletIdDt = Nothing,
+                .WalletAddressDt = Nothing,
+                .WalletTypeCt = Nothing,
+                .WalletIdCt = Nothing,
+                .WalletAddressCt = Nothing,
+                .TransferReason = eTransferReason.PreChargedFee,
+                .RecorderStep = 4
+            }
+            docMoves.Add(ar)
         End If
 
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
@@ -3980,9 +3915,9 @@ Public Class PendingTransactionHandler
         ' do not process if this is BB transfer
         If Not String.IsNullOrEmpty(T.fromWalletBB) Then Return
 
-        Dim ars = ServiceFactory.GetAccountingRegisterService()
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
+        Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, T.id)
+        If arMoves.Any(Function(x) x.RecorderStep.HasValue AndAlso x.RecorderStep.Value = 6) Then Return
+
         Dim docMoves = New List(Of AccountingRegisterItem)()
 
         Dim ar = New AccountingRegisterItem With
@@ -4004,7 +3939,8 @@ Public Class PendingTransactionHandler
             .WalletTypeCt = eWalletType.Application,
             .WalletIdCt = Wfrom.appID,
             .WalletAddressCt = T.fromAddress,
-            .TransferReason = eTransferReason.ClientTransaction
+            .TransferReason = eTransferReason.ClientTransaction,
+            .RecorderStep = 6
         }
 
         'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar).ConfigureAwait(False)
@@ -4025,11 +3961,12 @@ Public Class PendingTransactionHandler
             .AmountCoinCt = T.fromAmount,
             .WalletTypeDt = Nothing,
             .WalletIdDt = Nothing,
-            .WalletAddressDt = depositAddress,
+            .WalletAddressDt = T.toAddress,
             .WalletTypeCt = eWalletType.Application,
             .WalletIdCt = Wfrom.appID,
             .WalletAddressCt = T.fromAddress,
-            .TransferReason = eTransferReason.ClientTransaction
+            .TransferReason = eTransferReason.ClientTransaction,
+            .RecorderStep = 6
         }
 
         'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar2).ConfigureAwait(False)
@@ -4038,14 +3975,15 @@ Public Class PendingTransactionHandler
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
     End Function
 
-    Protected Async Function AccountingStep7Storno3_1(T As Transaction) As Task(Of AccountingRegisterItem)
+    Protected Async Function AccountingStep7Storno3_1(T As Transaction, arMoves As List(Of AccountingRegisterItem)) As Task(Of AccountingRegisterItem)
         ' actual FromAmount may have changed
         ' in such case, we need to update AmountCt and AmountDt
-        Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, T.id)
+        'Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, T.id)
         Dim arOrig = arMoves.Where(Function(x) x.AccountIdDt = aps.GetByCode("3").Id AndAlso x.AccountIdCt = aps.GetByCode("1").Id).FirstOrDefault()
         If arOrig Is Nothing Then Return Nothing
 
         Dim stornoAmount = arOrig.AmountCoinCt - T.fromAmount
+        Dim stornoAmountFiat = arOrig.AmountFiat - T.fromAmountFiat
         If stornoAmount = 0 Then Return Nothing
 
         Dim storno = New AccountingRegisterItem With
@@ -4056,7 +3994,7 @@ Public Class PendingTransactionHandler
             .AccountIdCt = arOrig.AccountIdCt,
             .CustomerIdDt = arOrig.CustomerIdDt,
             .CustomerIdCt = arOrig.CustomerIdCt,
-            .AmountFiat = 0,
+            .AmountFiat = -stornoAmountFiat,
             .CoinIdDt = arOrig.CoinIdDt,
             .CoinIdCt = arOrig.CoinIdCt,
             .AmountCoinDt = -stornoAmount,
@@ -4067,7 +4005,9 @@ Public Class PendingTransactionHandler
             .WalletTypeCt = arOrig.WalletTypeCt,
             .WalletIdCt = arOrig.WalletIdCt,
             .WalletAddressCt = arOrig.WalletAddressCt,
-            .TransferReason = arOrig.TransferReason
+            .TransferReason = arOrig.TransferReason,
+            .Comment = "AccountingStep7Storno3_1",
+            .RecorderStep = 7
         }
         'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(storno).ConfigureAwait(False)
         Return storno
@@ -4085,17 +4025,18 @@ Public Class PendingTransactionHandler
         If Not String.IsNullOrEmpty(T.fromWalletBB) Then Return
         Dim docMoves = New List(Of AccountingRegisterItem)()
 
-        Dim st = Await AccountingStep7Storno3_1(T)
+        Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, T.id)
+        If arMoves.Any(Function(x) x.RecorderStep.HasValue AndAlso x.RecorderStep.Value = 7) Then Return
+        Dim armDt3 = arMoves.FirstOrDefault(Function(x) x.AccountIdDt = aps.GetByCode("3").Id)
+
+        Dim st = Await AccountingStep7Storno3_1(T, arMoves)
         If st IsNot Nothing Then docMoves.Add(st)
-
-        Dim ars = ServiceFactory.GetAccountingRegisterService()
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
-
 
         Dim gasUsed = CDec(If(coin.isBtcBlockchain, td.gasUsedBtc, td.gasUsedEth))
         Dim gasFiat = Await CoinRates.ConvertAmountAsync(coin.NativeCoinCode, FiatCode, gasUsed).ConfigureAwait(False)
 
+        'for native coin, we already took money. so use 3 for AccountDt
+        'and we send to 3 with DestinationAddress, so use T.toAddress
         Dim ar = New AccountingRegisterItem With
         {
             .RecorderType = eDocumentType.Transaction,
@@ -4112,62 +4053,90 @@ Public Class PendingTransactionHandler
             .WalletTypeDt = Nothing,
             .WalletIdDt = Nothing,
             .WalletAddressDt = Nothing,
-            .WalletTypeCt = eWalletType.Application,
-            .WalletIdCt = Wfrom.appID,
-            .WalletAddressCt = T.fromAddress,
-            .TransferReason = eTransferReason.Gas
+            .WalletTypeCt = If(coin.IsNative, Nothing, CType(eWalletType.Application, eWalletType?)),
+            .WalletIdCt = If(coin.IsNative, Nothing, CType(Wfrom.appID, Integer?)),
+            .WalletAddressCt = If(coin.IsNative, armDt3.WalletAddressDt, T.fromAddress),
+            .TransferReason = eTransferReason.Gas,
+            .RecorderStep = 7
         }
-
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar).ConfigureAwait(False)
         docMoves.Add(ar)
 
-        Dim ar4 = New AccountingRegisterItem With
-        {
-            .RecorderType = eDocumentType.Transaction,
-            .RecorderId = T.id,
-            .AccountIdDt = aps.GetByCode("8").Id,
-            .AccountIdCt = aps.GetByCode("7").Id,
-            .CustomerIdDt = T.CustomerID,
-            .CustomerIdCt = CustomerID,
-            .AmountFiat = gasFiat,
-            .CoinIdDt = Nothing,
-            .CoinIdCt = Nothing,
-            .AmountCoinDt = 0,
-            .AmountCoinCt = 0,
-            .WalletTypeDt = Nothing,
-            .WalletIdDt = Nothing,
-            .WalletAddressDt = Nothing,
-            .WalletTypeCt = Nothing,
-            .WalletIdCt = Nothing,
-            .WalletAddressCt = Nothing,
-            .TransferReason = eTransferReason.Gas
-        }
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar4).ConfigureAwait(False)
-        docMoves.Add(ar4)
+        'if we didn't use our own funds, do not charge client
+        'so decrease our debt
+        Dim gasTxExists = Not coin.IsNative
+        If Not gasTxExists Then
+            ar = New AccountingRegisterItem With
+            {
+                .RecorderType = eDocumentType.Transaction,
+                .RecorderId = T.id,
+                .AccountIdDt = aps.GetByCode("6").Id,
+                .AccountIdCt = aps.GetByCode("7").Id,
+                .CustomerIdDt = CustomerID,
+                .CustomerIdCt = CustomerID,
+                .AmountFiat = gasFiat,
+                .CoinIdDt = (Await cs.GetByCodeAsync(coin.CoinCode)).Id,
+                .CoinIdCt = Nothing,
+                .AmountCoinDt = gasUsed,
+                .AmountCoinCt = 0,
+                .WalletTypeDt = eWalletType.Application,
+                .WalletIdDt = Wfrom.appID,
+                .WalletAddressDt = T.fromAddress,
+                .WalletTypeCt = Nothing,
+                .WalletIdCt = Nothing,
+                .WalletAddressCt = Nothing,
+                .TransferReason = eTransferReason.Gas,
+                .RecorderStep = 7
+            }
+            docMoves.Add(ar)
+        Else
+            Dim ar4 = New AccountingRegisterItem With
+            {
+                .RecorderType = eDocumentType.Transaction,
+                .RecorderId = T.id,
+                .AccountIdDt = aps.GetByCode("8").Id,
+                .AccountIdCt = aps.GetByCode("7").Id,
+                .CustomerIdDt = T.CustomerID,
+                .CustomerIdCt = CustomerID,
+                .AmountFiat = gasFiat,
+                .CoinIdDt = Nothing,
+                .CoinIdCt = Nothing,
+                .AmountCoinDt = 0,
+                .AmountCoinCt = 0,
+                .WalletTypeDt = Nothing,
+                .WalletIdDt = Nothing,
+                .WalletAddressDt = Nothing,
+                .WalletTypeCt = Nothing,
+                .WalletIdCt = Nothing,
+                .WalletAddressCt = Nothing,
+                .TransferReason = eTransferReason.Gas,
+                .RecorderStep = 7
+            }
+            docMoves.Add(ar4)
 
-        Dim ar5 = New AccountingRegisterItem With
-        {
-            .RecorderType = eDocumentType.Transaction,
-            .RecorderId = T.id,
-            .AccountIdDt = aps.GetByCode("9").Id,
-            .AccountIdCt = aps.GetByCode("8").Id,
-            .CustomerIdDt = T.CustomerID,
-            .CustomerIdCt = T.CustomerID,
-            .AmountFiat = gasFiat,
-            .CoinIdDt = Nothing,
-            .CoinIdCt = Nothing,
-            .AmountCoinDt = 0,
-            .AmountCoinCt = 0,
-            .WalletTypeDt = Nothing,
-            .WalletIdDt = Nothing,
-            .WalletAddressDt = Nothing,
-            .WalletTypeCt = Nothing,
-            .WalletIdCt = Nothing,
-            .WalletAddressCt = Nothing,
-            .TransferReason = eTransferReason.CustomerFee
-        }
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar5).ConfigureAwait(False)
-        docMoves.Add(ar5)
+            Dim ar5 = New AccountingRegisterItem With
+                {
+                    .RecorderType = eDocumentType.Transaction,
+                    .RecorderId = T.id,
+                    .AccountIdDt = aps.GetByCode("9").Id,
+                    .AccountIdCt = aps.GetByCode("8").Id,
+                    .CustomerIdDt = T.CustomerID,
+                    .CustomerIdCt = T.CustomerID,
+                    .AmountFiat = gasFiat,
+                    .CoinIdDt = Nothing,
+                    .CoinIdCt = Nothing,
+                    .AmountCoinDt = 0,
+                    .AmountCoinCt = 0,
+                    .WalletTypeDt = Nothing,
+                    .WalletIdDt = Nothing,
+                    .WalletAddressDt = Nothing,
+                    .WalletTypeCt = Nothing,
+                    .WalletIdCt = Nothing,
+                    .WalletAddressCt = Nothing,
+                    .TransferReason = eTransferReason.CustomerFee,
+                    .RecorderStep = 7
+                }
+            docMoves.Add(ar5)
+        End If
 
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
     End Function
@@ -4179,6 +4148,7 @@ Public Class PendingTransactionHandler
         If ar46 Is Nothing Then Return Nothing
 
         Dim stornoAmount = ar46.AmountCoinDt - T.toAmount
+        Dim stornoAmountFiat = ar46.AmountFiat - T.toAmountFiat
         If stornoAmount = 0 Then Return Nothing
 
         Dim storno = New AccountingRegisterItem With
@@ -4189,7 +4159,7 @@ Public Class PendingTransactionHandler
             .AccountIdCt = ar46.AccountIdCt,
             .CustomerIdDt = ar46.CustomerIdDt,
             .CustomerIdCt = ar46.CustomerIdCt,
-            .AmountFiat = 0,
+            .AmountFiat = -stornoAmountFiat,
             .CoinIdDt = ar46.CoinIdDt,
             .CoinIdCt = ar46.CoinIdCt,
             .AmountCoinDt = -stornoAmount,
@@ -4200,7 +4170,8 @@ Public Class PendingTransactionHandler
             .WalletTypeCt = ar46.WalletTypeCt,
             .WalletIdCt = ar46.WalletIdCt,
             .WalletAddressCt = ar46.WalletAddressCt,
-            .TransferReason = ar46.TransferReason
+            .TransferReason = ar46.TransferReason,
+            .RecorderStep = 8
         }
         'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(storno).ConfigureAwait(False)
         Return storno
@@ -4220,6 +4191,10 @@ Public Class PendingTransactionHandler
 
         Dim docMoves = New List(Of AccountingRegisterItem)()
 
+        Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, T.id)
+        If arMoves.Any(Function(x) x.RecorderStep.HasValue AndAlso x.RecorderStep.Value = 8) Then Return
+        Dim armDt3 = arMoves.FirstOrDefault(Function(x) x.AccountIdDt = aps.GetByCode("3").Id)
+
 
         ' for BB we also should make this storno
         Dim st = Await AccountingStep8Storno4_6(T)
@@ -4227,9 +4202,10 @@ Public Class PendingTransactionHandler
 
         If Not String.IsNullOrEmpty(T.fromWalletBB) Then Return
 
-        Dim ars = ServiceFactory.GetAccountingRegisterService()
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
+        Dim dt3FiatSaldo = arMoves.Where(Function(x) x.AccountIdDt = aps.GetByCode("3").Id).Select(Function(x) x.AmountFiat).DefaultIfEmpty().Sum() _
+                - arMoves.Where(Function(x) x.AccountIdCt = aps.GetByCode("3").Id).Select(Function(x) x.AmountFiat).DefaultIfEmpty().Sum()
+        Dim dt3CoinSaldo = arMoves.Where(Function(x) x.AccountIdDt = aps.GetByCode("3").Id).Select(Function(x) x.AmountCoinDt).DefaultIfEmpty().Sum() _
+                - arMoves.Where(Function(x) x.AccountIdCt = aps.GetByCode("3").Id).Select(Function(x) x.AmountCoinCt).DefaultIfEmpty().Sum()
 
         Dim ar = New AccountingRegisterItem With
         {
@@ -4239,26 +4215,49 @@ Public Class PendingTransactionHandler
             .AccountIdCt = aps.GetByCode("3").Id,
             .CustomerIdDt = CustomerID,
             .CustomerIdCt = CustomerID,
-            .AmountFiat = T.fromAmountFiat,
+            .AmountFiat = dt3FiatSaldo,
             .CoinIdDt = (Await cs.GetByCodeAsync(fromCoin.CoinCode)).Id,
             .CoinIdCt = (Await cs.GetByCodeAsync(toCoin.CoinCode)).Id,
-            .AmountCoinDt = T.fromAmount,
-            .AmountCoinCt = T.fromAmount,
+            .AmountCoinDt = dt3CoinSaldo,
+            .AmountCoinCt = dt3CoinSaldo,
             .WalletTypeDt = eWalletType.Application,
             .WalletIdDt = Wfrom.appID,
             .WalletAddressDt = T.fromAddress,
             .WalletTypeCt = Nothing,
             .WalletIdCt = Nothing,
-            .WalletAddressCt = Nothing,
-            .TransferReason = eTransferReason.ClientTransaction
+            .WalletAddressCt = armDt3?.WalletAddressDt,
+            .TransferReason = eTransferReason.ClientTransaction,
+            .RecorderStep = 8
         }
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar).ConfigureAwait(False)
         docMoves.Add(ar)
 
-        ' TODO: Add exchange commission here
-        ' maybe it will be 7-7
+        'payed exchange (Binance) commission
+        ar = New AccountingRegisterItem With
+        {
+           .RecorderType = eDocumentType.Transaction,
+           .RecorderId = T.id,
+           .AccountIdDt = aps.GetByCode("7").Id,
+           .AccountIdCt = aps.GetByCode("1.1").Id,
+           .CustomerIdDt = T.CustomerID,
+           .CustomerIdCt = CustomerID,
+           .AmountFiat = realFee,
+           .CoinIdDt = Nothing,
+           .CoinIdCt = Nothing,
+           .AmountCoinDt = 0,
+           .AmountCoinCt = 0,
+           .WalletTypeDt = Nothing,
+           .WalletIdDt = Nothing,
+           .WalletAddressDt = Nothing,
+           .WalletTypeCt = Nothing,
+           .WalletIdCt = Nothing,
+           .WalletAddressCt = Nothing,
+           .TransferReason = eTransferReason.ExchangeCommission,
+           .RecorderStep = 8
+        }
+        docMoves.Add(ar)
 
-        Dim ar3 = New AccountingRegisterItem With
+        'rebilled to client
+        ar = New AccountingRegisterItem With
         {
            .RecorderType = eDocumentType.Transaction,
            .RecorderId = T.id,
@@ -4277,10 +4276,10 @@ Public Class PendingTransactionHandler
            .WalletTypeCt = Nothing,
            .WalletIdCt = Nothing,
            .WalletAddressCt = Nothing,
-           .TransferReason = eTransferReason.ExchangeCommission
+           .TransferReason = eTransferReason.ExchangeCommission,
+           .RecorderStep = 8
         }
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar3).ConfigureAwait(False)
-        docMoves.Add(ar3)
+        docMoves.Add(ar)
 
         Dim ar5 = New AccountingRegisterItem With
         {
@@ -4301,38 +4300,41 @@ Public Class PendingTransactionHandler
             .WalletTypeCt = Nothing,
             .WalletIdCt = Nothing,
             .WalletAddressCt = Nothing,
-            .TransferReason = eTransferReason.CustomerFee
+            .TransferReason = eTransferReason.CustomerFee,
+            .RecorderStep = 8
         }
-        'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar5).ConfigureAwait(False)
         docMoves.Add(ar5)
 
-        If Wto IsNot Nothing Then
-            Dim ar6 = New AccountingRegisterItem With
-        {
-            .RecorderType = eDocumentType.Transaction,
-            .RecorderId = T.id,
-            .AccountIdDt = aps.GetByCode("1").Id,
-            .AccountIdCt = aps.GetByCode("4").Id,
-            .CustomerIdDt = If(String.IsNullOrEmpty(Wto.bbAddress), CustomerID, ReservePoolMgr.GetConsolidationCustomerId()),
-            .CustomerIdCt = CustomerID,
-            .AmountFiat = T.toAmountFiat,
-            .CoinIdDt = (Await cs.GetByCodeAsync(T.toCoinCode)).Id,
-            .CoinIdCt = (Await cs.GetByCodeAsync(T.toCoinCode)).Id,
-            .AmountCoinDt = T.toAmount,
-            .AmountCoinCt = T.toAmount,
-            .WalletTypeDt = eWalletType.Application,
-            .WalletIdDt = Wto.appID,
-            .WalletAddressDt = Wto.address,
-            .WalletTypeCt = Nothing,
-            .WalletIdCt = Nothing,
-            .WalletAddressCt = Nothing,
-            .TransferReason = eTransferReason.Incoming
-        }
+        ''WHY is it here?
+        ''this produces duplicate in IncomingTxHandler
+        'If Wto IsNot Nothing Then
+        '    Dim ar6 = New AccountingRegisterItem With
+        '    {
+        '        .RecorderType = eDocumentType.Transaction,
+        '        .RecorderId = T.id,
+        '        .AccountIdDt = aps.GetByCode("1").Id,
+        '        .AccountIdCt = aps.GetByCode("4").Id,
+        '        .CustomerIdDt = If(String.IsNullOrEmpty(Wto.bbAddress), CustomerID, ReservePoolMgr.GetConsolidationCustomerId()),
+        '        .CustomerIdCt = CustomerID,
+        '        .AmountFiat = T.toAmountFiat,
+        '        .CoinIdDt = (Await cs.GetByCodeAsync(T.toCoinCode)).Id,
+        '        .CoinIdCt = (Await cs.GetByCodeAsync(T.toCoinCode)).Id,
+        '        .AmountCoinDt = T.toAmount,
+        '        .AmountCoinCt = T.toAmount,
+        '        .WalletTypeDt = eWalletType.Application,
+        '        .WalletIdDt = Wto.appID,
+        '        .WalletAddressDt = Wto.address,
+        '        .WalletTypeCt = Nothing,
+        '        .WalletIdCt = Nothing,
+        '        .WalletAddressCt = Nothing,
+        '        .TransferReason = eTransferReason.Incoming,
+        '        .RecorderStep = 8
+        '    }
 
-            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar6).ConfigureAwait(False)
-            docMoves.Add(ar6)
+        '    'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar6).ConfigureAwait(False)
+        '    docMoves.Add(ar6)
 
-        End If
+        'End If
 
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
     End Function
@@ -4346,10 +4348,6 @@ Public Class PendingTransactionHandler
     End Function
 
     Protected Async Function AccountingMintCoinImp(bbRow As Integer, AmountFiat As Decimal, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount) As Task
-        Dim ars = ServiceFactory.GetAccountingRegisterService()
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
-
         Dim ar = New AccountingRegisterItem With
         {
                 .RecorderType = eDocumentType.BBCoinBook,
@@ -4369,7 +4367,8 @@ Public Class PendingTransactionHandler
                 .WalletTypeCt = Nothing,
                 .WalletIdCt = Nothing,
                 .WalletAddressCt = Nothing,
-                .TransferReason = eTransferReason.Incoming
+                .TransferReason = eTransferReason.Incoming,
+                .Comment = "AccountingMintCoinImp"
         }
 
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(ar).ConfigureAwait(False)

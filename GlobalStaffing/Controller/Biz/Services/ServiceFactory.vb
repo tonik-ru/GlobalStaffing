@@ -6,34 +6,52 @@ Imports Soss.Client
 Namespace Biz.Services
     Public Class ServiceFactory
         'actually we don't need singleton, but let it be singletons
-        Private Shared coinService As Lazy(Of CoinService) = New Lazy(Of CoinService)()
-        Private Shared accountingPlanService As Lazy(Of AccountingPlanService) = New Lazy(Of AccountingPlanService)()
-        Private Shared accountingRegisterService As Lazy(Of AccountingRegisterService) = New Lazy(Of AccountingRegisterService)()
-        Private Shared consolidationTransactionService As Lazy(Of ConsolidationTransactionService) = New Lazy(Of ConsolidationTransactionService)()
-        Private Shared etherTokenService As Lazy(Of EtherTokenService) = New Lazy(Of EtherTokenService)()
+        Private Shared services As Dictionary(Of Type, Object)
+
+        Shared Sub New()
+            services = New Dictionary(Of Type, Object)()
+            RegisterSingletonService(Of CoinService)()
+            RegisterSingletonService(Of AccountingPlanService)()
+            RegisterSingletonService(Of AccountingRegisterService)()
+            RegisterSingletonService(Of ConsolidationTransactionService)()
+            RegisterSingletonService(Of EtherTokenService)()
+        End Sub
+
+        Public Shared Sub RegisterSingletonService(Of T)()
+            services.Add(GetType(T), New Lazy(Of T))
+        End Sub
+
+        Public Shared Sub RegisterSingletonService(Of T)(serviceFactory As Func(Of T))
+            services.Add(GetType(T), New Lazy(Of T)(serviceFactory))
+        End Sub
+
+        Public Shared Function GetService(Of T)() As T
+            Dim l = DirectCast(services(GetType(T)), Lazy(Of T))
+            Return l.Value
+        End Function
 
         Public Shared Function GetCache() As NamedCache
             Return CacheFactory.GetCache(SessionBasket.CacheName)
         End Function
 
         Public Shared Function GetCoinService() As CoinService
-            Return coinService.Value
+            Return GetService(Of CoinService)()
         End Function
 
         Public Shared Function GetAccountingPlanService() As AccountingPlanService
-            Return accountingPlanService.Value
+            Return GetService(Of AccountingPlanService)()
         End Function
 
         Public Shared Function GetAccountingRegisterService() As AccountingRegisterService
-            Return accountingRegisterService.Value
+            Return GetService(Of AccountingRegisterService)()
         End Function
 
         Public Shared Function GetConsolidationTransactionService() As ConsolidationTransactionService
-            Return consolidationTransactionService.Value
+            Return GetService(Of ConsolidationTransactionService)()
         End Function
 
         Public Shared Function GetEtherTokenService() As EtherTokenService
-            Return etherTokenService.Value
+            Return GetService(Of EtherTokenService)()
         End Function
     End Class
 End Namespace

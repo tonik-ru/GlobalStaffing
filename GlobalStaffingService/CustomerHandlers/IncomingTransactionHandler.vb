@@ -2,12 +2,17 @@
 Imports System.Data.SqlClient
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 
 <WorkingPeriod(60)>
 Public Class IncomingTransactionHandler
     Inherits HandlerBase
+
+    Dim ars As AccountingRegisterService = ServiceFactory.GetAccountingRegisterService()
+    Dim cs As CoinService = ServiceFactory.GetCoinService()
+    Dim aps As AccountingPlanService = ServiceFactory.GetAccountingPlanService()
 
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
@@ -591,9 +596,12 @@ Public Class IncomingTransactionHandler
     End Function
 
     Protected Async Function AccountingImp(tID As Integer, AmountFiat As Decimal, CoinCode As String, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount, bbRow As Integer) As Task
-        Dim ars = ServiceFactory.GetAccountingRegisterService()
-        Dim cs = ServiceFactory.GetCoinService()
-        Dim aps = ServiceFactory.GetAccountingPlanService()
+        'ignore read-only wallets
+        If String.IsNullOrEmpty(toWallet.PrivateKeyID) Then Return
+
+        Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, tID)
+        If arMoves.Any(Function(x) x.AccountIdDt = aps.GetByCode("1").Id) Then Return
+
         Dim docMoves = New List(Of AccountingRegisterItem)()
 
         Dim ar = New AccountingRegisterItem With
@@ -602,7 +610,7 @@ Public Class IncomingTransactionHandler
             .RecorderId = tID,
             .AccountIdDt = aps.GetByCode("1").Id,
             .AccountIdCt = aps.GetByCode("4").Id,
-            .CustomerIdDt = If(String.IsNullOrEmpty(toWallet.bbAddress), CustomerID, Nothing),
+            .CustomerIdDt = If(String.IsNullOrEmpty(toWallet.bbAddress), CType(CustomerID, Integer?), Nothing),
             .CustomerIdCt = CustomerID,
             .AmountFiat = AmountFiat,
             .CoinIdDt = (Await cs.GetByCodeAsync(CoinCode)).Id,

@@ -11,4 +11,5 @@
     SystemTransaction = 9
     ReservePoolUsageFee = 10
     CustomerFee = 11
+    PreChargedFee = 12
 End Enum

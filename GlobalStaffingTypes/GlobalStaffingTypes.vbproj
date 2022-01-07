@@ -173,6 +173,7 @@
     <Compile Include="PlaidToken.vb" />
     <Compile Include="Reserve\BBRest.vb" />
     <Compile Include="Reserve\eConsolidationConditionType.vb" />
+    <Compile Include="Reserve\eReserveAvailability.vb" />
     <Compile Include="Reserve\ReserveAmount.vb" />
     <Compile Include="Reserve\ReserveConsolidationRule.vb" />
     <Compile Include="Reserve\ConsolidationTransaction.vb" />

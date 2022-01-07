@@ -23,6 +23,7 @@ Public Class AccountingRegisterItem
     Public Property WalletIdCt As Integer?
     Public Property WalletAddressCt As String
     Public Property TransferReason As eTransferReason
+    Public Property RecorderStep As Integer?
 
     Public Sub New()
 
@@ -50,5 +51,6 @@ Public Class AccountingRegisterItem
         WalletIdCt = r.Field(Of Integer?)("walletIdCt")
         WalletAddressCt = r.Field(Of String)("walletAddressCt")
         TransferReason = r.Field(Of eTransferReason)("transferReason")
+        RecorderStep = r.Field(Of Integer?)("recorderStep")
     End Sub
 End Class

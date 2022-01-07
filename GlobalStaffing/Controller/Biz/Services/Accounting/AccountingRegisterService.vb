@@ -27,7 +27,8 @@ Namespace Biz.Services.Accounting
                 .Add("walletTypeCt", item.WalletTypeCt) _
                 .Add("walletIdCt", item.WalletIdCt) _
                 .Add("walletAddressCt", item.WalletAddressCt) _
-                .Add("transferReason", item.TransferReason)
+                .Add("transferReason", item.TransferReason) _
+                .Add("recorderStep", item.RecorderStep)
 
             Await DB.ExecuteNonQueryAsync(CN, "spSaveAccountingRegisterItem", pl.ToArray())
         End Function
