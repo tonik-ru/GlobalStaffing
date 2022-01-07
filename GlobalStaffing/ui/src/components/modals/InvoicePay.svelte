@@ -113,7 +113,10 @@
 
     {#if asset != "" && network != "" && depositInfo}
         <Label text="Payment Amount"/>
-        <h2 class="d-flex align-items-center gap-2">{depositInfo.amountFormatted}<span class="muted fs50 ns pa">{asset}</span></h2>
+        <h2 class="d-flex align-items-center gap-2">
+            {depositInfo.amountFormatted}<span class="muted fs50 ns pa">{asset}</span>
+            <Button icon="clipboard" size="sm" kind="default" clipboard={depositInfo.amountFormatted} />
+        </h2>
         <Label text="Payment Address"/>
         <div class="d-flex gap-3 align-items-center mb-3">
             <!-- <QR size="80" value="{depositInfo["depositAddress"]}?amount={depositInfo.amountFormatted}" title="Payment Address" text="Asset: <b>{depositInfo["coinCode"]}</b><br><div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {depositInfo["coinCode"]} to this wallet address!</div>"/> -->
@@ -124,7 +127,9 @@
             </div>
         </div>
         <span class="db fs90 text-center alert alert-warning p5 b-r">
-            Only transfer <b>{depositInfo["coinCode"]}</b> using <b>{depositInfo["network"]}</b> to this address!
+            <b>Transfer exact amount ({depositInfo.amountFormatted}), otherwise transfer might get lost!</b>
+            <br>
+            Only transfer <b>{depositInfo["coinCode"]}</b> using <b>{depositInfo["network"]}</b> network to the address generated above!
             <br>
             After transferring, please click on <b>"Invoice Paid"</b> button to close the invoice.
         </span>
