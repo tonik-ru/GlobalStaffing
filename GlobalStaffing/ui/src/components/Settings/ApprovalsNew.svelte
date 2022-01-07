@@ -206,6 +206,9 @@
 						{#if typeof rule['approveBy4'] != "undefined" && rule['approveBy4']['name'] != ""}
 							<span class="apprule-usern">{ rule['approveBy4']['name']}</span>
 						{/if}
+						{#if typeof rule['approveBy5'] != "undefined" && rule['approveBy5']['name'] != ""}
+							<span class="apprule-usern">{ rule['approveBy5']['name']}</span>
+						{/if}
 					</span>
 				</div>
 
