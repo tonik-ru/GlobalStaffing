@@ -3,65 +3,65 @@ export default class Storage {
     constructor() {
         this.platform = process.env.DEVICE;
     }
+
     get(key) {
-        if (this.platform == "desktop") {
-            return localStorage.getItem(key);
-        }
-        
-        if(this.platform == 'mobile'){
-            // import('../../../ionic/src/utils/storage').then(async(storage) => {
-            //     let {m_get} = storage;
-            //     m_get(key);
-            // })            
-        }
-    }
-    set(key,value) {
-        if (this.platform == "desktop") {
-            localStorage.setItem(key,value);
-        }
-        
-        if(this.platform == 'mobile'){
-            // import('../../../ionic/src/utils/storage').then(async(storage) => {
-            //     let {m_set} = storage;
-            //     m_set(key, value);
-            // })            
-        }
-    }
-    remove(key) {
-        if (this.platform == "desktop") {
-            localStorage.removeItem(key);
-        }
-        if(this.platform == 'mobile'){
-            // import('../../../ionic/src/utils/storage').then(async(storage) => {
-            //     let {m_remove} = storage;
-            //     m_remove(key);
-            // })            
-        }
+        return localStorage.getItem(key);
     }
 
-    setCookie(name: string, val: string, expireDays: number = 1) {
+    set(key, value) {
+        localStorage.setItem(key, value);
+    }
+
+    remove(key) {
+        localStorage.removeItem(key);
+    }
+
+    setCookie(name: string, value: string, expireDays: number = 1) {
         const date = new Date();
-        const value = val;
         // Set it expire // default 1 day
         date.setTime(date.getTime() + (expireDays * 86400000));
-        document.cookie = name+"="+value+"; expires="+date.toUTCString()+"; path=/";
+        if (this.platform === "desktop") {
+            document.cookie = name+"="+value+"; expires="+date.toUTCString()+"; path=/";
+        } else {
+            localStorage.setItem(name, JSON.stringify({value, expire: date.getTime()}) )
+        }
     }
         
     getCookie(name: string) {
-        const value = "; " + document.cookie;
-        const parts = value.split("; " + name + "=");
-        
-        if (parts.length == 2) {
-            return parts.pop().split(";").shift();
+        if (this.platform === "desktop") {
+            const value = "; " + document.cookie;
+            const parts = value.split("; " + name + "=");
+            
+            if (parts.length == 2) {
+                return parts.pop().split(";").shift();
+            }
+            return null;
+        } else {
+            let value: any = localStorage.getItem(name);
+            try {
+                value = JSON.parse(value);
+                if (value.expire >= Date.now()) {
+                    return value.value;
+                }
+            } catch(error) {
+                console.log(error);
+            }
+
+            localStorage.removeItem(name);
+            return null;
         }
     }
 
     deleteCookie(name: string) {
-        const date = new Date();
-        // Set it expire in -1 days
-        date.setTime(date.getTime() + (-1 * 24 * 60 * 60 * 1000));
-        // Set it
-        document.cookie = name+"=; expires="+date.toUTCString()+"; path=/";
+        if (this.platform === "desktop") {
+            const date = new Date();
+            // Set it expire in -1 days
+            date.setTime(date.getTime() + (-1 * 24 * 60 * 60 * 1000));
+            // Set it
+            document.cookie = name+"=; expires="+date.toUTCString()+"; path=/";
+        } else {
+            localStorage.remove(name);
+        }
     }
     
 }
