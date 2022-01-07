@@ -55,12 +55,11 @@ export default class StorageService {
     }
 
     set(key, value, days = null) {
-        if(!days){
-            this.storage.set(key, value);
-        }
-        if(days){
+        if (days) {
             let _days = Date.now() + (86400000 * days);
             this.storage.set(key, JSON.stringify({value, expire: _days}) );
+        } else {
+            this.storage.set(key, value);
         }
     }
 

@@ -1,5 +1,5 @@
 <script>
   import { goto } from "@roxi/routify";
 
-  // $goto('/Login/Login');
+  $goto('/Login');
 </script>
