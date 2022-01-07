@@ -1,4 +1,7 @@
 [
   "/index",
+  "/Login/KYC",
+  "/Login/Login",
+  "/Login/Register",
   "/Login"
 ]
