@@ -1553,6 +1553,7 @@
     <Content Include="ui\src\components\Settings\Approvals.svelte" />
     <Content Include="ui\src\components\Helpdesk\Helpdesk.svelte" />
     <Content Include="ui\src\components\Invoices\InvoiceNew.svelte" />
+    <Content Include="ui\src\components\elements\ToggleSwitch.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
