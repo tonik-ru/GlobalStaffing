@@ -295,7 +295,7 @@ Public Class ReserveHandler
                 {
                     .AmountCoin = amountCoin,
                     .FromWallet = w,
-                    .Network = r.Network,
+                    .Network = masterWallet.network,
                     .PoolId = p.ID,
                     .ReserveRuleId = r.Id,
                     .ConsolidationRuleId = rcr.Id,
