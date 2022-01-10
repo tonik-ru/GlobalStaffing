@@ -196,3 +196,4 @@
 	._terms {max-width:600px;}
 	._register {max-width:650px;}
 </style>
+

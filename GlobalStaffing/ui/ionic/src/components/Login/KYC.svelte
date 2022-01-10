@@ -409,5 +409,3 @@
 	ol li:not(:last-child) {margin-bottom: 5px;}
 </style>
 
-
-
