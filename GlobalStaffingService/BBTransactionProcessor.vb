@@ -259,7 +259,7 @@ Public Class BBTransactionProcessor
                         rows = dtBook.Select("opCode=2")
                         If rows.Length = 0 Then
                             ' Burn coins
-                            Dim taskID = Await GlobalStaffingCrypto.Crypto.BurnCoin(bbCoin, HandlerBase.bbWalletAddress, amount, "BB" & T.id.ToString()).ConfigureAwait(False)
+                            Dim taskID = Await GlobalStaffingCrypto.Crypto.BurnCoin(bbCoin, HandlerBase.bbWalletAddress, amountBB, "BB" & T.id.ToString()).ConfigureAwait(False)
                             pList.Clear()
                             pList.Add(New SqlParameter("@id", -1L))
                             pList.Add(New SqlParameter("@customerID", T.CustomerID))
