@@ -95,7 +95,7 @@ Public Class InvoiceV2
         isOwner = ActiveCustomer IsNot Nothing AndAlso ActiveCustomer?.ID = toCustomerID
 
         totalPaid = R.GetChildRows("Payments").Sum(Function(x) x("amountFiat"))
-        totalValue = R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat")) * x("qty")) + tax + shipping - discount
+        totalValue = R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat"))) + tax + shipping - discount
         If exchangeFee > 0 Then
             totalValue += Math.Floor((exchangeFee / 100D * totalValue) * 100D) / 100D + networkFee
         Else
