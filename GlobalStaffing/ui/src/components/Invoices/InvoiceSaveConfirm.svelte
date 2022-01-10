@@ -2,15 +2,14 @@
     import _ from '../../services/utilities/languages';
     import {Modal, Button, Label, SvgIcon} from '../../services/elements';
     import { createEventDispatcher } from 'svelte';
+		import { InvoicesInterface } from './services';
 
-    export let open = false;
-    export let title = "Invoice Created Successfully.";
+		export let open = false;
+    export let title = `Invoice ${$InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`;
     export let text = "";
     export let data=[];
 
     const dispatch = createEventDispatcher();
-
-    console.log(data);
     
     //selectedCompany = company["id"]
 </script>
