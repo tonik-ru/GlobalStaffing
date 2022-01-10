@@ -2145,7 +2145,7 @@ Public Class PendingTransactionHandler
                             Dim gasSpeed As String = Nothing
                             Dim gasAmount As BigInteger = Nothing
                             Dim gasPrice As BigInteger = 0
-                            Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(wFrom.PrivateKey, wTo.address, fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+                            Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(wFrom.PrivateKey, If(wTo?.address, T.toAddress), fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
                             If fromCoin.isBtcBlockchain Then
                                 balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                 gasAmount = gas
