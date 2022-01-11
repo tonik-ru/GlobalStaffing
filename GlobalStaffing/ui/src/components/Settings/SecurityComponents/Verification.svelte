@@ -1,5 +1,5 @@
 <script lang="ts">
-  import {Input, Button,SvgIcon} from "../../../services/elements";
+  import {Input, Button, SvgIcon, Link} from "../../../services/elements";
   
 </script>
   
@@ -16,8 +16,8 @@
           <Input type="text" label="Last Name" />
         </div>
         <div class="mb-3 input-group">
-          <Input type="text" label="" componentClass="ht75" />
-          <div class="">
+          <Input type="email" label="Email Address:" componentClass="ht75" />
+          <div class="mt-4">
             <div class="verify_check">
               <SvgIcon icon="warning-red" />
               <span class="ms-2">NOT VERIFIED</span>
@@ -26,6 +26,18 @@
 
           </div>
         </div>
+        <div class="mb-3 input-group">
+          <Input type="text" label="Mobile Phone:" componentClass="ht75" />
+          <div class="mt-4">
+            <div class="verify_check">
+              <SvgIcon icon="warning-red" />
+              <span class="ms-2">NOT VERIFIED</span>
+            </div>
+            <Button kind="default" text='verify'/>
+
+          </div>
+        </div>
+
         <div class="mb-3">
           <Input type="text" label="Secret Question 1:" disabled={true} placeholder="hidden"/>
         </div>
@@ -36,6 +48,11 @@
         <div class="mb-3">
           <Input type="text" label="Secret Question 3:" disabled={true} placeholder="hidden"/>
         </div>
+        <div class="mb-3">
+          <Link text="Reset Secret Questions" icon="refresh" iconSize="xxxs" />
+        </div>
+        
+
         <div class="mb-3">
           <Input type="text" label="Email Secret Code:" />
         </div>
