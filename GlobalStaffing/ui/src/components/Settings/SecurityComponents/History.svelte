@@ -1,0 +1,23 @@
+<script lang="ts">
+  import {Dropdown} from "../../../services/elements";
+  
+  </script>
+  
+  <div class="bg-white">
+    <h5 class='my-4'>Self-Destructing History</h5>
+    <p>pecify how long you would like to keep history of your payment transactions</p>
+    
+    <div class="col-6">
+      <Dropdown  size="lg" items={[
+        {text: 'Keep All History', value: 0},
+        {text: '1 Week', value: 7},
+        {text: '1 Month', value: 30},
+        {text: '3 Months', value: 90},
+        {text: '6 Months', value: 180},
+        {text: '1 Year', value: 365},      
+      ]} itemsConstructor="text:Value,value:value" />
+    </div>
+
+  </div>
+  
+  

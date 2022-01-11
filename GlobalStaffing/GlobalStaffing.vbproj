@@ -1562,6 +1562,7 @@
     <Content Include="ui\src\components\Settings\SecurityComponents\Devices.svelte" />
     <Content Include="ui\src\components\Settings\SecurityComponents\Verification.svelte" />
     <Content Include="ui\src\components\Settings\QuickBooks.svelte" />
+    <Content Include="ui\src\components\Settings\SecurityComponents\History.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

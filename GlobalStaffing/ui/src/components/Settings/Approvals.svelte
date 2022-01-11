@@ -120,7 +120,7 @@
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
 				<input hidden id="appID" name="id" value={appID}>
 				<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
-				<Dropdown search settingsPage id="toType" label="To Account Type" disabled={isEdit} hideSelectedFromList bind:selectedValue={toType} items={[
+				<Dropdown settingsPage id="toType" label="To Account Type" disabled={isEdit} hideSelectedFromList bind:selectedValue={toType} items={[
 					{text: "Any", value: "0"},
 					{text: "Gift Cards", value: "1"},
 					{text: "Account", value: "2"},

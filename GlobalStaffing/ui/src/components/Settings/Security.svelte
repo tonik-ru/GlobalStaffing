@@ -4,6 +4,7 @@
   import Activity from './SecurityComponents/Activity.svelte';
   import Devices from './SecurityComponents/Devices.svelte';
   import Verification from './SecurityComponents/Verification.svelte';
+  import History from './SecurityComponents/History.svelte';
 
   let activeComponent = 'Access'; 
   
@@ -35,7 +36,7 @@
     {/if}
     
     {#if activeComponent == 'History'}
-      <!-- <History /> -->
+      <History />
     {/if}
 
     {#if activeComponent == 'Devices'}
