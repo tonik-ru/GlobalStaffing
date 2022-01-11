@@ -5484,6 +5484,8 @@ function tcPopulate(data) {
     let networksHTML = data['networkHTML'] || "";
     let el_error = "";
 
+    let gasTreshold = data['gasThreshold'] || 0;
+
     let ob = x0(".OverlayBox");
     let isPopup = true;
     if (x0(".txtAmountInvoice") && !ob) {
@@ -5684,6 +5686,22 @@ function tcPopulate(data) {
     let el_appContent = x0(".app_pop_content");
     if (el_appContent) {
         el_appContent.scrollTop = el_appContent.scrollHeight;
+    }
+
+    let el_gasMsg = x0("#gasMsg");
+    // HIGH GAS HANDLE
+    if (gasTreshold > 0) {
+        let parent = x0(".col_Speed").closest(".row");
+        let message = "<div class='alert alert-warning fs90 text-center p-2 mt-3 mb-0'><b>High GWEI detected.</b> We switched your transfer speed to <b>Immediate</b>. Other speeds are currently not recommended, because transactions might get delayed or canceled. </div>";
+        if (!el_gasMsg && parent) {
+            parent.innerHTML += "<div id='gasMsg' class='col-12'>" + message + "</div>"
+        }
+        el_cboSpeed.value = "10";
+        updateContextMenu(el_cboSpeed, "10");
+    } else if (gasTreshold == 0 && el_gasMsg) {
+        el_gasMsg.remove();
+        el_cboSpeed.value = "3";
+        updateContextMenu(el_cboSpeed, "3");
     }
 
     if (ob) {
