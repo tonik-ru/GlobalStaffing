@@ -45,8 +45,9 @@
  div.checkbox.switcher label input + span small, div.radio.switcher label input + span small {
 	 position: absolute;
 	 display: block;
-	 height: 100%;
-	 left: 0;
+	 height: 90%;
+	 left: 1px;
+	 top: 1px;
 	 background: #fff;
 	 border-radius: 50%;
 	 transition: all 0.3s ease-in-out;
@@ -57,7 +58,7 @@
 	 border-color: #71c462;
 }
  div.checkbox.switcher label input:checked + span small, div.radio.switcher label input:checked + span small {
-	 left: 50%;
+	 left: 47%;
 }
 
 </style>
