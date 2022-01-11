@@ -471,8 +471,8 @@ Public Class InterestWalletHandler
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", A.id))
             pList.Add(New SqlParameter("@accountID", W.ID))
-            If acc.balances.ContainsKey("USDC") Then
-                A.balance = acc.balances("USDC")
+            If acc.Balances.ContainsKey("USDC") Then
+                A.balance = acc.Balances("USDC")
             Else
                 A.balance = 0
             End If
@@ -482,7 +482,7 @@ Public Class InterestWalletHandler
             If A.updateDate < Today Then
                 A.pendingAccrual += A.dailyAccrual * Math.Round((Today - A.updateDate.Date).TotalDays)
             End If
-            If acc.pendingInterestBalances("USDC") < A.marketPendingAccrual Then
+            If acc.PendingInterestBalances("USDC") < A.marketPendingAccrual Then
                 If A.nextPayoutDt <= Today Then
                     A.lastAccrualDt = A.nextPayoutDt
                 Else
@@ -492,14 +492,14 @@ Public Class InterestWalletHandler
                 A.accrued += A.pendingAccrual
                 pList.Add(New SqlParameter("@accrued", A.accrued))
                 A.pendingAccrual = 0
-                A.marketPendingAccrual = acc.pendingInterestBalances("USDC")
+                A.marketPendingAccrual = acc.PendingInterestBalances("USDC")
             End If
             pList.Add(New SqlParameter("@pendingAccrual", A.pendingAccrual))
             'A.marketAccrued = acc.total_accrued
             'pList.Add(New SqlParameter("@marketAccrued", A.marketAccrued))
-            A.marketDailyAccrual = Math.Floor(1000000 * A.balance * acc.savingRates("USDC") / 366D) / 1000000D ' daily percent
+            A.marketDailyAccrual = Math.Floor(1000000 * A.balance * acc.SavingRates("USDC") / 366D) / 1000000D ' daily percent
             pList.Add(New SqlParameter("@marketDailyAccrual", A.marketDailyAccrual))
-            A.marketPendingAccrual = acc.pendingInterestBalances("USDC")
+            A.marketPendingAccrual = acc.PendingInterestBalances("USDC")
             pList.Add(New SqlParameter("@marketPendingAccrual", A.marketPendingAccrual))
             A.nextPayoutDt = New Date(Today.Year, Today.Month, 1).AddMonths(1)
             pList.Add(New SqlParameter("@nextPayoutDt", A.nextPayoutDt))
@@ -583,9 +583,15 @@ Public Class InterestWalletHandler
 
                         Dim gasSpeed As String = Nothing
                         If T.transactionSpeed = eTransferSpeed.Immediate Then
-                            Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
-                            gasSpeed = "Special" & T.id.ToString()
-                            GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                            If coin.isEthBlockchain Then
+                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
+                                gasSpeed = "Special" & T.id.ToString()
+                                GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                            ElseIf coin.isBtcBlockchain Then
+                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedFeeRate("fastestBTC"))
+                                gasSpeed = "Special" & T.id.ToString()
+                                GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
+                            End If
                         End If
                         'Dim z = Common.GetVaultStringAsync("u6MMGLpRavGkhKQBZsxFPCTQ4Uq4Cv1hET/RuOgv0+PN6EQKWUHf8/JzZlhpVAboFyjNZkjsRuinXCpK0vMeCSdsKKFjyGWay21Pks9Qkep8btSdyXIDfFXvAN4FNeGwipWgFmvxfj+RHXLlblvTw9pQGnimRih4gUc5XMlkv8L9su99dwwt5gwhVOXdmbmqIYrz9DTiuRbIF4VaD1A0ew==").GetAwaiter.GetResult
 

@@ -156,6 +156,9 @@ Public Class Bitcoin
         ElseIf feeRate.ToLower.StartsWith("special") = False AndAlso feeRate.ToLower.EndsWith("btc") = False Then
             feeRate &= "BTC"
         End If
+        If Not RecommendedFeeRate.ContainsKey(feeRate) Then
+            feeRate = "averageBTC"
+        End If
         Dim tempAmount As Decimal = amount
         If fee IsNot Nothing Then
             tempAmount += CDec(fee.Value * 2)

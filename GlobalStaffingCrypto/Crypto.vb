@@ -842,6 +842,14 @@ Public Class Crypto
             Eth.RecommendedGasPrice(gasSpeed) = value
         End Set
     End Property
+    Public Shared Property RecommendedFeeRate(gasSpeed As String) As BigInteger
+        Get
+            Return Bitcoin.RecommendedFeeRate(gasSpeed)
+        End Get
+        Set(value As BigInteger)
+            Bitcoin.RecommendedFeeRate(gasSpeed) = value
+        End Set
+    End Property
     Public Shared Async Function GetGasPrices() As Task(Of Dictionary(Of String, BigInteger))
         Return Await Eth.GetGasPrices().ConfigureAwait(False)
     End Function
