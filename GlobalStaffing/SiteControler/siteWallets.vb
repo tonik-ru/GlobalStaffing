@@ -561,6 +561,7 @@ Public Class siteWallets
             Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim amount As Decimal = Val(ReqParams("txtAmount"))
             Dim hPrefill As Integer = Val(ReqParams("hPrefill"))
+            Dim speed As eTransferSpeed = Val(ReqParams("cboSpeed"))
             Dim WalletFrom As Account
             Dim WalletTo As Account = Nothing
             If ReqParams("cboTo") <> "" Then 'coming from tranfer funds
@@ -631,7 +632,7 @@ Public Class siteWallets
                             CoinTo,
                             usdAmount,
                             True,
-                            Val(ReqParams("cboSpeed")),
+                            speed,
                             Direction,
                             Gurantee, False)
 
@@ -729,6 +730,15 @@ Public Class siteWallets
                 output.Add("toAmountFiatTotal", fiatAmount - fees.FiatReceivingFee)
             End If
 
+            If CoinFrom.isEthBlockchain AndAlso speed <> eTransferSpeed.Urgent AndAlso speed <> eTransferSpeed.Immediate AndAlso WalletFrom.IsBB = False Then
+                If GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Fast) > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
+                    output.Add("gasThreshold", ConfigurationManager.AppSettings.Item("EthGasMaxCost"))
+                Else
+                    output.Add("gasThreshold", 0)
+                End If
+            Else
+                output.Add("gasThreshold", 0)
+            End If
 
             output.Add("fromFees", fees.FiatSendingFee)
             output.Add("toFees", fees.FiatReceivingFee)

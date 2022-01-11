@@ -1068,6 +1068,7 @@ Public Class siteTransfer
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim amount As Decimal
         Dim IncludeAvailableNetworkHTML As Boolean = Val(ReqParams("networkHTML"))
+        Dim speed As eTransferSpeed = Val(ReqParams("cboSpeed"))
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim WalletFrom As Account = Nothing
@@ -1158,7 +1159,7 @@ Public Class siteTransfer
                                         CoinTo,
                                         usdcAmount,
                                         True,
-                                        Val(ReqParams("cboSpeed")), Direction, Gurantee, True)
+                                        speed, Direction, Gurantee, True)
 
             fees = allFees.FirstOrDefault(Function(x) x.Choosen)
 
@@ -1368,6 +1369,15 @@ Public Class siteTransfer
             End If
         End If
 
+        If CoinFrom.isEthBlockchain AndAlso speed <> eTransferSpeed.Urgent AndAlso speed <> eTransferSpeed.Immediate AndAlso WalletFrom.IsBB = False Then
+            If GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Fast) > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
+                output.Add("gasThreshold", ConfigurationManager.AppSettings.Item("EthGasMaxCost"))
+            Else
+                output.Add("gasThreshold", 0)
+            End If
+        Else
+            output.Add("gasThreshold", 0)
+        End If
 
 
         Dim js As New Script.Serialization.JavaScriptSerializer()

@@ -426,6 +426,7 @@ Public Class siteGiftCards
 
         Dim CoinTo = ActiveCustomer.Coin("USDC", "ETH")
 
+        Dim speed As eTransferSpeed = Val(ReqParams("cboSpeed"))
         Dim cboCurrency = Split(ReqParams("cboCurrency"), "-")
         Dim CoinCurrency = ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
         If CoinCurrency Is Nothing Then
@@ -455,7 +456,7 @@ Public Class siteGiftCards
                                         CoinTo,
                                         usdAmount,
                                         True,
-                                        Val(ReqParams("cboSpeed")),
+                                        speed,
                                         eTransferDirection.Receiving, False, False).FirstOrDefault(Function(x) x.Choosen)
 
         If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
@@ -492,6 +493,16 @@ Public Class siteGiftCards
         output.Add("maxCoinCurrency", 0)
         output.Add("totalCoinCurrency", 0)
         output.Add("feeType", CInt(fees.Type))
+
+        If CoinFrom.isEthBlockchain AndAlso speed <> eTransferSpeed.Urgent AndAlso speed <> eTransferSpeed.Immediate AndAlso WalletFrom.IsBB = False Then
+            If GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Fast) > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
+                output.Add("gasThreshold", ConfigurationManager.AppSettings.Item("EthGasMaxCost"))
+            Else
+                output.Add("gasThreshold", 0)
+            End If
+        Else
+            output.Add("gasThreshold", 0)
+        End If
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
