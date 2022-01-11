@@ -174,7 +174,7 @@ export class Invoices {
 			if (workingData.invoices[0].invoiceStatus == 6) {
 				_InvoicesInterface.states.warnEditAwaitPayment = true
 			}
-		}
+        }
 		_itemsTotalValue = FormatString.Currency(_itemsTotalValue);
 
         updateStore.store = InvoicesInterface;

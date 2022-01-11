@@ -155,7 +155,6 @@
 									items={[
 										invoice["invoiceStatus"] != 1 && invoice["invoiceStatus"] != 6 ? {text:"Edit Invoice", onClick: ()=>invoices.loadInvoice(invoice["id"])} : undefined,
 										{text:"View Invoice", onClick: ()=>viewInvoice(invoice["publicURL"])},
-										{text:"Payment Methods", onClick: ()=>invoices.showPaymentMehods(invoice["id"])},
 										{text:"Delete", onClick:()=>invoices.deleteInvoice(invoice["id"])}
 									]}/>
 							</div>
