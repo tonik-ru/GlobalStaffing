@@ -60,6 +60,9 @@
     if(tab.component){ // that active component can be loaded outside
       activeComponent = tab.component
     }
+    if(!tab.component && tab.name){
+      activeComponent = tab.name;
+    }
     if(tab.url && mobileTabStyle != 'accordion'){ // redirecting to the url
       window.location.href = tab.url;
     }
