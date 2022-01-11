@@ -2,6 +2,7 @@
   import {Tabs} from '../../services/elements';
   import Notification from './Notification.svelte';
   import Security from './Security.svelte';
+  import QuickBooks from './QuickBooks.svelte';
 
   let activeComponent = 'Security'; 
 
@@ -37,7 +38,7 @@
       <!-- <Security /> -->
     {/if}
     {#if activeComponent == 'QuickBooks'}
-      <!-- <Security /> -->
+      <QuickBooks />
     {/if}
     
   </div>
