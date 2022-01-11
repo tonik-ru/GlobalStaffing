@@ -50,7 +50,7 @@
         setTimeout(function () {
             isSearching = false;
         }, 150);
-    }, 100);
+    }, 1);
   }
 
   const clearSearch = () => {
