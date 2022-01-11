@@ -1554,6 +1554,13 @@
     <Content Include="ui\src\components\Helpdesk\Helpdesk.svelte" />
     <Content Include="ui\src\components\Invoices\InvoiceNew.svelte" />
     <Content Include="ui\src\components\elements\ToggleSwitch.svelte" />
+    <Content Include="ui\src\components\Settings\Notification.svelte" />
+    <Content Include="ui\src\components\Settings\Security.svelte" />
+    <Content Include="ui\src\components\Settings\Settings.svelte" />
+    <Content Include="ui\src\components\Settings\SecurityComponents\Access.svelte" />
+    <Content Include="ui\src\components\Settings\SecurityComponents\Activity.svelte" />
+    <Content Include="ui\src\components\Settings\SecurityComponents\Devices.svelte" />
+    <Content Include="ui\src\components\Settings\SecurityComponents\Verification.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
