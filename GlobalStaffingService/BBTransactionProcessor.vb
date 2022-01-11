@@ -921,8 +921,7 @@ Public Class BBTransactionProcessor
             docMovements.Add(ar3)
 
             If aF <> 0 Then
-                Dim p = New PendingTransactionHandler()
-                Await p.InsertTransactionFeeAsync(T.id, 0, -aF, aF * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                Await PendingTransactionHandler.InsertTransactionFeeAsync(T.CustomerID, T.id, 0, -aF, aF * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
             End If
         End If
 
