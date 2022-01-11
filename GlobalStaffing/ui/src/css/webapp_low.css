@@ -1197,3 +1197,5 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
 
 /* BAD ANIMATION BROWSERS OPTIMIZATIONS */
 html.ff body.altStyle .altStyle_bg { animation: none !important; -webkit-animation: none !important; }
+
+.ht75{height: 75px;}

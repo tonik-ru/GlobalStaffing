@@ -1,5 +1,5 @@
 <script lang="ts">
-import {SvgIcon} from "../../../services/elements";
+import {SvgIcon, Context} from "../../../services/elements";
 
 
 </script>
@@ -8,14 +8,18 @@ import {SvgIcon} from "../../../services/elements";
   <h5 class='my-4'>Devices</h5>
   <p>Review devices where you have signed in.</p>
 
-  <div class="bg-white shadow-ticket" style="width: 430px; height: 220px;">
+  <div class="bg-white shadow-ticket" style="width: 50%; height: 220px;">
     
     <div class="d-flex justify-content-between p-4 pb-2">
       <div>
         <SvgIcon className="md" icon="app/devices/windows" />
         <span class="ms-2">Windows 10</span>
-      </div>      
-      <div class="gsContextMenu"></div>
+      </div>
+      <Context items={[
+        {text: "Rename", value: 1,  },
+        {text: "Invalidate", value: 2, }
+      ]} />
+
     </div>
     <div class="row px-4">
       <div class="col-6 ">
