@@ -385,7 +385,7 @@
     }
 
     const documentKeydown = event => {  
-        // Enter key
+        
         let _items = [], _visible = [], filteredItems = [];
         _items = ref.querySelectorAll(".gs_cm_item");
         
@@ -405,6 +405,10 @@
             });
         });
 
+        if(!search || items.length < 5){
+            filteredItems = items;
+        } 
+        // Enter key
         if (event.key == 'Enter') {
             event.preventDefault();
             if (selectedItem) {
