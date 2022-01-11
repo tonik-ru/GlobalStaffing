@@ -35,8 +35,8 @@
 	 position: relative;
 	 display: inline-block;
 	 margin-right: 10px;
-	 width: 51px;
-	 height: 28px;
+	 width: 46px;
+	 height: 26px;
 	 background: #e1e1e1;
 	 border: 1px solid #eee;
 	 border-radius: 50px;
@@ -45,12 +45,12 @@
  div.checkbox.switcher label input + span small, div.radio.switcher label input + span small {
 	 position: absolute;
 	 display: block;
-	 width: 50%;
 	 height: 100%;
+	 left: 0;
 	 background: #fff;
 	 border-radius: 50%;
 	 transition: all 0.3s ease-in-out;
-	 left: 0;
+	 width: 50%;
 }
  div.checkbox.switcher label input:checked + span, div.radio.switcher label input:checked + span {
 	 background: #71c462;
