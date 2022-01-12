@@ -1,7 +1,8 @@
 ﻿<!--
     BBA Tabs
     Developer: Kawsar Ahmed and Nejc Fleimisch Bezlaj
-    /* 'title' and 'name' key is MANDATORY for tabs objects /*
+    **> 'title' and 'name' key is MANDATORY for tabs objects
+    **> for ACCORDION style, component must be place inside tabs component slot
 
     Example of use:
         let activeComponent = null; 
