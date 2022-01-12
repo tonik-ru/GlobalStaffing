@@ -17,17 +17,17 @@
       side
       mobileTabStyle="accordion"
       tabs={[
-              {title: 'Security', name: 'Security', icon: 'shield', component: 'Security'}, 
+              {title: 'Security', name: 'Security', icon: 'shield' }, 
               // {name: 'Users', icon: 'payees', url: '/Users'},
-              {title: 'Users', name: 'Users', icon: 'payees', component: 'Users'},
-              {title: 'Notifications', name: 'Notifications', icon: 'commenting-o', component: 'Notifications'}, 
+              {title: 'Users', name: 'Users', icon: 'payees' },
+              {title: 'Notifications', name: 'Notifications', icon: 'commenting-o' }, 
               // {name: 'Gas Account', icon: 'invest', url: '/Billing'},
-              {title: 'Gas Account', name: 'Billing', icon: 'invest', component: 'Billing'},
+              {title: 'Gas Account', name: 'Billing', icon: 'invest' },
               {title: 'QuickBooks', name: 'QuickBooks', icon: 'table'}
             ]} 
       bind:activeComponent
     >
-      <div  class="{activeComponent == 'Security' ? '' : 'dn'}">
+      <div class="{activeComponent == 'Security' ? '' : 'dn'}">
         <Security />
       </div>
       <div class="{activeComponent == 'Users' ? '' : 'dn'}">
