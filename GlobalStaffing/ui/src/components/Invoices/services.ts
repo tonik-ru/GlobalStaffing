@@ -99,7 +99,7 @@ export class Invoices {
     showPaymentMehods = async (id) => {
         const _InvoicesInterface = get(InvoicesInterface);
 		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:id});
-		if (response.ok) {
+        if (response.ok) {
 			let r = await response.json();
             _InvoicesInterface.objects.paymentMethods = r.invoices[0];
             _InvoicesInterface.objects.modal = {
