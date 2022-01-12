@@ -10,8 +10,8 @@
   
 </script>
 
-<div class="bg-white p30 shadow-ticket">
-  <h4 class="pb30">Security</h4>
+<div class="bg-white shadow-ticket">
+  <h4 class="p30">Security</h4>
   
   <Tabs 
     sub
@@ -26,7 +26,7 @@
     bind:activeComponent={activeComponent}
   />
   
-  <div>
+  <div class="px-4 pb-4">
     {#if activeComponent == 'Access'}
         <Access/>
     {/if}

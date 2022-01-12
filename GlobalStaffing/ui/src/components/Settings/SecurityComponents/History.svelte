@@ -1,6 +1,7 @@
 <script lang="ts">
   import {Dropdown} from "../../../services/elements";
-  
+  import _ from '../../../services/utilities/languages';
+
   </script>
   
   <div class="bg-white">

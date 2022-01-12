@@ -1,6 +1,16 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import _ from '../../../services/utilities/languages';
   import {Table} from "../../../services/elements";
-  
+  import {Settings} from '../services';
+
+  let coerSettings = new Settings;
+
+  onMount(async() => {
+    // await coerSettings.getEventLog();
+
+  });
+
   let sample_data = [
     {name: 'A', address: 'address', phone: '121212'},
     {name: 'B', address: 'address', phone: '121212'},

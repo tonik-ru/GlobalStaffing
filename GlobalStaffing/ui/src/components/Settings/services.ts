@@ -8,8 +8,8 @@ export const rulesData = writable(null);
 
 export class Settings {
 
-  usersUserLookup = async () => {
-    const response = await fetch.POST("getNotifications", {});
+  getEventLog = async () => {
+    const response = await fetch.POST("getEventLog");
     if(response.ok){
       let res =  await response.json();
       console.log(res);

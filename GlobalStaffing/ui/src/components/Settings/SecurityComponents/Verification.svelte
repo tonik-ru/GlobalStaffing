@@ -1,10 +1,11 @@
 <script lang="ts">
   import {Input, Button, SvgIcon, Link} from "../../../services/elements";
-  
+  import _ from '../../../services/utilities/languages';
+
 </script>
   
   <div class="bg-white">
-    <h5 class='my-4'>Verification</h5>
+    <h5 class='my-4'>{_.GetLabel('Verification')}</h5>
     <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
     
     <div class="col-6">

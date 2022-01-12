@@ -1,10 +1,11 @@
 <script>
 
 import {Button, Input} from '../../../services/elements';
+import _ from '../../../services/utilities/languages';
 
 </script>
 <div class='bg-white'>
-  <h5 class='my-4'>Password</h5>
+  <h5 class='my-4'>{_.GetLabel('Password')}</h5>
     <div class="mb-3">
       <Input type="password" label="Old Password" />
     </div>
@@ -16,7 +17,7 @@ import {Button, Input} from '../../../services/elements';
     </div>
     <Button text='Change Password' className="px-5 mt-3"/>
   <hr>
-  <h5 class='my-4'>PIN code</h5>
+  <h5 class='my-4'>{_.GetLabel('PIN code')}</h5>
     <div class="mb-3">
       <Input type="password" label="New PIN" />
     </div>
@@ -25,7 +26,7 @@ import {Button, Input} from '../../../services/elements';
     </div>
     <Button text='Create PIN' className="px-5 mt-3"/>
   <hr>
-  <h5 class='my-4'>Two-Factor Authentication</h5>
+  <h5 class='my-4'>{_.GetLabel('Two-Factor Authentication')}</h5>
   <p>Once reset, you will be prompted to relogin.</p>
   <Button text='Reset Code' className="px-5 mt-3"/>
 

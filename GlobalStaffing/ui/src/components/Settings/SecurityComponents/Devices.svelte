@@ -1,5 +1,6 @@
 <script lang="ts">
 import {SvgIcon, Context} from "../../../services/elements";
+import _ from '../../../services/utilities/languages';
 
 
 </script>
