@@ -16,6 +16,17 @@ export class Settings {
     }
 
   }
+  getDevices = async () => {
+    const response = await fetch.POST("getDevices");
+    if(response.ok){
+      let res =  await response.json();
+      console.log(res);
+      return res;
+    }
+
+  }
+
+
 }
 
 export class UserSettings {
@@ -28,6 +39,16 @@ export class UserSettings {
     }
   }
 
+  reset2FA = async () => {
+    
+    const response = await fetch.POST("usersReset2fa", {id: "-1"})
+    if(response.ok) {
+      let res = await response.json();
+      console.log(res)
+      return res;
+    }
+
+  }
   saveNotification = async () => {
     const response = await fetch.POST("usersSaveNotifications", {})
     if(response.ok) {

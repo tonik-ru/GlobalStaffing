@@ -6,8 +6,8 @@
   
 </script>
 
-<div class="bg-white p30 shadow-ticket">
-  <h4 class="pb30">Accounting Information</h4>
+<div class="bg-white shadow-ticket">
+  <h4 class="p30">Accounting Information</h4>
   
   <Tabs 
     sub
@@ -18,7 +18,7 @@
     bind:activeComponent={activeComponent}
   />
   
-  <div>
+  <div class="px-4 pb-4">
     {#if activeComponent == 'Billing'}
     <div class='bg-white'>
       <h5 class='my-4'>Billing Information</h5>
