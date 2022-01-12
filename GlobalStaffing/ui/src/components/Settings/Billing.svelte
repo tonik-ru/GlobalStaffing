@@ -10,8 +10,8 @@
   <Tabs 
     sub
     tabs={[
-            {name: 'History', component: 'History'}, 
-            {name: 'Details', component: 'Details'},
+            {name: 'History', title: 'History'}, 
+            {name: 'Details', title: 'Details'},
           ]} 
     bind:activeComponent={activeComponent}
   />

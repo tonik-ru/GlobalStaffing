@@ -12,8 +12,8 @@
   <Tabs 
     sub
     tabs={[
-            {name: 'Billing',  component: 'Billing'}, 
-            {name: 'QuickBooks', icon: 'payees'},
+            {name: 'Billing', title: 'Billing' }, 
+            {name: 'QuickBooks', title: 'QuickBooks', icon: 'payees'},
           ]} 
     bind:activeComponent={activeComponent}
   />

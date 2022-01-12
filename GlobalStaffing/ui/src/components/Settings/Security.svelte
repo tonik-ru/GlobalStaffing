@@ -16,12 +16,12 @@
   <Tabs 
     sub
     tabs={[
-            {name: 'Access', icon: 'shield', component: 'Access'}, 
-            {name: 'Verification', icon: 'payees'},
-            {name: 'History', icon: 'commenting-o', component: 'History'}, 
-            {name: 'Devices', icon: 'invest'},
-            {name: 'Activity', icon: 'table'},
-            {name: 'Approval', icon: 'table'},
+            {name: 'Access', title: 'Access', icon: 'shield' }, 
+            {name: 'Verification', title: 'Verification', icon: 'payees'},
+            {name: 'History', title: 'History', icon: 'commenting-o' }, 
+            {name: 'Devices', title: 'Devices', icon: 'invest'},
+            {name: 'Activity', title: 'Activity', icon: 'table'},
+            {name: 'Approval', title: 'Approval', icon: 'table'},
           ]} 
     bind:activeComponent={activeComponent}
   />
