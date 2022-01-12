@@ -327,13 +327,15 @@ Public Class ReservePoolMgr
     Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal) As Task(Of eReserveAvailability)
         'use ReservePoolAsyncImp instead of ReservePoolAsync because we do not care about pool lock
         Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, coin.Network).ConfigureAwait(False)
+        Dim mintedAmount = Await GetBBMintedAmountRest(coin.CoinCode)
         Dim poolWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = coin.Network.ToLower())
-        If poolWallets.Any(Function(x) x.Balance >= amountCoin) Then
-            Return eReserveAvailability.AvailableInSingleWallet
-        ElseIf poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() >= amountCoin Then
-            Return eReserveAvailability.AvailableWithConsolidation
-        Else
+        Dim availableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmount.BalanceRest
+        If availableAmount < amountCoin Then
             Return eReserveAvailability.NotAvailable
+        ElseIf poolWallets.Any(Function(x) x.Balance >= amountCoin) Then
+            Return eReserveAvailability.AvailableInSingleWallet
+        Else
+            Return eReserveAvailability.AvailableWithConsolidation
         End If
     End Function
 
