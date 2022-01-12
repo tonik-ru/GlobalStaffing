@@ -1,12 +1,14 @@
 ﻿<!--
     BBA Tabs
     Developer: Kawsar Ahmed and Nejc Fleimisch Bezlaj
+    /* 'title' and 'name' key is MANDATORY for tabs objects /*
+
     Example of use:
         let activeComponent = null; 
         <Tabs 
           tabs={[
-                  {name: 'Notification', icon: 'commenting-o', component: 'Notification'}, 
-                  {name: 'Wallet', icon: 'wallet', url: '/wallet'}
+                  {title: 'Notification', name: 'Notification', icon: 'commenting-o'}, 
+                  {title: 'Wallet', name: 'Wallet', icon: 'wallet', url: '/wallet'}
                 ]} 
           bind:activeComponent
         />
@@ -19,8 +21,8 @@
         <Tabs     
     			mobileTabStyle="accordion"
           tabs={[
-                  {name: 'Notification', icon: 'commenting-o', component: 'Notification'}, 
-                  {name: 'Wallet', icon: 'wallet', component: 'Wallet'}
+                  {name: 'Notification', title: 'Notification', icon: 'commenting-o'}, 
+                  {name: 'Wallet', title: 'Wallet', icon: 'wallet' }
                 ]} 
           bind:activeComponent
         >
@@ -46,21 +48,11 @@
   export let activeComponent = null;
   export let className="";
 
-  let activeTab = activeComponent ? activeComponent : "";
   let history = [];
   
   function handleActiveTab(tab){
     activeComponent = null;
-    if(mobileTabStyle == 'accordion' && activeTab == tab.name){
-      activeTab = '' // toggling for accordion style
-    }else{
-      activeTab = tab.name;
-    }
-
-    if(tab.component){ // that active component can be loaded outside
-      activeComponent = tab.component
-    }
-    if(!tab.component && tab.name){
+    if(tab.name){
       activeComponent = tab.name;
     }
     if(tab.url && mobileTabStyle != 'accordion'){ // redirecting to the url
@@ -69,6 +61,13 @@
     history.push(tab)
   }
 
+  const toggleAccordionActive = (tab) => {
+    if(activeComponent == tab.name){
+      activeComponent = '' // toggling for accordion style
+    }else{
+      activeComponent = tab.name
+    }
+  }
 
 </script>
 
@@ -79,14 +78,14 @@
         {#each tabs as tab }
         <!-- <div class="bbTabs"> -->
           <a 
-            class="bbTab {activeTab == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
+            class="bbTab {activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
             on:click|preventDefault={() => handleActiveTab(tab)} 
             href="{side && tab.url ? tab.url : '#'}" 
           >
             {#if side && tab.icon}
               <SvgIcon icon={tab.icon} className="svg-20 me-1" />
             {/if}
-            {tab.name}
+            {tab.title}
           </a>
         <!-- </div> -->
         {/each}
@@ -101,20 +100,20 @@
       <div class="bbTabComponent w100 sub {className}" class:full>
         {#if tabs.length}
           {#each tabs as tab }
-            <div class="bbTabBox {activeTab == tab.name ? 'active' : ''}">
+            <div class="bbTabBox {activeComponent == tab.name ? 'active' : ''}">
               <a 
                 class="bbTabMobTitle" 
-                on:click|preventDefault={() => handleActiveTab(tab)} 
+                on:click|preventDefault={() => toggleAccordionActive(tab)} 
                 href="{ tab.url ? tab.url : '#'}" 
               >
                 {#if tab.icon}
                   <SvgIcon icon={tab.icon} className="svg-20" />
                 {/if}
-                {tab.name}
+                {tab.title}
               </a>
               
               <div class="switch_tab_box_inr">
-                {#if activeTab == activeComponent}
+                {#if activeComponent == tab.name}
                   <slot></slot>
                 {/if}
               </div>
@@ -131,14 +130,14 @@
           {#each tabs as tab }
             <!-- <div class="bbTab_w"> -->
               <a 
-                class="bbTab {activeTab == tab.name ? 'active' : ''}" 
+                class="bbTab {activeComponent == tab.name ? 'active' : ''}" 
                 on:click|preventDefault={() => handleActiveTab(tab)} 
                 href="{tab.url ? tab.url : '#'}" 
               >
                 {#if tab.icon}
                   <SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
                 {/if}
-                {tab.name}
+                {tab.title}
               </a>
             <!-- </div> -->
           {/each}

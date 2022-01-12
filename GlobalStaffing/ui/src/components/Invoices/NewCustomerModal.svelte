@@ -52,9 +52,9 @@
         full
         className="mb-4"
         tabs={[
-            {component: 'Contact', name: 'Contact'}, 
-            {component: 'Banking', name: 'Banking'},
-            {component: 'Accounting', name: 'Accounting'}
+            {title: 'Contact', name: 'Contact'}, 
+            {title: 'Banking', name: 'Banking'},
+            {title: 'Accounting', name: 'Accounting'}
         ]}
         bind:activeComponent
     />
