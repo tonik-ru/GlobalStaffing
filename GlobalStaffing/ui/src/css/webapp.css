@@ -893,7 +893,7 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 .grid_regular table, table.styled { width: 100%; font-size: 14px; margin-bottom: 0; }
 .grid_regular table th, table.styled th { padding: 15px 9px; }
 .grid_regular table th:first-of-type, table.styled th:first-of-type { padding-left: 20px; }
-.grid_regular table > thead th:last-of-type, table.styled > thead th:last-of-type { padding-right: 20px; width: 60px; }
+/* .grid_regular table > thead th:last-of-type, table.styled > thead th:last-of-type { padding-right: 20px; width: 60px; } */
 .grid_regular table.noAction th:last-of-type, table.styled.noAction th:last-of-type { width: auto; }
 .grid_regular table thead th a, table.styled thead th a { display: block; position: relative; text-decoration: none !important; padding-right:20px; }
 .grid_regular table thead th a:after, table.styled thead th a:after { width: 16px; height: 16px; background: url(/ui/src/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }

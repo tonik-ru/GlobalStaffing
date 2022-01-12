@@ -1,6 +1,5 @@
 <script lang="ts">
-import ToggleSwitch from "../elements/ToggleSwitch.svelte";
-import {Button} from '../../services/elements';
+import {Button, ToggleSwitch} from '../../services/elements';
 
 
 let chkNotifyPaymentSMS = null;

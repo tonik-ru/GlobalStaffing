@@ -1,17 +1,24 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {Button, Table, Context, ModalHandler, Input, Label, ToggleSwitch, Dropdown} from '../../services/elements';
-  import {Settings} from './services';
+  import {UserSettings} from './services';
 
-  let coreSettings = new Settings;
-
-  let sample_data = [
-    {name: 'A', address: 'address', phone: '121212'},
-    {name: 'B', address: 'address', phone: '121212'},
-    {name: 'C', address: 'address', phone: '121212'},
-    {name: 'D', address: 'address', phone: '121212'},
-    {name: 'E', address: 'address', phone: '121212'},
+  let coreSettings = new UserSettings;
+  let tableHeaders = [
+    'Username',
+    'First Name',
+    'Last Name',
+    'Transfers',
+    'Profiles',
+    'Recipients',
+    'Transactions',
+    'Users',
+    'Deposits',
+    'Invoices'
   ];
+  let usersData;
+  let openModal = false;
+
   let expires = [
     {value: '15', text: '15 min'},
     {value: '30', text: '30 min'},
@@ -23,10 +30,9 @@
   ];
   
   onMount(async() => {
-    await coreSettings.usersUserLookup();
+    usersData = await coreSettings.getUsers();
   });
 
-  let openModal = false;
 
   const addUser = () => {
     openModal = true;
@@ -48,34 +54,38 @@
     <Table tiny id="usersTable" mobileColumnsIndex="0,1">
       <thead>
         <tr>
-          <th>Username</th>          
-          <th>First Name</th>
-          <th>Last Name</th>
-          <th class="fs80">Transfer</th>          
-          <th class="fs80">Profiles</th>
-          <th class="fs80">Recipients</th>
+          {#each tableHeaders as header}
+            <th class="{ ['Username', 'First Name', 'Last Name'].includes(header) ? '' : 'fs80'  }">{header}</th>
+          {/each}
           <th class="action"></th>
         </tr>
       </thead>
   
       <tbody>
-        {#each sample_data as item}
-          <tr class="gridRow">
-            <td>{item.name}</td>
-            <td>{item.address}</td>
-            <td>{item.phone}</td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td class="action">
-              <Context items={[
-                {text: "Rename", value: 1,  },
-                {text: "Invalidate", value: 2, }
-              ]} />
-            </td>
-  
-          </tr>
-        {/each}
+        {#if usersData}
+          {#each usersData.users as item}
+            <tr class="gridRow">
+              <td>{item.username}</td>
+              <td>{item.firstName}</td>
+              <td>{item.lastName}</td>
+              <td>{item.allowTransfer}</td>
+              <td>{item.allowProfiles}</td>
+              <td>{item.allowRecipient}</td>
+              <td>{item.allowInternalInvoices}</td>
+              <td>{item.allowUsers}</td>
+              <td>{item.allowDepositSchedule}</td>
+              <td>{item.allowInvoices}</td>
+              <td class="action">
+                <Context items={[
+                  {text: "Edit", value: 1,  },
+                  {text: "Restrict Payees", value: 1,  },
+                  {text: "Change Password", value: 2, },
+                  {text: "Reset 2FA", value: 1,  },
+                ]} />
+              </td>
+            </tr>
+          {/each}
+        {/if}
       </tbody>
     </Table>
   <!-- </div> -->

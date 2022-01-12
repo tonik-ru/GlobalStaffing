@@ -19,7 +19,15 @@ export class Settings {
 }
 
 export class UserSettings {
-  
+  getUsers = async () => {
+    const response = await fetch.POST("getUsers", {users: true})
+    if(response.ok) {
+      let res = await response.json();
+      console.log(res)
+      return res;
+    }
+  }
+
   saveNotification = async () => {
     const response = await fetch.POST("usersSaveNotifications", {})
     if(response.ok) {

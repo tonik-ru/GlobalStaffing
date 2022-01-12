@@ -1,13 +1,9 @@
 <script lang="ts">
   import {ModalHandler, Dropdown, Table, Tabs} from '../../services/elements';
+  import _ from '../../services/utilities/languages';
+
   let activeComponent = 'History';
 
-  let sample_data = [
-    {type: 'A', address: 'address', fee: '121212'},
-    {type: 'B', address: 'address', fee: '121212'},
-    {type: 'C', address: 'address', fee: '121212'},
-    {type: 'D', address: 'address', fee: '121212'},
-  ];
   let items = [
     {text: 'Off', value: '0'},
     {text: '$20.00', value: '20'},
@@ -17,6 +13,16 @@
     {text: '$100.00', value: '100'},
   ];
 
+  let feeDetails = [
+    'Base Transaction Fee',
+    'Wallet To Wallet in same currency',
+    'Other Exchange Operations',
+    'Anonymous',
+    'Debit / Gift Cards',
+    'FIAT Withdrawal Coinbase',
+    'FIAT Withdrawal SendWyre (USD)',
+    'FIAT Withdrawal SendWyre (USD)'
+  ]
   let openModal = false;
 
 </script>
@@ -76,11 +82,10 @@
       </thead>
   
       <tbody>
-        {#each sample_data as item}
+        {#each feeDetails as item}
           <tr class="gridRow">
-            <td>{item.type}</td>
-            <td>{item.fee}</td>
-  
+            <td>{item}</td>
+            <td>Gas Prices</td>
           </tr>
         {/each}
       </tbody>
@@ -93,16 +98,16 @@
       <Table id='detailsTable'>
         <thead>
           <tr>
-            <th>Type</th>          
+            <th>Type</th>
             <th>Fee</th>
           </tr>
         </thead>
     
         <tbody>
-          {#each sample_data as item}
+          {#each feeDetails as item}
             <tr class="gridRow">
-              <td>{item.type}</td>
-              <td>{item.fee}</td>
+              <td>{_.GetLabel(item)}</td>
+              <td>Gas Price</td>
     
             </tr>
           {/each}
