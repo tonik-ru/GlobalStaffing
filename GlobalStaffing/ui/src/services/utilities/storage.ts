@@ -60,7 +60,7 @@ export default class Storage {
             // Set it
             document.cookie = name+"=; expires="+date.toUTCString()+"; path=/";
         } else {
-            localStorage.remove(name);
+            localStorage.removeItem(name);
         }
     }
     
