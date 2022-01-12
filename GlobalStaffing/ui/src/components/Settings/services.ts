@@ -6,6 +6,30 @@ const updateStore = new UpdateStore;
 
 export const rulesData = writable(null);
 
+export class Settings {
+
+  usersUserLookup = async () => {
+    const response = await fetch.POST("getNotifications", {});
+    if(response.ok){
+      let res =  await response.json();
+      console.log(res);
+    }
+
+  }
+}
+
+export class UserSettings {
+  
+  saveNotification = async () => {
+    const response = await fetch.POST("usersSaveNotifications", {})
+    if(response.ok) {
+      let res = await response.json();
+      console.log(res)
+    }
+  }
+
+}
+
 export class Approvals {
 
   getRulesData = async () => {

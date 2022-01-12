@@ -2,6 +2,34 @@
 import ToggleSwitch from "../elements/ToggleSwitch.svelte";
 import {Button} from '../../services/elements';
 
+
+let chkNotifyPaymentSMS = null;
+let chkNotifyPaymentEmail = null;
+
+let chkNotifyPaymentCompleteSMS = null;
+let chkNotifyPaymentCompleteEmail = null;
+
+let chkNotifyIncomeSMS = null;
+let chkNotifyIncomeEmail = null;
+
+let chkNotifyNewPayeeSMS = null;
+let chkNotifyNewPayeeEmail = null;
+
+const saveNotifications = () => {
+  let notifyObj = {
+    chkNotifyPaymentSMS,
+    chkNotifyPaymentEmail,
+    chkNotifyPaymentCompleteSMS,
+    chkNotifyPaymentCompleteEmail,
+    chkNotifyIncomeSMS,
+    chkNotifyIncomeEmail,
+    chkNotifyNewPayeeSMS,
+    chkNotifyNewPayeeEmail
+  }
+  console.log(notifyObj);
+  // will call save api here
+}
+
 </script>
 
 <div class="bg-white p30 shadow-ticket">
@@ -19,14 +47,14 @@ import {Button} from '../../services/elements';
           <div class="mb-3 row">
             <div class="col-sm-4 text-secondary fw-bold">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch />            
+              <ToggleSwitch bind:value={chkNotifyPaymentSMS}/>            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4 text-secondary fw-bold">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch />            
+              <ToggleSwitch bind:value={chkNotifyPaymentEmail} />            
             </div>
           </div>
 
@@ -41,14 +69,14 @@ import {Button} from '../../services/elements';
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch />            
+              <ToggleSwitch bind:value={chkNotifyPaymentCompleteSMS} />            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch />            
+              <ToggleSwitch bind:value={chkNotifyPaymentCompleteEmail} />            
             </div>
           </div>
 
@@ -63,14 +91,14 @@ import {Button} from '../../services/elements';
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch />            
+              <ToggleSwitch bind:value={chkNotifyIncomeSMS} />            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch />            
+              <ToggleSwitch bind:value={chkNotifyIncomeEmail} />            
             </div>
           </div>
 
@@ -85,14 +113,14 @@ import {Button} from '../../services/elements';
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch />            
+              <ToggleSwitch bind:value={chkNotifyNewPayeeSMS} />            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch />            
+              <ToggleSwitch bind:value={chkNotifyNewPayeeEmail} />            
             </div>
           </div>
 
@@ -101,7 +129,7 @@ import {Button} from '../../services/elements';
 
     </div>
     <hr>
-    <Button text='Save' className="px-4" />
+    <Button text='Save' className="px-4" onClick={saveNotifications} />
   </div>
   
 </div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import {Button, Dropdown, Table, Tabs} from '../../services/elements';
+  import {ModalHandler, Dropdown, Table, Tabs} from '../../services/elements';
   let activeComponent = 'History';
 
   let sample_data = [
@@ -16,6 +16,8 @@
     {text: '$50.00', value: '50'},
     {text: '$100.00', value: '100'},
   ];
+
+  let openModal = false;
 
 </script>
 
@@ -54,7 +56,7 @@
 
       <div class="w100 dt AlignCenter text-center" style="max-width:340px;">
           <p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.</p>
-          <a href="javascript:void(0)" class="btn btn-primary btn-sm round">Fund Manually</a>
+          <a href="javascript:void(0)" class="btn btn-primary btn-sm round" on:click={() => openModal = true}>Fund Manually</a>
       </div>
 
     </div>
@@ -109,5 +111,21 @@
     </div>
   </div>
 
+  
+  {#if openModal}
+    <ModalHandler title="Manual Fee Replenishment" type="Modal" bind:open={openModal} actionText="Replenish">
+
+      <span class="db">Available Replenish Packages:</span>
+      <div class="editModuleBody widget ns">
+        <div class="manReplOptions modRadioCards">
+            <input type="radio" id="chkFund1" name="chkFund" value="100"> <label class="form-label" for="chkFund1"><span class="db">$100</span><span class="db manReplDscnt">&nbsp;</span></label>
+            <input type="radio" id="chkFund2" name="chkFund" value="500"> <label class="form-label" for="chkFund2"><span class="db">$500</span><span class="db manReplDscnt">+ $10 free</span></label>
+            <input type="radio" id="chkFund3" name="chkFund" value="1000"> <label class="form-label" for="chkFund3"><span class="db">$1000</span><span class="db manReplDscnt"> + $30 free</span></label>
+        </div>
+        <br>
+        <span class="db mb-3">Above amount will be deducted from your account right away.  It will appear in your Gas Account within few min</span> <span class="db mb-3">Gas Account is used to pay for future transactions and doesn't expire</span>
+      </div>
+    </ModalHandler>
+  {/if}
 
 </div>
