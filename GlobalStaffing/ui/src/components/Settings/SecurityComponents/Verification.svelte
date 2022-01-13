@@ -11,30 +11,30 @@
     <div class="col-6">
      
         <div class="mb-3">
-          <Input type="text" label="First Name" />
+          <Input type="text" label={_.GetLabel("First Name")} />
         </div>
         <div class="mb-3">
-          <Input type="text" label="Last Name" />
+          <Input type="text" label={_.GetLabel("Last Name")} />
         </div>
         <div class="mb-3 input-group">
-          <Input type="email" label="Email Address:" componentClass="ht75" />
+          <Input type="email" label={_.GetLabel("Email Address")} componentClass="ht75" />
           <div class="mt-4">
             <div class="verify_check">
               <SvgIcon icon="warning-red" />
-              <span class="ms-2">NOT VERIFIED</span>
+              <span class="ms-2">{_.GetLabel("NOT VERIFIED")}</span>
             </div>
-            <Button kind="default" text='verify'/>
+            <Button kind="default" text={_.GetLabel('verify')}/>
 
           </div>
         </div>
         <div class="mb-3 input-group">
-          <Input type="text" label="Mobile Phone:" componentClass="ht75" />
+          <Input type="text" label={_.GetLabel("Mobile Phone")} componentClass="ht75" />
           <div class="mt-4">
             <div class="verify_check">
               <SvgIcon icon="warning-red" />
               <span class="ms-2">NOT VERIFIED</span>
             </div>
-            <Button kind="default" text='verify'/>
+            <Button kind="default" text={_.GetLabel('verify')}/>
 
           </div>
         </div>
@@ -44,24 +44,24 @@
         </div>
 
         <div class="mb-3">
-          <Input type="text" label="Secret Question 2: " disabled={true} placeholder="hidden"/>
+          <Input type="text" label="Secret Question 2:" disabled={true} placeholder="hidden"/>
         </div>
         <div class="mb-3">
           <Input type="text" label="Secret Question 3:" disabled={true} placeholder="hidden"/>
         </div>
         <div class="mb-3">
-          <Link text="Reset Secret Questions" icon="refresh" iconSize="xxxs" />
+          <Link text={_.GetLabel("Reset Secret Questions")} icon="refresh" iconSize="xxxs" />
         </div>
         
 
         <div class="mb-3">
-          <Input type="text" label="Email Secret Code:" />
+          <Input type="text" label={_.GetLabel("Email Secret Code")} />
         </div>
         <p class="fs11">
           Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.
         </p>
 
-        <Button text='Save' className="px-5 mt-3"/>
+        <Button text={_.GetLabel('Save')} className="px-5 mt-3"/>
       
       </div>
   </div>
