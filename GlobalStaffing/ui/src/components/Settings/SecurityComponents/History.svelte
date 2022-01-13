@@ -5,7 +5,7 @@
   </script>
   
   <div class="bg-white">
-    <h5 class='my-4'>Self-Destructing History</h5>
+    <h5 class='my-4'>{_.GetLabel('Self-Destructing History')}</h5>
     <p>pecify how long you would like to keep history of your payment transactions</p>
     
     <div class="col-6">

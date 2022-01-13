@@ -37,32 +37,32 @@
   <div id='changePassword'>
     <h5 class='my-4'>{_.GetLabel('Password')}</h5>
     <div class="mb-3">
-      <Input type="password" label="Old Password" bind:value={txtPasswordOld} required />
+      <Input type="password" label={_.GetLabel("Old Password")} bind:value={txtPasswordOld} required />
     </div>
     <div class="mb-3">
-      <Input type="password" label="New Password" bind:value={txtPassword} required />
+      <Input type="password" label={_.GetLabel("New Password")} bind:value={txtPassword} required />
     </div>
     <div class="mb-3">
-      <Input type="password" label="Confirm Password" bind:value={txtPasswordC} required />
+      <Input type="password" label={_.GetLabel('pConfirmPass')} bind:value={txtPasswordC} required />
     </div>
-    <Button text='Change Password' className="px-5 mt-3" validate="changePassword" onClick={changePassword} />
+    <Button text={_.GetLabel('Change Password')} className="px-5 mt-3" validate="changePassword" onClick={changePassword} />
   </div>
 
   <hr>
   <div id='createPIN'>
     <h5 class='my-4'>{_.GetLabel('PIN code')}</h5>
     <div class="mb-3">
-      <Input type="text" label="New PIN" bind:value={txtPinNew} required />
+      <Input type="text" label={_.GetLabel("New PIN")} bind:value={txtPinNew} required />
     </div>
     <div class="mb-3">
-      <Input type="text" label="Confirm PIN" bind:value={txtPinConfirm} required />
+      <Input type="text" label={_.GetLabel("Confirm PIN")} bind:value={txtPinConfirm} required />
     </div>
-    <Button text='Create PIN' className="px-5 mt-3" validate="createPIN" onClick={createPIN} />
+    <Button text={_.GetLabel('Create PIN')} className="px-5 mt-3" validate="createPIN" onClick={createPIN} />
   </div>
   <hr>
   <h5 class='my-4'>{_.GetLabel('Two-Factor Authentication')}</h5>
   <p>Once reset, you will be prompted to relogin.</p>
-  <Button text='Reset Code' className="px-5 mt-3" onClick={coerSettings.reset2FA()} />
+  <Button text={_.GetLabel('Reset Code')} className="px-5 mt-3" onClick={coerSettings.reset2FA()} />
 
 
 </div>

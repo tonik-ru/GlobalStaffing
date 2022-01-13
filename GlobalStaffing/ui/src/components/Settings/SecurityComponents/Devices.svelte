@@ -16,14 +16,14 @@ import {FormatString} from '../../../services/utilities/format';
 </script>
 
 <div class="bg-white">
-  <h5 class='my-4'>Devices</h5>
+  <h5 class='my-4'>{_.GetLabel('Devices')}</h5>
   <p>Review devices where you have signed in.</p>
 
   <div class="d-flex flex-row flex-wrap" style="">
     <!-- <div class="col-6"> -->
       {#if devicesData}
         {#each devicesData as device}
-          <div class="bg-white shadow-ticket m-1" style="width: 48%;" >
+          <div class="bg-white shadow-ticket m-1" style="width: 49%;" >
           
             <div class="d-flex justify-content-between p-4 pb-2">
               <div>

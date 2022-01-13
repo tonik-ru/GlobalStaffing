@@ -21,7 +21,7 @@
 </script>
   
 <div class="bg-white">
-  <h5 class='my-4'>Recent Activity</h5>
+  <h5 class='my-4'>{_.GetLabel('Recent Activity')}</h5>
   <Table tiny id="activityTable" mobileColumnsIndex="0,1">
     <thead>
       <tr>
