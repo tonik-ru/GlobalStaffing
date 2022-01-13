@@ -1,6 +1,5 @@
 <script lang="ts">
 import { onMount } from "svelte";
-
 import {SvgIcon, Context} from "../../../services/elements";
 import _ from '../../../services/utilities/languages';
 import {Settings} from '../services';
@@ -11,6 +10,7 @@ import {FormatString} from '../../../services/utilities/format';
 
   onMount(async() => {
     devicesData = await coerSettings.getDevices();
+    devicesData = devicesData.reverse();
   });
 
 </script>

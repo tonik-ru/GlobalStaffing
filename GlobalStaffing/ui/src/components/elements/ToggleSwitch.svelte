@@ -9,7 +9,7 @@
 <script lang="ts">
 
   export let label:string = '';
-  export let value:boolean = false;
+  export let value:any = false;
 
 	let randomN = Math.floor(Math.random() * 10000);  
 
