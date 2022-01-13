@@ -509,33 +509,7 @@ Public Class restUsers
                                 Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
 
                             Else
-                                Dim params As New List(Of SqlParameter)
-                                params.Add(New SqlParameter("@id", -1))
-                                params.Add(New SqlParameter("@operatorUserID", DBNull.Value))
-                                params.Add(New SqlParameter("@customerID", DBNull.Value))
-
-                                params.Add(New SqlParameter("@username", req.username))
-                                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(req.password, Common.Key)))
-                                params.Add(New SqlParameter("@fname", req.firstName.Trim))
-                                params.Add(New SqlParameter("@lname", req.lastName.Trim))
-                                params.Add(New SqlParameter("@emailAddress", req.emailAddress.Trim))
-                                params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
-                                params.Add(New SqlParameter("@emailAddressVerified", 1))
-                                params.Add(New SqlParameter("@phoneMobileVerified", 1))
-                                If req.phoneCountry <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", req.phoneCountry))
-                                params.Add(New SqlParameter("@phoneMobileCarrier", req.phoneDetails.CarrierName))
-                                params.Add(New SqlParameter("@phoneMobile", req.phone.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
-
-
-                                Dim DT As DataTable
-                                Try
-                                    DT = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
-                                Catch ex As Exception When ex.ToString.Contains("already exists")
-                                    Throw New gsException(ex.Message)
-                                End Try
-                                Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
-
-                                Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, req.firstName.Trim & " " & req.lastName.Trim, 0, 0, 0, "")
+                                CreateNewCustomer(req.username, req.password, req.firstName, req.lastName, req.emailAddress, U.SecretQuestionsID, req.phoneCountry, req.phone, req.phoneDetails.CarrierName, True)
                             End If
 
                             'clean up
@@ -587,6 +561,198 @@ Public Class restUsers
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
+    End Function
+
+    Public Shared Function CreateNewCustomer(Username As String, Password As String, FirstName As String, LastName As String, EmailAddress As String, SecretQuestionsID As String, PhoneCountry As String, PhoneNumber As String, PhoneCarrierName As String, VerificationComplete As Boolean) As siteUsers.NewCustomerInfo
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        If String.IsNullOrWhiteSpace(FirstName) Then Throw New gsException("First Name cannot be blank")
+        If String.IsNullOrWhiteSpace(LastName) Then Throw New gsException("Last Name cannot be blank")
+        If String.IsNullOrWhiteSpace(EmailAddress) Then Throw New gsException("Email Address cannot be blank")
+        If String.IsNullOrWhiteSpace(PhoneNumber) OrElse String.IsNullOrWhiteSpace(PhoneCountry) Then Throw New gsException("Valid mobile phone number is required")
+        If String.IsNullOrWhiteSpace(Password) Then Throw New gsException("Password cannot be blank")
+        If Common.ValidatePassword(Password) = False Then Throw New gsException("Password must be at least 8 characters long and include at least one Upper Case, one Lower Case, and one Digit")
+        If Len(Username) < 4 Then Throw New gsException("Username must be at least 4 characters long")
+
+        If String.IsNullOrEmpty(PhoneCarrierName) Then
+            Dim phoneInfo = siteKyc.GetPhoneNumberDetails(PhoneCountry, PhoneNumber)
+            If phoneInfo.ErrorText <> "" Then
+                Throw New gsException(phoneInfo.ErrorText)
+            Else
+                PhoneCarrierName = phoneInfo.CarrierName
+            End If
+        End If
+
+        Dim emailCheck As String = CheckEmail(EmailAddress)
+        If emailCheck <> "" Then
+            Throw New gsException(emailCheck)
+        End If
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@operatorUserID", DBNull.Value))
+        params.Add(New SqlParameter("@customerID", DBNull.Value))
+
+        params.Add(New SqlParameter("@username", Username))
+        params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(Password, Common.Key)))
+        params.Add(New SqlParameter("@fname", FirstName.Trim))
+        params.Add(New SqlParameter("@lname", LastName.Trim))
+        params.Add(New SqlParameter("@emailAddress", EmailAddress.Trim))
+        If String.IsNullOrEmpty(SecretQuestionsID) = False Then
+            params.Add(New SqlParameter("@secretQuestionsID", SecretQuestionsID))
+        End If
+        If VerificationComplete Then
+            params.Add(New SqlParameter("@emailAddressVerified", 1))
+            params.Add(New SqlParameter("@phoneMobileVerified", 1))
+        End If
+        If PhoneCountry <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", PhoneCountry))
+        params.Add(New SqlParameter("@phoneMobileCarrier", PhoneCarrierName))
+        params.Add(New SqlParameter("@phoneMobile", PhoneNumber.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
+
+
+        Dim DT As DataTable
+        Try
+            DT = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+        Catch ex As Exception When ex.ToString.Contains("already exists")
+            Throw New gsException(ex.Message)
+        End Try
+        Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
+
+        Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, FirstName.Trim & " " & LastName.Trim, 0, 0, 0, "")
+        Return customerInfo
+    End Function
+    Public Shared Function MintNFT(req As MintNFTInput)
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        Dim dtOwners As DataTable
+        Dim output As New MintNFTResult With {.owners = New List(Of NFTOwner2)}
+
+        If req.Assets.Count = 0 OrElse req.Assets.FirstOrDefault(Function(x) x.SerialNumber = "" OrElse x.Name = "") IsNot Nothing Then
+            Throw New gsException("One or more assets is not valid")
+        End If
+        If String.IsNullOrWhiteSpace(req.Name) OrElse req.Name = "" Then
+            Throw New gsException("Name is not valid")
+        End If
+
+        'find existing customers
+        params.Add(New SqlParameter("@emailList", Join(req.Owners.Select(Function(x) x.emailAddress).ToArray, ",")))
+        params.Add(New SqlParameter("@customerIDs", Join(req.Owners.Select(Function(x) x.customerID.ToString).ToArray, ",")))
+        dtOwners = DB.ExecuteDT(CN, "spGetCustomerByEmail", params.ToArray)
+        If dtOwners.Select("customerID is null").Count > 0 Then
+            Throw New gsException("One or more email cannot be mapped")
+        ElseIf dtOwners.Rows.Count <> req.Owners.Count Then
+            Throw New gsException("One or more email cannot be mapped")
+        ElseIf dtOwners.Rows.Count = 0 Then
+            Throw New gsException("No email to map")
+        End If
+
+        Dim ids As String() = dtOwners.Rows.Cast(Of DataRow).Select(Function(x) x("customerID").ToString).ToArray
+        Dim names As String() = dtOwners.Rows.Cast(Of DataRow).Select(Function(x) x("name").ToString).ToArray
+
+
+        'create Cochain deposit wallet
+        Dim depositWallet As WalletBasket
+        Dim coin = New CryptoCoin() With {.CoinCode = "BTC", .Network = "BTC"}
+        depositWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+
+        output.depositAddress = depositWallet.Address
+
+        params.Clear()
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@customerID", dtOwners.Rows(0)("masterCustomerID")))
+        params.Add(New SqlParameter("@groupID", DBNull.Value))
+        params.Add(New SqlParameter("@name", "nft " & Left(Join(names, ","), 100)))
+        params.Add(New SqlParameter("@SecretKeyID", depositWallet.EncodedKey))
+        params.Add(New SqlParameter("@BankID", depositWallet.Address))
+        params.Add(New SqlParameter("@BankName", "BTC"))
+        params.Add(New SqlParameter("@network", "BTC"))
+        params.Add(New SqlParameter("@ClearGas", eChoice.No))
+        params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
+        params.Add(New SqlParameter("@locked", 1))
+        params.Add(New SqlParameter("@lockedType", eAppLockType.NftDeposit))
+        params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
+        Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+
+        For Each R In dtOwners.Rows
+            Dim owner As New NFTOwner2
+
+            'create nft holder wallet for each customer
+            Dim nftStorageApp
+            Dim appID As Integer
+            If Common.ConvertInteger(R("nftID")) = 0 Then
+                coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
+                Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", R("CustomerID")))
+                params.Add(New SqlParameter("@groupID", DBNull.Value))
+                params.Add(New SqlParameter("@name", "nft storage"))
+                params.Add(New SqlParameter("@SecretKeyID", newWallet.EncodedKey))
+                params.Add(New SqlParameter("@BankID", newWallet.Address))
+                params.Add(New SqlParameter("@bbwallet", newWallet.Address))
+                params.Add(New SqlParameter("@bbSecretKeyID", newWallet.EncodedKey))
+                params.Add(New SqlParameter("@BankName", ""))
+                params.Add(New SqlParameter("@network", ""))
+                params.Add(New SqlParameter("@ClearGas", eChoice.No))
+                params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
+                params.Add(New SqlParameter("@locked", 1))
+                params.Add(New SqlParameter("@lockedType", eAppLockType.NftStorage))
+                params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
+                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                appID = DT.Rows(0)("id")
+
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", R("CustomerID")))
+                params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
+                params.Add(New SqlParameter("@name", req.Name))
+                params.Add(New SqlParameter("@appID", appID))
+                params.Add(New SqlParameter("@favorite ", 1))
+                DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+                SessionBasket.Apps(R("CustomerID")) = Nothing
+
+                nftStorageApp = SessionBasket.Apps(R("CustomerID")).Select("id = " & appID)(0)
+            Else
+                nftStorageApp = SessionBasket.Apps(R("CustomerID")).Select("id = " & R("nftID"))(0)
+            End If
+            owner.StorageAddress = nftStorageApp("bbWallet").ToString
+
+
+
+
+            output.owners.Add(owner)
+        Next
+
+
+
+
+
+
+
+
+        'mint NFT
+
+        'save nft mapping
+
+        'save legal document
+
+    End Function
+
+    Public Shared Function GetCustomersByEmail(EmailAddress As String) As List(Of LookupItem)
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        If String.IsNullOrWhiteSpace(EmailAddress) OrElse EmailAddress = "" Then
+            Throw New gsException("EmailAddress is not valid")
+        End If
+
+        Dim params As New List(Of SqlParameter)
+        Dim dt As DataTable
+        params.Add(New SqlParameter("@emailList", EmailAddress))
+        dt = DB.ExecuteDT(CN, "spGetCustomerByEmail", params.ToArray)
+
+        Return dt.Select.Select(Function(x) New LookupItem With {.ID = x("customerID"), .Value = x("name").ToString}).ToList
     End Function
 
     Public Shared Function SaveCustomerPin(Request As HttpRequestMessage, req As SaveCustomerPinInput) As HttpResponseMessage
@@ -780,7 +946,7 @@ Public Class restUsers
             If itself AndAlso Encryptor.EncryptString128Bit(SessionBasket.CurrentVisitor.User.Password, Common.Key) <> req.passwordOld Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old Password is not correct"})
             If String.IsNullOrEmpty(req.passwordNew) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password cannot be blank"})
             If req.passwordNew <> req.confirmPassword Then errors.Add(New DataItem With {.ID = "txtPasswordC", .Value = "Password don't match"})
-            If Common.ValidatePassword(req.passwordNew) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
+        If Common.ValidatePassword(req.passwordNew) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
         End If
 
         If errors.Count = 0 Then

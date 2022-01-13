@@ -7,7 +7,7 @@
     Private Shared lock As New Object
 
     Shared Sub New()
-        LogPath = "c:\Log\GlobalStaffingService.log"
+        LogPath = "c:\Log\"
         errorCache = New DataTable With {.TableName = "ErrorCache"}
         errorCache.Columns.AddRange({New DataColumn("loc", GetType(String)), New DataColumn("msg", GetType(String)), New DataColumn("dt", GetType(Date))})
 
@@ -18,7 +18,7 @@
     End Sub
     Public Shared Sub Log(where As String, e As Exception)
         Dim id As String = newID()
-        Log(where, e.ToString(), id)
+        Log(where, e.ToString(), id, True)
         If e.Message.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("channel timed out", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("VaultWCF.svc is unavailable", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
@@ -133,14 +133,14 @@
 
     Private Shared msgQueue As New Queue(Of System.Net.Mail.MailMessage)
 
-    Public Shared Sub Log(where As String, err As String, id As String)
+    Public Shared Sub Log(where As String, err As String, id As String, isError As Boolean)
         Try
             Dim sendEmail As Boolean = False
             If String.IsNullOrEmpty(id) Then
                 id = newID()
                 sendEmail = True
             End If
-            WriteLog(Environment.NewLine + "-----" + id + Environment.NewLine + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + where + " - " + err + Environment.NewLine)
+            WriteLog(Environment.NewLine + "-----" + id + Environment.NewLine + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + where + " - " + err + Environment.NewLine, isError)
             If sendEmail AndAlso err.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 Then
                 SendEmailNotification(id, err)
             End If
@@ -149,13 +149,15 @@
     End Sub
 
     Public Shared Sub Info(where As String, err As String)
-        Log(where, err, newID())
+        Log(where, err, newID(), False)
     End Sub
 
     Private Shared fileLock As New Object
-    Private Shared Sub WriteLog(rec As String)
+    Private Shared Sub WriteLog(rec As String, isError As Boolean)
+        Dim filepath As String = LogPath & "GlobalStaffingService" & If(isError, "-err", "-info") & "-" & Now.ToString("yyyy-MM-dd") & ".log"
+
         SyncLock fileLock
-            IO.File.AppendAllText(LogPath, rec)
+            IO.File.AppendAllText(filepath, rec)
         End SyncLock
     End Sub
 

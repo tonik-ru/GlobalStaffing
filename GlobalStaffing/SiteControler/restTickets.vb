@@ -7,9 +7,14 @@ Public Class restTickets
 
     Private Shared Function client() As WebClient
         'shoppingcartelite - import/update customers
-        Dim apiKey As String = "p3xopepgzeqyflnmhh4z4t"
-        Dim apiSecret As String = "gqukmdxb5gr3l4bnikwnum"
-        Dim apiAccess As String = "/orfCtSZa9I9KIx8YrjObeNcIGcsXDPaMRvhC/SmNmA="
+        'Dim apiKey As String = "p3xopepgzeqyflnmhh4z4t"
+        'Dim apiSecret As String = "gqukmdxb5gr3l4bnikwnum"
+        'Dim apiAccess As String = "/orfCtSZa9I9KIx8YrjObeNcIGcsXDPaMRvhC/SmNmA="
+
+        'bba
+        Dim apiKey As String = "braioy13roneyrqof4ia0e"
+        Dim apiSecret As String = "ixi4ccqaxjptj3px35dhew"
+        Dim apiAccess As String = "nDTl2TBReoZkgLLbwctMbQ=="
 
         Dim wc As New WebClient()
         wc.Headers.Add("sce-auth", apiKey & ":" & apiAccess & ":" & apiSecret & ":")
@@ -56,6 +61,9 @@ Public Class restTickets
             }
             Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
             sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
+            If sceList.Count = 0 Then
+                Throw New gsException("Customer was not found")
+            End If
             sceA = sceList.First
             sceC = sceA.Contacts.First
         Catch ex As WebException

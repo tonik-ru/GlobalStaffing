@@ -270,7 +270,7 @@ Public Class BalanceTrackingHandler
 
                 If currentBalance > 0 AndAlso W.App.autoReplinish AndAlso W.App.autoReplinishMinTrigger >= currentBalance Then
                     If (Await AllowToProceed().ConfigureAwait(False)) = True Then
-                        Logger.Log("BalanceTrackingHandler.ProcessDebitCard", "SUCCES - funding debit card " & W.ToString & " - customerid: " & W.customerID & " - balance: " & currentBalance & " / trigger: " & W.App.autoReplinishMinTrigger)
+                        Logger.Info("BalanceTrackingHandler.ProcessDebitCard", "SUCCES - funding debit card " & W.ToString & " - customerid: " & W.customerID & " - balance: " & currentBalance & " / trigger: " & W.App.autoReplinishMinTrigger)
                         FundDebitCard(W, W.App.autoReplinishAmount)
                     End If
                 End If

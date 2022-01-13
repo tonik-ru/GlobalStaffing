@@ -18,7 +18,7 @@
     Public Property autoReplinishAmount As Decimal
     Public Property proxyID As Integer
     Public Property locked As Boolean
-    Public Property lockedType As Integer
+    Public Property lockedType As eAppLockType
     Public Property investTypeID As eInvestAccountType
     Public Property archiveDate As DateTime
     Public Property archiveScanDate As DateTime

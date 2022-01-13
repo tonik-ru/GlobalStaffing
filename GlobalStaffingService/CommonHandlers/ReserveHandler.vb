@@ -8,7 +8,7 @@ Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.Biz.Services
 
-<WorkingPeriod(15)>
+<WorkingPeriod(5)>
 Public Class ReserveHandler
     Inherits CommonHandlerBase
 
@@ -338,7 +338,7 @@ Public Class ReserveHandler
 
     Private Async Function ProcessTransferRequest(tr As WalletTransferRequest) As Task
         Dim logId = Logger.newID()
-        Logger.Log($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}", logId)
+        Logger.Info($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
 
         Dim reader = New AppSettingsReader()
         Dim customerId = ReservePoolMgr.GetConsolidationCustomerId()
@@ -418,7 +418,7 @@ Public Class ReserveHandler
 
         'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
 
-        Logger.Log($"ReserveHandler.ProcessTransferRequest.Done", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} created CTX: {ctxId}, txid: {txId}", logId)
+        Logger.Info($"ReserveHandler.ProcessTransferRequest.Done", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} created CTX: {ctxId}, txid: {txId}")
     End Function
 
     Private Function ConsolidationRuleMeetsConditions(p As ReservePool, reserveRule As ReserveRule, cWallet As ReserveWallet, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal) As Boolean
