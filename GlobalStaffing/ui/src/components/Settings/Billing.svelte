@@ -84,7 +84,7 @@
       <tbody>
         {#each feeDetails as item}
           <tr class="gridRow">
-            <td>{item}</td>
+            <td>{_.GetLabel(item)}</td>
             <td>Gas Prices</td>
           </tr>
         {/each}

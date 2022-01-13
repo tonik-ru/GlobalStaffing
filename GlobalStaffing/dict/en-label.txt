@@ -647,7 +647,7 @@ Expiration Date	Expiration Date
 CVV	CVV
 Cardholder Information	Cardholder Information
 Not Setup	Not Setup
-
+Reset Code	Reset Code
 
 
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {Button, Table, Context, ModalHandler, Input, Label, ToggleSwitch, Dropdown} from '../../services/elements';
+  import {Button, SvgIcon, Table, Context, ModalHandler, Input, Label, ToggleSwitch, Dropdown} from '../../services/elements';
   import {UserSettings} from './services';
 
   let coreSettings = new UserSettings;
@@ -33,10 +33,10 @@
     usersData = await coreSettings.getUsers();
   });
 
-
   const addUser = () => {
     openModal = true;
   }
+
 </script>
 
 <div class="bg-white p30 shadow-ticket">
@@ -68,13 +68,13 @@
               <td>{item.username}</td>
               <td>{item.firstName}</td>
               <td>{item.lastName}</td>
-              <td>{item.allowTransfer}</td>
-              <td>{item.allowProfiles}</td>
-              <td>{item.allowRecipient}</td>
-              <td>{item.allowInternalInvoices}</td>
-              <td>{item.allowUsers}</td>
-              <td>{item.allowDepositSchedule}</td>
-              <td>{item.allowInvoices}</td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowTransfer? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowProfiles? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowProfiles? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowRecipient? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowUsers? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowDepositSchedule? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowInvoices? 'checkmark-round' : ''}" /></td>
               <td class="action">
                 <Context items={[
                   {text: "Edit", value: 1,  },
