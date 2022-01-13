@@ -60,8 +60,6 @@ Public Class PendingTransactionHandler
     Public Shared Property RefundReplenishment As New EthReplenishment
     Public Shared Property EthGasPriceForClearGas As Decimal
 
-    Private Property Profiles As List(Of DestinationProfile)
-
     Public Shared ReadOnly Property isEthReplenishmentAvailable As Boolean
         Get
             Return EthReplenishment.AmountFiat > 0 AndAlso EthReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(EthReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(EthReplenishment.PrivateKey)
@@ -545,33 +543,6 @@ Public Class PendingTransactionHandler
         Return te
     End Function
 
-    Private Async Function FindFromWalletAsync(t As Transaction) As Task(Of CustomerAccount)
-        Dim reservePool = Await ReservePoolMgr.ReservePoolAsync(Customer.ReserveID, t.fromCoinCode, t.Network)
-        Dim w = reservePool.Wallets.Where(Function(x) x.address.ToLower() = t.fromAddress.ToLower()).FirstOrDefault()
-        If w Is Nothing Then Return Nothing
-
-        Dim Wfrom = New CustomerAccount With
-        {
-            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.network, .useIntermediate = eChoice.No},
-            .CoinCode = t.fromCoinCode,
-            .typeID = eAccountType.StorageWallet
-        }
-        Return Wfrom
-    End Function
-
-    Private Function FindInvoiceFromWallet(t As Transaction) As CustomerAccount
-        Dim p = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = t.fromAddress.ToLower)
-        If p Is Nothing Then Return Nothing
-
-        Dim Wfrom = New CustomerAccount With
-        {
-            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = p.secretKeyID, .Network = p.network, .useIntermediate = eChoice.No},
-            .CoinCode = t.fromCoinCode,
-            .typeID = eAccountType.StorageWallet
-        }
-        Return Wfrom
-    End Function
-
     Private Async Function ProcessStep1(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep1")
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
@@ -778,9 +749,15 @@ Public Class PendingTransactionHandler
                         End If
 
                         If T.transactionSpeed = eTransferSpeed.Immediate Then
-                            Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
-                            gasSpeed = "Special" & T.id.ToString()
-                            GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                            If fromCoin.isEthBlockchain Then
+                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
+                                gasSpeed = "Special" & T.id.ToString()
+                                GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                            ElseIf fromCoin.isBtcBlockchain Then
+                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedFeeRate("fastestBTC"))
+                                gasSpeed = "Special" & T.id.ToString()
+                                GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
+                            End If
                         End If
 
                         ''Replenish source wallet with eth for gas if needed before sending coins
@@ -959,14 +936,18 @@ Public Class PendingTransactionHandler
                             (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                             (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
+                            Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
+                            Dim toAmount As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False)
+                            Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, toAmount).ConfigureAwait(False)
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
-                                    Anonymous <> eAnonymousType.Monero Then
+                                    Anonymous <> eAnonymousType.Monero AndAlso
+                                    (enough = eReserveAvailability.AvailableInSingleWallet OrElse enough = eReserveAvailability.AvailableWithConsolidation AndAlso T.transactionSpeed < eTransferSpeed.Urgent) Then
                                 '((Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                                 '(Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
 
                                 Try
-                                    T.toAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False)
+                                    T.toAmount = toAmount
                                     T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
@@ -974,10 +955,10 @@ Public Class PendingTransactionHandler
                                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                                     Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode)
                                     Dim status = Await bp.Process().ConfigureAwait(False)
-                                    If status = eTransactionStatus.Complete Then
-                                        newConfirmStatus = eTransactionStatus.bbBurn
-                                    ElseIf status = eTransactionStatus.Cancelled Then
+                                    If status = eTransactionStatus.Cancelled Then
                                         newConfirmStatus = eTransactionStatus.Cancelled
+                                    Else
+                                        newConfirmStatus = eTransactionStatus.bbBurn
                                     End If
                                 Catch ex As ReserveNotReadyException
                                     Return False
@@ -1541,6 +1522,7 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
                 If toCoin.isbbEthBlockchain Then
+                    pList.Add(New SqlParameter("@txIDBB", TE.TxID))
                     pList.Add(New SqlParameter("@confirmStatusBB", newConfirmStatus))
                 End If
                 pList.Add(New SqlParameter("@confirmDate", Now))
@@ -2640,9 +2622,15 @@ Public Class PendingTransactionHandler
                                             detail.toWallet = toAddress
                                         End If
                                         If T.transactionSpeed = eTransferSpeed.Immediate Then
-                                            Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
-                                            gasSpeed = "Special" & T.id.ToString()
-                                            GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                                            If fromWallet.coin.isEthBlockchain Then
+                                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
+                                                gasSpeed = "Special" & T.id.ToString()
+                                                GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                                            ElseIf fromWallet.coin.isBtcBlockchain Then
+                                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedFeeRate("fastestBTC"))
+                                                gasSpeed = "Special" & T.id.ToString()
+                                                GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
+                                            End If
                                         End If
                                         Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), gasSpeed, Nothing, False, False, "fundbinance", gasLimit).ConfigureAwait(False)
 
@@ -3641,26 +3629,6 @@ Public Class PendingTransactionHandler
         End Try
 
     End Function
-
-    Private Function FindWallet(address As String) As CustomerAccount
-        If String.IsNullOrEmpty(address) Then
-            Return Nothing
-        End If
-
-        SubTask.Enter("FindWallet")
-        Try
-            Return Wallets.FirstOrDefault(Function(x)
-                                              If address.StartsWith("accID:") Then
-                                                  Return x.ID = address.Replace("accID:", "")
-                                              Else
-                                                  Return x.address.ToLower = address.ToLower
-                                              End If
-                                          End Function)
-        Finally
-            SubTask.Exit()
-        End Try
-    End Function
-
 
     Public Shared Async Function SendGasToReserve(replenishment As EthReplenishment, Address As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, coinCode As String, CustomerID As Integer, CN As SqlConnection) As Task(Of String)
 

@@ -20,6 +20,31 @@ Public MustInherit Class HandlerBase
     Private Shared HandlerLockLock As New Threading.SemaphoreSlim(1, 1)
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
 
+    Public Shared Async Function CreateHandler(T As Type, CustomerID As Integer) As Task(Of HandlerBase)
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ds As DataSet
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@getAll", 0))
+        params.Add(New SqlParameter("@id", CustomerID))
+        ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)
+
+        ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
+
+        If ds.Tables(0).Rows.Count > 0 Then
+            Dim R As DataRow = ds.Tables(0).Rows(0)
+            Dim id As Integer = GlobalStaffing.Common.ConvertInteger(R("id"))
+            Dim instance As HandlerBase = Activator.CreateInstance(T)
+            instance.StartTime = Now
+            instance.EndTime = DateTime.MinValue
+            instance.Init(R)
+            instance.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
+            Return instance
+        End If
+        Return Nothing
+    End Function
+
     Public Shared Async Function RunAsync(T As Type, Optional CustomerID As Integer = 0) As Task
         If ExitRequested Then Return
         Dim period As Long = (Stopwatch.Frequency * 15L)
@@ -39,7 +64,7 @@ Public MustInherit Class HandlerBase
             Dim last As Long = 0
             Dim lastDate As Date
             If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
-                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
+                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) OrElse CustomerID > 0 Then
 
                 Await runLock.WaitAsync().ConfigureAwait(False)
                 Try
@@ -510,6 +535,8 @@ Public MustInherit Class HandlerBase
         End Get
     End Property
 
+    Protected Property Profiles As List(Of DestinationProfile)
+
     Friend Class TaskStack
         Public itemList As New List(Of String)
         Public Function Enter(subTask As String) As Integer
@@ -540,6 +567,157 @@ Public MustInherit Class HandlerBase
         End Function
 
     End Class
+
+    Protected Function FindWallet(address As String) As CustomerAccount
+        If String.IsNullOrEmpty(address) Then
+            Return Nothing
+        End If
+
+        SubTask.Enter("FindWallet")
+        Try
+            Return Wallets.FirstOrDefault(Function(x)
+                                              If address.StartsWith("accID:") Then
+                                                  Return x.ID = address.Replace("accID:", "")
+                                              Else
+                                                  Return x.address.ToLower = address.ToLower
+                                              End If
+                                          End Function)
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+    Protected Async Function FindFromWalletAsync(t As Transaction) As Task(Of CustomerAccount)
+        Dim reservePool = Await ReservePoolMgr.ReservePoolAsync(Customer.ReserveID, t.fromCoinCode, t.Network).ConfigureAwait(False)
+        Dim w = reservePool.Wallets.Where(Function(x) x.address.ToLower() = t.fromAddress.ToLower()).FirstOrDefault()
+        If w Is Nothing Then Return Nothing
+
+        Dim Wfrom = New CustomerAccount With
+        {
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.network, .useIntermediate = eChoice.No},
+            .CoinCode = t.fromCoinCode,
+            .typeID = eAccountType.StorageWallet
+        }
+        Return Wfrom
+    End Function
+
+    Protected Function FindInvoiceFromWallet(t As Transaction) As CustomerAccount
+        Dim p = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = t.fromAddress.ToLower)
+        If p Is Nothing Then Return Nothing
+
+        Dim Wfrom = New CustomerAccount With
+        {
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = p.secretKeyID, .Network = p.network, .useIntermediate = eChoice.No},
+            .CoinCode = t.fromCoinCode,
+            .typeID = eAccountType.StorageWallet
+        }
+        Return Wfrom
+    End Function
+
+    Public Async Function GetTransactionPath(
+                                             handler As HandlerBase,
+                                             T As Transaction,
+                                             Optional P As DestinationProfile = Nothing,
+                                             Optional Wfrom As CustomerAccount = Nothing,
+                                             Optional Wto As CustomerAccount = Nothing,
+                                             Optional fromCoin As CryptoCoin = Nothing,
+                                             Optional toCoin As CryptoCoin = Nothing,
+                                             Optional Anonymous As eAnonymousType = eAnonymousType.None
+                                             ) As Task(Of TransactionPath)
+        Dim ret As New TransactionPath
+        Try
+            If P Is Nothing Then
+                P = handler.Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+            End If
+            ret.P = P
+            If Wfrom Is Nothing Then
+                Wfrom = handler.FindWallet(T.fromAddress)
+                If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
+                    Wfrom = handler.FindFromWalletAsync(T).GetAwaiter().GetResult
+                End If
+                If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
+                    Wfrom = handler.FindInvoiceFromWallet(T)
+                End If
+                If Wfrom Is Nothing Then
+                    Throw New Exception("Customer: " & T.CustomerID & ". From Wallet not found - " & T.fromAddress)
+                End If
+
+            End If
+            ret.Wfrom = Wfrom
+            If Wto Is Nothing Then
+                Wto = handler.FindWallet(T.toAddress)
+            End If
+            ret.Wto = Wto
+            If fromCoin Is Nothing Then
+                If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
+                    fromCoin = handler.Coins.FindCoin(Wfrom.bbCoinCode, "BB")
+                Else
+                    fromCoin = handler.Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+                End If
+                If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
+                    fromCoin = handler.Coins.FindCoin("USDC", "ETH")
+                ElseIf fromCoin Is Nothing Then
+                    Throw New Exception("Customer: " & T.CustomerID & ". From Coin was not found")
+                End If
+            End If
+            ret.fromCoin = fromCoin
+            If toCoin Is Nothing Then
+                Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
+                If wal IsNot Nothing Then
+                    toCoin = CoinList.FindCoin(wal.BBcoinCode, "BB")
+                    If toCoin Is Nothing Then ' if no BB support on this account then execute on regular blockchain
+                        toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
+                        If toCoin Is Nothing Then
+                            toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
+                        End If
+                    End If
+                Else
+                    toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
+                    If toCoin Is Nothing Then
+                        toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
+                    End If
+                End If
+            End If
+            ret.toCoin = toCoin
+            If T.type = eTransactionType.ServiceReplenish Then
+                If String.IsNullOrEmpty(T.fromWalletBB) Then
+                    ret.Path = eTransactionPath.SameCoin
+                Else
+                    ret.Path = eTransactionPath.BBSameBaseCoin
+                End If
+            ElseIf Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
+                toCoin.Network.ToLower <> "sol" AndAlso
+                fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
+                Anonymous = eAnonymousType.None AndAlso
+                P.exchangeSplit <= 1 AndAlso
+                P.Type = eDestinationProfileType.Wallet Then
+                ret.Path = eTransactionPath.BBSameBaseCoin
+            ElseIf Wfrom.IsWalletSource AndAlso
+                (T.fromCoinCode = T.toCoinCode OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
+                Anonymous = eAnonymousType.None AndAlso
+                P.Type = eDestinationProfileType.Wallet AndAlso
+                P.exchangeSplit <= 1 AndAlso
+                    (Wto Is Nothing OrElse Wto.IsWalletSource) Then
+
+                ret.Path = eTransactionPath.SameCoin
+            ElseIf (Wfrom.typeID = eAccountType.Exchange OrElse Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
+            (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+            (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
+                If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
+                    Anonymous <> eAnonymousType.Monero Then
+                    ret.Path = eTransactionPath.BBExchangedOnReserve
+                Else
+                    ret.Path = eTransactionPath.ExchangedOnService
+                End If
+            Else
+                ret.Path = eTransactionPath.Intermediate
+            End If
+        Catch ex As Exception
+            ret.Path = eTransactionPath.Unknown
+        End Try
+        Return ret
+    End Function
+
 
 #Region "IDisposable Support"
     Private disposedValue As Boolean ' To detect redundant calls

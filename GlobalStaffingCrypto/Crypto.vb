@@ -645,7 +645,7 @@ Public Class Crypto
             Return Await Bitcoin.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
             Dim retval = Await bbEth.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
-            If retval.ConfirmStatus = 4 AndAlso Not retval.blockNum.IsZero Then
+            If retval IsNot Nothing AndAlso retval.ConfirmStatus = 4 AndAlso Not retval.blockNum.IsZero Then
                 retval.ConfirmStatus = 2
             End If
             Return retval

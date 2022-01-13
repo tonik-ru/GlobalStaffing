@@ -172,7 +172,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 98)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 3)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
@@ -183,11 +183,17 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
-
-        'Await ConsistencyCheckingHandler.CheckCustomer(97, #10/1/2021#).ConfigureAwait(False)  '40,41,46,59,60,85,87
-        'GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(12603).ConfigureAwait(False).GetAwaiter.GetResult()
-        'spgetsubtransactions 41819
+        'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 165).ConfigureAwait(False)
+        'Await ConsistencyCheckingHandler.CheckTransaction(4, 49004).ConfigureAwait(False)
+        Await DebugConsistency().ConfigureAwait(False)
     End Sub
+
+    Private Async Function DebugConsistency() As Task
+        Dim i As Integer
+        For i = 2 To 192
+            Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), i).ConfigureAwait(False)
+        Next
+    End Function
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
         If service Is Nothing Then service = New GlobalStaffingService.Service1
@@ -716,7 +722,7 @@ Public Class Form1
 
             Dim keyID = "GKlTcQsIJMQOE+pNLtZ/VIjVHmLX0xcu87kc/UdXr6cNHCWXzPgtg7rPFEV9Fs8ARjonHa9GChqu7OVftvnCU+bO7bOzb55g7Rtz/Dg5UAmaXQnVFqmRJ6pmg9B8RLY0JW0eWFv6YuY7tG4KB4mDRg=="
 
-            Dim toAddress = "0x2468705A36B2256fA4936d9536759B31d8D7B700"
+            Dim toAddress = "0xe8A1AbAe5b367DfD1C4ba4d5C4B62057Ce032DaB"
             Dim amount As Decimal = 0.02
             Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, coin.Decimals))
             Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)

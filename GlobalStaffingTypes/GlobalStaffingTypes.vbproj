@@ -137,6 +137,7 @@
     <Compile Include="eNotificationType.vb" />
     <Compile Include="eStatus.vb" />
     <Compile Include="EtherToken.vb" />
+    <Compile Include="eTransactionPath.vb" />
     <Compile Include="eTransactionStatus.vb" />
     <Compile Include="eTransactionType.vb" />
     <Compile Include="eTransactrionFeeType.vb" />
@@ -186,6 +187,7 @@
     <Compile Include="Reserve\ReserveWallet.vb" />
     <Compile Include="Transaction.vb" />
     <Compile Include="TransactionDetail.vb" />
+    <Compile Include="TransactionPath.vb" />
     <Compile Include="WalletBasket.vb" />
   </ItemGroup>
   <ItemGroup>

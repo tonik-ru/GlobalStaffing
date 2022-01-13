@@ -184,7 +184,9 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@coinCode", If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode)))
                     pList.Add(New SqlParameter("@network", If(bbCoin IsNot Nothing, eCoin.Network, T.Coin.Network)))
                     If bbCoin IsNot Nothing Then
-                        pList.Add(New SqlParameter("@fromWalletBB", T.From))
+                        If T.From <> "0x0000000000000000000000000000000000000000" Then
+                            pList.Add(New SqlParameter("@fromWalletBB", T.From))
+                        End If
                         pList.Add(New SqlParameter("@toWalletBB", T.To))
                         pList.Add(New SqlParameter("@txIDBB", T.TxID))
                         pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
