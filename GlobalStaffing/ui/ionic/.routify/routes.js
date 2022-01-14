@@ -1,11 +1,11 @@
 
 /**
  * @roxi/routify 2.18.3
- * File generated Wed Jan 12 2022 11:44:49 GMT-0500 (Eastern Standard Time)
+ * File generated Fri Jan 14 2022 15:58:28 GMT-0500 (Eastern Standard Time)
  */
 
 export const __version = "2.18.3"
-export const __timestamp = "2022-01-12T16:44:49.394Z"
+export const __timestamp = "2022-01-14T20:58:28.417Z"
 
 //buildRoutes
 import { buildClientTree } from "@roxi/routify/runtime/buildRoutes"
@@ -77,13 +77,13 @@ export const _tree = {
     {
       "isFile": true,
       "isDir": false,
-      "file": "login.svelte",
-      "filepath": "/login.svelte",
-      "name": "login",
+      "file": "Login.svelte",
+      "filepath": "/Login.svelte",
+      "name": "Login",
       "ext": "svelte",
       "badExt": false,
-      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/login.svelte",
-      "importPath": "../src/pages/login.svelte",
+      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Login.svelte",
+      "importPath": "../src/pages/Login.svelte",
       "isLayout": false,
       "isReset": false,
       "isIndex": false,
@@ -95,9 +95,9 @@ export const _tree = {
         "preload": false,
         "prerender": true
       },
-      "path": "/login",
-      "id": "_login",
-      "component": () => import('../src/pages/login.svelte').then(m => m.default)
+      "path": "/Login",
+      "id": "_Login",
+      "component": () => import('../src/pages/Login.svelte').then(m => m.default)
     }
   ],
   "isLayout": false,

@@ -1,10 +1,11 @@
 <script>
-  import { goto } from "@roxi/routify";
+  // import { goto } from "@roxi/routify";
 
-  $goto('/login');
+  // $goto('/login');
+  import TwoFactorVerifyModal from '../components/modals/TwoFactorVerifyModal.svelte';
 </script>
 <div>
-  Dashboard page
+  <TwoFactorVerifyModal />
 </div>
 <style>
 
