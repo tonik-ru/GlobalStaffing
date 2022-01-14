@@ -1,4 +1,5 @@
 <script lang="ts">
+  import KeypadButton from "./KeypadButton.svelte";
 
   export let activeIndex;
   export let handleClick;
@@ -34,7 +35,14 @@
   {#each keypadButtons as keypadRow}
     <ion-row>
       {#each keypadRow as keypadButton}
-
+        <KeypadButton 
+          correct={correct}
+          isDisabled={false}
+          value={ keypadButton.value } 
+          handleClick={ keypadButton.handleClick } 
+          small={ keypadButton.small } 
+          remove={ keypadButton.remove }
+        />
       {/each}
     </ion-row>
   {/each}
