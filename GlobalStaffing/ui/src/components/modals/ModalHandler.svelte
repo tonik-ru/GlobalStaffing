@@ -87,7 +87,8 @@ import { onDestroy } from 'svelte';
         title={title ? title : undefined}
         text={text ? text : undefined}
         {...$$restProps}
-         on:close={()=> dispatch("close")}
+        on:submit
+        on:close={()=> dispatch("close")}
     >
         <slot/>
     </svelte:component>
@@ -103,6 +104,7 @@ import { onDestroy } from 'svelte';
         title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
         text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
         on:close={handleClose}
+        on:submit
         on:close={()=> dispatch("close")}
     />
 {/if}

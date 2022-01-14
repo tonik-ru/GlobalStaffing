@@ -29,12 +29,42 @@
     {value: '2880', text: '2 day'},
   ];
   
+  let formData = {
+    allowDepositSchedule: '',
+    allowInternalInvoices: '',
+    allowInvoices: '',
+    allowProfiles: '',
+    allowRecipient: '',
+    allowTransfer: '',
+    allowUser: '',
+    emailAddress: '',
+    firstName: '', 
+    lastName: '',
+  };
+  
   onMount(async() => {
     usersData = await coreSettings.getUsers();
   });
 
   const addUser = () => {
     openModal = true;
+  }
+
+  const editUser = (user) => {
+    console.log(user);
+    openModal = true;
+    formData = {
+      emailAddress: user.emailAddress,
+      firstName: user.firstName, 
+      lastName: user.lastName,
+      allowTransfer: user.allowTransfer,
+      allowProfiles: user.allowProfiles,
+      allowInternalInvoices: user.allowInternalInvoices, 
+      allowRecipient: user.allowRecipient,
+      allowUser: user.allowUsers,
+      allowDepositSchedule: user.allowDepositSchedule,
+      allowInvoices: user.allowInvoices,
+    };
   }
 
 </script>
@@ -63,22 +93,22 @@
   
       <tbody>
         {#if usersData && usersData.users}
-          {#each usersData.users as item}
+          {#each usersData.users as user}
             <tr class="gridRow">
-              <td>{item.username}</td>
-              <td>{item.firstName}</td>
-              <td>{item.lastName}</td>
-              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowTransfer? 'checkmark-round' : ''}" /></td>
-              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowProfiles? 'checkmark-round' : ''}" /></td>
-              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowProfiles? 'checkmark-round' : ''}" /></td>
-              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowRecipient? 'checkmark-round' : ''}" /></td>
-              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowUsers? 'checkmark-round' : ''}" /></td>
-              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowDepositSchedule? 'checkmark-round' : ''}" /></td>
-              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{item.allowInvoices? 'checkmark-round' : ''}" /></td>
+              <td>{user.username}</td>
+              <td>{user.firstName}</td>
+              <td>{user.lastName}</td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowTransfer? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowProfiles? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowProfiles? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowRecipient? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowUsers? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowDepositSchedule? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowInvoices? 'checkmark-round' : ''}" /></td>
               <td class="action">
                 <Context items={[
-                  {text: "Edit", value: 1,  },
-                  {text: "Restrict Payees", value: 1,  },
+                  {text: "Edit", value: 1, onClick: () => editUser(user) },
+                  {text: "Restrict Payees", value: 1 },
                   {text: "Change Password", value: 2, },
                   {text: "Reset 2FA", value: 1,  },
                 ]} />
@@ -112,7 +142,7 @@
               <td>{item.inviteLink}</td>
               <td class="action">
                 <Context items={[
-                  {text: "Email Invite", value: 1,  },
+                  {text: "Email Invite", value: 1 },
                   {text: "Remove", value: 1,  },
                 ]} />
               </td>
@@ -122,13 +152,13 @@
     </Table>
   {/if}
   {#if openModal}
-    <ModalHandler title="New Invitation" type="Modal" bind:open={openModal}>
+    <ModalHandler title="New Invitation" type="Modal" bind:open={openModal} on:submit={()=>console.log(formData)}>
       <div class="row mb-3">
         <div class="col-4 mt-2">
           <Label text="Email Address:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <Input type="text" />
+          <Input type="text"  bind:value={formData.emailAddress}/>
         </div>
       </div>
 
@@ -137,7 +167,7 @@
           <Label text="First Name:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <Input type="text" />
+          <Input type="text" bind:value={formData.firstName}/>
         </div>
       </div>
 
@@ -146,7 +176,7 @@
           <Label text="Last Name:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <Input type="text" />
+          <Input type="text" bind:value={formData.lastName}/>
         </div>
       </div>
 
@@ -162,10 +192,10 @@
       
       <div class="row mb-4">
         <div class="col-4">
-          <Label text="Allow Transfers:" className="align-middle"/>
+          <Label text="Allow Transfers:" className="align-middle" />
         </div>
         <div class="col-8">
-          <ToggleSwitch />
+          <ToggleSwitch bind:value={formData.allowTransfer}/>
         </div>
       </div> 
       <div class="row mb-4">
@@ -173,7 +203,7 @@
           <Label text="Allow Profiles:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <ToggleSwitch />
+          <ToggleSwitch bind:value={formData.allowProfiles}/>
         </div>
       </div> 
       <div class="row mb-4">
@@ -181,7 +211,7 @@
           <Label text="Allow Recipients:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <ToggleSwitch />
+          <ToggleSwitch bind:value={formData.allowRecipient}/>
         </div>
       </div> 
       <div class="row mb-4">
@@ -189,7 +219,7 @@
           <Label text="Allow Transactions:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <ToggleSwitch />
+          <ToggleSwitch bind:value={formData.allowInvoices}/>
         </div>
       </div> 
       <div class="row mb-4">
@@ -197,7 +227,7 @@
           <Label text="Allow Users:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <ToggleSwitch />
+          <ToggleSwitch bind:value={formData.allowUser}/>
         </div>
       </div> 
       <div class="row mb-4">
@@ -205,7 +235,7 @@
           <Label text="Allow Deposits:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <ToggleSwitch />
+          <ToggleSwitch bind:value={formData.allowDepositSchedule}/>
         </div>
       </div> 
       <div class="row mb-4">
@@ -213,7 +243,7 @@
           <Label text="Allow Internal:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <ToggleSwitch />
+          <ToggleSwitch bind:value={formData.allowInternalInvoices}/>
         </div>
       </div> 
     </ModalHandler>
