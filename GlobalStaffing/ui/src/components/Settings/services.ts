@@ -26,6 +26,36 @@ export class Settings {
 
   }
 
+  getNotifications = async () => {
+    const response = await fetch.POST("getNotifications");
+    if(response.ok){
+      let res =  await response.json();
+      console.log(res);
+      return res;
+    }
+  }
+
+  saveNotifications = async (notifyObj) => {
+    let {
+      NotifyPaymentSMS,
+    NotifyPaymentEmail,
+    NotifyPaymentCompleteSMS,
+    NotifyPaymentCompleteEmail,
+    NotifyIncomeSMS,
+    NotifyIncomeEmail,
+    NotifyNewPayeeSMS,
+    NotifyNewPayeeEmail
+    } = notifyObj;
+    // getting error on passing values
+    const response = await fetch.POST("saveNotifications", {NotifyPaymentSMS: true} );
+
+    if(response.ok){
+      let res =  await response.json();
+      console.log(res);
+      return res;
+    }
+  }
+
 
 }
 

@@ -1,33 +1,39 @@
 <script lang="ts">
-import {Button, ToggleSwitch} from '../../services/elements';
+import { onMount } from 'svelte';
+import {Button, ToggleSwitch, ModalHandler} from '../../services/elements';
+import {Settings} from './services';
 
+let coreSettings = new Settings;
 
-let chkNotifyPaymentSMS = null;
-let chkNotifyPaymentEmail = null;
+let NotifyPaymentSMS = null;
+let NotifyPaymentEmail = null;
+let NotifyPaymentCompleteSMS = null;
+let NotifyPaymentCompleteEmail = null;
+let NotifyIncomeSMS = null;
+let NotifyIncomeEmail = null;
+let NotifyNewPayeeSMS = null;
+let NotifyNewPayeeEmail = null;
 
-let chkNotifyPaymentCompleteSMS = null;
-let chkNotifyPaymentCompleteEmail = null;
+let openModal = false;
 
-let chkNotifyIncomeSMS = null;
-let chkNotifyIncomeEmail = null;
-
-let chkNotifyNewPayeeSMS = null;
-let chkNotifyNewPayeeEmail = null;
-
-const saveNotifications = () => {
+const saveNotifications = async () => {
   let notifyObj = {
-    chkNotifyPaymentSMS,
-    chkNotifyPaymentEmail,
-    chkNotifyPaymentCompleteSMS,
-    chkNotifyPaymentCompleteEmail,
-    chkNotifyIncomeSMS,
-    chkNotifyIncomeEmail,
-    chkNotifyNewPayeeSMS,
-    chkNotifyNewPayeeEmail
+    NotifyPaymentSMS,
+    NotifyPaymentEmail,
+    NotifyPaymentCompleteSMS,
+    NotifyPaymentCompleteEmail,
+    NotifyIncomeSMS,
+    NotifyIncomeEmail,
+    NotifyNewPayeeSMS,
+    NotifyNewPayeeEmail
   }
-  console.log(notifyObj);
-  // will call save api here
+  
+  await coreSettings.saveNotifications(notifyObj);
+  openModal = true;
 }
+onMount(async() => {
+  await coreSettings.getNotifications();
+})
 
 </script>
 
@@ -46,14 +52,14 @@ const saveNotifications = () => {
           <div class="mb-3 row">
             <div class="col-sm-4 text-secondary fw-bold">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={chkNotifyPaymentSMS}/>            
+              <ToggleSwitch bind:value={NotifyPaymentSMS}/>            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4 text-secondary fw-bold">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={chkNotifyPaymentEmail} />            
+              <ToggleSwitch bind:value={NotifyPaymentEmail} />            
             </div>
           </div>
 
@@ -68,14 +74,14 @@ const saveNotifications = () => {
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={chkNotifyPaymentCompleteSMS} />            
+              <ToggleSwitch bind:value={NotifyPaymentCompleteSMS} />            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={chkNotifyPaymentCompleteEmail} />            
+              <ToggleSwitch bind:value={NotifyPaymentCompleteEmail} />            
             </div>
           </div>
 
@@ -90,14 +96,14 @@ const saveNotifications = () => {
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={chkNotifyIncomeSMS} />            
+              <ToggleSwitch bind:value={NotifyIncomeSMS} />            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={chkNotifyIncomeEmail} />            
+              <ToggleSwitch bind:value={NotifyIncomeEmail} />            
             </div>
           </div>
 
@@ -112,14 +118,14 @@ const saveNotifications = () => {
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={chkNotifyNewPayeeSMS} />            
+              <ToggleSwitch bind:value={NotifyNewPayeeSMS} />            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={chkNotifyNewPayeeEmail} />            
+              <ToggleSwitch bind:value={NotifyNewPayeeEmail} />            
             </div>
           </div>
 
@@ -132,3 +138,9 @@ const saveNotifications = () => {
   </div>
   
 </div>
+
+{#if openModal}
+<ModalHandler kind="success" text="Notifications saved successfully" bind:open={openModal}>
+
+</ModalHandler>
+{/if}
