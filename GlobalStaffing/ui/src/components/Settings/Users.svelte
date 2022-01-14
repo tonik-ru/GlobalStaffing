@@ -39,11 +39,11 @@
 
 </script>
 
-<div class="bg-white p30 shadow-ticket">
-  <div class="row py-4">
+<div class="bg-white pb20 shadow-ticket">
+  <div class="row p30">
     <div class="d-flex justify-content-between">
-      <div>
-        <h4>Users</h4>
+      <div>  
+        <h4 class="">Users</h4>
       </div>
       <div>
         <Button size="lg" text="Invite User" icon="add-plus" iconSize="xxxxs" onClick={addUser} />
@@ -62,7 +62,7 @@
       </thead>
   
       <tbody>
-        {#if usersData}
+        {#if usersData && usersData.users}
           {#each usersData.users as item}
             <tr class="gridRow">
               <td>{item.username}</td>
@@ -89,6 +89,38 @@
       </tbody>
     </Table>
   <!-- </div> -->
+
+  {#if usersData && usersData.invites}
+    <h5 class="p30">Pending User Invites</h5>
+    <Table tiny id="invitesTable" mobileColumnsIndex="0,1">
+      <thead>
+        <tr>
+          <th>First Name</th>
+          <th>Last Name</th>
+          <th>Invited</th>
+          <th>Invite Link</th>
+          <th class="action"></th>
+        </tr>
+      </thead>
+
+      <tbody>
+          {#each usersData.invites as item}
+            <tr class="gridRow">
+              <td>{item.firstName}</td>
+              <td>{item.lastName}</td>
+              <td>{item.invited}</td>
+              <td>{item.inviteLink}</td>
+              <td class="action">
+                <Context items={[
+                  {text: "Email Invite", value: 1,  },
+                  {text: "Remove", value: 1,  },
+                ]} />
+              </td>
+            </tr>
+          {/each}
+      </tbody>
+    </Table>
+  {/if}
   {#if openModal}
     <ModalHandler title="New Invitation" type="Modal" bind:open={openModal}>
       <div class="row mb-3">

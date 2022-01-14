@@ -72,6 +72,14 @@ export class UserSettings {
     // }
   }
 
+  invalidateDevice = async () => {
+    const response = await fetch.POST("usersInvalidateDevice", {})
+    if(response.ok) {
+      let res = await response.json();
+      console.log(res)
+    }    
+  }
+
   saveNotification = async () => {
     const response = await fetch.POST("usersSaveNotifications", {})
     if(response.ok) {
