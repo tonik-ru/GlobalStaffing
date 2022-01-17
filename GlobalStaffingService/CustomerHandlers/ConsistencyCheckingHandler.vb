@@ -14,13 +14,13 @@ Public Class ConsistencyCheckingHandler
     Private Shared CustomerLocks As New Dictionary(Of Integer, SemaphoreSlim)
 
     Protected Overrides Async Function RunAsync() As Task
-        Return
+        'Return
         SubTask.Enter("RunAsync")
         Try
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
-            Await CheckCustomer(CustomerID, Today.AddDays(-60)).ConfigureAwait(False)
+            Await CheckCustomer(CustomerID, Today.AddDays(-1)).ConfigureAwait(False)
         Catch ex As Exception
             Logger.Log("ConsistencyCheckingHandler.RunAsync - customer ID:" & CustomerID, ex)
         Finally
@@ -202,7 +202,7 @@ Public Class ConsistencyCheckingHandler
             If T.Details.Count = 0 Then
                 T.Details = DS.Tables("details").Select.Select(Function(x) New TransactionDetail(T.CustomerID, T.transactionSpeed, x)).OrderBy(Function(x) x.id).ToList
             End If
-            If Not T.txID.Equals("n/a", StringComparison.InvariantCultureIgnoreCase) AndAlso Not String.IsNullOrEmpty(T.txID) AndAlso trList.LongCount(Function(x) x.CustomerID = T.CustomerID AndAlso x.txID.EnsureHexPrefix.ToLower = T.txID.EnsureHexPrefix.ToLower) > 1 Then Throw New Exception($"Transactions duplicated: customerID={T.CustomerID}, txID={T.txID}")
+            If Not T.txID.Equals("n/a", StringComparison.InvariantCultureIgnoreCase) AndAlso Not String.IsNullOrEmpty(T.txID) AndAlso trList.LongCount(Function(x) x.CustomerID = T.CustomerID AndAlso x.txID.EnsureHexPrefix.ToLower = T.txID.EnsureHexPrefix.ToLower) > 1 Then Info(T, $"Transactions duplicated: customerID={T.CustomerID}, txID={T.txID}")
             Dim path = Await GetTransactionPath(Me, T).ConfigureAwait(False)
             Select Case path.Path
                 Case eTransactionPath.BBSameBaseCoin
@@ -229,11 +229,11 @@ Public Class ConsistencyCheckingHandler
             'Else
             '    fromCoin = shCoinList.FindCoin(T.fromCoinCode, App.Network)
             'End If
-            'If fromCoin Is Nothing Then Throw New Exception("From coin not found")
+            'If fromCoin Is Nothing Then Info(T, "From coin not found")
             'Dim toCoin As CryptoCoin
             'toCoin = shCoinList.FindCoin(T.toCoinCode, T.Network)
 
-            'If toCoin Is Nothing Then Throw New Exception("To coin not found")
+            'If toCoin Is Nothing Then Info(T, "To coin not found")
             'Dim bbCoin = shCoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso x.Network = "BB")
             'Dim det As BlockchainDetail = Nothing
             'If String.IsNullOrEmpty(T.txID) = False AndAlso T.txID <> "n/a" AndAlso (String.IsNullOrEmpty(T.fromWalletBB) OrElse String.IsNullOrEmpty(T.toWalletBB)) Then
@@ -253,29 +253,29 @@ Public Class ConsistencyCheckingHandler
             '            Next
             '        End If
             '    End If
-            '    If det Is Nothing Then Throw New Exception("Transaction not found in blockchain txid: " & T.txID)
+            '    If det Is Nothing Then Info(T, "Transaction not found in blockchain txid: " & T.txID)
             'End If
             'Dim detBB As BlockchainDetail = Nothing
             'If String.IsNullOrEmpty(T.txIDBB) = False Then
-            '    If bbCoin Is Nothing Then Throw New Exception("BB coin not found")
+            '    If bbCoin Is Nothing Then Info(T, "BB coin not found")
             '    detBB = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txIDBB, bbCoin).ConfigureAwait(False)
-            '    If detBB Is Nothing Then Throw New Exception("BB transaction not found in blockchain txid: " & T.txIDBB)
+            '    If detBB Is Nothing Then Info(T, "BB transaction not found in blockchain txid: " & T.txIDBB)
             'End If
             'If String.IsNullOrEmpty(T.fromWalletBB) = False Then
             '    Await CheckBBTransaction(App, T, det, detBB, fromCoin, bbCoin, DS).ConfigureAwait(False)
             'ElseIf String.IsNullOrEmpty(T.toWalletBB) = False Then
-            '    If DS.Tables("book").Rows.Count <> 1 Then Throw New Exception("Wrong BB transaction mint actions")
+            '    If DS.Tables("book").Rows.Count <> 1 Then Info(T, "Wrong BB transaction mint actions")
             '    Dim row As DataRow = DS.Tables("book").Rows(0)
-            '    If CInt(row("opCode")) <> eBBOpCode.Mint Then Throw New Exception("Wrong transaction mint BB opCode : " & row("opCode").ToString)
-            '    If CDec(row("amount")) <> T.toAmount Then Throw New Exception("Wrong transaction mint BB amount : " & row("amount").ToString)
-            '    If row("address").ToString.ToLower <> T.toWalletBB.ToLower Then Throw New Exception("Wrong transaction mint BB address : " & row("address").ToString)
+            '    If CInt(row("opCode")) <> eBBOpCode.Mint Then Info(T, "Wrong transaction mint BB opCode : " & row("opCode").ToString)
+            '    If CDec(row("amount")) <> T.toAmount Then Info(T, "Wrong transaction mint BB amount : " & row("amount").ToString)
+            '    If row("address").ToString.ToLower <> T.toWalletBB.ToLower Then Info(T, "Wrong transaction mint BB address : " & row("address").ToString)
             '    Dim mintResult = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(CInt(row("taskID"))).ConfigureAwait(False)
-            '    If Not mintResult.IsFinished Then Throw New Exception("BB transaction mint task is not completed yet : " & row("taskID").ToString)
+            '    If Not mintResult.IsFinished Then Info(T, "BB transaction mint task is not completed yet : " & row("taskID").ToString)
             '    Dim bbToCoin As CryptoCoin = shCoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = toCoin.bbCoinCode.ToLower AndAlso x.Network = "BB")
             '    Dim mintDet = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(mintResult.TxId, bbToCoin)
-            '    If mintDet Is Nothing Then Throw New Exception("Mint transaction details not found : " & row("taskID").ToString & " / " & mintResult.TxId)
-            '    If mintDet.To.ToLower <> T.toWalletBB.ToLower Then Throw New Exception("Wrong BB mint address : " & mintDet.To)
-            '    If (CDec(mintDet.amount) / CDec(Math.Pow(10, bbToCoin.Decimals))) <> T.toAmount Then Throw New Exception("Wrong BB mint amount : " & (CDec(mintDet.amount) / CDec(Math.Pow(10, bbToCoin.Decimals))).ToString)
+            '    If mintDet Is Nothing Then Info(T, "Mint transaction details not found : " & row("taskID").ToString & " / " & mintResult.TxId)
+            '    If mintDet.To.ToLower <> T.toWalletBB.ToLower Then Info(T, "Wrong BB mint address : " & mintDet.To)
+            '    If (CDec(mintDet.amount) / CDec(Math.Pow(10, bbToCoin.Decimals))) <> T.toAmount Then Info(T, "Wrong BB mint amount : " & (CDec(mintDet.amount) / CDec(Math.Pow(10, bbToCoin.Decimals))).ToString)
             'End If
 
             'If T.ParentTxID > 0 Then
@@ -283,7 +283,7 @@ Public Class ConsistencyCheckingHandler
             '        Case eTransactionType.ServiceReplenish
             '            Select Case T.confirmStatus
             '                Case eTransactionStatus.Complete
-            '                    If String.IsNullOrEmpty(T.txID) AndAlso String.IsNullOrEmpty(T.txIDBB) Then Throw New Exception("txID is absent on completed transaction")
+            '                    If String.IsNullOrEmpty(T.txID) AndAlso String.IsNullOrEmpty(T.txIDBB) Then Info(T, "txID is absent on completed transaction")
 
             '                Case eTransactionStatus.Cancelled
             '                Case eTransactionStatus.Unknown
@@ -294,10 +294,10 @@ Public Class ConsistencyCheckingHandler
             '        Case eTransactionType.ServiceFee
             '        Case eTransactionType.ServiceTax
             '        Case Else
-            '            Throw New Exception("Unexpected transaction type with parent tx")
+            '            Info(T, "Unexpected transaction type with parent tx")
             '    End Select
             '    '---- parent may be before date limit so skip this for now 
-            '    '---- If trList.FirstOrDefault(Function(x) x.id = T.ParentTxID) Is Nothing Then Throw New Exception("Parent transaction not found : " & T.ParentTxID.ToString)
+            '    '---- If trList.FirstOrDefault(Function(x) x.id = T.ParentTxID) Is Nothing Then Info(T, "Parent transaction not found : " & T.ParentTxID.ToString)
             '    '----
             'ElseIf String.IsNullOrEmpty(T.fromWalletBB) AndAlso String.IsNullOrEmpty(T.toWalletBB) Then
             '    If T.confirmStatus = eTransactionStatus.Complete Then
@@ -307,24 +307,24 @@ Public Class ConsistencyCheckingHandler
 
             '            If T.fromCoinCode.ToLower = T.toCoinCode.ToLower AndAlso T.toAddress.StartsWith("DebitCard:") = False AndAlso String.IsNullOrEmpty(T.toAddress) = False Then
 
-            '                If det.txID.ToLower <> T.txID.ToLower Then Throw New Exception("Wrong transaction details : " & T.txID)
+            '                If det.txID.ToLower <> T.txID.ToLower Then Info(T, "Wrong transaction details : " & T.txID)
             '                If det.From.IndexOf(","c) > -1 Then
             '                    Dim alst = Split(det.From.ToLower, ",")
-            '                    If alst.Contains(T.fromAddress.ToLower) = False Then Throw New Exception("Wrong transaction from wallet : " & T.fromAddress)
+            '                    If alst.Contains(T.fromAddress.ToLower) = False Then Info(T, "Wrong transaction from wallet : " & T.fromAddress)
             '                Else
-            '                    If det.From.ToLower <> T.fromAddress.ToLower Then Throw New Exception("Wrong transaction from wallet : " & T.fromAddress)
+            '                    If det.From.ToLower <> T.fromAddress.ToLower Then Info(T, "Wrong transaction from wallet : " & T.fromAddress)
             '                End If
             '                If det.To.IndexOf(","c) > -1 Then
             '                    Dim alst = Split(det.To.ToLower, ",")
-            '                    If alst.Contains(T.toAddress.ToLower) = False Then Throw New Exception("Wrong transaction to wallet : " & T.toAddress)
+            '                    If alst.Contains(T.toAddress.ToLower) = False Then Info(T, "Wrong transaction to wallet : " & T.toAddress)
             '                Else
-            '                    If det.To.ToLower <> T.toAddress.ToLower Then Throw New Exception("Wrong transaction to wallet : " & T.toAddress)
+            '                    If det.To.ToLower <> T.toAddress.ToLower Then Info(T, "Wrong transaction to wallet : " & T.toAddress)
             '                End If
             '                If det.btcOutputs IsNot Nothing Then
             '                    Dim toOut = det.btcOutputs.FirstOrDefault(Function(x) x.Address.ToLower = T.toAddress.ToLower)
-            '                    If (CDec(toOut.Amount) / CDec(Math.Pow(10, fromCoin.Decimals))) <> T.toAmount Then Throw New Exception("Wrong transaction amount : " & T.fromAmount.ToString)
+            '                    If (CDec(toOut.Amount) / CDec(Math.Pow(10, fromCoin.Decimals))) <> T.toAmount Then Info(T, "Wrong transaction amount : " & T.fromAmount.ToString)
             '                Else
-            '                    If (CDec(det.amount) / CDec(Math.Pow(10, fromCoin.Decimals))) <> T.fromAmount Then Throw New Exception("Wrong transaction amount : " & T.fromAmount.ToString)
+            '                    If (CDec(det.amount) / CDec(Math.Pow(10, fromCoin.Decimals))) <> T.fromAmount Then Info(T, "Wrong transaction amount : " & T.fromAmount.ToString)
             '                End If
             '                Dim tLst = trList.Where(Function(x) x.ParentTxID = T.id).ToList
             '                If tLst.Count > 0 Then
@@ -332,35 +332,35 @@ Public Class ConsistencyCheckingHandler
             '                End If
             '            Else
             '                If DS.Tables("inter").Rows.Count > 0 Then
-            '                    If DS.Tables("inter").Rows.Count > 1 Then Throw New Exception("To much intermediate transactions")
+            '                    If DS.Tables("inter").Rows.Count > 1 Then Info(T, "To much intermediate transactions")
             '                    Dim row = DS.Tables("inter").Rows(0)
-            '                    If CInt(row("confirmStatus")) <> eTransactionStatus.Complete Then Throw New Exception("Wrong intermediate transaction status : " & row("confirmStatus").ToString)
+            '                    If CInt(row("confirmStatus")) <> eTransactionStatus.Complete Then Info(T, "Wrong intermediate transaction status : " & row("confirmStatus").ToString)
             '                    Dim Prow = DS.Tables("interProfile").Select($"id={row("intermediateProfileID").ToString }").FirstOrDefault
             '                    Dim idet = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(row("txID").ToString, fromCoin).ConfigureAwait(False)
-            '                    If idet Is Nothing Then Throw New Exception("Intermediate transaction not found txid: " & row("txID").ToString)
-            '                    If idet.From.ToLower <> T.fromAddress.ToLower Then Throw New Exception("Wrong intermediate transaction from address: " & idet.From)
-            '                    If idet.To.ToLower <> Prow(If(fromCoin.isBtcBlockchain, "entryWalletBTC", "entryWallet")).ToString.ToLower Then Throw New Exception("Wrong intermediate transaction to address: " & idet.To)
-            '                    If CDec(idet.amount) / CDec(Math.Pow(10, fromCoin.Decimals)) <> row("amount") Then Throw New Exception("Wrong intermediate transaction amount : " & CDec(idet.amount) / CDec(Math.Pow(10, fromCoin.Decimals)))
+            '                    If idet Is Nothing Then Info(T, "Intermediate transaction not found txid: " & row("txID").ToString)
+            '                    If idet.From.ToLower <> T.fromAddress.ToLower Then Info(T, "Wrong intermediate transaction from address: " & idet.From)
+            '                    If idet.To.ToLower <> Prow(If(fromCoin.isBtcBlockchain, "entryWalletBTC", "entryWallet")).ToString.ToLower Then Info(T, "Wrong intermediate transaction to address: " & idet.To)
+            '                    If CDec(idet.amount) / CDec(Math.Pow(10, fromCoin.Decimals)) <> row("amount") Then Info(T, "Wrong intermediate transaction amount : " & CDec(idet.amount) / CDec(Math.Pow(10, fromCoin.Decimals)))
             '                End If
             '                'TODO 
             '            End If
             '        End If
             '    ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
             '        Dim refundList = trList.Where(Function(x) x.type = eTransactionType.Refund AndAlso x.ParentTxID = T.id).ToList
-            '        If refundList.Count <> 1 Then Throw New Exception("Wrong refund records for cancelled transaction cnt: " & refundList.Count.ToString)
+            '        If refundList.Count <> 1 Then Info(T, "Wrong refund records for cancelled transaction cnt: " & refundList.Count.ToString)
             '        Dim r = refundList(0)
-            '        If r.fromAddress.ToLower <> T.toAddress.ToLower Then Throw New Exception("Wrong refund from address : " & r.fromAddress)
-            '        If r.toAddress.ToLower <> T.fromAddress.ToLower Then Throw New Exception("Wrong refund to address : " & r.toAddress)
-            '        If r.toAmount <> T.fromAmount Then Throw New Exception("Wrong refund to amount : " & r.toAmount)
-            '        If r.fromAmount <> T.toAmount Then Throw New Exception("Wrong refund from amount : " & r.fromAmount)
-            '        If r.toCoinCode.ToLower <> T.fromCoinCode.ToLower Then Throw New Exception("Wrong refund to coin : " & r.toCoinCode)
-            '        If r.fromCoinCode.ToLower <> T.toCoinCode.ToLower Then Throw New Exception("Wrong refund from coin : " & r.fromCoinCode)
+            '        If r.fromAddress.ToLower <> T.toAddress.ToLower Then Info(T, "Wrong refund from address : " & r.fromAddress)
+            '        If r.toAddress.ToLower <> T.fromAddress.ToLower Then Info(T, "Wrong refund to address : " & r.toAddress)
+            '        If r.toAmount <> T.fromAmount Then Info(T, "Wrong refund to amount : " & r.toAmount)
+            '        If r.fromAmount <> T.toAmount Then Info(T, "Wrong refund from amount : " & r.fromAmount)
+            '        If r.toCoinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong refund to coin : " & r.toCoinCode)
+            '        If r.fromCoinCode.ToLower <> T.toCoinCode.ToLower Then Info(T, "Wrong refund from coin : " & r.fromCoinCode)
             '        If r.txID.ToLower <> "n/a" Then
-            '            If String.IsNullOrEmpty(r.txID) Then Throw New Exception("Wrong refund record txID : ")
+            '            If String.IsNullOrEmpty(r.txID) Then Info(T, "Wrong refund record txID : ")
             '            Dim rdet = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(r.txID, toCoin).ConfigureAwait(False)
-            '            If rdet Is Nothing Then Throw New Exception("refund transaction not found txid:" & r.txID)
-            '            If rdet.To.ToLower <> T.fromAddress.ToLower Then Throw New Exception("Wrong refund transaction to address : " & rdet.To)
-            '            If CDec(rdet.amount) / CDec(Math.Pow(10, toCoin.Decimals)) <> r.toAmount Then Throw New Exception("Wrong refund transaction amount : " & CDec(rdet.amount) / CDec(Math.Pow(10, toCoin.Decimals)))
+            '            If rdet Is Nothing Then Info(T, "refund transaction not found txid:" & r.txID)
+            '            If rdet.To.ToLower <> T.fromAddress.ToLower Then Info(T, "Wrong refund transaction to address : " & rdet.To)
+            '            If CDec(rdet.amount) / CDec(Math.Pow(10, toCoin.Decimals)) <> r.toAmount Then Info(T, "Wrong refund transaction amount : " & CDec(rdet.amount) / CDec(Math.Pow(10, toCoin.Decimals)))
             '        End If
             '    End If
 
@@ -373,40 +373,282 @@ Public Class ConsistencyCheckingHandler
     End Function
 
     Private Async Function CheckInvestingWithdrawal(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Throw New NotImplementedException()
+        'Throw New NotImplementedException()
     End Function
 
     Private Async Function CheckInvestingDeposit(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Throw New NotImplementedException()
+        'Throw New NotImplementedException()
     End Function
 
     Private Async Function CheckIntermediate(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        Throw New NotImplementedException()
+        Dim d As BlockchainDetail = Nothing
+        If T.confirmStatus = eTransactionStatus.Complete Then
+            Dim rcoin = CoinList.FindCoin(T.fromCoinCode, path.Wfrom.network)
+            Dim es As ExchangeTaskResult
+            If T.exchangeTicketID <= 0 Then
+                Info(T, "Wrong exchange task ID: " & T.exchangeTicketID.ToString)
+            Else
+                es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+            End If
+            'intermediate address
+            If DS.Tables("interProfile").Rows.Count <> 1 Then Throw New Exception("Wrong intermediate profile count: " & DS.Tables("interProfile").Rows.Count.ToString)
+            Dim ip = DS.Tables("interProfile").Rows(0)
+            Dim iAddress = If(path.Wfrom.network.ToLower = "btc", ip("entryWalletBTC"), ip("entryWallet")).ToString
+            If Not String.IsNullOrEmpty(path.Wfrom.bbAddress) AndAlso (Not String.IsNullOrEmpty(T.fromWalletBB) OrElse Not String.IsNullOrEmpty(T.toWalletBB)) Then
+                'bb lock transaction
+                If String.IsNullOrEmpty(T.txIDBB) Then
+                    Info(T, "BB transaction hash is empty")
+                Else
+
+                    Dim detBB = T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = T.txIDBB.EnsureHexPrefix.ToLower)
+                    If detBB Is Nothing Then
+                        Info(T, "BB transaction details not found")
+                    Else
+                        d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detBB.txID, path.fromCoin).ConfigureAwait(False)
+                        If d Is Nothing Then
+                            Info(T, "BB transaction not found in blockchain: " & detBB.txID)
+                        Else
+                            If detBB.fromWallet.EnsureHexPrefix.ToLower <> path.Wfrom.bbAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong fromWallet in transaction details: " & detBB.fromWallet)
+                            If d.From.EnsureHexPrefix.ToLower <> path.Wfrom.bbAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong fromWallet in blockchain: " & d.From)
+                            If detBB.toWallet.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toWallet in transaction details: " & detBB.toWallet)
+                            If d.To.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toWallet in blockchain: " & d.To)
+                            If detBB.fromCoinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction details: " & detBB.fromCoinCode)
+                            If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction on blockchain: " & d.coinCode)
+                            If detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction details: " & (detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                            If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                        End If
+                    End If
+                End If
+                'reserve transaction
+
+                If DS.Tables("reserve").Rows.Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Rows.Count.ToString)
+                Dim rt = DS.Tables("reserve").Rows(0)
+                d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt("txID").ToString, rcoin).ConfigureAwait(False)
+                If d Is Nothing Then Throw New Exception("Reserve transaction not found in blockchain: " & rt("txID").ToString)
+                If rt("toWallet").ToString.EnsureHexPrefix.ToLower <> iAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress in reserve transaction: " & rt("toWallet").ToString)
+                If rt("coinCode").ToString.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong coin code in reserve transaction: " & rt("coinCode").ToString)
+                If rt("amount") <> T.fromAmount Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
+                If rt("confirmStatus") <> 2 Then Info(T, "Wrong confirmStatus in reserve transaction: " & rt("confirmStatus"))
+                Dim det = T.Details.FirstOrDefault(Function(x) x.reserveID = CInt(rt("id")) AndAlso x.txID.EnsureHexPrefix.ToLower = rt("txID").ToString.EnsureHexPrefix.ToLower)
+                If det Is Nothing Then
+                    Info(T, "Reserve transaction details not found")
+                Else
+                    If Not det.Status.HasValue OrElse det.Status = False Then Info(T, "Reserve transaction does not completed")
+                    If det.toWallet.EnsureHexPrefix.ToLower <> rt("toWallet").ToString.EnsureHexPrefix.ToLower Then Info(T, "Wrong reserve transaction toWallet in details: " & det.toWallet)
+                    If det.fromCoinCode.ToLower <> rt("coinCode").ToString.ToLower Then Info(T, "Wrong reserve transaction coin code in details: " & det.fromCoinCode)
+                    If det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> rt("amount") Then Info(T, "Wrong reserve transaction amount in details: " & (det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+                End If
+                ' BB coin book
+                If DS.Tables("book").Rows.Count < 1 Then
+                    Info(T, "Wrong burn/mint task count: " & DS.Tables("book").Rows.Count.ToString)
+                Else
+                    If Convert.IsDBNull(rt("burnTaskID")) Then
+                        Info(T, "Burn task ID is empty in reserve transaction")
+                    Else
+                        Dim rows = DS.Tables("book").Select("opCode=2 and taskID=" & rt("burnTaskID").ToString)
+                        If rows.Count <> 1 Then
+                            Info(T, "Burn task not found in the book: " & rt("burnTaskID").ToString)
+                        Else
+                            Dim b = rows(0)
+                            'If CInt(b("opCode")) <> 2 Then Info(T, "Wrong task opcode of burn task: " & b("opCode").ToString())
+                            If b("coinCode").ToString.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong BB coin code in burn coin task: " & b("coinCode").ToString)
+                            If b("address").ToString.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong address in burn coin task: " & b("address").ToString)
+                            If b("amount") <> T.fromAmount Then Info(T, "Wrong amount in burn coin task")
+                            If b("txID").ToString().EnsureHexPrefix.ToLower <> rt("txID").ToString.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
+                            If b("confirmStatus") <> 2 Then
+                                Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
+                                Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
+                                If tr.IsFinished AndAlso tr.IsSuccessful Then
+                                    Dim pList As New List(Of SqlParameter)
+                                    pList.Add(New SqlParameter("@id", b("id")))
+                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                    pList.Add(New SqlParameter("@opTxId", tr.TxId))
+                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                End If
+                            End If
+                            If String.IsNullOrEmpty(b("opTxID").ToString) Then
+                                Info(T, "TxID for burn task is empty")
+                            Else
+                                Dim burn = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(b("opTxID").ToString, path.fromCoin).ConfigureAwait(False)
+                                If burn Is Nothing Then
+                                    Info(T, "Burn transaction not found on blockchain: " & b("opTxID").ToString)
+                                Else
+                                    If burn.coinCode.ToLower <> b("coinCode").ToString.ToLower Then Info(T, "Wrong coin code in burn transaction: " & burn.coinCode)
+                                    If CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> b("amount") Then Info(T, "Wrong amount in burn transaction: " & (CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                                    If burn.To.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong burning address: " & burn.To)
+                                End If
+                            End If
+                        End If
+                    End If
+                End If
+            End If
+            'intermediate transaction
+            If DS.Tables("inter").Rows.Count <> 1 Then
+                Info(T, "Wrong intermediate transaction count: " & DS.Tables("book").Rows.Count.ToString)
+            Else
+                Dim it = DS.Tables("inter").Rows(0)
+                If it("confirmStatus").ToString <> "2" Then Info(T, "Wrong status of intermediate transaction: " & it("confirmStatus").ToString)
+                If it("amount") <> T.fromAmount Then Info(T, "Wrong amount of intermediate transaction: " & it("amount").ToString)
+                Dim det = T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = it("txID").ToString.EnsureHexPrefix.ToLower)
+                If det Is Nothing Then
+                    Info(T, "Intermediate transaction details not found")
+                Else
+                    If Not det.Status.HasValue OrElse det.Status = False Then Info(T, "Intermediate transaction does not completed")
+                    If det.toWallet.EnsureHexPrefix.ToLower <> iAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong intermediate transaction toWallet in details: " & det.toWallet)
+                    If det.fromCoinCode.ToLower <> rcoin.CoinCode.ToLower Then Info(T, "Wrong intermediate transaction coin code in details: " & det.fromCoinCode)
+                    If det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> it("amount") Then Info(T, "Wrong intermediate transaction amount in details: " & (det.fromAmount / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
+                End If
+                d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(it("txID").ToString, rcoin).ConfigureAwait(False)
+                If d Is Nothing Then Throw New Exception("Intermediate transaction not found in blockchain: " & it("txID").ToString)
+                If d.To.EnsureHexPrefix.ToLower <> iAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress of intermediate transaction in blockchain: " & d.To.ToString)
+                If d.coinCode.ToLower <> rcoin.CoinCode.ToLower Then Info(T, "Wrong coin code of intermediate transaction in blockchain: " & d.coinCode)
+                If CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount of intermediate transaction in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
+                If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong intermediate transaction status in blockchain: " & d.ConfirmStatus.ToString)
+            End If
+            'fundbinance
+            If T.exchangeTicketID > 0 Then
+                Dim det = T.Details.FirstOrDefault(Function(x) x.Status.HasValue AndAlso x.Status.Value AndAlso
+                                                       x.fromWallet.EnsureHexPrefix.ToLower = iAddress.EnsureHexPrefix.ToLower AndAlso
+                                                       x.toWallet.EnsureHexPrefix.ToLower = es.DepositAddress.EnsureHexPrefix.ToLower AndAlso
+                                                       CDec(x.fromAmount) / CDec(Math.Pow(10, rcoin.Decimals)) = T.fromAmount AndAlso
+                                                       x.fromCoinCode.ToLower = rcoin.CoinCode.ToLower)
+                If det Is Nothing Then
+                    Info(T, "Outgoing intermediate transaction details not found")
+                Else
+                    d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, rcoin).ConfigureAwait(False)
+                    If d Is Nothing Then Throw New Exception("Outgoing intermediate transaction not found in blockchain: " & det.txID.ToString)
+                    If d.To.EnsureHexPrefix.ToLower <> det.toWallet.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress of outgoing intermediate transaction in blockchain: " & d.To.ToString)
+                    If d.coinCode.ToLower <> rcoin.CoinCode.ToLower Then Info(T, "Wrong coin code of outgoing intermediate transaction in blockchain: " & d.coinCode)
+                    If CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount of outgoing intermediate transaction in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
+                    If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong outgoing intermediate transaction status in blockchain: " & d.ConfirmStatus.ToString)
+
+                End If
+                If es.Withdrawals.Last.TxId.EnsureHexPrefix.ToLower <> T.txID Then Info(T, "Wrong txID in transaction: " & T.txID)
+            End If
+            Dim wCoin = CoinList.FindCoin(T.toCoinCode, T.Network)
+            d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, wCoin).ConfigureAwait(False)
+            If d Is Nothing Then Throw New Exception("Withdrawal transaction not found in blockchain: " & T.txID.ToString)
+            If If(wCoin.isBtcBlockchain, Not d.To.ToLower.Split(",").Contains(T.toAddress.ToLower), d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower) Then Info(T, "Wrong toAddress of withdrawal transaction in blockchain: " & d.To.ToString)
+            If d.coinCode.ToLower <> wCoin.CoinCode.ToLower Then Info(T, "Wrong coin code of withdrawal transaction in blockchain: " & d.coinCode)
+            If CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount of withdrawal transaction in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
+            If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong withdrawal transaction status in blockchain: " & d.ConfirmStatus.ToString)
+
+        ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
+            'Throw New NotImplementedException()
+        End If
     End Function
 
     Private Async Function CheckExchangedOnService(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
         If T.confirmStatus = eTransactionStatus.Complete Then
+            Dim es As ExchangeTaskResult = Nothing
+            Dim d As BlockchainDetail = Nothing
+            If T.exchangeTicketID <= 0 Then
+                Info(T, "Wrong exchange task ID: " & T.exchangeTicketID.ToString)
+            Else
+                es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+            End If
             If Not String.IsNullOrEmpty(T.fromWalletBB) Then
                 'BB with FinalDestination=false sends to Exchange service and then service withdraw toCoin to destination
-                Throw New NotImplementedException()
+                'bb lock transaction
+                If String.IsNullOrEmpty(T.txIDBB) Then
+                    Info(T, "BB transaction hash is empty")
+                Else
+
+                    Dim detBB = T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = T.txIDBB.EnsureHexPrefix.ToLower)
+                    If detBB Is Nothing Then
+                        Info(T, "BB transaction details not found")
+                    Else
+
+                        d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detBB.txID, path.fromCoin).ConfigureAwait(False)
+                        If d Is Nothing Then
+                            Info(T, "BB transaction not found in blockchain: " & detBB.txID)
+                        Else
+
+                            If detBB.fromWallet.EnsureHexPrefix.ToLower <> T.fromWalletBB.EnsureHexPrefix.ToLower Then Info(T, "Wrong fromWallet in transaction details: " & detBB.fromWallet)
+                            If d.From.EnsureHexPrefix.ToLower <> T.fromWalletBB.EnsureHexPrefix.ToLower Then Info(T, "Wrong fromWallet in blockchain: " & d.From)
+                            If detBB.toWallet.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toWallet in transaction details: " & detBB.toWallet)
+                            If d.To.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toWallet in blockchain: " & d.To)
+                            If detBB.fromCoinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction details: " & detBB.fromCoinCode)
+                            If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction on blockchain: " & d.coinCode)
+                            If detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction details: " & (detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                            If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                        End If
+                    End If
+                End If
+                'reserve transaction
+                If DS.Tables("reserve").Rows.Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Rows.Count.ToString)
+                Dim rt = DS.Tables("reserve").Rows(0)
+                Dim rcoin = CoinList.FindCoin(T.fromCoinCode, path.Wfrom.network)
+                d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt("txID").ToString, rcoin).ConfigureAwait(False)
+                If d Is Nothing Then Throw New Exception("Reserve transaction not found in blockchain: " & rt("txID").ToString)
+                If rt("toWallet").ToString.EnsureHexPrefix.ToLower <> es?.DepositAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress in reserve transaction: " & rt("toWallet").ToString)
+                If rt("coinCode").ToString.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong coin code in reserve transaction: " & rt("coinCode").ToString)
+                If rt("amount") <> T.fromAmount Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
+                If rt("confirmStatus") <> 2 Then Info(T, "Wrong confirmStatus in reserve transaction: " & rt("confirmStatus"))
+                Dim det = T.Details.FirstOrDefault(Function(x) x.reserveID = CInt(rt("id")) AndAlso x.txID.EnsureHexPrefix.ToLower = rt("txID").ToString.EnsureHexPrefix.ToLower)
+                If det Is Nothing Then
+                    Info(T, "Reserve transaction details not found")
+                Else
+                    If Not det.Status.HasValue OrElse det.Status = False Then Info(T, "Reserve transaction does not completed")
+                    If det.toWallet.EnsureHexPrefix.ToLower <> rt("toWallet").ToString.EnsureHexPrefix.ToLower Then Info(T, "Wrong reserve transaction toWallet in details: " & det.toWallet)
+                    If det.fromCoinCode.ToLower <> rt("coinCode").ToString.ToLower Then Info(T, "Wrong reserve transaction coin code in details: " & det.fromCoinCode)
+                    If det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> rt("amount") Then Info(T, "Wrong reserve transaction amount in details: " & (det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+                End If
+                ' BB coin book
+                If DS.Tables("book").Rows.Count <> 1 Then
+                    Info(T, "Wrong burn/mint task count: " & DS.Tables("book").Rows.Count.ToString)
+                Else
+                    Dim b = DS.Tables("book").Rows(0)
+                    If Convert.IsDBNull(rt("burnTaskID")) Then
+                        Info(T, "Burn task ID is empty in reserve transaction")
+                    ElseIf CInt(b("taskID")) <> CInt(rt("burnTaskID").ToString) Then
+                        Info(T, "Wrong burn task ID: " & b("taskID").ToString)
+                    End If
+                    If CInt(b("opCode")) <> 2 Then Info(T, "Wrong task opcode of burn task: " & b("opCode").ToString())
+                    If b("coinCode").ToString.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong BB coin code in burn coin task: " & b("coinCode").ToString)
+                    If b("address").ToString.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong address in burn coin task: " & b("address").ToString)
+                    If b("amount") <> T.fromAmount Then Info(T, "Wrong amount in burn coin task")
+                    If b("txID").ToString().EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
+                    If b("confirmStatus") <> 2 Then
+                        Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
+                        Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
+                        If tr.IsFinished AndAlso tr.IsSuccessful Then
+                            Dim pList As New List(Of SqlParameter)
+                            pList.Add(New SqlParameter("@id", b("id")))
+                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                            pList.Add(New SqlParameter("@opTxId", tr.TxId))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                        End If
+                    End If
+                    If String.IsNullOrEmpty(b("opTxID").ToString) Then
+                        Info(T, "TxID for burn task is empty")
+                    Else
+                        Dim burn = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(b("opTxID").ToString, path.fromCoin).ConfigureAwait(False)
+                        If burn Is Nothing Then
+                            Info(T, "Burn transaction not found on blockchain: " & b("opTxID").ToString)
+                        Else
+                            If burn.coinCode.ToLower <> b("coinCode").ToString.ToLower Then Info(T, "Wrong coin code in burn transaction: " & burn.coinCode)
+                            If CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> b("amount") Then Info(T, "Wrong amount in burn transaction: " & (CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                            If burn.To.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong burning address: " & burn.To)
+                        End If
+                    End If
+                End If
             Else
                 'send fromCoin to exchange service and then service withdraw toCoin to destination
-                If T.exchangeTicketID <= 0 Then Throw New Exception("Wrong exchange task ID: " & T.exchangeTicketID.ToString)
-                Dim es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
                 Dim det = T.Details.FirstOrDefault(Function(x) Not x.isGas _
-                                                        AndAlso x.fromCoinCode.ToLower = path.fromCoin.CoinCode.ToLower _
-                                                        AndAlso x.Network.ToLower = path.fromCoin.Network.ToLower _
-                                                        AndAlso (x.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))) = T.fromAmount - If(path.fromCoin.isBtcBlockchain OrElse path.fromCoin.isEthBlockchain AndAlso path.fromCoin.CoinCode.ToLower = "eth", x.GasUsed, 0) _
-                                                        AndAlso x.toWallet.EnsureHexPrefix.ToLower = es.DepositAddress.EnsureHexPrefix.ToLower)
+                                                    AndAlso x.fromCoinCode.ToLower = path.fromCoin.CoinCode.ToLower _
+                                                    AndAlso x.Network.ToLower = path.fromCoin.Network.ToLower _
+                                                    AndAlso (x.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))) = T.fromAmount - If(path.fromCoin.isBtcBlockchain OrElse path.fromCoin.isEthBlockchain AndAlso path.fromCoin.CoinCode.ToLower = "eth", x.GasUsed, 0) _
+                                                    AndAlso x.toWallet.EnsureHexPrefix.ToLower = es.DepositAddress.EnsureHexPrefix.ToLower)
                 If det Is Nothing Then Throw New Exception("Transaction details not found")
-                Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, path.fromCoin).ConfigureAwait(False)
+                d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, path.fromCoin).ConfigureAwait(False)
                 If d Is Nothing Then Throw New Exception("Transaction not found in blockchain: " & det.txID)
-                If es.DepositAddress.EnsureHexPrefix.ToLower <> d.To.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong deposit address: " & d.To)
-                'If d.To.EnsureHexPrefix.ToLower <> det.toWallet.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong deposit address in details: " & det.toWallet)
-                If det.fromCoinCode.ToLower <> T.fromCoinCode.ToLower Then Throw New Exception("Wrong fromCoinCode in details: " & det.fromCoinCode)
-                If d.coinCode.ToLower <> T.fromCoinCode.ToLower Then Throw New Exception("Wrong fromCoinCode in blockchain: " & d.coinCode)
-                If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount - If(path.fromCoin.isBtcBlockchain, d.gasUsedBtc, If(path.fromCoin.isEthBlockchain AndAlso path.fromCoin.CoinCode.ToLower = "eth", d.gasUsedEth, 0)) Then Throw New Exception("Wrong amount in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
-                If d.ConfirmStatus <> eTransactionStatus.Complete Then Throw New Exception("Wrong transaction status: " & d.ConfirmStatus.ToString)
+                If es.DepositAddress.EnsureHexPrefix.ToLower <> d.To.EnsureHexPrefix.ToLower Then Info(T, "Wrong deposit address: " & d.To)
+                'If d.To.EnsureHexPrefix.ToLower <> det.toWallet.EnsureHexPrefix.ToLower Then Info(T, "Wrong deposit address in details: " & det.toWallet)
+                If det.fromCoinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong fromCoinCode in details: " & det.fromCoinCode)
+                If d.coinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong fromCoinCode in blockchain: " & d.coinCode)
+                If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount - If(path.fromCoin.isBtcBlockchain, d.gasUsedBtc, If(path.fromCoin.isEthBlockchain AndAlso path.fromCoin.CoinCode.ToLower = "eth", d.gasUsedEth, 0)) Then Info(T, "Wrong amount in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong transaction status: " & d.ConfirmStatus.ToString)
                 ' check withdrawal
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
                 If P.Type = eDestinationProfileType.Wallet Then
@@ -415,20 +657,20 @@ Public Class ConsistencyCheckingHandler
                     End If
                     d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, path.toCoin).ConfigureAwait(False)
                     If d Is Nothing Then Throw New Exception("Withdrawal transaction not found in blockchain: " & T.txID)
-                    If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong withdrawal address: " & d.To)
-                    If d.coinCode.ToLower <> path.toCoin.CoinCode.ToLower Then Throw New Exception("Wrong withdrawal coin code: " & d.coinCode)
-                    If CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Throw New Exception("Wrong withdrawal amount: " & (CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+                    If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong withdrawal address: " & d.To)
+                    If d.coinCode.ToLower <> path.toCoin.CoinCode.ToLower Then Info(T, "Wrong withdrawal coin code: " & d.coinCode)
+                    If CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong withdrawal amount: " & (CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
                 End If
             End If
         ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
-            Throw New NotImplementedException()
+            'Throw New NotImplementedException()
         End If
     End Function
 
     Private Async Function CheckBBExchangedOnReserve(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
         If T.confirmStatus = eTransactionStatus.Complete Then
             ' BB lock transaction
-            Dim detBB = T.Details.FirstOrDefault(Function(x) x.fromWallet.ToLower = T.fromWalletBB.ToLower AndAlso x.toWallet.ToLower = bbWalletAddress.ToLower AndAlso x.Network = "BB" AndAlso x.fromCoinCode.ToLower = path.fromCoin.CoinCode.ToLower AndAlso x.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) = T.fromAmount)
+            Dim detBB = T.Details.FirstOrDefault(Function(x) x.fromWallet.EnsureHexPrefix.ToLower = T.fromWalletBB.EnsureHexPrefix.ToLower AndAlso x.toWallet.EnsureHexPrefix.ToLower = bbWalletAddress.EnsureHexPrefix.ToLower AndAlso x.Network = "BB" AndAlso x.fromCoinCode.ToLower = path.fromCoin.CoinCode.ToLower AndAlso (x.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))) = T.fromAmount)
             If detBB Is Nothing Then Throw New Exception("BB lock transaction details not found")
             Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detBB.txID, path.fromCoin).ConfigureAwait(False)
             If d Is Nothing Then Throw New Exception("BB lock transaction not found in blockchain: " & detBB.txID)
@@ -437,51 +679,65 @@ Public Class ConsistencyCheckingHandler
             Dim rt = DS.Tables("reserve").Rows(0)
             d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt("txID").ToString, path.toCoin).ConfigureAwait(False)
             If d Is Nothing Then Throw New Exception("Reserve transaction not found in blockchain: " & rt("txID").ToString)
-            If rt("toWallet").ToString.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong toAddress in reserve transaction: " & rt("toWallet").ToString)
-            If rt("coinCode").ToString.ToLower <> T.toCoinCode.ToLower Then Throw New Exception("Wrong coin code in reserve transaction: " & rt("coinCode").ToString)
-            If rt("amount") <> T.toAmount Then Throw New Exception("Wrong amount in reserve transaction: " & rt("amount").ToString)
-            If rt("txID").ToString.EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong txID in reserve transaction: " & rt("txID").ToString)
-            If rt("confirmStatus") <> 2 Then Throw New Exception("Wrong confirmStatus in reserve transaction: " & rt("confirmStatus"))
+            If rt("toWallet").ToString.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress in reserve transaction: " & rt("toWallet").ToString)
+            If rt("coinCode").ToString.ToLower <> T.toCoinCode.ToLower Then Info(T, "Wrong coin code in reserve transaction: " & rt("coinCode").ToString)
+            If rt("amount") <> T.toAmount Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
+            If rt("txID").ToString.EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in reserve transaction: " & rt("txID").ToString)
+            If rt("confirmStatus") <> 2 Then Info(T, "Wrong confirmStatus in reserve transaction: " & rt("confirmStatus"))
             Dim det = T.Details.FirstOrDefault(Function(x) x.reserveID = CInt(rt("id")) AndAlso x.txID.EnsureHexPrefix.ToLower = rt("txID").ToString.EnsureHexPrefix.ToLower)
             If det Is Nothing Then Throw New Exception("Reserve transaction details not found")
-            If Not det.Status.HasValue OrElse det.Status = False Then Throw New Exception("Reserve transaction does not completed")
-            If det.toWallet.EnsureHexPrefix.ToLower <> rt("toWallet").ToString.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong reserve transaction toWallet in details: " & det.toWallet)
-            If det.fromCoinCode.ToLower <> rt("coinCode").ToString.ToLower Then Throw New Exception("Wrong reserve transaction coin code in details: " & det.fromCoinCode)
-            If det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals)) <> rt("amount") Then Throw New Exception("Wrong reserve transaction amount in details: " & (det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+            If Not det.Status.HasValue OrElse det.Status = False Then Info(T, "Reserve transaction does not completed")
+            If det.toWallet.EnsureHexPrefix.ToLower <> rt("toWallet").ToString.EnsureHexPrefix.ToLower Then Info(T, "Wrong reserve transaction toWallet in details: " & det.toWallet)
+            If det.fromCoinCode.ToLower <> rt("coinCode").ToString.ToLower Then Info(T, "Wrong reserve transaction coin code in details: " & det.fromCoinCode)
+            If det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals)) <> rt("amount") Then Info(T, "Wrong reserve transaction amount in details: " & (det.fromAmount / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
             ' BB coin book
             If DS.Tables("book").Rows.Count <> 1 Then Throw New Exception("Wrong burn/mint task count: " & DS.Tables("book").Rows.Count.ToString)
             Dim b = DS.Tables("book").Rows(0)
-            If CInt(b("taskID")) <> CInt(rt("burnTaskID")) Then Throw New Exception("Wrong burn task ID: " & b("taskID").ToString)
-            If CInt(b("opCode")) <> 2 Then Throw New Exception("Wrong task opcode of burn task: " & b("opCode").ToString())
-            If b("coinCode").ToString.ToLower <> path.fromCoin.CoinCode.ToLower Then Throw New Exception("Wrong BB coin code in burn coin task: " & b("coinCode").ToString)
-            If b("address").ToString.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong address in burn coin task: " & b("address").ToString)
-            If b("amount") <> T.fromAmount Then Throw New Exception("Wrong amount in burn coin task")
-            If b("txID").ToString().EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong txID in burn coin task: " & b("txID").ToString())
-            If b("confirmStatus") <> 2 Then Throw New Exception("Wrong status for burn coin task: " & b("confirmStatus").ToString)
-            If String.IsNullOrEmpty(b("opTxID").ToString) Then Throw New Exception("TxID for burn task is empty")
+            If Convert.IsDBNull(rt("burnTaskID")) Then
+                Info(T, "Burn task ID is empty in reserve transaction")
+            ElseIf CInt(b("taskID")) <> CInt(rt("burnTaskID").ToString) Then
+                Info(T, "Wrong burn task ID: " & b("taskID").ToString)
+            End If
+            If CInt(b("opCode")) <> 2 Then Info(T, "Wrong task opcode of burn task: " & b("opCode").ToString())
+            If b("coinCode").ToString.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong BB coin code in burn coin task: " & b("coinCode").ToString)
+            If b("address").ToString.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong address in burn coin task: " & b("address").ToString)
+            If b("amount") <> T.fromAmount Then Info(T, "Wrong amount in burn coin task")
+            If b("txID").ToString().EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
+            If b("confirmStatus") <> 2 Then
+                Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
+                Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
+                If tr.IsFinished AndAlso tr.IsSuccessful Then
+                    Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@id", b("id")))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                    pList.Add(New SqlParameter("@opTxId", tr.TxId))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                End If
+            End If
+            If String.IsNullOrEmpty(b("opTxID").ToString) Then Info(T, "TxID for burn task is empty")
             Dim burn = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(b("opTxID").ToString, path.fromCoin).ConfigureAwait(False)
             If burn Is Nothing Then Throw New Exception("Burn transaction not found on blockchain: " & b("opTxID").ToString)
-            If burn.coinCode.ToLower <> b("coinCode").ToString.ToLower Then Throw New Exception("Wrong coin code in burn transaction: " & burn.coinCode)
-            If CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> b("amount") Then Throw New Exception("Wrong amount in burn transaction: " & (CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
-            If burn.To.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong burning address: " & burn.To)
+            If burn.coinCode.ToLower <> b("coinCode").ToString.ToLower Then Info(T, "Wrong coin code in burn transaction: " & burn.coinCode)
+            If CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> b("amount") Then Info(T, "Wrong amount in burn transaction: " & (CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+            If burn.To.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong burning address: " & burn.To)
         ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
             Await CheckRefundsOnCancelled(T, path, trList, appList, DS).ConfigureAwait(False)
         End If
     End Function
     Private Async Function CheckRefundsOnCancelled(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
         Dim lst = trList.Where(Function(x) x.ParentTxID = T.id AndAlso x.type = eTransactionType.Refund).ToList
-        If lst.Count <> 1 Then Throw New Exception("Wrong refund transactions count: " & lst.Count.ToString)
+        If lst.Count <> 1 Then Info(T, "Wrong refund transactions count: " & lst.Count.ToString)
         Dim rt = lst(0)
-        If rt.confirmStatus <> eTransactionStatus.Complete Then Throw New Exception("Wrong status of refund transaction: " & rt.confirmStatus.ToString)
-        If rt.fromAddress.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong from address in refund transaction: " & rt.fromAddress)
-        If rt.toAddress.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong to address in refund transaction: " & rt.toAddress)
-        If rt.fromCoinCode.ToLower <> T.toCoinCode.ToLower Then Throw New Exception("Wrong from coin code in refund transaction: " & rt.fromCoinCode)
-        If rt.toCoinCode.ToLower <> T.fromCoinCode.ToLower Then Throw New Exception("Wrong to coin code in refund transaction: " & rt.toCoinCode)
-        If rt.fromAmount <> T.toAmount Then Throw New Exception("Wrong from amount in refund transaction: " & rt.fromAmount.ToString)
-        If rt.toAmount <> T.fromAmount Then Throw New Exception("Wrong to amount in refund transaction: " & rt.toAmount.ToString)
+        If rt.confirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong status of refund transaction: " & rt.confirmStatus.ToString)
+        If rt.fromAddress.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong from address in refund transaction: " & rt.fromAddress)
+        If rt.toAddress.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in refund transaction: " & rt.toAddress)
+        If rt.fromCoinCode.ToLower <> T.toCoinCode.ToLower Then Info(T, "Wrong from coin code in refund transaction: " & rt.fromCoinCode)
+        If rt.toCoinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong to coin code in refund transaction: " & rt.toCoinCode)
+        If rt.fromAmount <> T.toAmount Then Info(T, "Wrong from amount in refund transaction: " & rt.fromAmount.ToString)
+        If rt.toAmount <> T.fromAmount Then Info(T, "Wrong to amount in refund transaction: " & rt.toAmount.ToString)
         If rt.txID.ToLower <> "n/a" Then
             Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt.txID, path.fromCoin).ConfigureAwait(False)
-            If d Is Nothing Then Throw New Exception("Refund transaction does not found in blockchain: " & rt.txID)
+            If d Is Nothing Then Info(T, "Refund transaction does not found in blockchain: " & rt.txID)
             'TODO do checking of the transactions under refund 
             'Throw New NotImplementedException
         End If
@@ -489,38 +745,42 @@ Public Class ConsistencyCheckingHandler
 
     Private Async Function CheckSameCoin(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
         If T.confirmStatus = eTransactionStatus.Complete Then
+            If String.IsNullOrEmpty(T.toWalletBB) AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then ' for times before BB: lookup in ETH blockchain
+                path.fromCoin = CoinList.FindCoin(T.toCoinCode, T.Network)
+                path.toCoin = path.fromCoin
+            End If
             Dim det = T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = T.txID.EnsureHexPrefix.ToLower)
             If det Is Nothing Then Throw New Exception("Transaction detail not found: " & T.txID)
             If Not String.IsNullOrEmpty(T.fromWalletBB) Then
-                If T.txID.EnsureHexPrefix.ToLower <> T.txIDBB.EnsureHexPrefix.ToLower Then Throw New Exception("TxIDBB differs from txID")
-                If det.fromWallet.EnsureHexPrefix.ToLower <> T.fromWalletBB.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong from address in transaction details: " & det.fromWallet)
-                If det.toWallet.EnsureHexPrefix.ToLower <> T.toWalletBB.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong to address in transaction details: " & det.toWallet)
+                If T.txID.EnsureHexPrefix.ToLower <> T.txIDBB.EnsureHexPrefix.ToLower AndAlso T.type <> eTransactionType.ServiceReplenish Then Info(T, "TxIDBB differs from txID")
+                If det.fromWallet.EnsureHexPrefix.ToLower <> T.fromWalletBB.EnsureHexPrefix.ToLower Then Info(T, "Wrong from address in transaction details: " & det.fromWallet)
+                If det.toWallet.EnsureHexPrefix.ToLower <> T.toWalletBB.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in transaction details: " & det.toWallet)
             Else
-                If det.fromWallet.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong from address in transaction details: " & det.fromWallet)
-                If det.toWallet.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong to address in transaction details: " & det.toWallet)
+                If det.fromWallet.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong from address in transaction details: " & det.fromWallet)
+                If det.toWallet.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in transaction details: " & det.toWallet)
             End If
-            If det.fromCoinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Throw New Exception("Wrong coin code in transaction details: " & det.fromCoinCode)
-            If det.Network.ToLower <> path.fromCoin.Network.ToLower Then Throw New Exception("Wrong network in transaction details")
-            If det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Throw New Exception("Wrong amount in transaction details: " & (det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
-            If Not det.Status.HasValue OrElse det.Status = False Then Throw New Exception("Wrong status in transaction details: " & det.Status.ToString)
+            If det.fromCoinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction details: " & det.fromCoinCode)
+            If det.Network.ToLower <> path.fromCoin.Network.ToLower Then Info(T, "Wrong network in transaction details")
+            If det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction details: " & (det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+            If Not det.Status.HasValue OrElse det.Status = False Then Info(T, "Wrong status in transaction details: " & det.Status.ToString)
             Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, path.fromCoin).ConfigureAwait(False)
             If d Is Nothing Then Throw New Exception("Transaction not found in blockchain: " & det.txID)
             If Not String.IsNullOrEmpty(T.fromWalletBB) Then
-                If d.From.EnsureHexPrefix.ToLower <> T.fromWalletBB.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong from address in transaction: " & d.From)
-                If d.To.EnsureHexPrefix.ToLower <> T.toWalletBB.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong to address in transaction: " & d.To)
+                If d.From.EnsureHexPrefix.ToLower <> T.fromWalletBB.EnsureHexPrefix.ToLower Then Info(T, "Wrong from address in transaction: " & d.From)
+                If d.To.EnsureHexPrefix.ToLower <> T.toWalletBB.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in transaction: " & d.To)
             Else
-                If d.From.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong from address in transaction: " & d.From)
-                If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Throw New Exception("Wrong to address in transaction: " & d.To)
+                If d.From.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong from address in transaction: " & d.From)
+                If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in transaction: " & d.To)
             End If
-            If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Throw New Exception("Wrong coin code in transaction: " & d.coinCode)
-            If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Throw New Exception("Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
-            If d.ConfirmStatus <> eTransactionStatus.Complete Then Throw New Exception("Wrong status in transaction: " & d.ConfirmStatus.ToString)
+            If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction: " & d.coinCode)
+            If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+            If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong status in transaction: " & d.ConfirmStatus.ToString)
         ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
             Dim dList = T.Details.Where(Function(x) Not x.isGas).ToList
             'SameCoin means single transaction model. So any non-gas transaction details must be checked for execution
             For Each d As TransactionDetail In dList
                 Dim det = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(d.txID, path.fromCoin).ConfigureAwait(False)
-                If det IsNot Nothing AndAlso det.ConfirmStatus <> 3 Then Throw New Exception("Non cancelled transaction found in transaction details: " & d.txID)
+                If det IsNot Nothing AndAlso det.ConfirmStatus <> 3 Then Info(T, "Non cancelled transaction found in transaction details: " & d.txID)
             Next
             Await CheckRefundsOnCancelled(T, path, trList, appList, DS).ConfigureAwait(False)
         End If
@@ -531,44 +791,44 @@ Public Class ConsistencyCheckingHandler
     End Function
 
     Private Async Function CheckInvestTransaction(T As Transaction, det As BlockchainDetail, DS As DataSet, coin As CryptoCoin, appList As List(Of CustomerApp)) As Task
-        If DS.Tables("invest").Rows.Count <> 1 Then Throw New Exception("Wrong invest transactions count: " & DS.Tables("invest").Rows.Count)
+        If DS.Tables("invest").Rows.Count <> 1 Then Info(T, "Wrong invest transactions count: " & DS.Tables("invest").Rows.Count)
         Dim row = DS.Tables("invest").Rows(0)
         Dim app = appList.FirstOrDefault(Function(x) x.bankID.ToLower = If(CInt(row("typeID")) = 1, T.toAddress.ToLower, T.fromAddress.ToLower))
-        If app Is Nothing Then Throw New Exception("Invest wallet not found: " & T.toAddress)
-        If String.IsNullOrEmpty(app.InvestAccountID) Then Throw New Exception("Invalid application type (not an invest): " & T.toAddress)
+        If app Is Nothing Then Info(T, "Invest wallet not found: " & T.toAddress)
+        If String.IsNullOrEmpty(app.InvestAccountID) Then Info(T, "Invalid application type (not an invest): " & T.toAddress)
         If CInt(row("typeID")) = 1 Then 'deposit
             Dim depositAddress = Await GlobalStaffingService.InterestWalletHandler.GetDepositAddress(app, coin).ConfigureAwait(False)
 
             If det.From.IndexOf(","c) > -1 Then
                 Dim alst = Split(det.From.ToLower, ",")
-                If alst.Contains(T.fromAddress.ToLower) = False Then Throw New Exception("Wrong invest transaction from wallet : " & T.fromAddress)
+                If alst.Contains(T.fromAddress.ToLower) = False Then Info(T, "Wrong invest transaction from wallet : " & T.fromAddress)
             Else
-                If det.From.ToLower <> T.fromAddress.ToLower Then Throw New Exception("Wrong invest transaction from wallet : " & T.fromAddress)
+                If det.From.ToLower <> T.fromAddress.ToLower Then Info(T, "Wrong invest transaction from wallet : " & T.fromAddress)
             End If
             If det.To.IndexOf(","c) > -1 Then
                 Dim alst = Split(det.To.ToLower, ",")
-                If alst.Contains(depositAddress.ToLower) = False Then Throw New Exception("Wrong invest transaction to wallet : " & depositAddress)
+                If alst.Contains(depositAddress.ToLower) = False Then Info(T, "Wrong invest transaction to wallet : " & depositAddress)
             Else
-                If det.To.ToLower <> depositAddress.ToLower Then Throw New Exception("Wrong invest transaction to wallet : " & depositAddress)
+                If det.To.ToLower <> depositAddress.ToLower Then Info(T, "Wrong invest transaction to wallet : " & depositAddress)
             End If
             If det.btcOutputs IsNot Nothing Then
                 Dim toOut = det.btcOutputs.FirstOrDefault(Function(x) x.Address.ToLower = depositAddress.ToLower)
-                If (CDec(toOut.Amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Throw New Exception("Wrong invest transaction amount : " & T.fromAmount.ToString)
+                If (CDec(toOut.Amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
             Else
-                If (CDec(det.amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Throw New Exception("Wrong invest transaction amount : " & T.fromAmount.ToString)
+                If (CDec(det.amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
             End If
         Else ' withdraw
             If det.To.IndexOf(","c) > -1 Then
                 Dim alst = Split(det.To.ToLower, ",")
-                If alst.Contains(T.toAddress.ToLower) = False Then Throw New Exception("Wrong invest transaction to wallet : " & T.toAddress)
+                If alst.Contains(T.toAddress.ToLower) = False Then Info(T, "Wrong invest transaction to wallet : " & T.toAddress)
             Else
-                If det.To.ToLower <> T.toAddress.ToLower Then Throw New Exception("Wrong invest transaction to wallet : " & T.toAddress)
+                If det.To.ToLower <> T.toAddress.ToLower Then Info(T, "Wrong invest transaction to wallet : " & T.toAddress)
             End If
             If det.btcOutputs IsNot Nothing Then
                 Dim toOut = det.btcOutputs.FirstOrDefault(Function(x) x.Address.ToLower = T.toAddress.ToLower)
-                If (CDec(toOut.Amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Throw New Exception("Wrong invest transaction amount : " & T.fromAmount.ToString)
+                If (CDec(toOut.Amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
             Else
-                If (CDec(det.amount) / CDec(Math.Pow(10, coin.Decimals))) <> CDec(row("withdrawAmount")) Then Throw New Exception("Wrong invest transaction amount : " & T.fromAmount.ToString)
+                If (CDec(det.amount) / CDec(Math.Pow(10, coin.Decimals))) <> CDec(row("withdrawAmount")) Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
             End If
         End If
     End Function
@@ -579,41 +839,41 @@ Public Class ConsistencyCheckingHandler
             Case eTransactionStatus.Pending, eTransactionStatus.Unknown
             Case eTransactionStatus.Processing
             Case eTransactionStatus.Complete
-                If detBB Is Nothing Then Throw New Exception("BB transaction not found on blockchain")
-                If detBB.txID.ToLower <> T.txIDBB.ToLower Then Throw New Exception("Wrong BB transaction details : " & T.txIDBB)
-                If detBB.From.ToLower <> T.fromWalletBB.ToLower Then Throw New Exception("Wrong BB transaction from wallet : " & T.fromWalletBB)
-                If detBB.To.ToLower <> T.toWalletBB.ToLower AndAlso detBB.To.ToLower <> bbWalletAddress.ToLower Then Throw New Exception("Wrong BB transaction to wallet : " & T.toWalletBB)
-                If (CDec(detBB.amount) / CDec(Math.Pow(10, bbCoin.Decimals))) <> T.fromAmount Then Throw New Exception("Wrong BB transaction amount : " & T.fromAmount.ToString)
+                If detBB Is Nothing Then Info(T, "BB transaction not found on blockchain")
+                If detBB.txID.ToLower <> T.txIDBB.ToLower Then Info(T, "Wrong BB transaction details : " & T.txIDBB)
+                If detBB.From.ToLower <> T.fromWalletBB.ToLower Then Info(T, "Wrong BB transaction from wallet : " & T.fromWalletBB)
+                If detBB.To.ToLower <> T.toWalletBB.ToLower AndAlso detBB.To.ToLower <> bbWalletAddress.ToLower Then Info(T, "Wrong BB transaction to wallet : " & T.toWalletBB)
+                If (CDec(detBB.amount) / CDec(Math.Pow(10, bbCoin.Decimals))) <> T.fromAmount Then Info(T, "Wrong BB transaction amount : " & T.fromAmount.ToString)
                 If String.IsNullOrEmpty(T.toWalletBB) OrElse T.fromCoinCode <> T.toCoinCode Then
-                    If rtList.Count < 1 Then Throw New Exception("BB transaction have no reserve transaction")
-                    If rtList.Count > 1 Then Throw New Exception("BB transaction have too much reserve transactions")
+                    If rtList.Count < 1 Then Info(T, "BB transaction have no reserve transaction")
+                    If rtList.Count > 1 Then Info(T, "BB transaction have too much reserve transactions")
                     Await CheckReserveTransaction(rtList(0), T, det, coin).ConfigureAwait(False)
-                    If DS.Tables("book").Rows.Count <> 1 Then Throw New Exception("Wrong BB transaction burn actions")
+                    If DS.Tables("book").Rows.Count <> 1 Then Info(T, "Wrong BB transaction burn actions")
                     Dim row As DataRow = DS.Tables("book").Rows(0)
-                    If rtList(0).burnTaskID <> CInt(row("taskID")) Then Throw New Exception("Wrong BB transaction burn taskID : " & row("taskID").ToString & " / " & rtList(0).burnTaskID.ToString)
-                    If CInt(row("opCode")) <> eBBOpCode.Burn Then Throw New Exception("Wrong BB transaction burn opCode : " & row("opCode").ToString)
-                    If CDec(row("amount")) <> T.fromAmount Then Throw New Exception("Wrong BB transaction burn amount : " & row("amount").ToString)
-                    If row("address").ToString.ToLower <> bbWalletAddress.ToLower Then Throw New Exception("Wrong BB transaction burn address : " & row("address").ToString)
+                    If rtList(0).burnTaskID <> CInt(row("taskID")) Then Info(T, "Wrong BB transaction burn taskID : " & row("taskID").ToString & " / " & rtList(0).burnTaskID.ToString)
+                    If CInt(row("opCode")) <> eBBOpCode.Burn Then Info(T, "Wrong BB transaction burn opCode : " & row("opCode").ToString)
+                    If CDec(row("amount")) <> T.fromAmount Then Info(T, "Wrong BB transaction burn amount : " & row("amount").ToString)
+                    If row("address").ToString.ToLower <> bbWalletAddress.ToLower Then Info(T, "Wrong BB transaction burn address : " & row("address").ToString)
                     Dim burnResult = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(row("taskID"))).ConfigureAwait(False)
-                    If Not burnResult.IsFinished Then Throw New Exception("BB transaction burn task is not completed yet : " & row("taskID").ToString)
+                    If Not burnResult.IsFinished Then Info(T, "BB transaction burn task is not completed yet : " & row("taskID").ToString)
                     Dim burnDet = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(burnResult.TxId, bbCoin)
-                    If burnDet Is Nothing Then Throw New Exception("Burn transaction details not found : " & row("taskID").ToString & " / " & burnResult.TxId)
-                    If burnDet.To.ToLower <> bbWalletAddress.ToLower Then Throw New Exception("Wrong BB burn address : " & burnDet.To)
-                    If (CDec(burnDet.amount) / CDec(Math.Pow(10, bbCoin.Decimals))) <> T.fromAmount Then Throw New Exception("Wrong BB burn amount : " & (CDec(burnDet.amount) / CDec(Math.Pow(10, bbCoin.Decimals))).ToString)
+                    If burnDet Is Nothing Then Info(T, "Burn transaction details not found : " & row("taskID").ToString & " / " & burnResult.TxId)
+                    If burnDet.To.ToLower <> bbWalletAddress.ToLower Then Info(T, "Wrong BB burn address : " & burnDet.To)
+                    If (CDec(burnDet.amount) / CDec(Math.Pow(10, bbCoin.Decimals))) <> T.fromAmount Then Info(T, "Wrong BB burn amount : " & (CDec(burnDet.amount) / CDec(Math.Pow(10, bbCoin.Decimals))).ToString)
                 End If
             Case eTransactionStatus.Cancelled
         End Select
     End Function
 
     Private Async Function CheckReserveTransaction(RT As ReserveTransaction, T As Transaction, det As BlockchainDetail, coin As CryptoCoin) As Task
-        If RT.confirmStatus <> eTransactionStatus.Complete AndAlso RT.confirmStatus <> eTransactionStatus.Cancelled Then Throw New Exception("Reserve transaction is not completed : " & RT.id)
-        If RT.amount <> T.fromAmount Then Throw New Exception("Wrong reserve transaction db amount : " & RT.amount.ToString)
+        If RT.confirmStatus <> eTransactionStatus.Complete AndAlso RT.confirmStatus <> eTransactionStatus.Cancelled Then Info(T, "Reserve transaction is not completed : " & RT.id)
+        If RT.amount <> T.fromAmount Then Info(T, "Wrong reserve transaction db amount : " & RT.amount.ToString)
         If T.exchangeTicketID > 0 Then
             det = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(RT.txID, coin).ConfigureAwait(False)
         End If
         If det IsNot Nothing Then
-            If det.From.ToLower <> RT.fromWallet.ToLower Then Throw New Exception("Wrong reserve transaction from address: " & det.From)
-            If CDec(det.amount) / CDec(Math.Pow(10, coin.Decimals)) <> RT.amount Then Throw New Exception("Wrong reserve transaction amount : " & RT.amount.ToString)
+            If det.From.ToLower <> RT.fromWallet.ToLower Then Info(T, "Wrong reserve transaction from address: " & det.From)
+            If CDec(det.amount) / CDec(Math.Pow(10, coin.Decimals)) <> RT.amount Then Info(T, "Wrong reserve transaction amount : " & RT.amount.ToString)
             If det.To.ToLower <> T.toAddress.ToLower Then
                 Dim flag As Boolean = True
                 If T.exchangeTicketID > 0 Then
@@ -622,17 +882,22 @@ Public Class ConsistencyCheckingHandler
                         flag = False
                     End If
                 End If
-                If flag Then Throw New Exception("Wrong reserve transaction address : " & det.To)
+                If flag Then Info(T, "Wrong reserve transaction address : " & det.To)
             Else
-                If det.txID <> RT.txID Then Throw New Exception("Wrong reserve transaction txID : " & RT.txID)
+                If det.txID <> RT.txID Then Info(T, "Wrong reserve transaction txID : " & RT.txID)
             End If
             Dim dt = T.Details.FirstOrDefault(Function(x) x.txID.ToLower = RT.txID.ToLower)
-            If dt Is Nothing Then Throw New Exception("Reserve transaction details not found: " & RT.txID)
-            If dt.fromWallet.ToLower <> det.From.ToLower Then Throw New Exception("Reserve transaction details mismatch from address: " & dt.fromWallet)
-            If dt.toWallet.ToLower <> det.To.ToLower Then Throw New Exception("Reserve transaction details mismatch to address: " & dt.fromWallet)
-            If dt.fromAmount <> CDec(det.amount) Then Throw New Exception("Reserve transaction details mismatch amount: " & dt.fromAmount.ToString)
-            If Not dt.Status Then Throw New Exception("Wrong reserve transaction details status: " & dt.Status.ToString)
-            If dt.reserveID <> RT.id Then Throw New Exception("Reserve record id mismatch : " & dt.reserveID.ToString)
+            If dt Is Nothing Then Info(T, "Reserve transaction details not found: " & RT.txID)
+            If dt.fromWallet.ToLower <> det.From.ToLower Then Info(T, "Reserve transaction details mismatch from address: " & dt.fromWallet)
+            If dt.toWallet.ToLower <> det.To.ToLower Then Info(T, "Reserve transaction details mismatch to address: " & dt.fromWallet)
+            If dt.fromAmount <> CDec(det.amount) Then Info(T, "Reserve transaction details mismatch amount: " & dt.fromAmount.ToString)
+            If Not dt.Status Then Info(T, "Wrong reserve transaction details status: " & dt.Status.ToString)
+            If dt.reserveID <> RT.id Then Info(T, "Reserve record id mismatch : " & dt.reserveID.ToString)
         End If
     End Function
+
+    Public Shared Sub Info(T As Transaction, message As String)
+        Dim fr As New StackFrame(1, True)
+        Logger.Info("Info id: " & T.id.ToString, message & " at " & IO.Path.GetFileName(fr.GetFileName()) & ":" & fr.GetFileLineNumber.ToString)
+    End Sub
 End Class

@@ -1493,7 +1493,7 @@ Public Class PendingTransactionHandler
                 If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
                     If TE.Coin.isEthBlockchain OrElse TE.Coin.isbbEthBlockchain Then
                         Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin).ConfigureAwait(False)
-                        If TE.Coin.CoinCode.ToLower = "eth" Then
+                        If TE.Coin.CoinCode.ToLower = "eth" AndAlso fromCoin.isEthBlockchain AndAlso fromCoin.CoinCode.ToLower = "eth" Then
                             T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + details.gasUsedEth
                             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                         Else
@@ -1506,7 +1506,7 @@ Public Class PendingTransactionHandler
                                 Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                             End If
                         End If
-                    ElseIf TE.Coin.isBtcBlockchain Then
+                    ElseIf TE.Coin.isBtcBlockchain AndAlso fromCoin.isBtcBlockchain Then
                         Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin).ConfigureAwait(False)
                         T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + details.gasUsedBtc
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
@@ -2744,7 +2744,7 @@ Public Class PendingTransactionHandler
                     End If
 
                     Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, 0, False)
-                    If bp.RT Is Nothing OrElse (bp.RT.confirmStatus <> eTransactionStatus.Cancelled AndAlso bp.RT.confirmStatus <> eTransactionStatus.Complete) Then
+                    If bp.RT Is Nothing OrElse bp.RT.confirmStatus <> eTransactionStatus.Cancelled Then
                         Dim status = Await bp.Process().ConfigureAwait(False)
                         If status <> eTransactionStatus.Cancelled AndAlso status <> eTransactionStatus.Complete Then
                             Return
@@ -2851,8 +2851,19 @@ Public Class PendingTransactionHandler
                     ElseIf result.ResumeWaitFor = 0 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
                         pList.Add(New SqlParameter("@exchangePauseReason", 0))
                     End If
+                    If T.toAddress.StartsWith("DebitCard:") AndAlso result.LastError = "Not enough gas" Then
+                        Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", T.fromAmount, 0)
+                        Dim fromAddress As String = T.fromAddress
+                        If Not String.IsNullOrEmpty(T.fromWalletBB) Then
+                            Dim list = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
+                            If list.Count = 1 Then
+                                fromAddress = list.First.fromWallet
+                            End If
+                        End If
+                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), fromCoin, T.toAddress).ConfigureAwait(False)
+                    End If
                 End If
-                If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
+                    If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
                     Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
 
                     If info.ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
@@ -3068,6 +3079,7 @@ Public Class PendingTransactionHandler
                             End If
                             pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
                             pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
+                            pList.Add(New SqlParameter("@txID", result.txID))
                             Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
                             Dim reserveFiat As Decimal = 0
                             'If T.additionalReserve - T.reserveAmount > 0 Then 'only input reserve should count 

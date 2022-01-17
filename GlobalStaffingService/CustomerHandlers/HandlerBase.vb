@@ -679,12 +679,12 @@ Public MustInherit Class HandlerBase
                 End If
             End If
             ret.toCoin = toCoin
+            If Anonymous = eAnonymousType.None Then
+                Anonymous = P.Anonymous
+            End If
             If T.type = eTransactionType.ServiceReplenish Then
-                If String.IsNullOrEmpty(T.fromWalletBB) Then
-                    ret.Path = eTransactionPath.SameCoin
-                Else
-                    ret.Path = eTransactionPath.BBSameBaseCoin
-                End If
+                ret.Path = eTransactionPath.SameCoin
+                Anonymous = eAnonymousType.None
             ElseIf Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
                 toCoin.Network.ToLower <> "sol" AndAlso
                 fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
@@ -704,7 +704,7 @@ Public MustInherit Class HandlerBase
             (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
             (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
                 If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
-                    Anonymous <> eAnonymousType.Monero Then
+                    Anonymous <> eAnonymousType.Monero AndAlso T.exchangeTicketID = 0 Then
                     ret.Path = eTransactionPath.BBExchangedOnReserve
                 Else
                     ret.Path = eTransactionPath.ExchangedOnService
