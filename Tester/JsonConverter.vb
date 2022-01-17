@@ -67,4 +67,43 @@ Public Class JsonConverter
         Dim paymentRequest As New RequestInvoicePaymentInput With {.publicID = "yBQr5swGp3VF6nwm5D3hWsNJq/Q1CBmlUtNg9FOYCuadiSCW03ghf1qigPwoZSto", .amountFiat = 1000}
         Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(paymentRequest))
     End Sub
+
+    Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
+        Dim MS = New IO.MemoryStream()
+        Using file = New IO.FileStream("C:\Users\Nick\Downloads\invoice 10002 sent.pdf", IO.FileMode.Open, IO.FileAccess.Read)
+            file.CopyTo(MS)
+        End Using
+
+        Dim assets As New List(Of NFTAsset)
+        assets.Add(New NFTAsset With {.Name = "machine1", .SerialNumber = "serial1", .Description = "100th"})
+        assets.Add(New NFTAsset With {.Name = "machine2", .SerialNumber = "serial2", .Description = "100th"})
+        assets.Add(New NFTAsset With {.Name = "machine3", .SerialNumber = "serial3", .Description = "90th"})
+
+        Dim owners As New List(Of NFTOwner)
+        owners.Add(New NFTOwner With {.customerID = 3, .emailAddress = "xishnik19@yahoo.com", .ownershipPercent = 90})
+        owners.Add(New NFTOwner With {.customerID = 14, .emailAddress = "myseo101@gmail.com", .ownershipPercent = 10})
+
+        Dim req As New MintNFTInput
+        req.Name = "s19 acics"
+        req.LegalAgreementPDF = MS.ToArray
+        req.Assets = assets
+        req.Owners = owners
+
+        Clipboard.SetText(Newtonsoft.Json.JsonConvert.SerializeObject(req))
+        Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(req))
+
+        Dim xmlserializer = New Xml.Serialization.XmlSerializer(GetType(List(Of NFTAsset)))
+        Dim xmlString = ""
+        Dim emptyNamespaces = New Xml.Serialization.XmlSerializerNamespaces({Xml.XmlQualifiedName.Empty})
+        Using strignWriter = New IO.StringWriter
+            Dim writerSettings = New Xml.XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
+            Using writer = Xml.XmlWriter.Create(strignWriter, writerSettings)
+                xmlserializer.Serialize(writer, assets, emptyNamespaces)
+                xmlString = strignWriter.ToString()
+
+                Debug.Print(xmlString)
+            End Using
+        End Using
+
+    End Sub
 End Class

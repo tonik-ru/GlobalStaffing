@@ -7,6 +7,8 @@
     Private Shared lock As New Object
 
     Shared Sub New()
+        clearLogFiles()
+
         LogPath = "c:\Log\"
         errorCache = New DataTable With {.TableName = "ErrorCache"}
         errorCache.Columns.AddRange({New DataColumn("loc", GetType(String)), New DataColumn("msg", GetType(String)), New DataColumn("dt", GetType(Date))})
@@ -176,4 +178,12 @@
         Return result
     End Function
 
+    Public Shared Sub clearLogFiles()
+        For Each filename In IO.Directory.GetFiles(LogPath, "GlobalStaffingService*.log")
+            Dim dt = IO.File.GetLastWriteTime(filename)
+            If dt.AddDays(5) < Today Then
+                IO.File.Delete(filename)
+            End If
+        Next
+    End Sub
 End Class

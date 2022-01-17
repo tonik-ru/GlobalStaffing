@@ -1,7 +1,7 @@
 ﻿Public Class MintNFTInput
     Public Property Owners As List(Of NFTOwner)
     Public Property Assets As List(Of NFTAsset)
-    Public Property LegalAgreement As Byte()
+    Public Property LegalAgreementPDF As Byte()
     Public Property Name As String
 End Class
 

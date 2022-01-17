@@ -545,6 +545,66 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property NFTLookup() As DataSet
+        Get
+            Dim DS As DataSet
+
+            Dim key As String = "nftLookup"
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DS = CType(cache.Retrieve(key, False), DataSet)
+
+            If DS Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DS = DB.ExecuteDS(CN, "spGetNFTLookup", Nothing)
+                            DS.RemotingFormat = SerializationFormat.Binary
+                            DS.Tables(0).TableName = "nft"
+                            DS.Tables(1).TableName = "holder"
+                            DS.Relations.Add(New DataRelation("holder", DS.Tables("nft").Columns("id"), DS.Tables("holder").Columns("nftid")))
+                        End Using
+
+                        cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DS = CType(PollForCachedObj(key), DataSet)
+                Catch ex As Exception
+                    Throw New Exception("Error getting NFTLookup", ex)
+                End Try
+            End If
+
+            Return DS
+        End Get
+        Set(value As DataSet)
+            Dim key As String = "nftLookup"
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            End If
+        End Set
+    End Property
+    Public Shared Function NFTMapping(DepositAddress As String, HolderAddress As String) As List(Of NFTMapping)
+        If String.IsNullOrEmpty(DepositAddress) = False Then
+            Return NFTLookup.Tables("nft").Select("depositAddress='" & DepositAddress & "'").Select(Function(x) New NFTMapping(x)).ToList
+        Else
+            Dim output = New List(Of NFTMapping)
+            Dim rows = NFTLookup.Tables("holder").Select("customerAddress='" & HolderAddress & "'")
+            If rows.Count > 0 Then
+                Dim x = New NFTMapping(rows(0).GetParentRow("holder"))
+                output.Add(x)
+            End If
+            Return output
+        End If
+    End Function
+
     Public Shared Property Plaids() As DataSet
         Get
             Dim DS As DataSet = CType(Web.HttpContext.Current.Items("_Plaids"), DataSet)

@@ -21,6 +21,14 @@ Public Class ReplenishmentHandler
         Try
             If Not GasPriceHandler.GasPriceReady Then Return
 
+            Dim reader = New AppSettingsReader()
+            Dim cID As Integer = cID = reader.GetValue("EthReplenishmentFromCustomer", GetType(Integer))
+            If CustomerID = cID Then
+                Dim pID As Integer = reader.GetValue("EthReplenishmentFromProfile", GetType(Integer))
+                Await CheckGasWallet(PendingTransactionHandler.EthReplenishment.FromAddress, pID).ConfigureAwait(False)
+            End If
+
+
             If isIntermediateReplenishmentAvailable Then
                 For Each App In Apps.Where(Function(x) x.autoReplinish = True AndAlso x.bankName <> "BTC" AndAlso x.exchangeID = ExchangeService.Exchange.None AndAlso x.cardExternalID = "")
                     If Service1.isPaused(CustomerID) Then Return
@@ -38,18 +46,12 @@ Public Class ReplenishmentHandler
                 Next
 
                 'check if intermidiate wallet needs to be refilled
-                Dim reader = New AppSettingsReader()
-                Dim cID As Integer = reader.GetValue("IntermediateReplenishmentFromCustomer", GetType(Integer))
+                cID = reader.GetValue("IntermediateReplenishmentFromCustomer", GetType(Integer))
                 If CustomerID = cID Then
                     Dim pID As Integer = reader.GetValue("IntermediateReplenishmentFromProfile", GetType(Integer))
                     Await CheckGasWallet(PendingTransactionHandler.IntermediateReplenishment.FromAddress, pID).ConfigureAwait(False)
                 End If
 
-                cID = reader.GetValue("EthReplenishmentFromCustomer", GetType(Integer))
-                If CustomerID = cID Then
-                    Dim pID As Integer = reader.GetValue("EthReplenishmentFromProfile", GetType(Integer))
-                    Await CheckGasWallet(PendingTransactionHandler.EthReplenishment.FromAddress, pID).ConfigureAwait(False)
-                End If
 
                 cID = reader.GetValue("ExchangeReserveReplinishFromCustomer", GetType(Integer))
                 If CustomerID = cID Then

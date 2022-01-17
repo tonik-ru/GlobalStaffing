@@ -942,6 +942,11 @@ Public Class SiteController
         Return restUsers.SaveUserProfiles(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function mintNFT(<FromBody> req As MintNFTInput) As HttpResponseMessage
+        Return restUsers.MintNFT(req)
+    End Function
 
 
     <HttpPost>

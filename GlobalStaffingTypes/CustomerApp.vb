@@ -24,6 +24,7 @@ Public Class CustomerApp
         archiveDate = GlobalStaffing.Common.ConvertDate(R("archiveDate"))
         updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
         locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
+        lockedType = Common.ConvertInteger(R("lockedType"))
         autoReplinish = GlobalStaffing.Common.ConvertBoolean(R("autoReplinish"))
         autoReplinishMinTrigger = Common.ConvertDecimal(R("autoReplinishMinTrigger"))
         autoReplinishAmount = Common.ConvertDecimal(R("autoReplinishAmount"))
@@ -90,6 +91,7 @@ Public Class CustomerApp
     Public Property archiveLastTransferDate As DateTime
     Public Property updateBy As Integer
     Public Property locked As Boolean
+    Public Property lockedType As eAppLockType
     Public Property autoReplinish As Boolean
     Public Property autoReplinishMinTrigger As Decimal
     Public Property autoReplinishAmount As Decimal

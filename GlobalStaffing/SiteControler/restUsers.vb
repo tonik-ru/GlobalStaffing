@@ -1,5 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Xml
+Imports System.Xml.Serialization
 Imports VaultClient
 
 Public Class restUsers
@@ -627,14 +629,29 @@ Public Class restUsers
         Dim dtOwners As DataTable
         Dim output As New MintNFTResult With {.owners = New List(Of NFTOwner2)}
 
+        'validation
         If req.Assets.Count = 0 OrElse req.Assets.FirstOrDefault(Function(x) x.SerialNumber = "" OrElse x.Name = "") IsNot Nothing Then
             Throw New gsException("One or more assets is not valid")
         End If
         If String.IsNullOrWhiteSpace(req.Name) OrElse req.Name = "" Then
             Throw New gsException("Name is not valid")
         End If
+        If req.LegalAgreementPDF Is Nothing OrElse req.LegalAgreementPDF.Length = 0 Then
+            Throw New gsException("Agreement is required")
+        End If
+        params.Add(New SqlParameter("@serialNumbers", Join(req.Assets.Select(Function(x) x.SerialNumber).ToArray, ",")))
+        Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
+        dsNFT.Tables(0).TableName = "nft"
+        dsNFT.Tables(1).TableName = "details"
+        dsNFT.Tables(2).TableName = "customer"
+        If dsNFT.Tables("details").Rows.Count > 0 AndAlso dsNFT.Tables("nft")(0)("tokenID").ToString <> "" Then
+            Throw New gsException("One or more serial numbers already belong to another NFT")
+        End If
+
+
 
         'find existing customers
+        params.Clear()
         params.Add(New SqlParameter("@emailList", Join(req.Owners.Select(Function(x) x.emailAddress).ToArray, ",")))
         params.Add(New SqlParameter("@customerIDs", Join(req.Owners.Select(Function(x) x.customerID.ToString).ToArray, ",")))
         dtOwners = DB.ExecuteDT(CN, "spGetCustomerByEmail", params.ToArray)
@@ -645,43 +662,76 @@ Public Class restUsers
         ElseIf dtOwners.Rows.Count = 0 Then
             Throw New gsException("No email to map")
         End If
+        For Each O In req.Owners
+            Dim rows = dtOwners.Select("customerID=" & O.customerID & " and email='" & O.emailAddress & "'")
+            If rows.Count <> 1 Then
+                Throw New gsException("One or more email cannot be mapped due to conflict")
+            End If
+        Next
 
-        Dim ids As String() = dtOwners.Rows.Cast(Of DataRow).Select(Function(x) x("customerID").ToString).ToArray
-        Dim names As String() = dtOwners.Rows.Cast(Of DataRow).Select(Function(x) x("name").ToString).ToArray
+
+        Dim ids As String() = dtOwners.Rows.Cast(Of DataRow).Select(Function(x) x("customerID").ToString).Distinct.ToArray
+        Dim names As String() = dtOwners.Rows.Cast(Of DataRow).Select(Function(x) x("name").ToString).Distinct.ToArray
 
 
         'create Cochain deposit wallet
-        Dim depositWallet As WalletBasket
-        Dim coin = New CryptoCoin() With {.CoinCode = "BTC", .Network = "BTC"}
-        depositWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+        If dsNFT.Tables("nft").Rows.Count = 0 OrElse dsNFT.Tables("nft")(0)("bankID").ToString = "" Then
+            Dim xmlserializer = New XmlSerializer(GetType(List(Of NFTAsset)))
+            Dim xmlString = ""
+            Dim emptyNamespaces = New XmlSerializerNamespaces({XmlQualifiedName.Empty})
+            Using strignWriter = New IO.StringWriter
+                Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
+                Using writer = XmlWriter.Create(strignWriter, writerSettings)
+                    xmlserializer.Serialize(writer, req.Assets, emptyNamespaces)
+                    xmlString = strignWriter.ToString()
+                End Using
+            End Using
 
-        output.depositAddress = depositWallet.Address
+            Dim depositWallet As WalletBasket
+            Dim coin = New CryptoCoin() With {.CoinCode = "BTC", .Network = "BTC"}
+            depositWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+            output.depositAddress = depositWallet.Address
 
-        params.Clear()
-        params.Add(New SqlParameter("@id", -1))
-        params.Add(New SqlParameter("@customerID", dtOwners.Rows(0)("masterCustomerID")))
-        params.Add(New SqlParameter("@groupID", DBNull.Value))
-        params.Add(New SqlParameter("@name", "nft " & Left(Join(names, ","), 100)))
-        params.Add(New SqlParameter("@SecretKeyID", depositWallet.EncodedKey))
-        params.Add(New SqlParameter("@BankID", depositWallet.Address))
-        params.Add(New SqlParameter("@BankName", "BTC"))
-        params.Add(New SqlParameter("@network", "BTC"))
-        params.Add(New SqlParameter("@ClearGas", eChoice.No))
-        params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
-        params.Add(New SqlParameter("@locked", 1))
-        params.Add(New SqlParameter("@lockedType", eAppLockType.NftDeposit))
-        params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
-        Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            params.Clear()
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", dtOwners.Rows(0)("masterCustomerID")))
+            params.Add(New SqlParameter("@groupID", DBNull.Value))
+            params.Add(New SqlParameter("@name", "nft " & Left(Join(names, ","), 100)))
+            params.Add(New SqlParameter("@SecretKeyID", depositWallet.EncodedKey))
+            params.Add(New SqlParameter("@BankID", depositWallet.Address))
+            params.Add(New SqlParameter("@BankName", "BTC"))
+            params.Add(New SqlParameter("@network", "BTC"))
+            params.Add(New SqlParameter("@ClearGas", eChoice.No))
+            params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
+            params.Add(New SqlParameter("@locked", 1))
+            params.Add(New SqlParameter("@lockedType", eAppLockType.NftDeposit))
+            params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
+            Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            Dim appID As Integer = DT.Rows(0).Item("id")
 
-        For Each R In dtOwners.Rows
-            Dim owner As New NFTOwner2
+            params.Clear()
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@depostAppID", appID))
+            params.Add(New SqlParameter("@name", req.Name))
+            params.Add(New SqlParameter("@details", xmlString))
+            DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
+        Else
 
-            'create nft holder wallet for each customer
+            output.depositAddress = dsNFT.Tables("nft")(0)("bankID").ToString
+        End If
+
+
+
+        'create nft holder wallet for each customer
+        For Each O In req.Owners
+            Dim owner As New NFTOwner2 With {.customerID = O.customerID, .emailAddress = O.emailAddress}
+            Dim R = dtOwners.Select("customerID=" & O.customerID & " and email='" & O.emailAddress & "'")(0)
+
             Dim nftStorageApp
             Dim appID As Integer
             If Common.ConvertInteger(R("nftID")) = 0 Then
-                coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
-                Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+                Dim Coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
+                Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(Coin).GetAwaiter.GetResult
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
@@ -699,7 +749,7 @@ Public Class restUsers
                 params.Add(New SqlParameter("@locked", 1))
                 params.Add(New SqlParameter("@lockedType", eAppLockType.NftStorage))
                 params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
-                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 appID = DT.Rows(0)("id")
 
                 params = New List(Of SqlParameter)
@@ -717,18 +767,10 @@ Public Class restUsers
             Else
                 nftStorageApp = SessionBasket.Apps(R("CustomerID")).Select("id = " & R("nftID"))(0)
             End If
-            owner.StorageAddress = nftStorageApp("bbWallet").ToString
-
-
-
+            owner.storageAddress = nftStorageApp("bbWallet").ToString
 
             output.owners.Add(owner)
         Next
-
-
-
-
-
 
 
 
@@ -737,6 +779,16 @@ Public Class restUsers
         'save nft mapping
 
         'save legal document
+        Dim attachmentPath As String = "c:\log\"
+        If Not IO.Directory.Exists(attachmentPath) Then
+            IO.Directory.CreateDirectory(attachmentPath)
+        End If
+        Dim filename As String = req.Name & ".pdf"
+
+        Using file = New IO.FileStream(attachmentPath & filename, IO.FileMode.Create, IO.FileAccess.Write)
+            Dim ms = New IO.MemoryStream(req.LegalAgreementPDF)
+            ms.CopyTo(file)
+        End Using
 
     End Function
 
@@ -946,7 +998,7 @@ Public Class restUsers
             If itself AndAlso Encryptor.EncryptString128Bit(SessionBasket.CurrentVisitor.User.Password, Common.Key) <> req.passwordOld Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old Password is not correct"})
             If String.IsNullOrEmpty(req.passwordNew) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password cannot be blank"})
             If req.passwordNew <> req.confirmPassword Then errors.Add(New DataItem With {.ID = "txtPasswordC", .Value = "Password don't match"})
-        If Common.ValidatePassword(req.passwordNew) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
+            If Common.ValidatePassword(req.passwordNew) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
         End If
 
         If errors.Count = 0 Then

@@ -1,0 +1,55 @@
+﻿Public Class NFTMapping
+    Public Property depositAppID As Integer
+    Public Property depositCustomerID As Integer
+    Public Property depositAddress As String
+    Public Property depositCoinCode As String
+    Public Property depositNetwork As String
+    Public Property serviceAppID As Integer
+    Public Property serviceCustomerID As Integer
+    Public Property serviceAddress As String
+    Public Property serviceCoinCode As String
+    Public Property serviceNetwork As String
+    Public Property serviceFee As Integer
+
+    Public Property holders As New List(Of Holder)
+
+    Public Sub New()
+    End Sub
+
+    Public Sub New(R As DataRow)
+        depositAppID = Common.ConvertInteger(R("depositAppID"))
+        depositCustomerID = Common.ConvertInteger(R("depositCustomerID"))
+        depositCoinCode = R("depositCoinCode").ToString
+        depositNetwork = R("depositNetwork").ToString
+
+        serviceAppID = Common.ConvertInteger(R("serviceAppID"))
+        serviceCustomerID = Common.ConvertInteger(R("serviceCustomerID"))
+        serviceAddress = R("serviceAddress").ToString
+        serviceCoinCode = R("serviceCoinCode").ToString
+        serviceNetwork = R("serviceNetwork").ToString
+
+        serviceFee = Common.ConvertInteger(R("serviceFee"))
+
+        Dim rows = R.GetChildRows("holder")
+        For Each rr In rows
+            Dim h As New Holder With {
+                    .customerAppID = Common.ConvertInteger(rr("customerAppID")),
+                    .customerCustomerID = Common.ConvertInteger(rr("customerCustomerID")),
+                    .customerAddress = rr("customerAddress").ToString,
+                    .customerCoinCode = rr("customerCoinCode").ToString,
+                    .customerNetwork = rr("customerNetwork").ToString,
+                    .ownership = Common.ConvertInteger(rr("ownership"))
+                }
+            holders.Add(h)
+        Next
+    End Sub
+
+    Public Class Holder
+        Public Property customerAppID As Integer
+        Public Property customerCustomerID As Integer
+        Public Property customerAddress As String
+        Public Property customerCoinCode As String
+        Public Property customerNetwork As String
+        Public Property ownership As Integer
+    End Class
+End Class

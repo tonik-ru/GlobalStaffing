@@ -1153,6 +1153,7 @@
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\Notifications.vb" />
     <Compile Include="Controller\Objects\Address.vb" />
+    <Compile Include="Controller\Objects\NFTMapping.vb" />
     <Compile Include="Controller\Objects\ReCaptchaClassGS.vb" />
     <Compile Include="Controller\Objects\ReserveConversionAmount.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />

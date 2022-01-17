@@ -4,5 +4,7 @@
 End Class
 
 Public Class NFTOwner2
-    Public Property StorageAddress As String
+    Public Property storageAddress As String
+    Public Property emailAddress As String
+    Public Property customerID As Integer
 End Class
