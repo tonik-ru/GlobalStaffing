@@ -1,6 +1,5 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import fetch from '../../services/utilities/fetch'
 	import {FormatString} from '../../services/utilities/format';
 	import {Dates} from '../../services/utilities/Dates';
 	import {Button,Context, DataGrid, Label, Link, Device, ModalHandler} from './../../services/elements'

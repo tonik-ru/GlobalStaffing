@@ -7,13 +7,8 @@
 	import { Invoices, Recipient, InvoicesInterface, itemsTotal } from './services';
 	import { onMount } from 'svelte';
 
-	//export let active = false;
 	export let passAction = null;
-	//export let invoiceId = -1;
 
-	//let workingData = null;
-	//let initialData = null; // deep copy of data object to compare at save
-	//let selectedClient = null;
 	let recipient = null;
 	let modalComponent;
 	let modalOpen = false;
