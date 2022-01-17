@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1552,7 +1555,6 @@
     <Content Include="ui\src\components\modals\ModalHandler.svelte" />
     <Content Include="ui\src\components\Settings\Approvals.svelte" />
     <Content Include="ui\src\components\Helpdesk\Helpdesk.svelte" />
-    <Content Include="ui\src\components\Invoices\InvoiceNew.svelte" />
     <Content Include="ui\src\components\elements\ToggleSwitch.svelte" />
     <Content Include="ui\src\components\Settings\Notification.svelte" />
     <Content Include="ui\src\components\Settings\Security.svelte" />

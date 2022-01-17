@@ -3,7 +3,7 @@
 	import {FormatString} from '../../services/utilities/format';
 	import {Dates} from '../../services/utilities/Dates';
 	import {Button,Context, DataGrid, Label, Link, Device, ModalHandler} from './../../services/elements'
-	import Invoice from './InvoiceNew.svelte';
+	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
 	import { device } from '../../services/utilities/general';
