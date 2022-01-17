@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onMount } from "svelte";
-import {SvgIcon, Context} from "../../../services/elements";
+import {SvgIcon, Context, ModalHandler, Input} from "../../../services/elements";
 import _ from '../../../services/utilities/languages';
 import {Settings} from '../services';
 import {FormatString} from '../../../services/utilities/format';
@@ -8,10 +8,22 @@ import {FormatString} from '../../../services/utilities/format';
   let coerSettings = new Settings;
   let devicesData;
 
+  let openModal = false;
+  let deviceName = '';
+
   onMount(async() => {
     devicesData = await coerSettings.getDevices();
     devicesData = devicesData.reverse();
   });
+
+  const handleRename = (device) => {
+    openModal = true;
+    console.log(device)
+  }
+
+  const handleInvalidate = (device) => {
+    console.log(device)
+  }
 
 </script>
 
@@ -31,8 +43,8 @@ import {FormatString} from '../../../services/utilities/format';
                 <span class="ms-2">{device.deviceName}</span>
               </div>
               <Context items={[
-                {text: "Rename", value: 1,  },
-                {text: "Invalidate", value: 2, }
+                {text: "Rename", onClick: () => handleRename(device)  },
+                {text: "Invalidate", onClick: () => handleInvalidate(device)  },
               ]} />
         
             </div>
@@ -59,6 +71,23 @@ import {FormatString} from '../../../services/utilities/format';
   </div>
 
 </div>
+
+{#if openModal}
+  <ModalHandler title="" type="Modal" bind:open={openModal} on:submit={()=>console.log(deviceName)}>
+    <div class="editModuleBody ptopadd">
+      <h3 class="text-center">Device Name</h3>
+      <p class="text-center">Please enter a name for this device.</p>
+      <div class="popIt_form">
+        <div class="fg mb-3 row flex-vm">
+          <div class="col-sm-12">
+            <Input type="text" placeholder="Name" componentClass="text-center" bind:value={deviceName} />
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </ModalHandler>
+{/if}
 
 <style>
   .fs11{
