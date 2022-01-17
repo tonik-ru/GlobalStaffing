@@ -29,6 +29,7 @@
       { value: "", handleClick: () => handleRemove(), small: true, remove: true }
     ]
   ];
+
 </script>
 
 <div class="keypad">
@@ -37,7 +38,7 @@
       {#each keypadRow as keypadButton}
         <KeypadButton 
           correct={correct}
-          isDisabled={false}
+          isDisabled={activeIndex === amount}
           value={ keypadButton.value } 
           handleClick={ keypadButton.handleClick } 
           small={ keypadButton.small } 
@@ -49,5 +50,9 @@
 </div>
 
 <style>
-
+  .keypad {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+  }
 </style>
