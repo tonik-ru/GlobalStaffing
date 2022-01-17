@@ -1,5 +1,5 @@
 <script lang="ts">
-  import {Input, Button, SvgIcon, Link} from "../../../services/elements";
+  import {Input, Button, SvgIcon, Link, Dropdown, Phone} from "../../../services/elements";
   import _ from '../../../services/utilities/languages';
 
 </script>
@@ -27,8 +27,15 @@
 
           </div>
         </div>
+
         <div class="mb-3 input-group">
-          <Input type="text" label={_.GetLabel("Mobile Phone")} componentClass="ht75" />
+          <div class='p-r'>
+            <Phone label={_.GetLabel("Mobile Phone")} required className="ht75" />
+            <!-- <Dropdown flags search size="sm" className='p-a w30' items={countries} itemsConstructor="text:name,value:code"  />
+            <Label text='1+' className='p-a top-50 start-50'/>
+            <Input type="text" componentClass="ht75 pl50" /> -->
+          </div>
+          
           <div class="mt-4">
             <div class="verify_check">
               <SvgIcon icon="warning-red" />
