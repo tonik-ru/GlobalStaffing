@@ -1006,6 +1006,7 @@
     </Compile>
     <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
+    <Compile Include="Controller\Biz\Services\Nft\NftTokenService.vb" />
     <Compile Include="Controller\Objects\CoinFeeRate.vb" />
     <Compile Include="Controller\Objects\Dto\AddTicketInput.vb" />
     <Compile Include="Controller\Objects\Dto\App.vb" />

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/NftService.Application.Models" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/NftService.Application.Models" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://66.216.18.211:23506/NftService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:complexType name="MintTaskRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ContractDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="ContractNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ExternalId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="MiningPoolAccount" nillable="true" type="tns:MiningPoolAccountDto" />
+      <xs:element minOccurs="0" name="NftContract" type="tns:NftContractType" />
+      <xs:element minOccurs="0" name="SerialNumbers" nillable="true" type="tns:ArrayOfMintTaskSerialNumberDto" />
+      <xs:element minOccurs="0" name="TokenDistributions" nillable="true" type="tns:ArrayOfMintTaskTokenDistributionDto" />
+      <xs:element minOccurs="0" name="WaitForResult" type="xs:boolean" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MintTaskRequest" nillable="true" type="tns:MintTaskRequest" />
+  <xs:complexType name="MiningPoolAccountDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AccountName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfMiningPoolAccountAddressDto" />
+      <xs:element minOccurs="0" name="Pool" type="tns:MiningPool" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MiningPoolAccountDto" nillable="true" type="tns:MiningPoolAccountDto" />
+  <xs:complexType name="ArrayOfMiningPoolAccountAddressDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="MiningPoolAccountAddressDto" nillable="true" type="tns:MiningPoolAccountAddressDto" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfMiningPoolAccountAddressDto" nillable="true" type="tns:ArrayOfMiningPoolAccountAddressDto" />
+  <xs:complexType name="MiningPoolAccountAddressDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Coin" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MiningPoolAccountAddressDto" nillable="true" type="tns:MiningPoolAccountAddressDto" />
+  <xs:simpleType name="MiningPool">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ViaBtc">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">1</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="MiningPool" nillable="true" type="tns:MiningPool" />
+  <xs:simpleType name="NftContractType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="WattumMiningMachine">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">1</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="NftContractType" nillable="true" type="tns:NftContractType" />
+  <xs:complexType name="ArrayOfMintTaskSerialNumberDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="MintTaskSerialNumberDto" nillable="true" type="tns:MintTaskSerialNumberDto" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfMintTaskSerialNumberDto" nillable="true" type="tns:ArrayOfMintTaskSerialNumberDto" />
+  <xs:complexType name="MintTaskSerialNumberDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="SerialNumber" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MintTaskSerialNumberDto" nillable="true" type="tns:MintTaskSerialNumberDto" />
+  <xs:complexType name="ArrayOfMintTaskTokenDistributionDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="MintTaskTokenDistributionDto" nillable="true" type="tns:MintTaskTokenDistributionDto" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfMintTaskTokenDistributionDto" nillable="true" type="tns:ArrayOfMintTaskTokenDistributionDto" />
+  <xs:complexType name="MintTaskTokenDistributionDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Shares" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MintTaskTokenDistributionDto" nillable="true" type="tns:MintTaskTokenDistributionDto" />
+  <xs:complexType name="MintTaskResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Status" nillable="true" type="tns:MintTaskStatusResult" />
+      <xs:element minOccurs="0" name="TaskId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MintTaskResult" nillable="true" type="tns:MintTaskResult" />
+  <xs:complexType name="MintTaskStatusResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ContractAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ContractTokenId" type="xs:long" />
+      <xs:element minOccurs="0" name="IsFinished" type="xs:boolean" />
+      <xs:element minOccurs="0" name="IsSuccessful" type="xs:boolean" />
+      <xs:element minOccurs="0" name="TaskId" type="xs:int" />
+      <xs:element minOccurs="0" name="TokenId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MintTaskStatusResult" nillable="true" type="tns:MintTaskStatusResult" />
+  <xs:complexType name="GetTokenDistributionRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="BlockNumber" type="xs:long" />
+      <xs:element minOccurs="0" name="ContractTokenId" type="xs:long" />
+      <xs:element minOccurs="0" name="NftContract" type="tns:NftContractType" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetTokenDistributionRequest" nillable="true" type="tns:GetTokenDistributionRequest" />
+  <xs:complexType name="TokenDistributionDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Balances" nillable="true" type="tns:ArrayOfTokenAccountBalance" />
+      <xs:element minOccurs="0" name="BlockNumber" type="xs:long" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="TokenDistributionDto" nillable="true" type="tns:TokenDistributionDto" />
+  <xs:complexType name="ArrayOfTokenAccountBalance">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="TokenAccountBalance" nillable="true" type="tns:TokenAccountBalance" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfTokenAccountBalance" nillable="true" type="tns:ArrayOfTokenAccountBalance" />
+  <xs:complexType name="TokenAccountBalance">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Balance" type="xs:long" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="TokenAccountBalance" nillable="true" type="tns:TokenAccountBalance" />
+</xs:schema>

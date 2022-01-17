@@ -15,6 +15,8 @@ Namespace Biz.Services
             RegisterSingletonService(Of AccountingRegisterService)()
             RegisterSingletonService(Of ConsolidationTransactionService)()
             RegisterSingletonService(Of EtherTokenService)()
+            RegisterSingletonService(Of Nft.NftTokenService)()
+
         End Sub
 
         Public Shared Sub RegisterSingletonService(Of T)()
@@ -52,6 +54,10 @@ Namespace Biz.Services
 
         Public Shared Function GetEtherTokenService() As EtherTokenService
             Return GetService(Of EtherTokenService)()
+        End Function
+
+        Public Shared Function GetNftTokenService() As Nft.NftTokenService
+            Return GetService(Of Nft.NftTokenService)()
         End Function
     End Class
 End Namespace

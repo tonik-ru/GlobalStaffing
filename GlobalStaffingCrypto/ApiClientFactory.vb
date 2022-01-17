@@ -15,4 +15,8 @@ Public Class ApiClientFactory
             Throw New ApplicationException($"No Bitcore available for {coin} {network}")
         End If
     End Function
+
+    Public Shared Function GetNftServiceClient() As NftService.NftServiceClient
+        Return New NftService.NftServiceClient()
+    End Function
 End Class

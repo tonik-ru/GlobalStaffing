@@ -2,6 +2,7 @@
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess
 Imports GlobalStaffingCrypto.ExchangeService
+Imports GlobalStaffingCrypto.Models
 Imports Nethereum.Hex.HexTypes
 
 Public Class Crypto
@@ -913,6 +914,27 @@ Public Class Crypto
         End Select
         Return 0
     End Function
+
+    Public Shared Function MintNft(req As MintNftRequestData) As Task(Of NftService.MintTaskResult)
+        Dim client = ApiClientFactory.GetNftServiceClient()
+        Dim r = ObjectMapper.ToNftWcf(req)
+        Return client.MintTokensAsync(r)
+    End Function
+
+    Public Shared Function GetMintNftTaskStatus(taskId As Integer) As Task(Of NftService.MintTaskStatusResult)
+        Dim client = ApiClientFactory.GetNftServiceClient()
+        Return client.GetMintTaskStatusAsync(taskId)
+    End Function
+
+    Public Shared Function GetNftDistribution(nftContract As eNftContractType, contractTokenId As Long) As Task(Of NftService.TokenDistributionDto)
+        Dim client = ApiClientFactory.GetNftServiceClient()
+        Return client.GetTokenDistributionsAsync(New NftService.GetTokenDistributionRequest With
+            {
+                .NftContract = ObjectMapper.ToNftWcf(nftContract),
+                .ContractTokenId = contractTokenId
+            })
+    End Function
+
 End Class
 
 <Serializable>

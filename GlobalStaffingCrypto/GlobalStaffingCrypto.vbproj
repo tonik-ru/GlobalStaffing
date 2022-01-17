@@ -229,6 +229,11 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Connected Services\NftService\Reference.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
     <Compile Include="Core\AsyncLock.vb" />
     <Compile Include="Crypto.vb" />
     <Compile Include="CryptoCoin.vb" />
@@ -239,6 +244,8 @@
     <Compile Include="ExchangeTaskStatus.vb" />
     <Compile Include="BlockchainAccess\IBlockchainAccess.vb" />
     <Compile Include="LostTransactionException.vb" />
+    <Compile Include="Models\MintNftRequestData.vb" />
+    <Compile Include="Models\ObjectMapper.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -371,6 +378,25 @@
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\ExchangeService\TokensExchangeService11.wsdl" />
+    <None Include="Connected Services\NftService\GlobalStaffingCrypto.NftService.MintTaskResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\NftService\GlobalStaffingCrypto.NftService.MintTaskStatusResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\NftService\GlobalStaffingCrypto.NftService.TokenDistributionDto.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\NftService\item3.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\NftService\item31.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\NftService\item32.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\NftService\NftService1.wsdl" />
     <None Include="My Project\Application.myapp">
       <Generator>MyApplicationCodeGenerator</Generator>
       <LastGenOutput>Application.Designer.vb</LastGenOutput>
@@ -389,6 +415,7 @@
   </ItemGroup>
   <ItemGroup>
     <WCFMetadataStorage Include="Connected Services\ExchangeService\" />
+    <WCFMetadataStorage Include="Connected Services\NftService\" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connected Services\ExchangeService\configuration91.svcinfo" />
@@ -414,6 +441,21 @@
       <Project>{95F74C0B-352A-4756-94E4-A0D1EFF82507}</Project>
       <Name>Tron.Api</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\NftService\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\NftService\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\NftService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.vb</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\NftService\item1.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>
