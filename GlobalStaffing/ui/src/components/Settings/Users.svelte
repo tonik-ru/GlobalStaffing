@@ -30,6 +30,7 @@
   ];
   
   let formData = {
+    id: '',
     allowDepositSchedule: '',
     allowInternalInvoices: '',
     allowInvoices: '',
@@ -51,9 +52,9 @@
   }
 
   const editUser = (user) => {
-    console.log(user);
     openModal = true;
     formData = {
+      id: user.id,
       emailAddress: user.emailAddress,
       firstName: user.firstName, 
       lastName: user.lastName,
@@ -65,6 +66,10 @@
       allowDepositSchedule: user.allowDepositSchedule,
       allowInvoices: user.allowInvoices,
     };
+  }
+
+  const closeModal = () => {
+
   }
 
 </script>
@@ -152,13 +157,13 @@
     </Table>
   {/if}
   {#if openModal}
-    <ModalHandler title="New Invitation" type="Modal" bind:open={openModal} on:submit={()=>console.log(formData)}>
+    <ModalHandler title="New Invitation" type="Modal" on:close={closeModal} bind:open={openModal} on:submit={()=>console.log(formData)}>
       <div class="row mb-3">
         <div class="col-4 mt-2">
           <Label text="Email Address:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <Input type="text"  bind:value={formData.emailAddress}/>
+          <Input type="email"  bind:value={formData.emailAddress} disabled={formData.id ? true : false} />
         </div>
       </div>
 
@@ -167,7 +172,7 @@
           <Label text="First Name:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <Input type="text" bind:value={formData.firstName}/>
+          <Input type="text" bind:value={formData.firstName} disabled={formData.id ? true : false}/>
         </div>
       </div>
 
@@ -176,7 +181,7 @@
           <Label text="Last Name:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <Input type="text" bind:value={formData.lastName}/>
+          <Input type="text" bind:value={formData.lastName} disabled={formData.id ? true : false} />
         </div>
       </div>
 
@@ -185,7 +190,7 @@
           <Label text="Invite Expires After:" className="align-middle"/>
         </div>
         <div class="col-8">
-          <Dropdown items={expires}/>
+          <Dropdown items={expires} disabled={formData.id ? true : false} />
         </div>
       </div>  
       <hr>

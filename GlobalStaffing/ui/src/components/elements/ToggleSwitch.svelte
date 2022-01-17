@@ -7,11 +7,16 @@
 -->
 
 <script lang="ts">
+	import { onDestroy } from "svelte";
 
   export let label:string = '';
   export let value:any = false;
 
 	let randomN = Math.floor(Math.random() * 10000);  
+
+	onDestroy(() => {
+		value = false;
+	});
 
 </script>
 
