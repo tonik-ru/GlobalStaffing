@@ -171,6 +171,9 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
     <Compile Include="NetworkTransaction.vb" />
+    <Compile Include="Nft\eNftTaskStatus.vb" />
+    <Compile Include="Nft\NftIncome.vb" />
+    <Compile Include="Nft\NftIncomeDistribution.vb" />
     <Compile Include="PlaidAccount.vb" />
     <Compile Include="PlaidToken.vb" />
     <Compile Include="Reserve\BBRest.vb" />
