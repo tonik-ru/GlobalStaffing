@@ -1,9 +1,10 @@
 <script lang="ts">
     import { accountInformation } from '../../services/utilities/stores'
     import fetch from '../../services/utilities/fetch';
-    import {switchCustomer} from './services'
+    import {switchCustomer, userInformation} from './services'
     import {userLogoff} from '../Login/services'
     import {Link, Button, Search, Action, SvgIcon} from '../../services/elements'
+    import {onMount} from 'svelte'
 
     export let customers = undefined;
     
@@ -58,6 +59,11 @@
         const savePin = await fetch.POSTJSON("saveCustomerPin", {id:id, pinned:pin}); 
     }
 
+    let userClipboard = "";
+    onMount(async ()=> {
+        userClipboard = await userInformation();
+    });
+	
     let clipboard = false;
 
 </script>
@@ -65,18 +71,18 @@
 {#if $accountInformation}
     <div class="p-a top-0 bg-blur w100 z10 shadow-menu ns p15 pb-4">
         <div class="d-flex align-items-center justify-content-center w100">
-            <div class="w100">
-                <span class="db t-6 fs110" >
-                    <span on:mouseover={() => clipboard = true} on:focus on:mouseleave={() => clipboard = false } class="d-flex">
+            <div class="w100 mb-1">
+                <div class="d-flex flex-column">
+                    <span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 align-items-center">
                         {$accountInformation.firstName}
-                        <Button iconOnly data-tip="Copy" size="sm" icon="{clipboard ? 'clipboard' : ''}" iconSize="xxxs" iconAlign="center" kind="default" className="ms-2 {clipboard ? '' : 'dn-i'}" />
+                        <Button icon="clipboard" size="xs" kind="default" clipboard={userClipboard} />
                     </span>
-                </span>
-                {#if $accountInformation.customerName}
-                    <span class="db t-4 fs90">
-                        {$accountInformation.customerName}
-                    </span>
-                {/if}
+                    {#if $accountInformation.customerName}
+                        <span class="db t-4 fs80 text-muted lh-1" style="padding-top:3px;">
+                            {$accountInformation.customerName}
+                        </span>
+                    {/if}
+                </div>
             </div>
             <div class="flex-1 d-flex gap-1">
                 <!-- <Button data-tip="Dark Mode (BETA)" onClick={toggleDarkMode} icon="darkmode" iconSize="xxxs" iconAlign="center" kind="primary" className="bbCSw_sc_i set " /> -->

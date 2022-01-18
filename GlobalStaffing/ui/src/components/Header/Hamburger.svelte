@@ -1,8 +1,12 @@
 <script lang="ts">
-import {Label,SvgIcon} from '../../services/elements'
+import {Label,SvgIcon,Device,Button} from '../../services/elements'
 import { fly } from 'svelte/transition';
 import { quadInOut } from 'svelte/easing';
 import {userLogoff, switchUser} from '../Login/services'
+import {accountInformation} from '../../services/utilities/stores'
+import {FormatString} from '../../services/utilities/format'
+import { onMount } from 'svelte';
+import {userInformation} from './services'
 
 export let className = "";
 export let hamburgerActive = false;
@@ -26,6 +30,11 @@ const handleClick = () => {
     }
 }
 
+let userClipboard = "";
+onMount(async ()=> {
+    userClipboard = await userInformation();
+});
+
 </script>
 
 <div class="bbHam {className}">
@@ -45,6 +54,25 @@ const handleClick = () => {
 {#if active && modalComponent && menus}
     <svelte:component this={modalComponent} bind:open={active} width=700 kind="crystal" message singleAction >
         <div class="">
+            <Device type="mobile">
+                <div class="mt-3 mb-4 d-flex justify-content-between align-items-center bg-lightgrey b-r p-3 gap-2 flex-row">
+                    <span class="d-flex flex-row align-items-center gap-2">
+                        <div class="d-flex flex-column gap-x-2">
+                            <span class="t-6">{$accountInformation.firstName}</span>
+                            <span class="fs70 db w100 text-muted text-end lh-1">{$accountInformation.customerName}</span>
+                        </div>
+                        <Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
+                    </span>
+                    <div>
+                        <span class="fs100 t-6 db w100 text-end lh-1 mb-1">{FormatString.Currency($accountInformation.availableFunds)}</span>
+                        <span class="fs70 db w100 text-muted text-end lh-1">Available Balance</span>
+
+                    </div>
+
+                </div>
+
+            </Device>
+
             <Label text="Account" className="w100" />
             
             <div class="hamMenuGrid">

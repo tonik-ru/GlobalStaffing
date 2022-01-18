@@ -1,5 +1,7 @@
 import Storage from '../../services/utilities/storage';
 import { clearSession } from '../Login/services';
+import { get } from 'svelte/store'
+import { accountInformation } from '../../services/utilities/stores'
 
 const storage = new Storage();
     
@@ -13,4 +15,9 @@ export const switchCustomer = async (id) => {
     clearSession();
     storage.set("switchCRecent", JSON.stringify(obj))
     location.replace("/");
+}
+
+export const userInformation = async () => {
+    let userInfo = get(accountInformation);
+    return userInfo.firstName + " " + userInfo.customerName + " KYCLevel: " + userInfo.kycLevel;
 }
