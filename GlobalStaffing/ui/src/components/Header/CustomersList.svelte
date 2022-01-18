@@ -67,9 +67,9 @@
         <div class="d-flex align-items-center justify-content-center w100">
             <div class="w100">
                 <span class="db t-6 fs110" >
-                    <span on:mouseover={() => clipboard = true} on:focus on:mouseleave={() => clipboard = false }>
+                    <span on:mouseover={() => clipboard = true} on:focus on:mouseleave={() => clipboard = false } class="d-flex">
                         {$accountInformation.firstName}
-                        <SvgIcon className="bbCSw_ar" icon="{clipboard ? 'clipboard' : ''}" size="xxxxs" />
+                        <Button iconOnly data-tip="Copy" size="sm" icon="{clipboard ? 'clipboard' : ''}" iconSize="xxxs" iconAlign="center" kind="default" className="ms-2 {clipboard ? '' : 'dn-i'}" />
                     </span>
                 </span>
                 {#if $accountInformation.customerName}
