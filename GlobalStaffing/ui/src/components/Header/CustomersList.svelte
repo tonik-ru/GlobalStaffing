@@ -3,7 +3,7 @@
     import fetch from '../../services/utilities/fetch';
     import {switchCustomer} from './services'
     import {userLogoff} from '../Login/services'
-    import {Link, Button, Search, Action} from '../../services/elements'
+    import {Link, Button, Search, Action, SvgIcon} from '../../services/elements'
 
     export let customers = undefined;
     
@@ -58,14 +58,19 @@
         const savePin = await fetch.POSTJSON("saveCustomerPin", {id:id, pinned:pin}); 
     }
 
+    let clipboard = false;
+
 </script>
 
 {#if $accountInformation}
     <div class="p-a top-0 bg-blur w100 z10 shadow-menu ns p15 pb-4">
         <div class="d-flex align-items-center justify-content-center w100">
             <div class="w100">
-                <span class="db t-6 fs110">
-                    {$accountInformation.firstName}
+                <span class="db t-6 fs110" >
+                    <span on:mouseover={() => clipboard = true} on:focus on:mouseleave={() => clipboard = false }>
+                        {$accountInformation.firstName}
+                        <SvgIcon className="bbCSw_ar" icon="{clipboard ? 'clipboard' : ''}" size="xxxxs" />
+                    </span>
                 </span>
                 {#if $accountInformation.customerName}
                     <span class="db t-4 fs90">
