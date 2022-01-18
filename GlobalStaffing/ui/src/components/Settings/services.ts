@@ -1,10 +1,24 @@
-import { writable } from "svelte/store";
+import { writable, get } from "svelte/store";
+import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
 import { UpdateStore } from '../../services/utilities/stores'
 
 const updateStore = new UpdateStore;
+const SettingsMethods = {
+  states: {
+  },
+  objects: {
+      modal : undefined
+  },
+  data: {
+    devices: [],
+  }
+
+}
 
 export const rulesData = writable(null);
+
+export const SettingsInterface = writable(clone(SettingsMethods));
 
 export class Settings {
 
@@ -17,10 +31,29 @@ export class Settings {
 
   }
   getDevices = async () => {
+    const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POST("getDevices");
+
     if(response.ok){
       let res =  await response.json();
-      console.log(res);
+      _SettingsInterface.data.devices = res.reverse(); // reverse for newest first
+
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+
+      return res;
+    }
+    
+
+  }
+
+  saveDevices = async (device, invalidate?) => {
+
+    const response = await fetch.POST("saveDevices", {ids: device.id, name: device.deviceName });
+    if(response.ok){
+      let res =  await response;
+      this.getDevices();
       return res;
     }
 
@@ -61,7 +94,7 @@ export class Settings {
 
 export class UserSettings {
   getUsers = async () => {
-    const response = await fetch.POST("getUsers", {users: true})
+    const response = await fetch.POSTJSON("getUsers", {users: true})
     if(response.ok) {
       let res = await response.json();
       console.log(res)
@@ -103,7 +136,7 @@ export class UserSettings {
   }
 
   invalidateDevice = async () => {
-    const response = await fetch.POST("usersInvalidateDevice", {})
+    const response = await fetch.POSTJSON("usersInvalidateDevice", {})
     if(response.ok) {
       let res = await response.json();
       console.log(res)
@@ -111,7 +144,7 @@ export class UserSettings {
   }
 
   saveNotification = async () => {
-    const response = await fetch.POST("usersSaveNotifications", {})
+    const response = await fetch.POSTJSON("usersSaveNotifications", {})
     if(response.ok) {
       let res = await response.json();
       console.log(res)
@@ -123,7 +156,7 @@ export class UserSettings {
 export class Approvals {
 
   getRulesData = async () => {
-    const response = await fetch.POST("usersTransactionApprovalRules", {})
+    const response = await fetch.POSTJSON("usersTransactionApprovalRules", {})
     // const response = await fetch.POST("getApprovalRules", {})
     if(response.ok) {
       // rulesData = await response.json();

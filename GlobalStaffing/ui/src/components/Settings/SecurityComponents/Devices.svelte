@@ -2,29 +2,32 @@
 import { onMount } from "svelte";
 import {SvgIcon, Context, ModalHandler, Input} from "../../../services/elements";
 import _ from '../../../services/utilities/languages';
-import {Settings} from '../services';
+import {Settings, SettingsInterface} from '../services';
 import {FormatString} from '../../../services/utilities/format';
 
   let coerSettings = new Settings;
-  let devicesData;
 
   let openModal = false;
-  let deviceName = '';
+  let editDevice = null;
 
   onMount(async() => {
-    devicesData = await coerSettings.getDevices();
-    devicesData = devicesData.reverse();
+    await coerSettings.getDevices();
   });
 
   const handleRename = (device) => {
     openModal = true;
-    console.log(device)
+    editDevice = device;
   }
 
   const handleInvalidate = (device) => {
     console.log(device)
   }
 
+  const saveDevices = () => {
+    coerSettings.saveDevices(editDevice);
+    openModal = false;
+    editDevice = null;
+  }
 </script>
 
 <div class="bg-white">
@@ -33,8 +36,8 @@ import {FormatString} from '../../../services/utilities/format';
 
   <div class="d-flex flex-row flex-wrap" style="">
     <!-- <div class="col-6"> -->
-      {#if devicesData}
-        {#each devicesData as device}
+      {#if $SettingsInterface.data.devices}
+        {#each $SettingsInterface.data.devices as device}
           <div class="bg-white shadow-ticket m-1" style="width: 49%;" >
           
             <div class="d-flex justify-content-between p-4 pb-2">
@@ -72,15 +75,15 @@ import {FormatString} from '../../../services/utilities/format';
 
 </div>
 
-{#if openModal}
-  <ModalHandler title="" type="Modal" bind:open={openModal} on:submit={()=>console.log(deviceName)}>
+{#if openModal && editDevice}
+  <ModalHandler title="" type="Modal" bind:open={openModal} on:submit={saveDevices} >
     <div class="editModuleBody ptopadd">
       <h3 class="text-center">Device Name</h3>
       <p class="text-center">Please enter a name for this device.</p>
       <div class="popIt_form">
         <div class="fg mb-3 row flex-vm">
           <div class="col-sm-12">
-            <Input type="text" placeholder="Name" componentClass="text-center" bind:value={deviceName} />
+            <Input type="text" placeholder="Name" componentClass="text-center" bind:value={editDevice.deviceName} />
           </div>
         </div>
       </div>
