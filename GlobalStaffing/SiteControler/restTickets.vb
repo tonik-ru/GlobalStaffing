@@ -52,8 +52,9 @@ Public Class restTickets
         Dim ActiveUser = SessionBasket.CurrentVisitor.User
 
         Dim sceList As sceAccount()
-        Dim sceA As sceAccount
-        Dim sceC As sceContact
+        Dim sceA As sceAccount = Nothing
+        Dim sceC As sceContact = Nothing
+        Dim list As List(Of Ticket)
         Try
             Dim r = New With {
                 .EmailAddress = ActiveUser.Email,
@@ -61,34 +62,34 @@ Public Class restTickets
             }
             Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
             sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
-            If sceList.Count = 0 Then
-                Throw New gsException("Customer was not found")
+            If sceList.Count > 0 Then
+                sceA = sceList.First
+                sceC = sceA.Contacts.First
             End If
-            sceA = sceList.First
-            sceC = sceA.Contacts.First
         Catch ex As WebException
             Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
             Throw New Exception(errText)
         End Try
 
-
-        Dim req = New With {
+        If sceC IsNot Nothing Then
+            Dim req = New With {
                 .ProjectID = sceProjectID,
                 .ReportedFrom = Today.AddMonths(-1),
                 .AccountIDs = New Integer() {sceA.ID},
                 .ContactIDs = New Integer() {sceC.ID}
             }
 
-        Dim DS As DataSet
-        Try
-            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/GetTickets", Newtonsoft.Json.JsonConvert.SerializeObject(req))
-            DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
-        Catch ex As WebException
-            Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
-            Throw New Exception(errText)
-        End Try
+            Dim DS As DataSet
+            Try
+                Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/GetTickets", Newtonsoft.Json.JsonConvert.SerializeObject(req))
+                DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
+            Catch ex As WebException
+                Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+                Throw New Exception(errText)
+            End Try
 
-        Dim list = DS.Tables(0).Select.Select(Function(x) New Ticket(x)).ToList
+            list = DS.Tables(0).Select.Select(Function(x) New Ticket(x)).ToList
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(list), Encoding.UTF8, "application/json")
