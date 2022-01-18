@@ -8,7 +8,7 @@
 
 </script>
 
-<ion-row>
+<ion-row class="ion-justify-content-center">
   {#each values as value, index}
     <KeypadInput correct={correct} inCorrect={inCorrect} isFilled={value !== "" ? true : false} isActive={index === activeIndex} value={value } />
   {/each}

@@ -85,7 +85,7 @@ export const handleInvite = async (type) => {
 	// }
 }
 
-const runCaptcha = async () => {
+export const runCaptcha = async () => {
 	fullPageLoader()
 	const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
 	const token = await recaptcha.execute('login');

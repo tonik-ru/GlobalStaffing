@@ -19,7 +19,7 @@
 
   onMount(() => {
 
-    if($gasInfo && $gasInfo.gasPrices.length > 0) {
+    if($gasInfo && $gasInfo.gasPrices && $gasInfo.gasPrices.length > 0) {
       $gasInfo.gasPrices.forEach(gas => {
         if(gas.ID.includes('ERC20unit') ) {
           ERC20unit = gas.Value;

@@ -43,7 +43,7 @@ if (window) {
     },50));
 }
 
-const src = process.env.DEVICE === "mobile" ? LOCAL_DOMAIN + '../../../../ui/src' : '/ui/src';
+const src = process.env.DEVICE === "mobile" ? LOCAL_DOMAIN + '/../../../../ui/src' : '/ui/src';
 export { src };
 export const isProduction = process.env.PRODUCTION; // rollup replaces on compile
 
