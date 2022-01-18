@@ -1,4 +1,5 @@
 ﻿Public Class NFTMapping
+    Public Property nftID As Integer
     Public Property depositAppID As Integer
     Public Property depositCustomerID As Integer
     Public Property depositAddress As String
@@ -17,6 +18,7 @@
     End Sub
 
     Public Sub New(R As DataRow)
+        nftID = R("id")
         depositAppID = Common.ConvertInteger(R("depositAppID"))
         depositCustomerID = Common.ConvertInteger(R("depositCustomerID"))
         depositCoinCode = R("depositCoinCode").ToString

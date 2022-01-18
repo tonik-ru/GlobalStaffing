@@ -1480,8 +1480,8 @@ Public Class PendingTransactionHandler
                     Dim bbRow = CInt(DT.Rows(0)("id"))
 
                     Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbC.CoinCode, T.toAmount, Wto).ConfigureAwait(False)
-                Else
-                    Logger.Info("Step4 completed " & T.id.ToString, String.Join(", ", "skipped mint BB: " & newConfirmStatus, If(wal IsNot Nothing, "wal exists", "wal is null"), CustomerID, If(wal IsNot Nothing, wal.CustomerID, 0), fromCoin.CoinCode, fromCoin.Network))
+                    'Else
+                    '    Logger.Info("Step4 completed " & T.id.ToString, String.Join(", ", "skipped mint BB: " & newConfirmStatus, If(wal IsNot Nothing, "wal exists", "wal is null"), CustomerID, If(wal IsNot Nothing, wal.CustomerID, 0), fromCoin.CoinCode, fromCoin.Network))
                 End If
                 If detail IsNot Nothing Then
                     Await SaveTransactionDetailStatus(CN, newConfirmStatus, detail)
@@ -2195,16 +2195,16 @@ Public Class PendingTransactionHandler
                             toAddress = Nothing
                         ElseIf T.toAmountFixed Then
                             outputAmount = T.toAmount
-                        ElseIf T.fromAmountFixed Then
-                            If T.fromCoinCode = T.toCoinCode Then
-                                outputAmount = fromAmount
-                            Else
-                                outputAmount = -1
-                            End If
-                        ElseIf T.fromCoinCode = T.toCoinCode AndAlso fromCoin.isStableCoin Then
-                            outputAmount = fromAmount
-                            'ElseIf T.toAmountFiat > 0 Then
-                            '    outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.toAmountFiat).ConfigureAwait(False)
+                            'ElseIf T.fromAmountFixed Then
+                            '    If T.fromCoinCode = T.toCoinCode Then
+                            '        outputAmount = fromAmount
+                            '    Else
+                            '        outputAmount = -1
+                            '    End If
+                            'ElseIf T.fromCoinCode = T.toCoinCode AndAlso fromCoin.isStableCoin Then
+                            '    outputAmount = fromAmount
+                            '    'ElseIf T.toAmountFiat > 0 Then
+                            '    '    outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.toAmountFiat).ConfigureAwait(False)
                         Else
                             outputAmount = -1
                         End If
@@ -3088,10 +3088,10 @@ Public Class PendingTransactionHandler
 
                             Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                             Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
-                            If Direction = eTransferDirection.Sending Then
-                                filedFee -= realFee
-                                realFee -= Math.Floor(result.Fees.Sum(Function(x) x.AmountUSD) * 100) / 100
-                            End If
+                            'If Direction = eTransferDirection.Sending Then
+                            '    filedFee -= realFee
+                            '    realFee -= Math.Floor(result.Fees.Sum(Function(x) x.AmountUSD) * 100) / 100
+                            'End If
                             Dim feeID As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                             Await InsertTransactionFeeDetailsAsync(feeID, T.id, T.fromAmountFiat, result.Fees, Direction).ConfigureAwait(False)
 

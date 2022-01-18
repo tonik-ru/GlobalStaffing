@@ -591,8 +591,10 @@ Public Class SessionBasket
             End If
         End Set
     End Property
-    Public Shared Function NFTMapping(DepositAddress As String, HolderAddress As String) As List(Of NFTMapping)
-        If String.IsNullOrEmpty(DepositAddress) = False Then
+    Public Shared Function NFTMapping(DepositAddress As String, HolderAddress As String, NftID As Integer) As List(Of NFTMapping)
+        If NftID > 0 Then
+            Return NFTLookup.Tables("nft").Select("id='" & NftID & "'").Select(Function(x) New NFTMapping(x)).ToList
+        ElseIf String.IsNullOrEmpty(DepositAddress) = False Then
             Return NFTLookup.Tables("nft").Select("depositAddress='" & DepositAddress & "'").Select(Function(x) New NFTMapping(x)).ToList
         Else
             Dim output = New List(Of NFTMapping)
