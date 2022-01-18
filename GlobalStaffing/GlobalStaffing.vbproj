@@ -1569,6 +1569,9 @@
     <Content Include="ui\src\components\Settings\Billing.svelte" />
     <Content Include="ui\src\components\Settings\Users.svelte" />
     <Content Include="ui\src\components\Accounts\Accounts.svelte" />
+    <Content Include="ui\src\components\Settings\UserModals\EditUserModal.svelte" />
+    <Content Include="ui\src\components\Settings\UserModals\PasswordChangeModal.svelte" />
+    <Content Include="ui\src\components\Settings\UserModals\RestrictPayeesModal.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
