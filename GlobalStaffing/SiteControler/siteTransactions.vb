@@ -659,6 +659,9 @@ Public Class siteTransactions
                         Dim openSendWyre As String = ""
 
                         If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
+                            If (ExchangeID = ExchangeService.Exchange.SendWyre) Then
+                                openSendWyre = R("exchangeTicketID").ToString
+                            End If
                             Select Case confirmStatus
                                 Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
                                 Case Else
@@ -689,10 +692,6 @@ Public Class siteTransactions
                                         Else
                                             status &= "<span class='t_status_eta muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "ETA") & ": " & LabelMgr.GetText(LabelMgr.eType.Label, "EXPIRED") & "</span>"
                                         End If
-                                    End If
-
-                                    If (ExchangeID = ExchangeService.Exchange.SendWyre) Then
-                                        openSendWyre = R("exchangeTicketID").ToString
                                     End If
                             End Select
                         End If

@@ -743,7 +743,7 @@ Public Class restUsers
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", R("CustomerID")))
                 params.Add(New SqlParameter("@groupID", DBNull.Value))
-                params.Add(New SqlParameter("@name", "nft storage"))
+                params.Add(New SqlParameter("@name", "nft storage - " & req.name))
                 params.Add(New SqlParameter("@SecretKeyID", newWallet.EncodedKey))
                 params.Add(New SqlParameter("@BankID", newWallet.Address))
                 params.Add(New SqlParameter("@bbwallet", newWallet.Address))
@@ -1865,7 +1865,7 @@ Public Class restUsers
         Dim ActiveUser = SessionBasket.CurrentVisitor.User
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
-        Dim output As New UserAuthonticationResult With {.success = False}
+        Dim output As New UserAuthonticationResult With {.success = False, .errors = New List(Of DataItem)}
 
         If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
             output.errors.Add(New DataItem() With {.ID = "critical", .Value = "System is paused"})
