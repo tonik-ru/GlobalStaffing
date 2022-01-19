@@ -73,9 +73,11 @@
         <div class="d-flex align-items-center justify-content-center w100">
             <div class="w100 mb-1">
                 <div class="d-flex flex-column">
-                    <span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 align-items-center">
+                    <span class="db t-6 fs110 d-flex flex-row gap-x-2 lh-1 mb-0 align-items-center" on:mouseover={() => clipboard = true} on:focus on:mouseleave={() => clipboard = false}>
                         {$accountInformation.firstName}
+                        {#if clipboard}
                         <Button icon="clipboard" size="xs" kind="default" clipboard={userClipboard} />
+                        {/if}
                     </span>
                     {#if $accountInformation.customerName}
                         <span class="db t-4 fs80 text-muted lh-1" style="padding-top:3px;">
