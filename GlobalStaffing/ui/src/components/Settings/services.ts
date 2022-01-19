@@ -52,7 +52,7 @@ export class Settings {
     }
 
   }
-  
+
   getDevices = async () => {
     const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POST("getDevices");
@@ -173,11 +173,9 @@ export class UserSettings {
   inviteUser = async (userData) => {
     
     // const response = await fetch.POST("usersSendInvite", userData)
-    const response = await fetch.POST("SaveUser", userData)
-    console.log(userData)
+    const response = await fetch.POSTJSON("SaveUser", {user: userData})
     if(response.ok) {
       let res = await response.json();
-      console.log(res)
       return res;
     }
     console.log(response)
