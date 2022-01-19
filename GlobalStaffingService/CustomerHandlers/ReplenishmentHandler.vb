@@ -22,7 +22,7 @@ Public Class ReplenishmentHandler
             If Not GasPriceHandler.GasPriceReady Then Return
 
             Dim reader = New AppSettingsReader()
-            Dim cID As Integer = cID = reader.GetValue("EthReplenishmentFromCustomer", GetType(Integer))
+            Dim cID As Integer = reader.GetValue("EthReplenishmentFromCustomer", GetType(Integer))
             If CustomerID = cID Then
                 Dim pID As Integer = reader.GetValue("EthReplenishmentFromProfile", GetType(Integer))
                 Await CheckGasWallet(PendingTransactionHandler.EthReplenishment.FromAddress, pID).ConfigureAwait(False)
@@ -329,7 +329,13 @@ Public Class ReplenishmentHandler
                 params.Add(New SqlParameter("@timeToComplete", span.Ticks))
                 params.Add(New SqlParameter("@estimateFee", estimatedFee.SendingFee))
                 params.Add(New SqlParameter("@notes", "gas replenish: " & Profile.toAddress))
-
+                If CheckingWallet.bbAddress <> "" Then
+                    params.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
+                End If
+                Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+                If bbW IsNot Nothing Then
+                    params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+                End If
                 DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
                 Dim transactionID As Integer = DT.Rows(0).Item("id")
 
@@ -494,7 +500,13 @@ Public Class ReplenishmentHandler
                 params.Add(New SqlParameter("@createBy", DBNull.Value))
                 params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
                 params.Add(New SqlParameter("@notes", "exchange replenish: " & pair.Key))
-
+                If CheckingWallet.bbAddress <> "" Then
+                    params.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
+                End If
+                Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+                If bbW IsNot Nothing Then
+                    params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+                End If
                 DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
                 Dim transactionID As Integer = DT.Rows(0).Item("id")
 

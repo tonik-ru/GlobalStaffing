@@ -640,6 +640,9 @@ Public Class restUsers
         If req.LegalAgreementPDF Is Nothing OrElse req.LegalAgreementPDF.Length = 0 Then
             Throw New gsException("Agreement is required")
         End If
+        If req.nftType = 0 Then
+            Throw New gsException("NFT Type is required")
+        End If
 
         params.Add(New SqlParameter("@serialNumbers", Join(req.Assets.Select(Function(x) x.SerialNumber).ToArray, ",")))
         Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
@@ -743,7 +746,7 @@ Public Class restUsers
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", R("CustomerID")))
                 params.Add(New SqlParameter("@groupID", DBNull.Value))
-                params.Add(New SqlParameter("@name", "nft storage - " & req.name))
+                params.Add(New SqlParameter("@name", "nft storage"))
                 params.Add(New SqlParameter("@SecretKeyID", newWallet.EncodedKey))
                 params.Add(New SqlParameter("@BankID", newWallet.Address))
                 params.Add(New SqlParameter("@bbwallet", newWallet.Address))
@@ -754,7 +757,7 @@ Public Class restUsers
                 params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
                 params.Add(New SqlParameter("@locked", 1))
                 params.Add(New SqlParameter("@lockedType", eAppLockType.NftStorage))
-                params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
+                params.Add(New SqlParameter("@tag", "nft"))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 appID = DT.Rows(0)("id")
 
@@ -762,7 +765,7 @@ Public Class restUsers
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", R("CustomerID")))
                 params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
-                params.Add(New SqlParameter("@name", req.Name))
+                params.Add(New SqlParameter("@name", "nft storage"))
                 params.Add(New SqlParameter("@appID", appID))
                 params.Add(New SqlParameter("@favorite ", 1))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)

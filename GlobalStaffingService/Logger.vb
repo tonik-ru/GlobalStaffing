@@ -7,9 +7,10 @@
     Private Shared lock As New Object
 
     Shared Sub New()
+        LogPath = "c:\Log\"
+
         clearLogFiles()
 
-        LogPath = "c:\Log\"
         errorCache = New DataTable With {.TableName = "ErrorCache"}
         errorCache.Columns.AddRange({New DataColumn("loc", GetType(String)), New DataColumn("msg", GetType(String)), New DataColumn("dt", GetType(Date))})
 

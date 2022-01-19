@@ -411,7 +411,13 @@ Public Class BalanceTrackingHandler
             params.Add(New SqlParameter("@createBy", DBNull.Value))
             params.Add(New SqlParameter("@estimateFee", fees.SendingFee))
             params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Auto))
-
+            If walletFrom.IsBB Then
+                params.Add(New SqlParameter("@fromWalletBB", walletFrom.bbWallet))
+            End If
+            Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+            If bbW IsNot Nothing Then
+                params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+            End If
 
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)

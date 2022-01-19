@@ -392,6 +392,9 @@ Public Class siteWallets
             WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         End If
 
+        If WalletFrom.Type <> eAccountType.IncomeWallet AndAlso WalletFrom.Type <> eAccountType.StorageWallet Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Only Wallet may be used to fund debit card"})
+        End If
         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee")))
         If avail < 0 Then
             errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & FormatCurrency(totalAmount + avail)})

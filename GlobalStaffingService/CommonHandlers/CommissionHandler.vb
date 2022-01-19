@@ -64,6 +64,12 @@ Public Class CommissionHandler
                     pList.Add(New SqlParameter("@destinationProfileID", DS.Tables(1).Rows(0).Item("id")))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Normal))
+                    If _MasterAccount.IsBB Then
+                        pList.Add(New SqlParameter("@fromWalletBB", _MasterAccount.bbWallet))
+                    End If
+                    If R("bbWallet").ToString <> "" Then
+                        pList.Add(New SqlParameter("@toWalletBB", R("bbWallet").ToString))
+                    End If
                     dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                     tID = CInt(dt.Rows(0)("id"))
 
