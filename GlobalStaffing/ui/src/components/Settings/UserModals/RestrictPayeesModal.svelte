@@ -3,12 +3,10 @@
   import Scrollbar from 'smooth-scrollbar';
   import { onDestroy, onMount } from 'svelte';
 
-  let scrollbar;
-
   onMount(() => {
     let scrollBarDOM = document.querySelector('#my-scrollbar');
     if(scrollBarDOM){
-      scrollbar = Scrollbar.init(scrollBarDOM, {
+      Scrollbar.init(scrollBarDOM, {
         alwaysShowTracks: true,
         damping: 0.1
       });
@@ -17,9 +15,7 @@
   });
 
   onDestroy(() => {
-    if(scrollbar){
-      scrollBar.destroy();
-    }
+      Scrollbar.destroy();
   });
 
 </script>

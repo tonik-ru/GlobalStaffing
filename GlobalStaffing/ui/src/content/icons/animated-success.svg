@@ -21,6 +21,7 @@
 @keyframes ani-success-circle {
   to {
     stroke-dashoffset: 782.2565707438586px;
+    stroke: #edf8e7;
   }
 }
 @keyframes ani-success-path {
