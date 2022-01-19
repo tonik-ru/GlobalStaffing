@@ -64,7 +64,7 @@ export class Settings {
 
   }
 
-  saveDevices = async (device, invalidate?) => {
+  saveDevices = async (device) => {
 
     const response = await fetch.POST("saveDevices", {ids: device.id, name: device.deviceName });
     if(response.ok){
@@ -74,6 +74,18 @@ export class Settings {
     }
 
   }
+
+  invalidateDevice = async (device) => {
+
+    const response = await fetch.POST("usersInvalidateDevice", {ids: device.id });
+    if(response.ok){
+      let res =  await response;
+      this.getDevices();
+      return res;
+    }
+
+  }
+
 
   getNotifications = async () => {
     const response = await fetch.POST("getNotifications");

@@ -19,12 +19,12 @@ import {FormatString} from '../../../services/utilities/format';
     editDevice = device;
   }
 
-  const handleInvalidate = (device) => {
-    console.log(device)
+  const handleInvalidate = async (device) => {
+    await coerSettings.invalidateDevice(device);
   }
 
-  const saveDevices = () => {
-    coerSettings.saveDevices(editDevice);
+  const saveDevices = async () => {
+    await coerSettings.saveDevices(editDevice);
     openModal = false;
     editDevice = null;
   }
