@@ -13,6 +13,7 @@ const SettingsMethods = {
   data: {
     devices: [],
     customer: {},
+    activities: [],
   }
 
 }
@@ -38,14 +39,20 @@ export class Settings {
   }
 
   getEventLog = async () => {
+    const _SettingsInterface = get(SettingsInterface);
+
     const response = await fetch.POSTJSON("getEventLog", {});
     if(response.ok){
       let res =  await response.json();
-      console.log(res);
+      _SettingsInterface.data.activities = res;
+
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
     }
-    console.log(response)
 
   }
+  
   getDevices = async () => {
     const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POST("getDevices");
@@ -122,7 +129,7 @@ export class Settings {
 
 export class UserSettings {
   getUsers = async () => {
-    const response = await fetch.POSTJSON("getUsers", {users: true})
+    const response = await fetch.POSTJSON("getUsers", {users: true, invites: true});
     if(response.ok) {
       let res = await response.json();
       console.log(res)
@@ -163,6 +170,18 @@ export class UserSettings {
     // }
   }
 
+  inviteUser = async (userData) => {
+    
+    // const response = await fetch.POST("usersSendInvite", userData)
+    const response = await fetch.POST("SaveUser", userData)
+    console.log(userData)
+    if(response.ok) {
+      let res = await response.json();
+      console.log(res)
+      return res;
+    }
+    console.log(response)
+  }
   invalidateDevice = async () => {
     const response = await fetch.POSTJSON("usersInvalidateDevice", {})
     if(response.ok) {

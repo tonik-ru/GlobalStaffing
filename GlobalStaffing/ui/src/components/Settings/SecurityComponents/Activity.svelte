@@ -2,22 +2,14 @@
   import { onMount } from "svelte";
   import _ from '../../../services/utilities/languages';
   import {Table} from "../../../services/elements";
-  import {Settings} from '../services';
+  import {Settings, SettingsInterface} from '../services';
 
   let coerSettings = new Settings;
 
   onMount(async() => {
-    // await coerSettings.getEventLog();
-
+    await coerSettings.getEventLog();
   });
 
-  let sample_data = [
-    {name: 'A', address: 'address', phone: '121212'},
-    {name: 'B', address: 'address', phone: '121212'},
-    {name: 'C', address: 'address', phone: '121212'},
-    {name: 'D', address: 'address', phone: '121212'},
-    {name: 'E', address: 'address', phone: '121212'},
-  ]
 </script>
   
 <div class="bg-white">
@@ -25,24 +17,29 @@
   <Table tiny id="activityTable" mobileColumnsIndex="0,1">
     <thead>
       <tr>
-        <th>Name</th>          
-        <th>Address</th>
-        <th>Phone</th>
-        <th class="action"></th>
+        <th>Date</th>          
+        <th>Customer</th>
+        <th>User</th>
+        <th>Type</th>
+        <th>Detail</th>
+        <th>Score</th>
       </tr>
     </thead>
-
+    {#if $SettingsInterface && $SettingsInterface.data.activities}
     <tbody>
-      {#each sample_data as item}
+      {#each $SettingsInterface.data.activities as item}
         <tr class="gridRow">
+          <td>{item.dt}</td>
           <td>{item.name}</td>
-          <td>{item.address}</td>
-          <td>{item.phone}</td>
-          <td class="action"></td>
-
+          <td>{item.createBy}</td>
+          <td>{item.type}</td>
+          <td>{item.detail}</td>
+          <td>{item.score}</td>
+          
         </tr>
       {/each}
     </tbody>
+    {/if}
   </Table>
 </div>
   

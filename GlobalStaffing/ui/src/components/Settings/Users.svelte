@@ -5,6 +5,7 @@
   import RestrictPayeesModal from './UserModals/RestrictPayeesModal.svelte';
   import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
   import {UserSettings} from './services';
+  import { FormatString } from '../../services/utilities/format';
 
   let coreSettings = new UserSettings;
   let tableHeaders = [
@@ -52,9 +53,9 @@
     usersData = await coreSettings.getUsers();
   });
 
-  const addUser = () => {
+  const inviteUser = () => {
     openModal = true;
-    modalName = 'EditUserModal';
+    modalName = 'inviteUserModal';
     modalTitle = 'Invite User';
   }
 
@@ -94,6 +95,21 @@
 
   }
 
+  const submitModal = async () => {
+    if(modalName === 'inviteUserModal') {
+      await coreSettings.inviteUser(formData);
+    }else if(modalName === 'EditUserModal') {
+      // await coreSettings.updateUser(formData);
+    } 
+    else if(modalName === 'PasswordChangeModal') {
+      await coreSettings.changePassword(formData);
+    } else if(modalName === 'RestrictPayeesModal') {
+      // await coreSettings.restrictPayees(formData);
+    }
+    openModal = false;
+    usersData = await coreSettings.getUsers();
+
+  }
 </script>
 
 <div class="bg-white pb20 shadow-ticket">
@@ -103,7 +119,7 @@
         <h4 class="">Users</h4>
       </div>
       <div>
-        <Button size="lg" text="Invite User" icon="add-plus" iconSize="xxxxs" onClick={addUser} />
+        <Button size="lg" text="Invite User" icon="add-plus" iconSize="xxxxs" onClick={inviteUser} />
       </div>
     </div>
   </div>
@@ -152,7 +168,7 @@
     <Table tiny id="invitesTable" mobileColumnsIndex="0,1">
       <thead>
         <tr>
-          <th>First Name</th>
+          <th class="pl25">First Name</th>
           <th>Last Name</th>
           <th>Invited</th>
           <th>Invite Link</th>
@@ -163,9 +179,9 @@
       <tbody>
           {#each usersData.invites as item}
             <tr class="gridRow">
-              <td>{item.firstName}</td>
+              <td class="pl25">{item.firstName}</td>
               <td>{item.lastName}</td>
-              <td>{item.invited}</td>
+              <td>{FormatString.Date(item.createDate) }</td>
               <td>{item.inviteLink}</td>
               <td class="action">
                 <Context items={[
@@ -178,9 +194,10 @@
       </tbody>
     </Table>
   {/if}
+
   {#if openModal && modalName}
-    <ModalHandler title={modalTitle} type="Modal" on:close={closeModal} bind:open={openModal} on:submit={()=>console.log(formData)}>
-      {#if modalName == 'EditUserModal'}
+    <ModalHandler title={modalTitle} type="Modal" on:close={closeModal} bind:open={openModal} on:submit={()=> submitModal() }>
+      {#if ['EditUserModal', 'inviteUserModal'].includes(modalName)}
         <EditUserModal bind:expires bind:formData />
       {/if}
       {#if modalName == 'RestrictPayeesModal'}
