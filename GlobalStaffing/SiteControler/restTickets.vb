@@ -54,7 +54,7 @@ Public Class restTickets
         Dim sceList As sceAccount()
         Dim sceA As sceAccount = Nothing
         Dim sceC As sceContact = Nothing
-        Dim list As List(Of Ticket)
+        Dim list As List(Of Ticket) = Nothing
         Try
             Dim r = New With {
                 .EmailAddress = ActiveUser.Email,

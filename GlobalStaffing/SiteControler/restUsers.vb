@@ -1276,7 +1276,7 @@ Public Class restUsers
             If String.IsNullOrEmpty(U.emailAddress) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
             If U.inviteExpireMin < 1 Then errors.Add(New DataItem With {.ID = "cboExpire", .Value = "Expiration is required"})
         Else
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "UserPermission", 0, "Authentication Needed")
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "UserPermission", 0, "Authentication Needed")
             output.authontication = auth
         End If
 
