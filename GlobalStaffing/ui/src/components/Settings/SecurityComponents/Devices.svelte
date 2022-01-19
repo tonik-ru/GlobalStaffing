@@ -9,6 +9,7 @@ import {FormatString} from '../../../services/utilities/format';
 
   let openModal = false;
   let editDevice = null;
+  let invalidateDevice = null;
 
   onMount(async() => {
     await coerSettings.getDevices();
@@ -21,6 +22,8 @@ import {FormatString} from '../../../services/utilities/format';
 
   const handleInvalidate = async (device) => {
     await coerSettings.invalidateDevice(device);
+    openModal = true;
+    invalidateDevice = true;
   }
 
   const saveDevices = async () => {
@@ -88,9 +91,14 @@ import {FormatString} from '../../../services/utilities/format';
         </div>
       </div>
     </div>
-
   </ModalHandler>
 {/if}
+
+{#if openModal && invalidateDevice}
+<ModalHandler kind="success" text="Device Invalidated" bind:open={openModal}>
+</ModalHandler>
+{/if}
+
 
 <style>
   .fs11{

@@ -112,7 +112,7 @@
       <thead>
         <tr>
           {#each tableHeaders as header}
-            <th class="{ ['First Name', 'Last Name'].includes(header) ? '' : 'fs80'  } {header == 'Username' ? 'pl25' : ''}">{header}</th>
+            <th class="{ ['First Name', 'Last Name', 'Username'].includes(header) ? '' : 'fs80'  } {header == 'Username' ? 'pl25' : ''}">{header}</th>
           {/each}
           <th class="action"></th>
         </tr>
