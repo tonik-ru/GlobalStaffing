@@ -19,7 +19,7 @@
 
         dt = Common.ConvertDate(R("dt"))
         name = R("name").ToString
-        createBy = R("createBy").ToString
+        createBy = R("createdBy").ToString
         type = R("type").ToString
         detail = R("detail").ToString
     End Sub

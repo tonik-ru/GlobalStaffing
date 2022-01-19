@@ -623,12 +623,13 @@ Public Class restUsers
         Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, FirstName.Trim & " " & LastName.Trim, 0, 0, 0, "")
         Return customerInfo
     End Function
-    Public Shared Function MintNFT(req As MintNFTInput)
+    Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
         Dim dtOwners As DataTable
         Dim output As New MintNFTResult With {.owners = New List(Of NFTOwner2)}
 
+        Dim DT As DataTable
         'validation
         If req.Assets.Count = 0 OrElse req.Assets.FirstOrDefault(Function(x) x.SerialNumber = "" OrElse x.Name = "") IsNot Nothing Then
             Throw New gsException("One or more assets is not valid")
@@ -706,7 +707,7 @@ Public Class restUsers
             params.Add(New SqlParameter("@locked", 1))
             params.Add(New SqlParameter("@lockedType", eAppLockType.NftDeposit))
             params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
-            Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
             Dim appID As Integer = DT.Rows(0).Item("id")
 
             params.Clear()
@@ -715,9 +716,12 @@ Public Class restUsers
             params.Add(New SqlParameter("@name", req.Name))
             params.Add(New SqlParameter("@details", xmlString))
             DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
+
+            output.nftID = DT.Rows(0)("id")
         Else
 
             output.depositAddress = dsNFT.Tables("nft")(0)("bankID").ToString
+            output.nftID = dsNFT.Tables("nft")(0)("id")
         End If
 
 
@@ -749,7 +753,7 @@ Public Class restUsers
                 params.Add(New SqlParameter("@locked", 1))
                 params.Add(New SqlParameter("@lockedType", eAppLockType.NftStorage))
                 params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
-                Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 appID = DT.Rows(0)("id")
 
                 params = New List(Of SqlParameter)
@@ -768,15 +772,42 @@ Public Class restUsers
                 nftStorageApp = SessionBasket.Apps(R("CustomerID")).Select("id = " & R("nftID"))(0)
             End If
             owner.storageAddress = nftStorageApp("bbWallet").ToString
+            owner.ownership = O.ownershipPercent
 
             output.owners.Add(owner)
+
+            'save nft mapping
+            If dsNFT.Tables("customer").Select("customerID = " & R("CustomerID")).Count = 0 Then
+                params.Clear()
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", R("CustomerID")))
+                params.Add(New SqlParameter("@appID", nftStorageApp("id")))
+                params.Add(New SqlParameter("@nftID", output.nftID))
+                params.Add(New SqlParameter("@ownership", O.ownershipPercent))
+                DT = DB.ExecuteDT(CN, "spSaveNFTmapping", params.ToArray)
+            End If
         Next
 
 
-
         'mint NFT
+        Dim nft As New Models.MintNftRequestData
+        nft.ContractDate = Now
+        nft.ExternalId = output.nftID
+        nft.NftContract = Models.eNftContractType.WattumMiningMachine
+        nft.SerialNumbers = req.Assets.Select(Function(x) New Models.MintTaskSerialNumber With {.SerialNumber = x.SerialNumber}).ToList
+        nft.TokenDistributions = output.owners.Select(Function(x) New Models.MintTaskTokenDistribution With {.Address = x.storageAddress, .Shares = x.ownership}).ToList
+        nft.WaitForResult = True
 
-        'save nft mapping
+        Dim nftRes = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.MintNft(nft)).GetAwaiter.GetResult()
+        Dim nftRes2 = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetMintNftTaskStatus(nftRes.TaskId)).GetAwaiter.GetResult()
+
+        params.Clear()
+        params.Add(New SqlParameter("@id", output.nftID))
+        params.Add(New SqlParameter("@mintTaskID", nftRes.TaskId))
+        params.Add(New SqlParameter("@tokenID", nftRes2.ContractTokenId))
+        params.Add(New SqlParameter("@tokentAddress", nftRes2.ContractAddress))
+        DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
+
 
         'save legal document
         Dim attachmentPath As String = "c:\log\"
@@ -790,6 +821,8 @@ Public Class restUsers
             ms.CopyTo(file)
         End Using
 
+
+        Return output
     End Function
 
     Public Shared Function GetCustomersByEmail(EmailAddress As String) As List(Of LookupItem)
