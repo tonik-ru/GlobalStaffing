@@ -8,6 +8,7 @@
 	import _ from '../../../../src/services/utilities/languages';
 	import {accountInformation, themeID} from '../../../../src/services/utilities/stores';
 	import {ModalCreate} from '../../../../src/components/modals/modalHandler';
+	import TwoFactorVerifyModal from '../../modals/TwoFactorVerifyModal.svelte';
 
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
@@ -163,6 +164,7 @@
 						</div>
 					</div>
 				</div>
+				<TwoFactorVerifyModal bind:value={core.user2FACode} bind:checked={core.rememberDevice} on:submit2FA={() => core.submit2FA()} on:userLogoff={() => userLogoff()} />
 				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={()=>userLogoff()} />
 			{/if}
 			{#if $LoginInterface.objects.loginObj && $LoginInterface.states.create2fa}

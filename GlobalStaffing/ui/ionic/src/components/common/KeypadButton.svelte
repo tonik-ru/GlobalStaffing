@@ -3,33 +3,30 @@
   export let small;
   export let value;
   export let remove;
+  export let reset;
   export let handleClick;
   export let isDisabled = false;
   export let correct;
 </script>
 
-<ion-col col-4>
-  <ion-button 
-    class="keypadButton {small && 'smallKeypadButton'}"
-    disabled={(!small || correct) && isDisabled}
-    on:click="{handleClick}"
-  >
-    {#if remove}
-      <ion-icon name="backspace-outline"></ion-icon>
-    {:else}
-      {value}
-    {/if}
-  </ion-button>
-</ion-col>
+<ion-button 
+  class="keypad-button {small && 'small'}"
+  disabled={(!small || correct) && isDisabled}
+  on:click="{handleClick}"
+>
+  {#if remove}
+    <ion-icon name="backspace-outline"></ion-icon>
+  {:else if reset}
+    <ion-icon name="refresh-outline"></ion-icon>
+  {:else}
+    {value}
+  {/if}
+</ion-button>
 
 <style>
-  ion-col {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .keypadButton {
+  .keypad-button {
+    width: 100px;
+    height: 50px;
     --background: none;
     --box-shadow: none;
     --padding-start: 0;
@@ -43,7 +40,7 @@
     border: none;
   }
 
-  .smallKeypadButton {
+  .small {
     font-size: 1.4rem;
   }
 </style>

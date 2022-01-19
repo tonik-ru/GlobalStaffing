@@ -1,42 +1,74 @@
 <script>
+  import {createEventDispatcher} from 'svelte';
+
   import Keypad from '../common/Keypad.svelte';
+  import KeypadInputs from '../common/KeypadInputs.svelte';
+
+  export let value;
+  export let checked;
+
+  const dispatch = createEventDispatcher();
 
   let keypadValues = ['', '', '', '', '', ''];
   let activeIndex = 0;
-  let incorrect = false;
+  let inCorrect = false;
   let correct = false;
 
   const handleRemove = () => {
     activeIndex > 0 && activeIndex--;
     keypadValues[activeIndex] = '';
-    incorrect = false;
+    inCorrect = false;
     correct = false;
   }
 
   const handleClick = (index, value) => {
-    activeIndex = index + 1;
-    keypadValues[index] = value;
+    if (value === -1) {
+      activeIndex = 0;
+      inCorrect = false;
+      correct = false;
+      for(let i = 0; i < keypadValues.length; i++) {
+        keypadValues[i] = '';
+      }
+    } else {
+      activeIndex = index + 1;
+      keypadValues[index] = value;
+
+      if (activeIndex === keypadValues.length) {
+        dispatch("submit2FA");
+      }
+    }
   }
 
-  const closeModal = () => {}
+  const closeModal = () => {
+    dispatch("userLogoff");
+  }
 </script>
 
-<ion-content fullscreen>
+<div class="two-factor-verify-modal">
   <ion-button on:click="{closeModal}">
     <ion-icon slot="icon-only" name="close"></ion-icon>
   </ion-button>
-  <Keypad handleRemove={ handleRemove } handleClick={ handleClick } activeIndex={ activeIndex } amount={ keypadValues.length } correct={ correct } />
-</ion-content>
+  <KeypadInputs inCorrect={inCorrect} correct={correct} values={keypadValues} />
+  <Keypad handleRemove={handleRemove} handleClick={handleClick} activeIndex={activeIndex} amount={keypadValues.length} correct={correct} />
+</div>
 
 <style>
-  ion-icon {
-    color: white;
-  }
-  ion-content {
-    --background: rgba(0, 0, 0, 0.5);
+  .two-factor-verify-modal {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 1);
   }
   ion-button {
+    position: absolute;
     --background: none;
     --box-shadow: none;
+  }
+  ion-icon {
+    color: white;
   }
 </style>

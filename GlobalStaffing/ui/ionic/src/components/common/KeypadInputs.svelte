@@ -2,7 +2,6 @@
   import KeypadInput from "./KeypadInput.svelte";
 
   export let values;
-  export let activeIndex;
   export let inCorrect;
   export let correct;
 
@@ -18,11 +17,48 @@
   }
 </script>
 
-<ion-row class="justify-content-center {className}">
-  {#each values as value, index}
-    <KeypadInput correct={correct} inCorrect={inCorrect} isFilled={value !== "" ? true : false} isActive={index === activeIndex} value={value } />
-  {/each}
-</ion-row>
+<div class="keypad-inputs {className}">
+  <!-- svelte-ignore a11y-missing-attribute -->
+  <ion-img src="../../../src/assets/imgs/lock.png" />
+  <div class="enter-2fa-text">
+    Enter 2FA code
+  </div>
+  <div class="d-flex justify-content-center {className}">
+    {#each values as value}
+      <KeypadInput correct={correct} inCorrect={inCorrect} value={value } />
+    {/each}
+  </div>
+  <ion-item>
+    <ion-checkbox></ion-checkbox>
+    <ion-label>
+      Remember this device
+    </ion-label>
+  </ion-item>
+</div>
 
 <style>
+  .keypad-inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .enter-2fa-text {
+    font-size: 1rem;
+    color: white;
+  }
+  ion-img {
+    width: 40px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+  }
+  ion-item {
+    margin-top: 20px;
+    --background: transparent;
+    --inner-border-width: 0;
+  }
+  ion-label {
+    color: white !important;
+  }
 </style>
