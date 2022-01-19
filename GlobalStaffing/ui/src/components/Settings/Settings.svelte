@@ -6,8 +6,16 @@
   import Users from './Users.svelte';
   import Billing from './Billing.svelte';
   import { device } from '../../services/utilities/general';
+  import { onMount } from 'svelte';
+  import {Settings} from './services';
+
+  const coreSettings = new Settings;
 
   let activeComponent = 'Security'; 
+  
+  onMount(async() => {
+    await coreSettings.getSettingsData();
+  })
   
 </script>
 

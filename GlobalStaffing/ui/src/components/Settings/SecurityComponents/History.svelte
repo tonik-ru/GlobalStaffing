@@ -1,6 +1,9 @@
 <script lang="ts">
   import {Dropdown} from "../../../services/elements";
   import _ from '../../../services/utilities/languages';
+  import { SettingsInterface, Settings } from "../services";
+
+  const coreSettings = new Settings;
 
   </script>
   
@@ -9,7 +12,7 @@
     <p>pecify how long you would like to keep history of your payment transactions</p>
     
     <div class="col-6">
-      <Dropdown  size="lg" items={[
+      <Dropdown bind:selectedValue={$SettingsInterface.data.customer.historyDays}  size="lg" items={[
         {text: 'Keep All History', value: 0},
         {text: '1 Week', value: 7},
         {text: '1 Month', value: 30},

@@ -12,6 +12,7 @@ const SettingsMethods = {
   },
   data: {
     devices: [],
+    customer: {},
   }
 
 }
@@ -22,12 +23,27 @@ export const SettingsInterface = writable(clone(SettingsMethods));
 
 export class Settings {
 
+  getSettingsData = async () => {
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POSTJSON("getSettingsData", {});
+
+    if(response.ok){
+      let res =  await response.json();
+      _SettingsInterface.data.customer = res.customer;
+      
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+    }
+  }
+
   getEventLog = async () => {
-    const response = await fetch.POST("getEventLog");
+    const response = await fetch.POSTJSON("getEventLog", {});
     if(response.ok){
       let res =  await response.json();
       console.log(res);
     }
+    console.log(response)
 
   }
   getDevices = async () => {
