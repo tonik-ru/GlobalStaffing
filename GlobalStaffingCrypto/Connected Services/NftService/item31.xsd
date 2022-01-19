@@ -104,6 +104,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="ContractAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ContractTokenId" type="xs:long" />
+      <xs:element minOccurs="0" name="NftContract" type="tns:NftContractType" />
       <xs:element minOccurs="0" name="TokenId" type="xs:int" />
     </xs:sequence>
   </xs:complexType>

@@ -619,6 +619,9 @@ Namespace NftService
         Private ContractTokenIdField As Long
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NftContractField As NftService.NftContractType
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TokenIdField As Integer
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -653,6 +656,19 @@ Namespace NftService
                 If (Me.ContractTokenIdField.Equals(value) <> true) Then
                     Me.ContractTokenIdField = value
                     Me.RaisePropertyChanged("ContractTokenId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property NftContract() As NftService.NftContractType
+            Get
+                Return Me.NftContractField
+            End Get
+            Set
+                If (Me.NftContractField.Equals(value) <> true) Then
+                    Me.NftContractField = value
+                    Me.RaisePropertyChanged("NftContract")
                 End If
             End Set
         End Property
