@@ -1373,7 +1373,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function addTicket(<FromBody> req As AddTicketInput) As HttpResponseMessage
+    Public Function addTicket(<FromBody> req As Ticket) As HttpResponseMessage
         Return restTickets.AddTicket(Request, req)
     End Function
 #End Region

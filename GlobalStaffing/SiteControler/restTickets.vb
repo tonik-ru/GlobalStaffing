@@ -96,13 +96,15 @@ Public Class restTickets
         Return res
     End Function
 
-    Public Shared Function AddTicket(Request As HttpRequestMessage, req As AddTicketInput) As HttpResponseMessage
+    Public Shared Function AddTicket(Request As HttpRequestMessage, ticket As Ticket) As HttpResponseMessage
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+
         Dim sceList As sceAccount()
         Dim sceA As sceAccount
         Dim sceC As sceContact
         Try
             Dim r = New With {
-                .EmailAddress = req.email,
+                .EmailAddress = ActiveUser.Email,
                 .IncludeCustomFields = False
             }
             Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
@@ -117,13 +119,13 @@ Public Class restTickets
             sceC = sceA.Contacts.FirstOrDefault(Function(x) x.ID = sceA.PrimaryContactID)
         Else
             Dim newC = New sceContact With {.ID = -1,
-                                        .Email = req.email,
-                                        .FirstName = req.fname,
-                                        .LastName = req.lname,
+                                        .Email = ActiveUser.Email,
+                                        .FirstName = ActiveUser.Fname,
+                                        .LastName = ActiveUser.Lname,
                                         .Password = "guestCheckout!",
                                         .IsActive = True,
-                                        .Phone1 = req.phone,
-                                        .Phone1Country = req.phoneCountryCode
+                                        .Phone1 = ActiveUser.Mobile,
+                                        .Phone1Country = ActiveUser.MobileCountryCode
             }
             Dim newA = New sceAccount With {.ID = -1,
                                         .IsActive = True,
@@ -148,23 +150,23 @@ Public Class restTickets
             sceC = sceA.Contacts.First
         End If
 
-        Dim newT As New sceTicket With {.ID = req.ticket.id,
-                                        .status = If(req.ticket.id <= 0, 1, 4),
-                                        .Summary = req.ticket.summary,
+        Dim newT As New sceTicket With {.ID = ticket.id,
+                                        .status = If(ticket.id <= 0, 1, 4),
+                                        .Summary = ticket.summary,
                                         .AccountID = sceA.ID,
                                         .ContactID = sceC.ID,
-                                        .BoardID = req.ticket.boardID,
-                                        .TaskID = req.ticket.taskID,
+                                        .BoardID = ticket.boardID,
+                                        .TaskID = ticket.taskID,
                                         .StatusID = 1,
-                                        .PriorityID = req.ticket.prioirtyID,
+                                        .PriorityID = ticket.prioirtyID,
                                         .ProjectID = sceProjectID,
                                         .SourceID = 1,
-                                        .Attachments = req.ticket.attachments.Select(Function(x) New sceAttachment With {.id = x.id,
+                                        .Attachments = ticket.attachments.Select(Function(x) New sceAttachment With {.id = x.id,
                                                                                                                          .filename = x.filename,
                                                                                                                          .name = x.name,
                                                                                                                          .notes = x.notes,
                                                                                                                          .data = x.data}).ToArray,
-                                        .Notes = req.ticket.notes.Select(Function(x) New sceTicketNote With {.id = x.id,
+                                        .Notes = ticket.notes.Select(Function(x) New sceTicketNote With {.id = x.id,
                                                                                                              .note = x.note,
                                                                                                              .subject = x.subject,
                                                                                                              .type = 3,

@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1011,7 +1008,6 @@
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
     <Compile Include="Controller\Biz\Services\Nft\NftTokenService.vb" />
     <Compile Include="Controller\Objects\CoinFeeRate.vb" />
-    <Compile Include="Controller\Objects\Dto\AddTicketInput.vb" />
     <Compile Include="Controller\Objects\Dto\App.vb" />
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
     <Compile Include="Controller\Auth\SessionAuthAttribute.vb" />
