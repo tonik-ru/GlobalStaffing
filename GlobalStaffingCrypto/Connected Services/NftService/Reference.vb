@@ -518,19 +518,105 @@ Namespace NftService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ContractAddressField As String
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ContractTokenIdField As Long
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IsFinishedField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IsSuccessfulField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MintedTokenField As NftService.MintedTokenDto
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TaskIdField As Integer
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsFinished() As Boolean
+            Get
+                Return Me.IsFinishedField
+            End Get
+            Set
+                If (Me.IsFinishedField.Equals(value) <> true) Then
+                    Me.IsFinishedField = value
+                    Me.RaisePropertyChanged("IsFinished")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsSuccessful() As Boolean
+            Get
+                Return Me.IsSuccessfulField
+            End Get
+            Set
+                If (Me.IsSuccessfulField.Equals(value) <> true) Then
+                    Me.IsSuccessfulField = value
+                    Me.RaisePropertyChanged("IsSuccessful")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property MintedToken() As NftService.MintedTokenDto
+            Get
+                Return Me.MintedTokenField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.MintedTokenField, value) <> true) Then
+                    Me.MintedTokenField = value
+                    Me.RaisePropertyChanged("MintedToken")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TaskId() As Integer
+            Get
+                Return Me.TaskIdField
+            End Get
+            Set
+                If (Me.TaskIdField.Equals(value) <> true) Then
+                    Me.TaskIdField = value
+                    Me.RaisePropertyChanged("TaskId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="MintedTokenDto", [Namespace]:="http://schemas.datacontract.org/2004/07/NftService.Application.Models"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class MintedTokenDto
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ContractAddressField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ContractTokenIdField As Long
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TokenIdField As Integer
@@ -567,45 +653,6 @@ Namespace NftService
                 If (Me.ContractTokenIdField.Equals(value) <> true) Then
                     Me.ContractTokenIdField = value
                     Me.RaisePropertyChanged("ContractTokenId")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property IsFinished() As Boolean
-            Get
-                Return Me.IsFinishedField
-            End Get
-            Set
-                If (Me.IsFinishedField.Equals(value) <> true) Then
-                    Me.IsFinishedField = value
-                    Me.RaisePropertyChanged("IsFinished")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property IsSuccessful() As Boolean
-            Get
-                Return Me.IsSuccessfulField
-            End Get
-            Set
-                If (Me.IsSuccessfulField.Equals(value) <> true) Then
-                    Me.IsSuccessfulField = value
-                    Me.RaisePropertyChanged("IsSuccessful")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property TaskId() As Integer
-            Get
-                Return Me.TaskIdField
-            End Get
-            Set
-                If (Me.TaskIdField.Equals(value) <> true) Then
-                    Me.TaskIdField = value
-                    Me.RaisePropertyChanged("TaskId")
                 End If
             End Set
         End Property

@@ -93,15 +93,21 @@
   <xs:element name="MintTaskResult" nillable="true" type="tns:MintTaskResult" />
   <xs:complexType name="MintTaskStatusResult">
     <xs:sequence>
-      <xs:element minOccurs="0" name="ContractAddress" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="ContractTokenId" type="xs:long" />
       <xs:element minOccurs="0" name="IsFinished" type="xs:boolean" />
       <xs:element minOccurs="0" name="IsSuccessful" type="xs:boolean" />
+      <xs:element minOccurs="0" name="MintedToken" nillable="true" type="tns:MintedTokenDto" />
       <xs:element minOccurs="0" name="TaskId" type="xs:int" />
-      <xs:element minOccurs="0" name="TokenId" type="xs:int" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="MintTaskStatusResult" nillable="true" type="tns:MintTaskStatusResult" />
+  <xs:complexType name="MintedTokenDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ContractAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ContractTokenId" type="xs:long" />
+      <xs:element minOccurs="0" name="TokenId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MintedTokenDto" nillable="true" type="tns:MintedTokenDto" />
   <xs:complexType name="GetTokenDistributionRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="BlockNumber" type="xs:long" />
