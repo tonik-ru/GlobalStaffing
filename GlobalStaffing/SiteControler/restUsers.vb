@@ -438,7 +438,7 @@ Public Class restUsers
                     End If
 
                     If isCheckPhone AndAlso output.errors.Count = 0 Then
-                        Dim phoneInfo = siteKyc.GetPhoneNumberDetails(req.phoneCountry, req.phone)
+                        Dim phoneInfo = siteKyc.GetPhoneNumberDetails(req.phoneCountry, req.phone, "")
                         If phoneInfo.ErrorText <> "" Then
                             output.errors.Add(New DataItem() With {.ID = "critical", .Value = phoneInfo.ErrorText})
                         Else
@@ -511,7 +511,7 @@ Public Class restUsers
                                 Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
 
                             Else
-                                CreateNewCustomer(req.username, req.password, req.firstName, req.lastName, req.emailAddress, U.SecretQuestionsID, req.phoneCountry, req.phone, req.phoneDetails.CarrierName, True)
+                                CreateNewCustomer(req.username, req.password, req.firstName, req.lastName, req.emailAddress, U.SecretQuestionsID, req.phoneCountry, req.phone, req.phoneDetails.CarrierName, True, "")
                             End If
 
                             'clean up
@@ -565,7 +565,7 @@ Public Class restUsers
         Return res
     End Function
 
-    Public Shared Function CreateNewCustomer(Username As String, Password As String, FirstName As String, LastName As String, EmailAddress As String, SecretQuestionsID As String, PhoneCountry As String, PhoneNumber As String, PhoneCarrierName As String, VerificationComplete As Boolean) As siteUsers.NewCustomerInfo
+    Public Shared Function CreateNewCustomer(Username As String, Password As String, FirstName As String, LastName As String, EmailAddress As String, SecretQuestionsID As String, PhoneCountry As String, PhoneNumber As String, PhoneCarrierName As String, VerificationComplete As Boolean, ThemeUrl As String) As siteUsers.NewCustomerInfo
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         If String.IsNullOrWhiteSpace(FirstName) Then Throw New gsException("First Name cannot be blank")
@@ -577,7 +577,7 @@ Public Class restUsers
         If Len(Username) < 4 Then Throw New gsException("Username must be at least 4 characters long")
 
         If String.IsNullOrEmpty(PhoneCarrierName) Then
-            Dim phoneInfo = siteKyc.GetPhoneNumberDetails(PhoneCountry, PhoneNumber)
+            Dim phoneInfo = siteKyc.GetPhoneNumberDetails(PhoneCountry, PhoneNumber, ThemeUrl)
             If phoneInfo.ErrorText <> "" Then
                 Throw New gsException(phoneInfo.ErrorText)
             Else
@@ -620,7 +620,7 @@ Public Class restUsers
         End Try
         Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
 
-        Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, FirstName.Trim & " " & LastName.Trim, 0, 0, 0, "")
+        Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, FirstName.Trim & " " & LastName.Trim, 0, 0, 0, "", ThemeUrl)
         Return customerInfo
     End Function
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult

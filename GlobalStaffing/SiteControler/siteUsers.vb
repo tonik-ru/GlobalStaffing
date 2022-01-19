@@ -1368,7 +1368,7 @@ Public Class siteUsers
 
     End Function
 
-    Public Shared Function CreateNewCustomer(ServiceWallet As String, exchangeApiKey As String, exchangeSecretKey As String, UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String) As NewCustomerInfo
+    Public Shared Function CreateNewCustomer(ServiceWallet As String, exchangeApiKey As String, exchangeSecretKey As String, UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String, ThemeUrl As String) As NewCustomerInfo
         'WASNT MOVED TO REST YET
 
         Dim vault As New DataManager(Nothing) With {
@@ -1402,7 +1402,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@name", Name))
         params.Add(New SqlParameter("@activeStatus", 1))
         params.Add(New SqlParameter("@tierID", 1))
-        params.Add(New SqlParameter("@themeID", SessionBasket.CurrentTheme("").ID))
+        params.Add(New SqlParameter("@themeID", SessionBasket.CurrentTheme(ThemeUrl).ID))
         params.Add(New SqlParameter("@entryWallet", output.entryWallet.Address))
         params.Add(New SqlParameter("@privateKeyID", output.entryWallet.EncodedKey))
         params.Add(New SqlParameter("@serviceWallet", ServiceWallet))
@@ -1492,8 +1492,9 @@ Public Class siteUsers
         params.Add(New SqlParameter("@locked", 1))
         params.Add(New SqlParameter("@incomingTransfer", 1))
         params.Add(New SqlParameter("@anonymousType", 0))
-        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
-        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+        params.Add(New SqlParameter("@dangerScore", If(SessionBasket.Visitor Is Nothing, 0, SessionBasket.CurrentVisitor.DangerMgr.DangerScore)))
+        params.Add(New SqlParameter("@dangerScoreReason", If(SessionBasket.Visitor Is Nothing, 0, SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs)))
         DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
 
 

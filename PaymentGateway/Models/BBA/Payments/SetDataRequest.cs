@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace PaymentGateway.Models
+namespace PaymentGateway.Models.BBA.Payments
 {
     public class SetDataRequest
     {

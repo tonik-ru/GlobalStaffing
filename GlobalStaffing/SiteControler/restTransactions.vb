@@ -1,10 +1,10 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Web.Script.Serialization
+Imports GlobalStaffing
 
 Public Class restTransactions
-    Private Shared Function LoadInvoices(id As Integer, publicID As String) As List(Of InvoiceV2)
-        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+    Private Shared Function LoadInvoices(id As Integer, publicID As String, Customer As Customer) As List(Of InvoiceV2)
         Dim publicInvoiceID As String = ""
 
         If publicID <> "" Then
@@ -14,14 +14,13 @@ Public Class restTransactions
             End If
         End If
 
-        If ActiveCustomer Is Nothing AndAlso publicInvoiceID = "" Then
+        If Customer Is Nothing AndAlso publicInvoiceID = "" Then
             Throw New gsException("Data missing")
         End If
 
-
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
-        If ActiveCustomer IsNot Nothing Then params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        If Customer IsNot Nothing Then params.Add(New SqlParameter("@customerID", Customer.ID))
         If id > 0 Then params.Add(New SqlParameter("@id", id))
         If publicInvoiceID <> "" Then params.Add(New SqlParameter("@publicID", publicInvoiceID))
 
@@ -39,7 +38,7 @@ Public Class restTransactions
         Dim invoices As New List(Of InvoiceV2)
 
         For Each R As DataRow In DS.Tables("Invoice").Rows
-            Dim x As New InvoiceV2(R, ActiveCustomer, (id > 0 OrElse publicInvoiceID <> ""))
+            Dim x As New InvoiceV2(R, Customer, (id > 0 OrElse publicInvoiceID <> ""))
             x.publicInvoiceID = "" 'don't send it to the client
             'If x.paymentMethods IsNot Nothing Then
 
@@ -62,24 +61,8 @@ Public Class restTransactions
     End Function
 
     Public Shared Function GetInvoices(Request As HttpRequestMessage, req As GetInvoicesInput) As HttpResponseMessage
-        Dim id As Integer = req.id '  Val(ReqParams("id"))
-        Dim details As Boolean = req.details ' Val(ReqParams("details"))
-
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim output As New GetInvoicesResult
-        Dim invoices As New List(Of InvoiceV2)
-
-        If id = -1 Then
-            invoices.Add(New InvoiceV2(True))
-        Else
-            invoices = LoadInvoices(id, req.publicID)
-        End If
-
-        If details Then
-            output.accounts = ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView2(x, ActiveCustomer)).ToList
-            output.recipient = SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList
-        End If
-        output.invoices = invoices
+        Dim output As GetInvoicesResult = GetInvoices(ActiveCustomer, req)
 
         'Dim js As New Script.Serialization.JavaScriptSerializer()
         'js.RecursionLimit = 500
@@ -87,6 +70,27 @@ Public Class restTransactions
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
+    End Function
+
+    Public Shared Function GetInvoices(customer As Customer, req As GetInvoicesInput) As GetInvoicesResult
+        Dim id As Integer = req.id '  Val(ReqParams("id"))
+        Dim details As Boolean = req.details ' Val(ReqParams("details"))
+
+        Dim output As New GetInvoicesResult
+        Dim invoices As New List(Of InvoiceV2)
+
+        If id = -1 Then
+            invoices.Add(New InvoiceV2(True))
+        Else
+            invoices = LoadInvoices(id, req.publicID, customer)
+        End If
+
+        If details Then
+            output.accounts = customer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView2(x, customer)).ToList
+            output.recipient = SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList
+        End If
+        output.invoices = invoices
+        Return output
     End Function
 
     'Public Shared Function GetInvoiceV2(Request As HttpRequestMessage, req As GetInvoicesInput) As HttpResponseMessage
@@ -105,6 +109,14 @@ Public Class restTransactions
     'End Function
 
     Public Shared Function SaveInvoice(Request As HttpRequestMessage, Invoice As InvoiceV2) As HttpResponseMessage
+        Dim output As SaveInvoiceResult = SaveInvoice(Invoice)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveInvoice(Invoice As InvoiceV2) As SaveInvoiceResult
         'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim params As New List(Of SqlParameter)
@@ -195,7 +207,8 @@ Public Class restTransactions
 
                         Invoice.items.Remove(item)
                     ElseIf item.status <> eStatus.Invalid AndAlso item.status <> eStatus.Existing Then
-                        item.price = siteCommon.ConvertStringToNumber(Web.HttpContext.Current.Request, item.price, True)
+                        Dim itmPrice As Double
+                        item.price = if(Double.TryParse(item.price, itmPrice), item.price, siteCommon.ConvertStringToNumber(Web.HttpContext.Current.Request, item.price, True))
                         params = New List(Of SqlParameter)
                         params.Add(New SqlParameter("@id", item.id))
                         params.Add(New SqlParameter("@invoiceID", Invoice.id))
@@ -251,20 +264,17 @@ Public Class restTransactions
             '        Next
             '    End If
         End If
-
         Dim output As New SaveInvoiceResult
         output.errors = errors
         output.invoice = If(Invoice.status <> eStatus.Deleted, Invoice, Nothing)
-        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
-        Return res
+
+        Return output
     End Function
 
-    Public Shared Function RequestInvoicePayment(Request As HttpRequestMessage, req As RequestInvoicePaymentInput) As HttpResponseMessage
-        Dim inv = LoadInvoices(0, req.publicID)(0)
-        Dim errors As New List(Of DataItem)
 
-        If inv.totalValue < req.amountFiat OrElse req.amountFiat <= 0 Then
+    Public Shared Function RequestInvoicePayment(customer As Customer, invoiceId As Integer, publicId As String, amountFiat As Decimal) As List(Of InvoiceCoin)
+        Dim inv = LoadInvoices(invoiceId, publicId, customer)(0)
+        If inv.totalValue < amountFiat OrElse amountFiat <= 0 Then
             Throw New gsException("Invalid Amount")
         End If
 
@@ -288,7 +298,7 @@ Public Class restTransactions
             .IntermediateWallets = Nothing,
             .Output = New ExchangeService.AssetOutput With {
                             .Amount = New ExchangeService.AssetAmount With {
-                                .Amount = req.amountFiat,
+                                .Amount = amountFiat,
                                 .Asset = New ExchangeService.AssetInfo With {
                                     .Asset = ExchangeService.Asset.USDC,
                                     .ContractAddress = ""
@@ -388,14 +398,26 @@ Public Class restTransactions
                         })
         Next
 
+        Return output
+    End Function
+
+    Public Shared Function RequestInvoicePayment(Request As HttpRequestMessage, req As RequestInvoicePaymentInput) As HttpResponseMessage
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As List(Of InvoiceCoin) = RequestInvoicePayment(ActiveCustomer, 0, req.publicID, req.amountFiat)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
-
     End Function
 
     Public Shared Function SaveSelectedInvoicePayment(Request As HttpRequestMessage, req As SaveSelectedInvoicePaymentInput) As HttpResponseMessage
+        SaveSelectedInvoicePayment(req)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Sub SaveSelectedInvoicePayment(req As SaveSelectedInvoicePaymentInput)
         Dim publicInvoiceID As String = ""
 
         If req.publicID <> "" Then
@@ -414,10 +436,7 @@ Public Class restTransactions
         params.Add(New SqlParameter("@network", req.network))
         params.Add(New SqlParameter("@walletAddress", req.walletAddress))
         DB.ExecuteDT(CN, "spSaveInvoiceSelectedPaymentMethod", params.ToArray)
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Return res
-    End Function
+    End Sub
 
     Public Shared Function GetTransactions(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
         If req.recentOnly OrElse req.walletAddress <> "" Then

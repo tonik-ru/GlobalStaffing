@@ -12,5 +12,6 @@
         public string ErrorMsg { get; set; }
 
         public string WyreAccount { get; set; }
+        public string ThemeUrl { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace PaymentGateway.Models
+﻿namespace PaymentGateway.Models.BBA.Invoices
 {
     public class SaveInvoicePaymentResponse : BaseResponse
     {

@@ -1,9 +1,7 @@
-﻿using PaymentGateway.Extensions.Attributes;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using GS = GlobalStaffing;
 
-namespace PaymentGateway.Models
+namespace PaymentGateway.Models.BBA.Invoices
 {
     public class SaveInvoiceRequest
     {
@@ -38,21 +36,6 @@ namespace PaymentGateway.Models
         [StringLength(50, MinimumLength = 1)]
         public string PostalCode { get; set; }
 
-        public DebitCard Card { get; set; }
-
-        [Required]
-        [ValidationDate]
-        public DateTime DueDate { get; set; }
-
-        [Required]
-        [ValidationDate]
-        public DateTime InvoiceDate { get; set; }
-
-        [Required]
-        [ValidationDate]
-        public DateTime ExpirationDate { get; set; }
-
-        [Required]
-        public List<InvoiceItem> Items { get; set; }
+        public GS.InvoiceV2 Invoice { get; set; }
     }
 }

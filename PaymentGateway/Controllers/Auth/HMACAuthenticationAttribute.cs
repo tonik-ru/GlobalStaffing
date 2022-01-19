@@ -92,6 +92,7 @@ namespace PaymentGateway.Controllers.Auth
                 identity.AddClaim(new Claim("Coin", userInfo.Coin ?? ""));
                 identity.AddClaim(new Claim("FiatCode", userInfo.FiatCode ?? ""));
                 identity.AddClaim(new Claim("WyreAccount", userInfo.WyreAccount ?? ""));
+                identity.AddClaim(new Claim("ThemeUrl", userInfo.ThemeUrl ?? ""));
 
                 var cp = new GenericPrincipal(identity, null);
                 context.Principal = cp;

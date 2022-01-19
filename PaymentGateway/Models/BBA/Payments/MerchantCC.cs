@@ -1,6 +1,6 @@
 ﻿using System.Data;
 
-namespace PaymentGateway.Models
+namespace PaymentGateway.Models.BBA.Payments
 {
     public class MerchantCC
     {

@@ -1,26 +1,13 @@
-﻿using System;
-using System.Configuration;
+﻿using System.Configuration;
 using System.Data;
 
-namespace PaymentGateway.Models
+namespace PaymentGateway.Models.BBA.Payments
 {
-    public class ClientCCOrder
+    public class MerchantData
     {
-        public void PopulateClientCCOrder(DataRow dataRow)
+        public void PopulateMerchantData(DataRow dataRow)
         {
-            Id = dataRow.Field<int>("id");
-            CustomerID = dataRow.Field<int?>("customerID");
-            CreateDate = dataRow.Field<DateTime?>("createDate");
-            OrderID = dataRow.Field<string>("orderID");
-
-            ConfirmStatus = dataRow.Field<byte?>("confirmStatus");
-            ConfirmReason = dataRow.Field<string>("confirmReason");
-            ConfirmDate = dataRow.Field<DateTime?>("confirmDate");
-
-            OrderStatus = dataRow.Field<string>("status");
-            TransferID = dataRow.Field<string>("transferID");
-
-            Amount = dataRow.Field<decimal?>("amount");
+            ClientID = $"{dataRow.Field<int>("id")}.{dataRow.Field<int>("ccID")}";
             Email = dataRow.Field<string>("email");
             FirstName = dataRow.Field<string>("firstName");
             LastName = dataRow.Field<string>("lastName");
@@ -31,6 +18,17 @@ namespace PaymentGateway.Models
             PostalCode = dataRow.Field<string>("postalCode");
             CountryCode = dataRow.Field<string>("countryCode");
             Phone = dataRow.Field<string>("phone");
+
+            Brand = dataRow.Field<string>("brand");
+            Type = dataRow.Field<string>("type");
+            Category = dataRow.Field<string>("category");
+            CurrencyCode = dataRow.Field<string>("currencyCode");
+            Issuer = dataRow.Field<string>("issuer");
+            IssuerWebsite = dataRow.Field<string>("issuerWebsite");
+            IssuerPhone = dataRow.Field<string>("issuerPhone");
+            IsCommercial = dataRow.Field<bool?>("commercial");
+            IsPrepaid = dataRow.Field<bool?>("prepaid");
+            IsPrepaid = dataRow.Field<bool?>("prepaid");
 
             var vault = new VaultClient.DataManager(null)
             {
@@ -49,17 +47,7 @@ namespace PaymentGateway.Models
             };
         }
 
-
-        public int Id { get; set; }
-        public int? CustomerID { get; set; }
-        public DateTime? CreateDate { get; set; }
-        public string OrderID { get; set; }
-        public byte? ConfirmStatus { get; set; }
-        public string ConfirmReason { get; set; }
-        public DateTime? ConfirmDate { get; set; }
-        public string OrderStatus { get; set; }
-        public string TransferID { get; set; }
-        public decimal? Amount { get; set; }
+        public string ClientID { get; set; }
         public string Email { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
@@ -71,5 +59,14 @@ namespace PaymentGateway.Models
         public string CountryCode { get; set; }
         public string Phone { get; set; }
         public DebitCard Card { get; set; }
+        public string Brand { get; set; }
+        public string Type { get; set; }
+        public string Category { get; set; }
+        public string CurrencyCode { get; set; }
+        public string Issuer { get; set; }
+        public string IssuerWebsite { get; set; }
+        public string IssuerPhone { get; set; }
+        public bool? IsCommercial { get; set; }
+        public bool? IsPrepaid { get; set; }
     }
 }
