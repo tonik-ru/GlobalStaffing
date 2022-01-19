@@ -1,8 +1,9 @@
 ﻿Public Class MintNFTInput
-    Public Property Owners As List(Of NFTOwner)
-    Public Property Assets As List(Of NFTAsset)
-    Public Property LegalAgreementPDF As Byte()
-    Public Property Name As String
+    Public Property owners As List(Of NFTOwner)
+    Public Property assets As List(Of NFTAsset)
+    Public Property legalAgreementPDF As Byte()
+    Public Property name As String
+    Public Property nftType As Models.eNftContractType
 End Class
 
 Public Class NFTOwner

@@ -640,6 +640,7 @@ Public Class restUsers
         If req.LegalAgreementPDF Is Nothing OrElse req.LegalAgreementPDF.Length = 0 Then
             Throw New gsException("Agreement is required")
         End If
+
         params.Add(New SqlParameter("@serialNumbers", Join(req.Assets.Select(Function(x) x.SerialNumber).ToArray, ",")))
         Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
         dsNFT.Tables(0).TableName = "nft"
@@ -713,7 +714,8 @@ Public Class restUsers
             params.Clear()
             params.Add(New SqlParameter("@id", -1))
             params.Add(New SqlParameter("@depostAppID", appID))
-            params.Add(New SqlParameter("@name", req.Name))
+            params.Add(New SqlParameter("@type", req.nftType))
+            params.Add(New SqlParameter("@name", req.name))
             params.Add(New SqlParameter("@details", xmlString))
             DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
 
@@ -793,7 +795,7 @@ Public Class restUsers
         Dim nft As New Models.MintNftRequestData
         nft.ContractDate = Now
         nft.ExternalId = output.nftID
-        nft.NftContract = Models.eNftContractType.WattumMiningMachine
+        nft.NftContract = req.nftType
         nft.SerialNumbers = req.Assets.Select(Function(x) New Models.MintTaskSerialNumber With {.SerialNumber = x.SerialNumber}).ToList
         nft.TokenDistributions = output.owners.Select(Function(x) New Models.MintTaskTokenDistribution With {.Address = x.storageAddress, .Shares = x.ownership}).ToList
         nft.WaitForResult = True
@@ -804,8 +806,9 @@ Public Class restUsers
         params.Clear()
         params.Add(New SqlParameter("@id", output.nftID))
         params.Add(New SqlParameter("@mintTaskID", nftRes.TaskId))
-        params.Add(New SqlParameter("@tokenID", nftRes2.ContractTokenId))
-        params.Add(New SqlParameter("@tokentAddress", nftRes2.ContractAddress))
+        params.Add(New SqlParameter("@tokenID", nftRes2.MintedToken.TokenId))
+        params.Add(New SqlParameter("@contractTokenID", nftRes2.MintedToken.ContractTokenId))
+        params.Add(New SqlParameter("@contractAddress", nftRes2.MintedToken.ContractAddress))
         DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
 
 
