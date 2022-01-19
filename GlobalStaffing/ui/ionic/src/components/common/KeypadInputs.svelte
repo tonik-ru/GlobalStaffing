@@ -6,9 +6,19 @@
   export let inCorrect;
   export let correct;
 
+  let className = '';
+
+  $: {
+    className = correct ? 'correct' : inCorrect ? 'inCorrect' : '';
+    if (inCorrect) {
+      setTimeout(() => {
+        className = '';
+      }, 1000);
+    }
+  }
 </script>
 
-<ion-row class="ion-justify-content-center">
+<ion-row class="justify-content-center {className}">
   {#each values as value, index}
     <KeypadInput correct={correct} inCorrect={inCorrect} isFilled={value !== "" ? true : false} isActive={index === activeIndex} value={value } />
   {/each}
