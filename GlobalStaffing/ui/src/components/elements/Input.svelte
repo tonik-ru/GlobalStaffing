@@ -11,7 +11,7 @@
 
     import {accountLocale} from '../../services/utilities/stores'
     import _ from '../../services/utilities/languages';
-    import { onDestroy, onMount } from 'svelte';
+    import { afterUpdate, beforeUpdate, onDestroy, onMount } from 'svelte';
     import { Regex } from "../../services/utilities/regex";
     import { Label } from "../../services/elements";
     import { FormatString } from '../../services/utilities/format';
@@ -51,6 +51,22 @@
     const setType = (node) => {
         node.type = type;
     };
+
+    // checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
+    let hadErrorState = false;
+    beforeUpdate(()=> {
+        if (ref && ref.classList.contains("error")) {
+            hadErrorState = true;
+        }
+    });
+    afterUpdate(()=> {
+        if (hadErrorState) {
+            errorHandler();
+            hadErrorState = false;
+        }
+    })
+
+
     /* DATE TYPE - IMPORT CALENDAR */
     let isDate = false;
     let tinyDatePicker = null;
@@ -142,22 +158,26 @@
             }
             clearTimeout(fixTmr);
             fixTmr = setTimeout(()=>  {
-                if (!value) {
-                    error = true;
-                } else if (type == "email") {
-                    error = !Regex.Email().test(value);
-                } else if (type == "password") {
-                    error = !Regex.Password().test(value);
-                    if (error) {
-                        errorMessage = _.GetError("strongPassword");
-                    }
-                }else {
-                    error = false;
-                }
+                errorHandler();
             },time);
         }
     }
     
+    const errorHandler = () => {
+        if (!value) {
+            error = true;
+        } else if (type == "email") {
+            error = !Regex.Email().test(value);
+        } else if (type == "password") {
+            error = !Regex.Password().test(value);
+            if (error) {
+                errorMessage = _.GetError("strongPassword");
+            }
+        } else {
+            error = false;
+        }
+    }
+
     function formatFix() {
         clearTimeout(fixTmr);
         fixTmr = setTimeout(()=>  {

@@ -27,7 +27,7 @@
     import { fade, fly } from 'svelte/transition';
     import {expoOut} from 'svelte/easing';
     import {getContext} from 'svelte'
-    import { onDestroy } from 'svelte';
+    import { onDestroy, beforeUpdate, afterUpdate } from 'svelte';
     import { createEventDispatcher } from 'svelte';
     import {device,arraysEqual} from '../../services/utilities/general'
     import {Search} from '../../services/elements'
@@ -368,16 +368,7 @@
                     open = false;
                     destroyScrollBar();
     
-                    if ( required != undefined && (!selectedValue || selectedValue == "-1")) {
-                        if (forceDefault.length > 0) {
-                            let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? false : true;
-                            error = hasValueof0;
-                        } else {
-                            error = true;
-                        } 
-                    } else {
-                        error = false;
-                    }
+                    errorHandler();
                 },50);
             }
         } catch(ex){console.log(ex);
@@ -491,6 +482,33 @@
         // selectedValue = "";
         // selectedValue2 = "";
     });
+
+    // checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
+    let hadErrorState = false;
+    beforeUpdate(()=> {
+        if (ref && ref.classList.contains("error")) {
+            hadErrorState = true;
+        }
+    });
+    afterUpdate(()=> {
+        if (hadErrorState) {
+            errorHandler();
+            hadErrorState = false;
+        }
+    })
+
+    const errorHandler = () => {
+        if ( required != undefined && (!selectedValue || selectedValue == "-1")) {
+            if (forceDefault.length > 0) {
+                let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? false : true;
+                error = hasValueof0;
+            } else {
+                error = true;
+            } 
+        } else {
+            error = false;
+        }
+    }
 
     function ddAnimate(node, params) {
         let type = $device.mobile ? fly(node, {y: 200, duration:600 , easing:expoOut, opacity:1}) : fade(node, {duration:250 , easing:expoOut})

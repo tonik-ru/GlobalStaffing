@@ -1,7 +1,6 @@
 <script lang="ts">
-	import fetch from '../../services/utilities/fetch';
 	import _ from '../../services/utilities/languages';
-	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler, Link} from './../../services/elements'
+	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler, CustomValidator} from './../../services/elements'
 	import {getCountries, getStates} from '../../services/misc/getCountriesStates'
 	import { createEventDispatcher, onMount } from 'svelte';
 	import Dropzone from "svelte-file-dropzone";
@@ -257,6 +256,7 @@
 						<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
 						<div class="row mb-1">
 							<div class="col-12 col-md-6">
+								<CustomValidator selected={$KYCInterface.objects.businessDocuments && $KYCInterface.objects.businessDocuments.accepted ? true : false}  />
 								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,5)}>
 									<div class="p-2 d-flex gap-2 align-items-center ns ni">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
@@ -266,9 +266,20 @@
 								{#if $KYCInterface.objects.businessDocuments}
 									<ol>
 									{#each $KYCInterface.objects.businessDocuments.accepted as item, i}
-										<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
-											<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i, 5)} />
-										</li>
+										{#if item.Value2}
+											<li class="d-flex align-items-center justify-content-between gap-2">
+												<span class="text-muted">{item.Value2}</span>
+												{#if item.Value3 == "True"}
+													<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
+												{:else}
+													<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+												{/if}
+											</li>
+										{:else}
+											<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
+												<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i, 5)} />
+											</li>
+										{/if}
 									{/each}
 									</ol>
 								{/if}
@@ -282,6 +293,7 @@
 						<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
 						<div class="row mb-3">
 							<div class="col-12 col-md-6">
+								<CustomValidator selected={$KYCInterface.objects.EINDocument && $KYCInterface.objects.EINDocument.accepted ? true : false}  />
 								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,4)}>
 									<div class="p-2 d-flex gap-2 align-items-center ns ni">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
@@ -291,9 +303,20 @@
 								{#if $KYCInterface.objects.EINDocument}
 									<ol>
 									{#each $KYCInterface.objects.EINDocument.accepted as item, i}
-										<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
-											<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i, 4)} />
-										</li>
+										{#if item.Value2}
+											<li class="d-flex align-items-center justify-content-between gap-2">
+												<span class="text-muted">{item.Value2}</span>
+												{#if item.Value3 == "True"}
+													<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
+												{:else}
+													<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+												{/if}
+											</li>
+										{:else}
+											<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
+												<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i, 5)} />
+											</li>
+										{/if}
 									{/each}
 									</ol>
 								{/if}
@@ -315,7 +338,7 @@
 					</div>
 					
 					<Button text="Continue" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={()=>core.saveKYC()} />
-					<Button text="Force Upload" kind="warning round" size="lg" className="AlignCenter" onClick={()=>core.saveKYC()} />
+					<!-- <Button text="Force Upload" kind="warning round" size="lg" className="AlignCenter" onClick={()=>core.saveKYC()} /> -->
 
 					</div>
 					

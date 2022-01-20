@@ -27,6 +27,7 @@ import Daterange from './../components/elements/Daterange.svelte';
 import BottomSheet from './../components/elements/BottomSheet.svelte';
 import WalletAddress from './../components/elements/WalletAddress.svelte';
 import ModalHandler from '../components/modals/modalHandler.svelte'
+import CustomValidator from './../components/elements/CustomValidator.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -66,5 +67,6 @@ export {
     Daterange,
     BottomSheet,
     WalletAddress,
-    ModalHandler
+    ModalHandler,
+    CustomValidator
 };

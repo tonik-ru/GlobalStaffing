@@ -79,6 +79,13 @@ export function Validate(parent) {
                             valid = false;
                             continue;
                         }
+                    } else if (el.classList.contains("bbCustomValidator") && (!el["ariaDisabled"] || el["ariaDisabled"] == "false")) { // CUSTOM VALIDATOR
+                        if (!el["ariaSelected"] || el["ariaSelected"] == "false") {
+                            el.classList.add("error");
+                            el.nextElementSibling.classList.add("error");
+                            valid = false;
+                            continue;
+                        }
                     }
 
                 }

@@ -711,7 +711,10 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .row.med > .col, .row.med > div[class*='col'] { padding-left: 6px; padding-right: 6px; }
 .row.med > .row { margin-left: -12px; margin-right: -12px; }
 
-.form-control.error, .form-select.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error { outline-width: 2px; outline-color: var(--color-danger); outline-offset: -2px; outline-style: solid; border-radius: var(--border-radius); }
+.form-control.error, .form-select.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error {
+  outline-width: 2px; outline-color: var(--color-danger); outline-offset: -2px; outline-style: solid; border-radius: var(--border-radius);
+}
+.dropzone.error {outline-width: 2px !important; outline-color: var(--color-danger) !important; outline-offset: -2px !important; outline-style: solid !important; border-radius: var(--border-radius) !important;}
 .form-control.small-text, .form-select.small-text { font-size:13px;}
 
 /*.fg:last-of-type { margin-bottom:0;}*/

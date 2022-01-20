@@ -998,7 +998,7 @@ Public Class restUsers
 
             Dim doc As New KYCdoc With {.ID = (KYC.Documents.Count + 1) * -1,
                                             .typeID = docType,
-                                            .filename = filename}
+                                            .Filename = filename}
             doc.SetImage(m_Bytes)
             doc.IsDirty = False
 

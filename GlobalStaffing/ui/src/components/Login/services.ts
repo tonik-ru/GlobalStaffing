@@ -685,23 +685,21 @@ export class KYC {
 		// upload business documents before submitting kyc form if business kyc
 		if (_KYCInterface.objects.businessDocuments || _KYCInterface.objects.EINDocument) {
 			
-			if (_KYCInterface.objects.businessDocuments && _KYCInterface.objects.businessDocuments.accepted) {
+			if (_KYCInterface.objects.businessDocuments && _KYCInterface.objects.businessDocuments.accepted &&  _KYCInterface.objects.businessDocuments.accepted.FILES) {
 				for (let i = 0; i < _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files.length; i++) {
 					let data = await new FormData();
 					data.append('file', _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files[i]);
 					data.append('type', "5");
 					const upload = await fetch.POSTFILE("SaveKYCdoc",data);
-					console.log(upload);
 				}
 			}
 
-			if (_KYCInterface.objects.EINDocument && _KYCInterface.objects.EINDocument.accepted) {
+			if (_KYCInterface.objects.EINDocument && _KYCInterface.objects.EINDocument.accepted && _KYCInterface.objects.EINDocument.accepted.FILES) {
 				for (let i = 0; i < _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files.length; i++) {
 					let data = await new FormData();
 					data.append('file', _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files[i]);
 					data.append('type', "4");
 					const upload = await fetch.POSTFILE("SaveKYCdoc",data);
-					console.log(upload);
 
 				}
 			}
@@ -757,11 +755,41 @@ export class KYC {
 		const _KYCInterface = get(KYCInterface);
 		if (step == 1) {
 			_KYCInterface.states.activeStep = "information";
+			await this.checkDocuments(_KYCInterface);
+
 		} else if (step == 2) {
 			_KYCInterface.states.activeStep = "identity";
 			setTimeout(()=> {
 				this.launchWebSdk(_KYCInterface.objects.kycData.sumSubFlow);
 			},200)
+		}
+	}
+
+	checkDocuments = async (data) => {
+		let kycData = data.objects.kycData;
+		if (kycData && kycData.documents) {
+
+			let businessDocs = [];
+			let einDocs = [];
+			for ( let doc of kycData.documents) {
+				if (doc.Value == "5") {
+					businessDocs.push(doc);
+				} else if (doc.Value == "4") {
+					einDocs.push(doc);
+				}
+			}
+
+			if (businessDocs.length > 0) {
+				data.objects.businessDocuments = {accepted: businessDocs}
+			}
+			if (einDocs.length > 0) {
+				data.objects.EINDocument = {accepted: einDocs}
+			}
+			console.log(businessDocs)
+			console.log(einDocs)
+
+			KYCInterface.update(value => value = data);
+
 		}
 	}
 
@@ -819,6 +847,13 @@ export class KYC {
 			accepted: undefined,
 			rejected: undefined
 		}
+	
+		if (type == 5 &&  _KYCInterface.objects.businessDocuments &&  _KYCInterface.objects.businessDocuments.accepted) {
+			files.accepted = _KYCInterface.objects.businessDocuments.accepted
+		} else if (type == 4 &&  _KYCInterface.objects.EINDocument &&  _KYCInterface.objects.EINDocument.accepted) {
+			files.accepted = _KYCInterface.objects.EINDocument.accepted
+		}
+
 		if (files && files.accepted) {
 			files.accepted = [...files.accepted, ...acceptedFiles];
 		} else {
@@ -831,7 +866,7 @@ export class KYC {
 			} else {
 				f = ev.event.target.files;
 			}
-			files.accepted.FILES = event.detail;
+			files.accepted.FILES = event.detail; // WILL ONLY UPLOAD IF "FILES" OBJECT IS ADDED
 		}
 
 		if (files && files.rejected) {
