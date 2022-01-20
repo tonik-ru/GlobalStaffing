@@ -105,7 +105,7 @@
       formData.status = '2'; // status for new added user
       await coreSettings.inviteUser(formData);
     }else if(modalName === 'EditUserModal') {
-      // await coreSettings.updateUser(formData);
+      await coreSettings.inviteUser(formData);
     } 
     else if(modalName === 'PasswordChangeModal') {
       await coreSettings.changePassword(formData);
@@ -149,11 +149,11 @@
               <td>{user.lastName}</td>
               <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowTransfer? 'checkmark-round' : ''}" /></td>
               <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowProfiles? 'checkmark-round' : ''}" /></td>
-              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowProfiles? 'checkmark-round' : ''}" /></td>
               <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowRecipient? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowInvoices? 'checkmark-round' : ''}" /></td>
               <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowUsers? 'checkmark-round' : ''}" /></td>
               <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowDepositSchedule? 'checkmark-round' : ''}" /></td>
-              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowInvoices? 'checkmark-round' : ''}" /></td>
+              <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowInternalInvoices? 'checkmark-round' : ''}" /></td>
               <td class="action">
                 <Context items={[
                   {text: "Edit", onClick: () => editUser(user) },
@@ -193,8 +193,8 @@
               </td>
               <td class="action">
                 <Context items={[
-                  {text: "Email Invite", value: 1 },
-                  {text: "Remove", onClick: () => coreSettings.removeInvite(user.id) },
+                  {text: "Email Invite", onClick: () => coreSettings.emailInvite(user.id) },
+                  {text: "Remove", onClick: () => coreSettings.removeInvite(user) },
                 ]} />
               </td>
             </tr>

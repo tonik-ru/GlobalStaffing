@@ -6,6 +6,10 @@ import { UpdateStore } from '../../services/utilities/stores'
 const updateStore = new UpdateStore;
 const SettingsMethods = {
   states: {
+    deviceInvalidated: false,
+    userRemoved: false,
+    emailInvite: false,
+
   },
   objects: {
       modal : undefined
@@ -139,7 +143,7 @@ export class UserSettings {
     if(response.ok) {
       let res = await response.json();
       _SettingsInterface.data.users = res;
-      
+      console.log(res)
       updateStore.store = SettingsInterface;
       updateStore.value = _SettingsInterface;
       updateStore.update();
@@ -148,9 +152,31 @@ export class UserSettings {
     }
   }
 
-  removeInvite = async (userID) => {
-    const response = await fetch.POST("usersRemopve", {id: userID, arg1: "invite"});
+  emailInvite = async (userID) => {
+    const _SettingsInterface = get(SettingsInterface);
+
+    const response = await fetch.POSTJSON("usersSendInvite", {inviteID: userID});
+    if(response.ok) {      
+      _SettingsInterface.states.emailInvite = true;
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+      // no need to return anything, just update the store and show a modal
+    }
+  }
+
+  removeInvite = async (user) => {
+    user.status = 4; // for delete
+    user.deleteAll = true;
+
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POSTJSON("SaveUser", {user: user, authentication: {} });
     if(response.ok) {
+      _SettingsInterface.states.userRemoved = true;
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+
       this.getUsers();
     }
   }
@@ -198,6 +224,7 @@ export class UserSettings {
     }
     console.log(response)
   }
+
   invalidateDevice = async () => {
     const response = await fetch.POSTJSON("usersInvalidateDevice", {})
     if(response.ok) {
