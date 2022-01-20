@@ -547,7 +547,7 @@ Public Class ConsistencyCheckingHandler
             Else
                 es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
             End If
-            If Not String.IsNullOrEmpty(T.fromWalletBB) Then
+            If Not String.IsNullOrEmpty(T.fromWalletBB) OrElse Not String.IsNullOrEmpty(T.txIDBB) Then
                 'BB with FinalDestination=false sends to Exchange service and then service withdraw toCoin to destination
                 'bb lock transaction
                 If String.IsNullOrEmpty(T.txIDBB) Then
@@ -634,32 +634,39 @@ Public Class ConsistencyCheckingHandler
                     End If
                 End If
             Else
-                'send fromCoin to exchange service and then service withdraw toCoin to destination
-                Dim det = T.Details.FirstOrDefault(Function(x) Not x.isGas _
-                                                    AndAlso x.fromCoinCode.ToLower = path.fromCoin.CoinCode.ToLower _
-                                                    AndAlso x.Network.ToLower = path.fromCoin.Network.ToLower _
-                                                    AndAlso (x.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))) = T.fromAmount - If(path.fromCoin.isBtcBlockchain OrElse path.fromCoin.isEthBlockchain AndAlso path.fromCoin.CoinCode.ToLower = "eth", x.GasUsed, 0) _
-                                                    AndAlso x.toWallet.EnsureHexPrefix.ToLower = es.DepositAddress.EnsureHexPrefix.ToLower)
-                If det Is Nothing Then Throw New Exception("Transaction details not found")
-                d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, path.fromCoin).ConfigureAwait(False)
-                If d Is Nothing Then Throw New Exception("Transaction not found in blockchain: " & det.txID)
-                If es.DepositAddress.EnsureHexPrefix.ToLower <> d.To.EnsureHexPrefix.ToLower Then Info(T, "Wrong deposit address: " & d.To)
-                'If d.To.EnsureHexPrefix.ToLower <> det.toWallet.EnsureHexPrefix.ToLower Then Info(T, "Wrong deposit address in details: " & det.toWallet)
-                If det.fromCoinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong fromCoinCode in details: " & det.fromCoinCode)
-                If d.coinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong fromCoinCode in blockchain: " & d.coinCode)
-                If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount - If(path.fromCoin.isBtcBlockchain, d.gasUsedBtc, If(path.fromCoin.isEthBlockchain AndAlso path.fromCoin.CoinCode.ToLower = "eth", d.gasUsedEth, 0)) Then Info(T, "Wrong amount in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
-                If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong transaction status: " & d.ConfirmStatus.ToString)
-                ' check withdrawal
-                Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-                If P.Type = eDestinationProfileType.Wallet Then
-                    If path.toCoin.isbbEthBlockchain Then
-                        path.toCoin = CoinList.FindCoin(T.toCoinCode, T.Network)
+                If T.toAddress.StartsWith("DebitCard:") = False Then
+                    'send fromCoin to exchange service and then service withdraw toCoin to destination
+                    Dim det = T.Details.FirstOrDefault(Function(x) Not x.isGas _
+                                                        AndAlso x.fromCoinCode.ToLower = path.fromCoin.CoinCode.ToLower _
+                                                        AndAlso x.Network.ToLower = path.fromCoin.Network.ToLower _
+                                                        AndAlso (x.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))) = T.fromAmount - If(path.fromCoin.isBtcBlockchain OrElse path.fromCoin.isEthBlockchain AndAlso path.fromCoin.CoinCode.ToLower = "eth", x.GasUsed, 0) _
+                                                        AndAlso x.toWallet.EnsureHexPrefix.ToLower = es.DepositAddress?.EnsureHexPrefix.ToLower)
+                    If det Is Nothing Then Throw New Exception("Transaction details not found")
+                    d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, path.fromCoin).ConfigureAwait(False)
+                    If d Is Nothing Then Throw New Exception("Transaction not found in blockchain: " & det.txID)
+                    If es.DepositAddress.EnsureHexPrefix.ToLower <> d.To.EnsureHexPrefix.ToLower Then Info(T, "Wrong deposit address: " & d.To)
+                    'If d.To.EnsureHexPrefix.ToLower <> det.toWallet.EnsureHexPrefix.ToLower Then Info(T, "Wrong deposit address in details: " & det.toWallet)
+                    If det.fromCoinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong fromCoinCode in details: " & det.fromCoinCode)
+                    If d.coinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong fromCoinCode in blockchain: " & d.coinCode)
+                    If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount - If(path.fromCoin.isBtcBlockchain, d.gasUsedBtc, If(path.fromCoin.isEthBlockchain AndAlso path.fromCoin.CoinCode.ToLower = "eth", d.gasUsedEth, 0)) Then Info(T, "Wrong amount in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                    If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong transaction status: " & d.ConfirmStatus.ToString)
+                    ' check withdrawal
+                    Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+                    If P.Type = eDestinationProfileType.Wallet Then
+                        If path.toCoin.isbbEthBlockchain Then
+                            path.toCoin = CoinList.FindCoin(T.toCoinCode, T.Network)
+                        End If
+                        d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, path.toCoin).ConfigureAwait(False)
+                        If d Is Nothing Then Throw New Exception("Withdrawal transaction not found in blockchain: " & T.txID)
+                        If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong withdrawal address: " & d.To)
+                        If d.coinCode.ToLower <> path.toCoin.CoinCode.ToLower Then Info(T, "Wrong withdrawal coin code: " & d.coinCode)
+                        If CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong withdrawal amount: " & (CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
                     End If
-                    d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, path.toCoin).ConfigureAwait(False)
-                    If d Is Nothing Then Throw New Exception("Withdrawal transaction not found in blockchain: " & T.txID)
-                    If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong withdrawal address: " & d.To)
-                    If d.coinCode.ToLower <> path.toCoin.CoinCode.ToLower Then Info(T, "Wrong withdrawal coin code: " & d.coinCode)
-                    If CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong withdrawal amount: " & (CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+                Else
+                    If String.IsNullOrEmpty(es.txID) Then
+                        Info(T, "Bitpay transaction hash is empty")
+                    End If
+                    'TODO 
                 End If
             End If
         ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
