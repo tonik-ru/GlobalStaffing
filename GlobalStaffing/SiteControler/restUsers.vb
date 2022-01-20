@@ -1283,7 +1283,7 @@ Public Class restUsers
             output.authontication = auth
         End If
 
-        If errors.Count = 0 Then
+        If errors.Count = 0 AndAlso output.authontication.success Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             If U.status = eStatus.NewAdded Then
