@@ -6,7 +6,8 @@
   import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
   import {UserSettings} from './services';
   import { FormatString } from '../../services/utilities/format';
-
+  import { CUSTOM_DOMAIN } from '../../services/utilities/urls';
+  
   let coreSettings = new UserSettings;
   let tableHeaders = [
     'Username',
@@ -47,6 +48,8 @@
     emailAddress: '',
     firstName: '', 
     lastName: '',
+    inviteExpireMin: 15,
+    status: '',
   };
   
   onMount(async() => {
@@ -65,7 +68,8 @@
       id: user.id,
       emailAddress: user.emailAddress,
       firstName: user.firstName, 
-      lastName: user.lastName,
+      lastName: user.lastName,    
+      inviteExpireMin: user.inviteExpireMin,
       allowTransfer: user.allowTransfer,
       allowProfiles: user.allowProfiles,
       allowInternalInvoices: user.allowInternalInvoices, 
@@ -73,6 +77,7 @@
       allowUser: user.allowUsers,
       allowDepositSchedule: user.allowDepositSchedule,
       allowInvoices: user.allowInvoices,
+      status: user.status,
     };
     modalName = 'EditUserModal';
     modalTitle = 'Edit User';
@@ -97,6 +102,7 @@
 
   const submitModal = async () => {
     if(modalName === 'inviteUserModal') {
+      formData.status = '2'; // status for new added user
       await coreSettings.inviteUser(formData);
     }else if(modalName === 'EditUserModal') {
       // await coreSettings.updateUser(formData);
@@ -182,7 +188,9 @@
               <td class="pl25">{item.firstName}</td>
               <td>{item.lastName}</td>
               <td>{FormatString.Date(item.createDate) }</td>
-              <td>{item.inviteLink}</td>
+              <td>
+                <Input size="sm" type="text" readonly value="{CUSTOM_DOMAIN}/login?invite={item.inviteData}" />
+              </td>
               <td class="action">
                 <Context items={[
                   {text: "Email Invite", value: 1 },

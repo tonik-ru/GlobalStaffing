@@ -173,7 +173,7 @@ export class UserSettings {
   inviteUser = async (userData) => {
     
     // const response = await fetch.POST("usersSendInvite", userData)
-    const response = await fetch.POSTJSON("SaveUser", {user: userData})
+    const response = await fetch.POSTJSON("SaveUser", {user: userData, authentication: {} })
     if(response.ok) {
       let res = await response.json();
       return res;

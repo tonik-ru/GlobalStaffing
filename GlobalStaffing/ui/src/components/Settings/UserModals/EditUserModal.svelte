@@ -37,7 +37,7 @@
     <Label text="Invite Expires After:" className="align-middle"/>
   </div>
   <div class="col-8">
-    <Dropdown items={expires} disabled={formData.id ? true : false} />
+    <Dropdown items={expires} disabled={formData.id ? true : false} bind:selectedValue={formData.inviteExpireMin}/>
   </div>
 </div>  
 <hr>
