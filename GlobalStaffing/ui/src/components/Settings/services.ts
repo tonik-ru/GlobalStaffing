@@ -12,6 +12,10 @@ const SettingsMethods = {
   },
   data: {
     devices: [],
+    users: {
+      users: [],
+      invites: []
+    },
     customer: {},
     activities: [],
   }
@@ -129,11 +133,25 @@ export class Settings {
 
 export class UserSettings {
   getUsers = async () => {
+    const _SettingsInterface = get(SettingsInterface);
+
     const response = await fetch.POSTJSON("getUsers", {users: true, invites: true});
     if(response.ok) {
       let res = await response.json();
-      console.log(res)
+      _SettingsInterface.data.users = res;
+      
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+      
       return res;
+    }
+  }
+
+  removeInvite = async (userID) => {
+    const response = await fetch.POST("usersRemopve", {id: userID, arg1: "invite"});
+    if(response.ok) {
+      this.getUsers();
     }
   }
 

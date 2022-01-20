@@ -4,7 +4,7 @@
   import EditUserModal from './UserModals/EditUserModal.svelte';
   import RestrictPayeesModal from './UserModals/RestrictPayeesModal.svelte';
   import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
-  import {UserSettings} from './services';
+  import {UserSettings, SettingsInterface} from './services';
   import { FormatString } from '../../services/utilities/format';
   import { CUSTOM_DOMAIN } from '../../services/utilities/urls';
   
@@ -21,7 +21,7 @@
     'Deposits',
     'Invoices'
   ];
-  let usersData;
+  
   let openModal = false;
   let modalName;
   let modalTitle = '';
@@ -53,7 +53,7 @@
   };
   
   onMount(async() => {
-    usersData = await coreSettings.getUsers();
+    await coreSettings.getUsers();
   });
 
   const inviteUser = () => {
@@ -113,7 +113,7 @@
       // await coreSettings.restrictPayees(formData);
     }
     openModal = false;
-    usersData = await coreSettings.getUsers();
+    await coreSettings.getUsers();
 
   }
 </script>
@@ -141,8 +141,8 @@
       </thead>
   
       <tbody>
-        {#if usersData && usersData.users}
-          {#each usersData.users as user}
+        {#if $SettingsInterface && $SettingsInterface.data.users}
+          {#each $SettingsInterface.data.users.users as user}
             <tr class="gridRow">
               <td class="pl25">{user.username}</td>
               <td>{user.firstName}</td>
@@ -169,7 +169,7 @@
     </Table>
   <!-- </div> -->
 
-  {#if usersData && usersData.invites}
+  {#if $SettingsInterface && $SettingsInterface.data.users.invites}
     <h5 class="p30">Pending User Invites</h5>
     <Table tiny id="invitesTable" mobileColumnsIndex="0,1">
       <thead>
@@ -183,18 +183,18 @@
       </thead>
 
       <tbody>
-          {#each usersData.invites as item}
+          {#each $SettingsInterface && $SettingsInterface.data.users.invites as user}
             <tr class="gridRow">
-              <td class="pl25">{item.firstName}</td>
-              <td>{item.lastName}</td>
-              <td>{FormatString.Date(item.createDate) }</td>
+              <td class="pl25">{user.firstName}</td>
+              <td>{user.lastName}</td>
+              <td>{FormatString.Date(user.createDate) }</td>
               <td>
-                <Input size="sm" type="text" readonly value="{CUSTOM_DOMAIN}/login?invite={item.inviteData}" />
+                <Input size="sm" type="text" readonly value="{CUSTOM_DOMAIN}/login?invite={user.inviteData}" />
               </td>
               <td class="action">
                 <Context items={[
                   {text: "Email Invite", value: 1 },
-                  {text: "Remove", value: 1,  },
+                  {text: "Remove", onClick: () => coreSettings.removeInvite(user.id) },
                 ]} />
               </td>
             </tr>
