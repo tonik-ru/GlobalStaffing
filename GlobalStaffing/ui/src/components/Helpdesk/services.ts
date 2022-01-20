@@ -7,7 +7,7 @@ const updateStore = new UpdateStore;
 
 const HelpdeskMethods = {
     states: {
-        loadingTickets : false
+        loadingTickets: false
     },
     objects: {
         tickets : [],
@@ -25,7 +25,7 @@ export class Helpdesk {
         if (response.ok) {
             let tickets = await response.json();
             console.log(tickets);
-            
+                
             updateStore.store = HelpdeskInterface;
             updateStore.object = "objects";
             updateStore.key = "tickets";

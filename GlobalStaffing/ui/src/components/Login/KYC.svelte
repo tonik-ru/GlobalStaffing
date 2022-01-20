@@ -63,35 +63,6 @@
 		dispatch("complete");
 	}
 
-	let files = {
-		accepted: [],
-		rejected: []
-	};
-
-	const handleFilesSelect = async (e) => {
-		const { acceptedFiles, fileRejections } = e.detail;
-		files.accepted = [...files.accepted, ...acceptedFiles];
-		files.rejected = [...files.rejected, ...fileRejections];
-		//uploadFiles(acceptedFiles)
-
-		let data = await new FormData();
-		let getFiles = e.detail.event.target.files;
-		
-		for (let i = 0; i < getFiles.length; i++) {
-			data.append('file', getFiles[i]);
-			data.append('type', "bank statements");
-		}
-
-		const upload = await fetch.POSTFILE("SaveKYCdoc",data);
-		console.log(upload);
-		
-	}
-
-	const handleRemoveFile = (e, index) => {
-		files.accepted.splice(index, 1);
-		files.accepted = [...files.accepted];
-	}
-
 	console.log($KYCInterface)
 
 </script>
@@ -278,77 +249,62 @@
 					<hr class="my-5">
 
 					{#if $KYCInterface.objects.kycData.kycMode != "user"}
-						<h6 class="mb-1 mt-5">Business Verification</h6>
-						<p class="mb-4">All documents are required. Please provide the reason for not submitting any of the documents.</p>
+						<h6 class="mb-1 mt-5">Company Formation Documentation</h6>
+						<p class="mb-2">We are looking for the document you were issues when your company was formed in the US.</p>
 						
+						<span class="fs80 text-muted mb-3 db w100">E.g. Articles of Incorporation / Articles of Organization / Assumed Name Certificate / Certificate of Good Standing / Other Business Documentation / Trust Agreement / Certificate of Formation</span>
+
 						<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
-						<div class="row">
+						<div class="row mb-1">
 							<div class="col-12 col-md-6">
-								<h6 class="mb-3 fs100">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={handleFilesSelect}>
+								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,5)}>
 									<div class="p-2 d-flex gap-2 align-items-center">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
 										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
 									</div>
 								</Dropzone>
-								<ol>
-								{#each files.accepted as item, i}
-									<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
-										<Button icon="trash-o" kind="danger" size="xs" onClick={e => handleRemoveFile(e, i)} />
-									</li>
-								{/each}
-								</ol>
+								{#if $KYCInterface.objects.businessDocuments}
+									<ol>
+									{#each $KYCInterface.objects.businessDocuments.accepted as item, i}
+										<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
+											<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i, 5)} />
+										</li>
+									{/each}
+									</ol>
+								{/if}
 							</div>
-							<!-- <div class="col-12 col-md-6">
-								<h6 class="mb-3 fs100">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" on:drop={handleFilesSelect}>
-									<div class="p-2 d-flex gap-2 align-items-center">
-										<SvgIcon icon="upload" className="text-default" size="sm" />
-										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
-									</div>
-								</Dropzone>
-								<ol>
-								{#each files.accepted as item}
-									<li>{item.name}</li>
-								{/each}
-								</ol>
-							</div>
-							<div class="col-12 col-md-6">
-								<h6 class="mb-3 fs100">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" on:drop={handleFilesSelect}>
-									<div class="p-2 d-flex gap-2 align-items-center">
-										<SvgIcon icon="upload" className="text-default" size="sm" />
-										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
-									</div>
-								</Dropzone>
-								<ol>
-								{#each files.accepted as item}
-									<li>{item.name}</li>
-								{/each}
-								</ol>
-							</div>
-							<div class="col-12 col-md-6">
-								<h6 class="mb-3 fs100">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" on:drop={handleFilesSelect}>
-									<div class="p-2 d-flex gap-2 align-items-center">
-										<SvgIcon icon="upload" className="text-default" size="sm" />
-										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
-									</div>
-								</Dropzone>
-								<ol>
-								{#each files.accepted as item}
-									<li>{item.name}</li>
-								{/each}
-								</ol>
-							</div> -->
+							
 						</div>
 
-						<Input label="Note" size="lg" />
+						<h6 class="mb-3 mt-4">EIN Verification Letter</h6>
+						<p class="mb-3">We'll accept these IRS documents: Form CP 575, a 147c letter, an IRS-returned SS-4, or a screenshot of the IRS website with your EIN in it.</p>
+						
+						<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
+						<div class="row mb-3">
+							<div class="col-12 col-md-6">
+								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,4)}>
+									<div class="p-2 d-flex gap-2 align-items-center">
+										<SvgIcon icon="upload" className="text-default" size="sm" />
+										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
+									</div>
+								</Dropzone>
+								{#if $KYCInterface.objects.EINDocument}
+									<ol>
+									{#each $KYCInterface.objects.EINDocument.accepted as item, i}
+										<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
+											<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i, 4)} />
+										</li>
+									{/each}
+									</ol>
+								{/if}
+							</div>
+							
+						</div>
 
 						<hr class="my-5">
 					{/if}
 
-					<h6 class="mb-4 mt-0">Electronic Signature</h6>
+					<h6 class="mb-4 mt-5">Electronic Signature</h6>
 					<div class="row g-3">
 						<div class="col-12">
 							<Input required label={_.GetLabel("Full Name")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.electronicSignature1} />
@@ -359,6 +315,7 @@
 					</div>
 					
 					<Button text="Continue" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={()=>core.saveKYC()} />
+					<Button text="Force Upload" kind="warning round" size="lg" className="AlignCenter" onClick={()=>core.saveKYC()} />
 
 					</div>
 					

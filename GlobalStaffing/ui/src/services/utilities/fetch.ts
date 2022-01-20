@@ -200,6 +200,12 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
     }
     let run = await fetch(actionName, config);
     if (!run.ok) {
+        if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith("application/json")) {
+            console.error("Server did not return application/json object");
+            fullPageLoader(false);
+            return
+        };
+
         let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
         if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
             let rt = await refreshToken();
@@ -217,14 +223,27 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
                 // rerun initial fetch with new sid
                 run = await runFetch(actionName, config, silent);
             }
-        } else if (error && error.Message && error.Message.toLowerCase() == 'session expired') {
-            redirectToLogin();
+        } else if (error) {
+            sessionErrorsHandler(error);
         }
     }
     if (!silent) {
         fullPageLoader(false);
     }
     return run
+}
+
+const sessionErrorsHandler = (error) => {
+    if (!error) return;
+
+    if (error.Message) {
+        if (error.Message.toLowerCase() == 'session expired') {
+            redirectToLogin();
+        } else if (error.Message.toLowerCase() == 'account kyc block') {
+            redirectToLogin();
+        }
+    }
+
 }
 
 const redirectToLogin = () => {

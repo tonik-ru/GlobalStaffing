@@ -662,7 +662,10 @@ export const KYCMethods = {
         kycDataNew: undefined,
 		kycLookup: undefined,
         error: undefined,
-        modal: undefined,
+		modal: undefined,
+		businessDocuments: undefined,
+		EINDocument: undefined,
+		files: undefined,
     }
 }
 export const KYCInterface = writable(clone(KYCMethods));
@@ -678,6 +681,36 @@ export class KYC {
 		if (_KYCInterface.objects.kycDataNew) {
 			this.passObj = _KYCInterface.objects.kycDataNew;
 		}
+		
+		// upload business documents before submitting kyc form if business kyc
+		if (_KYCInterface.objects.businessDocuments || _KYCInterface.objects.EINDocument) {
+			let data = await new FormData();
+			let getFiles = []//event.detail.event.target.files;
+			
+			if (_KYCInterface.objects.businessDocuments && _KYCInterface.objects.businessDocuments.accepted) {
+				for (let i = 0; i < _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files.length; i++) {
+					data.append('file', _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files[i]);
+					data.append('type', "5");
+				}
+			}
+
+			if (_KYCInterface.objects.EINDocument && _KYCInterface.objects.EINDocument.accepted) {
+				for (let i = 0; i < _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files.length; i++) {
+					data.append('file', _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files[i]);
+					data.append('type', "4");
+				}
+			}
+			const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+			console.log(upload);
+
+			// for (let i = 0; i < getFiles.length; i++) {
+			// 	data.append('file', getFiles[i]);
+			// 	data.append('type', type);
+			// }
+			
+		}
+
+		return
 
 		const response = await fetch.POSTJSON("saveKYC", this.passObj);
 		if (response.ok) {
@@ -771,6 +804,61 @@ export class KYC {
 				}).build()
 			snsWebSdkInstance.launch('#sumSubPanel');
 		}
+	}
+
+
+	handleFilesSelect = async (event, type) => {
+		const _KYCInterface = get(KYCInterface);
+		const { acceptedFiles, fileRejections } = event.detail;
+		
+		let files = {
+			accepted: undefined,
+			rejected: undefined
+		}
+		if (files && files.accepted) {
+			files.accepted = [...files.accepted, ...acceptedFiles];
+		} else {
+			files.accepted = [...acceptedFiles];
+		}
+		if (files.accepted) {
+			files.accepted.FILES = event.detail;
+		}
+
+		if (files && files.rejected) {
+			files.rejected = [...files.rejected, ...fileRejections];
+		} else { 
+			files.rejected = [...fileRejections];
+		}
+		//uploadFiles(acceptedFiles)
+
+		//const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+		//console.log(upload);
+		
+		if (type == 5) {
+			_KYCInterface.objects.businessDocuments = files;
+		} else {
+			_KYCInterface.objects.EINDocument = files;
+		}
+
+		console.log(_KYCInterface);
+		KYCInterface.update(value => value = _KYCInterface);
+		
+	}
+
+	handleRemoveFile = (e, index, type) => {
+		const _KYCInterface = get(KYCInterface);
+		let files = type == 5 ? _KYCInterface.objects.businessDocuments : _KYCInterface.objects.EINDocument
+
+		files.accepted.splice(index, 1);
+		files.accepted = [...files.accepted];
+
+		if (type == 5) {
+			_KYCInterface.objects.businessDocuments = files;
+		} else {
+			_KYCInterface.objects.EINDocument = files;
+		}
+
+		KYCInterface.update(value => value = _KYCInterface);
 	}
 
 }
