@@ -44,7 +44,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
     data-cache={isProduction ? "86400" : "disabled"}
     data-src="{_source}{icon}.svg"
     data-unique-ids="disabled"
-    data-css-scoping="disabled"
+    data-css-scoping="enabled"
     fill={fill ? fill : "currentColor"}
     class="{iconAlign} {typeof size == "string" ? size : ""} {className}"
     style={typeof size == "number" ? `width:${size}px;max-height:${size}px;` : undefined}
@@ -59,7 +59,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
       data-cache={isProduction ? "86400" : "disabled"}
       data-src="{_source}{icon}.svg"
       data-unique-ids="disabled"
-      data-css-scoping="disabled"
+      data-css-scoping="enabled"
       fill={fill ? fill : "currentColor"}
       class="{iconAlign} {typeof size == "string" ? size : ""} {className}"
       style={typeof size == "number" ? `width:${size}px;max-height:${size}px;` : undefined}
