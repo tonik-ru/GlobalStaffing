@@ -464,7 +464,7 @@ Public Class kycView1
         Me.publicBusiness = kyc.PublicBusiness
         Me.beneficialOwners = kyc.BeneficialOwners
         Me.operatingAddress = kyc.OperatingAddress
-        Me.documents = kyc.Documents.Select(Function(x) New DataItem With {.ID = x.ID, .Value = x.typeID}).ToList
+        Me.documents = kyc.Documents.Select(Function(x) New DataItem With {.ID = x.ID, .Value = x.typeID, .Value2 = x.Filename, .Value3 = x.Verified}).ToList
 
         Me.userID = kyc.UserID
         Me.customerID = kyc.CustomerID
@@ -519,7 +519,7 @@ Public Class kycView1
         out.publicBusiness = Me.publicBusiness
         out.beneficialOwners = Me.beneficialOwners
         out.operatingAddress = Me.operatingAddress
-        out.Documents = Me.documents.Select(Function(x) New KYCdoc With {.ID = x.ID, .typeID = x.Value}).ToList
+        out.Documents = Me.documents.Select(Function(x) New KYCdoc With {.ID = x.ID, .typeID = x.Value, .Filename = x.Value2, .Verified = x.Value3}).ToList
 
         out.userID = Me.userID
         out.customerID = Me.customerID

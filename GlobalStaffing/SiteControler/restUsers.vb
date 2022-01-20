@@ -998,13 +998,13 @@ Public Class restUsers
 
             Dim doc As New KYCdoc With {.ID = (KYC.Documents.Count + 1) * -1,
                                             .typeID = docType,
-                                            .Filename = filename}
+                                            .filename = filename}
             doc.SetImage(m_Bytes)
             doc.IsDirty = False
 
             KYC.Documents.Add(doc)
 
-            'IO.File.Delete(file.LocalFileName)
+            'IO.File.Delete(file.LocalFileName) 'file is locked by another processs
         Next
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
