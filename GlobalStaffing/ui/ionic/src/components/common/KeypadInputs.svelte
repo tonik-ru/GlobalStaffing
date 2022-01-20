@@ -4,8 +4,13 @@
   export let values;
   export let inCorrect;
   export let correct;
+  export let checked;
 
   let className = '';
+
+  const checkBoxChange = (event) => {
+    checked = event.detail.checked;
+  };
 
   $: {
     className = correct ? 'correct' : inCorrect ? 'inCorrect' : '';
@@ -29,7 +34,7 @@
     {/each}
   </div>
   <ion-item>
-    <ion-checkbox></ion-checkbox>
+    <ion-checkbox checked="{checked}" on:ionChange="{checkBoxChange}"></ion-checkbox>
     <ion-label>
       Remember this device
     </ion-label>

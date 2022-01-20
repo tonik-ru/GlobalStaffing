@@ -42,13 +42,16 @@
   const closeModal = () => {
     dispatch("userLogoff");
   }
+
+  $: value = keypadValues.join("");
+
 </script>
 
 <div class="two-factor-verify-modal">
   <ion-button on:click="{closeModal}">
     <ion-icon slot="icon-only" name="close"></ion-icon>
   </ion-button>
-  <KeypadInputs inCorrect={inCorrect} correct={correct} values={keypadValues} />
+  <KeypadInputs inCorrect={inCorrect} correct={correct} values={keypadValues} bind:checked={checked} />
   <Keypad handleRemove={handleRemove} handleClick={handleClick} activeIndex={activeIndex} amount={keypadValues.length} correct={correct} />
 </div>
 

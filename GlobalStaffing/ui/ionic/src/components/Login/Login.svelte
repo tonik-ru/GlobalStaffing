@@ -147,25 +147,7 @@
 
 			<!-- 2FA -->
 			{#if $LoginInterface.objects.loginObj && $LoginInterface.states.enter2fa}
-				<div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
-					<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
-					<hr class="w100 m0 p0"/>
-					<div class="w100 p30">
-						<h6 class="AlignCenter">Enter Your Token</h6>
-						<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
-						<div class="_2faTokenB AlignCenter dt">
-							<div class="d-flex justify-content-center mb-3 align-items-stretch">
-								<Input type="number" selectAll autocomplete="off" placeholder="Your Token" size="xl" componentClass="btr0 bbr0 text-center" bind:value={core.user2FACode} autoFocus className="w50" onKeyUp={(e)=> {e.key == "Enter" ? ()=>core.submit2FA() : undefined}} />
-								<Button text="Login" size="xl" className="btl0 bbl0" onClick={()=>core.submit2FA()} />
-							</div>
-							<div class="d-flex align-items-center justify-content-center mmt-2">
-								<Checkbox text="Remember this device" className="mmt-2" bind:checked={core.rememberDevice}  />
-							</div>
-						</div>
-					</div>
-				</div>
 				<TwoFactorVerifyModal bind:value={core.user2FACode} bind:checked={core.rememberDevice} on:submit2FA={() => core.submit2FA()} on:userLogoff={() => userLogoff()} />
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={()=>userLogoff()} />
 			{/if}
 			{#if $LoginInterface.objects.loginObj && $LoginInterface.states.create2fa}
 				<div class="_2faCreate d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
