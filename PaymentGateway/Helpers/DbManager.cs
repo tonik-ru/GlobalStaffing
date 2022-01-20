@@ -159,56 +159,6 @@ namespace PaymentGateway.Helpers
             return DB.ExecuteDT(CN, "SpSaveMerchantData", sqlParams.ToArray());
         }
 
-        public static DataTable SaveInvoice(int invoiceId, int customerId, string publicInvoiceId, int? addressId = null, double? exchangeFee = null, double? networkFee = null,
-            double? discount = null, string shipping = null, double? tax = null, string memo = null, int? invoiceType = null, DateTime? dueDate = null,
-            DateTime? invoiceDate = null, DateTime? expirationDate = null, int? toAccountId = null)
-        {
-            var sqlParams = new List<SqlParameter>();
-            sqlParams.Add(new SqlParameter("@id", invoiceId));
-            sqlParams.Add(new SqlParameter("@customerID", customerId));
-
-            if (addressId != null) sqlParams.Add(new SqlParameter("@addressID", addressId));
-            if (exchangeFee != null) sqlParams.Add(new SqlParameter("@exchangeFee", exchangeFee));
-            if (networkFee != null) sqlParams.Add(new SqlParameter("@networkFee", networkFee));
-            if (discount != null) sqlParams.Add(new SqlParameter("@discount", discount));
-            if (shipping != null) sqlParams.Add(new SqlParameter("@shipping", shipping));
-            if (tax != null) sqlParams.Add(new SqlParameter("@tax", tax));
-            if (!string.IsNullOrEmpty(memo)) sqlParams.Add(new SqlParameter("@memo", memo));
-            if (invoiceType != null) sqlParams.Add(new SqlParameter("@InvoiceType", invoiceType)); // 1
-            if (dueDate != null) sqlParams.Add(new SqlParameter("@dueDate", dueDate));
-            if (invoiceDate != null) sqlParams.Add(new SqlParameter("@invoiceDate", invoiceDate));
-            if (expirationDate != null) sqlParams.Add(new SqlParameter("@expirationDate", expirationDate));
-            if (toAccountId != null) sqlParams.Add(new SqlParameter("@toAccountID", toAccountId)); // который я нашёл в бд
-            if (publicInvoiceId != null) sqlParams.Add(new SqlParameter("@publicInvoiceID", publicInvoiceId));
-
-            return DB.ExecuteDT(CN, "spSaveInvoice", sqlParams.ToArray());
-        }
-
-        public static DataTable SaveInvoice(int invoiceId, int customerId, int taskId, int deletePaymentMethods)
-        {
-            var sqlParams = new List<SqlParameter>();
-            sqlParams.Add(new SqlParameter("@id", invoiceId));
-            sqlParams.Add(new SqlParameter("@customerID", customerId));
-            sqlParams.Add(new SqlParameter("@taskID", taskId));
-            sqlParams.Add(new SqlParameter("@deletePaymentMethods", deletePaymentMethods));
-
-            return DB.ExecuteDT(CN, "spSaveInvoice", sqlParams.ToArray());
-        }
-
-        public static DataTable SaveInvoiceLine(int itemId, int invoiceID, string description, int qty, string note,
-            double price)
-        {
-            var sqlParams = new List<SqlParameter>();
-            sqlParams.Add(new SqlParameter("@id", itemId));
-            sqlParams.Add(new SqlParameter("@invoiceID", invoiceID));
-            sqlParams.Add(new SqlParameter("@description", description));
-            sqlParams.Add(new SqlParameter("@qty", qty));
-            sqlParams.Add(new SqlParameter("@note", note));
-            sqlParams.Add(new SqlParameter("@amountFiat", price * qty));
-
-            return DB.ExecuteDT(CN, "spSaveInvoiceLine", sqlParams.ToArray());
-        }
-
         public static DataTable GetAddresses(int customerId)
         {
             var sqlParams = new List<SqlParameter>();
@@ -244,52 +194,6 @@ namespace PaymentGateway.Helpers
             sqlParams.Add(new SqlParameter("@customerID", customerId));
 
             return DB.ExecuteDT(CN, "spGetCustomerPrimaryAccount", sqlParams.ToArray()).Rows[0].Field<int>("id");
-        }
-
-        public static DataSet GetInvoiceForPayment(int? customerId, int invoiceId, string publicInvoiceID)
-        {
-            var sqlParams = new List<SqlParameter>();
-
-            if (customerId != null) sqlParams.Add(new SqlParameter("@customerID", customerId));
-            if (invoiceId > 0) sqlParams.Add(new SqlParameter("@id", invoiceId));
-            if (!string.IsNullOrEmpty(publicInvoiceID)) sqlParams.Add(new SqlParameter("@publicID", publicInvoiceID));
-
-            var ds = DB.ExecuteDS(CN, "spGetInvoiceForPayment", sqlParams.ToArray());
-            ds.Tables[0].TableName = "Invoice";
-            ds.Tables[1].TableName = "Item";
-            ds.Tables[2].TableName = "Method";
-            ds.Tables[3].TableName = "Payment";
-            ds.Tables[4].TableName = "Customer";
-            ds.Relations.Add(new DataRelation("Items", ds.Tables["Invoice"].Columns["id"], ds.Tables["Item"].Columns["invoiceID"]));
-            ds.Relations.Add(new DataRelation("Methods", ds.Tables["Invoice"].Columns["id"], ds.Tables["Method"].Columns["invoiceID"]));
-            ds.Relations.Add(new DataRelation("Payments", ds.Tables["Invoice"].Columns["id"], ds.Tables["Payment"].Columns["externalPrivateInvoiceID"]));
-            ds.Relations.Add(new DataRelation("Customer", ds.Tables["Customer"].Columns["id"], ds.Tables["Invoice"].Columns["customerID"]));
-
-            return ds;
-        }
-
-        public static DataTable SaveInvoicePaymentMethod(int paymentId, int invoiceId, string coinCode, string network, decimal exactAmount)
-        {
-            var sqlParams = new List<SqlParameter>();
-
-            sqlParams.Add(new SqlParameter("@id", paymentId));
-            sqlParams.Add(new SqlParameter("@invoiceID", invoiceId));
-            sqlParams.Add(new SqlParameter("@coinCode", coinCode));
-            sqlParams.Add(new SqlParameter("@network", network));
-            sqlParams.Add(new SqlParameter("@amount", exactAmount));
-
-            return DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", sqlParams.ToArray());
-        }
-
-        public static void SaveInvoiceSelectedPaymentMethod(string publicInvoiceId, string coinCode, string network)
-        {
-            var sqlParams = new List<SqlParameter>();
-
-            sqlParams.Add(new SqlParameter("@publicInvoiceID", publicInvoiceId));
-            sqlParams.Add(new SqlParameter("@coinCode", coinCode));
-            sqlParams.Add(new SqlParameter("@network", network));
-
-            DB.ExecuteDT(CN, "spSaveInvoiceSelectedPaymentMethod", sqlParams.ToArray());
         }
     }
 }

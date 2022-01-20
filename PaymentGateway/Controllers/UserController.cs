@@ -8,6 +8,7 @@ using GS = GlobalStaffing;
 using PaymentGateway.Controllers.Auth;
 using PaymentGateway.Models.BBA.User;
 using System.Security.Claims;
+using PaymentGateway.Helpers;
 
 #endregion
 
@@ -35,11 +36,15 @@ namespace PaymentGateway.Controllers
                 var res = GS.restUsers.CreateNewCustomer(req.Username, req.Password, req.FirstName, req.LastName, req.EmailAddress, req.SecretQuestionsID, req.PhoneCountry, req.PhoneNumber, req.PhoneCarrierName, req.VerificationComplete, GetUserClaim("ThemeUrl"));
                 return new CreateNewCustomerResponse { IsSuccessful = true, CustomerInfo = res };
             }
+            catch (GS.gsException e)
+            {
+                return new CreateNewCustomerResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - CreateNewCustomer Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "CreateNewCustomer", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 
@@ -48,20 +53,45 @@ namespace PaymentGateway.Controllers
         [HttpPost]
         public GetCustomersByEmailResponse GetCustomersByEmail(GetCustomersByEmailRequest req)
         {
-            if (string.IsNullOrEmpty(req.EmailAddress))
-                throw new ApplicationException($"Model is not valid. [emailAddress can't be empty]");
-
             try
             {
                 var res = GS.restUsers.GetCustomersByEmail(req.EmailAddress);
                 return new GetCustomersByEmailResponse { IsSuccessful = true, LookupData = res };
             }
+            catch (GS.gsException e)
+            {
+                return new GetCustomersByEmailResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - GetCustomersByEmail Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "GetCustomersByEmail", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
+
+        [Route("api/User/MintNFT")]
+        [HMACAuthentication]
+        [HttpPost]
+        public MintNFTResponse MintNFT(MintNFTRequest req)
+        {
+            try
+            {
+                var res = GS.restUsers.MintNFT(req.MintNFTInput);
+                return new MintNFTResponse { IsSuccessful = true, MintNFTResult = res };
+            }
+            catch (GS.gsException e)
+            {
+                return new MintNFTResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "MintNFT", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
+
+
     }
 }

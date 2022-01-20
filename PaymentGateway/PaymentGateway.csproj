@@ -118,7 +118,6 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Helpers\DbManager.cs" />
-    <Compile Include="Helpers\DefaultData.cs" />
     <Compile Include="Helpers\NeutrinoApiClient.cs" />
     <Compile Include="Models\BaseResponse.cs" />
     <Compile Include="Models\BBA\Invoices\GetInvoicesRequest.cs" />
@@ -133,11 +132,13 @@
     <Compile Include="Models\BBA\Payments\CreateChargeResponse.cs" />
     <Compile Include="Models\BBA\Payments\CreateRefundResponse.cs" />
     <Compile Include="Models\BBA\Payments\CreateSettleResponse.cs" />
-    <Compile Include="Models\ErrorResponse.cs" />
+    <Compile Include="Models\BBA\User\MintNFTRequest.cs" />
+    <Compile Include="Models\BBA\User\MintNFTResponse.cs" />
     <Compile Include="Models\BBA\Payments\GetDataRequest.cs" />
     <Compile Include="Models\BBA\Payments\GetDataResponse.cs" />
     <Compile Include="Models\BBA\Payments\MerchantCC.cs" />
     <Compile Include="Models\BBA\Payments\MerchantData.cs" />
+    <Compile Include="Helpers\FileLogger.cs" />
     <Compile Include="Models\Neutrino\BinLookup.cs" />
     <Compile Include="Models\BBA\Payments\CreateRefundRequest.cs" />
     <Compile Include="Models\BBA\Invoices\SaveInvoiceAndGetPaymentResponse.cs" />
@@ -146,7 +147,6 @@
     <Compile Include="Models\BBA\Payments\SetDataRequest.cs" />
     <Compile Include="Models\BBA\Payments\SetDataResponse.cs" />
     <Compile Include="Models\BBA\Payments\SettleRequest.cs" />
-    <Compile Include="Models\TestRequest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

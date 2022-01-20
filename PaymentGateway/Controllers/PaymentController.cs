@@ -152,15 +152,11 @@ namespace PaymentGateway.Controllers
                     new CreateChargeResponse { ChargeId = 0, IsSuccessful = false };
                 return r;
             }
-            catch (ApplicationException)
-            {
-                throw;
-            }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - CreateCharge Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "CreateCharge", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 
@@ -269,15 +265,11 @@ namespace PaymentGateway.Controllers
                 else
                     throw new ApplicationException($"ChargeID [{req.ChargeId}] not found!");
             }
-            catch (ApplicationException)
-            {
-                throw;
-            }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - SettleCharge Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "SettleCharge", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 
@@ -352,15 +344,11 @@ namespace PaymentGateway.Controllers
                 else
                     throw new ApplicationException($"ChargeID [{req.ChargeId}] not found!");
             }
-            catch (ApplicationException)
-            {
-                throw;
-            }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - CreateRefund Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "CreateRefund", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 
@@ -391,15 +379,11 @@ namespace PaymentGateway.Controllers
 
                 return new GetDataResponse { ErrorMessage = "No data found", IsSuccessful = false };
             }
-            catch (ApplicationException)
-            {
-                throw;
-            }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - GetData Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "GetData", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 
@@ -470,15 +454,11 @@ namespace PaymentGateway.Controllers
                     new SetDataResponse { IsSuccessful = false };
                 return r;
             }
-            catch (ApplicationException)
-            {
-                throw;
-            }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - SetData Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "SetData", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 

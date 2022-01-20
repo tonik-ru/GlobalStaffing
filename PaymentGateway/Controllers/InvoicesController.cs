@@ -49,15 +49,15 @@ namespace PaymentGateway.Controllers
                 var payments = GS.restTransactions.RequestInvoicePayment(new GS.Customer { ID = customerId }, inv.invoice.id, null, Convert.ToDecimal(req.Invoice.items.Sum(i => double.Parse(i.price) * i.qty)));
                 return new SaveInvoiceAndGetPaymentResponse { IsSuccessful = true, SaveInvoiceResult = inv, InvoicePayments = payments };
             }
-            catch (ApplicationException)
+            catch (GS.gsException e)
             {
-                throw;
+                return new SaveInvoiceAndGetPaymentResponse { IsSuccessful = false, ErrorMessage = e.Message };
             }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - SaveInvoiceAndGetPayment Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "SaveInvoiceAndGetPayment", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 
@@ -124,15 +124,15 @@ namespace PaymentGateway.Controllers
                 });
                 return new SaveInvoicePaymentResponse { InvoicePaymentResponse = "Invoice Marked Paid", IsSuccessful = true };
             }
-            catch (ApplicationException)
+            catch (GS.gsException e)
             {
-                throw;
+                return new SaveInvoicePaymentResponse { IsSuccessful = false, ErrorMessage = e.Message };
             }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - SaveInvoicePayment Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "SaveInvoicePayment", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 
@@ -155,15 +155,15 @@ namespace PaymentGateway.Controllers
                 var resp = GS.restTransactions.GetInvoices(new GS.Customer { ID = customerId }, req.GetInvoicesInput);
                 return new GetInvoicesResponse { InvocesResult = resp, IsSuccessful = true };
             }
-            catch (ApplicationException)
+            catch (GS.gsException e)
             {
-                throw;
+                return new GetInvoicesResponse { IsSuccessful = false, ErrorMessage = e.Message };
             }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - GetInvoices Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "GetInvoices", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 
