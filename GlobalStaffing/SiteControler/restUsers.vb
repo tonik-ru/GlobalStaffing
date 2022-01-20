@@ -982,7 +982,7 @@ Public Class restUsers
             Dim filename As String = file.Headers.ContentDisposition.FileName.Replace("""", "").ToLower
 
             Select Case IO.Path.GetExtension(filename)
-                Case ".jpeg", ".jpg", ".jpe", ".bmp", ".gif", ".png", ".tif", ".tiff", ".webp"
+                Case ".jpeg", ".jpg", ".jpe", ".bmp", ".gif", ".png", ".tif", ".tiff", ".webp", ".pdf"
                     'good
                 Case Else
                     Throw New Http.HttpResponseException(Net.HttpStatusCode.PreconditionFailed)
@@ -1004,7 +1004,7 @@ Public Class restUsers
 
             KYC.Documents.Add(doc)
 
-            IO.File.Delete(file.LocalFileName)
+            'IO.File.Delete(file.LocalFileName)
         Next
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

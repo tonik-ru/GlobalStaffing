@@ -684,24 +684,27 @@ export class KYC {
 		
 		// upload business documents before submitting kyc form if business kyc
 		if (_KYCInterface.objects.businessDocuments || _KYCInterface.objects.EINDocument) {
-			let data = await new FormData();
-			let getFiles = []//event.detail.event.target.files;
 			
 			if (_KYCInterface.objects.businessDocuments && _KYCInterface.objects.businessDocuments.accepted) {
 				for (let i = 0; i < _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files.length; i++) {
+					let data = await new FormData();
 					data.append('file', _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files[i]);
 					data.append('type', "5");
+					const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+					console.log(upload);
 				}
 			}
 
 			if (_KYCInterface.objects.EINDocument && _KYCInterface.objects.EINDocument.accepted) {
 				for (let i = 0; i < _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files.length; i++) {
+					let data = await new FormData();
 					data.append('file', _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files[i]);
 					data.append('type', "4");
+					const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+					console.log(upload);
+
 				}
 			}
-			const upload = await fetch.POSTFILE("SaveKYCdoc",data);
-			console.log(upload);
 
 			// for (let i = 0; i < getFiles.length; i++) {
 			// 	data.append('file', getFiles[i]);
@@ -809,6 +812,7 @@ export class KYC {
 
 	handleFilesSelect = async (event, type) => {
 		const _KYCInterface = get(KYCInterface);
+		let ev = event.detail;
 		const { acceptedFiles, fileRejections } = event.detail;
 		
 		let files = {
@@ -821,6 +825,12 @@ export class KYC {
 			files.accepted = [...acceptedFiles];
 		}
 		if (files.accepted) {
+			let f;
+			if (ev.event.target.nodeName != "INPUT") {
+				f = ev.event.target.querySelector("INPUT").files;
+			} else {
+				f = ev.event.target.files;
+			}
 			files.accepted.FILES = event.detail;
 		}
 

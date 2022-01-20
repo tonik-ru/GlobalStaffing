@@ -258,7 +258,7 @@
 						<div class="row mb-1">
 							<div class="col-12 col-md-6">
 								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,5)}>
-									<div class="p-2 d-flex gap-2 align-items-center">
+									<div class="p-2 d-flex gap-2 align-items-center ns ni">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
 										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
 									</div>
@@ -283,7 +283,7 @@
 						<div class="row mb-3">
 							<div class="col-12 col-md-6">
 								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,4)}>
-									<div class="p-2 d-flex gap-2 align-items-center">
+									<div class="p-2 d-flex gap-2 align-items-center ns ni">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
 										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
 									</div>
