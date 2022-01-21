@@ -11,7 +11,7 @@ Public Class restBilling
         Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
 
         Dim output As New GetTransactionFeesResult
-        output.transactions = DT.Select.Take(40).Select(Function(x) New TransactionFee(x))
+        output.transactions = DT.Select.Take(40).Select(Function(x) New TransactionFee(x)).ToList
 
         output.feeReplenishAmount = C.feeReplenishAmount
 

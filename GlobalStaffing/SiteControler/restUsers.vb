@@ -616,7 +616,7 @@ Public Class restUsers
         Try
             DT = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
         Catch ex As Exception When ex.ToString.Contains("already exists")
-            Throw New gsException(ex.Message)
+            Throw New gsException(ex.InnerException.Message)
         End Try
         Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
 
@@ -1283,7 +1283,7 @@ Public Class restUsers
             output.authontication = auth
         End If
 
-        If errors.Count = 0 AndAlso output.authontication.success Then
+        If errors.Count = 0 AndAlso output.authontication IsNot Nothing AndAlso output.authontication.success Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             If U.status = eStatus.NewAdded Then
@@ -1708,7 +1708,7 @@ Public Class restUsers
                     output.sumSubToken = sumSubClient.GetAccessToken("uid" & userIDpass, "basic-kyc-level").Token
                 Catch ex As Exception
                     output.sumSubToken = "ERROR"
-                    Throw New gsException(ex.ToString)
+                    Throw New gsException("Error retrieving sumsub token")
                 End Try
 
                 output.sumSubURL = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)

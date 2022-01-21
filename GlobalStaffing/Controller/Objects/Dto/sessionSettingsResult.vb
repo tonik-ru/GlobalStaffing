@@ -26,5 +26,6 @@
     Public Property systemState As Customer.eActiveStatus
     Public Property kycLevel As Integer
     Public Property uKycId As Integer
+    Public Property kycApproved As DateTime
     Public Property loginStatus As eLoginStatus
 End Class

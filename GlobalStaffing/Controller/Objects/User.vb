@@ -17,7 +17,7 @@ Public Class User
     Public Property MobileVerified As Boolean
     Public Property TwoFactorKeyID As String
     Public Property ResetPassRequired As Boolean
-    Public Property KYCApproved As Boolean
+    Public Property KYCApproved As DateTime
     Public Property KYCid As Integer
     Public Property KYCBlockReason As String
     Public Property KYCBlockLevel As Integer

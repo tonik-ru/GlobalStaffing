@@ -166,6 +166,9 @@ Public Class restCommon
 
             output.firstName = U.Fname
             output.kycLevel = Math.Max(output.kycLevel, U.KYCBlockLevel)
+            If output.kycLevel = 0 Then
+                output.kycApproved = U.KYCApproved
+            End If
             output.uKycId = U.KYCid
             output.isSuperUser = U.SuperUser
         End If
