@@ -1280,10 +1280,10 @@ Public Class restUsers
             If U.inviteExpireMin < 1 Then errors.Add(New DataItem With {.ID = "cboExpire", .Value = "Expiration is required"})
         Else
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "UserPermission", 0, "Authentication Needed")
-            output.authontication = auth
+            output.authentication = auth
         End If
 
-        If errors.Count = 0 AndAlso output.authontication IsNot Nothing AndAlso output.authontication.success Then
+        If errors.Count = 0 AndAlso output.authentication IsNot Nothing AndAlso output.authentication.success Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             If U.status = eStatus.NewAdded Then
