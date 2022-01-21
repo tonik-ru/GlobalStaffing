@@ -1,4 +1,4 @@
 ﻿Public Class ChangePasswordResult
-    Public Property authontication As UserAuthonticationResult
+    Public Property authentication As UserAuthonticationResult
     Public Property errors As List(Of DataItem)
 End Class

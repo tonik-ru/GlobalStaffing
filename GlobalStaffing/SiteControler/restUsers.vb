@@ -1042,14 +1042,14 @@ Public Class restUsers
 
         If errors.Count = 0 Then
             If itself Then
-                Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetPassword", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
-                output.authontication = auth
+                Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetPassword", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                output.authentication = auth
             Else
-                Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetPassword", 0, "Authentication Needed")
-                output.authontication = auth
+                Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetPassword", 0, "Authentication Needed")
+                output.authentication = auth
             End If
 
-            If output.authontication.success Then
+            If output.authentication.success Then
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
                 Dim params As New List(Of SqlParameter)
@@ -1091,14 +1091,14 @@ Public Class restUsers
         End If
 
         If itself Then
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "Reset2fa", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
-            output.authontication = auth
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "Reset2fa", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+            output.authentication = auth
         Else
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "Reset2fa", 0, "Authentication Needed")
-            output.authontication = auth
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "Reset2fa", 0, "Authentication Needed")
+            output.authentication = auth
         End If
 
-        If output.authontication.success Then
+        If output.authentication.success Then
             Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -1158,14 +1158,14 @@ Public Class restUsers
         End If
 
         If itself Then
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetQuestions", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
-            output.authontication = auth
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetQuestions", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
+            output.authentication = auth
         Else
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetQuestions", 0, "Authentication Needed")
-            output.authontication = auth
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetQuestions", 0, "Authentication Needed")
+            output.authentication = auth
         End If
 
-        If output.authontication.success Then
+        If output.authentication.success Then
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@customerID", 0))
@@ -1207,10 +1207,10 @@ Public Class restUsers
         End If
 
         If errors.Count = 0 Then
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authontication, "ResetPin", 0, "Authentication Needed", Pin:=siteCommon.eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
-            output.authontication = auth
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetPin", 0, "Authentication Needed", Pin:=siteCommon.eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+            output.authentication = auth
 
-            If output.authontication.success Then
+            If output.authentication.success Then
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@operatorUserID", ID))
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
