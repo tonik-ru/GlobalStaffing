@@ -23,6 +23,13 @@
     await coreSettings.getTransactionFees();
   });
 
+  const saveReplenish = async () => {
+    // will set amount from radio
+    let amount = 100;
+    await coreSettings.saveReplenishAmount(amount);
+
+  }
+
 </script>
 
 <div class="bg-white py-2 shadow-ticket">
@@ -126,7 +133,7 @@
 
   
   {#if openModal}
-    <ModalHandler title="Manual Fee Replenishment" type="Modal" bind:open={openModal} actionText="Replenish">
+    <ModalHandler title="Manual Fee Replenishment" type="Modal" on:submit={saveReplenish} bind:open={openModal} actionText="Replenish">
 
       <span class="db">Available Replenish Packages:</span>
       <div class="editModuleBody widget ns">

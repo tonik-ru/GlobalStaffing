@@ -11,6 +11,7 @@ const SettingsMethods = {
     userRemoved: false,
     emailInvite: false,
     userInvite: false,
+    saveReplenish: false,
   },
   objects: {
       modal : undefined
@@ -300,6 +301,20 @@ export class Billing {
       updateStore.update();
     }
     
+  }
+
+  saveReplenishAmount = async (amount) => {
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POST("saveReplenishAmount", {newAmount: amount})
+
+    if(response.ok) {
+      let res = await response;
+      _SettingsInterface.states.saveReplenish = true;
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+    }
+
   }
 
 }
