@@ -1,5 +1,8 @@
-﻿  using PaymentGateway.Biz;
+﻿#region using
+
+using PaymentGateway.Biz;
 using PaymentGateway.Biz.Services;
+using PaymentGateway.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +19,9 @@ using System.Web;
 using System.Web.Http;
 using System.Web.Http.Filters;
 using System.Web.Http.Results;
+
+#endregion
+
 
 namespace PaymentGateway.Controllers.Auth
 {
@@ -69,7 +75,7 @@ namespace PaymentGateway.Controllers.Auth
                 if (string.IsNullOrEmpty(signature))
                 {
                     context.ErrorResult = new AuthenticationFailureResult("Signature is missing", context.Request);
-                    return; 
+                    return;
                 }
 
                 var userInfo = userService.GetUserByApiKey(apiKey, req.RequestUri.Segments[3], GetIP(false));
@@ -99,9 +105,9 @@ namespace PaymentGateway.Controllers.Auth
             }
             catch (Exception e)
             {
-                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
-                    $"{DateTime.Now} - Authenticate Error\r\n{e}\r\n");
-                throw;
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "AuthenticateAsync", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
 

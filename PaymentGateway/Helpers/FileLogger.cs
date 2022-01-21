@@ -12,6 +12,7 @@ namespace PaymentGateway.Helpers
         {
             try
             {
+                Directory.CreateDirectory(@"C:\log");
                 string data = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [{id}] - {entry}{Environment.NewLine}";
                 if (ex != null)
                 {
