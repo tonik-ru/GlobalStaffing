@@ -47,7 +47,7 @@ Public Class Customer
     Public Property MasterUserBlock As Integer
     Public Property ReserveID As Integer
     Public Property TimeStamp As Int64
-    Public Property KYCApproved As DateTime
+    Public Property KYCApproved As Boolean
     Public Property KYCid As Integer
     Public Property KYCMasterUserBlock As Integer
     Public Property TierID As Integer
@@ -191,7 +191,7 @@ Public Class Customer
             .MasterUserBlock = Common.ConvertInteger(R("masterUserBlock"))
             .ReserveID = Common.ConvertInteger(R("reserveID"))
             .HistoryDays = Common.ConvertInteger(R("HistoryDays"))
-            .KYCApproved = Common.ConvertDate(R("kycApprove"))
+            .KYCApproved = If(Common.ConvertDate(R("kycApprove")) > DateTime.MinValue, True, False)
             .KYCid = Common.ConvertInteger(R("kycID"))
             .kycBlockLevel = Common.ConvertInteger(R("kycBlockLevel"))
             .kycBlockReason = R("kycBlockReason").ToString

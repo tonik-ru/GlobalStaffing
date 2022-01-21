@@ -524,7 +524,7 @@ Public Class Visitor
                     .Lname = uR.Item("lname").ToString,
                     .ResetPassRequired = Common.ConvertBoolean(uR.Item("passResetRequired")),
                     .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser")),
-                    .KYCApproved = Common.ConvertDate(uR("kycApprove")),
+                    .KYCApproved = If(Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue, True, False),
                     .KYCid = Common.ConvertInteger(uR("kycID")),
                     .KYCBlockReason = uR.Item("KYCBlockReason").ToString,
                     .KYCBlockLevel = Common.ConvertInteger(uR.Item("KYCBlockLevel")),

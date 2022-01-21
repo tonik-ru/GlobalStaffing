@@ -170,6 +170,11 @@ Public Class restCommon
                 output.kycApproved = U.KYCApproved
             End If
             output.uKycId = U.KYCid
+            output.uid = U.ID
+            If ActiveCustomer IsNot Nothing Then
+                output.cid = ActiveCustomer.ID
+            End If
+
             output.isSuperUser = U.SuperUser
         End If
 
