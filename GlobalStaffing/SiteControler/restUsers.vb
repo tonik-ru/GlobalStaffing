@@ -215,7 +215,7 @@ Public Class restUsers
                     End If
 
                     Try
-                        Dim k As kycView1 = CheckKYC()
+                        Dim k As kycView1 = CheckKYC(False)
                         If k Is Nothing Then
                             output.lauc = Common.Encrypt(V.User.ID & "~" & V.ActiveCustomer.ID)
                             output.status = eLoginStatus.Success
@@ -250,7 +250,7 @@ Public Class restUsers
                 End If
 
                 Try
-                    Dim k As kycView1 = CheckKYC()
+                    Dim k As kycView1 = CheckKYC(False)
                     If k Is Nothing Then
                         output.lauc = Common.Encrypt(V.User.ID & "~" & V.ActiveCustomer.ID)
                         output.status = eLoginStatus.Success
@@ -316,6 +316,26 @@ Public Class restUsers
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function GetKYC(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New GetKycResult
+        Try
+            Dim k As kycView1 = CheckKYC(True)
+            If k Is Nothing Then
+                output.status = eLoginStatus.Success
+            Else
+                output.status = eLoginStatus.needKYC
+                output.data = k
+                output.lookup = KYCLookup()
+            End If
+        Catch ex As gsException
+            output.errors.Add(New DataItem() With {.ID = "critical", .Value = ex.Message})
+        End Try
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -1283,7 +1303,7 @@ Public Class restUsers
             output.authentication = auth
         End If
 
-        If errors.Count = 0 AndAlso output.authentication IsNot Nothing AndAlso output.authentication.success Then
+        If errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             If U.status = eStatus.NewAdded Then
@@ -1585,7 +1605,7 @@ Public Class restUsers
         Return output
     End Function
 
-    Private Shared Function CheckKYC() As kycView1
+    Private Shared Function CheckKYC(ForceUserKYC As Boolean) As kycView1
         Dim V As Visitor = SessionBasket.CurrentVisitor
         Dim U As User = V.User
         Dim C As Customer = V.ActiveCustomer
@@ -1598,12 +1618,12 @@ Public Class restUsers
             Throw New gsException("This account is On-Hold. Additional verification is required.")
         End If
 
-        If U.KYCBlockLevel > 0 OrElse (C IsNot Nothing AndAlso C.kycBlockLevel > 0) Then
+        If (U.KYCBlockLevel > 0 OrElse ForceUserKYC) OrElse (C IsNot Nothing AndAlso C.kycBlockLevel > 0) Then
             Dim KYC As KYC = Nothing
             Dim kycMode As eKYCMode
             Dim kycReason As String
 
-            If U.KYCBlockLevel > 0 Then
+            If (U.KYCBlockLevel > 0 OrElse ForceUserKYC) Then
                 kycMode = eKYCMode.User
                 kycReason = U.KYCBlockReason.ToString 'TODO translation
             Else

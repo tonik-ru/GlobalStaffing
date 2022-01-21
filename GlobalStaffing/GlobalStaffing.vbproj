@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1039,6 +1036,7 @@
     <Compile Include="Controller\Objects\Dto\EventLog.vb" />
     <Compile Include="Controller\Objects\Dto\GenerateMerchantAPIInput.vb" />
     <Compile Include="Controller\Objects\Dto\GenerateMerchantAPIResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetKycResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetMerchantSettingsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionFeeDetailsResult.vb" />
     <Compile Include="Controller\Objects\Dto\MintNFTInput.vb" />

@@ -859,6 +859,12 @@ Public Class SiteController
     End Function
 
     <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function usersGetKYC() As HttpResponseMessage
+        Return restUsers.GetKYC(Request)
+    End Function
+
+    <HttpPost>
     <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveCustomerPin(<FromBody> req As SaveCustomerPinInput) As HttpResponseMessage
         Return restUsers.SaveCustomerPin(Request, req)
