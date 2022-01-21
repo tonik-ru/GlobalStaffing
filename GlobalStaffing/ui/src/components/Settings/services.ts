@@ -23,7 +23,8 @@ const SettingsMethods = {
     },
     customer: {},
     activities: [],
-    transactionFees: []
+    transactionFees: [],
+    transactions: [],
   }
 
 }
@@ -293,6 +294,7 @@ export class Billing {
     if(response.ok) {
       let res = await response.json();
       _SettingsInterface.data.transactionFees = res.terms;
+      _SettingsInterface.data.transactions = res.transactions;
       updateStore.store = SettingsInterface;
       updateStore.value = _SettingsInterface;
       updateStore.update();

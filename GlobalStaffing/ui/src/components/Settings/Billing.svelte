@@ -17,16 +17,6 @@
     {text: '$100.00', value: '100'},
   ];
 
-  let feeDetails = [
-    'Base Transaction Fee',
-    'Wallet To Wallet in same currency',
-    'Other Exchange Operations',
-    'Anonymous',
-    'Debit / Gift Cards',
-    'FIAT Withdrawal Coinbase',
-    'FIAT Withdrawal SendWyre (USD)',
-    'FIAT Withdrawal SendWyre (USD)'
-  ]
   let openModal = false;
 
   onMount(async() => {
@@ -84,19 +74,28 @@
     <Table id='detailsTable'>
       <thead>
         <tr>
+          <th>Date</th>          
+          <th>ID</th>
           <th>Type</th>          
+          <th>Recipient</th>
+          <th>Amount</th>
           <th>Fee</th>
         </tr>
       </thead>
-  
+      {#if $SettingsInterface.data.transactions}
       <tbody>
-        {#each feeDetails as item}
+        {#each $SettingsInterface.data.transactions as item}
           <tr class="gridRow">
-            <td>{_.GetLabel(item)}</td>
+            <td>{(item)}</td>
+            <td>Gas Prices</td>
+            <td>Gas Prices</td>
+            <td>Gas Prices</td>
+            <td>Gas Prices</td>
             <td>Gas Prices</td>
           </tr>
         {/each}
       </tbody>
+      {/if}
     </Table>
 
   </div>
