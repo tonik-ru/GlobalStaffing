@@ -2,6 +2,7 @@ import { writable, get } from "svelte/store";
 import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
 import { UpdateStore } from '../../services/utilities/stores'
+import { Fullpageloader } from '../../services/loaders';
 
 const updateStore = new UpdateStore;
 const SettingsMethods = {
@@ -22,6 +23,7 @@ const SettingsMethods = {
     },
     customer: {},
     activities: [],
+    transactionFees: []
   }
 
 }
@@ -137,6 +139,8 @@ export class Settings {
 
 export class UserSettings {
   getUsers = async () => {
+    Fullpageloader();
+    
     const _SettingsInterface = get(SettingsInterface);
 
     const response = await fetch.POSTJSON("getUsers", {users: true, invites: true});
@@ -227,9 +231,11 @@ export class UserSettings {
   }
 
   inviteUser = async (userData) => {
-    userData.id = '-1';
+    delete userData.id;
     userData.status = '2'; // status for new added user
-    // console.log({user: userData, authentication: {} })
+    userData.InviteID = '-1'; // for new added user
+
+    console.log({user: userData, authentication: {} })
     const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POSTJSON("saveUser", {user: userData, authentication: {} })
 
@@ -275,5 +281,23 @@ export class Approvals {
 
 	}
 
+
+}
+
+export class Billing {
+  getTransactionFees = async () => {
+    
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POST("getTransactionFees")
+
+    if(response.ok) {
+      let res = await response.json();
+      _SettingsInterface.data.transactionFees = res.terms;
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+    }
+    
+  }
 
 }

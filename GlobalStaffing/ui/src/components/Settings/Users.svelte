@@ -115,7 +115,7 @@
     } else if(modalName === 'RestrictPayeesModal') {
       // await coreSettings.restrictPayees(formData);
     }
-    // openModal = false;
+    openModal = false;
     await coreSettings.getUsers();
 
   }
@@ -123,7 +123,7 @@
   const handleRemoveInvite = async (user) => {
     // e.preventDefault();
     removeRes= await coreSettings.removeInvite(user);
-    var hasAuthCheck = Object.keys(removeRes.authontication).some(k => removeRes.authontication[k]);
+    var hasAuthCheck = Object.keys(removeRes.authentication).some(k => removeRes.authentication[k]);
 
     if(hasAuthCheck){
       openModal = true;
@@ -241,7 +241,7 @@
   {/if}
 
   {#if openModal && needAuthCheck}
-    <AuthCheckModal bind:needToCheck={removeRes.authontication} {modalTitle} on:close={closeModal} bind:openModal on:submit={()=> submitAuthCheck() }>
+    <AuthCheckModal bind:needToCheck={removeRes.authentication} on:close={closeModal} bind:openModal on:submit={()=> submitAuthCheck() }>
       
     </AuthCheckModal>
   {/if}

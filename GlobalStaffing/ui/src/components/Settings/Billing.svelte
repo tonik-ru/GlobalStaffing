@@ -1,6 +1,10 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import {ModalHandler, Dropdown, Table, Tabs} from '../../services/elements';
   import _ from '../../services/utilities/languages';
+  import { Billing, SettingsInterface } from './services';
+  
+  const coreSettings = new Billing;
 
   let activeComponent = 'History';
 
@@ -24,6 +28,10 @@
     'FIAT Withdrawal SendWyre (USD)'
   ]
   let openModal = false;
+
+  onMount(async() => {
+    await coreSettings.getTransactionFees();
+  });
 
 </script>
 
@@ -102,16 +110,17 @@
             <th>Fee</th>
           </tr>
         </thead>
-    
-        <tbody>
-          {#each feeDetails as item}
-            <tr class="gridRow">
-              <td>{_.GetLabel(item)}</td>
-              <td>Gas Price</td>
-    
-            </tr>
-          {/each}
-        </tbody>
+        {#if $SettingsInterface.data.transactionFees}
+          <tbody>
+            {#each $SettingsInterface.data.transactionFees as item}
+              <tr class="gridRow">
+                <td>{_.GetLabel(item.ID)}</td>
+                <td>{item.Value}</td>
+      
+              </tr>
+            {/each}
+          </tbody>
+        {/if}
       </Table>
     </div>
   </div>

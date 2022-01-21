@@ -3,7 +3,6 @@
   import { Input, ModalHandler, SvgIcon } from "../../../services/elements";
   
   export let openModal;
-  export let modalTitle;
   export let needToCheck;
 
   $: console.log(needToCheck);
@@ -20,7 +19,7 @@
 </script>
 
 {#if openModal}
-<ModalHandler title={modalTitle} type="Modal" on:close bind:open={openModal} on:submit actionText={check == 'twoFA' ? 'Confirm' : ''}>
+<ModalHandler type="Modal" on:close bind:open={openModal} on:submit actionText={check == 'twoFA' ? 'Confirm' : ''}>
   {#if check == 'twoFA' }
     <div class="s2fa_content text-center">
       <SvgIcon icon="/app/2fa-icon.svg" size="md" className="mb-2" />

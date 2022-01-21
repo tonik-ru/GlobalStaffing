@@ -4,6 +4,7 @@ import ApprovalsLoader from '../components/loaders/ApprovalsLoader.svelte';
 import ContentLoader from '../components/loaders/ContentLoader.svelte';
 import InvoiceLoader from '../components/loaders/InvoiceLoader.svelte';
 import WalletLoader from '../components/loaders/WalletLoader.svelte';
+import Fullpageloader from '../components/loaders/FullpageLoader';
 
 
 export {
@@ -12,4 +13,5 @@ export {
     ContentLoader,
     InvoiceLoader,
     WalletLoader,
+    Fullpageloader
 };
