@@ -1611,10 +1611,19 @@ Public Class restUsers
         Dim C As Customer = V.ActiveCustomer
 
         If U.KYCBlockLevel = 2 OrElse (C IsNot Nothing AndAlso (C.kycBlockLevel = 2 OrElse C.MasterUserBlock = 2)) Then
+            V.ActiveCustomer = Nothing
+            V.IsDirty = True
+            SessionBasket.Visitor = V
             Throw New gsException("This account is blocked. Contact support for further assistance.")
         ElseIf C IsNot Nothing AndAlso C.MasterUserBlock = 1 Then
+            V.ActiveCustomer = Nothing
+            V.IsDirty = True
+            SessionBasket.Visitor = V
             Throw New gsException("This account is On-Hold. Contact support for further assistance.")
         ElseIf C IsNot Nothing AndAlso C.MasterUserID <> U.ID AndAlso (C.KYCMasterUserBlock = 1 OrElse C.kycBlockLevel = 1) Then
+            V.ActiveCustomer = Nothing
+            V.IsDirty = True
+            SessionBasket.Visitor = V
             Throw New gsException("This account is On-Hold. Additional verification is required.")
         End If
 
