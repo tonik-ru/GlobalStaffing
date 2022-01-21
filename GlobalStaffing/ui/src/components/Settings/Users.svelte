@@ -7,7 +7,8 @@
   import {UserSettings, SettingsInterface} from './services';
   import { FormatString } from '../../services/utilities/format';
   import { CUSTOM_DOMAIN } from '../../services/utilities/urls';
-  
+  import AuthCheckModal from './Helpers/AuthCheckModal.svelte';
+
   let coreSettings = new UserSettings;
   let tableHeaders = [
     'Username',
@@ -23,6 +24,7 @@
   ];
   
   let openModal = false;
+  let needAuthCheck = false;
   let modalName;
   let modalTitle = '';
 
@@ -85,6 +87,8 @@
 
   const closeModal = () => {
     formData.id = null;
+    needAuthCheck = false;
+    modalName = '';
   }
 
   const changePassword = (user) => {
@@ -102,20 +106,39 @@
 
   const submitModal = async () => {
     if(modalName === 'inviteUserModal') {
-      formData.status = '2'; // status for new added user
       await coreSettings.inviteUser(formData);
     }else if(modalName === 'EditUserModal') {
-      await coreSettings.inviteUser(formData);
+      await coreSettings.updateUser(formData);
     } 
     else if(modalName === 'PasswordChangeModal') {
       await coreSettings.changePassword(formData);
     } else if(modalName === 'RestrictPayeesModal') {
       // await coreSettings.restrictPayees(formData);
     }
-    openModal = false;
+    // openModal = false;
     await coreSettings.getUsers();
 
   }
+  let removeRes;
+  const handleRemoveInvite = async (user) => {
+    // e.preventDefault();
+    removeRes= await coreSettings.removeInvite(user);
+    var hasAuthCheck = Object.keys(removeRes.authontication).some(k => removeRes.authontication[k]);
+
+    if(hasAuthCheck){
+      openModal = true;
+      needAuthCheck = true;
+    }
+
+    // await coreSettings.getUsers();
+    console.log(removeRes)
+
+  }
+
+  const submitAuthCheck = async () => {
+    console.log('submitAuthCheck')
+  }
+
 </script>
 
 <div class="bg-white pb20 shadow-ticket">
@@ -169,7 +192,7 @@
     </Table>
   <!-- </div> -->
 
-  {#if $SettingsInterface && $SettingsInterface.data.users.invites}
+  {#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites}
     <h5 class="p30">Pending User Invites</h5>
     <Table tiny id="invitesTable" mobileColumnsIndex="0,1">
       <thead>
@@ -183,7 +206,7 @@
       </thead>
 
       <tbody>
-          {#each $SettingsInterface && $SettingsInterface.data.users.invites as user}
+          {#each $SettingsInterface.data.users.invites as user}
             <tr class="gridRow">
               <td class="pl25">{user.firstName}</td>
               <td>{user.lastName}</td>
@@ -194,7 +217,7 @@
               <td class="action">
                 <Context items={[
                   {text: "Email Invite", onClick: () => coreSettings.emailInvite(user.id) },
-                  {text: "Remove", onClick: () => coreSettings.removeInvite(user) },
+                  {text: "Remove", onClick: () => handleRemoveInvite(user) },
                 ]} />
               </td>
             </tr>
@@ -216,4 +239,11 @@
       {/if}
     </ModalHandler>
   {/if}
+
+  {#if openModal && needAuthCheck}
+    <AuthCheckModal bind:needToCheck={removeRes.authontication} {modalTitle} on:close={closeModal} bind:openModal on:submit={()=> submitAuthCheck() }>
+      
+    </AuthCheckModal>
+  {/if}
+
 </div>

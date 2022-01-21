@@ -9,7 +9,7 @@ const SettingsMethods = {
     deviceInvalidated: false,
     userRemoved: false,
     emailInvite: false,
-
+    userInvite: false,
   },
   objects: {
       modal : undefined
@@ -152,6 +152,18 @@ export class UserSettings {
     }
   }
 
+  updateUser = async (userData) => {
+    console.log(userData)
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POSTJSON("SaveUser", {user: userData, authentication: {} })
+    if(response.ok) {
+      // updateStore.store = SettingsInterface;
+      // updateStore.value = _SettingsInterface;
+      // updateStore.update();
+    }
+    // console.log(response)
+  }
+
   emailInvite = async (userID) => {
     const _SettingsInterface = get(SettingsInterface);
 
@@ -167,8 +179,8 @@ export class UserSettings {
 
   removeInvite = async (user) => {
     user.status = 4; // for delete
-    user.deleteAll = true;
-
+    user.inviteID = user.id;
+    
     const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POSTJSON("SaveUser", {user: user, authentication: {} });
     if(response.ok) {
@@ -176,8 +188,8 @@ export class UserSettings {
       updateStore.store = SettingsInterface;
       updateStore.value = _SettingsInterface;
       updateStore.update();
-
-      this.getUsers();
+    }else{      
+      return await response.json();
     }
   }
 
@@ -215,14 +227,18 @@ export class UserSettings {
   }
 
   inviteUser = async (userData) => {
-    
-    // const response = await fetch.POST("usersSendInvite", userData)
-    const response = await fetch.POSTJSON("SaveUser", {user: userData, authentication: {} })
+    userData.id = '-1';
+    userData.status = '2'; // status for new added user
+    // console.log({user: userData, authentication: {} })
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POSTJSON("saveUser", {user: userData, authentication: {} })
+
     if(response.ok) {
-      let res = await response.json();
-      return res;
+      _SettingsInterface.states.userInvite = true;
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
     }
-    console.log(response)
   }
 
   invalidateDevice = async () => {

@@ -1572,6 +1572,7 @@
     <Content Include="ui\src\components\Settings\UserModals\PasswordChangeModal.svelte" />
     <Content Include="ui\src\components\Settings\UserModals\RestrictPayeesModal.svelte" />
     <Content Include="ui\src\components\elements\CustomValidator.svelte" />
+    <Content Include="ui\src\components\Settings\Helpers\AuthCheckModal.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
