@@ -199,7 +199,8 @@ Public Class ReplenishmentHandler
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
 
                     If gasUsedFiat <> 0 AndAlso detail IsNot Nothing Then
-                        Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -gasUsedFiat, -gasUsedFiat, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
+                        Dim filed As Decimal = -(details.gasUsedEth * SessionBasket.GasReplenishSpendingUnitPrice(ethcoin.CoinCode, ethcoin.Network) + gasUsedFiat)
+                        Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -gasUsedFiat, filed, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
                     End If
 
                     Return result.TxID
@@ -233,14 +234,14 @@ Public Class ReplenishmentHandler
             ' 2 - double in the replenishment code
             ' 10 - require funds for 10 transactions
             ' 1.0E+18 - convert from wei to ETH amount
-            Dim ethAmount = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast") * 75000 * 2 * 10) / CDec(1.0E+18)
+            Dim ethNeededAmount = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast") * 75000 * 2 * 10) / CDec(1.0E+18)
 
             Dim reader = New AppSettingsReader()
 
             Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(TargetAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
 
 
-            If ethBalance < ethAmount / 2 Then
+            If ethBalance < ethNeededAmount / 2 Then
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
                 Dim DT As DataTable
@@ -256,35 +257,45 @@ Public Class ReplenishmentHandler
                     Return True
                 End If
 
-                Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethAmount).ConfigureAwait(False)
-                ' replenish for 1000 or more with stepping by 100
-                fiatAmount = Math.Max(1000, Math.Ceiling(fiatAmount / 100) * 100)
-                'fiatAmount = 1000
+                Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethNeededAmount).ConfigureAwait(False)
+
+                ' replenish for 1000 or more with stepping by 100 or 500+ if critical level reached
+                Dim fiatAmountToCharge = Math.Max(1000, Math.Ceiling(fiatAmount / 100) * 100) '1000
 
                 Dim avail As Decimal = GlobalStaffing.SessionBasket.AvailableFunds(CustomerID, CheckingWallet.address, "USDC").availableCoin
-                If avail < fiatAmount Then
-                    Throw New Exception("Not enough funds in " & Customer.Name & " to replenish Gas Wallet")
+                If avail < fiatAmountToCharge Then
+                    Dim minEthBalance As Decimal = ethNeededAmount / 10 * 3 'at least for 2 transactions
+                    If ethBalance < minEthBalance Then 'critical level reached
+                        If avail > 500 Then
+                            fiatAmountToCharge = Math.Floor(avail - 10)  'emergency funding with whatever available
+                        Else
+                            Throw New Exception("Not enough funds in " & Customer.Name & " to replenish Gas Wallet")
+                        End If
+                    Else
+                        'wait until enough money to fund for 10 transactions or critical level reached
+                        Return True
+                    End If
                 End If
 
-                ethBalance = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmount)
+                ethBalance = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmountToCharge)
 
                 Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
                 Dim Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).First
 
 
                 Dim client As New ExchangeService.TokensExchangeServiceClient
-                Dim res As DateTime = Await client.GetEstimatedFinishDateAsync(fiatAmount, 1).ConfigureAwait(False)
+                Dim res As DateTime = Await client.GetEstimatedFinishDateAsync(fiatAmountToCharge, 1).ConfigureAwait(False)
 
                 Dim coin = Coins.FindCoin(CheckingWallet.CoinCode, CheckingWallet.network)
                 Dim fromAccount As New GlobalStaffing.Account With {.Type = CheckingWallet.typeID, .AppID = CheckingWallet.appID}
-                Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, "", coin, ethBalance, ethcoin, ethcoin, fiatAmount, False, GlobalStaffing.eTransferSpeed.Auto, 1, False, False).FirstOrDefault(Function(x) x.Choosen)
+                Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, "", coin, ethBalance, ethcoin, ethcoin, fiatAmountToCharge, False, GlobalStaffing.eTransferSpeed.Auto, 1, False, False).FirstOrDefault(Function(x) x.Choosen)
 
                 Dim span As New TimeSpan(res.Ticks)
                 span = span.Subtract(New TimeSpan(Now.Ticks))
 
 
 
-                'Dim reserveAmount As GlobalStaffing.DataItem = GlobalStaffing.ReservePoolMgr.CalculateReserveAmount(fiatAmount,
+                'Dim reserveAmount As GlobalStaffing.DataItem = GlobalStaffing.ReservePoolMgr.CalculateReserveAmount(fiatAmountToCharge,
                 '                                                                         "USD",
                 '                                                                         estimatedFee,
                 '                                                                         Profile.Type,
@@ -315,12 +326,12 @@ Public Class ReplenishmentHandler
                 params.Add(New SqlParameter("@fromCoinCode", CheckingWallet.CoinCode))
                 params.Add(New SqlParameter("@toCoinCode", "ETH"))
 
-                params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
+                params.Add(New SqlParameter("@fromAmountFiat", fiatAmountToCharge))
                 'params.Add(New SqlParameter("@toAmount", Math.Round(ethBalance, 8)))
                 'params.Add(New SqlParameter("@toAmountFixed", 1))
 
 
-                params.Add(New SqlParameter("@fromAmount", Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", CheckingWallet.CoinCode, fiatAmount).ConfigureAwait(False))) 'TODO: coin conversion
+                params.Add(New SqlParameter("@fromAmount", Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", CheckingWallet.CoinCode, fiatAmountToCharge).ConfigureAwait(False))) 'TODO: coin conversion
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -353,7 +364,7 @@ Public Class ReplenishmentHandler
                 PrivateInvoice.networkFee = 0 'reqParams("hNetworkFee")
                 Dim newItem As New GlobalStaffing.InvoiceItem
                 newItem.Item = Profile.Name
-                newItem.Price = fiatAmount
+                newItem.Price = fiatAmountToCharge
                 newItem.Qty = 1
                 newItem.Description = ""
                 PrivateInvoice.items.Add(newItem)

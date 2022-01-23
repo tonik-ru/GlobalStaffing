@@ -4249,6 +4249,55 @@ Public Class SessionBasket
         Return errors
     End Function
 
+    Public Shared Function GasReplenishSpendingUnitPrice(coinCode As String, Network As String) As Decimal
+        Dim key As String = "GasReplenishSpending"
+
+        Dim unitPrice As Decimal
+        If Web.HttpContext.Current IsNot Nothing Then
+            unitPrice = CType(Web.HttpContext.Current.Items(key), Decimal)
+            If unitPrice > 0 Then
+                Return unitPrice
+            End If
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        unitPrice = CType(cache.Retrieve(key, False), Decimal)
+
+        If unitPrice = 0 Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@coinCode", coinCode))
+                        params.Add(New SqlParameter("@network", Network))
+                        Dim DT = DB.ExecuteDT(CN, "spGetGasReplenishSpending", params.ToArray)
+                        If DT.Rows.Count > 0 Then
+                            unitPrice = Math.Ceiling(DT.Rows(0)("amountFiat"))
+                            cache.Insert(key, unitPrice, New CreatePolicy(5, True), True, False)
+                        End If
+                    End Using
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                unitPrice = CType(PollForCachedObj(key), Decimal)
+            Catch ex As Exception
+                Throw New Exception("Error getting GasReplenishSpending", ex)
+            End Try
+        End If
+
+        If Web.HttpContext.Current IsNot Nothing Then
+            Web.HttpContext.Current.Items(key) = unitPrice
+        End If
+        Return unitPrice
+    End Function
+
     Public Shared Function CurrentTheme(URL As String) As Theme
         Dim key As String = "themes"
 
