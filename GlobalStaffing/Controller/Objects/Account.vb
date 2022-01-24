@@ -199,8 +199,8 @@ Public Class Account
     End Enum
 
     Public Class AccountCoinView
-        Public Property CoinCode As String
-        Public Property Network As String
+        Public Property coinCode As String
+        Public Property network As String
         Public Property bbCoinCode As String
 
         Public Property balanceCoin As Decimal
