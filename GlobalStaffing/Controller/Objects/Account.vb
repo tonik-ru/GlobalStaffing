@@ -214,7 +214,7 @@ Public Class Account
         Public Property id As Integer
         Public Property name As String
         Public Property address As String
-        Public Property Coins As List(Of AccountCoinView)
+        Public Property coins As List(Of AccountCoinView)
         Public Property type As eAccountType
         Public Property nftStore As Boolean
 

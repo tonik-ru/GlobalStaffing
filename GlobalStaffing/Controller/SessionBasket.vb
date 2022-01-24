@@ -628,7 +628,7 @@ Public Class SessionBasket
                                 DS.Tables(0).TableName = "nft"
                                 DS.Tables(1).TableName = "details"
                                 DS.Tables(2).TableName = "customer"
-                                DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("tokenID")))
+                                DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
                                 DS.RemotingFormat = SerializationFormat.Binary
                             End Using
                         End If

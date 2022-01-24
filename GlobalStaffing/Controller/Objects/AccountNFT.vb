@@ -17,7 +17,7 @@
 End Class
 
 Public Class AccountNFTAsset
-    Public Property SerialNumber As String
-    Public Property Name As String
-    Public Property Description As String
+    Public Property serialNumber As String
+    Public Property name As String
+    Public Property description As String
 End Class
