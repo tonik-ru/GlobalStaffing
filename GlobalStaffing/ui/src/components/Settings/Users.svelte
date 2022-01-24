@@ -109,7 +109,7 @@
       await coreSettings.inviteUser(formData);
     }else if(modalName === 'EditUserModal') {
       await coreSettings.updateUser(formData);
-    } 
+    }
     else if(modalName === 'PasswordChangeModal') {
       await coreSettings.changePassword(formData);
     } else if(modalName === 'RestrictPayeesModal') {
@@ -120,14 +120,20 @@
 
   }
   let removeRes;
-  const handleRemoveInvite = async (user) => {
+  let removeUser;
+  let authCheck;
+
+  const handleRemoveInvite = async (user, authentication?) => {
     // e.preventDefault();
-    removeRes= await coreSettings.removeInvite(user);
+    removeUser = user; // store for later use on modal
+    
+    removeRes= await coreSettings.removeInvite(user, authentication? authentication : {});
     var hasAuthCheck = Object.keys(removeRes.authentication).some(k => removeRes.authentication[k]);
 
     if(hasAuthCheck){
       openModal = true;
       needAuthCheck = true;
+      return;
     }
 
     // await coreSettings.getUsers();
@@ -136,7 +142,9 @@
   }
 
   const submitAuthCheck = async () => {
-    console.log('submitAuthCheck')
+    if(removeUser){
+      await handleRemoveInvite(removeUser, authCheck);
+    }
   }
 
 </script>
@@ -241,7 +249,7 @@
   {/if}
 
   {#if openModal && needAuthCheck}
-    <AuthCheckModal bind:needToCheck={removeRes.authentication} on:close={closeModal} bind:openModal on:submit={()=> submitAuthCheck() }>
+    <AuthCheckModal bind:authCheck bind:needToCheck={removeRes.authentication} on:close={closeModal} bind:openModal on:submit={()=> submitAuthCheck() }>
       
     </AuthCheckModal>
   {/if}

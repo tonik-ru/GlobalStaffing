@@ -183,19 +183,24 @@ export class UserSettings {
     }
   }
 
-  removeInvite = async (user) => {
+  removeInvite = async (user, authentication?) => {
     user.status = 4; // for delete
     user.inviteID = user.id;
-    
+    delete user.id;
+
     const _SettingsInterface = get(SettingsInterface);
-    const response = await fetch.POSTJSON("SaveUser", {user: user, authentication: {} });
+    const response = await fetch.POSTJSON("SaveUser", {user, authentication });
     if(response.ok) {
-      _SettingsInterface.states.userRemoved = true;
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
-    }else{      
-      return await response.json();
+      let res = await response.json();
+      // have issue for validating token and return them.
+      if(!res.authentication.success) {
+        return await res;
+      } else {
+        _SettingsInterface.states.userRemoved = true;
+        updateStore.store = SettingsInterface;
+        updateStore.value = _SettingsInterface;
+        updateStore.update();
+      }
     }
   }
 

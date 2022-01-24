@@ -30,6 +30,13 @@
 
   }
 
+  const saveManulReplenish = async () => {
+    // will set amount from radio
+    let amount = 100;
+    await coreSettings.saveReplenishAmount(amount);
+
+  }
+
 </script>
 
 <div class="bg-white py-2 shadow-ticket">
