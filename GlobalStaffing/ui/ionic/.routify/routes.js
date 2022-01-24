@@ -1,11 +1,11 @@
 
 /**
  * @roxi/routify 2.18.3
- * File generated Mon Jan 24 2022 13:51:22 GMT-0500 (Eastern Standard Time)
+ * File generated Mon Jan 24 2022 14:05:23 GMT-0500 (Eastern Standard Time)
  */
 
 export const __version = "2.18.3"
-export const __timestamp = "2022-01-24T18:51:22.794Z"
+export const __timestamp = "2022-01-24T19:05:23.514Z"
 
 //buildRoutes
 import { buildClientTree } from "@roxi/routify/runtime/buildRoutes"
@@ -52,6 +52,31 @@ export const _tree = {
     {
       "isFile": true,
       "isDir": false,
+      "file": "dashboard.svelte",
+      "filepath": "/dashboard.svelte",
+      "name": "dashboard",
+      "ext": "svelte",
+      "badExt": false,
+      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/dashboard.svelte",
+      "importPath": "../src/pages/dashboard.svelte",
+      "isLayout": false,
+      "isReset": false,
+      "isIndex": false,
+      "isFallback": false,
+      "isPage": true,
+      "ownMeta": {},
+      "meta": {
+        "recursive": true,
+        "preload": false,
+        "prerender": true
+      },
+      "path": "/dashboard",
+      "id": "_dashboard",
+      "component": () => import('../src/pages/dashboard.svelte').then(m => m.default)
+    },
+    {
+      "isFile": true,
+      "isDir": false,
       "file": "index.svelte",
       "filepath": "/index.svelte",
       "name": "index",
@@ -77,13 +102,13 @@ export const _tree = {
     {
       "isFile": true,
       "isDir": false,
-      "file": "Login.svelte",
-      "filepath": "/Login.svelte",
-      "name": "Login",
+      "file": "login.svelte",
+      "filepath": "/login.svelte",
+      "name": "login",
       "ext": "svelte",
       "badExt": false,
-      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/Login.svelte",
-      "importPath": "../src/pages/Login.svelte",
+      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/login.svelte",
+      "importPath": "../src/pages/login.svelte",
       "isLayout": false,
       "isReset": false,
       "isIndex": false,
@@ -95,9 +120,9 @@ export const _tree = {
         "preload": false,
         "prerender": true
       },
-      "path": "/Login",
-      "id": "_Login",
-      "component": () => import('../src/pages/Login.svelte').then(m => m.default)
+      "path": "/login",
+      "id": "_login",
+      "component": () => import('../src/pages/login.svelte').then(m => m.default)
     }
   ],
   "isLayout": false,

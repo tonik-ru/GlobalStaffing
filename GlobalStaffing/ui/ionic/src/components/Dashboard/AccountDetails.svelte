@@ -1,0 +1,205 @@
+<script lang="ts">
+  import { createEventDispatcher } from 'svelte'; 
+
+  import {Transactions, accountActivity} from '../../../../src/components/Dashboard/services'
+  import QR from '../../../../src/components/Invoices/QR.svelte'
+  import PageEmpty from '../../../../src/components/modals/PageEmpty.svelte'
+  import {SvgIcon, Label, Button, Progress, WalletAddress, Device} from '../../../../src/services/elements'
+  import {device} from '../../../../src/services/utilities/general'
+  import {FormatString} from '../../../../src/services/utilities/format'
+
+  export let open = false;
+  export let data = undefined;
+
+  const core = new Transactions;
+  const dispatch = createEventDispatcher();
+
+  let promise = Promise.resolve(undefined);
+  const activity = async (walletAddress) => {
+      let a = await core.accountDetailsGetTransactions(walletAddress);
+      return await a;
+  }
+  promise = activity(data.address)
+
+  let showingMore = false;
+
+</script>
+
+{#if open && data}
+<svelte:component
+  this={PageEmpty}
+  open={open}
+  data={data}
+  width=1000
+  kind="crystal"
+  {...$$restProps}
+  on:close={()=> dispatch("close")}
+>
+  <div slot="subtitle" class=" d-flex w100 flex-row gap-1 flex-column flex-md-row">
+
+      <div class="d-flex i-vc justify-content-between gap-1 w100">
+          <div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+              {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                  <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss" : "mz8"}">
+                      <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {data.coinCode} only!"/>
+                      <span class="fs90">Deposit <span class="t-6">{data.coinCode}</span> only!</span>
+                  </div>
+              {/if}
+              <div class="mw100 {$device.mobile ? "d-flex flex-column align-items-center gap-1" : "gap-1"}">
+                  <Device type="desktop">
+                      <Label text="Account Information"/>
+                  </Device>
+                  <h5 class="mb-1">{data.displayName}</h5>
+                  {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                      <WalletAddress address={data.address} className="mb-2" />
+                  {/if}
+                  <span class="d-flex gap-2 align-items-center">
+                      {#if data.typeAccount == "connector"}
+                          <span class="fs90 text-muted">{data.coinCode}</span>
+                      {:else}
+                          <span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coinCode} size={18} />
+                      {/if}
+                  </span>
+                  <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {data.network}</span>
+                  <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Fiat Balance:</span> <span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
+                  <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.balanceCoin} {data.coinCode}</span></span>
+              </div>
+          </div>
+      </div>
+      <div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
+          {#if data.typeAccount != "connector"}
+              <Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>accountActivity(data)} />
+          {/if}
+          {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+              {#if data.isBB}
+                  <Button text="Internal Blockchain" size="md" className="btn-md-sm"  icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
+              {/if}
+              <Button text="{data.isBB ? "External " : "View "}Blockchain" size="md" className="btn-md-sm"  kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
+          {/if}
+          {#if data.typeAccount == "debitcard"}
+              <Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>window["prepareFundCard"](data.id)} />
+          {/if}
+      </div>
+  </div>
+
+  {#await promise}
+      loading
+  {:then activities}
+      <div class="recent">
+          <div class="row g-5">
+              <div class="col col-12 col-md-8">
+                  {#if activities.recent.length > 0 || activities.pending.length > 0}
+                      <h6 class="mb-4">Recent Activity</h6>
+                      <div class="d-flex flex-column gap-2">
+
+                          {#if activities.pending.length > 0}
+                              <Label text="Pending Transactions" />
+                          {/if}
+
+                          {#each activities.pending as activity}
+                              <div class="trans_p d-flex b-r bg-default px-3 py-2 flex-column" >
+                                  <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
+          
+                                      <div class="d-flex flex-column w100">
+                                          <div class="lh-1 mb-1">
+                                              <span class="text-muted fs80 lh-1">{FormatString.Date(activity.createDate)}</span>
+                                              <!-- <span class="text-muted fs80 lh-1"> | {activity.Account.name}</span> -->
+                                          </div>
+                                          <span class="fs90 t-4 lh-1">
+                                              {activity.name}
+                                              {#if activity.description}
+                                                  {activity.description}
+                                              {/if}
+                                          </span>
+                                      </div>
+                                      <span class="fs90 t-6 ms-auto flex-1">{activity.outgoing ? "-" : ""}{FormatString.Currency(activity.toAmountFiat)}</span>
+                                      
+                                  </div>
+          
+                                  <Progress className="mt-2 mb-2" progress={
+                                      activity.processStateText.toLowerCase() == "cancelling" ? 75 : 25 ||
+                                      activity.processStateText.toLowerCase() == "Waiting Admin Confirmation" ? 50 : 25
+                                  }/>
+          
+                                  <div class="d-flex justify-content-between align-items-center">
+                                      <span class="fs90 text-muted">Status: <span class="t-6">{activity.processStateText}</span></span>
+                                      {#if activity.allowCancel}
+                                          <Button icon="close" text="Cancel" kind="danger round" size="xs" onClick={()=>core.cancelTransaction(activity.ID)} />
+                                      {/if}
+                                  </div>
+          
+                              </div>
+                          {/each}
+
+                          {#if activities.recent.length > 0}
+                              <Label text="Recent Activity" className="mt-3"/>
+                          {/if}
+
+                          {#each activities.recent as activity, i}
+                              <div class="b-r bg-default px-3 py-2 flex-column {i>10 && !showingMore ? "dn-i" : ""}">
+                                      <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
+              
+                                          <div class="d-flex flex-column w100">
+                                              <div class="lh-1 mb-1">
+                                                  <span class="text-muted fs80 lh-1">{FormatString.Date(activity.createDate)}</span>
+                                                  {#if activity.confirmStatus == 3}
+                                                      <span class="text-muted fs80 lh-1"> | Cancelled</span>
+                                                  {/if}
+                                                  <!-- <span class="text-muted fs80 lh-1"> | {activity.Account.name}</span> -->
+                                              </div>
+                                              <span class="fs90 t-4 lh-1">
+                                                  {activity.name}
+                                                  {#if activity.description}
+                                                      {activity.description}
+                                                  {/if}
+                                              </span>
+                                          </div>
+                                          <span class="fs90 t-6 ms-auto flex-1 text-end"
+                                              data-tip={activity.confirmStatus == 3 || activity.lastError ? activity.confirmStatus == 3 && !activity.lastError ? "Cancelled" : activity.lastError ? activity.lastError : "Error Occurred" : undefined}
+                                              class:c-p={activity.confirmStatus == 3 || activity.lastError}
+                                              >
+                                              
+                                              <span class="d-flex gap-1 align-items-center">
+                                                  <span>
+                                                      {activity.outgoing ? "-" : ""}{FormatString.Currency(activity.toAmountFiat)}
+                                                  </span>
+                                                  {#if activity.confirmStatus == 3 || activity.lastError}
+                                                      <!-- if transaction cancelled-->
+                                                      <SvgIcon icon="warning-red" size="xxxs" />
+                                                  {/if}
+                                              </span>
+                                          </span>
+
+                                          
+                                          
+                                      </div>
+                                  </div>
+                          {/each}
+                              
+                          {#if activities.recent.length > 10 && !showingMore}
+                              <Button text="Show More" size="md" kind="default round btn-w1 mt-2 dAlignCenter" onClick={()=> showingMore = true} />
+                          {:else}
+                              <Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+                          {/if}
+
+                      </div>
+                  {:else}
+                      <h6 class="mb-4">Recent Activity</h6>
+                      <div class="b-r bg-default text-center p-3">
+                          <span class="db text-center t-i mb-2">No Recent Activity</span>
+                          <Button text="View All Transactions" size="md" className="btn-md-sm" icon="graph" kind="white round btn-w1" onClick={()=>location.replace(`Transactions?w=${data.address}`)} />
+                      </div>
+                  {/if}
+              </div>
+              <div class="col col-12 col-md-4">
+                  <h6 class="mb-4">Recent Recipients</h6>
+                  <p class="text-muted">Feature Coming Soon.</p>
+                  <Button text="New Payment" size="md" icon="transaction" kind="primary round btn-w1 w100" onClick={()=>location.replace("/Pay/Bill")} />
+              </div>
+          </div>
+      </div>
+  {:catch error}
+      <p style="color: red">{error.message}</p>
+  {/await}
+</svelte:component>
+{/if}

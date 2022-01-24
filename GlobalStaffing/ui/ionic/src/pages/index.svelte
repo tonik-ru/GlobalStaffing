@@ -1,7 +1,7 @@
 <script>
-  // import { goto } from "@roxi/routify";
+  import { goto } from "@roxi/routify";
 
-  // $goto('/login');
+  $goto('/dashboard');
 </script>
 
 <style>
