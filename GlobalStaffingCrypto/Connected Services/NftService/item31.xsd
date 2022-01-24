@@ -137,4 +137,11 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="TokenAccountBalance" nillable="true" type="tns:TokenAccountBalance" />
+  <xs:complexType name="GetTokenDistributionByTokendIdRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="BlockNumber" type="xs:long" />
+      <xs:element minOccurs="0" name="TokenId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetTokenDistributionByTokendIdRequest" nillable="true" type="tns:GetTokenDistributionByTokendIdRequest" />
 </xs:schema>

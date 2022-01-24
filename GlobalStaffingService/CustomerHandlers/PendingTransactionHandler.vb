@@ -43,6 +43,7 @@ Public Class PendingTransactionHandler
         ars = ServiceFactory.GetAccountingRegisterService()
         aps = ServiceFactory.GetAccountingPlanService()
         cs = ServiceFactory.GetCoinService()
+        accountingService = New AccountingService()
     End Sub
 
     Const ReplenishmentReserve As Decimal = 0.0015
@@ -50,6 +51,7 @@ Public Class PendingTransactionHandler
     Protected aps As AccountingPlanService
     Protected ars As AccountingRegisterService
     Protected cs As CoinService
+    Property accountingService As AccountingService
 
     Shared Property Rnd As Random
 
@@ -4331,41 +4333,9 @@ Public Class PendingTransactionHandler
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
     End Function
 
-    Protected Async Function AccountingMintCoin(bbRow As Integer, AmountFiat As Decimal, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount) As Task
-        Try
-            Await AccountingMintCoinImp(bbRow, AmountFiat, bbCoinCode, amount, toWallet)
-        Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
-        End Try
+    Protected Function AccountingMintCoin(bbRow As Integer, AmountFiat As Decimal, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount) As Task
+        Return accountingService.AccountingMintCoin(bbRow, AmountFiat, bbCoinCode, amount, toWallet, CustomerID)
     End Function
-
-    Protected Async Function AccountingMintCoinImp(bbRow As Integer, AmountFiat As Decimal, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount) As Task
-        Dim ar = New AccountingRegisterItem With
-        {
-                .RecorderType = eDocumentType.BBCoinBook,
-                .RecorderId = bbRow,
-                .AccountIdDt = aps.GetByCode("5").Id,
-                .AccountIdCt = aps.GetByCode("2").Id,
-                .CustomerIdDt = CustomerID,
-                .CustomerIdCt = Nothing,
-                .AmountFiat = AmountFiat,
-                .CoinIdDt = (Await cs.GetByCodeAsync(bbCoinCode)).Id,
-                .CoinIdCt = (Await cs.GetByCodeAsync(bbCoinCode)).Id,
-                .AmountCoinDt = amount,
-                .AmountCoinCt = amount,
-                .WalletTypeDt = eWalletType.Application,
-                .WalletIdDt = toWallet.appID,
-                .WalletAddressDt = toWallet.bbAddress,
-                .WalletTypeCt = Nothing,
-                .WalletIdCt = Nothing,
-                .WalletAddressCt = Nothing,
-                .TransferReason = eTransferReason.Incoming,
-                .Comment = "AccountingMintCoinImp"
-        }
-
-        Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(ar).ConfigureAwait(False)
-    End Function
-
 End Class
 
 Public Class EthReplenishment

@@ -12,7 +12,7 @@ Public Class BBCoinBook
     Public Property TxID As String
     Public Property opTxID As String
     Public Property UpdateDate As DateTime?
-    Public Property ConfirmStatus As Byte?
+    Public Property ConfirmStatus As eTransactionStatus
     Public Property ParentTransactionID As Integer?
 
 
@@ -31,7 +31,7 @@ Public Class BBCoinBook
         TaskID = r.Field(Of Integer?)("taskID")
         TxID = r.Field(Of String)("txID")
         UpdateDate = r.Field(Of DateTime?)("updateDate")
-        ConfirmStatus = r.Field(Of Byte?)("confirmStatus")
+        ConfirmStatus = DirectCast(CInt(r.Field(Of Byte)("confirmStatus")), eTransactionStatus)
         ParentTransactionID = r.Field(Of Integer?)("parentTransactionID")
         opTxID = r.Field(Of String)("opTxId")
     End Sub

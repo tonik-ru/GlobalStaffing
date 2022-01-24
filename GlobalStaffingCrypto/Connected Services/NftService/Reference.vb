@@ -901,6 +901,69 @@ Namespace NftService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetTokenDistributionByTokendIdRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/NftService.Application.Models"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetTokenDistributionByTokendIdRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BlockNumberField As Long
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TokenIdField As Integer
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BlockNumber() As Long
+            Get
+                Return Me.BlockNumberField
+            End Get
+            Set
+                If (Me.BlockNumberField.Equals(value) <> true) Then
+                    Me.BlockNumberField = value
+                    Me.RaisePropertyChanged("BlockNumber")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TokenId() As Integer
+            Get
+                Return Me.TokenIdField
+            End Get
+            Set
+                If (Me.TokenIdField.Equals(value) <> true) Then
+                    Me.TokenIdField = value
+                    Me.RaisePropertyChanged("TokenId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="NftService.INftService")>  _
     Public Interface INftService
@@ -922,6 +985,12 @@ Namespace NftService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/INftService/GetTokenDistributions", ReplyAction:="http://tempuri.org/INftService/GetTokenDistributionsResponse")>  _
         Function GetTokenDistributionsAsync(ByVal req As NftService.GetTokenDistributionRequest) As System.Threading.Tasks.Task(Of NftService.TokenDistributionDto)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/INftService/GetTokenDistributionsByTokenId", ReplyAction:="http://tempuri.org/INftService/GetTokenDistributionsByTokenIdResponse")>  _
+        Function GetTokenDistributionsByTokenId(ByVal req As NftService.GetTokenDistributionByTokendIdRequest) As NftService.TokenDistributionDto
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/INftService/GetTokenDistributionsByTokenId", ReplyAction:="http://tempuri.org/INftService/GetTokenDistributionsByTokenIdResponse")>  _
+        Function GetTokenDistributionsByTokenIdAsync(ByVal req As NftService.GetTokenDistributionByTokendIdRequest) As System.Threading.Tasks.Task(Of NftService.TokenDistributionDto)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -977,6 +1046,14 @@ Namespace NftService
         
         Public Function GetTokenDistributionsAsync(ByVal req As NftService.GetTokenDistributionRequest) As System.Threading.Tasks.Task(Of NftService.TokenDistributionDto) Implements NftService.INftService.GetTokenDistributionsAsync
             Return MyBase.Channel.GetTokenDistributionsAsync(req)
+        End Function
+        
+        Public Function GetTokenDistributionsByTokenId(ByVal req As NftService.GetTokenDistributionByTokendIdRequest) As NftService.TokenDistributionDto Implements NftService.INftService.GetTokenDistributionsByTokenId
+            Return MyBase.Channel.GetTokenDistributionsByTokenId(req)
+        End Function
+        
+        Public Function GetTokenDistributionsByTokenIdAsync(ByVal req As NftService.GetTokenDistributionByTokendIdRequest) As System.Threading.Tasks.Task(Of NftService.TokenDistributionDto) Implements NftService.INftService.GetTokenDistributionsByTokenIdAsync
+            Return MyBase.Channel.GetTokenDistributionsByTokenIdAsync(req)
         End Function
     End Class
 End Namespace

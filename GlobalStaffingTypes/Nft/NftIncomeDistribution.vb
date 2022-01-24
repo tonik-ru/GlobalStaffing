@@ -5,18 +5,20 @@
         Public Property Address As String
         Public Property Shares As Integer
         Public Property AmountCoin As Decimal
-        Public Property AmountFiat As Double
+        Public Property AmountFiat As Decimal
         Public Property Status As eNftIncomeDistributionStatus
         Public Property BbBookId As Integer?
+        Public Property CustomerId As Integer
         Public Sub New(r As DataRow)
             Id = r.Field(Of Integer)("id")
             NftIncomeId = r.Field(Of Integer)("nftIncomeId")
             Address = r.Field(Of String)("address")
             Shares = r.Field(Of Integer)("shares")
             AmountCoin = r.Field(Of Decimal)("amountCoin")
-            AmountFiat = r.Field(Of Double)("amountFiat")
+            AmountFiat = r.Field(Of Decimal)("amountFiat")
             Status = r.Field(Of eNftIncomeDistributionStatus)("status")
             BbBookId = r.Field(Of Integer?)("bbBookId")
+            CustomerId = r.Field(Of Integer)("customerId")
         End Sub
 
         Public Sub New()

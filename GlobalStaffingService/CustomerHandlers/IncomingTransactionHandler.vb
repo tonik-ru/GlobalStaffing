@@ -376,10 +376,14 @@ Public Class IncomingTransactionHandler
                             End Try
                         End If
                     End If
+
+                    Await ProcessIncomingTxForNft(T, newID, CoinAmount, fromAmountFiat)
+
                 Next
                 If trans.Count > 0 Then
                     refreshsubject.ToList.ForEach(Sub(x) GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, x.address, x.CoinCode))
                 End If
+
                 'startBlock = CULng(trans.Max(Function(x) x.BlockNumber))
             Else
                 'Return 0
@@ -401,6 +405,35 @@ Public Class IncomingTransactionHandler
             startBlock = endblock + 1
         End While
         Return endblock
+    End Function
+
+    Private Async Function ProcessIncomingTxForNft(t As TransferEvent, transactionId As Integer, amountCoin As Decimal, amountFiat As Decimal) As Task
+        Dim nft = SessionBasket.NFTMapping(t.To, Nothing, 0).FirstOrDefault()
+        If nft Is Nothing Then Return
+
+        Dim nftService = ServiceFactory.GetNftTokenService()
+        Dim existingNftIncome = Await nftService.FindNftIncome(Nothing, transactionId, Nothing)
+
+        If existingNftIncome IsNot Nothing Then Return
+
+        Dim ets = ServiceFactory.GetEtherTokenService()
+        Dim etherToken = Await ets.ResolveEtherTokenAsync(t.Coin.CoinCode, t.Coin.Network)
+
+        Dim pl = ParametersList.Create("id", 0) _
+            .Add("transactionId", transactionId) _
+            .Add("tokenId", nft.nftID) _
+            .Add("nftContractTokenId", nft.contractTokenId) _
+            .Add("amountFiat", amountFiat) _
+            .Add("amountCoin", amountCoin) _
+            .Add("serviceFeePercent", nft.serviceFee) _
+            .Add("serviceAddress", nft.serviceAddress) _
+            .Add("serviceCustomerId", nft.serviceCustomerID) _
+            .Add("appId", nft.depositAppID) _
+            .Add("status", GlobalStaffing.Nft.eNftIncomeStatus.Pending) _
+            .Add("etherTokenId", etherToken.Id)
+
+        Dim id = Await DB.ExecuteScalarAsync(Of Integer)(CN, "spSaveNftIncome", pl.ToArray()).ConfigureAwait(False)
+        Logger.Info($"ProcessIncomingTxForNft", $"Found Nft Tx: {t.TxID}")
     End Function
 
     Private Async Function IsValidTransferEvent(t As TransferEvent, refAddr As String) As Task(Of Boolean)

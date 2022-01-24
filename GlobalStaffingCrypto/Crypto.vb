@@ -935,6 +935,14 @@ Public Class Crypto
             })
     End Function
 
+    Public Shared Function GetNftDistribution(tokenId As Integer) As Task(Of NftService.TokenDistributionDto)
+        Dim client = ApiClientFactory.GetNftServiceClient()
+        Return client.GetTokenDistributionsByTokenIdAsync(New NftService.GetTokenDistributionByTokendIdRequest With
+            {
+                .TokenId = tokenId
+            })
+    End Function
+
 End Class
 
 <Serializable>

@@ -171,6 +171,7 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
     <Compile Include="NetworkTransaction.vb" />
+    <Compile Include="Nft\CustomerNft.vb" />
     <Compile Include="Nft\eNftTaskStatus.vb" />
     <Compile Include="Nft\NftIncome.vb" />
     <Compile Include="Nft\NftIncomeDistribution.vb" />

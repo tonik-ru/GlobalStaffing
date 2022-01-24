@@ -11,6 +11,7 @@
     Public Property serviceCoinCode As String
     Public Property serviceNetwork As String
     Public Property serviceFee As Integer
+    Public Property contractTokenId As Integer
 
     Public Property holders As New List(Of Holder)
 
@@ -31,6 +32,7 @@
         serviceNetwork = R("serviceNetwork").ToString
 
         serviceFee = Common.ConvertInteger(R("serviceFee"))
+        contractTokenId = Common.ConvertInteger(R("contractTokenId"))
 
         Dim rows = R.GetChildRows("holder")
         For Each rr In rows
