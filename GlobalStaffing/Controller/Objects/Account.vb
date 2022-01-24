@@ -215,6 +215,7 @@ Public Class Account
         Public Property name As String
         Public Property address As String
         Public Property coins As List(Of AccountCoinView)
+        Public Property balanceFiat As Decimal
         Public Property type As eAccountType
         Public Property nftStore As Boolean
 
@@ -267,6 +268,8 @@ Public Class Account
                         investedPaydate = New DateTime(Today.Year, Today.Month, 1).AddMonths(1).ToShortDateString
                     End If
                 Next
+
+                balanceFiat = coins.Sum(Function(x) x.balanceFiat)
 
                 If nftStore Then
                     nfts = SessionBasket.NFTs
