@@ -932,7 +932,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function sendInvite(<FromBody> inviteID As Integer) As HttpResponseMessage
+    Public Function sendInvite(<FromBody> inviteID As Object) As HttpResponseMessage
         Return restUsers.SendInvite(Request, inviteID)
     End Function
 

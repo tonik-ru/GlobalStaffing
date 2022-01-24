@@ -199,8 +199,13 @@ Public Class ReplenishmentHandler
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
 
                     If gasUsedFiat <> 0 AndAlso detail IsNot Nothing Then
-                        Dim filed As Decimal = -(details.gasUsedEth * SessionBasket.GasReplenishSpendingUnitPrice(ethcoin.CoinCode, ethcoin.Network) + gasUsedFiat)
-                        Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -gasUsedFiat, filed, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
+                        Try
+                            Dim filed As Decimal = -(details.gasUsedEth * SessionBasket.GasReplenishSpendingUnitPrice(ethcoin.CoinCode, ethcoin.Network) + gasUsedFiat)
+                            Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -gasUsedFiat, filed, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
+                        Catch ex As Exception
+                            Logger.Log("Replenish", ex)
+                            Throw
+                        End Try
                     End If
 
                     Return result.TxID

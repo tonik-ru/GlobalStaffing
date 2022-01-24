@@ -911,7 +911,7 @@ Public Class siteWallets
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
 
 
-                toOpt &= ("<option value='" & X.ID & "' data-asset='" & coin.CoinCode & "' data-type='" & X.Type & "' data-view='" & If(X.IsTransferAllowed, "", "view") & "'>" & X.DisplayName & "</Option>")
+                toOpt &= ("<option value='" & X.ID & "' data-asset='" & coin.CoinCode & "-" & coin.Network & "' data-type='" & X.Type & "' data-view='" & If(X.IsTransferAllowed, "", "view") & "'>" & X.DisplayName & "</Option>")
                 html.Append("<span class='gs_cm_item' value='" & X.ID & "' data-type='" & X.Type & "'><span class='tf_bn'>" & X.DisplayNameShort & "</span><span class='tf_ba trans_fund_available'>" & coinText & "</span></span>")
             End If
         Next
