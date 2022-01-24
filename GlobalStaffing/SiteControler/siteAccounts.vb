@@ -1279,9 +1279,9 @@ Public Class siteAccounts
                     W.Address = rows(0)("bankID").ToString
                     W.AutoInvest = If(chkInvest = "1", True, False)
                     W.AppID = cboApp
-                    W.CoinCode = rows(0)("bankName").ToString
+                    'W.CoinCode = rows(0)("bankName").ToString
                     W.PrivateKeyID = rows(0)("secretKeyID").ToString
-                    W.bbCoinCode = rows(0)("bbCoinCode").ToString
+                    'W.bbCoinCode = rows(0)("bbCoinCode").ToString
                     W.bbWallet = rows(0)("bbWallet").ToString
                     If cboBank <> "" Then W.PlaidID = cboBank
                     exchangeID = Common.ConvertInteger(rows(0)("exchangeID"))

@@ -2,12 +2,17 @@
 Public Class Account
     Implements IComparable(Of Account)
 
+    Public Sub New()
+        Coins = New List(Of AccountCoin)
+    End Sub
+
     Public Property ID As Integer
     Public Property Name As String
     Public Property Address As String
     Public Property PrivateKeyID As String
-    Public Property CoinCode As String
-    Public Property Network As String
+    Public Property Coins As List(Of AccountCoin)
+    'Public Property CoinCode As String
+    'Public Property Network As String
     Public Property Type As eAccountType
     Public Property InvestType As eInvestAccountType
     Public Property InvestAPR As Decimal
@@ -21,8 +26,19 @@ Public Class Account
     Public Property BalanceLastError As String
     Public Property DisplayOrder As Integer
     Public Property bbWallet As String
-    Public Property bbCoinCode As String
+    'Public Property bbCoinCode As String
     Public Property secretKeyExposed As Boolean
+    Public Property nftStorage As Boolean
+
+    Public Function CoinCode() As String
+        Return Coins(0).CoinCode
+    End Function
+    Public Function Network() As String
+        Return Coins(0).Network
+    End Function
+    Public Function bbCoinCode() As String
+        Return Coins(0).bbCoinCode
+    End Function
 
     Public ReadOnly Property TypeName As String
         Get
@@ -182,13 +198,25 @@ Public Class Account
         Internal = 2
     End Enum
 
+    Public Class AccountCoinView
+        Public Property CoinCode As String
+        Public Property Network As String
+        Public Property bbCoinCode As String
+
+        Public Property balanceCoin As Decimal
+        Public Property balanceFiat As Decimal
+
+        Public Property investedFiat As Decimal
+        Public Property investedEarnedFiat As Decimal
+        Public Property investedUnpaidFiat As Decimal
+    End Class
     Public Class AccountView1
         Public Property id As Integer
         Public Property name As String
         Public Property address As String
-        Public Property coinCode As String
-        Public Property network As String
+        Public Property Coins As List(Of AccountCoinView)
         Public Property type As eAccountType
+        Public Property nftStore As Boolean
 
         Public Sub New()
         End Sub
@@ -196,23 +224,20 @@ Public Class Account
             id = Source.ID
             name = Source.DisplayNameShort
             address = Source.Address
-            coinCode = Source.CoinCode
-            network = Source.Network
+            Coins = Source.Coins.Select(Function(x) New AccountCoinView With {.bbCoinCode = x.bbCoinCode, .CoinCode = x.CoinCode, .Network = x.Network}).ToList
             type = Source.Type
+            nftStore = Source.nftStorage
         End Sub
     End Class
     Public Class AccountView2
         Inherits AccountView1
 
-        Public Property balanceCoin As Decimal
-        Public Property balanceFiat As Decimal
         Public Property isDefault As Boolean
         Public Property displayOrder As Integer
 
-        Public Property investedFiat As Decimal
-        Public Property investedEarnedFiat As Decimal
-        Public Property investedUnpaidFiat As Decimal
         Public Property investedPaydate As DateTime
+
+        Public Property nfts As List(Of AccountNFT)
 
         Public Sub New()
         End Sub
@@ -223,22 +248,28 @@ Public Class Account
             displayOrder = Source.DisplayOrder
 
             If ActiveCustomer IsNot Nothing Then
-                Dim coin As CryptoCoin
-                If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, Me.coinCode & "-" & Me.network, True) = 0) Then
-                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(Me.coinCode, Me.network)
-                Else
-                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
-                End If
+                For Each C In Coins
+                    Dim coin As CryptoCoin
+                    If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, C.CoinCode & "-" & C.Network, True) = 0) Then
+                        coin = ActiveCustomer.AllCoins.Select(Function(x) x.Value).ToList.FindCoin(C.CoinCode, C.Network)
+                    Else
+                        coin = ActiveCustomer.AllCoins.Select(Function(x) x.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
+                    End If
 
-                Dim walletBalance = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.address, coin.CoinCode)
-                balanceFiat = walletBalance.availableFiat
-                balanceCoin = Math.Round(CDec(walletBalance.availableCoin), coin.RoundingDigits)
+                    Dim walletBalance = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.address, coin.CoinCode)
+                    C.balanceFiat = walletBalance.availableFiat
+                    C.balanceCoin = Math.Round(CDec(walletBalance.availableCoin), coin.RoundingDigits)
 
-                If type = eAccountType.InterestWalet Then
-                    investedFiat = walletBalance.Total - walletBalance.Earned
-                    investedEarnedFiat = If(walletBalance.waitingTransaction = 0, walletBalance.Earned, -1)
-                    investedUnpaidFiat = walletBalance.interestFiatPending
-                    investedPaydate = New DateTime(Today.Year, Today.Month, 1).AddMonths(1).ToShortDateString
+                    If type = eAccountType.InterestWalet Then
+                        C.investedFiat = walletBalance.Total - walletBalance.Earned
+                        C.investedEarnedFiat = If(walletBalance.waitingTransaction = 0, walletBalance.Earned, -1)
+                        C.investedUnpaidFiat = walletBalance.interestFiatPending
+                        investedPaydate = New DateTime(Today.Year, Today.Month, 1).AddMonths(1).ToShortDateString
+                    End If
+                Next
+
+                If nftStore Then
+                    nfts = SessionBasket.NFTs
                 End If
             End If
         End Sub
@@ -258,7 +289,6 @@ Public Class Account
         Public Property balanceLastCheckDt As DateTime
         Public Property balanceLastError As String
         Public Property bbWallet As String
-        Public Property bbCoinCode As String
         Public Property secretKeyExposed As Boolean
         Public Property isPrivateKeyExists As Boolean
 
@@ -289,7 +319,7 @@ Public Class Account
             balanceLastCheckDt = Source.BalanceLastCheckDt
             balanceLastError = Source.BalanceLastError
             bbWallet = Source.bbWallet
-            bbCoinCode = Source.bbCoinCode
+
             secretKeyExposed = Source.secretKeyExposed
             isPrivateKeyExists = Not String.IsNullOrEmpty(Source.PrivateKeyID)
 

@@ -247,13 +247,11 @@ Public Class Customer
                     Else
                         address = rr("Address").ToString
                     End If
-                    Me.Accounts.Add(New Account With {
+                    Dim a = New Account With {
                         .Type = rr("Typeid"),
                         .ID = rr("id"),
                         .Address = address,
                         .PrivateKeyID = rr("privateKeyID").ToString,
-                        .CoinCode = rr("coinCode").ToString.ToUpper,
-                        .Network = rr("network").ToString,
                         .InvestAPR = Val(rr("investAPR").ToString),
                         .InvestType = Val(rr("InvestTypeID").ToString),
                         .Name = rr("name").ToString,
@@ -267,9 +265,29 @@ Public Class Customer
                         .BalanceLastError = rr("balanceLastError").ToString,
                         .DisplayOrder = Common.ConvertInteger(rr("displayOrder")),
                         .bbWallet = rr("bbWallet").ToString,
-                        .bbCoinCode = rr("bbCoinCode").ToString,
-                        .secretKeyExposed = Common.ConvertDate(rr("secretKeyExposedDate")) > #1/1/2000#
-                     })
+                        .secretKeyExposed = Common.ConvertDate(rr("secretKeyExposedDate")) > #1/1/2000#,
+                        .nftStorage = (Val(rr("lockedType").ToString) = eAppLockType.NftStorage)
+                     }
+                    If rr("coinCode").ToString <> "" Then
+                        Dim code As String
+                        If rr("coinCode").ToString.ToUpper = "USD" Then
+                            code = "USDC" & "-" & rr("network").ToString.ToUpper
+                        Else
+                            code = rr("coinCode").ToString.ToUpper & "-" & rr("network").ToString.ToUpper
+                        End If
+
+                        a.Coins = AllCoins.Where(Function(x) x.Key = code).Select(Function(x) New AccountCoin() With {
+                                                                                                            .CoinCode = x.Value.CoinCode.ToUpper,
+                                                                                                            .Network = x.Value.Network.ToUpper,
+                                                                                                            .bbCoinCode = x.Value.bbCoinCode.ToUpper}).ToList
+                    Else
+                        a.Coins = AllCoins.Select(Function(x) New AccountCoin() With {
+                                                                                                            .CoinCode = x.Value.CoinCode.ToUpper,
+                                                                                                            .Network = x.Value.Network.ToUpper,
+                                                                                                            .bbCoinCode = x.Value.bbCoinCode.ToUpper}).ToList
+                    End If
+
+                    Me.Accounts.Add(a)
                 Next
                 Me.Accounts.Sort()
             End If
@@ -326,7 +344,7 @@ Public Class Customer
     Public ReadOnly Property Coin As CryptoCoin
         Get
             Dim A = Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.IncomeWallet)
-            Return AllCoins.Select(Function(x) x.Value).ToList.FindCoin(A.CoinCode, A.Network)
+            Return AllCoins.Select(Function(x) x.Value).ToList.FindCoin(A.Coins(0).CoinCode, A.Coins(0).Network)
         End Get
     End Property
 

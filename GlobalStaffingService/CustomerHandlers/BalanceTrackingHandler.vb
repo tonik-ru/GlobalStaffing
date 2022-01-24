@@ -303,8 +303,10 @@ Public Class BalanceTrackingHandler
             End If
 
             Dim app = SessionBasket.Apps(Customer.ID).Select("id=" & Customer.EntryWallet.AppID)(0)
-            Dim walletFrom As New Account With {.Type = Customer.EntryWallet.Type, .CoinCode = Customer.EntryWallet.CoinCode, .AppID = app("id"), .Network = app("network")}
-            Dim walletTo As New Account With {.Type = W.typeID, .CoinCode = W.CoinCode, .AppID = W.appID, .Network = "ETH"}
+            Dim walletFrom As New Account With {.Type = Customer.EntryWallet.Type, .AppID = app("id")}
+            Dim walletTo As New Account With {.Type = W.typeID, .AppID = W.appID}
+            walletFrom.Coins.Add(New AccountCoin With {.CoinCode = Customer.EntryWallet.CoinCode, .Network = app("network").ToString.ToUpper})
+            walletTo.Coins.Add(New AccountCoin With {.CoinCode = W.CoinCode, .Network = "ETH"})
 
             Dim Profile As DestinationProfile = New DestinationProfile(rows(0))
             'TODO Nick - refactor code to search coins by network

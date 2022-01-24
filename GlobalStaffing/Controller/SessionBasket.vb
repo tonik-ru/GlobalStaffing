@@ -606,6 +606,58 @@ Public Class SessionBasket
             Return output
         End If
     End Function
+    Public Shared Property NFTs() As List(Of AccountNFT)
+        Get
+            Dim key As String = "nft" & CurrentVisitor.ActiveCustomer.ID
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim DS = CType(cache.Retrieve(key, False), DataSet)
+
+            If DS Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
+                        If r IsNot Nothing Then
+                            Dim params As New List(Of SqlParameter)
+                            params.Add(New SqlParameter("@appID", r("id")))
+                            Dim CN As SqlConnection = SessionBasket.CN
+                            Using CN
+                                DS = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
+                                DS.Tables(0).TableName = "nft"
+                                DS.Tables(1).TableName = "details"
+                                DS.Tables(2).TableName = "customer"
+                                DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("tokenID")))
+                                DS.RemotingFormat = SerializationFormat.Binary
+                            End Using
+                        End If
+
+                        cache.Insert(key, DS, New CreatePolicy(720, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DS = CType(PollForCachedObj(key), DataSet)
+                Catch ex As Exception
+                    Throw New Exception("Error getting Plaids", ex)
+                End Try
+            End If
+
+            Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, DS.Tables(2).Rows(0)("ownership"))).ToList
+        End Get
+        Set(value As List(Of AccountNFT))
+            If value Is Nothing Then
+                Dim key As String = "nft" & CurrentVisitor.ActiveCustomer.ID
+                Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+                cache.Remove(key)
+            End If
+        End Set
+    End Property
+
 
     Public Shared Property Plaids() As DataSet
         Get
@@ -4275,7 +4327,7 @@ Public Class SessionBasket
                         params.Add(New SqlParameter("@network", Network))
                         Dim DT = DB.ExecuteDT(CN, "spGetGasReplenishSpending", params.ToArray)
                         If DT.Rows.Count > 0 Then
-                            unitPrice = Math.Ceiling(DT.Rows(0)("amountFiat"))
+                            unitPrice = Math.Ceiling(Val(DT.Rows(0)("amountFiat")))
                             cache.Insert(key, unitPrice, New CreatePolicy(5, True), True, False)
                         End If
                     End Using

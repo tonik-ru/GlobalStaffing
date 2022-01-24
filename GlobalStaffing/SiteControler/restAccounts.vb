@@ -129,12 +129,14 @@ Public Class restAccounts
                     W.Address = rows(0)("bankID").ToString
                     W.AutoInvest = req.data.autoInvest
                     W.AppID = req.data.appID
-                    W.CoinCode = rows(0)("bankName").ToString
                     W.PrivateKeyID = rows(0)("secretKeyID").ToString
-                    W.bbCoinCode = rows(0)("bbCoinCode").ToString
                     W.bbWallet = rows(0)("bbWallet").ToString
                     W.PlaidID = req.data.plaidID
                     exchangeID = Common.ConvertInteger(rows(0)("exchangeID"))
+                    Dim c = W.Coins.FirstOrDefault(Function(x) x.CoinCode.ToUpper = rows(0)("bankName").ToString.ToUpper AndAlso x.Network.ToUpper = rows(0)("network").ToString.ToUpper)
+                    If c Is Nothing Then
+                        W.Coins.Add(New AccountCoin With {.bbCoinCode = rows(0)("bbCoinCode").ToString.ToUpper, .CoinCode = rows(0)("bankName").ToString.ToUpper, .Network = rows(0)("network").ToString.ToUpper})
+                    End If
                 End If
                 W.ID = req.data.id
                 W.Name = req.data.name

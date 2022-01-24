@@ -201,14 +201,14 @@ Public Class Deposits
             If Request.Params("wallet") <> "" Then
                 W = SessionBasket.CurrentVisitor?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = Request.Params("wallet").ToLower)
                 If W Is Nothing AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet.ToLower = Request.Params("wallet") Then
-                    W = New Account With {.Address = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet, .CoinCode = "USDC"}
+                    W = New Account With {.Address = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet} ', .CoinCode = "USDC"
                     Dim balances As List(Of DataItem) = SessionBasket.ExchangeBalances
                     Dim item As DataItem = balances?.FirstOrDefault(Function(x) x.ID = "wallet")
                     walletPendingCoin = "Coin Pending: <strong>" & Math.Floor(Val(item?.Value2)) & "</strong>"
                 End If
             Else
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-                    W = New Account With {.Address = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet, .CoinCode = "USDC"}
+                    W = New Account With {.Address = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet} ', .CoinCode = "USDC"
 
                     If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
                         Dim balances As List(Of DataItem) = SessionBasket.ExchangeBalances
