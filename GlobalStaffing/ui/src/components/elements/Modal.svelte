@@ -20,7 +20,7 @@
 </script>
 
 <script lang="ts">
-    import { fade, scale } from 'svelte/transition';
+    import { fade, scale, fly } from 'svelte/transition';
     import {expoOut, quartInOut} from 'svelte/easing';
     import _ from '../../services/utilities/languages';
     import { onDestroy, onMount  } from 'svelte';
@@ -175,6 +175,11 @@
 
     /* End Modal Size Logic */
 
+
+    const animate = (node, args) => {
+        return fullSize ? fly(node, {y:100, duration:500, easing:expoOut, opacity:1}) : scale(node, {start: 0.7, duration: 300, easing:expoOut})
+    }
+        
 </script>
 
 {#if open}
@@ -194,7 +199,7 @@
             {!fullSize ? (modalHeight < windowHeight ? "top:calc(50% - " + modalHeight / 2 +"px)" : "top:"+ setTopPosition +"px;") : "top:0px" };"
         >
             <div
-            in:scale="{{start: 0.7, duration: 300, easing:expoOut}}"
+            in:animate
             class="OBox df flex-wrap flex-row flex-dc {!fullSize ? "b-r shadow_l" : ""} {look == "crystal" ? "bg-transparent" : ""} w100"
             class:justify-content-center={fullSize}
             class:align-items-center={fullSize}
