@@ -457,7 +457,7 @@ export class Login {
 			const captcha = await runCaptcha();
 			this.passObj["captcha"] = captcha;
 		}
-		
+
 		const res = await fetch.POSTJSON("usersLogin", this.passObj);
 		if (res.ok) {
             _LoginInterface.objects.loginObj = await res.json();
