@@ -926,20 +926,20 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function saveCustomerMaster(<FromBody> userID As Integer) As HttpResponseMessage
-        Return restUsers.SaveCustomerMaster(Request, userID)
+    Public Function saveCustomerMaster(<FromBody> userID As Object) As HttpResponseMessage
+        Return restUsers.SaveCustomerMaster(Request, Common.ConvertInteger(userID))
     End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function sendInvite(<FromBody> inviteID As Object) As HttpResponseMessage
-        Return restUsers.SendInvite(Request, inviteID)
+        Return restUsers.SendInvite(Request, Common.ConvertInteger(inviteID))
     End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getUserProfiles(<FromBody> userid As Integer) As HttpResponseMessage
-        Return restUsers.GetUserProfiles(Request, userid)
+    Public Function getUserProfiles(<FromBody> userid As Object) As HttpResponseMessage
+        Return restUsers.GetUserProfiles(Request, Common.ConvertInteger(userid))
     End Function
 
     <HttpPost>
