@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler, CustomValidator} from './../../services/elements'
+	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler, CustomValidator, Link} from './../../services/elements'
 	import {getCountries, getStates} from '../../services/misc/getCountriesStates'
 	import { createEventDispatcher, onMount } from 'svelte';
 	import Dropzone from "svelte-file-dropzone";
@@ -61,6 +61,8 @@
 	$: if ($KYCInterface.states.kycComplete) {
 		dispatch("complete");
 	}
+
+	let manualBank = false;
 
 	console.log($KYCInterface)
 
@@ -135,44 +137,44 @@
 					{#if $KYCInterface.objects.kycData.kycMode != "user"}
 						<h6 class="mb-4 mt-5">Account Information</h6>
 						<div class="row g-3">
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Purpose of This Account" placeholder="Choose" items={$KYCInterface.objects.kycLookup.accountPurpose} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.accountPurpose} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Expected Monthly Deposits" placeholder="Choose" items={$KYCInterface.objects.kycLookup.monthlyDeposit} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.depositNumber} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Expected Monthly Deposit Volume" placeholder="Choose" items={$KYCInterface.objects.kycLookup.depositVolume} itemsConstructor="text:Value,value:ID"bind:selectedValue={$KYCInterface.objects.kycDataNew.depositVolume} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Expected Monthly Withdrawals" placeholder="Choose" items={$KYCInterface.objects.kycLookup.monthlyWithdrawal} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawNumber} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Expected Monthly Withdrawal Volume" placeholder="Choose" items={$KYCInterface.objects.kycLookup.withdrawVolume} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawVolume} />
 							</div>
 						</div>
 
 						<h6 class="mb-4 mt-5">Business Information</h6>
 						<div class="row g-3">
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Input required label="Legal Name" size="lg" bind:value={$KYCInterface.objects.kycDataNew.legalName} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Company Type" placeholder="Choose" items={$KYCInterface.objects.kycLookup.companyType} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.companyType} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Input required label="Tax Identification Number" bind:value={$KYCInterface.objects.kycDataNew.taxID} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Input type="date" required size="lg" label="Date of Business Established" bind:value={$KYCInterface.objects.kycDataNew.businessDate} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Is Your Institution Publicly Owned?" placeholder="Choose" bind:selectedValue={$KYCInterface.objects.kycDataNew.publicBusiness} items={[
 									{text: "No", value: 0},
 									{text: "Yes", value: 1}
 									]}/>
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Input label="Website" size="lg" bind:value={$KYCInterface.objects.kycDataNew.website} />
 							</div>
 						</div>
@@ -221,29 +223,30 @@
 					<h6 class="mb-1 mt-0">Bank Connection (Optional)</h6>
 					<p>Banking information is optional and will unlock withdraw to bank account features.</p>
 
-					<span class="t-6 mb-0 fs90 text-muted">Option 1:</span>
-					<p class="fs110 t-6 mb-4">Enter banking information manually</p>
-					<div class="row mb-4 g-3">
-						<div class="col-12 col-md-6">
+					{#if $KYCInterface.objects.kycDataNew.countryCode == "US"}
+						<Button text="Connect Bank Using Plaid" kind="default round" icon="add-plus" iconSize="xxxs" className="mt-1" />
+						
+						<Link text="No Plaid? Enter bank information manually." className="fs90 db mt-2 mb-1" onClick={()=> manualBank = true}/>
+
+						<h6 class="fs100 mt-4 mb-3" class:dn={!manualBank}>Bank Information</h6>
+					{/if}
+
+					
+					<div class="row mb-4 g-3" class:dn={!manualBank && $KYCInterface.objects.kycDataNew.countryCode == "US"}>
+						<div class="col-12">
 							<Input label={_.GetLabel("Routing #")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.bankRoutingNum} />
 						</div>
-						<div class="col-12 col-md-6">
+						<div class="col-12">
 							<Input label={_.GetLabel("Account #")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.bankAccountNum} />
 						</div>
 						
-						<div class="col-12 col-md-6">
+						<div class="col-12">
 							<Dropdown label={_.GetLabel("Account Type")} placeholder="Choose" items={$KYCInterface.objects.kycLookup.accountType} itemsConstructor="text:Value,value:ID" />
 						</div>
-						<div class="col-12 col-md-6">
+						<div class="col-12">
 							<Input label="Additional Information" size="lg" bind:value={$KYCInterface.objects.kycDataNew.bankNotes}/>
 						</div>
 					</div>
-
-					{#if $KYCInterface.objects.kycDataNew.countryCode == "US"}
-						<span class="t-6 mb-0 fs90 text-muted">Option 2:</span>
-						<p class="fs110 t-6 mb-4">Connect bank account using Plaid (US only)</p>
-						<Button text="Connect Using Plaid" kind="default round" icon="add-plus" iconSize="xxxs" />
-					{/if}
 
 					<hr class="my-5">
 
