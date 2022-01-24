@@ -77,7 +77,11 @@
 	<div class="registerPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
 
 		{#if !$KYCInterface.states.kycComplete}
-			<h2>Account Verification</h2>
+			{#if $KYCInterface.objects.kycData.kycMode == "user"}
+				<h2>User Verification</h2>
+			{:else}
+				<h2>Business Verification</h2>
+			{/if}
 			<!-- <span class:mb-4={$KYCInterface.objects.kycData.kycMode != "user" || $KYCInterface.states.kycComplete}>kycReason</span> -->
 		{/if}
 
@@ -118,11 +122,11 @@
 							<div class="col-12 col-md-12">
 								<Input required type="date" label="Date of Birth" disabled={$KYCInterface.objects.kycData.dob && !$KYCInterface.objects.kycData.dob.startsWith("000")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.dob} />
 							</div>
-							<div class="col-12 col-md-12">
+							<!-- <div class="col-12 col-md-12">
 								<Input label="Occupation" size="lg" disabled={$KYCInterface.objects.kycData.occupation} bind:value={$KYCInterface.objects.kycDataNew.occupation} />
-							</div>
+							</div> -->
 
-							<div class="col-12 col-md-12">
+							<!-- <div class="col-12 col-md-12">
 								<Input label={ssnLbl} size="lg" required disabled={$KYCInterface.objects.kycData.ssn} bind:value={$KYCInterface.objects.kycDataNew.ssn} />
 							</div>
 							<div class="col-12 col-md-12">
@@ -130,7 +134,7 @@
 							</div>
 							<div class="col-12 col-md-12">
 								<Dropdown label="Source of Income" size="lg" placeholder="Choose" items={$KYCInterface.objects.kycLookup.incomeSource} itemsConstructor="text:Value,value:ID" />
-							</div>
+							</div> -->
 						{/if}
 					</div>
 

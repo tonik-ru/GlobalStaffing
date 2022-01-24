@@ -14,6 +14,15 @@
     const core = new Transactions;
     const dispatch = createEventDispatcher();
 
+    let coins = [];
+    let networks = [];
+    if (data && data.coins) {
+        for (let dc of data.coins) {
+            coins.push(dc.coinCode);
+            networks.push(dc.network);
+        }
+    }
+
     let promise = Promise.resolve(undefined);
     const activity = async (walletAddress) => {
         let a = await core.accountDetailsGetTransactions(walletAddress);
@@ -41,8 +50,10 @@
             <div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
                 {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
                     <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss" : "mz8"}">
-                        <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {data.coinCode} only!"/>
-                        <span class="fs90">Deposit <span class="t-6">{data.coinCode}</span> only!</span>
+                        <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {coins.join(", ")} only!"/>
+                        <span class="fs90">Deposit <span class="t-6">
+                        {coins.join(", ")}
+                        </span> only!</span>
                     </div>
                 {/if}
                 <div class="mw100 {$device.mobile ? "d-flex flex-column align-items-center gap-1" : "gap-1"}">
@@ -55,14 +66,22 @@
                     {/if}
                     <span class="d-flex gap-2 align-items-center">
                         {#if data.typeAccount == "connector"}
-                            <span class="fs90 text-muted">{data.coinCode}</span>
+                            <span class="fs90 text-muted">{coins.join(", ")}</span>
                         {:else}
-                            <span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coinCode} size={18} />
+                            {#if data.coins.length > 1}
+                                <span class="fs90 text-muted">Asset: {coins.join(", ")}</span> />
+                            {:else}
+                                <span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coins[0].coinCode} size={18} />
+                            {/if}
                         {/if}
                     </span>
-                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {data.network}</span>
+                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {networks.join(", ")}</span>
                     <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Fiat Balance:</span> <span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
-                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.balanceCoin} {data.coinCode}</span></span>
+                    {#if data.coins.length > 1}
+                        <!-- <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span> -->
+                    {:else}
+                        <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span>
+                    {/if}
                 </div>
             </div>
         </div>

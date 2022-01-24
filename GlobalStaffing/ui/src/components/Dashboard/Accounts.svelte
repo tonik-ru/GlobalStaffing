@@ -404,7 +404,9 @@
                                 (filterDebitCards && a.typeAccount == "debitcard")
                             )
                         ) &&
-                        (!filteringAssets || filterredAssets.includes(a["coinCode"]))
+                        //(!filteringAssets || filterredAssets.includes(a.coins[0].coinCode))
+                        (!filteringAssets || a.coins.some( ac => filterredAssets.includes(ac.coinCode) )) // TEST IF THIS WORK <- MULTI COINS
+                        
                     ))
                 }
                     
@@ -416,7 +418,11 @@
                         <div class="d-flex flex-row align-items-center w100 gap-2 account_i w100 p15 justify-content-start">
                             <div class="acc_i">
                                 <div class="acc_i_c p5 br-100 d-flex align-items-center justify-content-center">
-                                    <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coinCode.toLowerCase()}`}" fill="white" />
+                                    {#if a.coins && a.coins.length > 1}
+                                        <span>Multi-assets Wallet</span>
+                                    {:else}
+                                        <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coins[0].coinCode.toLowerCase()}`}" fill="white" />
+                                    {/if}
                                 </div>
                             </div>
                             <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"}" class:ms-0={dashSettings} class:ms-2={!dashSettings}>
@@ -434,13 +440,21 @@
                                     <span class="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm">{a.displayName}</span>
                                 {/if}
                                 {#if a.typeAccount == "connector"}
-                                    <span class="fs80 lh-1 mt-1">{a.coinCode}</span>
+                                    {#if a.coins && a.coins.length > 1}
+                                        <span class="fs80 lh-1 mt-1">Multi-assets</span>
+                                    {:else}
+                                        <span class="fs80 lh-1 mt-1">{a.coins[0].coinCode}</span>
+                                    {/if}
                                 {/if}
                                 {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
                                     <div class="d-flex flex-row align-items-center gap-x-2 acc_balance {accountSmallList ? "ms-auto" : ""}">
                                         <span class="{!dashSettings ? "fs120 mfs100" : "fs90 mfs90"} t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
                                         {#if a.typeAccount != "connector"}
-                                            <SvgIcon coinCode={a.coinCode} coinAmount={a.balanceCoin} fiatAmountHide size="xxs" />
+                                            {#if a.coins && a.coins.length > 1}
+                                                <span class="">Multi-assets</span>
+                                            {:else}
+                                                <SvgIcon coinCode={a.coins[0].coinCode} coinAmount={a.coins[0].balanceCoin} fiatAmountHide size="xxs" />
+                                            {/if}
                                         {/if}
                                     </div>
                                 {/if}
@@ -480,12 +494,16 @@
                                             <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 flex-1">
                                                 <h5 class="t-6 mfs110 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
                                                 {#if a.typeAccount != "connector"}
-                                                    <SvgIcon coinCode={a.coinCode} size="xxs" />
+                                                    {#if a.coins && a.coins.length > 1}
+                                                        <span class="">Multi-assets</span>
+                                                    {:else}
+                                                        <SvgIcon coinCode={a.coins[0].coinCode} size="xxs" />
+                                                    {/if}
                                                 {/if}
                                                 <span class="text-muted fs70 w100">Available Balance</span>
                                             </div>
                                             <div class="d-flex flex-column justify-content-start mt-2">
-                                                <span class="fs120 mfs110">{FormatString.Currency(a.investedFiat)}</span>
+                                                <span class="fs120 mfs110">{FormatString.Currency(a.coins[0].investedFiat)}</span>
                                                 <span class="text-muted fs70 w100">Available Balance</span>
                                             </div>
                                         </div>
@@ -497,11 +515,11 @@
                                                     <span class="text-muted fs70 w100">Interest Rate</span>
                                                 </div>
                                                 <div class="d-flex flex-column justify-content-start">
-                                                    <span class="fs120 mfs100">{FormatString.Currency(a.investedEarnedFiat)}</span>
+                                                    <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
                                                     <span class="text-muted fs70 w100">Earned Interest</span>
                                                 </div>
                                                 <div class="d-flex flex-column justify-content-start">
-                                                    <span class="fs120 mfs100">{FormatString.Currency(a.investedUnpaidFiat)}</span>
+                                                    <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
                                                     <span class="text-muted fs70 w100">Unpaid Interest</span>
                                                 </div>
                                                 <span class="flex-break w100"></span>
@@ -514,7 +532,11 @@
                                     <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 acc_balance">
                                         <h5 class="t-6 mfs110 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
                                         {#if a.typeAccount != "connector"}
-                                            <SvgIcon coinCode={a.coinCode} size="xxs" />
+                                            {#if a.coins && a.coins.length > 1}
+                                                <span class="">Multi-assets</span>
+                                            {:else}
+                                                <SvgIcon coinCode={a.coins[0].coinCode} size="xxs" />
+                                            {/if}
                                         {/if}
                                         <span class="text-muted fs70 w100">Available Balance</span>
                                     </div>
