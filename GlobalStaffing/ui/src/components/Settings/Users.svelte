@@ -58,6 +58,13 @@
     await coreSettings.getUsers();
   });
 
+  let singleModalMessage = null;
+  $:{
+    if($SettingsInterface.states.emailInvite){
+      singleModalMessage = 'User invite was created and sent';
+    }
+  }
+
   const inviteUser = () => {
     openModal = true;
     modalName = 'inviteUserModal';
@@ -66,6 +73,9 @@
 
   const editUser = (user) => {
     openModal = true;
+    modalName = 'EditUserModal';
+    modalTitle = 'Edit User';
+
     formData = {
       id: user.id,
       emailAddress: user.emailAddress,
@@ -81,8 +91,6 @@
       allowInvoices: user.allowInvoices,
       status: user.status,
     };
-    modalName = 'EditUserModal';
-    modalTitle = 'Edit User';
   }
 
   const closeModal = () => {
@@ -200,7 +208,7 @@
     </Table>
   <!-- </div> -->
 
-  {#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites}
+  {#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites.length}
     <h5 class="p30">Pending User Invites</h5>
     <Table tiny id="invitesTable" mobileColumnsIndex="0,1">
       <thead>
@@ -233,7 +241,8 @@
       </tbody>
     </Table>
   {/if}
-
+  
+  <!-- these are general modals used for all user actions -->
   {#if openModal && modalName}
     <ModalHandler title={modalTitle} type="Modal" on:close={closeModal} bind:open={openModal} on:submit={()=> submitModal() }>
       {#if ['EditUserModal', 'inviteUserModal'].includes(modalName)}
@@ -247,11 +256,18 @@
       {/if}
     </ModalHandler>
   {/if}
-
+  
+  <!-- this is auth check modal, which will handle all types of required auth check -->
   {#if openModal && needAuthCheck}
     <AuthCheckModal bind:authCheck bind:needToCheck={removeRes.authentication} on:close={closeModal} bind:openModal on:submit={()=> submitAuthCheck() }>
       
     </AuthCheckModal>
+  {/if}
+  
+  <!-- this modal only for showing success message -->
+  {#if $SettingsInterface.states.emailInvite && singleModalMessage}
+    <ModalHandler title="User Invite" type="Modal" kind="success" on:close={singleModalMessage = null} bind:open={$SettingsInterface.states.emailInvite} message text={singleModalMessage}/>
+      
   {/if}
 
 </div>
