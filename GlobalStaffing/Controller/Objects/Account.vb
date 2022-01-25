@@ -237,7 +237,9 @@ Public Class Account
             id = Source.ID
             name = Source.DisplayNameShort
             address = Source.Address
-            coins = Source.Coins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) New AccountCoinView With {.bbCoinCode = x.bbCoinCode, .coinCode = x.coinCode, .network = x.network}).ToList
+            coins = Source.Coins.
+                        Where(Function(x) x.coinCode.ToLower.StartsWith("bb") = False).
+                        Select(Function(x) New AccountCoinView With {.bbCoinCode = x.bbCoinCode, .coinCode = x.coinCode, .network = x.network}).ToList
             type = Source.Type
             nftStore = Source.nftStorage
         End Sub
