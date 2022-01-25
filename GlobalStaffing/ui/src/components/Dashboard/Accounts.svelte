@@ -8,6 +8,7 @@
     import {Accounts, accountActivity} from './services'
     import { onMount } from 'svelte';
     import AccountDetails from './AccountDetails.svelte'
+import { each } from 'svelte/internal';
 
     let core = new Accounts;
 	let _sortable;
@@ -68,7 +69,6 @@
     let filteringAssets = false;
     const filterAsset = asset => {
         filteringAssets = false; // helps retrigger svelte html condition
-
         if (!filterredAssets.includes(asset)) {
             filterredAssets.push(asset);
         } else {
@@ -404,23 +404,29 @@
                                 (filterDebitCards && a.typeAccount == "debitcard")
                             )
                         ) &&
-                        //(!filteringAssets || filterredAssets.includes(a.coins[0].coinCode))
-                        (!filteringAssets || a.coins.some( ac => filterredAssets.includes(ac.coinCode) )) // TEST IF THIS WORK <- MULTI COINS
+                        //(!filteringAssets || filterredAssets.includes(a.coins[0].coinCode))                     
+                        (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some(ac => filterredAssets.includes(ac.coinCode) )  )) // TEST IF THIS WORK <- MULTI COINS
                         
                     ))
                 }
                     
-                    <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}" class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item"
+                    <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}"
+                        class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item"
+                        class:type-nft={a.nftStore}
                         class:isBB={a.isBB}
                         class:minimal={dashSettings && accountSmallList}
-                        
                         >
                         <div class="d-flex flex-row align-items-center w100 gap-2 account_i w100 p15 justify-content-start">
                             <div class="acc_i">
                                 <div class="acc_i_c p5 br-100 d-flex align-items-center justify-content-center">
                                     {#if a.coins && a.coins.length > 1}
-                                        <span>Multi-assets Wallet</span>
-                                    {:else}
+                                        <!-- <span>Multi-assets Wallet</span> -->
+                                        {#if a.nftStore}
+                                            <SvgIcon icon="nftstore" fill="white" size="xs" />
+                                        {:else}
+                                            <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coins[0].coinCode.toLowerCase()}`}" fill="white" />
+                                        {/if}
+                                    {:else if (a.coins && a.coins.length > 0)}
                                         <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coins[0].coinCode.toLowerCase()}`}" fill="white" />
                                     {/if}
                                 </div>
@@ -442,7 +448,7 @@
                                 {#if a.typeAccount == "connector"}
                                     {#if a.coins && a.coins.length > 1}
                                         <span class="fs80 lh-1 mt-1">Multi-assets</span>
-                                    {:else}
+                                    {:else if (a.coins && a.coins.length > 0)}
                                         <span class="fs80 lh-1 mt-1">{a.coins[0].coinCode}</span>
                                     {/if}
                                 {/if}
@@ -452,7 +458,7 @@
                                         {#if a.typeAccount != "connector"}
                                             {#if a.coins && a.coins.length > 1}
                                                 <span class="">Multi-assets</span>
-                                            {:else}
+                                            {:else if (a.coins && a.coins.length > 0)}
                                                 <SvgIcon coinCode={a.coins[0].coinCode} coinAmount={a.coins[0].balanceCoin} fiatAmountHide size="xxs" />
                                             {/if}
                                         {/if}
@@ -496,7 +502,7 @@
                                                 {#if a.typeAccount != "connector"}
                                                     {#if a.coins && a.coins.length > 1}
                                                         <span class="">Multi-assets</span>
-                                                    {:else}
+                                                    {:else if (a.coins && a.coins.length > 0)}
                                                         <SvgIcon coinCode={a.coins[0].coinCode} size="xxs" />
                                                     {/if}
                                                 {/if}
@@ -534,7 +540,7 @@
                                         {#if a.typeAccount != "connector"}
                                             {#if a.coins && a.coins.length > 1}
                                                 <span class="">Multi-assets</span>
-                                            {:else}
+                                            {:else if (a.coins && a.coins.length > 0)}
                                                 <SvgIcon coinCode={a.coins[0].coinCode} size="xxs" />
                                             {/if}
                                         {/if}
@@ -566,17 +572,19 @@
 
 <style>
 
-    .account_w:not(.isBB) .acc_i_c {width: 40px; height:40px; text-align: center; background-color:#51b938;}
+    .account_w:not(.isBB) .acc_i_c, .account_w.type-nft .acc_i_c {width: 40px; height:40px; text-align: center;}
+    .account_w:not(.isBB) .acc_i_c { background-color:#51b938;}
     /* :global(.acc_i_c svg) {width:100% !important;} */
     :global(.type-checking:not(.isBB) .acc_i_c svg) {max-width:19px;}
     .type-checking:not(.isBB) .acc_i_c {background-color:#4471dc;}
     .type-rewardsaccount:not(.isBB) .acc_i_c {background-color:#aa62ed;}
     .type-connector:not(.isBB) .acc_i_c {background-color:#F9BE18;}
-    
+    .type-nft .acc_i_c {background-color:#FFDA44;}
+
     .dashSettings .acc_i_c {zoom:0.7;}
 
     .account_w.isBB .acc_i_c  {padding:0 !important;}
-    :global(.account_w.isBB .acc_i_c svg)  {width:40px; height:40px;}
+    :global(.account_w.isBB:not(.type-nft) .acc_i_c svg)  {width:40px; height:40px;}
     :global(.bbCoinBadge) {padding:3px 6px !important;}
     :global(.bbCoinBolt) {width:10px !important; height:10px !important;}
 

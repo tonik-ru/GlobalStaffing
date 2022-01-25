@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -610,6 +613,7 @@
     <Content Include="ui\src\content\icons\minus-1.svg" />
     <Content Include="ui\src\content\icons\minus.svg" />
     <Content Include="ui\src\content\icons\network.svg" />
+    <Content Include="ui\src\content\icons\nftstore.svg" />
     <Content Include="ui\src\content\icons\paper-airplane.svg" />
     <Content Include="ui\src\content\icons\paper-clip.svg" />
     <Content Include="ui\src\content\icons\paper-plane.svg" />

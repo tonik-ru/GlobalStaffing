@@ -69,9 +69,9 @@
                             <span class="fs90 text-muted">{coins.join(", ")}</span>
                         {:else}
                             {#if data.coins.length > 1}
-                                <span class="fs90 text-muted">Asset: {coins.join(", ")}</span> />
+                                <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span>{coins.join(", ")}</span>
                             {:else}
-                                <span class="fs90 text-muted">Asset:</span> <SvgIcon coinCode={data.coins[0].coinCode} size={18} />
+                                <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCode} size={18} /></span>
                             {/if}
                         {/if}
                     </span>

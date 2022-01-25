@@ -42,6 +42,7 @@ export const gasInfo = derived(sessionSettings, $sessionSettings => {
 });
 export const balanceChange = writable(false);
 
+export const accounts = writable(undefined);
 
 class StoreObject {
     store: any; // select existing writable store
@@ -67,3 +68,11 @@ export class UpdateStore extends StoreObject {
 		}
 	}
 }
+/*
+const updateStore = new UpdateStore;
+updateStore.store = HelpdeskInterface;
+updateStore.object = "objects";
+updateStore.key = "tickets";
+updateStore.value = tickets;
+updateStore.update();
+*/

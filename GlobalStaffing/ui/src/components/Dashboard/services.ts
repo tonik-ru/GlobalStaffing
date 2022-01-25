@@ -4,10 +4,11 @@ import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex'
 import Storage from '../../services/utilities/storage';
-import { accountInformation } from '../../services/utilities/stores';
+import { accountInformation, accounts, UpdateStore } from '../../services/utilities/stores';
 
 let data = new Data;
 const storage = new Storage();
+const updateStore = new UpdateStore;
 const accInfo = get(accountInformation);
 const filterKey = accInfo['firstName'] + (accInfo['customerName'] ? accInfo['customerName'] : '');
 
@@ -58,8 +59,16 @@ export class Accounts {
         let d = this.processAccounts(request);
 
         updateAccounts.objects("", d);
-        //parsedData = true;
+        updateStore.store = accounts;
+        updateStore.value = d;
+        updateStore.update();
         console.log(d.accounts); 
+
+        for (let acc of d.accounts) {
+            console.log(acc.coins)
+
+        }
+
     }
 
     processAccounts = (accounts) => {
@@ -72,9 +81,16 @@ export class Accounts {
                 if (!_AccountsInterface.objects.availableAccTypes.includes(a["typeAccount"])) {
                     _AccountsInterface.objects.availableAccTypes.push(a["typeAccount"])
                 }
-                if (a["typeAccount"] != "connector" && !_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
-                    _AccountsInterface.objects.availableAssets.push(a["coinCode"])
+                if (a["typeAccount"] != "connector"  && a.coins && a.coins.length > 0) {
+                    for (let c of a.coins) {
+                        if (!_AccountsInterface.objects.availableAssets.includes(c["coinCode"])) {
+                            _AccountsInterface.objects.availableAssets.push(c["coinCode"])
+                        }
+                    }
                 }
+                // if (a["typeAccount"] != "connector" && !_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
+                //     _AccountsInterface.objects.availableAssets.push(a["coinCode"])
+                // }
             }
             if (a.balanceFiat) {
                 _AccountsInterface.objects.accountsTotal += a.balanceFiat
