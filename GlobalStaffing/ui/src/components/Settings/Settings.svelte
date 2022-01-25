@@ -2,6 +2,7 @@
   import {Tabs} from '../../services/elements';
   import Notification from './Notification.svelte';
   import Security from './Security.svelte';
+  import CustomerInfo from './CustomerInfo.svelte';
   import QuickBooks from './QuickBooks.svelte';
   import Users from './Users.svelte';
   import Billing from './Billing.svelte';
@@ -27,6 +28,7 @@
       tabs={[
               {title: 'Security', name: 'Security', icon: 'shield' }, 
               // {name: 'Users', icon: 'payees', url: '/Users'},
+              {title: 'Customer Information', name: 'CustomerInfo', icon: 'customer' }, 
               {title: 'Users', name: 'Users', icon: 'payees' },
               {title: 'Notifications', name: 'Notifications', icon: 'commenting-o' }, 
               // {name: 'Gas Account', icon: 'invest', url: '/Billing'},
@@ -37,6 +39,9 @@
     >
       <div class="{activeComponent == 'Security' ? '' : 'dn'}">
         <Security />
+      </div>
+      <div class="{activeComponent == 'CustomerInfo' ? '' : 'dn'}">
+        <CustomerInfo />
       </div>
       <div class="{activeComponent == 'Users' ? '' : 'dn'}">
         <Users />
@@ -57,6 +62,9 @@
     <div class="col-9">
       {#if activeComponent == 'Security'}
         <Security />
+      {/if}
+      {#if activeComponent == 'CustomerInfo'}
+        <CustomerInfo/>
       {/if}
       {#if activeComponent == 'Users'}
         <Users />
