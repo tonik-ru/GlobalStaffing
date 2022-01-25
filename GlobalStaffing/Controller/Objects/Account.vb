@@ -31,13 +31,25 @@ Public Class Account
     Public Property nftStorage As Boolean
 
     Public Function CoinCode() As String
-        Return Coins(0).CoinCode
+        If Type = eAccountType.Exchange Then
+            Return "USDC"
+        Else
+            Return Coins(0).coinCode
+        End If
     End Function
     Public Function Network() As String
-        Return Coins(0).Network
+        If Type = eAccountType.Exchange Then
+            Return "ETH"
+        Else
+            Return Coins(0).network
+        End If
     End Function
     Public Function bbCoinCode() As String
-        Return Coins(0).bbCoinCode
+        If Type = eAccountType.Exchange Then
+            Return ""
+        Else
+            Return Coins(0).bbCoinCode
+        End If
     End Function
 
     Public ReadOnly Property TypeName As String
