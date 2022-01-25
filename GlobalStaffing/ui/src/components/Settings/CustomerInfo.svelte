@@ -1,5 +1,5 @@
 <script>
-  import {Tabs} from '../../services/elements';
+  import { Tabs } from '../../services/elements';
   import { onMount } from "svelte";
   import CustomerSettings from "./CustomerInfo/CustomerSettings.svelte";
   import FeeSettings from "./CustomerInfo/FeeSettings.svelte";
@@ -9,7 +9,7 @@
   onMount(() => {
     // console.log("CustomerInfo called");
   })
-  $: console.log(activeComponent);
+  
 </script>
 
 <div class="bg-white shadow-ticket">
@@ -24,7 +24,7 @@
     bind:activeComponent={activeComponent}
   />
   
-  <div class="px-4 pb-4">
+  <div class="pb-4">
     {#if activeComponent == 'CustomerSettings'}
         <CustomerSettings/>
     {/if}
