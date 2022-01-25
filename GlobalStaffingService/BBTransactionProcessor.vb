@@ -25,7 +25,11 @@ Public Class BBTransactionProcessor
         'CustomerID = T.CustomerID
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Me.T = T
-        amountBB = T.fromAmount
+        If T.fromAmount < 0 Then
+            amountBB = amount
+        Else
+            amountBB = T.fromAmount
+        End If
         If finalDestination Then
             If amount > 0 Then
                 Me.amount = amount
@@ -95,62 +99,23 @@ Public Class BBTransactionProcessor
 
         If rtList.Count = 0 AndAlso bbCoinTo Is Nothing Then
             ' Start sequence here (1,2)
-
-            Dim toCoinBalance As Decimal = 0
-            Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'")
-            If drows.Any() Then
-                If rCoin.CoinCode.ToLower() = drows(0)("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = drows(0)("network").ToString().ToLower() Then
-                    toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
+            Dim notEnough = False
+            Try
+                Dim rtr = Await GetOrCreateRT(True).ConfigureAwait(False)
+                If rtr IsNot Nothing Then
+                    RT = rtr
                 End If
-            End If
-            If amount > toCoinBalance Then
-                Dim notEnough = False
-                Try
-                    Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id, T.profileID, T.transactionSpeed).ConfigureAwait(False)
-                    If list Is Nothing OrElse list.Count <> 1 Then
-                        If list IsNot Nothing Then
-                            For Each R In list
-                                R.Transaction.confirmStatus = eTransactionStatus.Cancelled
-                                R.Transaction.confirmDate = Now
-                                Await R.Transaction.SaveAsync(CN).ConfigureAwait(False)
-                            Next
-                        End If
-                        Throw New Exception("Not enough reserve to execute reserve transaction tID: " & T.id)
-                    Else
-                        list(0).Transaction.toWallet = toAddress
-                        list(0).Transaction.confirmStatus = eTransactionStatus.Pending
-                        RT = list(0).Transaction
-                    End If
-                Catch ex As ReserveNotReadyException
-                    notEnough = True
-                End Try
-                If notEnough Then
-                    pList.Clear()
-                    pList.Add(New SqlParameter("@id", T.id))
-                    pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    pList.Add(New SqlParameter("@lastError", "Not enough " & rCoin.CoinCode & " reserve to execute reserve transaction"))
-                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                    Return eTransactionStatus.Pending
-                End If
-            Else
-                Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
-                If wList.Count = 1 Then
-                    RT = New ReserveTransaction With {
-                                        .amount = amount,
-                                        .coinCode = rCoin.CoinCode,
-                                        .confirmDate = Now,
-                                        .confirmStatus = eTransactionStatus.Pending,
-                                        .customerID = T.CustomerID,
-                                        .fromWallet = T.fromAddress,
-                                        .id = -1,
-                                        .parentTransactionID = T.id,
-                                        .reserveWalletID = 0,
-                                        .toWallet = toAddress
-                                        }
-                Else ' wList.Count<>1
-                    Throw New Exception("Source wallet not found")
-                End If
+            Catch ex As ReserveNotReadyException
+                notEnough = True
+            End Try
+            If notEnough Then
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", T.id))
+                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@lastError", "Not enough " & rCoin.CoinCode & " reserve to execute reserve transaction"))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                Return eTransactionStatus.Pending
             End If
 
             Await RT.SaveAsync(CN).ConfigureAwait(False)
@@ -980,6 +945,55 @@ Public Class BBTransactionProcessor
         docMovements.Add(ar5)
 
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMovements).ConfigureAwait(False)
+    End Function
+
+    Public Async Function GetOrCreateRT(Optional lockAmount As Boolean = False) As Task(Of ReserveTransaction)
+        Dim ret As ReserveTransaction = RT
+        If RT IsNot Nothing Then Return RT
+        Dim toCoinBalance As Decimal = 0
+        Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'")
+        If drows.Any() Then
+            If rCoin.CoinCode.ToLower() = drows(0)("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = drows(0)("network").ToString().ToLower() Then
+                toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
+            End If
+        End If
+        If amount > toCoinBalance Then
+            Dim notEnough = False
+            Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, lockAmount, T.id, T.profileID, T.transactionSpeed).ConfigureAwait(False)
+            If list Is Nothing OrElse list.Count <> 1 Then
+                If list IsNot Nothing AndAlso lockAmount Then
+                    For Each R In list
+                        R.Transaction.confirmStatus = eTransactionStatus.Cancelled
+                        R.Transaction.confirmDate = Now
+                        Await R.Transaction.SaveAsync(CN).ConfigureAwait(False)
+                    Next
+                End If
+                Throw New Exception("Not enough reserve to execute reserve transaction tID: " & T.id)
+            Else
+                list(0).Transaction.toWallet = toAddress
+                list(0).Transaction.confirmStatus = eTransactionStatus.Pending
+                ret = list(0).Transaction
+            End If
+        Else
+            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+            If wList.Count = 1 Then
+                ret = New ReserveTransaction With {
+                                        .amount = amount,
+                                        .coinCode = rCoin.CoinCode,
+                                        .confirmDate = Now,
+                                        .confirmStatus = eTransactionStatus.Pending,
+                                        .customerID = T.CustomerID,
+                                        .fromWallet = T.fromAddress,
+                                        .id = -1,
+                                        .parentTransactionID = T.id,
+                                        .reserveWalletID = 0,
+                                        .toWallet = toAddress
+                                        }
+            Else ' wList.Count<>1
+                Throw New Exception("Source wallet not found")
+            End If
+        End If
+        Return ret
     End Function
 
     Protected Async Function AccountingBurnCoin(bbRow As Integer) As Task

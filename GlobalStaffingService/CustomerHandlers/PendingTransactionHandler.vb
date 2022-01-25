@@ -735,13 +735,29 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                             If balance > 0 Then
-                                If amount = -100 AndAlso (fromCoin.CoinCode.ToLower = "eth" OrElse fromCoin.isBtcBlockchain) Then
+                                If amount = -100 AndAlso {"eth", "btc", "bbeth", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                     Dim maxGasSpeed As String = "fastest"
-                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, If(Wto?.address, T.toAddress), fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
-                                    If fromCoin.isBtcBlockchain Then
+                                    'TODO: include case when fromcoin is bbbtc or bbeth
+                                    Dim pk = Wfrom.PrivateKey
+                                    Dim rcoin As CryptoCoin = fromCoin
+                                    If fromCoin.isbbEthBlockchain Then
+                                        Try
+                                            Dim bp As New BBTransactionProcessor(T, reserveID, "", FiatCode, balance, False)
+                                            Dim RT = Await bp.GetOrCreateRT().ConfigureAwait(False)
+                                            If RT.reserveWalletID > 0 Then
+                                                Dim rw = Await ReservePoolMgr.GetReserveWalletAsync(RT.reserveWalletID).ConfigureAwait(False)
+                                                pk = rw.PrivateKey
+                                            End If
+                                            rcoin = bp.rCoin
+                                        Catch ex As ReserveNotReadyException
+                                            Return False
+                                        End Try
+                                    End If
+                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, If(Wto?.address, T.toAddress), rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+                                    If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                         balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                         gasAmount = gas
-                                    ElseIf fromCoin.isEthBlockchain Then
+                                    Else
                                         Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
                                         balance -= 2 * gas * gasPrice / Math.Pow(10, fromCoin.Decimals)
                                         gasSpeed = "Special" & T.id.ToString()
@@ -758,11 +774,11 @@ Public Class PendingTransactionHandler
                         End If
 
                         If T.transactionSpeed = eTransferSpeed.Immediate Then
-                            If fromCoin.isEthBlockchain Then
+                            If fromCoin.isEthBlockchain OrElse (fromCoin.isbbEthBlockchain AndAlso fromCoin.CoinCode.ToLower <> "bbbtc") Then
                                 Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
                                 gasSpeed = "Special" & T.id.ToString()
                                 GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
-                            ElseIf fromCoin.isBtcBlockchain Then
+                            ElseIf {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                 Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedFeeRate("fastestBTC"))
                                 gasSpeed = "Special" & T.id.ToString()
                                 GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
@@ -2135,17 +2151,32 @@ Public Class PendingTransactionHandler
                         Dim fromCoin As CryptoCoin = Coins.FindCoin(code, If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), "BB", wFrom.network))
                         Dim originalFromAmount As Decimal = T.fromAmount
 
-                        If T.fromAmount = -100 AndAlso (fromCoin.CoinCode.ToLower = "eth" OrElse fromCoin.isBtcBlockchain) Then
+                        If T.fromAmount = -100 AndAlso {"eth", "bbeth", "btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
                             Dim balance = CDec(Await GetBalanceAsync(wFrom.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             Dim maxGasSpeed As String = "fastest"
                             Dim gasSpeed As String = Nothing
                             Dim gasAmount As BigInteger = Nothing
                             Dim gasPrice As BigInteger = 0
-                            Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(wFrom.PrivateKey, If(wTo?.address, T.toAddress), fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
-                            If fromCoin.isBtcBlockchain Then
+                            Dim pk = wFrom.PrivateKey
+                            Dim rcoin As CryptoCoin = fromCoin
+                            If fromCoin.isbbEthBlockchain Then
+                                Try
+                                    Dim bp As New BBTransactionProcessor(T, reserveID, "", FiatCode, balance, False)
+                                    Dim RT = Await bp.GetOrCreateRT().ConfigureAwait(False)
+                                    If RT.reserveWalletID > 0 Then
+                                        Dim rw = Await ReservePoolMgr.GetReserveWalletAsync(RT.reserveWalletID).ConfigureAwait(False)
+                                        pk = rw.PrivateKey
+                                    End If
+                                    rcoin = bp.rCoin
+                                Catch ex As ReserveNotReadyException
+                                    Return False
+                                End Try
+                            End If
+                            Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, If(wTo?.address, T.toAddress), rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+                            If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
                                 balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                 gasAmount = gas
-                            ElseIf fromCoin.isEthBlockchain Then
+                            ElseIf fromCoin.isEthBlockchain OrElse fromCoin.isbbEthBlockchain Then 'bbbtc excluded and all other are from eth blockchain on reserves
                                 gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)
                                 balance -= 2 * gas * CDec(gasPrice) / Math.Pow(10, fromCoin.Decimals)
                                 gasSpeed = "Special" & T.id.ToString()
@@ -2181,8 +2212,8 @@ Public Class PendingTransactionHandler
 
                         Dim fromAmount = T.fromAmount + rsrvamnt
                         Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
-                        code = If(wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode), wal.BBcoinCode, T.toCoinCode)
-                        Dim toCoin As CryptoCoin = Coins.FindCoin(code, If(wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode), "BB", T.Network))
+                        code = If(wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode.ToLower), wal.BBcoinCode, T.toCoinCode)
+                        Dim toCoin As CryptoCoin = Coins.FindCoin(code, If(wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode.ToLower), "BB", T.Network))
                         Dim bbToCoin As CryptoCoin = Nothing
                         Dim bbFromCoin As CryptoCoin = Nothing
                         If toCoin?.isbbEthBlockchain Then
