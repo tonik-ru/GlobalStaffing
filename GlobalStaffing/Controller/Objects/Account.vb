@@ -237,7 +237,7 @@ Public Class Account
             id = Source.ID
             name = Source.DisplayNameShort
             address = Source.Address
-            Coins = Source.Coins.Select(Function(x) New AccountCoinView With {.bbCoinCode = x.bbCoinCode, .CoinCode = x.CoinCode, .Network = x.Network}).ToList
+            coins = Source.Coins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) New AccountCoinView With {.bbCoinCode = x.bbCoinCode, .coinCode = x.coinCode, .network = x.network}).ToList
             type = Source.Type
             nftStore = Source.nftStorage
         End Sub
@@ -264,7 +264,7 @@ Public Class Account
                 For Each C In Coins
                     Dim coin As CryptoCoin
                     If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, C.CoinCode & "-" & C.Network, True) = 0) Then
-                        coin = ActiveCustomer.AllCoins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) x.Value).ToList.FindCoin(C.coinCode, C.network)
+                        coin = ActiveCustomer.AllCoins.Select(Function(x) x.Value).ToList.FindCoin(C.coinCode, C.network)
                     Else
                         coin = ActiveCustomer.AllCoins.Select(Function(x) x.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
                     End If
