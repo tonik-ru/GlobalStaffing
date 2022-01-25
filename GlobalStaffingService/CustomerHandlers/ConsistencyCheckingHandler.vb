@@ -384,7 +384,7 @@ Public Class ConsistencyCheckingHandler
         Dim d As BlockchainDetail = Nothing
         If T.confirmStatus = eTransactionStatus.Complete Then
             Dim rcoin = CoinList.FindCoin(T.fromCoinCode, path.Wfrom.network)
-            Dim es As ExchangeTaskResult
+            Dim es As ExchangeTaskResult = Nothing
             If T.exchangeTicketID <= 0 Then
                 Info(T, "Wrong exchange task ID: " & T.exchangeTicketID.ToString)
             Else
