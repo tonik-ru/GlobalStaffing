@@ -1,6 +1,5 @@
 <script lang="ts">
     import _ from '../../services/utilities/languages';
-	import fetch from '../../services/utilities/fetch'
     import {Modal, Ticket, Button} from '../../services/elements';
     import { createEventDispatcher } from 'svelte';
     import { Recipient } from './services';

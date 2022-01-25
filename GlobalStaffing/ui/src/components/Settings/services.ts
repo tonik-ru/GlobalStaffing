@@ -173,9 +173,9 @@ export class UserSettings {
   emailInvite = async (userID) => {
     const _SettingsInterface = get(SettingsInterface);
 
-    const response = await fetch.POSTJSON("usersSendInvite", {inviteID: userID});
-    if(response.ok) {      
-      _SettingsInterface.states.emailInvite = true;
+    const response = await fetch.POSTJSON("sendInvite", userID);
+    if(response.ok) {
+      _SettingsInterface.states.emailInvite = true; 
       updateStore.store = SettingsInterface;
       updateStore.value = _SettingsInterface;
       updateStore.update();

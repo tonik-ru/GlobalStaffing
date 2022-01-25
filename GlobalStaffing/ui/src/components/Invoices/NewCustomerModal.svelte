@@ -1,6 +1,5 @@
 <script lang="ts">
     import _ from '../../services/utilities/languages';
-	import fetch from '../../services/utilities/fetch'
     import {Modal, Input, Dropdown, Tabs} from '../../services/elements';
     import { createEventDispatcher, onMount } from 'svelte';
     import {Validate} from './../../services/utilities/validate';

@@ -3,7 +3,9 @@
   import {ModalHandler, Dropdown, Table, Tabs} from '../../services/elements';
   import _ from '../../services/utilities/languages';
   import { Billing, SettingsInterface } from './services';
-  
+  import { FormatString } from '../../services/utilities/format';
+  import { accountInformation } from '../../services/utilities/stores'
+
   const coreSettings = new Billing;
 
   let activeComponent = 'History';
@@ -55,9 +57,9 @@
     <div class="billing_acc_info p30 mp0 mb-4">
       <div class="form_regular mb-0 borderRadius shadow-normal p-r pt-4 pb-4" style="max-width: 400px; z-index: 2;">
         <span class="h2 t-6 db mb-0 text-center">
-          <span>$0.00</span>
+          <span>{FormatString.Currency($accountInformation.escrow)}</span>
         </span>
-        <span class="db text-center">Gas Account Balance</span>
+        <span class="db text-center">{_.GetLabel('Gas Account Balance')}</span>
       </div>
 
       <div class="form_regular mt-0 borderRadius shadow-normal pt-3 pb-3 mb-4" style="max-width:400px; background:#F9FAFC;">
