@@ -101,6 +101,10 @@
         </div>
     </div>
 
+    {#if data && data.nfts && data.nfts.length > 0}
+        asdsadasd
+    {/if}
+
     {#await promise}
         loading
     {:then activities}

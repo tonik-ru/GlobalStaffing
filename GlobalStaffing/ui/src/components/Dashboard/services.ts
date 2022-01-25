@@ -63,12 +63,6 @@ export class Accounts {
         updateStore.value = d;
         updateStore.update();
         console.log(d.accounts); 
-
-        for (let acc of d.accounts) {
-            console.log(acc.coins)
-
-        }
-
     }
 
     processAccounts = (accounts) => {
