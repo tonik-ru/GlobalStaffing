@@ -160,12 +160,21 @@ export class UserSettings {
 
   updateUser = async (userData) => {
     console.log(userData)
+    userData.status = 3;
+
     const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POSTJSON("SaveUser", {user: userData, authentication: {} })
     if(response.ok) {
+      let res = await response.json();
+      console.log(res.authentication.success);
+      
+      if(!res.authentication.success) {
+        return await res;
+      } else {
       // updateStore.store = SettingsInterface;
       // updateStore.value = _SettingsInterface;
       // updateStore.update();
+      }
     }
     // console.log(response)
   }

@@ -25,6 +25,7 @@
   
   let openModal = false;
   let needAuthCheck = false;
+  let authObject = {};
   let modalName;
   let modalTitle = '';
 
@@ -113,17 +114,19 @@
   }
 
   const submitModal = async () => {
+    let res;
     if(modalName === 'inviteUserModal') {
       await coreSettings.inviteUser(formData);
     }else if(modalName === 'EditUserModal') {
-      await coreSettings.updateUser(formData);
+      res = await coreSettings.updateUser(formData);
+      handleAuthCheck(res);
     }
     else if(modalName === 'PasswordChangeModal') {
       await coreSettings.changePassword(formData);
     } else if(modalName === 'RestrictPayeesModal') {
       // await coreSettings.restrictPayees(formData);
     }
-    openModal = false;
+    // openModal = false;
     await coreSettings.getUsers();
 
   }
@@ -132,21 +135,22 @@
   let authCheck;
 
   const handleRemoveInvite = async (user, authentication?) => {
-    // e.preventDefault();
-    removeUser = user; // store for later use on modal
-    
+    removeUser = user; // store for later use on modal    
     removeRes= await coreSettings.removeInvite(user, authentication? authentication : {});
-    var hasAuthCheck = Object.keys(removeRes.authentication).some(k => removeRes.authentication[k]);
+    handleAuthCheck(removeRes);
+    // await coreSettings.getUsers();
 
+  }
+  
+  const handleAuthCheck = async (res) => {
+    var hasAuthCheck = Object.keys(res.authentication).some(k => res.authentication[k]);
+    console.log(hasAuthCheck)
     if(hasAuthCheck){
+      authObject = res.authentication;
       openModal = true;
       needAuthCheck = true;
       return;
     }
-
-    // await coreSettings.getUsers();
-    console.log(removeRes)
-
   }
 
   const submitAuthCheck = async () => {
@@ -259,9 +263,8 @@
   
   <!-- this is auth check modal, which will handle all types of required auth check -->
   {#if openModal && needAuthCheck}
-    <AuthCheckModal bind:authCheck bind:needToCheck={removeRes.authentication} on:close={closeModal} bind:openModal on:submit={()=> submitAuthCheck() }>
-      
-    </AuthCheckModal>
+    <AuthCheckModal bind:authCheck bind:needToCheck={authObject} on:close={closeModal} bind:openModal on:submit={()=> submitAuthCheck() } />
+
   {/if}
   
   <!-- this modal only for showing success message -->
