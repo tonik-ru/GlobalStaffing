@@ -757,7 +757,7 @@ Public Class Visitor
             Dim list = SessionBasket.IpAddressLoginAttempts(Me.IPAddress)
             list.Add(Now)
             SessionBasket.IpAddressLoginAttempts(Me.IPAddress) = list
-            Return "Invalid Authontication Code. " & 3 - Me.LoginAttempts & " attempts remain"
+            Return "Invalid Authentication Code. " & 3 - Me.LoginAttempts & " attempts remain"
         Else
             SessionBasket.IpAddressLoginAttempts(Me.IPAddress) = Nothing
 

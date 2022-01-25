@@ -191,7 +191,7 @@ Public Class siteAccounts
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & A.ID & "</span>
                                         <a id='lnkAccountEdit" & A.ID & "' class='gs_cm_item' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>" &
-            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a class='gs_cm_item text-danger' href=""javascript:void(0)"" data-name='" & A.DisplayName & "' onclick=""walletRemovePre(this, '" & aID & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>", "") &
+            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet AndAlso A.nftStorage = False, "                            <a class='gs_cm_item text-danger' href=""javascript:void(0)"" data-name='" & A.DisplayName & "' onclick=""walletRemovePre(this, '" & aID & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>", "") &
             "                        </div>
                                  </div>" &
             "                </td>" &
@@ -919,6 +919,10 @@ Public Class siteAccounts
         Select Case W.Type
             Case eAccountType.IncomeWallet, eAccountType.InterestWalet
                 readOnlyMode = " disabled readonly "
+            Case eAccountType.StorageWallet
+                If W.nftStorage Then
+                    readOnlyMode = " disabled readonly "
+                End If
         End Select
 
         Dim html As New StringBuilder
@@ -946,13 +950,14 @@ Public Class siteAccounts
         Next
         html.Append("</select>")
 
-        If mode = "accountW" Then
-            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""wallet-1"")' class='btn btn-secondary ms-2'><svg class='icon-add-plus me-0'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'></use></svg></a>")
-        ElseIf mode = "accountC" Then
-            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""app-1"")' class='btn btn-secondary ms-2'><svg class='icon-add-plus me-0'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'></use></svg></a>")
-        ElseIf mode = "accountD" Then
-            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""debit-1"")' class='btn btn-secondary ms-2'><svg class='icon-add-plus me-0'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'></use></svg></a>")
-
+        If readOnlyMode = "" Then
+            If mode = "accountW" Then
+                html.Append("<a href='javascript:void(0)' onclick='accountsNew(""wallet-1"")' class='btn btn-secondary ms-2'><svg class='icon-add-plus me-0'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'></use></svg></a>")
+            ElseIf mode = "accountC" Then
+                html.Append("<a href='javascript:void(0)' onclick='accountsNew(""app-1"")' class='btn btn-secondary ms-2'><svg class='icon-add-plus me-0'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'></use></svg></a>")
+            ElseIf mode = "accountD" Then
+                html.Append("<a href='javascript:void(0)' onclick='accountsNew(""debit-1"")' class='btn btn-secondary ms-2'><svg class='icon-add-plus me-0'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'></use></svg></a>")
+            End If
         End If
 
         html.Append("</div>") 'end d-flex
@@ -965,7 +970,7 @@ Public Class siteAccounts
         '    html.Append("</select></div></div>")
         'End If
         html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pAccount Name") & "' value='" & W.Name & "' maxlength='100' /> </div></div>")
-        If W.Type = eAccountType.StorageWallet AndAlso (W.ID <= 0 OrElse W.PrivateKeyID <> "") Then
+        If W.Type = eAccountType.StorageWallet AndAlso (W.ID <= 0 OrElse W.PrivateKeyID <> "") AndAlso W.nftStorage = False Then
             html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
             html.Append("<div class='fg mb-3 row rowEarnIntr'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Earn Interest") & ":</label>")
             html.Append("<div class='col-sm-9'>")

@@ -189,11 +189,11 @@ Public Class restSettings
 
         If errors.Count = 0 Then
             If verificationNeeded Then
-                Dim auth = restUsers.AuthenticationNeeded(Request, req.Authontication, "SaveNotifications", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
-                output.authontication = auth
+                Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "SaveNotifications", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                output.authentication = auth
             End If
 
-            If verificationNeeded = False OrElse output.authontication.success Then
+            If verificationNeeded = False OrElse output.authentication.success Then
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
                 If saveUserNotification Then
@@ -609,9 +609,9 @@ Public Class restSettings
         Dim errors As New List(Of DataItem)
 
         Dim auth = restUsers.AuthenticationNeeded(Request, req.Authontication, "merchantAPI", 0, "Authentication Needed")
-        output.authontication = auth
+        output.authentication = auth
 
-        If output.authontication.success Then
+        If output.authentication.success Then
             Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             If ActiveCustomer.MerchantApiKey = "" Then
                 ActiveCustomer.MerchantApiKey = Guid.NewGuid.ToString

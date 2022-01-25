@@ -953,6 +953,7 @@ Public Class SiteController
     Public Function mintNFT(<FromBody> req As MintNFTInput) As HttpResponseMessage
         'Throw New Exception("not available through json")
         restUsers.MintNFT(req)
+        Return Nothing
     End Function
 
 

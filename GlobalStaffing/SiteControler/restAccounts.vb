@@ -644,14 +644,14 @@ Public Class restAccounts
     End Function
 
     Public Shared Function WalletExport(Request As HttpRequestMessage, req As WalletExportInput) As HttpResponseMessage
-        If req.Authontication Is Nothing Then
-            Throw New Exception("Authontication is missing")
+        If req.authentication Is Nothing Then
+            Throw New Exception("Authentication is missing")
         End If
 
         Dim output As New WalletExportResult
 
-        Dim auth = restUsers.AuthenticationNeeded(Request, req.Authontication, "walletExport", 0, "Wallet Export", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
-        output.Authontication = auth
+        Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "walletExport", 0, "Wallet Export", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        output.authentication = auth
 
         If auth.success Then
             Dim vault As New VaultClient.DataManager(Nothing) With {

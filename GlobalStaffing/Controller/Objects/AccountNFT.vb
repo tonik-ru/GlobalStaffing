@@ -11,6 +11,7 @@
         name = R("name").ToString
         nftType = Models.eNftContractType.WattumMiningMachine
         Me.Ownership = Ownership
+        legalAgreementPDF = "url"
 
         assets = R.GetChildRows("details").Select(Function(x) New AccountNFTAsset With {.Name = x("name").ToString, .SerialNumber = x("serialnumber").ToString, .Description = x("description").ToString}).ToList
     End Sub

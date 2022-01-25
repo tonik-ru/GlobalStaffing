@@ -1,4 +1,4 @@
 ﻿Public Class SaveNotificationsInput
-    Public Property Notification As Notification
-    Public Property Authontication As UserAuthonticationInput
+    Public Property notification As Notification
+    Public Property authentication As UserAuthonticationInput
 End Class
