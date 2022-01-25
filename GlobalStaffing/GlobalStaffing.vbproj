@@ -1041,6 +1041,8 @@
     <Compile Include="Controller\Objects\Dto\GetKycResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetMerchantSettingsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionFeeDetailsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetWalletInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetWalletResult.vb" />
     <Compile Include="Controller\Objects\Dto\MintNFTInput.vb" />
     <Compile Include="Controller\Objects\Dto\MintNFTResult.vb" />
     <Compile Include="Controller\Objects\Dto\Ticket.vb" />

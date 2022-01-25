@@ -32,14 +32,14 @@ Public Class Account
 
     Public Function CoinCode() As String
         If Type = eAccountType.Exchange Then
-            Return "USDC"
+            Return ""
         Else
             Return Coins(0).coinCode
         End If
     End Function
     Public Function Network() As String
         If Type = eAccountType.Exchange Then
-            Return "ETH"
+            Return ""
         Else
             Return Coins(0).network
         End If

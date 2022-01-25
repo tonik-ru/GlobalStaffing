@@ -138,27 +138,6 @@ Public Class siteCommon
         Return res
     End Function
 
-    Public Shared Function GetWallet(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
-        Dim key As String = ReqParams("key")
-        Dim address As String = ""
-        Dim coin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
-        Try
-            address = GlobalStaffingCrypto.Crypto.GetWalletAddress(key, coin)
-        Catch
-        End Try
-
-        If address = "" Then
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-            Return res
-        Else
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-            res.Content = New StringContent(address)
-            Return res
-        End If
-    End Function
-
     Public Shared Function CheckProxy(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim proxy As String

@@ -197,6 +197,26 @@ Public Class restCommon
         Return res
     End Function
 
+    Public Shared Function GetWallet(Request As HttpRequestMessage, req As GetWalletInput) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim address As String = ""
+        Dim coin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
+        Try
+            address = GlobalStaffingCrypto.Crypto.GetWalletAddress(req.key, coin)
+        Catch
+        End Try
+
+        If address = "" Then
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            Return res
+        Else
+            Dim output As New GetWalletResult With {.address = address}
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+            Return res
+        End If
+    End Function
 
     '--------------------
     Friend Shared Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, appID As String, profileID As String, SelectedValue As String) As List(Of LookupItem)

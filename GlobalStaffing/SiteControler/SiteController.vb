@@ -104,12 +104,6 @@ Public Class SiteController
         Return siteCommon.CheckAppAPI(Request)
     End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function GetWallet() As HttpResponseMessage
-        Return siteCommon.GetWallet(Request)
-    End Function
-
     <HttpPost> <ActionName("availableFee")>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function AvailableFees() As HttpResponseMessage
@@ -164,6 +158,12 @@ Public Class SiteController
     <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function sessionSettings(<FromBody> req As SessionSettingsInput) As HttpResponseMessage
         Return restCommon.sessionSettings(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getWallet(<FromBody> req As GetWalletInput) As HttpResponseMessage
+        Return restCommon.GetWallet(Request, req)
     End Function
 
     '<HttpPost> <ActionName("2fa")>
