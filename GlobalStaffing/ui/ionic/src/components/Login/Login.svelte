@@ -39,6 +39,7 @@
 			return;
 		}
 
+		
 		if (!$LoginInterface.screens.invite) {
 			if ( $accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 				// redirect back to dashboard if login state is 200
@@ -50,7 +51,7 @@
 				core.userLogin();
 			} else if ($accountInformation.kycLevel != 0) {
 				// reopen KYC form if kyc level not 0
-				core.waitingUI();
+				//core.waitingUI();
 				core.userLogin();
 			} else if ($accountInformation.systemState == 2) {
 				// todo: show error on the login page and login form
@@ -83,7 +84,7 @@
 
 <main class="d-flex justify-content-center i-vc z2 p-2 p-md-0 p-r flex-{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "row" : "column"} {$LoginInterface.screens.register ? "register" : $LoginInterface.screens.kyc ? "kyc" : "login"}" style="min-height:100vh">
 	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center">
-		<img class="logo {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/logo-alt.png" alt="BBA Logo">
+		<img class="logo {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.kyc ? "logo.png" : "logo-alt.png"}" alt="BBA Logo">
 	</div>
 	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 	<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
@@ -371,7 +372,7 @@
     -webkit-animation: breath 115s linear infinite;}
 	.altStyle_bg::before {content:""; opacity: 0; transition: all 1.4s ease; }
 	main.kyc .altStyle_bg, main.register .altStyle_bg {width:36%; transition:all 0.3s ease;}
-	main.kyc .altStyle_bg:before, main.register .altStyle_bg:before {content: "";display: block;width: 100%;height: 100%;position: absolute;top: 0;left: 0;z-index: 5;opacity: 0.4;background: rgb(3,22,88);background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);}
+	main.kyc .altStyle_bg:before, main.register .altStyle_bg:before {content: "";display: block;width: 100%;height: 100%;position: absolute;top: 0;left: 0;z-index: 5;opacity: 0.75;background: rgb(3,22,88);background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);}
 	:global(.loginNote) {display: block;color: white !important;text-align: center;padding: 10px 0; margin:0;font-size: 13px;font-weight: 600;text-shadow: 1px 2px 5px rgb(0 0 0 / 60%)}
 
 	._login {max-width:400px;}
@@ -404,3 +405,4 @@
 	
 
 </style>
+

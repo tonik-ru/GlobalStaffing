@@ -2,7 +2,7 @@
 	import { createEventDispatcher } from 'svelte';
 
 	import {RegisterInterface, Register} from '../../../../src/components/Login/services';
-	import {Button, Link, Input, Dropdown, Checkbox, Steps, Phone} from '../../../../src/services/elements';
+	import {Button, Link, Input, Dropdown, Checkbox, Steps, Phone, ModalHandler} from '../../../../src/services/elements';
 	import _ from '../../../../src/services/utilities/languages';
 
 	export let query : string = "";
@@ -54,7 +54,7 @@
 	}
 
 	const readTerms = (type) => {
-		import('../../../../src/components/modals/Empty.svelte').then(res => {
+		import('../modals/Empty.svelte').then(res => {
 			modalComponent = res.default;
 			modalProps["title"] = type == 1 ? _.GetLabel("Terms of Use") : _.GetLabel("Privacy Policy");
 			modalProps["text"] = type == 1 && $RegisterInterface.objects.registerObj.terms ? $RegisterInterface.objects.registerObj.terms : $RegisterInterface.objects.registerObj.privacy ? $RegisterInterface.objects.registerObj.privacy : ""; 
@@ -180,7 +180,7 @@
 	</div>
 {/if}
 
-{#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
+<!-- {#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
 <svelte:component
     bind:open={$RegisterInterface.objects.modal.modalOpen}
     this={$RegisterInterface.objects.modal.modalComponent}
@@ -188,8 +188,17 @@
 	on:close={()=> trackDispatch ? dispatch(trackDispatch) : undefined}
     {...$RegisterInterface.objects.modal.modalProps ? $RegisterInterface.objects.modal.modalProps : undefined}
 />
-{/if}
+{/if} -->
 
+{#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
+	<ModalHandler
+		bind:open={$RegisterInterface.objects.modal.modalOpen}
+		type={$RegisterInterface.objects.modal.modalType}
+		data={$RegisterInterface.objects.error ? $RegisterInterface.objects.error : undefined}
+		on:close={()=> trackDispatch ? dispatch(trackDispatch) : undefined}
+		{...$RegisterInterface.objects.modal.modalProps ? $RegisterInterface.objects.modal.modalProps : undefined}
+	/>
+{/if}
 
 
 <style>

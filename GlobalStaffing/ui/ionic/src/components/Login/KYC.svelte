@@ -3,8 +3,7 @@
     import Dropzone from "svelte-file-dropzone";
 
     import {KYC, KYCInterface, KYCMethods} from '../../../../src/components/Login/services';
-    import ModalHandler from '../../../../src/components/modals/ModalHandler.svelte';
-		import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon} from '../../../../src/services/elements';
+		import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler, CustomValidator, Link} from '../../../../src/services/elements';
     import {getCountries, getStates} from '../../../../src/services/misc/getCountriesStates';
 		import fetch from '../../../../src/services/utilities/fetch';
     import _ from '../../../../src/services/utilities/languages';
@@ -65,34 +64,7 @@
 		dispatch("complete");
 	}
 
-	let files = {
-		accepted: [],
-		rejected: []
-	};
-
-	const handleFilesSelect = async (e) => {
-		const { acceptedFiles, fileRejections } = e.detail;
-		files.accepted = [...files.accepted, ...acceptedFiles];
-		files.rejected = [...files.rejected, ...fileRejections];
-		//uploadFiles(acceptedFiles)
-
-		let data = await new FormData();
-		let getFiles = e.detail.event.target.files;
-		
-		for (let i = 0; i < getFiles.length; i++) {
-			data.append('file', getFiles[i]);
-			data.append('type', "bank statements");
-		}
-
-		const upload = await fetch.POSTFILE("SaveKYCdoc",data);
-		console.log(upload);
-		
-	}
-
-	const handleRemoveFile = (e, index) => {
-		files.accepted.splice(index, 1);
-		files.accepted = [...files.accepted];
-	}
+	let manualBank = false;
 
 	console.log($KYCInterface)
 
@@ -107,7 +79,11 @@
 	<div class="registerPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
 
 		{#if !$KYCInterface.states.kycComplete}
-			<h2>Account Verification</h2>
+			{#if $KYCInterface.objects.kycData.kycMode == "user"}
+				<h2>User Verification</h2>
+			{:else}
+				<h2>Business Verification</h2>
+			{/if}
 			<!-- <span class:mb-4={$KYCInterface.objects.kycData.kycMode != "user" || $KYCInterface.states.kycComplete}>kycReason</span> -->
 		{/if}
 
@@ -130,81 +106,81 @@
 
 					<h6 class="mb-4">User Information</h6>
 					<div class="row g-3">
-						<div class="col-12 col-md-6">
+						<div class="col-12 col-md-12">
 							<Input required label={_.GetLabel("First Name")} disabled={$KYCInterface.objects.kycData.firstName} size="lg" bind:value={$KYCInterface.objects.kycDataNew.firstName} />
 						</div>
-						<div class="col-12 col-md-6">
+						<div class="col-12 col-md-12">
 							<Input required label={_.GetLabel("Last Name")} disabled={$KYCInterface.objects.kycData.lastName} size="lg" bind:value={$KYCInterface.objects.kycDataNew.lastName} />
 						</div>
 
-						<div class="col-12 col-md-6">
+						<div class="col-12 col-md-12">
 							<Input required label={_.GetLabel("Mobile Phone")} disabled={$KYCInterface.objects.kycData.mobile} size="lg" bind:value={$KYCInterface.objects.kycDataNew.mobile} />
 						</div>
-						<div class="col-12 col-md-6">
+						<div class="col-12 col-md-12">
 							<Input required type="email" label={_.GetLabel("Email Address")} disabled={$KYCInterface.objects.kycData.emailAddress} size="lg" bind:value={$KYCInterface.objects.kycDataNew.emailAddress} />
 						</div>
 
 						{#if $KYCInterface.objects.kycData.kycMode == "user"}
-							<div class="col-12 col-md-6">
+							<div class="col-12 col-md-12">
 								<Input required type="date" label="Date of Birth" disabled={$KYCInterface.objects.kycData.dob && !$KYCInterface.objects.kycData.dob.startsWith("000")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.dob} />
 							</div>
-							<div class="col-12 col-md-6">
+							<!-- <div class="col-12 col-md-12">
 								<Input label="Occupation" size="lg" disabled={$KYCInterface.objects.kycData.occupation} bind:value={$KYCInterface.objects.kycDataNew.occupation} />
-							</div>
+							</div> -->
 
-							<div class="col-12 col-md-4">
+							<!-- <div class="col-12 col-md-12">
 								<Input label={ssnLbl} size="lg" required disabled={$KYCInterface.objects.kycData.ssn} bind:value={$KYCInterface.objects.kycDataNew.ssn} />
 							</div>
-							<div class="col-12 col-md-4">
-								<Input label="Gross Income" size="lg" bind:value={$KYCInterface.objects.kycDataNew.grossIncome} />
+							<div class="col-12 col-md-12">
+								<Input label="Gross Income" required size="lg" bind:value={$KYCInterface.objects.kycDataNew.grossIncome} />
 							</div>
-							<div class="col-12 col-md-4">
+							<div class="col-12 col-md-12">
 								<Dropdown label="Source of Income" size="lg" placeholder="Choose" items={$KYCInterface.objects.kycLookup.incomeSource} itemsConstructor="text:Value,value:ID" />
-							</div>
+							</div> -->
 						{/if}
 					</div>
 
 					{#if $KYCInterface.objects.kycData.kycMode != "user"}
 						<h6 class="mb-4 mt-5">Account Information</h6>
 						<div class="row g-3">
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Purpose of This Account" placeholder="Choose" items={$KYCInterface.objects.kycLookup.accountPurpose} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.accountPurpose} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Expected Monthly Deposits" placeholder="Choose" items={$KYCInterface.objects.kycLookup.monthlyDeposit} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.depositNumber} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Expected Monthly Deposit Volume" placeholder="Choose" items={$KYCInterface.objects.kycLookup.depositVolume} itemsConstructor="text:Value,value:ID"bind:selectedValue={$KYCInterface.objects.kycDataNew.depositVolume} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Expected Monthly Withdrawals" placeholder="Choose" items={$KYCInterface.objects.kycLookup.monthlyWithdrawal} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawNumber} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Expected Monthly Withdrawal Volume" placeholder="Choose" items={$KYCInterface.objects.kycLookup.withdrawVolume} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawVolume} />
 							</div>
 						</div>
 
 						<h6 class="mb-4 mt-5">Business Information</h6>
 						<div class="row g-3">
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Input required label="Legal Name" size="lg" bind:value={$KYCInterface.objects.kycDataNew.legalName} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Company Type" placeholder="Choose" items={$KYCInterface.objects.kycLookup.companyType} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.companyType} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Input required label="Tax Identification Number" bind:value={$KYCInterface.objects.kycDataNew.taxID} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Input type="date" required size="lg" label="Date of Business Established" bind:value={$KYCInterface.objects.kycDataNew.businessDate} />
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Dropdown required label="Is Your Institution Publicly Owned?" placeholder="Choose" bind:selectedValue={$KYCInterface.objects.kycDataNew.publicBusiness} items={[
 									{text: "No", value: 0},
 									{text: "Yes", value: 1}
 									]}/>
 							</div>
-							<div class="col-12 col-md-6">
+							<div class="col-12">
 								<Input label="Website" size="lg" bind:value={$KYCInterface.objects.kycDataNew.website} />
 							</div>
 						</div>
@@ -253,114 +229,123 @@
 					<h6 class="mb-1 mt-0">Bank Connection (Optional)</h6>
 					<p>Banking information is optional and will unlock withdraw to bank account features.</p>
 
-					<span class="t-6 mb-0 fs90 text-muted">Option 1:</span>
-					<p class="fs110 t-6 mb-4">Enter banking information manually</p>
-					<div class="row mb-4 g-3">
-						<div class="col-12 col-md-6">
+					{#if $KYCInterface.objects.kycDataNew.countryCode == "US"}
+						<Button text="Connect Bank Using Plaid" kind="default round" icon="add-plus" iconSize="xxxs" className="mt-1" />
+						
+						<Link text="No Plaid? Enter bank information manually." className="fs90 db mt-2 mb-1" onClick={()=> manualBank = true}/>
+
+						<h6 class="fs100 mt-4 mb-3" class:dn={!manualBank}>Bank Information</h6>
+					{/if}
+
+					
+					<div class="row mb-4 g-3" class:dn={!manualBank && $KYCInterface.objects.kycDataNew.countryCode == "US"}>
+						<div class="col-12">
 							<Input label={_.GetLabel("Routing #")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.bankRoutingNum} />
 						</div>
-						<div class="col-12 col-md-6">
+						<div class="col-12">
 							<Input label={_.GetLabel("Account #")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.bankAccountNum} />
 						</div>
 						
-						<div class="col-12 col-md-6">
+						<div class="col-12">
 							<Dropdown label={_.GetLabel("Account Type")} placeholder="Choose" items={$KYCInterface.objects.kycLookup.accountType} itemsConstructor="text:Value,value:ID" />
 						</div>
-						<div class="col-12 col-md-6">
+						<div class="col-12">
 							<Input label="Additional Information" size="lg" bind:value={$KYCInterface.objects.kycDataNew.bankNotes}/>
 						</div>
 					</div>
 
-					{#if $KYCInterface.objects.kycDataNew.countryCode == "US"}
-						<span class="t-6 mb-0 fs90 text-muted">Option 2:</span>
-						<p class="fs110 t-6 mb-4">Connect bank account using Plaid (US only)</p>
-						<Button text="Connect Using Plaid" kind="default round" icon="add-plus" iconSize="xxxs" />
-					{/if}
-
 					<hr class="my-5">
 
 					{#if $KYCInterface.objects.kycData.kycMode != "user"}
-						<h6 class="mb-1 mt-5">Business Verification</h6>
-						<p class="mb-4">All documents are required. Please provide the reason for not submitting any of the documents.</p>
+						<h6 class="mb-1 mt-5">Company Formation Documentation</h6>
+						<p class="mb-2">We are looking for the document you were issues when your company was formed in the US.</p>
+						
+						<span class="fs80 text-muted mb-3 db w100">E.g. Articles of Incorporation / Articles of Organization / Assumed Name Certificate / Certificate of Good Standing / Other Business Documentation / Trust Agreement / Certificate of Formation</span>
+
+						<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
+						<div class="row mb-1">
+							<div class="col-12 col-md-6">
+								<CustomValidator selected={$KYCInterface.objects.businessDocuments && $KYCInterface.objects.businessDocuments.accepted ? true : false}  />
+								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,5)}>
+									<div class="p-2 d-flex gap-2 align-items-center ns ni">
+										<SvgIcon icon="upload" className="text-default" size="sm" />
+										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
+									</div>
+								</Dropzone>
+								{#if $KYCInterface.objects.businessDocuments}
+									<ol>
+									{#each $KYCInterface.objects.businessDocuments.accepted as item, i}
+										{#if item.Value2}
+											<li class="d-flex align-items-center justify-content-between gap-2">
+												<span class="text-muted">{item.Value2}</span>
+												{#if item.Value3 == "True"}
+													<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
+												{:else}
+													<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+												{/if}
+											</li>
+										{:else}
+											<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
+												<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i, 5)} />
+											</li>
+										{/if}
+									{/each}
+									</ol>
+								{/if}
+							</div>
+							
+						</div>
+
+						<h6 class="mb-3 mt-4">EIN Verification Letter</h6>
+						<p class="mb-3">We'll accept these IRS documents: Form CP 575, a 147c letter, an IRS-returned SS-4, or a screenshot of the IRS website with your EIN in it.</p>
 						
 						<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
-						<div class="row">
+						<div class="row mb-3">
 							<div class="col-12 col-md-6">
-								<h6 class="mb-3 fs100">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={handleFilesSelect}>
-									<div class="p-2 d-flex gap-2 align-items-center">
+								<CustomValidator selected={$KYCInterface.objects.EINDocument && $KYCInterface.objects.EINDocument.accepted ? true : false}  />
+								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,4)}>
+									<div class="p-2 d-flex gap-2 align-items-center ns ni">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
 										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
 									</div>
 								</Dropzone>
-								<ol>
-								{#each files.accepted as item, i}
-									<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
-										<Button icon="trash-o" kind="danger" size="xs" onClick={e => handleRemoveFile(e, i)} />
-									</li>
-								{/each}
-								</ol>
+								{#if $KYCInterface.objects.EINDocument}
+									<ol>
+									{#each $KYCInterface.objects.EINDocument.accepted as item, i}
+										{#if item.Value2}
+											<li class="d-flex align-items-center justify-content-between gap-2">
+												<span class="text-muted">{item.Value2}</span>
+												{#if item.Value3 == "True"}
+													<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
+												{:else}
+													<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+												{/if}
+											</li>
+										{:else}
+											<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
+												<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i, 5)} />
+											</li>
+										{/if}
+									{/each}
+									</ol>
+								{/if}
 							</div>
-							<!-- <div class="col-12 col-md-6">
-								<h6 class="mb-3 fs100">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" on:drop={handleFilesSelect}>
-									<div class="p-2 d-flex gap-2 align-items-center">
-										<SvgIcon icon="upload" className="text-default" size="sm" />
-										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
-									</div>
-								</Dropzone>
-								<ol>
-								{#each files.accepted as item}
-									<li>{item.name}</li>
-								{/each}
-								</ol>
-							</div>
-							<div class="col-12 col-md-6">
-								<h6 class="mb-3 fs100">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" on:drop={handleFilesSelect}>
-									<div class="p-2 d-flex gap-2 align-items-center">
-										<SvgIcon icon="upload" className="text-default" size="sm" />
-										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
-									</div>
-								</Dropzone>
-								<ol>
-								{#each files.accepted as item}
-									<li>{item.name}</li>
-								{/each}
-								</ol>
-							</div>
-							<div class="col-12 col-md-6">
-								<h6 class="mb-3 fs100">Bank Statements</h6>
-								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" on:drop={handleFilesSelect}>
-									<div class="p-2 d-flex gap-2 align-items-center">
-										<SvgIcon icon="upload" className="text-default" size="sm" />
-										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
-									</div>
-								</Dropzone>
-								<ol>
-								{#each files.accepted as item}
-									<li>{item.name}</li>
-								{/each}
-								</ol>
-							</div> -->
+							
 						</div>
-
-						<Input label="Note" size="lg" />
-
-						<hr class="my-5">
+						
 					{/if}
 
-					<h6 class="mb-4 mt-0">Electronic Signature</h6>
 					<div class="row g-3">
-						<div class="col-12">
+						<!-- <div class="col-12">
 							<Input required label={_.GetLabel("Full Name")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.electronicSignature1} />
-						</div>
+						</div> -->
 						<div class="col-12">
-							<Checkbox className="t-6 mb-4 mt-3" required bind:checked={$KYCInterface.objects.kycDataNew.electronicSignature2} text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
+							<Checkbox className="t-6 mb-4 mt-1" required bind:checked={$KYCInterface.objects.kycDataNew.electronicSignature2} text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
 						</div>
 					</div>
 					
 					<Button text="Continue" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={()=>core.saveKYC()} />
+					<!-- <Button text="Force Upload" kind="warning round" size="lg" className="AlignCenter" onClick={()=>core.saveKYC()} /> -->
 
 					</div>
 					
