@@ -408,7 +408,19 @@ Public Class IncomingTransactionHandler
     End Function
 
     Private Async Function ProcessIncomingTxForNft(t As TransferEvent, transactionId As Integer, amountCoin As Decimal, amountFiat As Decimal) As Task
-        Dim nft = SessionBasket.NFTMapping(t.To, Nothing, 0).FirstOrDefault()
+        If t.From <> "0x0000000000000000000000000000000000000000" Then Return
+
+        Dim bbBook = Await FindBBCoinBookByOpTxId(t.TxID)
+        If bbBook Is Nothing Then
+            Logger.Log("ProcessIncomingTxForNft", $"BBCoinBook not found for tx: {t.TxID}")
+            Return
+        End If
+
+        Dim tx = Await FindTransactionById(bbBook.ParentTransactionID, CustomerID)
+        'no parent transaction. ma be initial mint
+        If tx.ParentTxID <= 0 Then Return
+
+        Dim nft = SessionBasket.NFTMapping(tx.toAddress, Nothing, 0).FirstOrDefault()
         If nft Is Nothing Then Return
 
         Dim nftService = ServiceFactory.GetNftTokenService()
