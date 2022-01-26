@@ -1430,7 +1430,7 @@ Public Class restUsers
     End Function
 
 
-    Private Shared Function CheckUser(Username As String, Mobile As String, Email As String) As String
+    Public Shared Function CheckUser(Username As String, Mobile As String, Email As String) As String
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@username", Username))

@@ -70,6 +70,28 @@ namespace PaymentGateway.Controllers
             }
         }
 
+        [Route("api/User/CheckUser")]
+        [HMACAuthentication]
+        [HttpPost]
+        public СheckUserResponse CheckUser(СheckUserRequest req)
+        {
+            try
+            {
+                var res = GS.restUsers.CheckUser(req.Username, req.PhoneNumber, req.EmailAddress);
+                return new СheckUserResponse { IsSuccessful = true, Message = res };
+            }
+            catch (GS.gsException e)
+            {
+                return new СheckUserResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "CheckUser", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
+
         [Route("api/User/MintNFT")]
         [HMACAuthentication]
         [HttpPost]
