@@ -417,7 +417,7 @@ import { each } from 'svelte/internal';
                         class:minimal={dashSettings && accountSmallList}
                         >
                         <div class="d-flex flex-row align-items-center w100 gap-2 account_i w100 p15 justify-content-start">
-                            <div class="acc_i">
+                            <div class="acc_i c-p" on:click={()=>core.details(a)}>
                                 <div class="acc_i_c p5 br-100 d-flex align-items-center justify-content-center">
                                     {#if a.coins && a.coins.length > 1}
                                         <!-- <span>Multi-assets Wallet</span> -->

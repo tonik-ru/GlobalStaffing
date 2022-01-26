@@ -75,6 +75,9 @@ export class Accounts {
                 if (!_AccountsInterface.objects.availableAccTypes.includes(a["typeAccount"])) {
                     _AccountsInterface.objects.availableAccTypes.push(a["typeAccount"])
                 }
+                if (a.nftStore) {
+                    a.typeName = "NFT Storage"
+                }
                 if (a["typeAccount"] != "connector"  && a.coins && a.coins.length > 0) {
                     for (let c of a.coins) {
                         if (!_AccountsInterface.objects.availableAssets.includes(c["coinCode"])) {

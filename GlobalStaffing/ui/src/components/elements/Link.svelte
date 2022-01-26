@@ -9,7 +9,7 @@
   import {SvgIcon} from '../../services/elements';
 
   export let icon : string = '';
-  export let iconSize : string = 'sm';
+  export let iconSize : string|number = 'sm';
   export let iconAlign : string = 'left'; // default is left
   export let href : string = 'javascript:void(0)'; // TODO make 'href' required field
   export let target : string = ''

@@ -35,7 +35,7 @@
     </div>
   {/if}
 
-  <img use:onload {src} {alt} class="{componentClass}" class:isLoading {height} {width} >
+  <img use:onload {src} {alt} class="{componentClass}" class:isLoading={isLoading} width={width ? width : undefined} height={height ? height : undefined}  {...$$restProps} >
 </div>
  
 <style>

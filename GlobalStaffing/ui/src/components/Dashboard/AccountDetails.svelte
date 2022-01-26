@@ -1,12 +1,13 @@
 <script lang="ts">
 
     import PageEmpty from '../modals/PageEmpty.svelte'
-    import {SvgIcon, Label, Button, Progress, WalletAddress, Device} from '../../services/elements'
+    import {SvgIcon, Label, Button, Progress, WalletAddress, Device, Context, Image, DataGrid, Link} from '../../services/elements'
     import {device} from '../../services/utilities/general'
     import {FormatString} from '../../services/utilities/format'
     import { createEventDispatcher } from 'svelte'; 
     import QR from '../Invoices/QR.svelte'
     import {Transactions, accountActivity} from './services'
+    import NFTType from './NFTType.svelte'
 
     export let open = false;
     export let data = undefined;
@@ -23,6 +24,8 @@
         }
     }
 
+    console.log(data)
+
     let promise = Promise.resolve(undefined);
     const activity = async (walletAddress) => {
         let a = await core.accountDetailsGetTransactions(walletAddress);
@@ -31,6 +34,21 @@
     promise = activity(data.address)
 
     let showingMore = false;
+
+    const showDetails = node => {
+        // prevent toggle of row on some contents click cases
+        if ( node.target && node.target.nodeName == "BUTTON" || node.target.closest("button") || node.target.classList.contains("gsContextMenu") || node.target.closest(".gsContextMenu")) return;
+        
+        let row = node.currentTarget;
+        if (!row) return;
+
+        if (row.classList.contains("active")) {
+            row.classList.remove("active")
+        } else {
+            row.classList.add("active");
+        }
+
+    }
 
 </script>
 
@@ -44,66 +62,107 @@
     {...$$restProps}
     on:close={()=> dispatch("close")}
 >
-    <div slot="subtitle" class=" d-flex w100 flex-row gap-1 flex-column flex-md-row">
-
-        <div class="d-flex i-vc justify-content-between gap-1 w100">
-            <div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-                {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
-                    <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss" : "mz8"}">
-                        <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {coins.join(", ")} only!"/>
-                        <span class="fs90">Deposit <span class="t-6">
-                        {coins.join(", ")}
-                        </span> only!</span>
-                    </div>
-                {/if}
-                <div class="mw100 {$device.mobile ? "d-flex flex-column align-items-center gap-1" : "gap-1"}">
-                    <Device type="desktop">
-                        <Label text="Account Information"/>
-                    </Device>
-                    <h5 class="mb-1">{data.displayName}</h5>
+    <div slot="subtitle" class="">
+        <div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
+            <div class="d-flex i-vc justify-content-between gap-1 w100">
+                <div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
                     {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
-                        <WalletAddress address={data.address} className="mb-2" />
+                        <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss" : "mz8"}">
+                            <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {coins.join(", ")} only!"/>
+                            <span class="fs90">Deposit <span class="t-6">
+                            {coins.join(", ")}
+                            </span> only!</span>
+                        </div>
                     {/if}
-                    <span class="d-flex gap-2 align-items-center">
-                        {#if data.typeAccount == "connector"}
-                            <span class="fs90 text-muted">{coins.join(", ")}</span>
-                        {:else}
-                            {#if data.coins.length > 1}
-                                <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span>{coins.join(", ")}</span>
-                            {:else}
-                                <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCode} size={18} /></span>
-                            {/if}
+                    <div class="mw100 {$device.mobile ? "d-flex flex-column align-items-center gap-1" : "gap-1"}">
+                        <Device type="desktop">
+                            <Label text="Account Information"/>
+                        </Device>
+                        <h5 class="mb-1">{data.displayName}</h5>
+                        {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                            <WalletAddress address={data.address} className="mb-2" />
                         {/if}
-                    </span>
-                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {networks.join(", ")}</span>
-                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Fiat Balance:</span> <span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
-                    {#if data.coins.length > 1}
-                        <!-- <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span> -->
-                    {:else}
-                        <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span>
-                    {/if}
+                        <span class="d-flex gap-2 align-items-center">
+                            {#if data.typeAccount == "connector"}
+                                <span class="fs90 text-muted">{coins.join(", ")}</span>
+                            {:else}
+                                {#if data.coins.length > 1}
+                                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span>{coins.join(", ")}</span>
+                                {:else}
+                                    <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCode} size={18} /></span>
+                                {/if}
+                            {/if}
+                        </span>
+                        <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {networks.join(", ")}</span>
+                        <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Fiat Balance:</span> <span class="t-6">{FormatString.Currency(data.balanceFiat)}</span></span>
+                        {#if data.coins.length > 1}
+                            <!-- <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span> -->
+                        {:else}
+                            <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span>
+                        {/if}
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
-            {#if data.typeAccount != "connector"}
-                <Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>accountActivity(data)} />
-            {/if}
-            {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
-                {#if data.isBB}
-                    <Button text="Internal Blockchain" size="md" className="btn-md-sm"  icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
+            <div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
+                {#if data.typeAccount != "connector"}
+                    <Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>accountActivity(data)} />
                 {/if}
-                <Button text="{data.isBB ? "External " : "View "}Blockchain" size="md" className="btn-md-sm"  kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
-            {/if}
-            {#if data.typeAccount == "debitcard"}
-                <Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>window["prepareFundCard"](data.id)} />
-            {/if}
+                {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                    {#if data.isBB}
+                        <Button text="Internal Blockchain" size="md" className="btn-md-sm"  icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
+                    {/if}
+                    <Button text="{data.isBB ? "External " : "View "}Blockchain" size="md" className="btn-md-sm"  kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
+                {/if}
+                {#if data.typeAccount == "debitcard"}
+                    <Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>window["prepareFundCard"](data.id)} />
+                {/if}
+            </div>
         </div>
+
+        <!-- NFT COLLECTION -->
+        {#if data && data.nfts && data.nfts.length > 0}
+            <div class="nftCollection mt-4 p-4 p-md-0">
+                <h6 class="mb-2">NFT Collection</h6>
+
+                <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
+                    <Device type="desktop,tablet">
+                        <div class="grid-header">
+                            <div class="grid-column w15 nowrap">Type</div>
+                            <div class="grid-column flex-2">Name</div>
+                            <div class="grid-column text-center">Ownership</div>
+                            <div class="grid-column text-center">Assets</div>
+                            <div class="grid-column text-center">Contract</div>
+                            <div class="grid-column action"></div>
+                        </div>
+                    </Device>
+                    {#each data.nfts as nft}
+                        <div class="grid-row flex-wrap" on:click={$device.desktop ? showDetails : undefined} class:c-p={$device.desktop}>
+                            <div class="grid-column"><NFTType type={nft.nftType} /></div>
+                            <div class="grid-column flex-2">{nft.name}</div>
+                            <div class="grid-column">{nft.ownershipPercent}%</div>
+                            <div class="grid-column">{nft.assets.length}</div>
+                            <div class="grid-column">
+                                <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Open" onClick={() => window.open(nft.legalAgreementPDF, "_blank")} />
+                            </div>
+                            <div class="grid-column action">
+                                <Context className="ms-auto" items={[
+                                    {text: "Open Contract", value: "1", onClick: () => window.open(nft.legalAgreementPDF, "_blank") }
+                                ]}/>
+                            </div>
+                        </div>
+                           
+
+                        
+                    {/each}
+                </DataGrid>
+        
+            </div>
+        {/if}
+
+
     </div>
 
-    {#if data && data.nfts && data.nfts.length > 0}
-        asdsadasd
-    {/if}
+    
 
     {#await promise}
         loading
@@ -215,7 +274,7 @@
                     {/if}
                 </div>
                 <div class="col col-12 col-md-4">
-                    <h6 class="mb-4">Recent Recipients</h6>
+                    <h6 class="mb-4">Recent Payments</h6>
                     <p class="text-muted">Feature Coming Soon.</p>
                     <Button text="New Payment" size="md" icon="transaction" kind="primary round btn-w1 w100" onClick={()=>location.replace("/Pay/Bill")} />
                 </div>
@@ -226,3 +285,7 @@
     {/await}
 </svelte:component>
 {/if}
+
+<style>
+    :global(.nft_c_btn svg ) {width:14px !important;}
+</style>

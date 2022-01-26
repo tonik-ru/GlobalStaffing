@@ -619,6 +619,7 @@
     <Content Include="ui\src\content\icons\paper-plane.svg" />
     <Content Include="ui\src\content\icons\paperclip-1.svg" />
     <Content Include="ui\src\content\icons\payees.svg" />
+    <Content Include="ui\src\content\icons\pdf.svg" />
     <Content Include="ui\src\content\icons\pencil-square-o.svg" />
     <Content Include="ui\src\content\icons\pin-set.svg" />
     <Content Include="ui\src\content\icons\pin-unset.svg" />
@@ -634,6 +635,7 @@
     <Content Include="ui\src\content\icons\saving.svg" />
     <Content Include="ui\src\content\icons\sce-cart2.svg" />
     <Content Include="ui\src\content\icons\search-find.svg" />
+    <Content Include="ui\src\content\icons\server.svg" />
     <Content Include="ui\src\content\icons\settings.svg" />
     <Content Include="ui\src\content\icons\shield.svg" />
     <Content Include="ui\src\content\icons\sign-in.svg" />
@@ -1582,6 +1584,7 @@
     <Content Include="ui\src\components\Settings\CustomerInfo\CustomerSettings.svelte" />
     <Content Include="ui\src\components\Settings\CustomerInfo\FeeSettings.svelte" />
     <Content Include="ui\src\components\Settings\CustomerInfo.svelte" />
+    <Content Include="ui\src\components\Dashboard\NFTType.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

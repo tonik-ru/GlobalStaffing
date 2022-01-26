@@ -7,6 +7,9 @@
   export let id : string = 'dg-' + randomN;
   export let search : boolean = false;
   export let className : string = "";
+  export let componentClass : string = "";
+  export let kind = ""; // minimal
+  export let flex = false;
 
   let searchString = '';
   let isSearching = false;
@@ -56,7 +59,11 @@
 
 </script>
 
-<div id={id} class="{!$device.mobile ? "grid_regular borderRadius shadow-normal" : "dt w100"} {className}">
+<div
+  id={id}
+  class="{!$device.mobile ? "grid_regular borderRadius" : "dt w100"} {className} {kind ? "kind-"+kind : ""}"
+  class:shadow-normal={!$device.mobile && kind != "minimal"}
+  >
   {#if search && id}
     <!-- id is mendatory for search feature -->
     <div class="dgSearch mt-4 mt-md-0 p-r z2 p-0 p-md-3 mb-4 mb-md-0">
@@ -80,7 +87,7 @@
 
     </div>
   {/if}
-  <div class="dataGrid">
+  <div class="dataGrid {componentClass}" class:flex={flex}>
     <slot />
   </div>
 </div>
@@ -103,6 +110,25 @@
     :global(.grid-header .grid-column) {padding: 0 9px; height: auto; vertical-align: middle;}
     :global(.grid-header .action) {width:5%; white-space: nowrap;}
     :global(.grid-row .action) {padding:0 5px; vertical-align: middle;}
+
+    /* flex */
+    :global(.dataGrid.flex) {display:flex; width: 100%; flex-direction: column;}
+    :global(.dataGrid.flex .grid-header) {display: flex; width:100%; padding:0 !important; margin-bottom:8px;}
+    :global(.dataGrid.flex .grid-row) {display: flex; width:100%; flex-direction: row; padding:0 !important;}
+    :global(.dataGrid.flex .grid-column) {display: flex; width:auto; flex: 1; padding:12px 8px !important;}
+    :global(.dataGrid.flex .grid-column.action) {display: flex; width:50px; max-width:50px; flex: auto; padding:0 !important; padding-right:8px !important; align-items: center;}
+
+    /* minimal */
+
+    :global(.kind-minimal) {background: none; border:none; }
+    :global(.kind-minimal .dataGrid) {border-collapse: separate; border-spacing: 0 5px;}
+    :global(.kind-minimal .grid-header) {background: none; border:none; font-weight:600; height:30px; color:var(--text-muted-light); font-size:11px;}
+    :global(.kind-minimal .grid-row) {border:none; background: none !important; box-shadow: var(--shadow-ticket); padding-bottom: 10px; margin-bottom:0.5em;}
+    :global(.kind-minimal .grid-row .grid-column) {border:none; background: var(--bg-white);}
+    :global(.kind-minimal .grid-row .grid-column:first-of-type) {border-top-left-radius: var(--border-radius); border-bottom-left-radius: var(--border-radius);}
+    :global(.kind-minimal .grid-row .grid-column:last-of-type) {border-top-right-radius: var(--border-radius); border-bottom-right-radius: var(--border-radius);}
+
+
   }
 
   @media (max-width: 767px) {

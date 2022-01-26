@@ -80,7 +80,6 @@ export const hover = el => {
     el.onmouseleave = () => { clearTimeout(hTmr); hTmr = setTimeout(() => { el.classList.remove("hover") },0) };
 }
 
-
 export const removeURLQuery = (query) => {
     var url = window.location.href.split('?')[0] + '?';
     var sPageURL = decodeURIComponent(window.location.search.substring(1)),
