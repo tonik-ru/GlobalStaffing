@@ -8,7 +8,7 @@
 	import _ from '../../../../src/services/utilities/languages';
 	import {accountInformation, themeID} from '../../../../src/services/utilities/stores';
 	import {ModalCreate} from '../../../../src/components/modals/modalHandler';
-	import TwoFactorVerifyModal from '../../modals/TwoFactorVerifyModal.svelte';
+	import TwoFactorVerifyModal from '../modals/TwoFactorVerifyModal.svelte';
 
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
