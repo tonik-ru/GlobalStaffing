@@ -6,7 +6,7 @@
   })
 </script>
 
-<div class='bg-white'>
+<div class='px-4 bg-white'>
   <h5 class='my-4'>Customer Information</h5>
   <div class="mb-3">
     <Dropdown
@@ -109,7 +109,7 @@
       <Checkbox text="Outgoing Agreements" />
     </div>
     <hr>
-    <div class="mb-4 mt-3">
-      <Button text="Save Settings" />
+    <div class="mb-4">
+      <Button text="Save Settings"  className="mt-3 px-4" />
     </div>
 </div>

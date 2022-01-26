@@ -136,6 +136,15 @@ export class Settings {
     }
   }
 
+  saveCustomer = async (customer) => {
+    
+    const response = await fetch.POSTJSON("saveCustomer", {customer: customer});
+    if(response.ok){
+      let res =  await response.json();
+      console.log(res);
+      return res;
+    }
+  }
 
 }
 
