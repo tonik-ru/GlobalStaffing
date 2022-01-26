@@ -67,9 +67,9 @@
             <div class="d-flex i-vc justify-content-between gap-1 w100">
                 <div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
                     {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
-                        <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss" : "mz8"}">
+                        <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss maxW_2" : "mz8"}">
                             <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {coins.join(", ")} only!"/>
-                            <span class="fs90">Deposit <span class="t-6">
+                            <span class="fs80 text-center w90">Deposit <span class="t-6">
                             {coins.join(", ")}
                             </span> only!</span>
                         </div>
