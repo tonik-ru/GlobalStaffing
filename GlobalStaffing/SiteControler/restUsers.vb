@@ -825,12 +825,12 @@ Public Class restUsers
             Dim nftRes = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.MintNft(nft)).GetAwaiter.GetResult()
             params.Clear()
             params.Add(New SqlParameter("@id", output.nftID))
-            params.Add(New SqlParameter("@mintTaskID", nftRes.TaskId))
             DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
 
             Dim nftRes2 = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetMintNftTaskStatus(nftRes.TaskId)).GetAwaiter.GetResult()
             params.Clear()
             params.Add(New SqlParameter("@id", output.nftID))
+            params.Add(New SqlParameter("@mintTaskID", nftRes.TaskId))
             params.Add(New SqlParameter("@tokenID", nftRes2.MintedToken.TokenId))
             params.Add(New SqlParameter("@contractTokenID", nftRes2.MintedToken.ContractTokenId))
             params.Add(New SqlParameter("@contractAddress", nftRes2.MintedToken.ContractAddress))
@@ -838,7 +838,7 @@ Public Class restUsers
 
 
             'save legal document
-            Dim attachmentPath As String = "c:\log\"
+            Dim attachmentPath As String = "C:\nftContract\"
             If Not IO.Directory.Exists(attachmentPath) Then
                 IO.Directory.CreateDirectory(attachmentPath)
             End If
@@ -1430,6 +1430,20 @@ Public Class restUsers
     End Function
 
 
+    Private Shared Function CheckUser(Username As String, Mobile As String, Email As String) As String
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@username", Username))
+        params.Add(New SqlParameter("@phoneMobile", Mobile))
+        params.Add(New SqlParameter("@emailAddress", Email))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spCheckUser", params.ToArray)
+        If DT.Rows(0)(0) <> "" Then
+            Return DT.Rows(0)(0)
+        Else
+            Return ""
+        End If
+    End Function
+
     '---------------------------------------
 
     Private Shared Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As String
@@ -1752,20 +1766,6 @@ Public Class restUsers
             Return output
         Else
             Return Nothing
-        End If
-    End Function
-
-    Private Shared Function CheckUser(Username As String, Mobile As String, Email As String) As String
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@username", Username))
-        params.Add(New SqlParameter("@phoneMobile", Mobile))
-        params.Add(New SqlParameter("@emailAddress", Email))
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spCheckUser", params.ToArray)
-        If DT.Rows(0)(0) <> "" Then
-            Return DT.Rows(0)(0)
-        Else
-            Return ""
         End If
     End Function
 

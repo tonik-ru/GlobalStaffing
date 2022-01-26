@@ -11,7 +11,8 @@ Namespace Models
                 .ExternalId = item.ExternalId,
                 .NftContract = ToNftWcf(item.NftContract),
                 .TokenDistributions = item.TokenDistributions?.ConvertAll(AddressOf ToNftWcf),
-                .SerialNumbers = item.SerialNumbers?.ConvertAll(AddressOf ToNftWcf)
+                .SerialNumbers = item.SerialNumbers?.ConvertAll(AddressOf ToNftWcf),
+                .WaitForResult = item.WaitForResult
             }
             Return r
         End Function
