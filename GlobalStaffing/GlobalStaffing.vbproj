@@ -879,6 +879,7 @@
     <Content Include="ui\src\ContentTheme\Archive\circle\favicon\manifest.json" />
     <Content Include="ui\src\ContentTheme\Archive\waave\favicon\manifest.json" />
     <Content Include="ui\src\ContentTheme\Archive\wattum\favicon\manifest.json" />
+    <None Include="My Project\PublishProfiles\FolderProfile1.pubxml" />
     <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
     <Content Include="Scripts\hammer.min.js" />
@@ -1585,6 +1586,19 @@
     <Content Include="ui\src\components\Settings\CustomerInfo\FeeSettings.svelte" />
     <Content Include="ui\src\components\Settings\CustomerInfo.svelte" />
     <Content Include="ui\src\components\Dashboard\NFTType.svelte" />
+    <Content Include="ui\ionic\src\components\common\Keypad.svelte" />
+    <Content Include="ui\ionic\src\components\common\KeypadButton.svelte" />
+    <Content Include="ui\ionic\src\components\common\KeypadInput.svelte" />
+    <Content Include="ui\ionic\src\components\common\KeypadInputs.svelte" />
+    <Content Include="ui\ionic\src\components\Dashboard\AccountDetails.svelte" />
+    <Content Include="ui\ionic\src\components\Dashboard\Accounts.svelte" />
+    <Content Include="ui\ionic\src\components\Dashboard\Dashboard.svelte" />
+    <Content Include="ui\ionic\src\components\Login\KYC.svelte" />
+    <Content Include="ui\ionic\src\components\Login\Login.svelte" />
+    <Content Include="ui\ionic\src\components\Login\Register.svelte" />
+    <Content Include="ui\ionic\src\components\modals\TwoFactorVerifyModal.svelte" />
+    <Content Include="ui\ionic\src\pages\dashboard.svelte" />
+    <Content Include="ui\ionic\src\pages\Login.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -1626,9 +1640,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="ui\ionic\src\components\" />
-    <Folder Include="ui\ionic\src\content\" />
-    <Folder Include="ui\ionic\src\css\" />
+    <Folder Include="ui\ionic\src\utilities\" />
     <Folder Include="ui\public\build\" />
     <Folder Include="ui\src\content\images\giftcards\" />
     <Folder Include="Views\Message\" />
