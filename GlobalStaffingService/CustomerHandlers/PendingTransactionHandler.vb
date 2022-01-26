@@ -2250,6 +2250,8 @@ Public Class PendingTransactionHandler
                             '    outputAmount = fromAmount
                             '    'ElseIf T.toAmountFiat > 0 Then
                             '    '    outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.toAmountFiat).ConfigureAwait(False)
+                        ElseIf wFrom.IsWalletSource = False Then
+                            outputAmount = fromAmount
                         Else
                             outputAmount = -1
                         End If

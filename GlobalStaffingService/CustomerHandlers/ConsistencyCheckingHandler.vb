@@ -1,4 +1,5 @@
-﻿Imports System.Configuration
+﻿Imports System.Collections.Concurrent
+Imports System.Configuration
 Imports System.Data.SqlClient
 Imports System.Threading
 Imports GlobalStaffing
@@ -47,7 +48,7 @@ Public Class ConsistencyCheckingHandler
                 Dim DS = Await DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@fromDt", fromDt), New SqlParameter("@includeRefunds", 1)}).ConfigureAwait(False)
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
                 Dim trList = DS.Tables(0).Select.Select(Function(x) New Transaction(CN, x)).ToList
-                Dim dicDS As New Dictionary(Of Integer, DataSet)
+                Dim dicDS As New ConcurrentDictionary(Of Integer, DataSet)
                 Dim tsk = trList.Select(Async Function(x)
                                             Dim conn As New SqlConnection(connectionStr)
                                             Dim D = Await DB.ExecuteDSAsync(conn, "spGetSubTransactions", {New SqlParameter("@id", x.id)}).ConfigureAwait(False)
@@ -610,7 +611,7 @@ Public Class ConsistencyCheckingHandler
                     If b("coinCode").ToString.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong BB coin code in burn coin task: " & b("coinCode").ToString)
                     If b("address").ToString.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong address in burn coin task: " & b("address").ToString)
                     If b("amount") <> T.fromAmount Then Info(T, "Wrong amount in burn coin task")
-                    If b("txID").ToString().EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
+                    If T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = b("txID").ToString().EnsureHexPrefix.ToLower) Is Nothing Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
                     If b("confirmStatus") <> 2 Then
                         Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
                         Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
