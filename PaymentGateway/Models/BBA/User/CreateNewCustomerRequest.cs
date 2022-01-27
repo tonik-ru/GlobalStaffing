@@ -12,5 +12,6 @@
         public string PhoneNumber { get; set; }
         public string PhoneCarrierName { get; set; }
         public bool VerificationComplete { get; set; }
+        public string CustomerPrefix { get; set; }
     }
 }

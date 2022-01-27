@@ -531,7 +531,7 @@ Public Class restUsers
                                 Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
 
                             Else
-                                CreateNewCustomer(req.username, req.password, req.firstName, req.lastName, req.emailAddress, U.SecretQuestionsID, req.phoneCountry, req.phone, req.phoneDetails.CarrierName, True, "")
+                                CreateNewCustomer(req.username, req.password, req.firstName, req.lastName, req.emailAddress, U.SecretQuestionsID, req.phoneCountry, req.phone, req.phoneDetails.CarrierName, True, "", "")
                             End If
 
                             'clean up
@@ -585,7 +585,7 @@ Public Class restUsers
         Return res
     End Function
 
-    Public Shared Function CreateNewCustomer(Username As String, Password As String, FirstName As String, LastName As String, EmailAddress As String, SecretQuestionsID As String, PhoneCountry As String, PhoneNumber As String, PhoneCarrierName As String, VerificationComplete As Boolean, ThemeUrl As String) As siteUsers.NewCustomerInfo
+    Public Shared Function CreateNewCustomer(Username As String, Password As String, FirstName As String, LastName As String, EmailAddress As String, SecretQuestionsID As String, PhoneCountry As String, PhoneNumber As String, PhoneCarrierName As String, VerificationComplete As Boolean, ThemeUrl As String, CustomerPrefix As String) As siteUsers.NewCustomerInfo
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         If String.IsNullOrWhiteSpace(FirstName) Then Throw New gsException("First Name cannot be blank")
@@ -640,7 +640,7 @@ Public Class restUsers
         End Try
         Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
 
-        Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, FirstName.Trim & " " & LastName.Trim, 0, 0, 0, "", ThemeUrl)
+        Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl)
         Return customerInfo
     End Function
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
@@ -819,11 +819,11 @@ Public Class restUsers
                 End If
 
                 'create nftStorage by Coin
-                If SessionBasket.Apps(R("CustomerID")).Select("coinCode = '" & coinCode & "' network = '" & network & "' and bbwallet = '" & nftStorageApp("bbwallet") & "'").Count = 0 Then
+                If SessionBasket.Apps(R("CustomerID")).Select("coinCode = '" & coinCode & "' and network = '" & network & "' and bbwallet = '" & nftStorageApp("bbwallet") & "'").Count = 0 Then
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", R("CustomerID")))
-                    params.Add(New SqlParameter("@groupID", nftStorageApp("groupID")))
+                    params.Add(New SqlParameter("@groupID", DBNull.Value))
                     params.Add(New SqlParameter("@name", "nft storage " & coinCode))
                     params.Add(New SqlParameter("@SecretKeyID", nftStorageApp("SecretKeyID")))
                     params.Add(New SqlParameter("@BankID", nftStorageApp("BankID")))

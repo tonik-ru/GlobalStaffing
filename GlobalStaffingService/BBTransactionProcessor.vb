@@ -48,14 +48,14 @@ Public Class BBTransactionProcessor
         Task.Run(Async Function()
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
 
-                     Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'")
+                     Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''")
                      Dim tmpCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
                      bbCoin = coinList.FindCoin(tmpCoin.bbCoinCode, "BB")
 
                      If bbCoin Is Nothing OrElse Not bbCoin.isbbEthBlockchain Then Throw New ArgumentException("BB coin not found. tID:" & T.id.ToString, "T.fromCoinCode")
 
                      If finalDestination Then
-                         drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.toAddress & "'")
+                         drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.toAddress & "' and network <> ''")
                          If drows.Length > 0 Then
                              rCoin = coinList.FindCoin(T.toCoinCode, drows(0)("network").ToString)
                          Else
@@ -132,7 +132,7 @@ Public Class BBTransactionProcessor
         End If
         If (rtList.Count = 1 OrElse bbCoinTo IsNot Nothing) AndAlso String.IsNullOrEmpty(T.txIDBB) Then
             ' send BB sequеnce step (3)
-            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
                 Dim app = wList(0)
                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bbWallet, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
@@ -275,7 +275,7 @@ Public Class BBTransactionProcessor
 
                         ' send reserve sequence step(5)
                         If RT.reserveWalletID = 0 Then
-                            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+                            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
                             If wList.Count = 1 Then
                                 Dim app = wList(0)
 
@@ -600,7 +600,7 @@ Public Class BBTransactionProcessor
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
 
-        Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+        Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
 
         Dim docMovements = New List(Of AccountingRegisterItem)
 
@@ -676,7 +676,7 @@ Public Class BBTransactionProcessor
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
 
-        Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+        Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
 
         Dim ar = New AccountingRegisterItem With
         {
@@ -756,7 +756,7 @@ Public Class BBTransactionProcessor
         Dim cs = ServiceFactory.GetCoinService()
         Dim aps = ServiceFactory.GetAccountingPlanService()
 
-        Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+        Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
 
         Dim docMovements = New List(Of AccountingRegisterItem)()
 
@@ -951,7 +951,7 @@ Public Class BBTransactionProcessor
         Dim ret As ReserveTransaction = RT
         If RT IsNot Nothing Then Return RT
         Dim toCoinBalance As Decimal = 0
-        Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'")
+        Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''")
         If drows.Any() Then
             If rCoin.CoinCode.ToLower() = drows(0)("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = drows(0)("network").ToString().ToLower() Then
                 toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
@@ -975,7 +975,7 @@ Public Class BBTransactionProcessor
                 ret = list(0).Transaction
             End If
         Else
-            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
                 ret = New ReserveTransaction With {
                                         .amount = amount,

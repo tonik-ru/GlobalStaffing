@@ -33,7 +33,7 @@ namespace PaymentGateway.Controllers
                 throw new ApplicationException($"Model is not valid. [{string.Join("; ", ModelState.Values.SelectMany(x => x.Errors).Select(x => x.ErrorMessage))}]");
             try
             {
-                var res = GS.restUsers.CreateNewCustomer(req.Username, req.Password, req.FirstName, req.LastName, req.EmailAddress, req.SecretQuestionsID, req.PhoneCountry, req.PhoneNumber, req.PhoneCarrierName, req.VerificationComplete, GetUserClaim("ThemeUrl"));
+                var res = GS.restUsers.CreateNewCustomer(req.Username, req.Password, req.FirstName, req.LastName, req.EmailAddress, req.SecretQuestionsID, req.PhoneCountry, req.PhoneNumber, req.PhoneCarrierName, req.VerificationComplete, GetUserClaim("ThemeUrl"), req.CustomerPrefix);
                 return new CreateNewCustomerResponse { IsSuccessful = true, CustomerInfo = res };
             }
             catch (GS.gsException e)
