@@ -13,6 +13,7 @@ let NotifyIncomeSMS = null;
 let NotifyIncomeEmail = null;
 let NotifyNewPayeeSMS = null;
 let NotifyNewPayeeEmail = null;
+let NewUserSignInSMS = null;
 
 let openModal = false;
 
@@ -25,7 +26,8 @@ const saveNotifications = async () => {
     NotifyIncomeSMS,
     NotifyIncomeEmail,
     NotifyNewPayeeSMS,
-    NotifyNewPayeeEmail
+    NotifyNewPayeeEmail,
+    NewUserSignInSMS
   }
   
   await coreSettings.saveNotifications(notifyObj);
@@ -50,14 +52,14 @@ onMount(async() => {
         </div>
         <div class="col-8 d-flex">
           <div class="mb-3 row">
-            <div class="col-sm-4 text-secondary fw-bold">SMS</div>
+            <div class="col-sm-4 text-secondary">SMS</div>
             <div class="col-sm-8">
               <ToggleSwitch bind:value={NotifyPaymentSMS}/>            
             </div>
           </div>
 
           <div class="mb-3 row">
-            <div class="col-sm-4 text-secondary fw-bold">Email</div>
+            <div class="col-sm-4 text-secondary">Email</div>
             <div class="col-sm-8">
               <ToggleSwitch bind:value={NotifyPaymentEmail} />            
             </div>
@@ -126,6 +128,21 @@ onMount(async() => {
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
               <ToggleSwitch bind:value={NotifyNewPayeeEmail} />            
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="row py-2">
+        <div class="col-4">
+          <label for="">User Sign-in:</label>
+        </div>
+        <div class="col-8 d-flex">
+          <div class="mb-3 row">
+            <div class="col-sm-4">SMS</div>
+            <div class="col-sm-8">
+              <ToggleSwitch bind:value={NewUserSignInSMS} />            
             </div>
           </div>
 
