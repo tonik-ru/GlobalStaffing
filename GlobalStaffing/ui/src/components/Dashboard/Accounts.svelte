@@ -8,7 +8,6 @@
     import {Accounts, accountActivity} from './services'
     import { onMount } from 'svelte';
     import AccountDetails from './AccountDetails.svelte'
-import { each } from 'svelte/internal';
 
     let core = new Accounts;
 	let _sortable;
@@ -362,7 +361,7 @@ import { each } from 'svelte/internal';
                     <Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? "active": ""}" icon="minimize" iconSize="xxs" onClick={()=>accountSmallList = !accountSmallList} />
                 {/if}        
                 
-                <Button kind="primary" className="p0 br-100 dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Account" />
+                <!-- <Button kind="primary" className="p0 br-100 dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Account" /> -->
             </div>
             
             <Device type="mobile">
