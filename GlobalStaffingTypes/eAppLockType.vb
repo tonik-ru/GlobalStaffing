@@ -4,4 +4,5 @@
     Anonymous = 2
     NftDeposit = 3
     NftStorage = 4
+    SubApp = 5
 End Enum

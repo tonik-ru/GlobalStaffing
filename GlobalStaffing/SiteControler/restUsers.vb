@@ -649,6 +649,8 @@ Public Class restUsers
             Dim params As New List(Of SqlParameter)
             Dim dtOwners As DataTable
             Dim output As New MintNFTResult With {.owners = New List(Of NFTOwner2)}
+            Dim coinCode As String = "BTC"
+            Dim network As String = "BTC"
 
             Dim DT As DataTable
             'validation
@@ -712,9 +714,12 @@ Public Class restUsers
                 End Using
 
                 Dim depositWallet As WalletBasket
-                Dim coin = New CryptoCoin() With {.CoinCode = "BTC", .Network = "BTC"}
+                Dim coin = New CryptoCoin() With {.CoinCode = coinCode, .Network = network}
                 depositWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
                 output.depositAddress = depositWallet.Address
+
+                coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
+                Dim bbWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
@@ -723,13 +728,15 @@ Public Class restUsers
                 params.Add(New SqlParameter("@name", "nft " & Left(Join(names, ","), 100)))
                 params.Add(New SqlParameter("@SecretKeyID", depositWallet.EncodedKey))
                 params.Add(New SqlParameter("@BankID", depositWallet.Address))
-                params.Add(New SqlParameter("@BankName", "BTC"))
-                params.Add(New SqlParameter("@network", "BTC"))
+                params.Add(New SqlParameter("@BankName", coinCode))
+                params.Add(New SqlParameter("@network", network))
                 params.Add(New SqlParameter("@ClearGas", eChoice.No))
                 params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
                 params.Add(New SqlParameter("@locked", 1))
                 params.Add(New SqlParameter("@lockedType", eAppLockType.NftDeposit))
                 params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
+                params.Add(New SqlParameter("@bbwallet", bbWallet.Address))
+                params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 Dim appID As Integer = DT.Rows(0).Item("id")
 
@@ -780,7 +787,7 @@ Public Class restUsers
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     appID = DT.Rows(0)("id")
 
-                    params = New List(Of SqlParameter)
+                    params.Clear()
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", R("CustomerID")))
                     params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
@@ -809,6 +816,37 @@ Public Class restUsers
                     params.Add(New SqlParameter("@nftID", output.nftID))
                     params.Add(New SqlParameter("@ownership", O.ownershipPercent))
                     DT = DB.ExecuteDT(CN, "spSaveNFTmapping", params.ToArray)
+                End If
+
+                'create nftStorage by Coin
+                If SessionBasket.Apps(R("CustomerID")).Select("coinCode = '" & coinCode & "' network = '" & network & "' and bbwallet = '" & nftStorageApp("bbwallet") & "'").Count = 0 Then
+                    params.Clear()
+                    params.Add(New SqlParameter("@id", -1))
+                    params.Add(New SqlParameter("@customerID", R("CustomerID")))
+                    params.Add(New SqlParameter("@groupID", nftStorageApp("groupID")))
+                    params.Add(New SqlParameter("@name", "nft storage " & coinCode))
+                    params.Add(New SqlParameter("@SecretKeyID", nftStorageApp("SecretKeyID")))
+                    params.Add(New SqlParameter("@BankID", nftStorageApp("BankID")))
+                    params.Add(New SqlParameter("@bbwallet", nftStorageApp("bbwallet")))
+                    params.Add(New SqlParameter("@bbSecretKeyID", nftStorageApp("bbSecretKeyID")))
+                    params.Add(New SqlParameter("@BankName", coinCode))
+                    params.Add(New SqlParameter("@network", network))
+                    params.Add(New SqlParameter("@ClearGas", eChoice.No))
+                    params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
+                    params.Add(New SqlParameter("@locked", 1))
+                    params.Add(New SqlParameter("@lockedType", eAppLockType.SubApp))
+                    params.Add(New SqlParameter("@tag", "nft"))
+                    DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                    appID = DT.Rows(0)("id")
+
+                    params.Clear()
+                    params.Add(New SqlParameter("@id", -1))
+                    params.Add(New SqlParameter("@customerID", R("CustomerID")))
+                    params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
+                    params.Add(New SqlParameter("@name", "nft storage " & coinCode))
+                    params.Add(New SqlParameter("@appID", appID))
+                    params.Add(New SqlParameter("@favorite ", 1))
+                    DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
                 End If
             Next
 

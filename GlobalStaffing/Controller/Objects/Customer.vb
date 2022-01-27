@@ -266,7 +266,8 @@ Public Class Customer
                         .DisplayOrder = Common.ConvertInteger(rr("displayOrder")),
                         .bbWallet = rr("bbWallet").ToString,
                         .secretKeyExposed = Common.ConvertDate(rr("secretKeyExposedDate")) > #1/1/2000#,
-                        .nftStorage = (Val(rr("lockedType").ToString) = eAppLockType.NftStorage)
+                        .nftStorage = (Val(rr("lockedType").ToString) = eAppLockType.NftStorage),
+                        .subAccount = (Val(rr("lockedType").ToString) = eAppLockType.SubApp)
                      }
                     If rr("coinCode").ToString <> "" Then
                         Dim code As String
@@ -290,6 +291,10 @@ Public Class Customer
                     Me.Accounts.Add(a)
                 Next
                 Me.Accounts.Sort()
+
+                For Each A In Accounts.Where(Function(x) x.subAccount)
+                    A.parentAccountID = Accounts.FirstOrDefault(Function(x) x.bbWallet.ToLower = A.bbWallet.ToLower AndAlso x.ID <> A.ID).ID
+                Next
             End If
 
             'If invoiceWalletRows IsNot Nothing Then

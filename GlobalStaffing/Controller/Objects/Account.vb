@@ -28,7 +28,10 @@ Public Class Account
     Public Property bbWallet As String
     'Public Property bbCoinCode As String
     Public Property secretKeyExposed As Boolean
+
     Public Property nftStorage As Boolean
+    Public Property subAccount As Boolean
+    Public Property parentAccountID As Integer
 
     Public Function CoinCode() As String
         If Type = eAccountType.Exchange Then
@@ -230,6 +233,8 @@ Public Class Account
         Public Property balanceFiat As Decimal
         Public Property type As eAccountType
         Public Property nftStore As Boolean
+        Public Property subAccount As Boolean
+        Public Property parentAccountID As Integer
 
         Public Sub New()
         End Sub
@@ -242,6 +247,8 @@ Public Class Account
                         Select(Function(x) New AccountCoinView With {.bbCoinCode = x.bbCoinCode, .coinCode = x.coinCode, .network = x.network}).ToList
             type = Source.Type
             nftStore = Source.nftStorage
+            subAccount = Source.subAccount
+            parentAccountID = Source.parentAccountID
         End Sub
     End Class
     Public Class AccountView2
@@ -319,6 +326,9 @@ Public Class Account
         Public Property isDepositAllowed As Boolean
         Public Property isBB As Boolean
         Public Property status As eStatus
+
+        Public Property subAccounts As List(Of AccountView3)
+
         Public Sub New()
         End Sub
 
