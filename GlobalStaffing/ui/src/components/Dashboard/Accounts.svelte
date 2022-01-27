@@ -408,18 +408,20 @@
                         
                     ))
                 }
-                    <div class="account_wrp p-r">
+                    <div class="account_wrp">
                     
                         <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}"
                             class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item p-r"
                             class:type-nft={a.nftStore}
-                            class:z10={a.coins && a.coins.length > 1}
-                            class:ssl={a.coins && a.coins.length > 1 && !a.showSubAccounts}
+                            class:z10={a.coins && a.coins.length > 1 && !dashSettings}
+                            class:ssl={a.coins && a.coins.length > 1 && !a.showSubAccounts && !dashSettings}
                             class:isBB={a.isBB}
                             class:minimal={dashSettings && accountSmallList}
+                            class:c-p={a.subAccounts && a.subAccounts.length > 0 && !dashSettings}
+                            on:click={()=> a.subAccounts && a.subAccounts.length > 0 && !dashSettings ? !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false : undefined}
                             >
                             <div class="d-flex flex-row align-items-center w100 gap-2 account_i w100 p15 justify-content-start">
-                                <div class="acc_i c-p" on:click={()=>core.details(a)}>
+                                <div class="acc_i c-p" on:click|stopPropagation={()=>core.details(a)}>
                                     <div class="acc_i_c p5 br-100 d-flex align-items-center justify-content-center">
                                         {#if a.coins && a.coins.length > 1}
                                             <!-- <span>Multi-assets Wallet</span> -->
@@ -482,10 +484,10 @@
                                 </div>
                             
     
-                                {#if !dashSettings}
+                                {#if !dashSettings && !a.nftStore}
                                     <Context className="ms-auto" items={[
-                                        a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
-                                        a.subAccounts && a.subAccounts.length > 0 ? {} : null,
+                                        // a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
+                                        // a.subAccounts && a.subAccounts.length > 0 ? {} : null,
                                         a.typeAccount == "debitcard" ? {text: "Fund Card", value: "1", onClick: () => window["prepareFundCard"](a.id) } : null,
                                         a.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(a)} : null,
                                         a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
@@ -497,6 +499,9 @@
                                         a.typeAccount != "bank" && a.typeAccount != "connector" && a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
                                         {text: "Edit Account", value: a.id, onClick: () => editAccount(a)}
                                     ]}/>
+                                {/if}
+                                {#if a.subAccounts && a.subAccounts.length > 0 && !dashSettings}
+                                    <SvgIcon icon="arrow-down" size="xxs" className="ms-auto ns ni me-3 transitionAll02 {a.showSubAccounts ? "r180" : ""}" />
                                 {/if}
                             </div>
     
@@ -517,10 +522,10 @@
                                                     {/if}
                                                     <span class="text-muted fs70 w100">Available Balance</span>
                                                 </div>
-                                                <div class="d-flex flex-column justify-content-start mt-2">
+                                                <!-- <div class="d-flex flex-column justify-content-start mt-2">
                                                     <span class="fs120 mfs110">{FormatString.Currency(a.coins[0].investedFiat)}</span>
                                                     <span class="text-muted fs70 w100">Available Balance</span>
-                                                </div>
+                                                </div> -->
                                             </div>
                                             
                                             <div class="d-flex flex-row justify-content-center flex-2">
@@ -561,7 +566,7 @@
     
                         </div>
 
-                        {#if a.subAccounts && a.subAccounts.length > 0 }
+                        {#if a.subAccounts && a.subAccounts.length > 0  && !dashSettings}
                             <div class="mw_wrp d-flex flex-column gap-2 algn-self-center justify-content-between AlignCenter align-items-center shadow-ticket z2 p-r" class:active={a.showSubAccounts}>
                                 
                                 {#if a.showSubAccounts}
@@ -583,7 +588,7 @@
                                                     <span class="fs90 lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
                                                 </div>
 
-                                                <Context className="text-start" items={[
+                                                <Context className="text-start" kind="white" items={[
                                                     sub.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(sub)} : null,
                                                     sub.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
                                                     sub.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(sub)} : null,
@@ -594,6 +599,7 @@
                                                     sub.typeAccount != "bank" && sub.typeAccount != "connector" && sub.blockchainExternalURL ? {text: sub.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(sub.blockchainExternalURL,'_blank')} : null,
                                                     {text: "Edit Account", value: sub.id, onClick: () => editAccount(sub)}
                                                 ]}/>
+
                                             </div>
                                         {/each}
                                     </div>
@@ -604,7 +610,7 @@
                                     on:click={()=> !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false }
                                     >
                                     <span>{!a.showSubAccounts ? "Show Sub Accounts" : "Hide Sub Accounts"}</span>
-                                    <SvgIcon icon="arrow-down" size={12} className={a.showSubAccounts ? "r180" : ""} />
+                                    <!-- <SvgIcon icon="arrow-down" size={12} className={a.showSubAccounts ? "r180" : ""} /> -->
                                     </span>
                             </div>
                         {/if}
@@ -663,11 +669,11 @@
 
     /* multi wallets */
     .mw_wrp {width:98%; background:var(--bg-white); border-bottom-left-radius: var(--border-radius); border-bottom-right-radius: var(--border-radius); padding:1px 15px 1px; transition:all 0.3s ease;}
-    .mw_wrp.active { box-shadow:var(--shadow-ss) !important; background:var(--bg-default); padding:15px 15px 10px 15px;}
+    .mw_wrp.active { box-shadow:var(--shadow-ss) !important; background:var(--bg-default); padding:20px 20px 10px;}
 
     .mw_wrp .mw_exp {position: relative; padding-top:5px; padding-bottom: 5px;}
     .mw_wrp.active .mw_exp {position: relative;}
-    .mw_wrp.active .mw_exp:after {content:""; display:block; width:80px; height:3px; border-radius:10px; background: #d2d6e3; position:absolute; bottom:-6px; left:calc(50% - 40px);}
+    .mw_wrp.active .mw_exp:after {content:""; display:block; width:80px; height:3px; border-radius:10px; background: #d2d6e3; position:absolute; bottom:-2px; left:calc(50% - 40px);}
 
     @media (min-width: 768px) {
         .mw_wrp:not(.active) {transition:all 0.2s ease;}

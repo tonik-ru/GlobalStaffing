@@ -25,6 +25,7 @@
     export let className : string = "";
     export let icon = "menu-dots"
     export let iconSize = "xxs"
+    export let kind = "" // white
     /* End element options */
 
     export const text : string = "";
@@ -137,7 +138,7 @@
 
 <div
     bind:this="{ref}"
-    class="gsContextMenu{className != "" ? " " + className : ""}"
+    class="gsContextMenu{className != "" ? " " + className : ""} {kind ? "kind-"+kind : ""}"
     class:active="{open}"
     on:click|self="{({ target }) => { handleOpen(target)}}"
     {...$$restProps}
@@ -168,9 +169,13 @@
     .gsContextMenu {display:flex; align-items: center; justify-content: center; min-width: 40px;}
     .gsContextMenu.btn-primary {background: var(--bg-primary) !important; } /* old code has background set and is confilcting with this case // example dashboard filter context button gets btn-primary if filters exists*/
     .gsContextMenu.btn-primary * {color:var(--text-color);}
+
+    .gsContextMenu.kind-white {background-color: var(--bg-white);}
+
     /* desktop only */
     @media only screen and (min-width: 991px) {
         .gsContextMenu:before {display:none !important;}
+        .gsContextMenu.kind-white:hover {background-color: var(--menu-button-bg-hover);}
     }
     .gsContextMenu:after {background: none !important;}
 

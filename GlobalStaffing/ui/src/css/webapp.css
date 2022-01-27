@@ -572,6 +572,8 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .g-cb { position: relative; padding-right:18px; }
 .g-cb > a { position:absolute; top:calc(50% - 8px); right:0px; cursor: pointer; color: var(--text-muted); }
 
+.transitionAll02 {transition: all 0.2s ease;;}
+
 /* BTN BOOTSTRAP ALTER*/
 .btn { font-size: 14px; line-height: 20px; font-weight: 600; user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; white-space: nowrap; min-width: 45px; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-justify-content: center; }
 .btn.iconOnly {min-width: 20px;}
