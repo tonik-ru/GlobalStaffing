@@ -5,16 +5,18 @@
   import {SettingsInterface} from '../services';
   
   let typeItems = [
-      {text: "None (true cost)", value:"", selected: true},
+      {text: "None (true cost)", value:"0"},
       {text: "Free", value: "1"},
       {text: "Cost + Cost Based %", value: "2",},
       {text: "Gross Based %", value: "3", },
       {text: "Flat $", value: "4", }
     ];
+    
   let customer = null;
   onMount(()=>{
     // console.log('Customer fees');
     customer = $SettingsInterface.data.customer;
+    console.log(customer);
   })
 </script>
 
@@ -22,10 +24,10 @@
   {#if customer}
   <div class="px-4">
     <div class="mb-3 mt-4 w65">
-      <Input type="text" label= 'Base Transaction Fee %' value='1'/>
+      <Input type="text" label= 'Base Transaction Fee %' bind:value={customer.serviceFee}/>
     </div>
     <div class="mb-3 w65">
-      <Input type="text" label= 'Fee Replenishment Min $' value='0'/>
+      <Input type="text" label= 'Fee Replenishment Min $' bind:value={customer.feeReplenishMin}/>
     </div>
     <div class="mb-5 w65">
       <Input type="text" label= 'Fee Wallet:' bind:value={customer.feeServiceWallet}/>
@@ -41,7 +43,9 @@
         <p class='mt-2'>Type:</p>
       </div>
       <div class="col-6">
-        <Dropdown items={typeItems} />
+        <Dropdown 
+        bind:selectedValue={customer.feeWalletType}
+        items={typeItems} />
       </div>
     </div>
 
@@ -50,7 +54,7 @@
         <p class='mt-2'>Amount:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWallet} className='mb'/>      
       </div>
     </div>
 
@@ -59,7 +63,7 @@
         <p class='mt-2'>Min $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWalletMin} className='mb'/>      
       </div>
     </div>
 
@@ -68,7 +72,7 @@
         <p class='mt-2'>Max $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWalletMax} className='mb'/>      
       </div>
     </div>
   </div>
@@ -81,7 +85,9 @@
         <p class='mt-2'>Type:</p>
       </div>
       <div class="col-6">
-        <Dropdown items={typeItems} />
+        <Dropdown 
+        bind:selectedValue={customer.feeExchangeType}
+        items={typeItems} />
       </div>
     </div>
 
@@ -90,7 +96,7 @@
         <p class='mt-2'>Amount:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeExchange} className='mb'/>      
       </div>
     </div>
 
@@ -99,7 +105,7 @@
         <p class='mt-2'>Min $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeExchangeMin} className='mb'/>      
       </div>
     </div>
 
@@ -108,7 +114,7 @@
         <p class='mt-2'>Max $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeExchangeMax} className='mb'/>      
       </div>
     </div>
   </div>
@@ -121,7 +127,9 @@
         <p class='mt-2'>Type:</p>
       </div>
       <div class="col-6">
-        <Dropdown items={typeItems} />     
+        <Dropdown
+        bind:selectedValue={customer.feeAnonymousType} 
+        items={typeItems} />     
       </div>
     </div>
 
@@ -130,7 +138,7 @@
         <p class='mt-2'>Amount:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeAnonymous} className='mb'/>      
       </div>
     </div>
 
@@ -139,7 +147,7 @@
         <p class='mt-2'>Min $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeAnonymousMin} className='mb'/>      
       </div>
     </div>
 
@@ -148,7 +156,7 @@
         <p class='mt-2'>Max $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeAnonymousMax} className='mb'/>      
       </div>
     </div>
   </div>
@@ -162,7 +170,9 @@
         <p class='mt-2'>Type:</p>
       </div>
       <div class="col-6">
-        <Dropdown items={typeItems} />
+        <Dropdown
+        bind:selectedValue={customer.feeWithdrawCBType} 
+        items={typeItems} />
       </div>
     </div>
 
@@ -171,7 +181,7 @@
         <p class='mt-2'>Amount:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWithdrawCB} className='mb'/>      
       </div>
     </div>
 
@@ -180,7 +190,7 @@
         <p class='mt-2'>Min $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWithdrawCBMax} className='mb'/>      
       </div>
     </div>
 
@@ -189,7 +199,7 @@
         <p class='mt-2'>Max $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWithdrawCBMax} className='mb'/>      
       </div>
     </div>
   </div>
@@ -202,7 +212,9 @@
         <p class='mt-2'>Type:</p>
       </div>
       <div class="col-6">
-        <Dropdown items={typeItems} />
+        <Dropdown 
+        bind:selectedValue={customer.feeWithdrawSWusdcType}
+        items={typeItems} />
       </div>
     </div>
 
@@ -211,7 +223,7 @@
         <p class='mt-2'>Amount:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWithdrawSWusdc} className='mb'/>      
       </div>
     </div>
 
@@ -220,7 +232,7 @@
         <p class='mt-2'>Min $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWithdrawSWusdcMin}  className='mb'/>      
       </div>
     </div>
 
@@ -229,7 +241,7 @@
         <p class='mt-2'>Max $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWithdrawSWusdcMax}  className='mb'/>      
       </div>
     </div>
   </div>
@@ -242,7 +254,9 @@
         <p class='mt-2'>Type:</p>
       </div>
       <div class="col-6">
-        <Dropdown items={typeItems} />
+        <Dropdown 
+        bind:selectedValue={customer.feeWithdrawSWothType}
+        items={typeItems} />
       </div>
     </div>
 
@@ -251,7 +265,7 @@
         <p class='mt-2'>Amount:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWithdrawSWoth} className='mb'/>      
       </div>
     </div>
 
@@ -260,7 +274,7 @@
         <p class='mt-2'>Min $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWithdrawSWothMin} className='mb'/>      
       </div>
     </div>
 
@@ -269,7 +283,7 @@
         <p class='mt-2'>Max $ Profit:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeWithdrawSWothMax} className='mb'/>      
       </div>
     </div>
   </div>
@@ -282,7 +296,9 @@
         <p class='mt-2'>Type:</p>
       </div>
       <div class="col-6">
-        <Dropdown items={typeItems} />
+        <Dropdown 
+        bind:selectedValue={customer.feeCardType}
+        items={typeItems} />
       </div>
     </div>
 
@@ -291,7 +307,7 @@
         <p class='mt-2'>Amount:</p>
       </div>
       <div class="col-6">
-        <Input type="text" value='0' className='mb'/>      
+        <Input type="text" bind:value={customer.feeCard} className='mb'/>      
       </div>
     </div>
   </div>
