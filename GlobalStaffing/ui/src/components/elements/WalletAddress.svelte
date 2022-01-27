@@ -64,5 +64,5 @@ const showEnd = el => {
 </div>
 
 <style>
-  .wa_btn_g {margin-right:1px;}
+  :global(.wa_btn_g button) {margin-right:2px;}
 </style>
