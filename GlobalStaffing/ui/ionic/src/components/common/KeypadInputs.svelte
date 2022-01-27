@@ -63,6 +63,9 @@
     --background: transparent;
     --inner-border-width: 0;
   }
+  ion-checkbox {
+    margin-right: 5px;
+  }
   ion-label {
     color: white !important;
   }

@@ -25,7 +25,7 @@
     ],
     [
       { value: "", handleClick: () => handleClick(activeIndex, -1), small: true, remove: false, reset: true },
-      { value: "0", handleClick: () => handleClick(activeIndex, 2), small: false, remove: false, reset: false },
+      { value: "0", handleClick: () => handleClick(activeIndex, 0), small: false, remove: false, reset: false },
       { value: "", handleClick: () => handleRemove(), small: true, remove: true }
     ]
   ];
