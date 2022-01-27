@@ -3,7 +3,7 @@ import IMask from 'imask/esm/imask';
 import 'imask/esm/masked/number';
 import { accountLocale } from './stores'
 
-export const truncate = (fullStr, strLen = 19, separator = "...") => {
+export const truncate = (fullStr, strLen = 15, separator = "...") => {
     if (fullStr.length <= strLen) return fullStr;
 
     var sepLen = separator.length,

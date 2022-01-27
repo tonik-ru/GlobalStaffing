@@ -14,6 +14,7 @@
   export let className = "";
   export let shorten = false;
   export let shortenMobile = true;
+  export let tiny = false;
   
   let walletAddress = address;
   if (shorten || (shortenMobile && $device.mobile)) {
@@ -43,21 +44,25 @@ const showEnd = el => {
 </script>
 
 <div class="bbWA {showFull ? "w100" : ""} {className}">
-  <div class="d-flex flex-row justify-content-start align-items-{!showFull ? "center" : "stretch"} gap-{showFull ? "1" : "2"}">
+  <div class="d-flex flex-row justify-content-start align-items-{!showFull || tiny ? "center" : "stretch"} gap-{showFull || tiny ? "1" : "2"}">
     {#if !showFull} 
       <div class="fs90">{walletAddress}</div>
     {:else}
-      <input value={walletAddress} readonly class="form-control fs85 small-text" use:showEnd/>
-    {/if}
-    <div class="d-flex nowrap gap-1">
-      {#if (shorten || (shortenMobile && $device.mobile) )&& !showFull}
-        <Button kind="default" icon="apart" size="sm" onClick={showFulladdress} />
+      {#if !tiny}
+        <input value={walletAddress} readonly class="form-control fs85 small-text" use:showEnd/>
+      {:else}
+        <span class="fs90 lh-1">{walletAddress}</span>
       {/if}
-      <Button kind="default" icon="clipboard" size="sm" data-tip="Copy to Clipboard" clipboard={address} />
+    {/if}
+    <div class="d-flex nowrap ns {!tiny ? "gap-1" : "wa_btn_g"}">
+      {#if (shorten || (shortenMobile && $device.mobile) )&& !showFull}
+        <Button kind="default" icon="apart" iconSize={tiny ? 12 : "sm"} size={tiny ? "xxs": "sm"} onClick={showFulladdress} />
+      {/if}
+      <Button kind="default" icon="clipboard" iconSize={tiny ? 12 : "sm"} size={tiny ? "xxs": "sm"} data-tip="Copy to Clipboard" clipboard={address} />
     </div>
   </div>
 </div>
 
 <style>
-
+  .wa_btn_g {margin-right:1px;}
 </style>

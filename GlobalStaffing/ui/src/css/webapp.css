@@ -380,6 +380,7 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 .fs100 { font-size: 100% !important; }
 .fs90 { font-size: 90% !important; }
 .fs80 { font-size: 80% !important; }
+.fs75 { font-size: 75% !important; }
 .fs70 { font-size: 70% !important; }
 .fs60 { font-size: 60% !important; }
 .fs50 { font-size: 50% !important; }
@@ -395,6 +396,8 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 .tt-c { text-transform:capitalize !important;}
 .td-u { text-decoration: underline !important; }
 .td-n { text-decoration: none !important; }
+
+.text-muted-light {color:var(--text-muted-light);}
 
 .form-label {font-size: 85%; color: var(--text-muted); font-weight: 600; display: block;}
 
@@ -500,6 +503,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .shadow-menu { box-shadow: var(--shadow-menu); }
 .shadow-ticket { box-shadow: var(--shadow-ticket); }
 .ss { box-shadow: var(--shadow-ss); }
+.ssl { box-shadow: var(--shadow-ssl); }
 .shadow_s { box-shadow: var(--shadow-s); }
 .shadow_m { box-shadow: var(--shadow-m); }
 .shadow_l { box-shadow: var(--shadow-l); }
@@ -1952,6 +1956,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mfs100 { font-size: 100% !important; }
     .mfs90 { font-size: 90% !important; }
     .mfs80 { font-size: 80% !important; }
+    .mfs75 { font-size: 75% !important; }
     .mfs70 { font-size: 70% !important; }
 
     .mpa { position: absolute; }

@@ -37,22 +37,22 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 </script>
 
 {#if icon || coinCode}
-  {#if showCoinCode || text != ""}
-  <span class="d-flex i-vc nowrap">
-    {#key icon}
-    <svg
-    data-cache={isProduction ? "86400" : "disabled"}
-    data-src="{_source}{icon}.svg"
-    data-unique-ids="disabled"
-    data-css-scoping="enabled"
-    fill={fill ? fill : "currentColor"}
-    class="{iconAlign} {typeof size == "string" ? size : ""} {className}"
-    style={typeof size == "number" ? `width:${size}px;max-height:${size}px;` : undefined}
-    {...$$restProps}
-    />
-    {/key}
-    <span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + " " : ""}{coinCode}{text}</span>
-  </span>
+  {#if showCoinCode || text != "" || coinAmount != undefined}
+    <span class="d-flex i-vc nowrap">
+      {#key icon}
+        <svg
+        data-cache={isProduction ? "86400" : "disabled"}
+        data-src="{_source}{icon}.svg"
+        data-unique-ids="disabled"
+        data-css-scoping="enabled"
+        fill={fill ? fill : "currentColor"}
+        class="{iconAlign} {typeof size == "string" ? size : ""} {className}"
+        style={typeof size == "number" ? `width:${size}px;max-height:${size}px;` : undefined}
+        {...$$restProps}
+        />
+      {/key}
+      <span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + " " : ""}{showCoinCode ? coinCode : ""}{text}</span>
+    </span>
   {:else}
   {#key icon}
     <svg

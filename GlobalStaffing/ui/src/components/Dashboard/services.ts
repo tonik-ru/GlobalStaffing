@@ -70,6 +70,8 @@ export class Accounts {
         _AccountsInterface.objects.accounts = accounts;
         _AccountsInterface.objects.accountsTotal = 0;
         for (let a of _AccountsInterface.objects.accounts) {
+            a.showSubAccounts = false; // add to accounts object to be used to toggle sub accounts on multi wallet accounts
+
             if (a.typeName) {
                 a["typeAccount"] = a.typeName.toLowerCase().replace(Regex.Space(),'').trim();
                 if (!_AccountsInterface.objects.availableAccTypes.includes(a["typeAccount"])) {

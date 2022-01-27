@@ -66,7 +66,7 @@
         <div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
             <div class="d-flex i-vc justify-content-between gap-1 w100">
                 <div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-                    {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                    {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector" && !data.nftStore}
                         <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss maxW_2" : "mz8"}">
                             <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {coins.join(", ")} only!"/>
                             <span class="fs80 text-center w90">Deposit <span class="t-6">
@@ -130,24 +130,25 @@
                             <div class="grid-column w15 nowrap">Type</div>
                             <div class="grid-column flex-2">Name</div>
                             <div class="grid-column text-center">Ownership</div>
-                            <div class="grid-column text-center">Assets</div>
-                            <div class="grid-column text-center">Contract</div>
+                            <div class="grid-column text-center">QTY</div>
+                            <div class="grid-column text-center"></div>
                             <div class="grid-column action"></div>
                         </div>
                     </Device>
                     {#each data.nfts as nft}
                         <div class="grid-row flex-wrap" on:click={$device.desktop ? showDetails : undefined} class:c-p={$device.desktop}>
-                            <div class="grid-column"><NFTType type={nft.nftType} /></div>
-                            <div class="grid-column flex-2">{nft.name}</div>
-                            <div class="grid-column">{nft.ownershipPercent}%</div>
-                            <div class="grid-column">{nft.assets.length}</div>
-                            <div class="grid-column">
-                                <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Open" onClick={() => window.open(nft.legalAgreementPDF, "_blank")} />
+                            <div class="grid-column align-items-center"><NFTType type={nft.nftType} /></div>
+                            <div class="grid-column flex-2 align-items-center">{nft.name}</div>
+                            <div class="grid-column align-items-center">{nft.ownershipPercent}%</div>
+                            <div class="grid-column align-items-center">{nft.assets.length}</div>
+                            <div class="grid-column align-items-center">
+                                <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => window.open(nft.legalAgreementPDF, "_blank")} />
                             </div>
-                            <div class="grid-column action">
-                                <Context className="ms-auto" items={[
+                            <div class="grid-column action justify-content-end">
+                                <SvgIcon icon="arrow-right" size={14} />
+                                <!-- <Context className="ms-auto" items={[
                                     {text: "Open Contract", value: "1", onClick: () => window.open(nft.legalAgreementPDF, "_blank") }
-                                ]}/>
+                                ]}/> -->
                             </div>
                         </div>
                            
