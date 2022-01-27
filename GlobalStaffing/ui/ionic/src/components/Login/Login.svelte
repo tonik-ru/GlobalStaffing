@@ -330,7 +330,7 @@
 		</div>
 	{/if}
 	<div class="altBg_w">
-		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{$themeID}/altStyle-1.jpg');"></div>
+		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{src}/ContentTheme/{$themeID}/altStyle-1.jpg');"></div>
 	</div>
 </main>
 

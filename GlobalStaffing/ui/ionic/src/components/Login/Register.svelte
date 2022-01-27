@@ -54,7 +54,7 @@
 	}
 
 	const readTerms = (type) => {
-		import('../modals/Empty.svelte').then(res => {
+		import('../../../../src/components/modals/Empty.svelte').then(res => {
 			modalComponent = res.default;
 			modalProps["title"] = type == 1 ? _.GetLabel("Terms of Use") : _.GetLabel("Privacy Policy");
 			modalProps["text"] = type == 1 && $RegisterInterface.objects.registerObj.terms ? $RegisterInterface.objects.registerObj.terms : $RegisterInterface.objects.registerObj.privacy ? $RegisterInterface.objects.registerObj.privacy : ""; 
