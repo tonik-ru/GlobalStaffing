@@ -1598,6 +1598,7 @@
     <Content Include="ui\ionic\src\components\Login\Register.svelte" />
     <Content Include="ui\ionic\src\components\modals\TwoFactorVerifyModal.svelte" />
     <Content Include="ui\ionic\src\pages\dashboard.svelte" />
+    <Content Include="ui\ionic\src\pages\login.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
