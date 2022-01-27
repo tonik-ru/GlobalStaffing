@@ -3565,6 +3565,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
             pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
             pList.Add(New SqlParameter("@network", coin.Network))
+            pList.Add(New SqlParameter("@fromNetwork", CheckingWallet.network))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", eTransactionType.ServiceReplenish))
             pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))

@@ -412,6 +412,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
             params.Add(New SqlParameter("@estimateFee", T.EstimatedFees))
             params.Add(New SqlParameter("@network", Profile.PreferredNetwork))
+            params.Add(New SqlParameter("@fromNetwork", Customer.EntryWallet.Network))
 
             If holdPayment IsNot Nothing Then
                 If holdPayment.Rule IsNot Nothing Then
@@ -878,6 +879,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
             params.Add(New SqlParameter("@estimateFee", fees))
             params.Add(New SqlParameter("@network", network))
+            params.Add(New SqlParameter("@fromNetwork", WalletFrom.Network))
 
 
             If holdPayment IsNot Nothing Then

@@ -819,7 +819,7 @@ Public Class restUsers
                 End If
 
                 'create nftStorage by Coin
-                If SessionBasket.Apps(R("CustomerID")).Select("coinCode = '" & coinCode & "' and network = '" & network & "' and bbwallet = '" & nftStorageApp("bbwallet") & "'").Count = 0 Then
+                If SessionBasket.Apps(R("CustomerID")).Select("bankName = '" & coinCode & "' and network = '" & network & "' and bbwallet = '" & nftStorageApp("bbwallet") & "'").Count = 0 Then
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", R("CustomerID")))
@@ -847,6 +847,8 @@ Public Class restUsers
                     params.Add(New SqlParameter("@appID", appID))
                     params.Add(New SqlParameter("@favorite ", 1))
                     DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+                    SessionBasket.Apps(R("CustomerID")) = Nothing
                 End If
             Next
 
