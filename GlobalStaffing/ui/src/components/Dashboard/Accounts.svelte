@@ -414,8 +414,8 @@ import { each } from 'svelte/internal';
                         <div data-id={a.id} in:scale="{{duration:150 + (i > 5 ? 250 : i*50) , start: 0.95}}"
                             class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item p-r"
                             class:type-nft={a.nftStore}
-                            class:z3={a.coins && a.coins.length > 1}
-                            class:ssl={a.coins && a.coins.length > 1}
+                            class:z10={a.coins && a.coins.length > 1}
+                            class:ssl={a.coins && a.coins.length > 1 && !a.showSubAccounts}
                             class:isBB={a.isBB}
                             class:minimal={dashSettings && accountSmallList}
                             >
@@ -563,12 +563,14 @@ import { each } from 'svelte/internal';
                         </div>
 
                         {#if a.subAccounts && a.subAccounts.length > 0 }
-                            <div class="d-flex flex-column gap-2 bg-white mw_wrp algn-self-center justify-content-between AlignCenter align-items-center shadow-ticket z2 p-r" class:active={a.showSubAccounts}>
+                            <div class="mw_wrp d-flex flex-column gap-2 algn-self-center justify-content-between AlignCenter align-items-center shadow-ticket z2 p-r" class:active={a.showSubAccounts}>
                                 
                                 {#if a.showSubAccounts}
                                     <div class="d-flex w100 flex-column gap-2">
                                         {#each a.subAccounts as sub, i}
-                                            <div class="d-flex bg-default br-100 p-1 ps-2 w100 align-items-center justify-content-between" transition:fly="{{duration:150 + (i > 5 ? 250 : i*50) , y: -100}}">
+                                            <div
+                                                class="d-flex bg-white ss br-100 p-1 ps-2 w100 align-items-center justify-content-between"
+                                                transition:fly="{{duration:160 + (i > 5 ? 250 : i*50) , y: -25}}">
                                                 <div class="d-flex flex-row gap-2 align-items-center">
                                                     <SvgIcon coinCode={sub.coins[0].bbCoinCode ? sub.coins[0].bbCoinCode : sub.coins[0].coinCode} showCoinCode={false} size={24} />
                                                     <div class="d-flex flex-column align-items-start">
@@ -661,8 +663,8 @@ import { each } from 'svelte/internal';
     .d_fltr_tbb {min-height: 22px; padding:2px 5px;}
 
     /* multi wallets */
-    .mw_wrp {width:98%; border-bottom-left-radius: var(--border-radius); border-bottom-right-radius: var(--border-radius); padding:1px 15px 1px; transition:all 0.3s ease;}
-    .mw_wrp.active { border-radius: var(--border-radius); padding:15px 15px 10px 15px;}
+    .mw_wrp {width:98%; background:var(--bg-white); border-bottom-left-radius: var(--border-radius); border-bottom-right-radius: var(--border-radius); padding:1px 15px 1px; transition:all 0.3s ease;}
+    .mw_wrp.active { box-shadow:var(--shadow-ss) !important; background:var(--bg-default); padding:15px 15px 10px 15px;}
 
     .mw_wrp .mw_exp {position: relative; padding-top:5px; padding-bottom: 5px;}
     .mw_wrp.active .mw_exp {position: relative;}

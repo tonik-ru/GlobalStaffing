@@ -59,12 +59,12 @@ onMount(async ()=> {
                     <span class="d-flex flex-row align-items-center gap-2">
                         <div class="d-flex flex-column gap-x-2">
                             <span class="t-6">{$accountInformation.firstName}</span>
-                            <span class="fs70 db w100 text-muted text-end lh-1">{$accountInformation.customerName}</span>
+                            <span class="fs70 db w100 text-muted text-start lh-1">{$accountInformation.customerName}</span>
                         </div>
                         <Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
                     </span>
                     <div>
-                        <span class="fs100 t-6 db w100 text-end lh-1 mb-1">{FormatString.Currency($accountInformation.availableFunds)}</span>
+                        <span class="fs110 t-6 db w100 text-end lh-1 mb-1">{FormatString.Currency($accountInformation.availableFunds)}</span>
                         <span class="fs70 db w100 text-muted text-end lh-1">Available Balance</span>
 
                     </div>

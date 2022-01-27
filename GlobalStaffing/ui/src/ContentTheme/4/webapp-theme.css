@@ -24,7 +24,7 @@
     --bg-primary-text: white;
     --bg-primary-hover: #1c407b;
     --bg-primary-hover-text: white;
-    --bg-default: #EFF2F8;
+    --bg-default: #EEF1F6;
     --bg-default-hover: #e1e3e5;
     --default-wire-border: #e1e3e5;
     --bg-danger-text: white;
@@ -44,7 +44,7 @@
     --table-th-bg: #f7f8fa;
     --table-th-border-color: #dfe2ef;
     --table-th-text-color: #6a7286;
-    --menu-button-bg: #EFF2F8;
+    --menu-button-bg: #EEF1F6;
     --menu-button-bg-hover: #d3d6e0;
     --dropdown-option-select-bg: #91b99a;
     --shadow-normal: 0 3px 27px rgba(4, 28, 72, 0.05);
