@@ -8,7 +8,7 @@
 <script lang="ts">
 
 import 'external-svg-loader';
-import {isProduction} from '../../services/utilities/general'
+import {isProduction, src} from '../../services/utilities/general'
 
 export let icon : string = ''; // icon name from icons folder only. 
 export let size : string | number = 'xs'; 
@@ -32,7 +32,7 @@ if (fiatAmountHide && coinAmount != undefined) {
 $: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLowerCase();
 
 //subfolder icons can be used by mentioning folder name like icon="crypto/btc"
-let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons/crypto/';
+let _source = coinCode == "" ? `${src}/content/icons/` : `${src}/content/icons/crypto/`;
 
 </script>
 

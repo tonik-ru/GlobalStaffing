@@ -3,7 +3,7 @@
 	import {scale} from 'svelte/transition';
 
 	import {userLogoff, Login, LoginInterface, loginScreen, loginState, loadState, handleInvite} from '../../../../src/components/Login/services';
-	import {Button, Link, Input, Dropdown, Search,Label, Checkbox, SvgIcon} from '../../../../src/services/elements';
+	import {Button, Dropdown, Input, Label, Link, ModalHandler, Search, SvgIcon} from '../../../../src/services/elements';
 	import {src, removeURLQuery} from '../../../../src/services/utilities/general'
 	import _ from '../../../../src/services/utilities/languages';
 	import {accountInformation, themeID} from '../../../../src/services/utilities/stores';
@@ -342,7 +342,7 @@
     {...$LoginInterface.objects.modal.modalProps ? $LoginInterface.objects.modal.modalProps : undefined}
 />
 {/if} -->
-
+<ModalHandler />
 
 
 <style>
@@ -405,4 +405,5 @@
 	
 
 </style>
+
 
