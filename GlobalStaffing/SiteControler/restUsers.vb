@@ -884,6 +884,7 @@ Public Class restUsers
             params.Add(New SqlParameter("@contractTokenID", nftRes2.MintedToken.ContractTokenId))
             params.Add(New SqlParameter("@contractAddress", nftRes2.MintedToken.ContractAddress))
             DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
+            SessionBasket.NFTLookup = Nothing
 
 
             'save legal document
