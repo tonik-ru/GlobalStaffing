@@ -659,11 +659,13 @@ Public Class ConsistencyCheckingHandler
                         If path.toCoin.isbbEthBlockchain Then
                             path.toCoin = CoinList.FindCoin(T.toCoinCode, T.Network)
                         End If
-                        d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, path.toCoin).ConfigureAwait(False)
-                        If d Is Nothing Then Throw New Exception("Withdrawal transaction not found in blockchain: " & T.txID)
-                        If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong withdrawal address: " & d.To)
-                        If d.coinCode.ToLower <> path.toCoin.CoinCode.ToLower Then Info(T, "Wrong withdrawal coin code: " & d.coinCode)
-                        If CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong withdrawal amount: " & (CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+                        If Not T.txID.StartsWith("Internal") Then
+                            d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, path.toCoin).ConfigureAwait(False)
+                            If d Is Nothing Then Throw New Exception("Withdrawal transaction not found in blockchain: " & T.txID)
+                            If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong withdrawal address: " & d.To)
+                            If d.coinCode.ToLower <> path.toCoin.CoinCode.ToLower Then Info(T, "Wrong withdrawal coin code: " & d.coinCode)
+                            If CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong withdrawal amount: " & (CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+                        End If
                     End If
                 Else
                     If String.IsNullOrEmpty(es.txID) Then
@@ -771,7 +773,7 @@ Public Class ConsistencyCheckingHandler
             End If
             If det.fromCoinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction details: " & det.fromCoinCode)
             If det.Network.ToLower <> path.fromCoin.Network.ToLower Then Info(T, "Wrong network in transaction details")
-            If det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction details: " & (det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+            If det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) + If(path.fromCoin.CoinCode.ToLower = "eth" OrElse path.fromCoin.CoinCode.ToLower = "btc", det.GasUsed, 0) <> T.fromAmount Then Info(T, "Wrong amount in transaction details: " & (det.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
             If Not det.Status.HasValue OrElse det.Status = False Then Info(T, "Wrong status in transaction details: " & det.Status.ToString)
             Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, path.fromCoin).ConfigureAwait(False)
             If d Is Nothing Then Throw New Exception("Transaction not found in blockchain: " & det.txID)
@@ -783,7 +785,7 @@ Public Class ConsistencyCheckingHandler
                 If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in transaction: " & d.To)
             End If
             If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction: " & d.coinCode)
-            If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+            If CDec(d.amount) <> det.fromAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
             If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong status in transaction: " & d.ConfirmStatus.ToString)
         ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
             Dim dList = T.Details.Where(Function(x) Not x.isGas).ToList

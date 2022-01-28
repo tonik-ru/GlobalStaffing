@@ -1651,6 +1651,7 @@ Public Class PendingTransactionHandler
                 Dim gasUsed = FeeHelper.GetGasAmount(details, coin)
                 Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.NativeCoinCode, detail.FiatCode, gasUsed).ConfigureAwait(False)
                 detail.GasFiat = gasUsedFiat
+                detail.GasUsed = gasUsed
 
                 pDetail.Add(New SqlParameter("@gasUsed", gasUsed))
                 pDetail.Add(New SqlParameter("@gasFiat", gasUsedFiat))
@@ -3353,7 +3354,7 @@ Public Class PendingTransactionHandler
                         Dim gasUsed = FeeHelper.GetGasAmount(details, bb.rCoin)
                         Dim gasUsedFiat = 0D
 
-                        If bb.rCoin.IsNative Then
+                        If bb.rCoin.IsNative AndAlso T.fromCoinCode.ToLower = bb.rCoin.CoinCode.ToLower Then
                             T.fromAmount += gasUsed
                             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                         Else
