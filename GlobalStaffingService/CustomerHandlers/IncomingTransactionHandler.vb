@@ -162,9 +162,6 @@ Public Class IncomingTransactionHandler
 
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
-                    Dim isValidTE = Await IsValidTransferEvent(T, refAddr)
-                    If Not isValidTE Then Continue For
-
                     Dim taskID As Integer = 0
 
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
@@ -174,6 +171,12 @@ Public Class IncomingTransactionHandler
                     End If
 
                     Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
+
+                    Dim isValidTE = Await IsValidTransferEvent(T, refAddr)
+                    Await ProcessIncomingTxForNft(T, CoinAmount)
+
+                    If Not isValidTE Then Continue For
+
 
                     'Dim InvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.To.ToLower)
                     'Dim SourceInvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.From.ToLower)
@@ -377,8 +380,6 @@ Public Class IncomingTransactionHandler
                         End If
                     End If
 
-                    Await ProcessIncomingTxForNft(T, newID, CoinAmount, fromAmountFiat)
-
                 Next
                 If trans.Count > 0 Then
                     refreshsubject.ToList.ForEach(Sub(x) GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, x.address, x.CoinCode))
@@ -407,7 +408,7 @@ Public Class IncomingTransactionHandler
         Return endblock
     End Function
 
-    Private Async Function ProcessIncomingTxForNft(t As TransferEvent, transactionId As Integer, amountCoin As Decimal, amountFiat As Decimal) As Task
+    Private Async Function ProcessIncomingTxForNft(t As TransferEvent, amountCoin As Decimal) As Task
         If t.From <> "0x0000000000000000000000000000000000000000" Then Return
 
         Dim bbBook = Await FindBBCoinBookByOpTxId(t.TxID)
@@ -417,25 +418,23 @@ Public Class IncomingTransactionHandler
         End If
 
         Dim tx = Await FindTransactionById(bbBook.ParentTransactionID, CustomerID)
-        'no parent transaction. ma be initial mint
-        If tx.ParentTxID <= 0 Then Return
 
         Dim nft = SessionBasket.NFTMapping(tx.toAddress, Nothing, 0).FirstOrDefault()
         If nft Is Nothing Then Return
 
         Dim nftService = ServiceFactory.GetNftTokenService()
-        Dim existingNftIncome = Await nftService.FindNftIncome(Nothing, transactionId, Nothing)
+        Dim existingNftIncome = Await nftService.FindNftIncome(Nothing, tx.id, Nothing)
 
-        If existingNftIncome IsNot Nothing Then Return
+        If existingNftIncome.Count > 0 Then Return
 
         Dim ets = ServiceFactory.GetEtherTokenService()
         Dim etherToken = Await ets.ResolveEtherTokenAsync(t.Coin.CoinCode, t.Coin.Network)
 
         Dim pl = ParametersList.Create("id", 0) _
-            .Add("transactionId", transactionId) _
+            .Add("transactionId", tx.id) _
             .Add("tokenId", nft.nftID) _
             .Add("nftContractTokenId", nft.contractTokenId) _
-            .Add("amountFiat", amountFiat) _
+            .Add("amountFiat", tx.toAmountFiat) _
             .Add("amountCoin", amountCoin) _
             .Add("serviceFeePercent", nft.serviceFee) _
             .Add("serviceAddress", nft.serviceAddress) _

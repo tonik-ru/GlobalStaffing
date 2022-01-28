@@ -174,10 +174,10 @@ Public Class NftIncomeHandler
 
             Dim transferTx = Await FindTransactionById(d.TransactionId.Value, m.depositCustomerID)
             If transferTx.confirmStatus = eTransactionStatus.Complete Then
-                Logger.Info("NftIncomeHandler", $"Mint task confirmed. NftIncome Id: {t.Id}, DistributionId: {d.Id}, BookId: {d.BbBookId}")
+                Logger.Info("NftIncomeHandler", $"Transfer task confirmed. NftIncome Id: {t.Id}, DistributionId: {d.Id}, TransactionId: {d.TransactionId}")
                 Dim pl = ParametersList.Create("id", d.Id) _
                 .Add("status", eNftIncomeDistributionStatus.Complete)
-                Await DB.ExecuteDTAsync(CN, "spsavenftincomedistribution", pl.ToArray).ConfigureAwait(False)
+                Await DB.ExecuteDTAsync(CN, "spSaveNftIncomeDistribution", pl.ToArray).ConfigureAwait(False)
             ElseIf transferTx.confirmStatus = eTransactionStatus.Cancelled Then
                 'TODO: add some code here. maybe we should repeat transaction
             End If
