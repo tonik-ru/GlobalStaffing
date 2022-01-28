@@ -122,7 +122,7 @@ Public Class CustomerAccount
 
     Public ReadOnly Property IsWalletSource As Boolean
         Get
-            If typeID = eAccountType.IncomeWallet OrElse typeID = eAccountType.StorageWallet Then
+            If typeID = eAccountType.IncomeWallet OrElse typeID = eAccountType.StorageWallet OrElse typeID = eAccountType.InternalUse Then
                 Return True
             ElseIf typeID = eAccountType.InterestWalet AndAlso App.InvestTypeID = eInvestAccountType.CoinLoan Then
                 Return True
