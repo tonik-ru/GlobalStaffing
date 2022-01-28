@@ -428,7 +428,7 @@ Public Class IncomingTransactionHandler
         If existingNftIncome.Count > 0 Then Return
 
         Dim ets = ServiceFactory.GetEtherTokenService()
-        Dim etherToken = Await ets.ResolveEtherTokenAsync(t.Coin.CoinCode, t.Coin.Network)
+        Dim etherToken = Await ets.ResolveEtherTokenAsync(tx.toCoinCode, tx.Network)
 
         Dim pl = ParametersList.Create("id", 0) _
             .Add("transactionId", tx.id) _
