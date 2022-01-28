@@ -58,6 +58,8 @@ Public Class NftIncomeHandler
             ownerAmountCoin = t.AmountCoin * CDec(t.ServiceFeePercent) / 100D
             ownerAmountFiat = t.AmountFiat * CDec(t.ServiceFeePercent) / 100D
 
+            Dim m = SessionBasket.NFTMapping(Nothing, Nothing, t.TokenId).FirstOrDefault()
+
             lstDistr.Add(New NftIncomeDistribution With
             {
                 .NftIncomeId = t.Id,
@@ -66,7 +68,8 @@ Public Class NftIncomeHandler
                 .AmountCoin = ownerAmountCoin,
                 .AmountFiat = ownerAmountFiat,
                 .Status = eNftIncomeDistributionStatus.Pending,
-                .CustomerId = t.ServiceCustomerId.Value
+                .CustomerId = t.ServiceCustomerId.Value,
+                .CustomerAppID = m.serviceAppID
             })
             amountCoinLeft -= ownerAmountCoin
             amountFiatLeft -= ownerAmountFiat
@@ -88,10 +91,12 @@ Public Class NftIncomeHandler
             sharesLeft -= shares
 
             Dim customerId = 0
+            Dim customerAppId = 0
             Dim m = SessionBasket.NFTMapping(Nothing, b.Address, 0).FirstOrDefault()
             If m IsNot Nothing Then
                 Dim h = m.holders.FirstOrDefault(Function(x) String.Compare(x.customerAddress, b.Address, True) = 0)
                 customerId = If(h Is Nothing, 0, h.customerCustomerID)
+                customerAppId = h.customerAppID
             End If
 
             lstDistr.Add(New NftIncomeDistribution With
@@ -102,7 +107,8 @@ Public Class NftIncomeHandler
                 .AmountCoin = amountCoin,
                 .AmountFiat = amountFiat,
                 .Status = eNftIncomeDistributionStatus.Pending,
-                .CustomerId = customerId
+                .CustomerId = customerId,
+                .CustomerAppID = customerAppId
             })
         Next
 
