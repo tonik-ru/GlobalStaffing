@@ -162,6 +162,8 @@ Public Class Account
         Get
             If Type = eAccountType.InterestWalet Then
                 Return False
+            ElseIf CoinCode = "" Then
+                Return False
             Else
                 Return IsTransferAllowed
             End If
@@ -185,7 +187,7 @@ Public Class Account
                 Case eAccountType.IncomeWallet
                     Return True
                 Case eAccountType.StorageWallet
-                    Return (PrivateKeyID <> "")
+                    Return (PrivateKeyID <> "" AndAlso parentAccountID = 0 AndAlso nftStorage = False)
                 Case Else
                     Return False
             End Select
