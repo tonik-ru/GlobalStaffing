@@ -882,6 +882,7 @@ Public Class PendingTransactionHandler
                             If status = eTransactionStatus.Complete Then
                             ElseIf status = eTransactionStatus.Cancelled Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
+                                Await bp.CancelRefund().ConfigureAwait(False)
                             End If
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
                              Wfrom.IsWalletSource AndAlso
