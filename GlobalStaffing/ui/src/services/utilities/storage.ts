@@ -40,7 +40,7 @@ export default class Storage {
             let value: any = localStorage.getItem(name);
             try {
                 value = JSON.parse(value);
-                if (value.expire >= Date.now()) {
+                if (value && value.expire >= Date.now()) {
                     return value.value;
                 }
             } catch(error) {
