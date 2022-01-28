@@ -742,6 +742,15 @@ Public Class restUsers
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", dtOwners.Rows(0)("masterCustomerID")))
+                params.Add(New SqlParameter("@typeID", eAccountType.InternalUse))
+                params.Add(New SqlParameter("@name", "nft payout - " & Left(Join(names, ","), 100)))
+                params.Add(New SqlParameter("@appID", appID))
+                params.Add(New SqlParameter("@favorite ", 0))
+                DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@depostAppID", appID))
                 params.Add(New SqlParameter("@type", req.nftType))
                 params.Add(New SqlParameter("@name", req.name))

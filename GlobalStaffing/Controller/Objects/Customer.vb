@@ -293,7 +293,7 @@ Public Class Customer
                 Me.Accounts.Sort()
 
                 For Each A In Accounts.Where(Function(x) x.subAccount)
-                    A.parentAccountID = Accounts.FirstOrDefault(Function(x) x.bbWallet.ToLower = A.bbWallet.ToLower AndAlso x.ID <> A.ID).ID
+                    A.parentAccountID = Val(Accounts.FirstOrDefault(Function(x) x.bbWallet.ToLower = A.bbWallet.ToLower AndAlso x.ID <> A.ID)?.ID)
                 Next
             End If
 

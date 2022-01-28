@@ -6,4 +6,5 @@
     Bank = 4
     Exchange = 5
     DebitCard = 6
+    InternalUse = 7
 End Enum
