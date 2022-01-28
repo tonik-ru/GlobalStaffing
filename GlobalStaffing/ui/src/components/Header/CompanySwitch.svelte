@@ -112,9 +112,9 @@
                         <span class="dib t-4 fs90">({$accountInformation.customerName})</span>
                     {/if}
                 </span>
-                {#key $accountInformation}
+                <!-- {#key $accountInformation}
                     <span class="db w100 t-4 bbCSw_b text-muted">Available Balance: <b>{FormatString.Currency($accountInformation.availableFunds)}</b></span>
-                    {/key}
+                    {/key} -->
             </div>
             <div class="bbCSw_ar_w flex-1 d-flex align-items-center">
                 <SvgIcon className="bbCSw_ar" icon="arrow-down" size="xxxxs" />

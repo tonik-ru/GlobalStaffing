@@ -38,9 +38,6 @@ export const getToken = async () => {
 
 class Fetch {
     async handleSessionID() {
-        // commented-out because a vistor now gets sid too // observer for a while before removing
-        // if (location.pathname.toLowerCase().startsWith("/login")) return;
-        
         let sid;
         let forceGetSid = false;
         let sidDt = storage.get("sidDt");
@@ -93,7 +90,7 @@ class Fetch {
         config.headers["X-Requested-With"] = 'XMLHttpRequest';
         config.headers["Content-Type"] = 'application/x-www-form-urlencoded';
         config.body = mapData(data);
-        // return runFetch(fetch(actionName,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)})));
+
         return runFetch(actionName, config );
     }
 
@@ -108,7 +105,7 @@ class Fetch {
             data = compareObjects(data,initialObject);
         }
         data = JSON.stringify(data);
-        //return runFetch(fetch(actionName,Fetch._config({body:data})));
+
         return runFetch(actionName, Fetch._config({body:data}));
     }
 
@@ -116,28 +113,28 @@ class Fetch {
         await this.handleSessionID();
         actionName = handleURL(actionName);
         if (stringify) data = JSON.stringify(data);
-        //return runFetch(fetch(actionName,Fetch._config({body:data})));
+
         return runFetch(actionName, Fetch._config({body:data}));
     }
     public async POSTJSONSILENT(actionName = '', data = null, stringify = true) {
         await this.handleSessionID();
         actionName = handleURL(actionName);
         if (stringify) data = JSON.stringify(data);
-        //return runFetch(fetch(actionName,Fetch._config({body:data})),true);
+
         return runFetch(actionName, Fetch._config({body:data}), true);
     }
 
     public async POSTFILE(actionName = '', data = null) {
         await this.handleSessionID();
         actionName = handleURL(actionName);
-        //return runFetch(fetch(actionName, { method: 'POST', body: data }));
+
         return runFetch(actionName, { method: 'POST', body: data });
     }
 
     public async GET(actionName = '') {
         await this.handleSessionID();
         actionName = handleURL(actionName);
-        //return fetch(actionName, Fetch._config({ method: "GET" }));
+
         return runFetch( actionName, Fetch._config({ method: "GET" }));
     }
 }
@@ -174,7 +171,7 @@ export const refreshToken = async () => {
 }
 
 let expireTmr;
-export const expireSession = () => {
+export const startSessionExpireCountdown = () => {
 	let wait = ms => new Promise(r => setTimeout(r, ms));
 	let repeat = 
 		(ms, func) => new Promise(
@@ -192,7 +189,7 @@ export const expireSession = () => {
 const runFetch = async (actionName, config, silent: boolean = false) => {
     if (!actionName.toLowerCase().endsWith("sessionsettings") && !actionName.toLowerCase().endsWith("refreshtoken") && !actionName.toLowerCase().endsWith("gettoken") && !location.pathname.toLowerCase().startsWith("/login")) {
         clearInterval(expireTmr);
-        expireSession();
+        startSessionExpireCountdown();
     }
 
     if (!silent) {

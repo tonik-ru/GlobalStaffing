@@ -2,7 +2,7 @@ import Data from './services/utilities/data';
 import Storage from './services/utilities/storage';
 import _ from './services/utilities/languages';
 import { sessionSettings, balanceChange } from './services/utilities/stores'
-import { refreshToken, expireSession, getToken } from './services/utilities/fetch'
+import { refreshToken, startSessionExpireCountdown, getToken } from './services/utilities/fetch'
 import { clearSession, userLogoff } from './components/Login/services'
 
 let firstLoad = true;
@@ -92,7 +92,7 @@ export const handleInit = async () => {
 	}
 
 	if (settings && settings.tokenDt && !settings.tokenDt.startsWith("000") && !location.pathname.toLowerCase().startsWith("/login")) {
-		expireSession(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
+		startSessionExpireCountdown(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
 	}
 	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
 	let refreshTmr;
@@ -104,10 +104,15 @@ export const handleInit = async () => {
 				wait(ms).then(r)
 			)
 		);
-	repeat(30000, () => {
-		if (settings && !settings.isLoggedIn) { clearInterval(refreshTmr); return false}
-		Promise.all([getSessionSettings(1)]);
-	});
+		
+	const startSessionUpdate = () => {
+		repeat(30000, () => {
+			if (settings && !settings.isLoggedIn) { clearInterval(refreshTmr); return false}
+			Promise.all([getSessionSettings(1)]);
+		});
+	}
+
+	startSessionUpdate();
 
 	if (document.visibilityState) {
 		document.addEventListener('visibilitychange', handleVisibilityChange, false);
@@ -115,6 +120,9 @@ export const handleInit = async () => {
 	function handleVisibilityChange() {
 		if (document.visibilityState == "visible") {
 			getSessionSettings();
+			startSessionUpdate();
+		} else {
+			clearInterval(refreshTmr); 
 		}
 	}
 }

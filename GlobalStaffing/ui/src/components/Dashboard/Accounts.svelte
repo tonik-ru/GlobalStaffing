@@ -464,7 +464,9 @@
                                                     <div class="d-flex flex-row align-items-center justify-content-center gap-2">
                                                         <!-- MULTI-ASSETS WALLET-->
                                                         {#each a.coins as coin}
-                                                            <SvgIcon coinCode={coin.coinCode} coinAmount={coin.balanceCoin} fiatAmountHide size="xxs" showCoinCode={false} />
+                                                            {#if coin.balanceCoin > 0}
+                                                                <SvgIcon coinCode={coin.coinCode} coinAmount={coin.balanceCoin} fiatAmountHide size="xxs" showCoinCode={false} />
+                                                            {/if}
                                                         {/each}
                                                     </div>
                                                 {:else if (a.coins && a.coins.length > 0)}
@@ -493,7 +495,7 @@
                                         a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
                                         a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(a)} : null,
                                         a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
-                                        a.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
+                                        // a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
                                         {},
                                         a.typeAccount != "bank" && a.typeAccount != "connector" && a.blockchainInternalURL && a.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
                                         a.typeAccount != "bank" && a.typeAccount != "connector" && a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
@@ -580,12 +582,12 @@
                                                     <div class="d-flex flex-column align-items-start">
                                                         <!-- <span class="fs100 lh-1 t-6" style="margin-bottom: 2px;">{sub.coins[0].coinCode}</span> -->
                                                         <Link text="{sub.coins[0].coinCode}" kind="" className="fs100 lh-1 t-6" onClick={()=>core.details(sub)} />
-                                                        <WalletAddress address={sub.address} className="fs80 lh-1 p-r mt--1" shorten tiny />
+                                                        <div class="d-flex flex-row align-items-start justify-content-start gap-2">
+                                                            <span class="fs100 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
+                                                            <span class="fs90 lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
+                                                        </div>
+
                                                     </div>
-                                                </div>
-                                                <div class="d-flex flex-column align-items-start">
-                                                    <span class="fs100 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
-                                                    <span class="fs90 lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
                                                 </div>
 
                                                 <Context className="text-start" kind="white" items={[
@@ -593,7 +595,6 @@
                                                     sub.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
                                                     sub.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(sub)} : null,
                                                     sub.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(sub.id)} : null,
-                                                    sub.isPaymentAllowed ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(sub.id)} : null,
                                                     {},
                                                     sub.typeAccount != "bank" && sub.typeAccount != "connector" && sub.blockchainInternalURL && sub.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(sub.blockchainInternalURL,'_blank')} : null,
                                                     sub.typeAccount != "bank" && sub.typeAccount != "connector" && sub.blockchainExternalURL ? {text: sub.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(sub.blockchainExternalURL,'_blank')} : null,
