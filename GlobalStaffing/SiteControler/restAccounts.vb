@@ -131,10 +131,13 @@ Public Class restAccounts
                     W.bbWallet = rows(0)("bbWallet").ToString
                     W.PlaidID = req.data.plaidID
                     exchangeID = Common.ConvertInteger(rows(0)("exchangeID"))
-                    Dim c = W.Coins.FirstOrDefault(Function(x) x.CoinCode.ToUpper = rows(0)("bankName").ToString.ToUpper AndAlso x.Network.ToUpper = rows(0)("network").ToString.ToUpper)
-                    If c Is Nothing Then
-                        W.Coins.Add(New AccountCoin With {.bbCoinCode = rows(0)("bbCoinCode").ToString.ToUpper, .CoinCode = rows(0)("bankName").ToString.ToUpper, .Network = rows(0)("network").ToString.ToUpper})
+                    If req.data.status = eStatus.NewAdded Then
+                        Dim c = W.Coins.FirstOrDefault(Function(x) x.coinCode.ToUpper = rows(0)("bankName").ToString.ToUpper AndAlso x.network.ToUpper = rows(0)("network").ToString.ToUpper)
+                        If c Is Nothing Then
+                            W.Coins.Add(New AccountCoin With {.bbCoinCode = rows(0)("bbCoinCode").ToString.ToUpper, .coinCode = rows(0)("bankName").ToString.ToUpper, .network = rows(0)("network").ToString.ToUpper})
+                        End If
                     End If
+
                 End If
                 W.ID = req.data.id
                 W.Name = req.data.name
