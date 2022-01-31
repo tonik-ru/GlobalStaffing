@@ -150,7 +150,7 @@
                         let ph = tableCollapseRow(element);
 
                         let d = JSON.parse(data);
-                        ph.innerHTML = d.feeHTML + d.transactionHTML;
+                        ph.innerHTML = hClean(d.feeHTML + d.transactionHTML);
                     }, function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         ajaxErrorMulti(data, true);
@@ -164,8 +164,7 @@
                 let p = x0("#" + elID);
                 if (!p) { p = x0("." + elID);}
                 if (p) {
-                    p.innerHTML =  p.innerHTML + "<hr class='m0 p0'><div class='dt w100 animated animated-fast fadeIn p0 mt0 bg-white'>" + data + 
-                    "</div>";
+                    p.innerHTML = hClean(p.innerHTML + "<hr class='m0 p0'><div class='dt w100 animated animated-fast fadeIn p0 mt0 bg-white'>" + data + "</div>");
                 }
             }
 
@@ -236,5 +235,5 @@
                 });
             }
 
-    </script>
+        </script>
 </asp:Content>

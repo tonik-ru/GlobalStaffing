@@ -457,16 +457,16 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         if (type == 1) {
-                            document.getElementById("divResultScheduled").innerHTML = data;
+                            document.getElementById("divResultScheduled").innerHTML = hClean(data);
                             document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 2) {
-                            document.getElementById("divResultDebit").innerHTML = data;
+                            document.getElementById("divResultDebit").innerHTML = hClean(data);
                             document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 3) {
-                            document.getElementById("divResultQB").innerHTML = data;
+                            document.getElementById("divResultQB").innerHTML = hClean(data);
                             document.getElementById("divResultQB").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 4) {
-                            document.getElementById("divResultFinancial").innerHTML = data;
+                            document.getElementById("divResultFinancial").innerHTML = hClean(data);
                             document.getElementById("divResultFinancial").scrollIntoView({ behavior: 'smooth' });
                         }
 
@@ -592,7 +592,7 @@
                                         if (trow) {
                                             let tstat = trow.querySelector(".tStatus");
                                             if (tstat) {
-                                                tstat.innerHTML = tv2;
+                                                tstat.innerHTML = hClean(tv2);
                                             }
                                         }
                                     }
@@ -699,7 +699,7 @@
             var cEl = x0(".gridRow.editing");
             if (cEl) {
                 cEl.classList.add("noteEditing");
-                cEl.querySelector(".tdTransNote").innerHTML = newNote;
+                cEl.querySelector(".tdTransNote").innerHTML = hClean(newNote);
             }
 
             head.ready(["jquery"], function () {

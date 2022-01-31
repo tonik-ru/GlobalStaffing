@@ -110,7 +110,7 @@
                 });
 
                 if (number > 0) {
-                    exchWthdrwTbl.querySelector("#" + eleType).getElementsByTagName("P")[0].innerHTML = number;
+                    exchWthdrwTbl.querySelector("#" + eleType).getElementsByTagName("P")[0].innerHTML = hClean(number);
                 } else {
                     exchWthdrwTbl.querySelector("#" + eleType).remove();
                 }

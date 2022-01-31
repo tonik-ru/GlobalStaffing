@@ -182,7 +182,7 @@
             postAjax("/api/Site/depositWyreDepositList", { id: "" }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 let wDep = x0("#wyreDeposit");
-                if (wDep) { wDep.innerHTML = data; }
+                if (wDep) { wDep.innerHTML = hClean(data); }
                 loadActionBtn(1);
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
@@ -271,7 +271,7 @@
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        document.getElementById("divHistory").innerHTML = data;
+                        document.getElementById("divHistory").innerHTML = hClean(data);
                         document.getElementById("divHistory").scrollIntoView({ behavior: 'smooth' });
                         qTipLoad();
                     },
@@ -286,7 +286,7 @@
         function depCurrencySel(a) {
             var dd = document.getElementById("dep_curDD");
             var ddinput = document.querySelector(".depositAmount")
-            dd.innerHTML = a;
+            dd.innerHTML = hClean(a);
             ddinput.value = "";
             ddinput.removeAttribute("disabled");
             if (a == "Dollar") {

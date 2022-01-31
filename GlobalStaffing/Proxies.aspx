@@ -181,10 +181,10 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         if (type == 1) {
-                            document.getElementById("divResultStatus").innerHTML = data;
+                            document.getElementById("divResultStatus").innerHTML = hClean(data);
                             document.getElementById("divResultStatus").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 2) {
-                            document.getElementById("divResultAssignment").innerHTML = data;
+                            document.getElementById("divResultAssignment").innerHTML = hClean(data);
                             document.getElementById("divResultAssignment").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
@@ -208,7 +208,7 @@
             box.removeAttribute("disabled");
             parentBox.classList.remove("disabled");
             obj.setAttribute("disabled", "disabled");
-            obj.innerHTML = '<span>'+ langdict.gl_Saving +'</span>';
+            obj.innerHTML = hClean('<span>'+ langdict.gl_Saving +'</span>');
 
             var name = document.getElementById("hName" + id).value;
             name = prompt("Name", name);
@@ -220,7 +220,7 @@
                     data: null,
                     success: function (data) {
                         obj.removeAttribute("disabled");
-                        obj.innerHTML = "<span>"+ langdict.gl_Save +"</span>";
+                        obj.innerHTML = hClean("<span>"+ langdict.gl_Save +"</span>");
                     },
                     error: function (data) {
                         var errorBox = document.querySelector(".editModuleBody");
@@ -247,7 +247,7 @@
                         parentBox.classList.remove("disabled");
                         box.removeAttribute("disabled");
                         obj.removeAttribute("disabled");
-                        obj.innerHTML = "<span>" + langdict.gl_Save + "</span>";
+                        obj.innerHTML = hClean("<span>" + langdict.gl_Save + "</span>");
                     }
                 });
             });
@@ -295,7 +295,7 @@
 
         function resetProxyTest(x) {
             var par = x.closest(".proxies_actions").querySelector(".proxies_check");
-            par.innerHTML = par.getAttribute("data-icon");
+            par.innerHTML = hClean(par.getAttribute("data-icon"));
         }
 
        

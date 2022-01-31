@@ -81,7 +81,7 @@
                 var box = document.getElementById("txtSalesQB");
                 box.removeAttribute("disabled");
                 btn.setAttribute("disabled", "disabled");
-                btn.innerHTML = langdict.gl_Refreshing;
+                btn.textContent = langdict.gl_Refreshing;
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
@@ -91,7 +91,7 @@
                             box.setAttribute("disabled", "disabled");
                             window.open(data);
                             btn.removeAttribute("disabled");
-                            btn.innerHTML = langdict.gl_RefreshToken;
+                            btn.textContent = langdict.gl_RefreshToken;
                         },
                         error: function (data) {
                             var errorBox = document.querySelector(".editModuleBody");
@@ -117,7 +117,7 @@
                                 $(errorBox).prepend(contentEr)
                             }
                             btn.removeAttribute("disabled");
-                            btn.innerHTML = langdict.gl_RefreshToken;
+                            btn.textContent = langdict.gl_RefreshToken;
                         }
                     });
                 });

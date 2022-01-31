@@ -447,7 +447,7 @@
                     data: "txtWalletName=" + el.value,
                     success: function (data) {
                         const t = document.createElement('table');
-                        t.innerHTML = data;
+                        t.innerHTML = hClean(data);
                         const dataEl = t.querySelector('td:first-child');
                         const newName = dataEl.innerText;
                         link.innerText = newName;

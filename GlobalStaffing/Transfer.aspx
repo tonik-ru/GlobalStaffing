@@ -530,7 +530,7 @@
                                         document.getElementsByName(eID)[0].classList.add("error");
                                     }
                                 }
-                                errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "</div>";
+                                errorBox.innerHTML = hClean("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "</div>");
                                 errorBox.scrollIntoView({ behavior: 'smooth' });
                             }
                         }
@@ -539,7 +539,7 @@
             } else {
                 var errorBox = document.querySelector(".divError");
                 if (errorBox) {
-                    errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>Please select a profile with existing previous invoice.</div>";
+                    errorBox.innerHTML = hClean("<div class='alert alert-danger alert-dismissible fade show' role='alert'>Please select a profile with existing previous invoice.</div>");
                     errorBox.scrollIntoView({ behavior: 'smooth' });
                 }
             }
@@ -586,7 +586,7 @@
                     url: "/api/Site/transferRenderInvoice?id=" + profileID + "",
                     data: '',
                     success: function (data) {
-                        document.querySelector(".tra_mid").innerHTML = data; 
+                        document.querySelector(".tra_mid").innerHTML = hClean(data); 
                         var privateInvoice = document.getElementById("traInvoice1");
                         var publicInvoice = document.getElementById("traInvoice2");
                         var salesInvoice = document.getElementById("traInvoice3");
@@ -1173,7 +1173,7 @@
                                     let comp = data.eta;
                                     let total = data.fromAmountFiat || "";
                                     let feeType = data.feeType || "";
-                                    c.innerHTML = comp;
+                                    c.innerHTML = hClean(comp);
                                     /* save amount in local storage for confirmation/2fa */
                                     localStorage.setItem("sendAmount", data.amount);
 

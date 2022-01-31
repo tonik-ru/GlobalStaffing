@@ -82,7 +82,7 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         if (type == 1) {
-                            document.getElementById("divResultDeposits").innerHTML = data;
+                            document.getElementById("divResultDeposits").innerHTML = hClean(data);
                             //document.getElementById("divResultDeposits").scrollIntoView({ behavior: 'smooth' });
                             let oBtn = x0(".content_title a");
                             if (oBtn) {
@@ -95,7 +95,7 @@
                             if (oBtn) {
                                 oBtn.parentNode.removeChild(oBtn);
                             }
-                            document.getElementById("divResultTransfers").innerHTML = data;
+                            document.getElementById("divResultTransfers").innerHTML = hClean(data);
                             //document.getElementById("divResultTransfers").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();

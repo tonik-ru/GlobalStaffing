@@ -179,7 +179,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewAccountW").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = langdict.gl_ManageAccounts;
+                ttl.querySelector("h2").textContent = langdict.gl_ManageAccounts;
             } else if (type == 2) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
@@ -188,7 +188,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewApp").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = langdict.gl_ManageApps;
+                ttl.querySelector("h2").textContent = langdict.gl_ManageApps;
             } else if (type == 3) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
@@ -197,7 +197,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewBank").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = langdict.gl_ManageBanks;
+                ttl.querySelector("h2").textContent = langdict.gl_ManageBanks;
             } else if (type == 4) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
@@ -206,7 +206,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewWallet").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = langdict.gl_ManageWallets;
+                ttl.querySelector("h2").textContent = langdict.gl_ManageWallets;
             } else if (type == 5) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
@@ -215,7 +215,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewDebit").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = langdict.gl_ManageCards;
+                ttl.querySelector("h2").textContent = langdict.gl_ManageCards;
             }
 
 
@@ -229,7 +229,7 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         let actionBtn = "";
                         if (type == 1) {
-                            document.getElementById("divResultAccounts").innerHTML = data;
+                            document.getElementById("divResultAccounts").innerHTML = hClean(data);
                             //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                             if (localStorage.newAccount) {
                                 setTimeout(function () {
@@ -243,20 +243,20 @@
                                 localStorage.removeItem("editAcc");
                             }
                         } else if (type == 2) {
-                            document.getElementById("divResultApps").innerHTML = data;
+                            document.getElementById("divResultApps").innerHTML = hClean(data, { ADD_ATTR: ['onClick'] });
                             //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 3) {
-                            document.getElementById("divResultBanks").innerHTML = data;
+                            document.getElementById("divResultBanks").innerHTML = hClean(data, { ADD_ATTR: ['onClick'] });
                             //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 4) {
-                            document.getElementById("divResultWallets").innerHTML = data;
+                            document.getElementById("divResultWallets").innerHTML = hClean(data, { ADD_ATTR: ['onClick'] });
                             //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                             if (localStorage.newWallet) {
                                 document.getElementById("butAddNewWallet").click();
                                 localStorage.removeItem("newWallet");
                             }
                         } else if (type == 5) {
-                            document.getElementById("divResultDebit").innerHTML = data;
+                            document.getElementById("divResultDebit").innerHTML = hClean(data, { ADD_ATTR: ['onClick'] });
                             //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
@@ -611,13 +611,13 @@
                         if (id != null && id != -1 && id != "-1") {
                             var trOrig = document.querySelector(".gridRow.editing");
                             if (trOrig) {
-                                trOrig.innerHTML = data;
+                                trOrig.innerHTML = hClean(data);
                                 flashRow(trOrig);
                             }
                         } else {
                             if (pos) {
                                 let ch = pos.innerHTML;
-                                pos.innerHTML = data + ch;
+                                pos.innerHTML = hClean(data + ch);
                             }
                         }
 
@@ -755,7 +755,7 @@
             var frm = document.forms['frmEdit'];
             var btnAddBank = document.getElementById("btnAddBank");
             if (btnAddBank) {
-                btnAddBank.innerHTML = langdict.gh_checkingProgress;
+                btnAddBank.innerHTML = hClean(langdict.gh_checkingProgress);
             }
             if (bankBox == null || bankBox == undefined || bankBox == '')
                 bankBox = "cboBank";
@@ -777,9 +777,9 @@
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             if (btnAddBank) {
-                                btnAddBank.innerHTML = langdict.gl_AddNew;
+                                btnAddBank.innerHTML = hClean(langdict.gl_AddNew);
                             }
-                            document.getElementById(bankBox).innerHTML = data;
+                            document.getElementById(bankBox).innerHTML = hClean(data);
                             var targetCbo = document.getElementById(bankBox);
                             var txtAPIkey = document.getElementById("txtAPIkey");
                             var txtSecretKey = document.getElementById("txtSecretKey");
@@ -856,7 +856,7 @@
 
                 var btn = document.getElementById("lnkSave");
                 btn.setAttribute("disabled", "disabled");
-                btn.innerHTML = langdict.gl_Saving;
+                btn.textContent = langdict.gl_Saving;
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
@@ -865,7 +865,7 @@
                         success: function (data) {
                             overlayBoxInnerPopupClose();
                             btn.removeAttribute("disabled");
-                            btn.innerHTML = langdict.gl_Save;
+                            btn.textContent = langdict.gl_Save;
                             $(".loadingAnimation.popup").remove();
                             getProfileBankAccounts(profileID)
                         },
@@ -877,7 +877,7 @@
                             ajaxErrorMulti(data, true);
 
                             btn.removeAttribute("disabled");
-                            btn.innerHTML = langdict.gl_Save;
+                            btn.textContent = langdict.gl_Save;
                         }
                     });
                 });

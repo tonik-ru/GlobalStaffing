@@ -178,7 +178,7 @@
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     var div = document.createElement('div');
-                    div.innerHTML = data;
+                    div.innerHTML = hClean(data);
                     if (div.querySelector(".gc-info-close")) {
                         div.querySelector(".gc-info-close").remove();
                     }
@@ -271,11 +271,11 @@
                     loading ? loading.classList.remove("visible") : void 0;
 
                     if (flag == 1)
-                        document.getElementById("divActiveResult").innerHTML = data;
+                        document.getElementById("divActiveResult").innerHTML = hClean(data);
                     else if (flag == 2)
-                        document.getElementById("divUsedResult").innerHTML = data;
+                        document.getElementById("divUsedResult").innerHTML = hClean(data);
                     else if (flag == 3)
-                        document.getElementById("divManageResult").innerHTML = data;
+                        document.getElementById("divManageResult").innerHTML = hClean(data);
 
                     qTipLoad();
                 },
