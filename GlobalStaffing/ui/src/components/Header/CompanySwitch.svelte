@@ -2,11 +2,10 @@
     import { accountInformation } from '../../services/utilities/stores'
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
-	import {FormatString} from '../../services/utilities/format';
 	import {SvgIcon, Link} from '../../services/elements'
     import { onMount } from 'svelte';
     import { fly } from 'svelte/transition';
-	import { quintOut } from 'svelte/easing';
+	import { quadIn } from 'svelte/easing';
     import { device } from '../../services/utilities/general';
 
     export let deviceType = undefined;
@@ -103,13 +102,16 @@
 </script>
 
 {#if deviceType.desktop || deviceType.tablet}
-    <div class="bbCSw d-flex round bg-white shadow-ticket br-100 px-4 py-2 p-r" use:subMenu>
+    <div class="bbCSw d-flex align-items-center round bg-white shadow-ticket br-100 ps-1 pe-4 py-1 p-r" use:subMenu>
         {#if $accountInformation}
-            <div class="w100">
-                <span class="db w100 t-8 bbCSw_fn">
+            <div class="w100 d-flex flex-row align-items-center gap-2">
+                <span class="bbCSw_usr_ic bg-default br-100 d-flex align-items-center justify-content-center">
+                    <SvgIcon icon="user-full" size={12} className="text-muted" />
+                </span>
+                <span class="db w100 t-8 bbCSw_fn flex-1">
                     {$accountInformation.firstName}
                     {#if $accountInformation.customerName}
-                        <span class="dib t-4 fs90">({$accountInformation.customerName})</span>
+                        <span class="db clear w100 t-4 fs80">{$accountInformation.customerName}</span>
                     {/if}
                 </span>
                 <!-- {#key $accountInformation}
@@ -121,7 +123,7 @@
             </div>
         {/if}
         {#if showSubMenu}
-            <div use:subMenuEnter in:fly={{y:30, duration:300, easing:quintOut}} on:mouseenter={subMenuEnter} on:mouseleave={subMenuLeave} class="bbSubMenu b-r bg-white shadow-menu p0 p-a z5 wfc align-self-start d-flex flex-column" style="top:110%;right:0px">
+            <div use:subMenuEnter in:fly={{y:25, duration:200, easing:quadIn}} on:mouseenter={subMenuEnter} on:mouseleave={subMenuLeave} class="bbSubMenu b-r bg-white shadow-menu p0 p-a z5 wfc align-self-start d-flex flex-column" style="top:110%;right:0px">
                 {#if switchComponent}
                     <svelte:component this={switchComponent} customers={customers} bind:preventCompClose={preventClose} bind:compTimer={subTmr} ></svelte:component>
                 {:else}
@@ -144,11 +146,12 @@
 
 
 <style>
-    .bbCSw {min-width:180px; cursor:pointer;}
-    .bbCSw_fn {font-size: 14px; line-height: 15px; margin-bottom: 2px;}
+    .bbCSw {min-width:150px; cursor:pointer; min-height: 35px;}
+    .bbCSw_fn {font-size: 14px; line-height: 14px;}
     .bbCSw_b {font-size: 12px; line-height: 11px;}
     .bbCSw_ar_w {min-width:20px;}
     :global(.bbCSw .bbCSw_ar) {transition:all 0.2s ease; position: relative; right:-15px; transform:rotate(0deg)}
     :global(.bbCSw:hover .bbCSw_ar) { transform:rotate(180deg);}
     .bbSubMenu { min-width:350px; cursor:initial; max-height:70vh; height:fit-content; min-height:fit-content;}
+    .bbCSw_usr_ic {width:33px; height:33px;}
 </style>

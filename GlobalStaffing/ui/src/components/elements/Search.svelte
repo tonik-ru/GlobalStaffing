@@ -8,6 +8,7 @@
 <script lang="ts">
   import { SvgIcon, Input } from '../../services/elements';
   import { mobilesearch } from '../../services/utilities/general';
+  import { createEventDispatcher } from 'svelte'; 
 
   export let className = "";
   export let componentClass = "";
@@ -21,6 +22,8 @@
   let isSearching = false;
   let hasResult = [];
   let recSearchTmr;
+
+  const dispatch = createEventDispatcher();
 
   const getElement = (idClass) => {
     return document.getElementById(idClass) || document.getElementsByClassName(idClass)[0];
@@ -49,6 +52,7 @@
 
         setTimeout(function () {
             isSearching = false;
+            dispatch("complete");
         }, 150);
     }, 1);
   }

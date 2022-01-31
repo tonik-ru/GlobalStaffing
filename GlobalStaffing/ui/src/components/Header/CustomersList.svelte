@@ -5,6 +5,7 @@
     import {userLogoff} from '../Login/services'
     import {Link, Button, Search, Action, SvgIcon} from '../../services/elements'
     import {onMount} from 'svelte'
+    import { scale } from 'svelte/transition';
 
     export let customers = undefined;
     
@@ -12,6 +13,8 @@
     $: subTmr = undefined;
     export const preventCompClose = preventClose
     export let compTimer = subTmr;
+
+    let renderCustomers = false;
 
     let companyFilter;
     var scrollBar;
@@ -29,6 +32,13 @@
             destroy() {
                 if (scrollBar) scrollBar.destroy();
             }
+        }
+    }
+
+    const resetScrollBar = () => {
+        if (scrollBar) {
+            scrollBar.scrollTop = 0;
+            scrollBar.update();
         }
     }
 
@@ -62,6 +72,16 @@
     let userClipboard = "";
     onMount(async ()=> {
         userClipboard = await userInformation();
+
+        if (customers["notpinned"].length > 20) {
+            setTimeout(() => {
+                renderCustomers = true;
+                if (scrollBar) scrollBar.destroy();
+                createScrollBar(ref);
+            }, 150);
+        } else {
+            renderCustomers = true;
+        }
     });
 	
     let clipboard = false;
@@ -95,53 +115,60 @@
 
         {#if customers}
             <div>
-                <Search autoFocus element="bbCSw_list" child="li" className="w100 mt-2" componentClass="bg-blur" />
+                <Search autoFocus element="bbCSw_list" child="li" className="w100 mt-2" componentClass="bg-blur" on:complete={resetScrollBar} />
             </div>
         {/if}
     </div>
 
     {#if customers}
-        <div class="bbCSw_list_w d-flex w100 h-100 overflow-h hfc">
-            <div class="bbCSw_list p15 w100 db" use:createScrollBar bind:this={ref}>
-                {#if customers["pinned"].length > 0}
-                    <ul>
-                        {#each customers["pinned"] as company,i}
-                        {#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
-                        <li>
-                            <Action className="br mb-2 p-r company_btn" POSTURL="usersLogin" POSTJSON={{switchC:company["link"]}} on:submit={()=>switchCustomer(company["link"])} bind:modalOpen={preventClose}>
-                                <div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
-                                    <Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={()=>companyPin(false,i,company["id"])} />
-                                    <span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
-                                    <span class="name db t-6 w100">{company["name"]}</span>
-                                </div>
-                            </Action>
-                        </li>
-                        {/if}
-                        {/each}
-                    </ul>
-                {/if}
-                {#if customers["pinned"].length > 0 &&  customers["notpinned"].length > 0}
-                <br>
-                {/if}
-                {#if customers["notpinned"].length > 0}
-                    <ul>
-                        {#each customers["notpinned"] as company,i}
+    <div class="bbCSw_list_w d-flex w100 h-100 overflow-h hfc">
+        <div class="bbCSw_list p15 w100 db" use:createScrollBar bind:this={ref}>
+            {#if renderCustomers}
+                <div in:scale={{start:0.9, duration:200}}>
+                    {#if customers["pinned"].length > 0}
+                        <ul>
+                            {#each customers["pinned"] as company,i}
                             {#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
-                                <li>
-                                    <Action className="br mb-2 p-r company_btn" POSTURL="usersLogin" POSTJSON={{switchC:company["link"]}} on:submit={()=>switchCustomer(company["link"])} bind:modalOpen={preventClose}>
-                                        <div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
-                                            <Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={()=>companyPin(true,i,company["id"])}/>
-                                            <span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
-                                            <span class="name db t-6 w100">{company["name"]}</span>
-                                        </div>
-                                    </Action>
-                                </li>
+                            <li>
+                                <Action className="br mb-2 p-r company_btn" POSTURL="usersLogin" POSTJSON={{switchC:company["link"]}} on:submit={()=>switchCustomer(company["link"])} bind:modalOpen={preventClose}>
+                                    <div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
+                                        <Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={()=>companyPin(false,i,company["id"])} />
+                                        <span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
+                                        <span class="name db t-6 w100">{company["name"]}</span>
+                                    </div>
+                                </Action>
+                            </li>
                             {/if}
-                        {/each}
-                    </ul>
-                {/if}
-            </div>
+                            {/each}
+                        </ul>
+                    {/if}
+                    {#if customers["pinned"].length > 0 &&  customers["notpinned"].length > 0}
+                    <br>
+                    {/if}
+                    {#if customers["notpinned"].length > 0}
+                        <ul>
+                            {#each customers["notpinned"] as company,i}
+                                {#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
+                                    <li>
+                                        <Action className="br mb-2 p-r company_btn" POSTURL="usersLogin" POSTJSON={{switchC:company["link"]}} on:submit={()=>switchCustomer(company["link"])} bind:modalOpen={preventClose}>
+                                            <div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
+                                                <Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={()=>companyPin(true,i,company["id"])}/>
+                                                <span class="tag db t-6 fs80 text-muted w100">{company["tag"]}</span>
+                                                <span class="name db t-6 w100">{company["name"]}</span>
+                                            </div>
+                                        </Action>
+                                    </li>
+                                {/if}
+                            {/each}
+                        </ul>
+                    {/if}
+
+                </div>
+            {:else}
+                <SvgIcon icon="animated-fixed-loader" className="AlignCenter" size="xs"/>
+            {/if}
         </div>
+    </div>
     {/if}
 {/if}
 
