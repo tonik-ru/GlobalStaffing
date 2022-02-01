@@ -1,16 +1,23 @@
 <script lang="ts">
+  import {createEventDispatcher} from 'svelte';
   import KeypadInput from "./KeypadInput.svelte";
 
   export let values;
   export let inCorrect;
   export let correct;
-  export let checked;
+  export let rememberDevice;
 
   let className = '';
 
+  const dispatch = createEventDispatcher();
+
   const checkBoxChange = (event) => {
-    checked = event.detail.checked;
+    rememberDevice = event.detail.checked;
   };
+
+  const onSubmit2FA = () => {
+    dispatch("onSubmit2FA");
+  }
 
   $: {
     className = correct ? 'correct' : inCorrect ? 'inCorrect' : '';
@@ -34,11 +41,12 @@
     {/each}
   </div>
   <ion-item>
-    <ion-checkbox checked="{checked}" on:ionChange="{checkBoxChange}"></ion-checkbox>
+    <ion-checkbox checked="{rememberDevice}" on:ionChange="{checkBoxChange}"></ion-checkbox>
     <ion-label>
       Remember this device
     </ion-label>
   </ion-item>
+  <ion-button class="submit-btn" on:click="{onSubmit2FA}">Submit</ion-button>
 </div>
 
 <style>

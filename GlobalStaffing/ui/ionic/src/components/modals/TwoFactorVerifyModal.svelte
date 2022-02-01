@@ -4,8 +4,8 @@
   import Keypad from '../common/Keypad.svelte';
   import KeypadInputs from '../common/KeypadInputs.svelte';
 
-  export let value;
-  export let checked;
+  export let user2FACode;
+  export let rememberDevice;
 
   const dispatch = createEventDispatcher();
 
@@ -33,9 +33,7 @@
       activeIndex = index + 1;
       keypadValues[index] = value;
 
-      if (activeIndex === keypadValues.length) {
-        dispatch("submit2FA");
-      }
+      // if (activeIndex === keypadValues.length) {}
     }
   }
 
@@ -43,15 +41,19 @@
     dispatch("userLogoff");
   }
 
-  $: value = keypadValues.join("");
+  const submit2FA = () => {
+    dispatch("submit2FA");
+  }
+
+  $: user2FACode = keypadValues.join("");
 
 </script>
 
 <div class="two-factor-verify-modal">
-  <ion-button on:click="{closeModal}">
+  <ion-button class="close-btn" on:click="{closeModal}">
     <ion-icon slot="icon-only" name="close"></ion-icon>
   </ion-button>
-  <KeypadInputs inCorrect={inCorrect} correct={correct} values={keypadValues} bind:checked={checked} />
+  <KeypadInputs inCorrect={inCorrect} correct={correct} values={keypadValues} bind:rememberDevice={rememberDevice} on:onSubmit2FA={submit2FA} />
   <Keypad handleRemove={handleRemove} handleClick={handleClick} activeIndex={activeIndex} amount={keypadValues.length} correct={correct} />
 </div>
 
@@ -66,10 +68,13 @@
     bottom: 0;
     background: rgba(0, 0, 0, 1);
   }
-  ion-button {
+  .close-btn {
     position: absolute;
     --background: none;
     --box-shadow: none;
+  }
+  .submit-btn {
+    
   }
   ion-icon {
     color: white;

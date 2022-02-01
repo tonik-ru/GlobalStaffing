@@ -148,7 +148,7 @@
 
 			<!-- 2FA -->
 			{#if $LoginInterface.objects.loginObj && $LoginInterface.states.enter2fa}
-				<TwoFactorVerifyModal bind:value={core.user2FACode} bind:checked={core.rememberDevice} on:submit2FA={() => core.submit2FA()} on:userLogoff={() => userLogoff()} />
+				<TwoFactorVerifyModal bind:user2FACode={core.user2FACode} bind:rememberDevice={core.rememberDevice} on:submit2FA={() => core.submit2FA()} on:userLogoff={() => userLogoff()} />
 			{/if}
 			{#if $LoginInterface.objects.loginObj && $LoginInterface.states.create2fa}
 				<div class="_2faCreate d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
