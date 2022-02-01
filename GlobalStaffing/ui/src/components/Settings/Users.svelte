@@ -201,9 +201,11 @@
               <td class="action">
                 <Context items={[
                   {text: "Edit", onClick: () => editUser(user) },
-                  {text: "Restrict Payees", onClick: () => restrictPayees(user)   },
+                  {text: "Restrict Payees", onClick: () => restrictPayees(user) },
                   {text: "Change Password", onClick: () => changePassword(user) },
                   {text: "Reset 2FA", value: 1,  },
+                  {text: "Remove From Here", class: "text-danger" },
+                  {text: "Remove From All",  class: "text-danger" },
                 ]} />
               </td>
             </tr>
@@ -233,7 +235,7 @@
               <td>{user.lastName}</td>
               <td>{FormatString.Date(user.createDate) }</td>
               <td>
-                <Input size="sm" type="text" readonly value="{CUSTOM_DOMAIN}/login?invite={user.inviteData}" />
+                <Input componentClass="form-control-sm" type="text" readonly value="{CUSTOM_DOMAIN}/login?invite={user.inviteData}" />
               </td>
               <td class="action">
                 <Context items={[
