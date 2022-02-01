@@ -1,9 +1,14 @@
 <script>
   import {Button, Input, Label, Dropdown} from '../../../services/elements';
   import _ from '../../../services/utilities/languages';
-  import {onMount} from 'svelte';
-  import {SettingsInterface} from '../services';
+  import {createEventDispatcher, onMount} from 'svelte';
+  import {Settings, SettingsInterface} from '../services';
   
+  export let customer;
+
+  const dispatch = new createEventDispatcher();
+  const coreSettings = new Settings;
+
   let typeItems = [
       {text: "None (true cost)", value:"0"},
       {text: "Free", value: "1"},
@@ -12,12 +17,19 @@
       {text: "Flat $", value: "4", }
     ];
     
-  let customer = null;
-  onMount(()=>{
-    // console.log('Customer fees');
-    customer = $SettingsInterface.data.customer;
-    console.log(customer);
-  })
+  // let customer = null;
+  // onMount(()=>{
+  //   // console.log('Customer fees');
+  //   customer = $SettingsInterface.data.customer;
+  //   console.log(customer);
+  // })
+
+  // const saveData = async ()=>{
+  //   console.log(customer);
+  //   await coreSettings.saveCustomer(customer);
+    
+  // }
+
 </script>
 
 <div class='bg-white'>
@@ -314,7 +326,7 @@
   <hr class="mb-5">
 
   <div class="mb-4 px-4">
-    <Button text='Save Settings' className=''/>
+    <Button text='Save Settings' className='' onClick={dispatch('submit')}/>
   </div>
   {/if}
 </div>

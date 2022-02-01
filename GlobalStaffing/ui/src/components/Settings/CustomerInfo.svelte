@@ -3,13 +3,23 @@
   import { onMount } from "svelte";
   import CustomerSettings from "./CustomerInfo/CustomerSettings.svelte";
   import FeeSettings from "./CustomerInfo/FeeSettings.svelte";
-
+  import {Settings, SettingsInterface} from './services';
+  
+  const coreSettings = new Settings;
   let activeComponent = "CustomerSettings";
 
-  onMount(() => {
-    // console.log("CustomerInfo called");
-  })
-  
+  let customer = null;
+  onMount(()=>{
+    customer = $SettingsInterface.data.customer;
+    console.log(customer);
+  });
+
+  const saveCustomer = async ()=>{
+    console.log(customer);
+    // await coreSettings.saveCustomer(customer);
+    
+  }
+
 </script>
 
 <div class="bg-white shadow-ticket">
@@ -18,19 +28,19 @@
   <Tabs 
     sub
     tabs={[
-            {name: 'CustomerSettings', title: 'Customer Settings', icon: 'shield' }, 
-            {name: 'FeeSettings', title: 'Fee Settings', icon: 'payees'},
-          ]} 
+      {name: 'CustomerSettings', title: 'Customer Settings', icon: 'shield' }, 
+      {name: 'FeeSettings', title: 'Fee Settings', icon: 'payees'},
+    ]} 
     bind:activeComponent={activeComponent}
   />
   
   <div class="pb-4">
     {#if activeComponent == 'CustomerSettings'}
-        <CustomerSettings/>
+        <CustomerSettings bind:customer on:submit={saveCustomer} />
     {/if}
 
     {#if activeComponent == 'FeeSettings'}
-      <FeeSettings />
+      <FeeSettings bind:customer on:submit={saveCustomer} />
     {/if}
   </div>
 </div>

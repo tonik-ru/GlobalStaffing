@@ -1,19 +1,25 @@
 <script>
-  import { onMount } from 'svelte';
+  import { createEventDispatcher, onMount } from 'svelte';
   import {Button, Input, Dropdown, Checkbox} from '../../../services/elements';
-  import {SettingsInterface} from '../services';
+  import {Settings, SettingsInterface} from '../services';
   
-  let customer = null;
-  onMount(()=>{
-    // console.log('Customer Information');
-    customer = $SettingsInterface.data.customer;
-    console.log(customer);
-  });
+  export let customer;
 
-  const saveData = ()=>{
-    console.log(customer);
+  const dispatch = new createEventDispatcher();
+  const coreSettings = new Settings;
+
+  // let customer = null;
+  // onMount(()=>{
+  //   // console.log('Customer Information');
+  //   customer = $SettingsInterface.data.customer;
+  //   console.log(customer);
+  // });
+
+  // const saveData = async ()=>{
+  //   console.log(customer);
+  //   await coreSettings.saveCustomer(customer);
     
-  }
+  // }
 
 </script>
 
@@ -128,7 +134,7 @@
     </div>
     <hr>
     <div class="mb-4">
-      <Button text="Save Settings"  className="mt-3 px-4" onClick={saveData}/>
+      <Button text="Save Settings"  className="mt-3 px-4" onClick={() => dispatch('submit')} />
     </div>
     {/if}
 </div>
