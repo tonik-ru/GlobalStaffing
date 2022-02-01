@@ -1,6 +1,7 @@
 ﻿Option Strict On
 Imports System.Data.SqlClient
 Imports System.Text
+Imports System.Text.RegularExpressions
 Imports System.Threading.Tasks
 
 Public Class DB
@@ -33,6 +34,8 @@ Public Class DB
     End Function
 
     Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter()) As DataTable
+        HackSafe(params)
+
         Dim err As Exception = Nothing
         Try
             Dim CM As New SqlCommand(text, CN)
@@ -122,6 +125,8 @@ Public Class DB
 
 
     Public Shared Function ExecuteDS(CN As SqlConnection, text As String, params As SqlParameter()) As DataSet
+        HackSafe(params)
+
         Dim err As Exception = Nothing
         Try
             Dim CM As New SqlCommand(text, CN)
@@ -340,6 +345,8 @@ Public Class DB
     End Function
 
     Public Shared Function ExecuteNonQuery(cn As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As Integer
+        HackSafe(params)
+
         Dim cmd = BuildCommand(cn, text, params)
         Dim r = ExecuteWithLog(cn, cmd, Function(x) x.ExecuteNonQuery(), True, writeLog)
         Return r
@@ -363,6 +370,8 @@ Public Class DB
     End Function
 
     Public Shared Function ExecuteReader(cn As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As IDataReader
+        HackSafe(params)
+
         Dim cmd = BuildCommand(cn, text, params)
         Dim r = ExecuteWithLog(cn, cmd, Function(x) x.ExecuteReader(CommandBehavior.CloseConnection), False, writeLog)
         Return r
@@ -419,4 +428,67 @@ Public Class DB
             If closeConnection Then cn.Close()
         End Try
     End Function
+
+
+    Public Shared Sub HackSafe(list As SqlParameter())
+        If list Is Nothing Then Exit Sub
+
+        For Each p In list
+            If Common.ConvertString(p.Value) = "" Then
+                Continue For
+            End If
+
+            Select Case p.DbType
+                Case DbType.AnsiString, DbType.AnsiStringFixedLength, DbType.String, DbType.StringFixedLength
+                    For Each pattern As String In HackCodes
+                        Dim R As Regex = New Regex(pattern, RegexOptions.IgnoreCase)
+                        If R.IsMatch(p.Value.ToString) Then
+                            Throw New HackException
+                        End If
+                    Next
+            End Select
+        Next
+    End Sub
+
+    Private Shared _HackCode As List(Of String)
+    Public Shared ReadOnly Property HackCodes() As List(Of String)
+        Get
+            If _HackCode Is Nothing Then
+                _HackCode = New List(Of String)
+
+                '_HackCode.Add("@@")
+                '_HackCode.Add("--")
+                _HackCode.Add("<[^>]*>") '<tag>
+                _HackCode.Add("\/script")
+                _HackCode.Add("insert\s+into")
+                _HackCode.Add("delete\s+from")
+                _HackCode.Add("\bdrop\s+table")
+                _HackCode.Add("\bexec\(")
+                _HackCode.Add("\bdeclare(\s)*@")
+                _HackCode.Add("\bcast\(")
+                _HackCode.Add("\bvarchar")
+                _HackCode.Add("\bsp_")
+                _HackCode.Add("\bxp_")
+                '_HackCode.Add("0x\d", "0")
+                _HackCode.Add("USER_NAME\(\)")
+                _HackCode.Add("AND\s*(?<num>\d)\s*?=\s*?\<num>") 'AND 1=1
+
+                '{"--",";--",";","/*","*/","@@","@",
+
+                '    "char","nchar","varchar","nvarchar",
+
+                '    "alter","begin","cast","create","cursor",
+
+                '    "declare","delete","drop","end","exec","execute",
+
+                '    "fetch","insert","kill","open",
+
+                '    "select", "sys","sysobjects","syscolumns",
+
+                '    "table","update"}
+            End If
+
+            Return _HackCode
+        End Get
+    End Property
 End Class

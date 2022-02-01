@@ -219,6 +219,7 @@ Public Class restCommon
     End Function
 
     '--------------------
+
     Friend Shared Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, appID As String, profileID As String, SelectedValue As String) As List(Of LookupItem)
         Dim output As New List(Of LookupItem)
         Dim secretKey As String = ""

@@ -148,6 +148,7 @@
     <Compile Include="FeeAmount.vb" />
     <Compile Include="FeeInfo.vb" />
     <Compile Include="ExchangeFeeAmount.vb" />
+    <Compile Include="HackException.vb" />
     <Compile Include="IntermediateInfo.vb" />
     <Compile Include="IntermediateProfile.vb" />
     <Compile Include="IntermediateTransaction.vb" />
