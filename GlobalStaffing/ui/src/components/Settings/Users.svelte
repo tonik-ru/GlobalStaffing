@@ -61,9 +61,10 @@
 
   let singleModalMessage = null;
   $:{
-    if($SettingsInterface.states.emailInvite){
+    if($SettingsInterface.states.emailInvite || $SettingsInterface.states.userInvite){
       singleModalMessage = 'User invite was created and sent';
     }
+
   }
 
   const inviteUser = () => {
@@ -269,7 +270,12 @@
   
   <!-- this modal only for showing success message -->
   {#if $SettingsInterface.states.emailInvite && singleModalMessage}
-    <ModalHandler title="User Invite" type="Modal" kind="success" on:close={singleModalMessage = null} bind:open={$SettingsInterface.states.emailInvite} message text={singleModalMessage}/>
+    <ModalHandler title="User Invite" type="Modal" kind="success" on:close={() =>{singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.emailInvite} text={singleModalMessage}/>
+      
+  {/if}
+
+  {#if $SettingsInterface.states.userInvite && singleModalMessage}
+    <ModalHandler title="User Invite" type="Modal" kind="success" on:close={() => {singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.userInvite} text={singleModalMessage}/>
       
   {/if}
 

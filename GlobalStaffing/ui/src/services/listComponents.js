@@ -28,6 +28,9 @@ class Components {
             case "Approvals":           
                     LoadComponent = (await import('../components/Settings/Approvals.svelte')).default;                     
                 break;
+            case "Settings":
+                    LoadComponent = (await import('../components/Settings/Settings.svelte')).default;
+                break;
             case "Invoices":           
                     LoadComponent = (await import('../components/Invoices/Invoices.svelte')).default;                     
                 break;
