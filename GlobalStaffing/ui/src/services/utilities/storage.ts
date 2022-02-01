@@ -23,7 +23,7 @@ export default class Storage {
         if (this.platform === "desktop") {
             document.cookie = name+"="+value+"; expires="+date.toUTCString()+"; path=/";
         } else {
-            localStorage.setItem(name, JSON.stringify({value, expire: date.getTime()}) )
+            localStorage.setItem("__cookie__" + name, JSON.stringify({value, expire: date.getTime()}) )
         }
     }
         
@@ -37,7 +37,7 @@ export default class Storage {
             }
             return null;
         } else {
-            let value: any = localStorage.getItem(name);
+            let value: any = localStorage.getItem("__cookie__" + name);
             try {
                 value = JSON.parse(value);
                 if (value && value.expire >= Date.now()) {
@@ -47,7 +47,7 @@ export default class Storage {
                 console.log(error);
             }
 
-            localStorage.removeItem(name);
+            localStorage.removeItem("__cookie__" + name);
             return null;
         }
     }
