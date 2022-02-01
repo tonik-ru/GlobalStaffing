@@ -14,7 +14,7 @@
 </div>
 
 <style>
-	.mainContainer{padding: 0 !important;}
+	.mainContainer{width: 100vw; height: 100vh; margin: 0 !important; padding: 0 !important; background-color: green !important;}
 </style>
 
 
