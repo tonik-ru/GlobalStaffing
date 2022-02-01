@@ -6,6 +6,7 @@
     import {Link, Button, Search, Action, SvgIcon} from '../../services/elements'
     import {onMount} from 'svelte'
     import { scale } from 'svelte/transition';
+    import { quintOut } from 'svelte/easing';
 
     export let customers = undefined;
     
@@ -124,12 +125,12 @@
     <div class="bbCSw_list_w d-flex w100 h-100 overflow-h hfc">
         <div class="bbCSw_list p15 w100 db" use:createScrollBar bind:this={ref}>
             {#if renderCustomers}
-                <div in:scale={{start:0.9, duration:200}}>
+                <div in:scale={{start:0.9, duration:250, opacity:0, easing:quintOut, delay:50}}>
                     {#if customers["pinned"].length > 0}
                         <ul>
                             {#each customers["pinned"] as company,i}
                             {#if !companyFilter || (companyFilter && companyFilter == company["tag"])}
-                            <li>
+                            <li in:scale={{start:0.5, duration:i < 8 ? 250 + i*80 : 500 , opacity:0, easing:quintOut, delay:50}}>
                                 <Action className="br mb-2 p-r company_btn" POSTURL="usersLogin" POSTJSON={{switchC:company["link"]}} on:submit={()=>switchCustomer(company["link"])} bind:modalOpen={preventClose}>
                                     <div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
                                         <Link icon="pin-unset" className="text-muted p-a l0 l-l c_pin active" iconSize="xs" onClick={()=>companyPin(false,i,company["id"])} />

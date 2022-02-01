@@ -311,8 +311,8 @@
                 </div>
             </Device>
             <div class="d-flex flex-row gap-2">
+                <SearchExpand element="accounts_w" child="account_wrp" side="right" />
                 <Device type="desktop">
-                    <SearchExpand element="accounts_w" child="account_w" side="right" />
                 </Device>
 
                 <div class="d-flex flex-row bg-white p0 ss br-100">
@@ -382,7 +382,7 @@
     <!-- LIST OF ACCOUNTS-->
 
     {#if $AccountsInterface.objects.accounts.length > 0}
-        <div id="accountsList" class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w" class:dashSettings={dashSettings} class:ns={dashSettings}>
+        <div id="accountsList" class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w mb-4" class:dashSettings={dashSettings} class:ns={dashSettings}>
             {#each $AccountsInterface.objects.accounts as a, i (i)}
                 {#if
                     (a.favorite || dashSettings || (a.typeAccount == "checking" || a.typeAccount == "rewardsaccount") ) &&
@@ -421,7 +421,7 @@
                             on:click={()=> a.subAccounts && a.subAccounts.length > 0 && !dashSettings ? !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false : undefined}
                             >
                             <div class="d-flex flex-row align-items-center w100 gap-2 account_i w100 p15 justify-content-start">
-                                <div class="acc_i c-p" on:click|stopPropagation={()=>core.details(a)}>
+                                <div class="acc_i c-p" on:click|stopPropagation={()=>{a.typeAccount != "connector" ? core.details(a) : undefined}}>
                                     <div class="acc_i_c p5 br-100 d-flex align-items-center justify-content-center">
                                         {#if a.coins && a.coins.length > 1}
                                             <!-- <span>Multi-assets Wallet</span> -->
@@ -435,7 +435,7 @@
                                         {/if}
                                     </div>
                                 </div>
-                                <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"}" class:ms-0={dashSettings} class:ms-2={!dashSettings}>
+                                <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"}" class:ms-0={dashSettings} class:ms-2={!dashSettings && $device.desktop}>
                                     {#if !accountSmallList}
                                         <span class="{!dashSettings ? "fs80" : "fs70"} text-muted lh-1" class:mb-1={a.isBB}>
                                             {#if a.isBB}
@@ -488,6 +488,7 @@
     
                                 {#if !dashSettings && !a.nftStore}
                                     <Context className="ms-auto" items={[
+                                        a.typeAccount != "connector" ? {text: "Account Overview", value: "0", onClick: () => core.details(a)} : null,
                                         // a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
                                         // a.subAccounts && a.subAccounts.length > 0 ? {} : null,
                                         a.typeAccount == "debitcard" ? {text: "Fund Card", value: "1", onClick: () => window["prepareFundCard"](a.id) } : null,
@@ -513,7 +514,7 @@
                                     {#if a.typeAccount == "rewardsaccount"}
                                         <div class="d-flex flex-{$device.mobile ? "column" : "row"} justify-content-around w100 align-items-start">
                                             <div class="d-flex flex-column">
-                                                <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 flex-1">
+                                                <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 {$device.mobile ? "w100" : "flex-1"}">
                                                     <h5 class="t-6 mfs110 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
                                                     {#if a.typeAccount != "connector"}
                                                         {#if a.coins && a.coins.length > 1}
@@ -530,10 +531,10 @@
                                                 </div> -->
                                             </div>
                                             
-                                            <div class="d-flex flex-row justify-content-center flex-2">
-                                                <div class="d-flex flex-row gap-x-5 ms-auto flex-wrap justify-content-start">
+                                            <div class="d-flex flex-row justify-content-center {$device.mobile ? "w100" : "flex-2"}">
+                                                <div class="d-flex flex-row {$device.mobile ? "gap-x-1 w100 justify-content-between mt-2" : "gap-x-5 ms-auto justify-content-start"}">
                                                     <div class="d-flex flex-column justify-content-start">
-                                                        <span class="fs120">{a.investAPR}%</span>
+                                                        <span class="fs120 mfs100">{a.investAPR}%</span>
                                                         <span class="text-muted fs70 w100">Interest Rate</span>
                                                     </div>
                                                     <div class="d-flex flex-column justify-content-start">
@@ -543,9 +544,10 @@
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
                                                         <span class="text-muted fs70 w100">Unpaid Interest</span>
+                                                        {#if a.coins[0].investedUnpaidFiat == 0}
+                                                            <span class="fs70">Next Payout: {FormatString.Date(a.investedPaydate)}</span>
+                                                        {/if}
                                                     </div>
-                                                    <span class="flex-break w100"></span>
-                                                    <span class="fs90 mt-3 text-muted pt-1">Next Interest Payout: {FormatString.Date(a.investedPaydate)}</span>
                                                 </div>
                                             </div>
                                             
@@ -568,8 +570,9 @@
     
                         </div>
 
+                        <!-- SUB ACCOUNTS MULTI WALLETS -->
                         {#if a.subAccounts && a.subAccounts.length > 0  && !dashSettings}
-                            <div class="mw_wrp d-flex flex-column gap-2 algn-self-center justify-content-between AlignCenter align-items-center shadow-ticket z2 p-r" class:active={a.showSubAccounts}>
+                            <div class="mw_wrp d-flex flex-column gap-2 algn-self-center justify-content-between AlignCenter align-items-center shadow-ticket p-r" class:active={a.showSubAccounts}>
                                 
                                 {#if a.showSubAccounts}
                                     <div class="d-flex w100 flex-column gap-2">
@@ -578,7 +581,9 @@
                                                 class="d-flex bg-white ss br-100 p-1 ps-2 w100 align-items-center justify-content-between"
                                                 transition:fly="{{duration:160 + (i > 5 ? 250 : i*50) , y: -25}}">
                                                 <div class="d-flex flex-row gap-2 align-items-center">
-                                                    <SvgIcon coinCode={sub.coins[0].bbCoinCode ? sub.coins[0].bbCoinCode : sub.coins[0].coinCode} showCoinCode={false} size={24} />
+                                                    <span on:click={()=>core.details(sub)} class="c-p">
+                                                        <SvgIcon coinCode={sub.coins[0].bbCoinCode ? sub.coins[0].bbCoinCode : sub.coins[0].coinCode} showCoinCode={false} size={26} />
+                                                    </span>
                                                     <div class="d-flex flex-column align-items-start">
                                                         <!-- <span class="fs100 lh-1 t-6" style="margin-bottom: 2px;">{sub.coins[0].coinCode}</span> -->
                                                         <Link text="{sub.coins[0].coinCode}" kind="" className="fs100 lh-1 t-6" onClick={()=>core.details(sub)} />
@@ -591,6 +596,7 @@
                                                 </div>
 
                                                 <Context className="text-start" kind="white" items={[
+                                                    sub.typeAccount != "connector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
                                                     sub.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(sub)} : null,
                                                     sub.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
                                                     sub.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(sub)} : null,
@@ -681,6 +687,10 @@
         .mw_wrp:not(.active):hover {padding-top:9px; }
         .mw_wrp:hover .mw_exp {color:var(--color-primary); }
     }
+
+     @media (max-width: 767px) {
+         .mw_wrp.active {padding:20px 10px 10px;}
+     }
 </style>
 
 

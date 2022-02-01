@@ -9,6 +9,7 @@ delegate('body', { // this is parent component, will work all over body
     animation: 'fade',
     theme: 'light-border',
     interactive: true,
+    appendTo: document.body,
     onMount(instance) {
         if (instance.props.content == '') {
             instance.hide(); // hide if no text value has in target

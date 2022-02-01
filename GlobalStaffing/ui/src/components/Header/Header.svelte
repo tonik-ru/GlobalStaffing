@@ -94,7 +94,7 @@
 				<Search element="{$mobilesearch.searchParent}" child="{$mobilesearch.searchChild}" className="mx-3" />
 			{:else}
 				<Device type="desktop">
-					<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo" src='/ui/src/contenttheme/{$themeID}/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>
+					<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo c-p" on:click={()=>window.location.replace("/")} src='/ui/src/contenttheme/{$themeID}/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>
 				</Device>
 				<div class="container">
 					<div class="d-flex justify-content-start gap-2 p-r">
@@ -183,7 +183,7 @@
 								</div>
 							</Device>
 							<Device type="mobile">
-								<div class="flex-1 align-items-center justify-content-center d-flex"><img class="bbLogo" src='/ui/src/contenttheme/{$themeID}/logo-icon.svg' alt="logo"></div>
+								<div class="flex-1 align-items-center justify-content-center d-flex" on:click={()=>window.location.replace("/")}><img class="bbLogo" src='/ui/src/contenttheme/{$themeID}/logo-icon.svg' alt="logo"></div>
 							</Device>
 							<Device type="desktop">
 								<div class="bbUser ms-auto" >
