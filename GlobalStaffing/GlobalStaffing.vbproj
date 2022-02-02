@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1596,6 +1599,9 @@
     <Content Include="ui\ionic\src\components\modals\TwoFactorVerifyModal.svelte" />
     <Content Include="ui\ionic\src\pages\dashboard.svelte" />
     <Content Include="ui\ionic\src\pages\login.svelte" />
+    <Content Include="ui\ionic\src\components\Dashboard\Activity.svelte" />
+    <Content Include="ui\ionic\src\components\Dashboard\NFTType.svelte" />
+    <Content Include="ui\ionic\src\components\Dashboard\GasStation.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
