@@ -9,7 +9,7 @@
 	import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 	import {device, mobilesearch} from '../../services/utilities/general'
-	import Notifications from './Notifications.svelte'
+	// import Notifications from './Notifications.svelte'
 	
 	let menus;
 	let data = new Data();
