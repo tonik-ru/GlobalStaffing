@@ -1,5 +1,5 @@
 <script lang="ts">
-  import {Button, Tabs, Input, Dropdown} from '../../services/elements';
+  import {Button, Tabs, Input, Dropdown, ModalHandler} from '../../services/elements';
   import {Settings, SettingsInterface} from './services';
   import { onMount } from "svelte";
 
@@ -89,7 +89,7 @@
             <Button text='Save' className="px-5"/>
           </div>
           <div>
-            <Button kind="default" text='Reset Quickbooks Cache' className='mb-1'/>
+            <Button kind="default" text='Reset Quickbooks Cache' className='mb-1' onClick={() => coreSettings.resetQBCache()} />
             <br>
             <div class="d-flex justify-content-end">
               <Button kind="default" text='Remove' />
@@ -102,4 +102,10 @@
     
 
   </div>
+
+  {#if $SettingsInterface.states.resetQbCache }
+    <ModalHandler title="Cache was cleared" type="Modal" kind="success" bind:open={$SettingsInterface.states.resetQbCache} />
+      
+  {/if}
+
 </div>
