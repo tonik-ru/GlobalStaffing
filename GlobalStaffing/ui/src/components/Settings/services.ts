@@ -12,6 +12,7 @@ const SettingsMethods = {
     emailInvite: false,
     userInvite: false,
     saveReplenish: false,
+    resetQbCache: false,
   },
   objects: {
       modal : undefined
@@ -140,9 +141,21 @@ export class Settings {
     
     const response = await fetch.POSTJSON("saveCustomer", {customer: customer});
     if(response.ok){
-      let res =  await response.json();
-      console.log(res);
-      return res;
+      // let res =  await response.json();
+      // console.log(res);
+      // return res;
+    }
+  }
+
+  resetQBCache = async () => {
+    
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POST("resetQbCache");
+    if(response.ok){
+      _SettingsInterface.states.resetQbCache = true;
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
     }
   }
 
