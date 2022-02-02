@@ -85,7 +85,7 @@
 
 <div id="bbHeader" class="container-fluid p0 m0 w100">
 
-	<Notifications />
+	<!-- <Notifications /> -->
 
 	{#if menus}
 		{#if scrollY > 90}
