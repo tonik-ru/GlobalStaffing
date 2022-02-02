@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {Gas} from './services'
+  import {Gas} from '../../../../src/components/Dashboard/services';
+  import {ModalHandler} from '../../../../src/services/elements';
+  import { ActivityLoader } from '../../../../src/services/loaders';
+  import { FormatString } from '../../../../src/services/utilities/format';
+  import { accountInformation, gasInfo } from '../../../../src/services/utilities/stores'
   import HeatCharts from './HeatCharts.svelte'
-  import { FormatString } from '../../services/utilities/format';
-  import { accountInformation, gasInfo } from '../../services/utilities/stores'
-  import { ActivityLoader } from '../../services/loaders';
-  import {ModalHandler} from '../../services/elements';
 
   const gas = new Gas;
 

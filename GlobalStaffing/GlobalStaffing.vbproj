@@ -1602,6 +1602,7 @@
     <Content Include="ui\ionic\src\components\Dashboard\Activity.svelte" />
     <Content Include="ui\ionic\src\components\Dashboard\NFTType.svelte" />
     <Content Include="ui\ionic\src\components\Dashboard\GasStation.svelte" />
+    <Content Include="ui\ionic\src\components\Dashboard\HeatCharts.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
