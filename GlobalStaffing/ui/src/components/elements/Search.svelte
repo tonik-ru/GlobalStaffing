@@ -97,9 +97,9 @@
     {/if}
 
     {#if searchString == '' && $mobilesearch.search }
-      <span class="p-a z3 translate-middle-y " style="top:28%; right: 0px; cursor: pointer;" on:click={closeMobileSearch}>
-        <span class=" p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
-          <SvgIcon icon="cross" className="svg-13 p0 m0" />
+      <span class="p-a z3 top-50 translate-middle-y " style="top:28%; right: 0px; cursor: pointer;" on:click={closeMobileSearch}>
+        <span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+          <SvgIcon icon="close" className="svg-13 p0 m0" />
         </span>
       </span>
     {/if}
