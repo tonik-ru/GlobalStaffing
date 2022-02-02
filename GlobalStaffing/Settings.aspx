@@ -4,6 +4,8 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
+    <%--<div id="bbaSvelte-Settings"></div>--%>
+
     <script>
         /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
         langdict.gl_DeviceInvalidated = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Device Invalidated") %>";

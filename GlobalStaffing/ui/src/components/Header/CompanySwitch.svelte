@@ -102,7 +102,7 @@
 </script>
 
 {#if deviceType.desktop || deviceType.tablet}
-    <div class="bbCSw d-flex align-items-center round bg-white shadow-ticket br-100 ps-1 pe-4 py-1 p-r" use:subMenu>
+    <div class="bbCSw d-flex align-items-center round bg-white shadow-fly br-100 ps-1 pe-4 py-1 p-r" use:subMenu>
         {#if $accountInformation}
             <div class="w100 d-flex flex-row align-items-center gap-2">
                 <span class="bbCSw_usr_ic bg-default br-100 d-flex align-items-center justify-content-center">

@@ -502,6 +502,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .shadow-popup { box-shadow: var(--shadow-popup); }
 .shadow-menu { box-shadow: var(--shadow-menu); }
 .shadow-ticket { box-shadow: var(--shadow-ticket); }
+.shadow-fly { box-shadow: var(--shadow-fly); }
 .ss { box-shadow: var(--shadow-ss); }
 .ssl { box-shadow: var(--shadow-ssl); }
 .shadow_s { box-shadow: var(--shadow-s); }

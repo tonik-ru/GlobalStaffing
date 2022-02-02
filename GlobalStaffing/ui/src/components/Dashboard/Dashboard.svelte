@@ -1,8 +1,6 @@
 <script lang="ts">
-	
 	import Accounts from './Accounts.svelte';
 	import Activity from './Activity.svelte';
-
 </script>
 
 

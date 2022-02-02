@@ -65,7 +65,7 @@
 
   {#if ERC20usdc && BTCusdc }
   <div class="d-flex flex-row mp0 mb-3">
-      <div class="d-flex flex-fill ss b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" on:click={()=> getGas('ETH')}>
+      <div class="d-flex flex-fill shadow-ticket b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" on:click={()=> getGas('ETH')}>
           <span class="text-center mfs110 fs100">
             <span class="t-6">{ERC20usdc}</span>&nbsp; <span class="muted t-4">{ERC20unit}</span>
           </span>
@@ -74,7 +74,7 @@
           </span>
 
       </div>
-      <div  class="d-flex flex-fill ss b-r d-flex flex-column bg-white p-4 ms-2 cursor-p h-primary" on:click={()=> getGas('BTC')}>
+      <div  class="d-flex flex-fill shadow-ticket b-r d-flex flex-column bg-white p-4 ms-2 cursor-p h-primary" on:click={()=> getGas('BTC')}>
           <span class="text-center mfs110 fs100">
             <span class="t-6">{BTCusdc}</span>&nbsp; <span class="muted t-4">{BTCunit}</span>
           </span>
@@ -89,7 +89,7 @@
   <span class="flex-break t-6 mb-1 dt w100 muted fs90">Your Gas Account</span>
 
   <div class="d-flex flex-row mp0">
-      <div class="col ss b-r d-flex justify-content-between bg-white p-3">
+      <div class="col shadow-ticket b-r d-flex justify-content-between bg-white p-3">
           <span class="d-flex align-items-center">
             <span class="muted fs80 lh-1">Balance: </span><span class="t-6"> &nbsp; {FormatString.Currency($accountInformation.escrow)}</span>
           </span>

@@ -21,3 +21,18 @@ export const userInformation = async () => {
     let userInfo = get(accountInformation);
     return userInfo.firstName + " " + userInfo.customerName + " KYCLevel: " + userInfo.kycLevel;
 }
+
+export class Notifications {
+    getNotifications = async () => {
+       
+        let nObj = {};
+
+        nObj["kycNeeded"] = true;
+
+        return nObj;
+        // updateStore.store = notifications;
+        // updateStore.value = nObj;
+        // updateStore.update();
+
+    }
+}

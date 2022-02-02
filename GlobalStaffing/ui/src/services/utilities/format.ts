@@ -21,13 +21,14 @@ export default class Format {
     Currency(inputElement) {
         const accLocale = get(accountLocale);
         let ref = inputElement;
-        let decimal = accLocale.decimals;
+        let format = accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
+        let decimal = accLocale.decimals ? accLocale.decimals : ".";
         let thousandsSep = decimal == "." ? "," : ".";
-        if (ref != undefined && ref.value != undefined && ref.value.indexOf(accLocale.currencyFormat.split("x")[0]) > -1) {
-            ref.value = ref.value.replace(accLocale.currencyFormat.split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
+        if (ref != undefined && ref.value != undefined && ref.value.indexOf(format.split("x")[0]) > -1) {
+            ref.value = ref.value.replace(format.split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
         }
         let maskOptions = {
-            mask: accLocale.currencyFormat, 
+            mask: format, 
             blocks: {
                 x: {
                     mask: Number,
@@ -56,9 +57,9 @@ export default class Format {
 export class FormatString {
     static Currency(string) {
         const accLocale = get(accountLocale);
-        let format = accLocale.currencyFormat
-        let locale = accLocale.locale
-        let decimal = accLocale.decimals
+        let format = accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
+        let locale = accLocale.locale ? accLocale.locale : "en-US";
+        let decimal = accLocale.decimals ? accLocale.decimals : ".";
         string = string.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         let negative = false;
         if (string.startsWith("-")) {
@@ -72,6 +73,7 @@ export class FormatString {
         if (negative) {
             string = "-" + string;
         }
+        
         return string;
     }
     static Date(string) {
@@ -86,8 +88,9 @@ export class Unformat {
     static Currency(string) {
         const accLocale = get(accountLocale);
         if (string != 0 && string != null && string != "" && typeof string != "number") {
-            let decimal = accLocale.decimals
-            string = string.replace(accLocale.currencyFormat.split("x")[0],'');
+            let decimal = accLocale.decimals ? accLocale.decimals : ".";
+            let format = accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
+            string = string.replace(format.split("x")[0],'');
             if (decimal == ",") {
                 string = string.replace(/./g, '');
             } else {

@@ -89,7 +89,7 @@
                                 </div>
                                 <div class="minw20">
                                     <Label text="Price/Unit" />
-                                    <span>{FormatString.Currency(item["price"])}</span>
+                                    <span>{FormatString.Currency(Number(item["price"]))}</span>
                                 </div>
                                 <div class="text-end minw15">
                                     <Label text="Total" />

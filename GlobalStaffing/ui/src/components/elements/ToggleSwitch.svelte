@@ -21,8 +21,8 @@
 
 </script>
 
-<div class="bbToggleSwitch checkbox switcher">
-  <label for="switch{randomN}">
+<div class="bbToggleSwitch checkbox switcher c-p">
+  <label for="switch{randomN}" class="c-p">
     <input type="checkbox" id="switch{randomN}" value="" bind:checked={value} {disabled} >
     <span><small></small></span>
     <small>{label}</small>
@@ -46,7 +46,7 @@
 	 background: #e1e1e1;
 	 border: 1px solid #eee;
 	 border-radius: 50px;
-	 transition: all 0.3s ease-in-out;
+	 transition: all 0.18s ease-in-out;
 }
  div.checkbox.switcher label input + span small, div.radio.switcher label input + span small {
 	 position: absolute;
@@ -56,7 +56,7 @@
 	 top: 1px;
 	 background: #fff;
 	 border-radius: 50%;
-	 transition: all 0.3s ease-in-out;
+	 transition: all 0.18s ease-in-out;
 	 width: 50%;
 }
  div.checkbox.switcher label input:checked + span, div.radio.switcher label input:checked + span {

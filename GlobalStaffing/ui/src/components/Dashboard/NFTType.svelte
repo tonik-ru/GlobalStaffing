@@ -1,7 +1,4 @@
 <script lang="ts">
-import { derived } from 'svelte/store';
-
-
     import {SvgIcon} from '../../services/elements';
 
     export let type;

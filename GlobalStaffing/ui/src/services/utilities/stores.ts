@@ -44,6 +44,8 @@ export const balanceChange = writable(false);
 
 export const accounts = writable(undefined);
 
+// export const notifications = writable(undefined);
+
 class StoreObject {
     store: any; // select existing writable store
     object?: string; // content/object of a store
