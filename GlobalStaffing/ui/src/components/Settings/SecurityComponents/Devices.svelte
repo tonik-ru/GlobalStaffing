@@ -28,8 +28,10 @@ import {FormatString} from '../../../services/utilities/format';
 
   const saveDevices = async () => {
     await coerSettings.saveDevices(editDevice);
+  
     openModal = false;
     editDevice = null;
+    await coerSettings.getDevices();
   }
 </script>
 
@@ -79,7 +81,7 @@ import {FormatString} from '../../../services/utilities/format';
 </div>
 
 {#if openModal && editDevice}
-  <ModalHandler title="" type="Modal" bind:open={openModal} on:submit={saveDevices} >
+  <ModalHandler title="" type="Modal" bind:open={openModal} on:submit={() => saveDevices()} >
     <div class="editModuleBody ptopadd">
       <h3 class="text-center">Device Name</h3>
       <p class="text-center">Please enter a name for this device.</p>

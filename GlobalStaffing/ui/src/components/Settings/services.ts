@@ -89,7 +89,6 @@ export class Settings {
     const response = await fetch.POST("saveDevices", {ids: device.id, name: device.deviceName });
     if(response.ok){
       let res =  await response;
-      this.getDevices();
       return res;
     }
 
