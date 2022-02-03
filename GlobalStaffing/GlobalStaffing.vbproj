@@ -1602,12 +1602,8 @@
     <Content Include="ui\ionic\src\components\Dashboard\NFTType.svelte" />
     <Content Include="ui\ionic\src\components\Dashboard\GasStation.svelte" />
     <Content Include="ui\ionic\src\components\Dashboard\HeatCharts.svelte" />
-<<<<<<< .mine
-    <Content Include="ui\src\components\Header\Notifications.svelte" />
-||||||| .r3608
-=======
-    <Content Include="ui\src\components\modals\AuthCheck.svelte" />
->>>>>>> .r3610
+	<Content Include="ui\src\components\Header\Notifications.svelte" />
+	<Content Include="ui\src\components\modals\AuthCheck.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
