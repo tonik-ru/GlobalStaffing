@@ -7,7 +7,7 @@
   import {UserSettings, SettingsInterface} from './services';
   import { FormatString } from '../../services/utilities/format';
   import { CUSTOM_DOMAIN } from '../../services/utilities/urls';
-  import AuthCheckModal from './Helpers/AuthCheckModal.svelte';
+  import AuthCheckModal from '../modals/AuthCheck.svelte';
 
   let coreSettings = new UserSettings;
   let tableHeaders = [

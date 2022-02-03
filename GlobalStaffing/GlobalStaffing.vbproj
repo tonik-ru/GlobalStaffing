@@ -1581,7 +1581,6 @@
     <Content Include="ui\src\components\Settings\UserModals\PasswordChangeModal.svelte" />
     <Content Include="ui\src\components\Settings\UserModals\RestrictPayeesModal.svelte" />
     <Content Include="ui\src\components\elements\CustomValidator.svelte" />
-    <Content Include="ui\src\components\Settings\Helpers\AuthCheckModal.svelte" />
     <Content Include="ui\src\components\Settings\CustomerInfo\CustomerSettings.svelte" />
     <Content Include="ui\src\components\Settings\CustomerInfo\FeeSettings.svelte" />
     <Content Include="ui\src\components\Settings\CustomerInfo.svelte" />
