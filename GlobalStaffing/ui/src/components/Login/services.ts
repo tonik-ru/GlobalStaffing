@@ -9,6 +9,7 @@ import { LOCATION_ORIGIN } from '../../services/utilities/urls'
 import { getSessionSettings } from '../../main-shared'
 import { load } from 'recaptcha-v3'
 import { ModalCreate } from '../modals/modalHandler'
+import { accountInformation } from '../../services/utilities/stores'
 
 let invitationKey = "";
 
@@ -28,6 +29,9 @@ export const clearSession = (auto = false) => {
 }
 
 export const userLogoff = async (auto = false, refresh = true) => {
+	let account = get(accountInformation);
+	if (account && account.loginStatus != 200) return;
+
 	fullPageLoader();
 	let passObj = {};
     passObj["lauc"] = storage.getCookie("lauc");
@@ -99,12 +103,16 @@ export const loadState = async (query) => {
 		await userLogoff(false, false);
 		loginScreen("invite");
 	} else if (query.indexOf("register=") > -1) {
-		await userLogoff(false,false);
+		await userLogoff(false, false);
 		loginScreen("register");
 	} else if (query.indexOf("reset=") > -1) {
 		loginScreen("login");
 		// updateLogin.states("passResetCode", resetCode);
 		loginState("reset");
+	} else if (query.indexOf("getKYC") > -1) {
+		let kyc = new KYC;
+		kyc.getKYC();
+		loginScreen("kyc");
 	} else {
 		loginScreen("login");
 		loginState("login");
@@ -675,6 +683,12 @@ export class KYC {
 	passObj: object = {};
 	kycObj: object = {};
 	
+	getKYC = async () => { 
+		const res = await fetch.POSTJSON("usersGetKYC", {});
+
+		
+	}
+
 	saveKYC = async (object?) => {
 		const _KYCInterface = get(KYCInterface);
 		
@@ -703,15 +717,7 @@ export class KYC {
 
 				}
 			}
-
-			// for (let i = 0; i < getFiles.length; i++) {
-			// 	data.append('file', getFiles[i]);
-			// 	data.append('type', type);
-			// }
-			
 		}
-
-		return
 
 		const response = await fetch.POSTJSON("saveKYC", this.passObj);
 		if (response.ok) {

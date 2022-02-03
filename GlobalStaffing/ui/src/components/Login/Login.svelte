@@ -36,8 +36,7 @@
 			return;
 		}
 
-		
-		if (!$LoginInterface.screens.invite) {
+		if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc) {
 			if ( $accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 				// redirect back to dashboard if login state is 200
 				core.waitingUI();
@@ -347,17 +346,6 @@
 		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{$themeID}/altStyle-1.jpg');"></div>
 	</div>
 </main>
-
-<!-- {#if $LoginInterface.objects.modal && $LoginInterface.objects.modal.modalComponent && $LoginInterface.objects.modal.modalOpen}
-<svelte:component
-    bind:open={$LoginInterface.objects.modal.modalOpen}
-    this={$LoginInterface.objects.modal.modalComponent}
-    data={$LoginInterface.objects.error ? $LoginInterface.objects.error : undefined}
-    {...$LoginInterface.objects.modal.modalProps ? $LoginInterface.objects.modal.modalProps : undefined}
-/>
-{/if} -->
-
-
 
 <style>
 	main {width:100vw; min-height:100vh; overflow:hidden;}

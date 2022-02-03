@@ -33,21 +33,24 @@ export const getSessionSettings = async (type?) => {
 			tokenDate = new Date(set.tokenDt).getTime();
 		}
 		
-		let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
-		if (resultInMinutes < 3 && resultInMinutes > 0) {
-			await refreshToken();
-		} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith("/login")) {
-			tokenDate = new Date(set.tokenDt).getTime();
-			resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
-			if (resultInMinutes < 0) {
-				userLogoff(true);
-			} else {
+		// SESSION EXPIRATION TIMER IF LOGGED IN
+		if (set.loginStatus == 200) {
+			let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
+			if (resultInMinutes < 3 && resultInMinutes > 0) {
 				await refreshToken();
+			} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith("/login")) {
+				tokenDate = new Date(set.tokenDt).getTime();
+				resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
+				if (resultInMinutes < 0) {
+					userLogoff(true);
+				} else {
+					await refreshToken();
+				}
 			}
-		}
-
-		if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
-			await balanceChange.update(value => value = true);
+	
+			if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
+				await balanceChange.update(value => value = true);
+			}
 		}
 
 	} else if (set && set.tokenDt && set.tokenDt.startsWith("000")) {
