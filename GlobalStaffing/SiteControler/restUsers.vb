@@ -640,6 +640,9 @@ Public Class restUsers
             Throw New gsException(ex.InnerException.Message)
         End Try
         Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
+        If ID <= 0 Then
+            Throw New gsException("User wasn't saved")
+        End If
 
         Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl)
         Return customerInfo

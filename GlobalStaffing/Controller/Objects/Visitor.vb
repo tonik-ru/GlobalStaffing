@@ -397,16 +397,34 @@ Public Class Visitor
         params.Add(New SqlParameter("@lon", LocationLon))
 
 
-        Dim DS As DataSet = DB.ExecuteDS(CN, "spLoginUser", params.ToArray)
-        DS.Tables(0).TableName = "Status"
-        DS.Tables(1).TableName = "Customer"
-        DS.Tables(2).TableName = "Coin"
-        DS.Tables(3).TableName = "Wallet"
-        DS.Tables(4).TableName = "User"
-        DS.Tables(5).TableName = "Notification"
-        DS.Tables(6).TableName = "Profiles"
+        Dim DS As DataSet
+        Dim errors As DataItem
+        Try
+            If SessionBasket.IsIpBlockedUntil() > DateTime.MinValue Then
+                Me.BlockLevel = 1
+                errors = New DataItem() With {.ID = 10, .Value = "Invalid Credentials.", .Value2 = "",
+                                                .Value3 = "",
+                                                .Value4 = ""}
+            Else
+                DS = DB.ExecuteDS(CN, "spLoginUser", params.ToArray)
 
-        Dim errors As DataItem = PopulateUser(DS, data)
+                DS.Tables(0).TableName = "Status"
+                DS.Tables(1).TableName = "Customer"
+                DS.Tables(2).TableName = "Coin"
+                DS.Tables(3).TableName = "Wallet"
+                DS.Tables(4).TableName = "User"
+                DS.Tables(5).TableName = "Notification"
+                DS.Tables(6).TableName = "Profiles"
+
+                errors = PopulateUser(DS, data)
+            End If
+        Catch ex As HackException
+            errors = New DataItem() With {.ID = 10, .Value = "Invalid Credentials.", .Value2 = "",
+                                                            .Value3 = "",
+                                                            .Value4 = ""}
+
+            LoginAttempts = 5  'force trigger ip block
+        End Try
 
         If errors.ID = "" Then
             If String.IsNullOrWhiteSpace(lad) = False Then
