@@ -320,7 +320,8 @@ Public Class restUsers
     End Function
 
     Public Shared Function GetKYC(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim output As New GetKycResult
+        Dim output As New GetKycResult With {.errors = New List(Of DataItem)}
+
         Try
             Dim k As kycView1 = CheckKYC(True)
             If k Is Nothing Then
