@@ -62,7 +62,7 @@
   <hr>
   <h5 class='my-4'>{_.GetLabel('Two-Factor Authentication')}</h5>
   <p>Once reset, you will be prompted to relogin.</p>
-  <Button text={_.GetLabel('Reset Code')} className="px-5 mt-3" onClick={coerSettings.reset2FA()} />
+  <Button text={_.GetLabel('Reset Code')} className="px-5 mt-3" onClick={() => coerSettings.reset2FA()} />
 
 
 </div>
