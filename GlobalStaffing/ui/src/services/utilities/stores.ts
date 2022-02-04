@@ -14,6 +14,7 @@ export const accountInformation = derived(sessionSettings, $sessionSettings => {
         isSuperUser: $sessionSettings.isSuperUser,
         isMasterUser: $sessionSettings.isMasterUser,
         kycLevel: $sessionSettings.kycLevel,
+        kycApproved: $sessionSettings.kycApproved,
         loginStatus: $sessionSettings.loginStatus,
         systemState: $sessionSettings.systemState,
     }

@@ -564,7 +564,7 @@
                                                         <span class="text-muted fs70 w100">
                                                             Unpaid Interest
                                                             {#if a.coins[0].investedUnpaidFiat == 0}
-                                                                <span class="">(Next Payout: {FormatString.Date(a.investedPaydate)})</span>
+                                                                <span class="db cb">Next Payout: {FormatString.Date(a.investedPaydate)}</span>
                                                             {/if}
                                                         </span>
                                                     </div>

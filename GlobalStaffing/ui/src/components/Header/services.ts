@@ -24,10 +24,11 @@ export const userInformation = async () => {
 
 export class Notifications {
     getNotifications = async () => {
-       
+       let userInfo = get(accountInformation);
         if (location.pathname.toLowerCase().startsWith("/login")) {
             return undefined;
         }
+        if (userInfo.kycApproved == 1) return undefined; // for now skip notifications if kyc is approved, remove once ready to extend notifications logic
 
         let nObj = {};
 
