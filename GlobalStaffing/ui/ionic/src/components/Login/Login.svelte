@@ -39,8 +39,7 @@
 			return;
 		}
 
-		
-		if (!$LoginInterface.screens.invite) {
+		if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc) {
 			if ( $accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 				// redirect back to dashboard if login state is 200
 				core.waitingUI();
@@ -334,17 +333,6 @@
 	</div>
 </main>
 
-<!-- {#if $LoginInterface.objects.modal && $LoginInterface.objects.modal.modalComponent && $LoginInterface.objects.modal.modalOpen}
-<svelte:component
-    bind:open={$LoginInterface.objects.modal.modalOpen}
-    this={$LoginInterface.objects.modal.modalComponent}
-    data={$LoginInterface.objects.error ? $LoginInterface.objects.error : undefined}
-    {...$LoginInterface.objects.modal.modalProps ? $LoginInterface.objects.modal.modalProps : undefined}
-/>
-{/if} -->
-<ModalHandler />
-
-
 <style>
 	main {width:100vw; min-height:100vh; overflow:hidden;}
 	.loginPage_i {max-width: 800px; }
@@ -405,5 +393,4 @@
 	
 
 </style>
-
 
