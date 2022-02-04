@@ -19,6 +19,8 @@ namespace WyreApi
         private string apiSecret;
         private IRestSerializer serializer;
 
+        public string AccountId { get; set; }
+
         public ApiClient(string apiKey, string apiSecret, ApiEnvironment env = ApiEnvironment.Production)
         {
             string url = env == ApiEnvironment.Sandbox ? "https://api.testwyre.com"
@@ -45,11 +47,10 @@ namespace WyreApi
             return res;
         }
 
-        public async Task<List<string>> GetSupportedCountries()
+        public Task<List<string>> GetSupportedCountries()
         {
             var req = new RestRequest($"/v3/widget/supportedCountries", Method.GET);
-            var res = await ExecuteRequest<List<string>>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
-            return res;
+            return ExecuteRequest<List<string>>(req, null, EndpointSecurityType.Signed);
         }
 
         public async Task<AccountInfo> GetAccount(string accountId, bool masquerade = false)
@@ -136,7 +137,6 @@ namespace WyreApi
             return res;
         }
 
-
         public async Task<CreateWalletOrderReservationResponse> CreateWalletOrderReservation(CreateWalletOrderReservationRequest r)
         {
             var req = new RestRequest($"/v3/orders/reserve", Method.POST);
@@ -151,38 +151,38 @@ namespace WyreApi
             return res;
         }
 
-        public async Task<SubAccountInfo> CreateSubAccount(CreateSubAccountRequest r)
+        public async Task<WalletInfo> CreateWallet(CreateWalletRequest r)
         {
             var req = new RestRequest($"/v2/wallets", Method.POST);
-            var res = await ExecuteRequest<SubAccountInfo>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
+            var res = await ExecuteRequest<WalletInfo>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
-        public async Task<List<SubAccountInfo>> GetSubAccounts()
+        public async Task<List<WalletInfo>> ListWallets()
         {
-            var req = new RestRequest($"/v2/wallets", Method.GET,DataFormat.Json);
-            var res = await ExecuteRequest<SubAccountList>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            var req = new RestRequest($"/v2/wallets", Method.GET, DataFormat.Json);
+            var res = await ExecuteRequest<ListWalletsResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res?.Data;
         }
 
-        public async Task<SubAccountInfo> GetSubAccount(string id)
+        public async Task<WalletInfo> GetWallet(string id)
         {
             var req = new RestRequest($"/v2/wallet/{id}", Method.GET);
-            var res = await ExecuteRequest<SubAccountInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            var res = await ExecuteRequest<WalletInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
-        public async Task<SubAccountInfo> UpdateSubAccount(string id, UpdateSubAccountRequest r)
+        public async Task<WalletInfo> UpdateWallet(string id, UpdateWalletRequest r)
         {
             var req = new RestRequest($"/v2/wallet/{id}/update", Method.POST);
-            var res = await ExecuteRequest<SubAccountInfo>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
+            var res = await ExecuteRequest<WalletInfo>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
-        public async Task<SubAccountInfo> DeleteSubAccount(string id)
+        public async Task<WalletInfo> DeleteWallet(string id)
         {
             var req = new RestRequest($"/v2/wallet/{id}", Method.DELETE);
-            var res = await ExecuteRequest<SubAccountInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            var res = await ExecuteRequest<WalletInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
@@ -196,25 +196,27 @@ namespace WyreApi
         public async Task<TransferResponse> GetTransfer(string transferId)
         {
             var req = new RestRequest("/v3/transfers/" + transferId, Method.GET, DataFormat.Json);
-            var res = await ExecuteRequest<TransferResponse>(req,null,EndpointSecurityType.Signed).ConfigureAwait(false);
+            var res = await ExecuteRequest<TransferResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
-        public async Task<TransferList> GetTransfers(string walletID, int limit = 100, int offset = 0)
+        public async Task<ListTransfersResponse> ListTransfersForWallet(string walletId, int limit = 100, int offset = 0)
         {
-            var req = new RestRequest($"/v2/transfers/wallet:{walletID}", Method.GET, DataFormat.Json);
+            var req = new RestRequest($"/v2/transfers/wallet:{walletId}", Method.GET, DataFormat.Json);
             req.AddQueryParameter("limit", limit.ToString());
             req.AddQueryParameter("offset", offset.ToString());
-            var res = await ExecuteRequest<TransferList>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+
+            var res = await ExecuteRequest<ListTransfersResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
-        public async Task<TransferList> GetTransfers(int limit=100, int offset=0)
+        public async Task<ListTransfersResponse> ListTransfers(int limit = 100, int offset = 0)
         {
-            var req = new RestRequest("/v3/transfers", Method.GET, DataFormat.Json);
+            var req = new RestRequest($"/v3/transfers", Method.GET, DataFormat.Json);
             req.AddQueryParameter("limit", limit.ToString());
             req.AddQueryParameter("offset", offset.ToString());
-            var res = await ExecuteRequest<TransferList>(req,null,EndpointSecurityType.Signed).ConfigureAwait(false);
+
+            var res = await ExecuteRequest<ListTransfersResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
@@ -233,10 +235,51 @@ namespace WyreApi
             return ExecuteRequest<CreatePaymentMethodResponse>(req, r, EndpointSecurityType.Signed);
         }
 
+        public async Task<ListPaymentMethodsResponse> ListPaymentMethods(string accountId = null)
+        {
+            var req = new RestRequest($"/v2/paymentMethods", Method.GET);
+            if (!string.IsNullOrEmpty(accountId))
+                req.AddQueryParameter("masqueradeAs", accountId);
+
+            var res = await ExecuteRequest<ListPaymentMethodsResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
+        public async Task<ListTransfersResponse> ListTransfersForAccount(string accountId, int limit = 100, int offset = 0)
+        {
+            var req = new RestRequest($"/v2/transfers/account:{accountId}", Method.GET, DataFormat.Json);
+            req.AddQueryParameter("limit", limit.ToString());
+            req.AddQueryParameter("offset", offset.ToString());
+
+            var res = await ExecuteRequest<ListTransfersResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
+        public Task<UserInfo> CreateUser(CreateUserRequest r)
+        {
+            var req = new RestRequest($"/v3/users", Method.POST);
+            return ExecuteRequest<UserInfo>(req, r, EndpointSecurityType.Signed);
+        }
+
+        public Task<UserInfo> UpdateUser(string userId, CreateUserRequest r)
+        {
+            var req = new RestRequest($"/v3/users/{userId}", Method.POST);
+            return ExecuteRequest<UserInfo>(req, r, EndpointSecurityType.Signed);
+        }
+
+        public Task<UserInfo> GetUser(string userId)
+        {
+            var req = new RestRequest($"/v3/users/{userId}", Method.GET);
+            return ExecuteRequest<UserInfo>(req, null, EndpointSecurityType.Signed);
+        }
+
+
         protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body, EndpointSecurityType endpointSecurity = EndpointSecurityType.None) where T : new()
         {
             if (body != null)
                 req.AddJsonBody(body);
+
+            AddMasquerade(req);
 
             if (endpointSecurity == EndpointSecurityType.Signed)
                 SignRequest(req);
@@ -252,6 +295,23 @@ namespace WyreApi
                 throw new ApplicationException($"Type: {err.Data.Type}, Message: {err.Data.Message}");
             throw new ApplicationException($"[{res.StatusCode}][{res.StatusDescription}]");
         }
+
+        #region Backward compatibility for GS
+        //public Task<WalletInfo> CreateSubAccount(CreateWalletRequest r)
+        //{
+        //    return CreateWallet(r);
+        //}
+
+        //public Task<WalletInfo> GetSubAccount(string id)
+        //{
+        //    return GetWallet(id);
+        //}
+
+        //public Task<ListTransfersResponse> GetTransfers(string walletID, int limit = 100, int offset = 0)
+        //{
+        //    return ListTransfersForWallet(walletID, limit, offset);
+        //}
+        #endregion
 
         private string Stringify(object obj)
         {
@@ -292,19 +352,6 @@ namespace WyreApi
             req.AddHeader("X-Api-Signature", sig);
         }
 
-        private string GetHMAC(string data)
-        {
-            byte[] key = Encoding.Default.GetBytes(apiSecret ?? "");
-            using (var hmac = new HMACSHA256(key))
-            {
-                byte[] hashValue = hmac.ComputeHash(Encoding.UTF8.GetBytes(data));
-                var hex = new StringBuilder(hashValue.Length * 2);
-                foreach (var b in hashValue)
-                    hex.AppendFormat("{0:x2}", b);
-                return hex.ToString();
-            }
-        }
-
         private string GetHMAC(byte[] data)
         {
             byte[] key = Encoding.Default.GetBytes(apiSecret ?? "");
@@ -316,6 +363,12 @@ namespace WyreApi
                     hex.AppendFormat("{0:x2}", b);
                 return hex.ToString();
             }
+        }
+
+        private void AddMasquerade(IRestRequest req)
+        {
+            if(!string.IsNullOrEmpty(AccountId))
+                req.AddQueryParameter("masqueradeAs", AccountId);
         }
         #endregion
     }

@@ -80,7 +80,7 @@ namespace WyreApi.Model
         public string Status { get; set; }
         public string Type { get; set; }
         public string Country { get; set; }
-        [JsonConverter(typeof(UnixDateTimeConverter))]
+        [JsonConverter(typeof(EpochTimeConverter))]
         public DateTime CreatedAt { get; set; }
         public Dictionary<string, string> DepositAddresses { get; set; }
         public Dictionary<string, decimal> TotalBalances { get; set; }

@@ -467,7 +467,7 @@ Public Class InterestWalletHandler
         SubTask.Enter("UpdateBalanceSendWyre")
         Try
             Dim api = New WyreApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey)
-            Dim acc = Await api.GetSubAccount(W.App.InvestAccountID).ConfigureAwait(False)
+            Dim acc = Await api.GetWallet(W.App.InvestAccountID).ConfigureAwait(False)
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", A.id))
             pList.Add(New SqlParameter("@accountID", W.ID))
@@ -525,11 +525,11 @@ Public Class InterestWalletHandler
                 Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
                 If T.typeID = eInvestTransactionType.Deposit Then
                     If String.IsNullOrEmpty(A.InvestAccountID) Then
-                        Dim req = New WyreApi.Model.CreateSubAccountRequest() With {
+                        Dim req = New WyreApi.Model.CreateWalletRequest() With {
                         .Name = "Savings" & A.customerID.ToString & "-" & T.coinCode,
                         .Type = "SAVINGS"
                         }
-                        Dim resp = Await api.CreateSubAccount(req).ConfigureAwait(False)
+                        Dim resp = Await api.CreateWallet(req).ConfigureAwait(False)
                         Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@id", A.ID))
                         pList.Add(New SqlParameter("@customerID", A.customerID))
@@ -541,7 +541,7 @@ Public Class InterestWalletHandler
                             SessionBasket.Apps(CustomerID) = Nothing
                         End If
                     End If
-                    Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
+                    Dim acc = Await api.GetWallet(A.InvestAccountID).ConfigureAwait(False)
                     Dim address = acc.DepositAddresses(If(T.coinCode.ToLower = "btc", "BTC", "ETH")) ' Deposit address for USDC is in ETH blockchain
                     If Not String.IsNullOrEmpty(T.ParentTransaction.fromWalletBB) Then
                         Dim BB As New BBTransactionProcessor(T.ParentTransaction, reserveID, address, FiatCode, T.amount)
@@ -621,7 +621,7 @@ Public Class InterestWalletHandler
                         End If
                     End If
                 ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
-                    Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
+                    Dim acc = Await api.GetWallet(A.InvestAccountID).ConfigureAwait(False)
                     If acc IsNot Nothing Then
                         If acc.AvailableBalances(T.coinCode) >= T.amount Then
                             Dim req As New WyreApi.Model.TransferRequest With {
@@ -693,7 +693,7 @@ Public Class InterestWalletHandler
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     If newConfirmStatus = eTransactionStatus.Complete Then
-                        Dim trList = Await api.GetTransfers(A.InvestAccountID).ConfigureAwait(False)
+                        Dim trList = Await api.ListTransfersForWallet(A.InvestAccountID).ConfigureAwait(False)
                         Dim tr = trList.data.FirstOrDefault(Function(x) x?.BlockchainTxId = T.txID)
                         If tr IsNot Nothing AndAlso tr.Status = "COMPLETED" Then
                             T.marketTxID = tr.Id
@@ -753,7 +753,7 @@ Public Class InterestWalletHandler
             Return address
         ElseIf A.InvestTypeID = eInvestAccountType.SendWyre Then
             Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
-            Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
+            Dim acc = Await api.GetWallet(A.InvestAccountID).ConfigureAwait(False)
             Dim address = acc.DepositAddresses(If(coin.isBtcBlockchain, "BTC", "ETH"))
             Return address
         Else

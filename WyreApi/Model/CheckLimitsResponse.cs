@@ -2,17 +2,17 @@
 {
     public class CheckLimitsResponse
     {
-        public double dailyTotalSpent { get; set; }
-        public double weeklyTotalSpent { get; set; }
-        public double yearlyTotalSpent { get; set; }
-        public double dailyTotal { get; set; }
-        public double weeklyTotal { get; set; }
-        public double yearlyTotal { get; set; }
-        public double usdConversionRate { get; set; }
+        public double DailyTotalSpent { get; set; }
+        public double WeeklyTotalSpent { get; set; }
+        public double YearlyTotalSpent { get; set; }
+        public double DailyTotal { get; set; }
+        public double WeeklyTotal { get; set; }
+        public double YearlyTotal { get; set; }
+        public double UsdConversionRate { get; set; }
 
-        public string sourceCurrency { get; set; }
-        public double dailyRemaining { get; set; }
-        public double weeklyRemaining { get; set; }
-        public double yearlyRemaining { get; set; }
+        public string SourceCurrency { get; set; }
+        public double DailyRemaining { get; set; }
+        public double WeeklyRemaining { get; set; }
+        public double YearlyRemaining { get; set; }
     }
 }
