@@ -418,6 +418,7 @@ Public Class IncomingTransactionHandler
         End If
 
         Dim tx = Await FindTransactionById(bbBook.ParentTransactionID, CustomerID)
+        If tx Is Nothing Then Return
 
         Dim nft = SessionBasket.NFTMapping(tx.toAddress, Nothing, 0).FirstOrDefault()
         If nft Is Nothing Then Return
