@@ -13,6 +13,7 @@ const SettingsMethods = {
     userInvite: false,
     saveReplenish: false,
     resetQbCache: false,
+    saveSuccess: false,
   },
   objects: {
       modal : undefined
@@ -157,9 +158,15 @@ export class Settings {
         "qbPrivateURL": null
       }
       */
+      _SettingsInterface.states.saveSuccess = true;
+      // updateStore.store = SettingsInterface;
+      // updateStore.value = _SettingsInterface;
+      // updateStore.update();
+      
       //so need to call getSettingsData to update the customer
       this.getSettingsData();
 
+      
     }
   }
 

@@ -326,7 +326,7 @@
   <hr class="mb-5">
 
   <div class="mb-4 px-4">
-    <Button text='Save Settings' className='' onClick={dispatch('submit')}/>
+    <Button text='Save Settings' className='' onClick={() => dispatch('submit')}/>
   </div>
   {/if}
 </div>

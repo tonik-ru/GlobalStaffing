@@ -1,5 +1,5 @@
 <script>
-  import { Tabs } from '../../services/elements';
+  import { Tabs, ModalHandler } from '../../services/elements';
   import { onMount } from "svelte";
   import CustomerSettings from "./CustomerInfo/CustomerSettings.svelte";
   import FeeSettings from "./CustomerInfo/FeeSettings.svelte";
@@ -43,4 +43,10 @@
       <FeeSettings bind:customer on:submit={saveCustomer} />
     {/if}
   </div>
+
+  {#if $SettingsInterface.states.saveSuccess}
+    <ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
+      
+  {/if}
+
 </div>
