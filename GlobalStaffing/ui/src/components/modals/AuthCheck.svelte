@@ -8,6 +8,11 @@
   export let authCheck = {
     eventID: null,
     twoFA: null,
+    pin: false,
+    sms: false,
+    email: false,
+    question: false,
+    pass: false,
   };
 
   $: console.log(needToCheck);
@@ -22,6 +27,21 @@
       if(needToCheck.twoFA){
         check = 'twoFA';
       }
+      if(needToCheck.pin){
+        check = 'pin';
+      }
+      if(needToCheck.sms){
+        check = 'sms';
+      }
+      if(needToCheck.email){
+        check = 'email';
+      }
+      if(needToCheck.question){
+        check = 'question';
+      }
+      if(needToCheck.pass){
+        check = 'pass';
+      }
     }
   })
 
@@ -34,9 +54,32 @@
       <SvgIcon icon="/app/2fa-icon.svg" size="md" className="mb-2" />
       <h2>Authentication Needed</h2>
       <p>Please enter  two-Factor authentication token</p>
-      <Input type="text" placeholder="Enter Token" bind:value={authCheck.twoFA} componentClass=" s__2 mx-auto text-center border-round " />
-      <!-- <input type="text" pattern="[0 - 9] *"   autocomplete="off" placeholder="Token" value=""> -->
-      <!-- <input type="hidden" bind:value="{eventID}"> -->
+      <Input type="text" placeholder="Enter Token" autocomplete="off" bind:value={authCheck.twoFA} componentClass=" s__2 mx-auto text-center border-round " />
+    </div>
+  {/if}
+  {#if check == 'pin' }
+    <div class="s2fa_content text-center">
+      
+    </div>
+  {/if}
+  {#if check == 'sms' }
+    <div class="s2fa_content text-center">
+      
+    </div>
+  {/if}
+  {#if check == 'email' }
+    <div class="s2fa_content text-center">
+      
+    </div>
+  {/if}
+  {#if check == 'question' }
+    <div class="s2fa_content text-center">
+      
+    </div>
+  {/if}
+  {#if check == 'pass' }
+    <div class="s2fa_content text-center">
+      
     </div>
   {/if}
 </ModalHandler>
