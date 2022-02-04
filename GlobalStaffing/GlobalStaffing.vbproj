@@ -562,6 +562,8 @@
     <Content Include="ui\src\content\icons\ccw.svg" />
     <Content Include="ui\src\content\icons\check-square-o.svg" />
     <Content Include="ui\src\content\icons\check.svg" />
+    <Content Include="ui\src\content\icons\checkbox-empty.svg" />
+    <Content Include="ui\src\content\icons\checkbox-full.svg" />
     <Content Include="ui\src\content\icons\checking.svg" />
     <Content Include="ui\src\content\icons\checkmark-round.svg" />
     <Content Include="ui\src\content\icons\circle-thin.svg" />
@@ -1602,8 +1604,8 @@
     <Content Include="ui\ionic\src\components\Dashboard\NFTType.svelte" />
     <Content Include="ui\ionic\src\components\Dashboard\GasStation.svelte" />
     <Content Include="ui\ionic\src\components\Dashboard\HeatCharts.svelte" />
-	<Content Include="ui\src\components\Header\Notifications.svelte" />
-	<Content Include="ui\src\components\modals\AuthCheck.svelte" />
+    <Content Include="ui\src\components\Header\Notifications.svelte" />
+    <Content Include="ui\src\components\modals\AuthCheck.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

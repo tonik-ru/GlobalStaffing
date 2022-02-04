@@ -141,7 +141,7 @@
     let accountSmallList = false;
     let balanceFilterRef;
     let balanceFilter = false;
-    let balanceFilterMod = "<";
+    let balanceFilterMod = ">";
     let balanceFilterAmount = undefined;
     let rememberFilter = false;
 
@@ -358,7 +358,7 @@
                         <Label text="Filter By Balance" className="px-3 mt-3" />
                         
                         <div class="d-flex flex-row gap-2 px-3 mt-2 mb-2">
-                            <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
+                            <Dropdown className="wfc" items={[{text:"Greater than", value:">"},{text:"Less than", value:"<"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
                             <Input size="sm" className="w100" format="currency" placeholder="Amount..." bind:valueUnmasked={balanceFilterAmount} bind:this={balanceFilterRef} onInput={handleBalanceFilter} />
                         </div>
 
@@ -438,7 +438,7 @@
                                 >
 
                                 <!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
-                                <div class="d-flex acc_tl flex-row align-items-center gap-2 py-4">
+                                <div class="d-flex acc_tl flex-row align-items-center gap-2 {dashSettings ? accountSmallList ? "py-2" : "py-3" : "py-4"}">
                                     <div class="acc_i">
                                         <div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
                                             {#if a.nftStore || a.typeAccount == "connector"}
@@ -677,8 +677,9 @@
     :global(.bbCoinBolt) {width:10px !important; height:10px !important;}
 
     .dashScope { background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
-    :global(.dashScope .gs_cm_item.active) { position: relative; padding-left: 42px; }
-    :global(.dashScope .gs_cm_item.active:before) { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/src/content/icons/check-black.svg") center center no-repeat; background-size: 16px; }
+    :global(.dashScope .gs_cm_item) { position: relative; padding-left: 42px; }
+    :global(.dashScope .gs_cm_item:before) { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/src/content/icons/checkbox-empty.svg") center center no-repeat; background-size: 16px; opacity:0.4; }
+    :global(.dashScope .gs_cm_item.active:before) { background: url("/ui/src/content/icons/checkbox-full.svg") center center no-repeat; opacity:0.8; }
 
     :global(.dash_setBtn) {width:40px; min-width:40px !important;}
 
