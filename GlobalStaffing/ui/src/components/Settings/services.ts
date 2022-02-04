@@ -136,13 +136,30 @@ export class Settings {
     }
   }
 
-  saveCustomer = async (customer) => {
-    
+  /*
+  * sometimes we need to use the store value
+  * so we can pass only true to use alreayd binded value
+  * like this saveCustomer(true)
+  * and for passing customer object saveCustomer(false, customer)
+  */
+  saveCustomer = async (store_data = false, customer?) => {
+    const _SettingsInterface = get(SettingsInterface);
+    if(store_data){
+      customer = _SettingsInterface.data.customer;
+    }
+
     const response = await fetch.POSTJSON("saveCustomer", {customer: customer});
     if(response.ok){
       // let res =  await response.json();
-      // console.log(res);
-      // return res;
+      /* response if ok
+      {
+        "qbPublicURL": null,
+        "qbPrivateURL": null
+      }
+      */
+      //so need to call getSettingsData to update the customer
+      this.getSettingsData();
+
     }
   }
 

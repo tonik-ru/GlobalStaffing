@@ -12,7 +12,9 @@
     <p>pecify how long you would like to keep history of your payment transactions</p>
     
     <div class="col-6">
-      <Dropdown bind:selectedValue={$SettingsInterface.data.customer.historyDays}  size="lg" items={[
+      <Dropdown bind:selectedValue={$SettingsInterface.data.customer.historyDays}  size="lg"
+      on:select={() => coreSettings.saveCustomer(true)}
+      items={[
         {text: 'Keep All History', value: 0},
         {text: '1 Week', value: 7},
         {text: '1 Month', value: 30},

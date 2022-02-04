@@ -1,5 +1,4 @@
 <script lang="ts">
-import { onMount } from "svelte";
 
   import {Input, Button, SvgIcon, Link, Dropdown, Phone} from "../../../services/elements";
   import _ from '../../../services/utilities/languages';
@@ -20,33 +19,34 @@ import { onMount } from "svelte";
           <Input type="text" label={_.GetLabel("Last Name")} />
         </div>
         <div class="mb-3 input-group">
-          <Input type="email" label={_.GetLabel("Email Address")} componentClass="ht75" />
-          <div class="mt-4">
+          <Input type="email" label={_.GetLabel("Email Address")} />
+          <!-- Nick said there will no need to verify -->
+          <!-- <div class="mt-4">
             <div class="verify_check">
               <SvgIcon icon="warning-red" />
               <span class="ms-2">{_.GetLabel("NOT VERIFIED")}</span>
             </div>
             <Button kind="default" text={_.GetLabel('verify')}/>
 
-          </div>
+          </div> -->
         </div>
 
         <div class="mb-3 input-group">
           <div class='p-r'>
-            <Phone label={_.GetLabel("Mobile Phone")} required className="ht75" />
+            <Phone label={_.GetLabel("Mobile Phone")} required  />
             <!-- <Dropdown flags search size="sm" className='p-a w30' items={countries} itemsConstructor="text:name,value:code"  />
             <Label text='1+' className='p-a top-50 start-50'/>
             <Input type="text" componentClass="ht75 pl50" /> -->
           </div>
           
-          <div class="mt-4">
+          <!-- <div class="mt-4">
             <div class="verify_check">
               <SvgIcon icon="warning-red" />
               <span class="ms-2">NOT VERIFIED</span>
             </div>
             <Button kind="default" text={_.GetLabel('verify')}/>
 
-          </div>
+          </div> -->
         </div>
 
         <div class="mb-3">
