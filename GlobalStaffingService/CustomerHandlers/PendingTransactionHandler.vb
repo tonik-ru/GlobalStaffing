@@ -3080,7 +3080,10 @@ Public Class PendingTransactionHandler
                         resetCache = True
                     Else
                         If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
-                            If P.Type = eDestinationProfileType.Wallet AndAlso Not String.IsNullOrEmpty(T.toWalletBB) AndAlso Wto IsNot Nothing AndAlso Wto.customerID = CustomerID Then
+                            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
+                            Dim reserveDest = wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode.ToLower)
+
+                            If P.Type = eDestinationProfileType.Wallet AndAlso Not String.IsNullOrEmpty(T.toWalletBB) AndAlso ((Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) OrElse reserveDest) Then
                                 Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
                                 Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.ExchangeAmount, result.txID).ConfigureAwait(False)
                                 Dim pL As New List(Of SqlParameter)
