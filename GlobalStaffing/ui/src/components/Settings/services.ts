@@ -113,7 +113,6 @@ export class Settings {
     const response = await fetch.POST("getNotifications");
     if(response.ok){
       let res =  await response.json();
-      console.log(res);
       return res;
     }
   }
@@ -294,6 +293,17 @@ export class UserSettings {
     // }
   }
 
+  resetQuestions = async () => {
+    const response = await fetch.POSTJSON("resetQuestions", {userID: -1, authentication: {}})
+    if(response.ok) {
+      let res = await response.json();
+      console.log(res)
+      return res;
+    }else{
+      return await response.json();
+    }
+  }
+  
   inviteUser = async (userData) => {
     delete userData.id;
     userData.status = '2'; // status for new added user

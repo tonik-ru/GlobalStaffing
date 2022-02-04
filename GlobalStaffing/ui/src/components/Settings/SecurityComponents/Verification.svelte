@@ -2,8 +2,15 @@
 
   import {Input, Button, SvgIcon, Link, Dropdown, Phone} from "../../../services/elements";
   import _ from '../../../services/utilities/languages';
+  import {UserSettings} from "../services";
 
+  const coreSettings = new UserSettings;
 
+  const resetQuestions = async () => {
+    await coreSettings.resetQuestions();
+  
+  }
+  
 </script>
   
   <div class="bg-white">
@@ -60,7 +67,7 @@
           <Input type="text" label="Secret Question 3:" disabled={true} placeholder="hidden"/>
         </div>
         <div class="mb-3">
-          <Link text={_.GetLabel("Reset Secret Questions")} icon="refresh" iconSize="xxxs" />
+          <Link text={_.GetLabel("Reset Secret Questions")} icon="refresh" iconSize="xxxs" onClick={() => resetQuestions() } />
         </div>
         
 
