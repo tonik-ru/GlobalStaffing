@@ -319,14 +319,6 @@ export class UserSettings {
     }    
   }
 
-  saveNotification = async () => {
-    const response = await fetch.POSTJSON("usersSaveNotifications", {})
-    if(response.ok) {
-      let res = await response.json();
-      console.log(res)
-    }
-  }
-
 }
 
 export class Approvals {

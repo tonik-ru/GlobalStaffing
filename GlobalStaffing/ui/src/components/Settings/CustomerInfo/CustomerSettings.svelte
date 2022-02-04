@@ -95,7 +95,7 @@
     <Dropdown
       label="Language:"
       items={[
-				{text: "English", value: "0", selected: true},]}
+				{text: "English", value: "en", selected: true},]}
       />
   </div>
 

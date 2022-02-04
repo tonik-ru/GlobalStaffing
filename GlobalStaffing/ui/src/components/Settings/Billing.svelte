@@ -8,7 +8,11 @@
 
   const coreSettings = new Billing;
 
-  let activeComponent = 'History';
+  let activeComponent = 'History',
+      openModal = false,
+      amount,
+      modalValue,
+      singleModalMessage;
 
   let items = [
     {text: 'Off', value: '0'},
@@ -19,26 +23,24 @@
     {text: '$100.00', value: '100'},
   ];
 
-  let openModal = false;
-
   onMount(async() => {
     await coreSettings.getTransactionFees();
   });
 
   const saveReplenish = async () => {
-    // will set amount from radio
-    let amount = 100;
-    await coreSettings.saveReplenishAmount(amount);
+    if(amount) {
+      await coreSettings.saveReplenishAmount(amount);
+      singleModalMessage = 'Transaction was submitted successfully';
+      openModal = false;
+    }
 
   }
 
   const saveManulReplenish = async () => {
-    // will set amount from radio
     let amount = 100;
     await coreSettings.saveReplenishAmount(amount);
 
   }
-  let modalValue;
 
 </script>
 
@@ -146,15 +148,22 @@
     <ModalHandler title="Manual Fee Replenishment" type="Modal" on:submit={saveReplenish} bind:open={openModal} actionText="Replenish">
 
       <span class="db">Available Replenish Packages:</span>
-      <div class="editModuleBody widget ns">
-        <div class="manReplOptions modRadioCards">
-            <input type="radio" id="chkFund1" name="chkFund" value="100"> <label class="form-label" for="chkFund1"><span class="db">$100</span><span class="db manReplDscnt">&nbsp;</span></label>
-            <input type="radio" id="chkFund2" name="chkFund" value="500"> <label class="form-label" for="chkFund2"><span class="db">$500</span><span class="db manReplDscnt">+ $10 free</span></label>
-            <input type="radio" id="chkFund3" name="chkFund" value="1000"> <label class="form-label" for="chkFund3"><span class="db">$1000</span><span class="db manReplDscnt"> + $30 free</span></label>
+
+      <div class="d-flex justify-content-center my-4">
+        <div class="w30 border rounded me-2 pt-2 ps-2 item c-p" class:active={amount==100}  on:click={()=>amount=100}>
+          <Label text= '$100' className='fs-5 c-p'/>
         </div>
-        <br>
-        <span class="db mb-3">Above amount will be deducted from your account right away.  It will appear in your Gas Account within few min</span> <span class="db mb-3">Gas Account is used to pay for future transactions and doesn't expire</span>
+        <div class="w30 border rounded me-2 pt-2 ps-2 item c-p" class:active={amount==500} on:click={()=>amount=500}>
+          <Label text= '$500' className='fs-5 mb-0 c-p'/>
+          <Label text= '+$10 free' className='fs-6 pb-2 fw-light c-p'/>
+        </div>
+        <div class="w30 border rounded pt-2 ps-2 item c-p" class:active={amount==1000} on:click={()=>amount=1000}>
+          <Label text= '$1000' className='fs-5 mb-0 c-p' />
+          <Label text= '+$30 free' className='fs-6 fw-light c-p'/>
+        </div>
       </div>
+      <p>Above amount will be deducted from your account right away.  It will appear in your Gas Account within few min</p>
+      <p>Gas Account is used to pay for future transactions and doesn't expire</p>
     </ModalHandler>
   {/if}
   {#if openModal && modalValue == 'download'}
@@ -166,4 +175,19 @@
     </ModalHandler>
   {/if}
 
+  {#if $SettingsInterface.states.saveReplenish && singleModalMessage}
+    <ModalHandler title={singleModalMessage} type="Modal" kind="success" on:close={() => {singleModalMessage = null;} } bind:open={$SettingsInterface.states.saveReplenish} message text="Account will be funded shortly." />
+      
+  {/if}
+
 </div>
+
+<style>
+  .item:hover{
+    border-color: transparent !important;
+    box-shadow: 0 6px 18px -3px rgb(16 27 53 / 20%);
+  }
+  .active{
+    border: 2px solid #91b99a !important;
+  }
+</style>
