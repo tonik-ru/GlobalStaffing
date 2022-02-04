@@ -5,15 +5,15 @@
 
   const coreSettings = new Settings;
 
-  </script>
+</script>
   
   <div class="bg-white">
     <h5 class='my-4'>{_.GetLabel('Self-Destructing History')}</h5>
-    <p>pecify how long you would like to keep history of your payment transactions</p>
+    <p>Specify how long you would like to keep history of your payment transactions</p>
     
     <div class="col-6">
       <Dropdown bind:selectedValue={$SettingsInterface.data.customer.historyDays}  size="lg"
-      on:select={() => coreSettings.saveCustomer(true)}
+      on:select={() => coreSettings.saveCustomer(true) }
       items={[
         {text: 'Keep All History', value: 0},
         {text: '1 Week', value: 7},
