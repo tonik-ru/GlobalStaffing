@@ -9,6 +9,7 @@ Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
 Imports Nethereum.Hex.HexTypes
 Imports GlobalStaffingService
+Imports System.Configuration
 
 Public Class Form1
     Private mainThread As Thread
@@ -109,8 +110,8 @@ Public Class Form1
         'Dim wyre = New WyreApi
         'Dim accountResponse As HttpWebResponse = wyre.Get("/v2/account")
         'Dim resp1 = GetResponseBody(accountResponse)
-
-        'Dim api = New WyreApi.ApiClient("AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4", "SK-D9MTLN93-VP9QLUUX-3RVEF4NG-4BAM6Q8B")
+        'Dim swkey = Await Common.GetVaultStringAsync("EoFkrn8A1Hx8geOX4nQp1Bpz7vC+GbVj0KKguAaEsw65ybUW8Hn6GWrYOQkXxJrNevDfTT+TEWOIhGRXal6V5lrh0ut/oYZZ1zcPo40/lAJq4YohU59ViNtGCQZTvvVzAvf+VZW0k+xBVEmjFvb6pvXP0lAxSjmgKgN1a59WUJU=").ConfigureAwait(False)
+        'Dim api = New WyreApi.ApiClient("AK-H6UCRGY4-JFQM8CLZ-CADMY2GX-CBVQET7N", swkey)
         'Dim resp = Await api.GetMasterAccount().ConfigureAwait(False)
         'resp.ToString()
         'Dim resp0 = Await api.GetSubAccounts().ConfigureAwait(False)
@@ -165,15 +166,15 @@ Public Class Form1
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 149)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 32)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 2)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 163)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 9)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
@@ -184,15 +185,81 @@ Public Class Form1
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 165).ConfigureAwait(False)
-        'Await ConsistencyCheckingHandler.CheckTransaction(160, 49471).ConfigureAwait(False)
+        'Await ConsistencyCheckingHandler.CheckTransaction(40, 49553).ConfigureAwait(False)
         'Await DebugConsistency().ConfigureAwait(False)
+        'Await CheckFees().ConfigureAwait(False)
+        'Await CheckFeesIntermediate().ConfigureAwait(False)
     End Sub
 
     Private Async Function DebugConsistency() As Task
         Dim i As Integer
-        For i = 2 To 192
+        For i = 2 To 193
             Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), i).ConfigureAwait(False)
         Next
+    End Function
+
+    Private Async Function CheckFeesIntermediate() As Task
+        Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select t.customerID,d.* from transactiondetails d inner join transactions t on d.transactionID =t.id where gasFiat is not null and isgas=1 and status=2 and transactionID in (select parentTransactionID from intermediateTransaction where parentTransactionID is not null) order by id desc", New SqlParameter() {}, False).ConfigureAwait(False)
+        Dim rows = DT.Select()
+        For Each R In rows
+            Await PendingTransactionHandler.InsertTransactionFeeAsync(CInt(R("customerID")), CInt(R("transactionID")), 0, -CDec(R("gasFiat")), -CDec(R("gasFiat")), eTransactrionFeeType.Gas, R("txID").ToString(), 0, 0).ConfigureAwait(False)
+        Next
+
+
+    End Function
+
+    Private Async Function CheckFees() As Task
+        Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US")
+
+        Dim ds As DataSet
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@getAll", 0))
+
+        ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)
+
+        ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
+        Dim output As New Text.StringBuilder
+        Try
+
+            For Each R As DataRow In ds.Tables(0).Select
+                Dim Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
+                If Customer.ID <> 3 AndAlso Customer.ID <> 55 Then Continue For
+                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(Customer.ID).ConfigureAwait(False)
+                Dim Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
+                Dim DST = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {
+                                                                New SqlParameter("@customerID", Customer.ID),
+                                                                New SqlParameter("@type", -1),
+                                                                New SqlParameter("@status", eTransactionStatus.Complete),
+                                                                New SqlParameter("@fromDt", Now.AddMonths(-6))}).ConfigureAwait(False)
+                Dim trlist = DST.Tables(0).Select("exchangeTicketID is not null").Select(Function(x) New Transaction(CN, x)).ToList
+                Dim Total As New Dictionary(Of Integer, Decimal)
+                For Each T In trlist
+                    Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+                    Dim es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                    Dim Direction As eTransferDirection = IIf(T.toAmountFixed, eTransferDirection.Receiving, eTransferDirection.Sending)
+                    Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
+                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, es.Fees, T.fromAmountFiat, 0, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
+                    Dim feeT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from transactionFees where typeID=2 and transactionID =" & T.id, New SqlParameter() {}, False)
+                    Dim oldFee = feeT.Select.Sum(Function(x) CDec(x("amount")))
+                    Dim diff = filedFee + oldFee
+                    Total(T.id) = diff
+                    If diff <> 0 AndAlso feeT.Rows.Count > 0 Then
+                        Dim feeID = CInt(feeT.Rows(0)("id"))
+                        Await GlobalStaffing.DB.ExecuteNonQueryAsync(CN, "update transactionFees set amount=@a where id=@id", New SqlParameter() {New SqlParameter("@id", feeID), New SqlParameter("@a", -filedFee)}, True).ConfigureAwait(False)
+                    End If
+                Next
+                output.AppendLine("CID: " & Customer.ID & ", total: " & Total.Values.Sum.ToString("C"))
+                output.AppendLine(String.Join(vbCrLf, Total.Select(Function(x) vbTab & x.Key.ToString & ": " & x.Value.ToString("C"))))
+            Next
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+        output.ToString()
+
     End Function
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click

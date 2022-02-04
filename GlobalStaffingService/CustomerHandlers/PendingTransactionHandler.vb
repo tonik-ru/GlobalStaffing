@@ -1955,7 +1955,7 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Friend Shared Async Function InsertTransactionFeeAsync(CustomerID As Integer, transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer, appGroupID As Integer) As Task(Of Integer)
+    Public Shared Async Function InsertTransactionFeeAsync(CustomerID As Integer, transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer, appGroupID As Integer) As Task(Of Integer)
         Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim pList As New List(Of SqlParameter)

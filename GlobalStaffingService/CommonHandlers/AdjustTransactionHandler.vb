@@ -256,7 +256,7 @@ Public Class AdjustTransactionHandler
     Public Async Function FindExecutedTransaction(D As TransactionDetail, details As IEnumerable(Of TransactionDetail)) As Task(Of TransactionDetail)
         For Each det In details.OrderByDescending(Function(x) x.dt)
             'TODO add network column to details table to search proper coin
-            Dim coin As GlobalStaffingCrypto.CryptoCoin = CoinList.FindCoin(det.fromCoinCode, If(det.fromCoinCode.ToLower = "btc", "btc", If(det.fromCoinCode.ToLower.StartsWith("bb"), "bb", "eth")))
+            Dim coin As GlobalStaffingCrypto.CryptoCoin = CoinList.FindCoin(det.fromCoinCode, det.Network)
             Dim T = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, det.txID).ConfigureAwait(False)
             If T IsNot Nothing AndAlso T.BlockNumber > 0 Then
                 If det.isGas Then
