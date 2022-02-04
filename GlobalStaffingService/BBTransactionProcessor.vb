@@ -664,7 +664,7 @@ Public Class BBTransactionProcessor
             .Comment = "AccountingTakeBBImp"
         }
 
-        docMovements.Add(ar)
+        docMovements.Add(ar2)
         'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar2).ConfigureAwait(False)
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMovements).ConfigureAwait(False)
 
