@@ -1,7 +1,7 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import {Button, ToggleSwitch, ModalHandler} from '../../services/elements';
-import {Settings} from './services';
+import {Settings, SettingsInterface} from './services';
 
 let coreSettings = new Settings;
 
@@ -31,7 +31,7 @@ const saveNotifications = async () => {
   }
   
   await coreSettings.saveNotifications(notifyObj);
-  openModal = true;
+  // openModal = true;
 }
 onMount(async() => {
   await coreSettings.getNotifications();
@@ -156,8 +156,8 @@ onMount(async() => {
   
 </div>
 
-{#if openModal}
-<ModalHandler kind="success" text="Notifications saved successfully" bind:open={openModal}>
+{#if $SettingsInterface.objects.modalType && $SettingsInterface.objects.openModal }
+<ModalHandler title="Notifications" kind={$SettingsInterface.objects.modalType} text={$SettingsInterface.objects.modalMessage} bind:open={$SettingsInterface.objects.openModal}>
 
 </ModalHandler>
 {/if}

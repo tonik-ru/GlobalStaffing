@@ -16,7 +16,9 @@ const SettingsMethods = {
     saveSuccess: false,
   },
   objects: {
-      modal : undefined
+      modalMessage : undefined,
+      modalType : undefined,
+      openModal: false
   },
   data: {
     devices: [],
@@ -116,25 +118,26 @@ export class Settings {
     }
   }
 
-  saveNotifications = async (notifyObj) => {
-    let {
-      NotifyPaymentSMS,
-    NotifyPaymentEmail,
-    NotifyPaymentCompleteSMS,
-    NotifyPaymentCompleteEmail,
-    NotifyIncomeSMS,
-    NotifyIncomeEmail,
-    NotifyNewPayeeSMS,
-    NotifyNewPayeeEmail
-    } = notifyObj;
-    // getting error on passing values
-    const response = await fetch.POST("saveNotifications", {NotifyPaymentSMS: true} );
+  saveNotifications = async (notification) => {
+    
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POSTJSON("saveNotifications", {notification, authentication: {} } );
+    _SettingsInterface.objects.modalMessage = undefined;
 
     if(response.ok){
       let res =  await response.json();
+      _SettingsInterface.objects.modalMessage = 'Notifications saved successfully';
+      _SettingsInterface.objects.modalType = 'success';
       console.log(res);
-      return res;
+    }else{
+      let res =  await response.json();
+      _SettingsInterface.objects.modalMessage = res.errors[0].Value;
+      _SettingsInterface.objects.modalType = 'error';
     }
+    _SettingsInterface.objects.openModal = true;
+    updateStore.store = SettingsInterface;
+    updateStore.value = _SettingsInterface;
+    updateStore.update();
   }
 
   /*
