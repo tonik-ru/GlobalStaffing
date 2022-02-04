@@ -1530,10 +1530,10 @@ Public Class PendingTransactionHandler
                         Else
                             Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
 
+                            feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
                             If T.type = eTransactionType.ServiceReplenish Then
                                 Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
                             ElseIf gasUsedFiat <> 0 Then
-                                feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
                                 Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                             End If
                         End If
@@ -4230,7 +4230,7 @@ Public Class PendingTransactionHandler
         Dim st = Await AccountingStep8Storno4_6(T)
         If st IsNot Nothing Then docMoves.Add(st)
 
-        If Not String.IsNullOrEmpty(T.fromWalletBB) Then Return
+        If T.exchangeTicketID = 0 Then Return
 
         Dim dt3FiatSaldo = arMoves.Where(Function(x) x.AccountIdDt = aps.GetByCode("3").Id).Select(Function(x) x.AmountFiat).DefaultIfEmpty().Sum() _
                 - arMoves.Where(Function(x) x.AccountIdCt = aps.GetByCode("3").Id).Select(Function(x) x.AmountFiat).DefaultIfEmpty().Sum()
