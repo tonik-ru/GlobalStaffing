@@ -375,6 +375,8 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 .nowrap { white-space: nowrap; }
 .wrap { white-space: pre-wrap; white-space: -moz-pre-wrap; white-space: -o-pre-wrap; word-wrap: break-word; word-break: normal; }
 .wb-all {word-break: break-all;}
+.fs130 { font-size: 130% !important; }
+.fs125 { font-size: 125% !important; }
 .fs120 { font-size: 120% !important; }
 .fs110 { font-size: 110% !important; }
 .fs100 { font-size: 100% !important; }
@@ -524,6 +526,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 /* colors */
 .h-primary:hover .muted {color:white; }
 .h-primary:hover .btn-primary {background: var(--bg-primary-hover); }
+.h-primary:hover svg {fill:var(--bg-primary-text) !important;}
 
 /* backgrounds */
 .bg-white { background: var(--bg-white) !important; }
@@ -1954,6 +1957,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mh5 { font-size: 1.25rem; }
     .mh6 { font-size: 1rem; }
 
+    .mfs130 { font-size: 130% !important; }
+    .mfs125 { font-size: 125% !important; }
     .mfs120 { font-size: 120% !important; }
     .mfs110 { font-size: 110% !important; }
     .mfs100 { font-size: 100% !important; }

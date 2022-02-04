@@ -25,15 +25,17 @@
 
 		/* LOAD STATES */
 		
-		if ($accountInformation.loginStatus === 200 && registerQuery.indexOf("permission=0") > -1) {
-			core.waitingUI();
-			userLogoff(false,false);
-			modalCreate.modalType = "Error";
-			modalCreate.modalTitle = "No Permissions To Access Account";
-			modalCreate.modalOpen = true;
-			modalCreate.create();
-			loadState(registerQuery)
-			return;
+		if ($accountInformation.loginStatus === 200) {
+			if (registerQuery.indexOf("permission=0") > -1) {
+				core.waitingUI();
+				userLogoff(false,false);
+				modalCreate.modalType = "Error";
+				modalCreate.modalTitle = "No Permissions To Access Account";
+				modalCreate.modalOpen = true;
+				modalCreate.create();
+				loadState(registerQuery)
+				return;
+			}
 		}
 
 		if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc) {

@@ -384,7 +384,7 @@
         <div id="accountsList" class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w mb-4" class:dashSettings={dashSettings} class:ns={dashSettings}>
             {#each $AccountsInterface.objects.accounts as a, i (i)}
                 {#if
-                    (a.favorite || dashSettings || (a.typeAccount == "checking" || a.typeAccount == "rewardsaccount") ) &&
+                    (a.favorite || dashSettings || (a.typeAccount == "checkingaccount" || a.typeAccount == "rewardsaccount") ) &&
                     (!balanceFilter || 
                         (balanceFilterMod == "<" && a.balanceFiat < balanceFilterAmount) ||
                         (balanceFilterMod == ">" && a.balanceFiat > balanceFilterAmount) ||
@@ -394,7 +394,7 @@
                         (!hideEmpty || hideEmpty && a.balanceFiat != 0) &&
                         (!filtering ||
                             ( 
-                                (filterChecking && a.typeAccount == "checking") ||
+                                (filterChecking && a.typeAccount == "checkingaccount") ||
                                 (filterRegularAccount && a.typeAccount == "account") ||
                                 (filterRewards && a.typeAccount == "rewardsaccount") ||
                                 (filterBankAccounts && a.typeAccount == "bank") ||
@@ -455,7 +455,7 @@
                                             <span class="fs80 lh-1 mt-1">{a.coins[0].coinCode}</span>
                                         {/if}
                                     {/if}
-                                    {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
+                                    {#if a.typeAccount != "checkingaccount" && a.typeAccount != "rewardsaccount"}
                                         <div class="d-flex flex-row align-items-center gap-x-2 acc_balance mt-1 {accountSmallList ? "ms-auto" : ""}">
                                             <span class="{!dashSettings ? "fs120 mfs100" : "fs90 mfs90"} t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
                                             {#if a.typeAccount != "connector"}
@@ -478,7 +478,7 @@
     
                             
                                 <div class="ms-auto nowrap" class:dn-i={!dashSettings} class:ps-2={accountSmallList}>
-                                    {#if a.typeAccount != "checking" && a.typeAccount != "rewardsaccount"}
+                                    {#if a.typeAccount != "checkingaccount" && a.typeAccount != "rewardsaccount"}
                                         <Link onClick={()=>core.favoriteAccount(a)} icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted" tooltip="{a.favorite ? "Remove from" : "Add to"} favorites" />
                                     {/if}
                                     <SvgIcon icon="braille" className="text-muted" size="xxxxs" />
@@ -507,7 +507,7 @@
                                 {/if}
                             </div>
     
-                            {#if a.typeAccount == "checking" || a.typeAccount == "rewardsaccount"}
+                            {#if a.typeAccount == "checkingaccount" || a.typeAccount == "rewardsaccount"}
                                 <hr class="m0 p0" />
                                 <div class="d-flex p20 pt-0 flex-wrap acc_psec">
                                     {#if a.typeAccount == "rewardsaccount"}

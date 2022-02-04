@@ -25,6 +25,10 @@ export const userInformation = async () => {
 export class Notifications {
     getNotifications = async () => {
        
+        if (location.pathname.toLowerCase().startsWith("/login")) {
+            return undefined;
+        }
+
         let nObj = {};
 
         nObj["kycNeeded"] = true;

@@ -9,6 +9,8 @@
 
 	onMount(async ()=> {
 		notifications = await core_notify.getNotifications();
+		if (!notifications) return;
+		
 		console.log(notifications)
 
 		if (notifications.kycNeeded) {

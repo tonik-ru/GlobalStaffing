@@ -110,9 +110,15 @@ export const loadState = async (query) => {
 		// updateLogin.states("passResetCode", resetCode);
 		loginState("reset");
 	} else if (query.indexOf("getKYC") > -1) {
-		let kyc = new KYC;
-		kyc.getKYC();
-		loginScreen("kyc");
+		let account = get(accountInformation);
+		if (account.isLoggedIn) {
+			let kyc = new KYC;
+			await kyc.getKYC();
+			loginScreen("kyc"); // load KYC page (user forced kyc not a part of login)
+		} else {
+			loginScreen("login");
+			loginState("login");
+		}
 	} else {
 		loginScreen("login");
 		loginState("login");
@@ -528,6 +534,14 @@ export class Login {
 
 			// LOGIN SUCCESSFUL
 			if (_LoginInterface.objects.loginObj.status == 200) {
+
+				if (window.location.search.indexOf("getKYC") > -1) {
+					LoginInterface.update(value => value = _LoginInterface);
+					await getSessionSettings(); // loadState will check for user logged in so session needs to be checked before
+					loadState(window.location.search);
+					return;
+				}
+
 				if (_LoginInterface.objects.loginObj["lauc"]) {
 					storage.setCookie("lauc", _LoginInterface.objects.loginObj["lauc"], 1);
 				}
@@ -685,7 +699,11 @@ export class KYC {
 	
 	getKYC = async () => { 
 		const res = await fetch.POSTJSON("usersGetKYC", {});
-
+		if (res.ok) {
+			const _LoginInterface = get(LoginInterface);
+			_LoginInterface.objects.loginObj = await res.json();
+			LoginInterface.update(value => value = _LoginInterface);
+		}
 		
 	}
 
@@ -801,6 +819,11 @@ export class KYC {
 
 	launchWebSdk = (name) => {
 		const _KYCInterface = get(KYCInterface);
+
+							// _KYCInterface.states.kycComplete = true;
+							// KYCInterface.update(value => value = _KYCInterface);
+							// return
+		
 		let accessToken = _KYCInterface.objects.kycData.sumSubToken;
 		if (accessToken != "" && accessToken != "ERROR") {
 			// let applicantEmail = "";
