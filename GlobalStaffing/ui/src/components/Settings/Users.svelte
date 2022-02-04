@@ -97,8 +97,8 @@
 
   const closeModal = () => {
     formData.id = null;
-    needAuthCheck = false;
     modalName = '';
+    needAuthCheck = false;
   }
 
   const changePassword = (user) => {
@@ -266,7 +266,7 @@
   
   <!-- this is auth check modal, which will handle all types of required auth check -->
   {#if openModal && needAuthCheck}
-    <AuthCheckModal bind:authCheck bind:needToCheck={authObject} on:close={closeModal} bind:openModal on:submit={()=> submitAuthCheck() } />
+    <AuthCheckModal bind:authCheck bind:needToCheck={authObject} on:close={() => needAuthCheck = false} bind:openModal={needAuthCheck} on:submit={()=> submitAuthCheck() } />
 
   {/if}
   

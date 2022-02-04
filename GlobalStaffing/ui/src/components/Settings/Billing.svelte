@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {ModalHandler, Dropdown, Table, Tabs} from '../../services/elements';
+  import {ModalHandler, Dropdown, Table, Tabs, Label, Input} from '../../services/elements';
   import _ from '../../services/utilities/languages';
   import { Billing, SettingsInterface } from './services';
   import { FormatString } from '../../services/utilities/format';
@@ -38,6 +38,7 @@
     await coreSettings.saveReplenishAmount(amount);
 
   }
+  let modalValue;
 
 </script>
 
@@ -76,13 +77,13 @@
 
       <div class="w100 dt AlignCenter text-center" style="max-width:340px;">
           <p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.</p>
-          <a href="javascript:void(0)" class="btn btn-primary btn-sm round" on:click={() => openModal = true}>Fund Manually</a>
+          <a href="javascript:void(0)" class="btn btn-primary btn-sm round" on:click={() => {openModal = true; modalValue = 'fundManual'}}>Fund Manually</a>
       </div>
 
     </div>
     <div class="form_regular w100 maxw100 borderRadius shadow-normal mb-0 mp0 mshadow_n mmb-2">
         <div class="float-end">
-            <button type="button" value="Download" class="btn btn-default btn-xxs round mt-2 mmt-0">Download</button>
+            <button type="button" value="Download" class="btn btn-default btn-xxs round mt-2 mmt-0" on:click={()=>{openModal=true; modalValue='download'}}>Download</button>
         </div>
         <h3 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h3>
     </div>
@@ -141,7 +142,7 @@
   </div>
 
   
-  {#if openModal}
+  {#if openModal && modalValue == 'fundManual'}
     <ModalHandler title="Manual Fee Replenishment" type="Modal" on:submit={saveReplenish} bind:open={openModal} actionText="Replenish">
 
       <span class="db">Available Replenish Packages:</span>
@@ -154,6 +155,14 @@
         <br>
         <span class="db mb-3">Above amount will be deducted from your account right away.  It will appear in your Gas Account within few min</span> <span class="db mb-3">Gas Account is used to pay for future transactions and doesn't expire</span>
       </div>
+    </ModalHandler>
+  {/if}
+  {#if openModal && modalValue == 'download'}
+    <ModalHandler title="Download Your Transaction History" type="Modal" on:submit={saveReplenish} bind:open={openModal} actionText="Download">
+        <Label text='From Date:' className='mx-auto w-50 fs-6'/>
+        <Input type='date' className='mx-auto w-50 mb-4'></Input>
+        <Label text='To Date:' className='mx-auto w-50 fs-6'/>
+        <Input type='date' className='mx-auto w-50'></Input>
     </ModalHandler>
   {/if}
 

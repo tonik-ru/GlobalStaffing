@@ -16,7 +16,7 @@
 
   const saveCustomer = async ()=>{
     console.log(customer);
-    // await coreSettings.saveCustomer(customer);
+    await coreSettings.saveCustomer(false, customer);
     
   }
 
