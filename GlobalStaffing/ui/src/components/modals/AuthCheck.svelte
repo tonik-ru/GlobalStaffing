@@ -48,39 +48,32 @@
 </script>
 
 {#if openModal}
-<ModalHandler type="Modal" on:close bind:open={openModal} on:submit actionText={check == 'twoFA' ? 'Confirm' : ''}>
-  {#if check == 'twoFA' }
+<ModalHandler type="Modal" on:close bind:open={openModal} on:submit actionText='Confirm'>
+  
     <div class="s2fa_content text-center">
       <SvgIcon icon="/app/2fa-icon.svg" size="md" className="mb-2" />
       <h2>Authentication Needed</h2>
-      <p>Please enter  two-Factor authentication token</p>
-      <Input type="text" placeholder="Enter Token" autocomplete="off" bind:value={authCheck.twoFA} componentClass=" s__2 mx-auto text-center border-round " />
-    </div>
-  {/if}
-  {#if check == 'pin' }
-    <div class="s2fa_content text-center">
+      {#if check == 'twoFA' }
+        <p>Please enter  two-Factor authentication token</p>
+        <Input type="text" placeholder="Enter Token" autocomplete="off" bind:value={authCheck.twoFA} componentClass=" s__2 mx-auto text-center border-round " />
+      {/if}
       
+      {#if check == 'pin' }
+      <p>Please enter your pin</p>
+      <Input type="text" placeholder="PIN" autocomplete="off" bind:value={authCheck.pin} componentClass=" s__2 mx-auto text-center border-round " />
+
+      {/if}
+      {#if check == 'sms' }
+      <p>Please enter</p>
+      <Input type="text" placeholder="SMS" autocomplete="off" bind:value={authCheck.sms} componentClass=" s__2 mx-auto text-center border-round " />
+
+      {/if}
+      {#if check == 'email' }
+      <p>Please enter your email</p>
+      <Input type="text" placeholder="Email" autocomplete="off" bind:value={authCheck.email} componentClass=" s__2 mx-auto text-center border-round " />
+
+      {/if}
     </div>
-  {/if}
-  {#if check == 'sms' }
-    <div class="s2fa_content text-center">
-      
-    </div>
-  {/if}
-  {#if check == 'email' }
-    <div class="s2fa_content text-center">
-      
-    </div>
-  {/if}
-  {#if check == 'question' }
-    <div class="s2fa_content text-center">
-      
-    </div>
-  {/if}
-  {#if check == 'pass' }
-    <div class="s2fa_content text-center">
-      
-    </div>
-  {/if}
+ 
 </ModalHandler>
 {/if}
