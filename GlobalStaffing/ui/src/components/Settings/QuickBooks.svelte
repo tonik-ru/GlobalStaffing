@@ -16,6 +16,13 @@
   
   const saveCustomer = async () => {
     console.log(customer);
+    await coreSettings.saveCustomer(false, customer);
+  }
+  
+  let addCategoryModal = false;
+  let categoryName = '';
+  const addCategory = () => {
+    console.log(categoryName);
   }
   
 </script>
@@ -81,7 +88,7 @@
         </div>
         <div class="d-flex mt-2">
           <Button kind="secondary" text='Refreash Token' className='me-1' />
-          <Button kind="secondary" text='New Economic Category' />
+          <Button kind="secondary" text='New Economic Category' onClick={() => addCategoryModal = true} />
         </div>
         <hr>
         <div class="d-flex justify-content-between">
@@ -102,9 +109,22 @@
     
 
   </div>
+  {#if addCategoryModal }
+    <ModalHandler title="New Economic Category" type="Modal" on:submit={addCategory} bind:open={addCategoryModal} >
+      <div class="px-4">
+        <Input type="text" label="Category Name" bind:value={categoryName} />
+      </div>
+
+    </ModalHandler>
+      
+  {/if}
 
   {#if $SettingsInterface.states.resetQbCache }
     <ModalHandler title="Cache was cleared" type="Modal" kind="success" bind:open={$SettingsInterface.states.resetQbCache} />
+      
+  {/if}
+  {#if $SettingsInterface.states.saveSuccess}
+    <ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
       
   {/if}
 

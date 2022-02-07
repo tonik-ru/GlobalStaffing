@@ -22,7 +22,7 @@
 </script>
 
 <div class="bbToggleSwitch checkbox switcher c-p">
-  <label for="switch{randomN}" class="c-p">
+  <label for="switch{randomN}" class="c-p" class:opacity-50={disabled} >
     <input type="checkbox" id="switch{randomN}" value="" bind:checked={value} {disabled} >
     <span><small></small></span>
     <small>{label}</small>
