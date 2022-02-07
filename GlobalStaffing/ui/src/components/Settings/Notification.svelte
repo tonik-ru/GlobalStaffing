@@ -6,6 +6,7 @@ import {Settings, SettingsInterface} from './services';
 let coreSettings = new Settings;
 
 let notifyObj = {
+  ConfirmOutgoing: null,
   NotifyPaymentSMS: null,
   NotifyPaymentEmail: null,
   NotifyPaymentCompleteSMS: null,
@@ -14,7 +15,7 @@ let notifyObj = {
   NotifyIncomeEmail: null,
   NotifyNewPayeeSMS: null,
   NotifyNewPayeeEmail: null,
-  NewUserSignInSMS: null
+  SigninAlertSMS: null
 };
 
 const saveNotifications = async () => {
@@ -132,7 +133,7 @@ onMount(async() => {
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={notifyObj.NewUserSignInSMS} />            
+              <ToggleSwitch bind:value={notifyObj.SigninAlertSMS} />            
             </div>
           </div>
 
