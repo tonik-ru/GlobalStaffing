@@ -333,6 +333,8 @@
 	</div>
 </main>
 
+<ModalHandler />
+
 <style>
 	main {width:100vw; min-height:100vh; overflow:hidden;}
 	.loginPage_i {max-width: 800px; }
