@@ -6,13 +6,14 @@
   const coreSettings = new Settings;
 
   let customer = null;
-  onMount(()=>{
+  let proxyZones = [{ID: -1, Value: 'Default Proxy'}];
+  onMount(async ()=>{
     customer = $SettingsInterface.data.customer;
-    console.log(customer);
+    await coreSettings.getLookupData();
+    proxyZones.push(...$SettingsInterface.data.lookup.proxyZones);
   });
 
   let activeComponent = 'Billing'; 
-  let items = ['Default Proxy', 'Custom Proxy', 'Custom Proxy'];
   
   const saveCustomer = async () => {
     console.log(customer);
@@ -84,7 +85,9 @@
       {#if customer}
         <div class="d-flex">
           <Input placeholder="{customer.accountingCompanyPrivate}" disabled={true} className="me-1" style='height:44px'/>
-          <Dropdown items={items}/>
+          {#if $SettingsInterface.data.lookup}
+            <Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" />
+          {/if}
         </div>
         <div class="d-flex mt-2">
           <Button kind="secondary" text='Refreash Token' className='me-1' />

@@ -32,7 +32,8 @@ const SettingsMethods = {
     transactionFees: [],
     transactions: [],
     profiles: [],
-    notifications: {}
+    notifications: {},
+    lookup: {},
   }
 
 }
@@ -192,6 +193,19 @@ export class Settings {
     }
   }
 
+  getLookupData = async () => {
+
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POST("settingsGetLookupData");
+    if(response.ok){
+      let res =  await response.json();
+      _SettingsInterface.data.lookup = res;
+
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+    }
+  }
 }
 
 export class UserSettings {
