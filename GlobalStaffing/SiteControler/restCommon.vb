@@ -168,6 +168,10 @@ Public Class restCommon
             output.kycLevel = Math.Max(output.kycLevel, U.KYCBlockLevel)
             If output.kycLevel = 0 Then
                 output.kycApproved = U.KYCApproved
+                If Not U.KYCApproved Then
+                    Dim kyc = SessionBasket.KYC(U.KYCid)
+                    output.kycSubmitted = kyc.SubmitDate > kyc.ApproveDate AndAlso kyc.SubmitDate > kyc.RejectDate
+                End If
             End If
             output.uKycId = U.KYCid
             output.uid = U.ID

@@ -28,6 +28,7 @@
     Public Property uKycId As Integer
     Public Property uid As Integer
     Public Property cid As Integer
-    Public Property kycApproved As Integer
+    Public Property kycApproved As Boolean
+    Public Property kycSubmitted As Boolean
     Public Property loginStatus As eLoginStatus
 End Class
