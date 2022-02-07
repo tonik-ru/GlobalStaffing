@@ -314,7 +314,7 @@ Public Class Customer
             '                                                        End Function).ToList
             'End If
 
-            .IsMasterCustomer = Common.ConvertBoolean(R("masterCustomerID"))
+            .IsMasterCustomer = (R("masterCustomerID") = .ID)
             .NewProfilesCount = Common.ConvertInteger(R("newProfiles"))
             .AvgPayment = Common.ConvertDecimal(R("avgPayment"))
             .GiftCardCount = Common.ConvertInteger(R("giftCards"))
