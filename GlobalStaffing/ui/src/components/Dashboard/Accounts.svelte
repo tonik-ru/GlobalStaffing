@@ -171,9 +171,17 @@
                             scrollSensitivity: 150, // px, how near the mouse must be to an edge to start scrolling.
                             scrollSpeed: 200, // px
                             onEnd: () => {
-                                let ids = _sortable.toArray() || [];
-                                if(ids.length > 0){
-                                    core.sortAccounts(ids);
+                                // let ids = _sortable.toArray() || [];
+                                let ids = [];
+                                let children = _sortable.el.querySelectorAll("div[data-id]");
+                                if (children.length > 0) {
+                                    for (let c of children) {
+                                        ids.push(c.getAttribute("data-id"));
+                                    }
+                                    if(ids.length > 0){
+                                        core.sortAccounts(ids);
+                                    }
+
                                 }
                             }
                         });
@@ -557,13 +565,13 @@
                                                     </div>
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
-                                                        <span class="text-muted fs70 w100">Earned Interest</span>
+                                                        <span class="text-muted fs70 w100">Life-time Earnings</span>
                                                     </div>
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
                                                         <span class="text-muted fs70 w100">
                                                             Unpaid Interest
-                                                            {#if a.coins[0].investedUnpaidFiat == 0}
+                                                            {#if a.coins[0].investedUnpaidFiat > 0}
                                                                 <span class="db cb">Next Payout: {FormatString.Date(a.investedPaydate)}</span>
                                                             {/if}
                                                         </span>

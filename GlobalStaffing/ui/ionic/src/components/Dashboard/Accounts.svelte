@@ -543,7 +543,7 @@
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
                                                         <span class="text-muted fs70 w100">Unpaid Interest</span>
-                                                        {#if a.coins[0].investedUnpaidFiat == 0}
+                                                        {#if a.coins[0].investedUnpaidFiat > 0}
                                                             <span class="fs70">Next Payout: {FormatString.Date(a.investedPaydate)}</span>
                                                         {/if}
                                                     </div>
