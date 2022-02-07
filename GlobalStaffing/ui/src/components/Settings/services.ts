@@ -19,7 +19,8 @@ const SettingsMethods = {
   objects: {
       modalMessage : undefined,
       modalType : undefined,
-      openModal: false
+      openModal: false,
+      qburl: null,
   },
   data: {
     devices: [],
@@ -196,15 +197,25 @@ export class Settings {
   getLookupData = async () => {
 
     const _SettingsInterface = get(SettingsInterface);
+    let customer = _SettingsInterface.data.customer; // needed for getting QB url
     const response = await fetch.POST("settingsGetLookupData");
+    const QBresponse = await fetch.POSTJSON("saveCustomer", {getQBurl: true, customer });
+    
     if(response.ok){
       let res =  await response.json();
       _SettingsInterface.data.lookup = res;
-
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
     }
+
+    if(QBresponse.ok){
+      let res =  await QBresponse.json();
+      console.log(res)
+      _SettingsInterface.objects.qburl = res;
+    }
+    
+    updateStore.store = SettingsInterface;
+    updateStore.value = _SettingsInterface;
+    updateStore.update();
+
   }
 }
 
