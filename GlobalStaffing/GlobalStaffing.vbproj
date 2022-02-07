@@ -289,9 +289,8 @@
     <Content Include="ui\src\ContentTheme\1\favicon\ms-icon-310x310.png" />
     <Content Include="ui\src\ContentTheme\1\favicon\ms-icon-70x70.png" />
     <Content Include="ui\src\ContentTheme\1\header.txt" />
-    <Content Include="ui\src\ContentTheme\1\logo-alt.png" />
-    <Content Include="ui\src\ContentTheme\1\logo-color.png" />
     <Content Include="ui\src\ContentTheme\1\logo-icon.svg" />
+    <Content Include="ui\src\ContentTheme\1\logo-white.png" />
     <Content Include="ui\src\ContentTheme\1\logo.png" />
     <Content Include="ui\src\ContentTheme\1\privacy.htm" />
     <Content Include="ui\src\ContentTheme\1\terms.htm" />
@@ -325,8 +324,8 @@
     <Content Include="ui\src\ContentTheme\2\favicon\ms-icon-310x310.png" />
     <Content Include="ui\src\ContentTheme\2\favicon\ms-icon-70x70.png" />
     <Content Include="ui\src\ContentTheme\2\header.txt" />
-    <Content Include="ui\src\ContentTheme\2\logo-alt.png" />
     <Content Include="ui\src\ContentTheme\2\logo-icon.svg" />
+    <Content Include="ui\src\ContentTheme\2\logo-white.png" />
     <Content Include="ui\src\ContentTheme\2\logo.png" />
     <Content Include="ui\src\ContentTheme\2\privacy.htm" />
     <Content Include="ui\src\ContentTheme\2\terms.htm" />
@@ -360,8 +359,8 @@
     <Content Include="ui\src\ContentTheme\3\favicon\ms-icon-310x310.png" />
     <Content Include="ui\src\ContentTheme\3\favicon\ms-icon-70x70.png" />
     <Content Include="ui\src\ContentTheme\3\header.txt" />
-    <Content Include="ui\src\ContentTheme\3\logo-alt.png" />
     <Content Include="ui\src\ContentTheme\3\logo-icon.svg" />
+    <Content Include="ui\src\ContentTheme\3\logo-white.png" />
     <Content Include="ui\src\ContentTheme\3\logo.png" />
     <Content Include="ui\src\ContentTheme\3\privacy.htm" />
     <Content Include="ui\src\ContentTheme\3\terms.htm" />
@@ -395,8 +394,8 @@
     <Content Include="ui\src\ContentTheme\4\favicon\ms-icon-310x310.png" />
     <Content Include="ui\src\ContentTheme\4\favicon\ms-icon-70x70.png" />
     <Content Include="ui\src\ContentTheme\4\header.txt" />
-    <Content Include="ui\src\ContentTheme\4\logo-alt.png" />
     <Content Include="ui\src\ContentTheme\4\logo-icon.svg" />
+    <Content Include="ui\src\ContentTheme\4\logo-white.png" />
     <Content Include="ui\src\ContentTheme\4\logo.png" />
     <Content Include="ui\src\ContentTheme\4\privacy.htm" />
     <Content Include="ui\src\ContentTheme\4\terms.htm" />
@@ -430,8 +429,8 @@
     <Content Include="ui\src\ContentTheme\5\favicon\ms-icon-310x310.png" />
     <Content Include="ui\src\ContentTheme\5\favicon\ms-icon-70x70.png" />
     <Content Include="ui\src\ContentTheme\5\header.txt" />
-    <Content Include="ui\src\ContentTheme\5\logo-alt.png" />
     <Content Include="ui\src\ContentTheme\5\logo-icon.svg" />
+    <Content Include="ui\src\ContentTheme\5\logo-white.png" />
     <Content Include="ui\src\ContentTheme\5\logo.png" />
     <Content Include="ui\src\ContentTheme\5\privacy.htm" />
     <Content Include="ui\src\ContentTheme\5\terms.htm" />

@@ -113,8 +113,13 @@ export const loadState = async (query) => {
 		let account = get(accountInformation);
 		if (account.isLoggedIn) {
 			let kyc = new KYC;
-			await kyc.getKYC();
-			loginScreen("kyc"); // load KYC page (user forced kyc not a part of login)
+			let get = await kyc.getKYC();
+			if (get) {
+				loginScreen("kyc"); // load KYC page (user forced kyc not a part of login)
+			} else {
+				loginScreen("login");
+				loginState("login");
+			}
 		} else {
 			loginScreen("login");
 			loginState("login");
@@ -703,6 +708,11 @@ export class KYC {
 			const _LoginInterface = get(LoginInterface);
 			_LoginInterface.objects.loginObj = await res.json();
 			LoginInterface.update(value => value = _LoginInterface);
+			return true;
+		} else {
+			console.log(await res.json())
+			debugger
+			return false;
 		}
 		
 	}

@@ -2710,6 +2710,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    ========================================================================== */
 @media (min-width:992px) {
 
+    body {overflow-y: scroll;}
     .dAlignLeft { text-align: left; }
     .dAlignCenter, .btn.dAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
     .dAlignRight, .btn.dAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }

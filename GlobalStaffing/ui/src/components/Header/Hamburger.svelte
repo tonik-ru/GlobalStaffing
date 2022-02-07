@@ -52,7 +52,7 @@ onMount(async ()=> {
 </div>
 
 {#if active && modalComponent && menus}
-    <svelte:component this={modalComponent} bind:open={active} width=700 kind="crystal" message singleAction >
+    <svelte:component this={modalComponent} bind:open={active} width=700 kind="crystal" message singleAction on:close={()=> hamburgerActive = false}>
         <div class="">
             <Device type="mobile">
                 <div class="mt-3 mb-4 d-flex justify-content-between align-items-center bg-lightgrey b-r p-3 gap-2 flex-row">

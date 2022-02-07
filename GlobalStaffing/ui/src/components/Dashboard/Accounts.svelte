@@ -254,13 +254,13 @@
 
 {#if $AccountsInterface.objects.accounts.length > 0}
     <!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
-    <div class="d-flex flex-row align-items-center mb-{$device.mobile ? "4" : "3"} gap-3" class:dashSettings={dashSettings}>
+    <div class="dash_hdr_w d-flex flex-row align-items-center mb-{$device.mobile ? "4" : "3"} gap-3" class:dashSettings={dashSettings}>
 
         <Device type="desktop,tablet">
             <div class="d-flex flex-column flex-wrap">
                 <h5 class:mb0={anyFilter}>My Accounts</h5>
                 {#if anyFilter}
-                    <div class="fs80 d-flex flex-row flex-wrap gap-1 align-items-center mt-1">
+                <div class="dash_bc_w fs80 d-flex flex-row flex-wrap gap-1 align-items-center mt-1" in:scale="{{duration:200, start: 0.8}}">
                         <span class="text-muted">Showing:</span>
                         {#if filterChecking}
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterChecking = !filterChecking; checkFiltering()}}">
@@ -318,7 +318,7 @@
             </div>
             <div class="ms-auto text-end">
                 <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-                <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
+                <span class="db text-muted fs70 w100 lh-1 nowrap">Total Available Balance</span>
             </div>
         </Device>
 
@@ -326,7 +326,7 @@
             <Device type="mobile">
                 <div class="d-flex flex-column justify-content-center align-items-start">
                     <span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-                    <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
+                    <span class="db text-muted fs70 w100 lh-1 nowrap">Total Available Balance</span>
                 </div>
             </Device>
             <div class="d-flex flex-row gap-2">
@@ -710,12 +710,18 @@
     .mw_wrp.active .mw_exp {position: relative;}
     .mw_wrp.active .mw_exp:after {content:""; display:block; width:80px; height:3px; border-radius:10px; background: #d2d6e3; position:absolute; bottom:-2px; left:calc(50% - 40px);}
 
+    /* DESKTOP AND TABLET */
     @media (min-width: 768px) {
         .mw_wrp:not(.active) {transition:all 0.2s ease;}
         .mw_wrp:not(.active):hover {padding-top:9px; }
         .mw_wrp:hover .mw_exp {color:var(--color-primary); }
     }
+    /* DESKTOP */
+    @media (min-width: 992px) {
+        .dash_hdr_w {min-height:50px;}
+    }
 
+    /* MOBILE ONLY */
      @media (max-width: 767px) {
          .mw_wrp.active {padding:20px 10px 10px;}
      }
