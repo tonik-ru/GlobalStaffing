@@ -489,7 +489,7 @@ function requestAjaxRemoveUrl() {
     return action
 }
 
-function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
+async function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
     loading ? loading.classList.add("visible") : void 0;
     var el = "";
     if (element) {
@@ -507,6 +507,10 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
     var popSize = 600;
     if (size != undefined && size != null) {
         popSize = size;
+    }
+
+    if (id && id.startsWith("wire")) {
+        await postAjax("/api/Site/createWyreUser", {}, function (data) { });
     }
 
     if (el != "") {
@@ -564,7 +568,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
         title = customTitle;
     }
 
-    postAjax("/api/Site/" + requestAjaxEditUrl(), { id: id, cloneFromId: cloneFromId }, function (data) {
+    await postAjax("/api/Site/" + requestAjaxEditUrl(), { id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         let d = data;
         var error = "";

@@ -20,6 +20,7 @@ export const accountInformation = derived(sessionSettings, $sessionSettings => {
     }
     return newObj;
 });
+export const approvals = derived(sessionSettings, $sessionSettings => $sessionSettings.approvals);
 export const tokenDate = derived(sessionSettings, $sessionSettings => $sessionSettings.tokenDt);
 export const themeID = derived(sessionSettings, $sessionSettings => $sessionSettings.theme);
 export const dictVersion = derived(sessionSettings, $sessionSettings => $sessionSettings.dictDt);

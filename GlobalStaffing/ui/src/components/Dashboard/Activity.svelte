@@ -101,7 +101,7 @@
                                     </span>
                                 </div>
                                 <span class="fs90 t-6 ms-auto flex-1 text-end"
-                                    data-tip={p.confirmStatus == 3 || p.lastError ? p.confirmStatus == 3 && !p.lastError ? "Cancelled" : p.lastError ? p.lastError : "Error Occurred" : undefined}
+                                    data-tip={p.confirmStatus == 3 || (p.lastError && p.confirmStatus != 2) ? p.confirmStatus == 3 && !p.lastError ? "Cancelled" : p.lastError ? p.lastError : "Error Occurred" : undefined}
                                     class:c-p={p.confirmStatus == 3 || p.lastError}
                                     >
                                     
@@ -109,9 +109,11 @@
                                         <span>
                                             {p.outgoing ? "-" : ""}{FormatString.Currency(p.toAmountFiat)}
                                         </span>
-                                        {#if p.confirmStatus == 3 || p.lastError}
+                                        {#if p.lastError && p.confirmStatus != 2 }
                                             <!-- if transaction cancelled-->
                                             <SvgIcon icon="warning-red" size="xxxs" />
+                                        {:else if p.confirmStatus == 3}
+                                            <SvgIcon icon="warning-black" className="text-warning" size="xxxs" />
                                         {/if}
                                     </span>
                                 </span>

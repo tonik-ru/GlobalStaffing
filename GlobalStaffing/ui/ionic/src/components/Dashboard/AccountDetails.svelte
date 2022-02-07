@@ -126,7 +126,7 @@
         <!-- NFT COLLECTION -->
         {#if data && data.nfts && data.nfts.length > 0}
             <div class="nftCollection mt-4 p-4 p-md-0">
-                <h6 class="mb-2">NFT Collection</h6>
+                <h6 class="mb-2">Assets Collection</h6>
 
                 <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
                     <Device type="desktop,tablet">

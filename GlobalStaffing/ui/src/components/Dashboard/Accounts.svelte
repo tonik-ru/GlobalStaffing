@@ -533,11 +533,11 @@
                                                 {text: "Edit Account", value: a.id, onClick: () => editAccount(a)}
                                             ]}/>
                                         {/if}
-                                        {#if a.subAccounts && a.subAccounts.length > 0 && !dashSettings}
+                                        <!-- {#if a.subAccounts && a.subAccounts.length > 0 && !dashSettings}
                                             <div class="b">
                                                 <SvgIcon icon="arrow-down" size="xxs" className="ms-auto ns ni transitionAll02 {a.showSubAccounts ? "r180" : ""}" />
                                             </div>
-                                        {/if}
+                                        {/if} -->
                                     </div>
                                 </div>
 

@@ -1,7 +1,8 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import {Notifications} from './services';
-	import {Link, SvgIcon} from '../../services/elements'
+	import {Link, SvgIcon} from '../../services/elements';
+	import {approvals} from '../../services/utilities/stores';
 
 	let core_notify = new Notifications;
 	let notifications;
@@ -13,29 +14,40 @@
 		
 		console.log(notifications)
 
-		if (notifications.kycNeeded) {
-			actionLink = () => {
-				window.location.replace("/login?getKYC")
-			}
-		}
 	});
 
 </script>
 
 {#if notifications}
 	<div class="topNotice">
-		<Link className="tn_msg d-flex flex-row justify-content-center align-items-center gap-3 td-n" kind="white" onClick={actionLink}>
-			<span class="d-flex flex-column lh-1">
-				{#if notifications.kycNeeded}
-					<span class="t-6 mb-1 fs110"><SvgIcon icon="warning-black" size={13} /> Action Required</span>
-					<span class="fs100">Please fill the KYC form before continuing using your account.</span>
-				{/if}
-			</span>
-			<span class="btn btn-default btn-xs">Open KYC</span>
-		</Link>
+		<div class="container">
+			{#if $approvals && $approvals.length > 0}
+				<Link className="tn_msg d-flex flex-row justify-content-between align-items-center gap-2 td-n c-p b-r" kind="white" onClick={()=> window["approveRules"]()}>
+					<span class="d-flex flex-row align-items-center gap-2 lh-1">
+						<span class="t-6 d-flex flex-row align-items-center gap-2"><SvgIcon icon="flag" size={14} /> Approval{$approvals.length > 1 ? "s":""} Pending:</span>
+						<span class="">{$approvals.length} pending transaction{$approvals.length > 1 ? "s":""} require{$approvals.length == 1 ? "s":""} your approval.</span>
+					</span>
+					<SvgIcon icon="arrow-right" size={13} />
+				</Link>
+			{/if}
+			{#if notifications.kycNeeded}
+				<Link className="tn_msg d-flex flex-row justify-content-between align-items-center gap-2 td-n c-p b-r" kind="white" onClick={()=> window.location.replace("/login?getKYC")}>
+					<span class="d-flex flex-row align-items-center gap-2 lh-1">
+						<span class="t-6 d-flex flex-row align-items-center gap-2"><SvgIcon icon="warning-black" size={14} /> Action Required:</span>
+						<span class="">Please fill the KYC form before continuing using your account.</span>
+					</span>
+					<SvgIcon icon="arrow-right" size={13} />
+				</Link>
+			{/if}
+		</div>
 	</div>
 {/if}
 
 <style>
 	:global(body > form > .topNotice) {display: none;}  /* hides asp.net topnotice, remove once moved fully into svelte */
+
+	.topNotice { background: #5130ca; padding:4px 0;}
+	:global(.tn_msg) {background: #2F1493; padding:12px 15px;}
+	:global(.tn_msg:not(:first-of-type)) {margin-top:3px;}
+	:global(.tn_msg:hover) {opacity: 0.9;}
 </style>
