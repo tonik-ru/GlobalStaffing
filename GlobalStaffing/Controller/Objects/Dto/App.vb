@@ -13,6 +13,7 @@
     Public Property network As String
     Public Property plaidID As Integer
     Public Property cardExternalID As String
+    Public Property wyreUserID As String
     Public Property autoReplenish As Boolean
     Public Property autoReplinishMinTrigger As Decimal
     Public Property autoReplinishAmount As Decimal
@@ -56,6 +57,7 @@
         autoReplinishAmount = Common.ConvertDecimal(R("autoReplinishAmount"))
         plaidID = Common.ConvertInteger(R("plaidID"))
         cardExternalID = Common.ConvertString(R("cardExternalID"))
+        wyreUserID = Common.ConvertString(R("wyreUserID"))
         recreateInterval = Common.ConvertInteger(R("recreateInterval"))
         groupID = Common.ConvertInteger(R("groupID"))
         clearGas = Common.ConvertInteger(R("clearGas"))

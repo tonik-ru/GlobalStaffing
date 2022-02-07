@@ -1377,6 +1377,7 @@ Public Class siteAccounts
         Dim cboClearGas = Val(ReqParams("cboClearGas"))
         Dim txtTag As String = Common.ConvertString(ReqParams("txtTag"))
         Dim cardExternalID As String = ""
+        Dim wyreUserID As String = ReqParams("wyreUserID")
         Dim groupID As Object = DBNull.Value
         Dim clearSecretKey As Boolean = False
 
@@ -1563,6 +1564,7 @@ Public Class siteAccounts
             End If
             If BankName.Trim <> "" Then params.Add(New SqlParameter("@BankName", BankName))
             If network <> "" Then params.Add(New SqlParameter("@network", network))
+            If wyreUserID <> "" Then params.Add(New SqlParameter("@wyreUserID", wyreUserID))
 
             If mode = "debit" Then
                 If cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", cardExternalID))

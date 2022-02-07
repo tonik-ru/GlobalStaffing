@@ -5,4 +5,5 @@
     NftDeposit = 3
     NftStorage = 4
     SubApp = 5
+    SystemAccount = 6
 End Enum

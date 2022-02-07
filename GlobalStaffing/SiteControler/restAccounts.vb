@@ -427,6 +427,7 @@ Public Class restAccounts
             End If
             If app.bankName.Trim <> "" Then params.Add(New SqlParameter("@BankName", app.bankName))
             If app.network <> "" Then params.Add(New SqlParameter("@network", app.network))
+            If app.wyreUserID <> "" Then params.Add(New SqlParameter("@wyreUserID", app.wyreUserID))
 
             Select Case app.type
                 Case eAppType.DebitCard
@@ -542,6 +543,108 @@ Public Class restAccounts
         output.app = If(app.status <> eStatus.Deleted, app, Nothing)
         Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function CreateWyreUser(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim ActiveUser As User = SessionBasket.CurrentVisitor.User
+
+        If SessionBasket.CurrentVisitor.User.ID <> ActiveCustomer.MasterUserID Then
+            Throw New gsException("Only account owner is able to create withdraw link")
+        End If
+
+        Dim rows = SessionBasket.Apps.Select("exchangeID in (3) and isnull(bankName,'') = ''")
+        If rows.Count = 0 Then
+            'no sendwyre app found. need to be created
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            Dim DT As DataTable
+            params.Add(New SqlParameter("@userID", ActiveUser.ID))
+            DT = DB.ExecuteDT(CN, "spGetGenericWyreApp", params.ToArray)
+
+            If DT.Rows.Count > 0 Then
+                rows = DT.Select("appID > 0 and customerID = " & ActiveCustomer.ID)
+                If rows.Count = 0 Then
+                    'current customer doesn't have wyre user and must be added
+
+                    rows = DT.Select("appID > 0")
+                    If rows.Count > 0 Then
+                        'wyre user app already exists in another customer.  reuse the app
+                        params.Clear()
+                        params.Add(New SqlParameter("@id", -1))
+                        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                        params.Add(New SqlParameter("@groupID", 0))
+                        params.Add(New SqlParameter("@name", "Generic Wire"))
+                        params.Add(New SqlParameter("@updateBy", ActiveUser.ID))
+                        params.Add(New SqlParameter("@ExchangeID", ExchangeService.Exchange.SendWyre))
+                        params.Add(New SqlParameter("@APIKey", rows(0)("apiKey")))
+                        params.Add(New SqlParameter("@SecretKeyID", rows(0)("secretKeyID")))
+                        params.Add(New SqlParameter("@wyreUserID", rows(0)("wyreUserID")))
+                        params.Add(New SqlParameter("@locked", 1))
+                        params.Add(New SqlParameter("@lockedType", eAppLockType.SystemAccount))
+
+                        DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                    Else
+                        'user never had wyre user. create new
+                        Dim kyc = SessionBasket.KYC(ActiveUser.ID)
+
+                        Dim apiKey As String = ConfigurationManager.AppSettings("MasterWyreApiKey")
+                        Dim apiSecret As String = ConfigurationManager.AppSettings("MasterWyreApiSecret")
+                        Dim apiEnv As String = ConfigurationManager.AppSettings("MasterWyreEnv")
+                        Dim client = New WyreApi.ApiClient(apiKey, apiSecret, If(apiEnv = 0, WyreApi.Model.ApiEnvironment.Sandbox, WyreApi.Model.ApiEnvironment.Production))
+                        Dim req = New WyreApi.Model.CreateUserRequest With {
+                            .Blockchains = New List(Of String) From {"BTC", "ETH"},
+                            .Scopes = New List(Of String) From {"TRANSFER"},
+                            .Immediate = False,
+                            .Fields = New WyreApi.Model.UserFieldsList From {
+                                {"firstName", ActiveUser.Fname},
+                                {"lastName", ActiveUser.Lname},
+                                {"cellphone", ActiveUser.PhoneCountryCode & ActiveUser.Mobile},
+                                {"email", ActiveUser.Email},
+                                {"dateOfBirth", kyc.Dob.ToString("yyyy-MM-dd")}
+                            }
+                        }
+
+                        Dim resp = client.CreateUser(req).GetAwaiter.GetResult
+                        Dim wyreUserId = resp.Id
+
+                        Dim vault As New DataManager(Nothing) With {
+                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                        Dim temp As IStorageKey = vault.AddString(apiSecret)
+                        Dim secretKeyID = temp.EncodedKey
+
+                        params.Clear()
+                        params.Add(New SqlParameter("@id", -1))
+                        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                        params.Add(New SqlParameter("@groupID", 0))
+                        params.Add(New SqlParameter("@name", "Generic Wire"))
+                        params.Add(New SqlParameter("@updateBy", ActiveUser.ID))
+                        params.Add(New SqlParameter("@ExchangeID", ExchangeService.Exchange.SendWyre))
+                        params.Add(New SqlParameter("@APIKey", apiKey))
+                        params.Add(New SqlParameter("@SecretKeyID", secretKeyID))
+                        params.Add(New SqlParameter("@wyreUserID", wyreUserId))
+                        params.Add(New SqlParameter("@locked", 1))
+                        params.Add(New SqlParameter("@lockedType", eAppLockType.SystemAccount))
+
+                        DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                        Dim Appid = DT.Rows(0).Item("id")
+                    End If
+
+                    SessionBasket.Profiles = Nothing
+                    SessionBasket.DepositSchedule = Nothing
+                    SessionBasket.Apps = Nothing
+                End If
+            Else
+                Throw New gsException("Only account owner with approved KYC is able to create withdraw link")
+            End If
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
 

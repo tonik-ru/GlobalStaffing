@@ -395,6 +395,12 @@ Public Class SiteController
     Public Function saveAccountSortOrder(<FromBody> req As SaveAccountSortOrderInput) As HttpResponseMessage
         Return restAccounts.SaveAccountSortOrder(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function createWyreUser() As HttpResponseMessage
+        Return restAccounts.CreateWyreUser(Request)
+    End Function
+
 
 
 #End Region

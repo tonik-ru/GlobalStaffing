@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1637,6 +1634,10 @@
     <ProjectReference Include="..\SumSub\SumSub.csproj">
       <Project>{c20c2127-1562-440d-bdeb-8f996b204efc}</Project>
       <Name>SumSub</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\WyreApi\WyreApi.csproj">
+      <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>
+      <Name>WyreApi</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
