@@ -9,6 +9,7 @@ a {text-decoration: none; color: var(--link-color);}
 a:hover { color: var(--link-hover-color);}
 a.bbLink:hover {text-decoration: underline;}
 
+.bba-primary {color:var(--bba-primary) !important;}
 .text-default { color: var(--text-color) !important; }
 .text-white { color: white !important; }
 .text-primary { color:var(--color-primary) !important;}
@@ -526,9 +527,15 @@ img.img-40 { width:40px !important; height:40px !important;}
 .z10 { z-index:10;}
 
 /* colors */
-.h-primary:hover .muted {color:white; }
-.h-primary:hover .btn-primary {background: var(--bg-primary-hover); }
+.h-primary:hover, .h-primary.active  { background: var(--bg-primary) !important; color: var(--bg-primary-text) !important; }
+.h-primary:hover .muted {color:var(--bg-primary-text) !important; }
+.h-primary:hover .btn-primary {background: var(--bg-primary-hover) !important; color:var(--bg-primary-hover-text) !important;}
 .h-primary:hover svg {fill:var(--bg-primary-text) !important;}
+
+.bba-h-primary:hover, .bba-h-primary.active  { background: var(--bba-primary) !important; color: var(--bba-primary-text) !important; }
+.bba-h-primary:hover .muted {color:var(--bba-primary-text) !important; }
+.bba-h-primary:hover .btn-primary {background: var(--bba-primary-hover) !important; color:var(--bba-primary-hover-text) !important;}
+.bba-h-primary:hover svg {fill:var(--bba-primary-text) !important;}
 
 /* backgrounds */
 .bg-white { background: var(--bg-white) !important; }
@@ -540,6 +547,14 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bg-success-text { color:var(--bg-success-text);}
 body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !important; }/* adds in webapp_low */ 
 [data-theme="dark"] body .bg-blur, [data-theme="dark"] body .bg-blur-light {background:rgb(20 19 27 / 93%) !important}
+
+/* context menu */
+.gs_cm_item, .gs_cm_item > a, .gs_cm_ni, .gs_cm_title { color: var(--text-color) !important; }
+.gs_cm_item.active { color: var(--bba-primary) !important; }
+.gs_cm_item.text-danger { color: var(--color-danger) !important; }
+.gs_cm_item.focus { outline: 2px solid #91b99a; background: #eff5ef; }
+
+
 
 /* DARK MODE */
 
@@ -605,7 +620,8 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .focus-z3:focus {z-index: 3;}
 
 /* BTN */
-.btn-glow { box-shadow: 0 4px 14px rgba(71,138,213,0.48); }
+.btn-glow { box-shadow: var(--btn-glow); }
+.btn-glow:hover {box-shadow: none;}
 .btn-glow-soft { box-shadow: 0 4px 14px rgba(71,138,213,0.20); }
 .btn.black.wire { color: black; border: 2px solid black; background: none; }
 html.no-touch .btn.black.wire:hover { background: black; border-color: black; color: white; }
@@ -1247,6 +1263,16 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .switch_tabs > a[disabled] { opacity: 0.5; pointer-events: none; }
 html.no-touch .switch_tabs > a:hover, .switch_tabs > a.active, html.no-touch .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { font-weight: 600; }
 body.notReady .switch_tabs > a { border-color: transparent !important; }
+
+.switch_tabs > a, .switch_tab_sub_mobTitle { color: #515b6c !important; }
+body.notReady .switch_tabs:not(.side) > a { border-color: transparent !important; color: var(--text-color) !important; }
+.switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { border-color: var(--color-primary); color: var(--color-primary); }
+.switch_tabs.side > a.active:after {border-left-color:var(--bg-primary) !important;}
+.switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab { color: #13171E !important; }
+.switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab.active, .switch_tab_box.active > .switch_tab_sub_mobTitle { color: var(--color-primary) !important; }
+
+.switch_tabs.buttons > a { background: white; border: 1px solid #c9d0e4; color: #6c7696; }
+.switch_tabs.buttons > a.active { background: #F6F9FF; border-color: #7D9EEF; color: #4366BE; }
 
 .switch_tabs.buttons > a { padding: 20px; border-radius: 5px; font-size: 14px; margin: 0 2px; font-weight: 600; }
 

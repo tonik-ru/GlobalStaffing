@@ -220,9 +220,9 @@
 	.bbMenu > a {font-size:14px;position:relative;}
 	.bbMenu > a[data-id] {margin-right:25px;}
 	.bbMenu > a[data-id]:after {content:""; position:absolute; top:calc(50% - 6px); right:-22px; display:block; width:12px; height:12px; transition:all 0.2s ease; background-color: var(--text-color); -webkit-mask-image: url(/ui/src/content/icons/arrow-down.svg);mask-image: url(/ui/src/content/icons/arrow-down.svg);}
-	.bbMenu > a[data-id]:hover:after, .bbMenu > a[data-id].active:after {background-color: var(--color-primary); transform:rotate(180deg);}
+	.bbMenu > a[data-id]:hover:after, .bbMenu > a[data-id].active:after {background-color: var(--link-color); transform:rotate(180deg);}
 	#bbHeader header.sticky .bbMenu > a {font-size: 14px;}
-	.bbMenu a:hover, .bbMenu a.active {color:var(--color-primary);}
+	.bbMenu a:hover, .bbMenu a.active {color:var(--link-color);}
 
 	.bbSubMenu {margin-top:40px; transition:left 0.15s ease; min-width:150px;}
 	.bbSubMenu a {display:block; padding:5px; white-space: nowrap; word-break:keep-all;}

@@ -9,6 +9,10 @@
 */
 
 :root {
+    --bba-primary: #1c60d6;
+    --bba-primary-text: white;
+    --bba-primary-hover: #1c407b;
+    --bba-primary-hover-text: white;
     --text-color: #13171E;
     --text-muted: #6A768B;
     --text-muted-light: #a3acbd;
@@ -65,6 +69,7 @@
     --border-color-dark :#9aa1a9;
     --border-color-dark-hover :#5d6773;
     --border-radius: 5px;
+    --btn-glow: 0 4px 14px rgb(228 202 94 / 48%);
 } 
 
 [data-theme="dark"] {
@@ -86,7 +91,6 @@ body { background: #fbfbfb; font-size: 14px; color: #13171E; transition:backgrou
 .modRadioCards > input[type="radio"]:checked + label { border-color: #f5d432; }
 
 /* states */
-.h-primary:hover, .h-primary.active  { background: #FFD527 !important; color: #191727 !important; }
 .switch_tabs.mobDDActive .h-primary:hover, .switch_tabs.mobDDActive .h-primary.active {background: none !important;}
 .h-primary-fill:hover {fill:#FFD527 !important; color:#FFD527 !important;}
 
@@ -113,12 +117,6 @@ body.accver { background: linear-gradient(153deg, #242134 0%, #0f0d1b 100%); }
 .form_verify > h4 { background: #f5f6f9; background: linear-gradient(133deg, #fbfbfb 0%, #f6f7f9 100%); border: 1px solid #e4e7f7;}
 .form_verify.active > h4 { color: #fff; background: rgb(38,76,229); background: linear-gradient(153deg, rgb(79, 114, 255) 0%, rgb(111, 103, 232) 100%); border-bottom: 1px solid #2256b5; }
 
-/* context menu */
-.gs_cm_item, .gs_cm_item > a, .gs_cm_ni, .gs_cm_title { color: #13171E !important; }
-.gs_cm_item.active { color: #FFD527 !important; }
-.gs_cm_item.text-danger { color: #dc3545 !important; }
-.gs_cm_item.focus { outline: 2px solid #f5d432; background: #eff5ef; }
-
 /* data styles */
 /*grid*/
 .grid_regular table th, table.styled th { border-top: 1px solid #dfe2ef; border-bottom: 1px solid #dfe2ef; background: #f7f8fa; color: #6a7286; }
@@ -135,16 +133,7 @@ table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1p
 /* gift cards */
 .divCards .gcBox:hover, .divCards .gcBox.active { border-color: #f5d432; }
 
-/* SWITCH TABS */
-.switch_tabs  a, .switch_tab_sub_mobTitle { color: #515b6c !important; }
-body.notReady .switch_tabs:not(.side) > a  { border-color: transparent !important; color: #13171E !important; }
-.switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { border-color: #FFD527; color: #FFD527; }
-.switch_tabs.side > a.active:after {border-left-color: #FFD527;}
-.switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab { color: #13171E !important; }
-.switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab.active, .switch_tab_box.active > .switch_tab_sub_mobTitle { color: #FFD527 !important; }
 
-.switch_tabs.buttons > a { background: white; border: 1px solid #c9d0e4; color: #6c7696; }
-.switch_tabs.buttons > a.active { background: #F6F9FF; border-color: #7D9EEF; color: #4366BE; }
 
 /* login */
 .btn.signup_btn { background: White !important; border-color: white !important; color: #FFD527 !important; box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.09); }

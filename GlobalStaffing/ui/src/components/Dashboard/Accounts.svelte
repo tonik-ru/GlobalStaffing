@@ -462,7 +462,7 @@
                                         {#if !accountSmallList}
                                             <span class="{!dashSettings ? "fs80" : "fs70"} text-muted acc_typename lh-1" class:mb-1={a.isBB}>
                                                 {#if a.isBB}
-                                                    <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r h-primary" style="top:-1px"><SvgIcon icon="bolt" className="text-primary bbCoinBolt" />BB</span>
+                                                    <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
                                                 {/if}
                                                 {#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != "connector"}
                                                 {a.coins[0].coinCode}

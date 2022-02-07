@@ -19,6 +19,6 @@
     {:else if status ==5}
         <SvgIcon icon="warning-black" size="xxxs" className="text-danger" text="Partially Paid (Expired)" />
     {:else if status ==6}
-        <SvgIcon icon="animated-loader" size="xxxs" className="text-primary" text="Waiting Payment" />
+        <SvgIcon icon="animated-loader" size="xxxs" className="bba-primary" text="Waiting Payment" />
     {/if}
 </span>
