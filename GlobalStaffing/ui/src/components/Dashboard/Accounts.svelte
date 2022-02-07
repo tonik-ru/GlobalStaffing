@@ -608,7 +608,7 @@
                                                 </div>
 
                                                 <div class="d-flex flex-row align-items-center gap-3">
-                                                    <div class="d-flex flex-column align-items-center justify-content-end">
+                                                    <div class="d-flex flex-column align-items-end justify-content-center">
                                                             <span class="fs100 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
                                                             <span class="fs90 lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
                                                     </div>
