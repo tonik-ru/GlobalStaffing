@@ -14,6 +14,7 @@ const SettingsMethods = {
     saveReplenish: false,
     resetQbCache: false,
     saveSuccess: false,
+    payeesRestrict: false,
   },
   objects: {
       modalMessage : undefined,
@@ -343,6 +344,19 @@ export class UserSettings {
     if(response.ok) {
       let res = await response.json();
       _SettingsInterface.data.profiles = res;
+
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+    }
+  }
+
+  saveUserProfiles = async (userID, ids) => {
+    const _SettingsInterface = get(SettingsInterface);
+
+    const response = await fetch.POST("saveUserProfiles", {userID, ids})
+    if(response.ok) {
+      _SettingsInterface.states.payeesRestrict = true;
 
       updateStore.store = SettingsInterface;
       updateStore.value = _SettingsInterface;

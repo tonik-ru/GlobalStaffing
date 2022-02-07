@@ -28,6 +28,8 @@
   let authObject = {};
   let modalName;
   let modalTitle = '';
+  let userObject;
+  let profileIds;
 
   let expires = [
     {value: '15', text: '15 min'},
@@ -74,6 +76,7 @@
   }
 
   const editUser = (user) => {
+    userObject = user;
     openModal = true;
     modalName = 'EditUserModal';
     modalTitle = 'Edit User';
@@ -99,6 +102,7 @@
     formData.id = null;
     modalName = '';
     needAuthCheck = false;
+    userObject = null;
   }
 
   const changePassword = (user) => {
@@ -108,6 +112,7 @@
   }
 
   const restrictPayees = async (user) => {
+    userObject = user;
     await coreSettings.getUserProfiles(user.id);
     openModal = true;
     modalName = 'RestrictPayeesModal';
@@ -126,7 +131,10 @@
     else if(modalName === 'PasswordChangeModal') {
       await coreSettings.changePassword(formData);
     } else if(modalName === 'RestrictPayeesModal') {
-      // await coreSettings.restrictPayees(formData);
+      console.log(profileIds);
+      if(profileIds != null || profileIds != undefined) {
+        await coreSettings.saveUserProfiles(userObject.id, profileIds);
+      }
     }
     // openModal = false;
     await coreSettings.getUsers();
@@ -154,6 +162,7 @@
       return;
     }
   }
+
 
   const submitAuthCheck = async () => {
     if(removeUser){
@@ -257,7 +266,7 @@
         <EditUserModal bind:expires bind:formData />
       {/if}
       {#if modalName == 'RestrictPayeesModal'}
-        <RestrictPayeesModal profiles={$SettingsInterface.data.profiles} />
+        <RestrictPayeesModal profiles={$SettingsInterface.data.profiles} bind:ids={profileIds} />
       {/if}
       {#if modalName == 'PasswordChangeModal'}
         <PasswordChangeModal/>
@@ -279,6 +288,11 @@
 
   {#if $SettingsInterface.states.userInvite && singleModalMessage}
     <ModalHandler title="User Invite" type="Modal" kind="success" on:close={() => {singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.userInvite} text={singleModalMessage}/>
+      
+  {/if}
+
+  {#if $SettingsInterface.states.payeesRestrict && singleModalMessage}
+    <ModalHandler title="Restrict Payees" type="Modal" kind="success" on:close={() => {singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.payeesRestrict} text={singleModalMessage}/>
       
   {/if}
 

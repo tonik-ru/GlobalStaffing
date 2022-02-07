@@ -4,6 +4,7 @@
   import { onDestroy, onMount } from 'svelte';
 
   export let profiles = [];
+  export let ids = '';
 
   onMount(() => {
     let scrollBarDOM = document.querySelector('#my-scrollbar');
@@ -20,6 +21,13 @@
       Scrollbar.destroy();
   });
 
+  $: {
+    // first check if that profile is selected
+    ids = profiles.filter(item => item.selected == true );
+    // then getting only selected profiles ids
+    ids = ids.map(item => item.id).toString();
+  }
+
 </script>
 
   <div class="scroll-content maxH_4 overflow-hidden" id='my-scrollbar'>
@@ -35,7 +43,7 @@
         {#if profiles.length}
           {#each profiles as profile}
             <tr>
-              <td><Checkbox className=''/></td>
+              <td><Checkbox on:checked={() => profile.selected = !profile.selected} /></td>
               <td>{profile.name}</td>
               <td>{profile.type}</td>
             </tr>

@@ -19,7 +19,7 @@
 
   const handleAuthCheck = async (res) => {
     var hasAuthCheck = Object.keys(res.authentication).some(k => res.authentication[k]);
-    console.log(hasAuthCheck)
+
     if(hasAuthCheck){
       authObject = res.authentication;
       openModal = true;
