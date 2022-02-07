@@ -506,9 +506,9 @@
 
 
                                 <!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
-                                <div class="d-flex acc_tr flex-row gap-3 align-self-stretch align-items-center">
+                                <div class="d-flex acc_tr flex-row gap-{!dashSettings ? "3" : "2"} align-self-stretch align-items-center">
                                     <div class="d-flex flex-column align-items-end flex-wrap acc_balance gap-1 ms-auto nowrap text-end">
-                                        <span class="fs125 t-6 p0 m0 lh-1">{FormatString.Currency(a.balanceFiat)}</span>
+                                        <span class="fs125 t-6 p0 m0 lh-1" class:fs100={dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
                                         {#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != "USDC" && a.coins[0].coinCode != "USDT"}
                                             <span class="lh-1">{a.coins[0].balanceCoin + " " + a.coins[0].coinCode}</span>
                                         {/if}
@@ -517,9 +517,7 @@
                                     <!-- ACCOUNT OPTIONS AND SETTINGS-->
                                     <div class="ms-auto nowrap d-flex align-self-stretch align-items-center">
                                         <div class="ms-auto nowrap" class:dn-i={!dashSettings} class:ps-2={accountSmallList}>
-                                            {#if a.typeAccount != "checkingaccount" && a.typeAccount != "rewardsaccount"}
-                                                <Link onClick={()=>core.favoriteAccount(a)} icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted" tooltip="{a.favorite ? "Remove from" : "Add to"} favorites" />
-                                            {/if}
+                                            <Link onClick={()=>core.favoriteAccount(a)} icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted {a.typeAccount == "checkingaccount" || a.typeAccount == "rewardsaccount" ? "invisible" : ""}" tooltip="{a.favorite ? "Remove from" : "Add to"} favorites" />
                                             <SvgIcon icon="braille" className="text-muted" size="xxxxs" />
                                         </div>
                                     
