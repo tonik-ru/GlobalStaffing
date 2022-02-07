@@ -5,36 +5,26 @@ import {Settings, SettingsInterface} from './services';
 
 let coreSettings = new Settings;
 
-let NotifyPaymentSMS = null;
-let NotifyPaymentEmail = null;
-let NotifyPaymentCompleteSMS = null;
-let NotifyPaymentCompleteEmail = null;
-let NotifyIncomeSMS = null;
-let NotifyIncomeEmail = null;
-let NotifyNewPayeeSMS = null;
-let NotifyNewPayeeEmail = null;
-let NewUserSignInSMS = null;
-
-let openModal = false;
+let notifyObj = {
+  NotifyPaymentSMS: null,
+  NotifyPaymentEmail: null,
+  NotifyPaymentCompleteSMS: null,
+  NotifyPaymentCompleteEmail: null,
+  NotifyIncomeSMS: null,
+  NotifyIncomeEmail: null,
+  NotifyNewPayeeSMS: null,
+  NotifyNewPayeeEmail: null,
+  NewUserSignInSMS: null
+};
 
 const saveNotifications = async () => {
-  let notifyObj = {
-    NotifyPaymentSMS,
-    NotifyPaymentEmail,
-    NotifyPaymentCompleteSMS,
-    NotifyPaymentCompleteEmail,
-    NotifyIncomeSMS,
-    NotifyIncomeEmail,
-    NotifyNewPayeeSMS,
-    NotifyNewPayeeEmail,
-    NewUserSignInSMS
-  }
-  
   await coreSettings.saveNotifications(notifyObj);
-  // openModal = true;
+
 }
+
 onMount(async() => {
   await coreSettings.getNotifications();
+  notifyObj = $SettingsInterface.data.notifications;
 })
 
 </script>
@@ -54,14 +44,14 @@ onMount(async() => {
           <div class="mb-3 row">
             <div class="col-sm-4 text-secondary">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={NotifyPaymentSMS}/>            
+              <ToggleSwitch bind:value={notifyObj.NotifyPaymentSMS}/>            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4 text-secondary">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={NotifyPaymentEmail} />            
+              <ToggleSwitch bind:value={notifyObj.NotifyPaymentEmail} />            
             </div>
           </div>
 
@@ -76,14 +66,14 @@ onMount(async() => {
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={NotifyPaymentCompleteSMS} />            
+              <ToggleSwitch bind:value={notifyObj.NotifyPaymentCompleteSMS} />            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={NotifyPaymentCompleteEmail} />            
+              <ToggleSwitch bind:value={notifyObj.NotifyPaymentCompleteEmail} />            
             </div>
           </div>
 
@@ -98,14 +88,14 @@ onMount(async() => {
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={NotifyIncomeSMS} />            
+              <ToggleSwitch bind:value={notifyObj.NotifyIncomeSMS} />            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={NotifyIncomeEmail} />            
+              <ToggleSwitch bind:value={notifyObj.NotifyIncomeEmail} />            
             </div>
           </div>
 
@@ -120,14 +110,14 @@ onMount(async() => {
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={NotifyNewPayeeSMS} />            
+              <ToggleSwitch bind:value={notifyObj.NotifyNewPayeeSMS} />            
             </div>
           </div>
 
           <div class="mb-3 row">
             <div class="col-sm-4">Email</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={NotifyNewPayeeEmail} />            
+              <ToggleSwitch bind:value={notifyObj.NotifyNewPayeeEmail} />            
             </div>
           </div>
 
@@ -142,7 +132,7 @@ onMount(async() => {
           <div class="mb-3 row">
             <div class="col-sm-4">SMS</div>
             <div class="col-sm-8">
-              <ToggleSwitch bind:value={NewUserSignInSMS} />            
+              <ToggleSwitch bind:value={notifyObj.NewUserSignInSMS} />            
             </div>
           </div>
 

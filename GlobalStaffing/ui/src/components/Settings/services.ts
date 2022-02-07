@@ -30,6 +30,7 @@ const SettingsMethods = {
     activities: [],
     transactionFees: [],
     transactions: [],
+    notifications: {}
   }
 
 }
@@ -110,10 +111,15 @@ export class Settings {
 
 
   getNotifications = async () => {
+    const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POST("getNotifications");
     if(response.ok){
       let res =  await response.json();
-      return res;
+      _SettingsInterface.data.notifications = res;
+
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
     }
   }
 
