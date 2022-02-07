@@ -3,6 +3,8 @@
   import Scrollbar from 'smooth-scrollbar';
   import { onDestroy, onMount } from 'svelte';
 
+  export let profiles = [];
+
   onMount(() => {
     let scrollBarDOM = document.querySelector('#my-scrollbar');
     if(scrollBarDOM){
@@ -30,70 +32,15 @@
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td><Checkbox className=''/></td>
-          <td>System Architect</td>
-          <td>Edinburgh</td>
-        </tr>
-        <tr>
-          <td><Checkbox/></td>
-          <td>Accountant</td>
-          <td>Tokyo</td>
-        </tr>
-        <tr>
-          <td><Checkbox/></td>
-          <td>Accountant</td>
-          <td>Tokyo</td>
-        </tr>
-    
-        <tr>
-          <td><Checkbox className=''/></td>
-          <td>System Architect</td>
-          <td>Edinburgh</td>
-        </tr>
-        <tr>
-          <td><Checkbox/></td>
-          <td>Accountant</td>
-          <td>Tokyo</td>
-        </tr>
-        <tr>
-          <td><Checkbox/></td>
-          <td>Accountant</td>
-          <td>Tokyo</td>
-        </tr>
-
-        <tr>
-          <td><Checkbox className=''/></td>
-          <td>System Architect</td>
-          <td>Edinburgh</td>
-        </tr>
-        <tr>
-          <td><Checkbox/></td>
-          <td>Accountant</td>
-          <td>Tokyo</td>
-        </tr>
-        <tr>
-          <td><Checkbox/></td>
-          <td>Accountant</td>
-          <td>Tokyo</td>
-        </tr>
-
-        <tr>
-          <td><Checkbox className=''/></td>
-          <td>System Architect</td>
-          <td>Edinburgh</td>
-        </tr>
-        <tr>
-          <td><Checkbox/></td>
-          <td>Accountant</td>
-          <td>Tokyo</td>
-        </tr>
-        <tr>
-          <td><Checkbox/></td>
-          <td>Accountant</td>
-          <td>Tokyo</td>
-        </tr>
-
+        {#if profiles.length}
+          {#each profiles as profile}
+            <tr>
+              <td><Checkbox className=''/></td>
+              <td>{profile.name}</td>
+              <td>{profile.type}</td>
+            </tr>
+          {/each}
+        {/if}
     
       </tbody>
     

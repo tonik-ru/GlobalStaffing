@@ -107,7 +107,8 @@
     modalTitle = 'Change Password';
   }
 
-  const restrictPayees = (user) => {
+  const restrictPayees = async (user) => {
+    await coreSettings.getUserProfiles(user.id);
     openModal = true;
     modalName = 'RestrictPayeesModal';
     modalTitle = `Restrict Payees for "${user.username}"`;
@@ -256,7 +257,7 @@
         <EditUserModal bind:expires bind:formData />
       {/if}
       {#if modalName == 'RestrictPayeesModal'}
-        <RestrictPayeesModal/>
+        <RestrictPayeesModal profiles={$SettingsInterface.data.profiles} />
       {/if}
       {#if modalName == 'PasswordChangeModal'}
         <PasswordChangeModal/>

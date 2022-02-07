@@ -30,6 +30,7 @@ const SettingsMethods = {
     activities: [],
     transactionFees: [],
     transactions: [],
+    profiles: [],
     notifications: {}
   }
 
@@ -333,6 +334,20 @@ export class UserSettings {
       let res = await response.json();
       console.log(res)
     }    
+  }
+
+  getUserProfiles = async (userID) => {
+    const _SettingsInterface = get(SettingsInterface);
+
+    const response = await fetch.POST("getUserProfiles", userID )
+    if(response.ok) {
+      let res = await response.json();
+      _SettingsInterface.data.profiles = res;
+
+      updateStore.store = SettingsInterface;
+      updateStore.value = _SettingsInterface;
+      updateStore.update();
+    }
   }
 
 }
