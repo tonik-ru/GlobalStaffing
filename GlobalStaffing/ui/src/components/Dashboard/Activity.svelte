@@ -52,7 +52,23 @@
                                         {/if}
                                     </span>
                                 </div>
-                                <span class="fs90 t-6 ms-auto flex-1">{p.outgoing ? "-" : ""}{FormatString.Currency(p.toAmountFiat)}</span>
+                                <span
+                                    class="fs90 t-6 ms-auto flex-1"
+                                    data-tip={p.confirmStatus == 3 || (p.lastError && p.confirmStatus != 2) ? p.confirmStatus == 3 && !p.lastError ? "Cancelled" : p.lastError ? p.lastError : "Error Occurred" : undefined}
+                                    class:c-p={p.confirmStatus == 3 || p.lastError}
+                                    >
+                                    <span class="d-flex gap-1 align-items-center">
+                                        <span>
+                                            {p.outgoing ? "-" : ""}{FormatString.Currency(p.toAmountFiat)}
+                                        </span>
+                                        {#if p.lastError && p.confirmStatus != 2 }
+                                            <SvgIcon icon="warning-red" size="xxxs" />
+                                            <!-- if transaction cancelled-->
+                                        {:else if p.confirmStatus == 3}
+                                            <SvgIcon icon="warning-black" className="text-warning" size="xxxs" />
+                                        {/if}
+                                    </span>
+                                </span>
                                 
                             </div>
     
@@ -63,9 +79,14 @@
     
                             <div class="d-flex justify-content-between align-items-center transactionExtras">
                                 <span class="fs90 text-muted">Status: <span class="t-6">{p.processStateText}</span></span>
-                                {#if p.allowCancel}
-                                    <Button icon="close" text="Cancel" kind="danger round" size="xs" onClick={()=>core.cancelTransaction(p.ID)} />
-                                {/if}
+                                <div class="d-flex flex-row gap-1">
+                                    {#if p.allowCancel}
+                                        <Button text="Cancel" kind="danger round" size="xs" onClick={()=>core.cancelTransaction(p.ID)} />
+                                    {/if}
+                                    {#if p.allowExpedite}
+                                        <Button text="Expedite" data-tip="Push this transaction through immediately (higer rates might apply)" kind="primary round" size="xs" onClick={()=>core.expediteTransaction(p.ID)} />
+                                    {/if}
+                                </div>
                             </div>
     
                         </div>

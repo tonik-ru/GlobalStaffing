@@ -195,6 +195,13 @@ export class Transactions {
         }
     }
 
+    expediteTransaction = async (id) => {
+        const request = await fetch.POSTJSONSILENT("SaveTransaction", {ID: id, Speed:10});
+        if (request.ok) {
+            this.dashboardRecentTransactions()
+        }
+    }
+
     accountDetailsGetTransactions = async (wallet) => {
         let transactions = await this.getTransactions(wallet);
         updateAccounts.objects("detailsTransactions", {...transactions});
