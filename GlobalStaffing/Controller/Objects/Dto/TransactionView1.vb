@@ -56,6 +56,7 @@
     Public Property processStateText As String
     Public Property etaText As String
     Public Property allowCancel As Boolean
+    Public Property allowExpedite As Boolean
     Public Property inputNeeded As Boolean
     Public Property inputResetNeeded As Boolean
     Public Property outgoing As Boolean
@@ -156,6 +157,14 @@
                 End If
             Case Else
                 allowCancel = Common.ConvertInteger(R("cancelBy")) = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(Val(R("Type"))) AndAlso Common.ConvertInteger(R("reserveCount")) = 0
+        End Select
+
+        allowExpedite = transactionSpeed <> eTransferSpeed.Immediate
+        Select Case confirmStatus
+            Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
+                allowExpedite = False
+            Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn
+                allowExpedite = False
         End Select
 
         If confirmStatus <> eTransactionStatus.Cancelled Then 'not cancelled
