@@ -128,7 +128,7 @@
                         <div class="col col-sm-4">
                             <div class="fg mb-3">
                                 <label class="form-label" for="exampleInputEmail1">Status:</label>
-                                <asp:DropDownList ID="cboHistoryStatus" runat="server" cssclass="form-control"></asp:DropDownList>
+                                <asp:DropDownList ID="cboHistoryStatus" runat="server" cssclass="form-select"></asp:DropDownList>
                             </div>
                         </div>
                     </div>

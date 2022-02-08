@@ -48,7 +48,7 @@
                                                         <label class="form-check-label t-6" for="inlineFormInput"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Auto Replenish") %></label>
                                                     </div>
                                                     <div class="col-auto">
-                                                        <asp:DropDownList ID="cboAutoReplenish" ClientIDMode="Static" runat="server" CssClass="form-control" onchange="autoRepl()">
+                                                        <asp:DropDownList ID="cboAutoReplenish" ClientIDMode="Static" runat="server" CssClass="form-select" onchange="autoRepl()">
                                                         </asp:DropDownList>
                                                     </div>
                                                  </div>

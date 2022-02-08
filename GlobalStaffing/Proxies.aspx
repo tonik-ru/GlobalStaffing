@@ -29,7 +29,7 @@
                             <div class="col col-sm-4">
                                 <div class="fg mb-3">
                                     <label class="form-label" for="exampleInputEmail1">Status:</label>
-                                    <asp:DropDownList ID="cboStatus" runat="server"  CssClass="form-control">
+                                    <asp:DropDownList ID="cboStatus" runat="server"  CssClass="form-select">
                                         <asp:ListItem Value="0" Text="Any"></asp:ListItem>
                                         <asp:ListItem Value="2" Text="Bad"></asp:ListItem>
                                         <asp:ListItem Value="1" Text="Good"></asp:ListItem>

@@ -238,7 +238,7 @@
 
                                                     <label class="form-label" for="txtUserMobile"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Mobile Phone") %>:</label>
                                                     <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
-                                                        <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
+                                                        <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-select select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
                                                         <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine" onkeydown="phInput(this)" ClientIDMode="static"></asp:TextBox>
                                                         <div class="input-group-append valbox_phone">
                                                             <%=phoneVerified %>
@@ -249,15 +249,15 @@
                                                     <br>
 
                                                     <label class="form-label" for="txtFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 1:</label>
-                                                    <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
+                                                    <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-select mb-1"></asp:DropDownList>
                                                     <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
 
                                                     <label class="form-label" for="txtFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 2:</label>
-                                                    <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
+                                                    <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-select mb-1"></asp:DropDownList>
                                                     <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
 
                                                     <label class="form-label" for="txtFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 3:</label>
-                                                    <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
+                                                    <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-select mb-1"></asp:DropDownList>
                                                     <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
 
                                                     <a href="javascript:void(0)" onclick='pa("resetq")' class="link-icon"><svg class="icon-refresh"><use xlink:href="/ui/src/content/icons/icons.svg#icon-refresh"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reset Secret Questions") %></a>
@@ -281,7 +281,7 @@
                                             <div class="form_regular fl cb mb0 mp0">
                                                 <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Self-Destructing History") %></h5>
                                                 <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "eraseHistoryInfo") %></p>
-                                                <asp:DropDownList ID="cboHistory" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                <asp:DropDownList ID="cboHistory" runat="server" CssClass="form-select" AutoPostBack="True">
                                                 </asp:DropDownList>
                                             </div>
                                         </div>
@@ -407,7 +407,7 @@
                                                     <label class="form-label" for="txtCompanyPublic"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounting Company Public ID") %>:</label>
                                                     <br />
                                                     <asp:TextBox ID="txtCompanyPublic" runat="server" style="width:33%;display:inline;" CssClass="form-control" ></asp:TextBox> 
-                                                    <asp:DropDownList ID="cboProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control"></asp:DropDownList>
+                                                    <asp:DropDownList ID="cboProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-select"></asp:DropDownList>
                                                     <%If txtCompanyPublic.Text = "" Then  %>
                                                     <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Get Token") %></button>
                                                     <%else %>
@@ -421,7 +421,7 @@
                                                     <label class="form-label" for="txtCompanyPrivate">Accounting Company <%if HasPublicInvoice Then %>Private <%end if%>ID:</label>
                                                     <br />
                                                     <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control"></asp:TextBox> 
-                                                    <asp:DropDownList ID="cboProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control"></asp:DropDownList>
+                                                    <asp:DropDownList ID="cboProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-select"></asp:DropDownList>
                                                     <%If txtCompanyPrivate.Text = "" Then  %>
                                                     <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Get Token") %></button>
                                                     <%else %>
@@ -567,17 +567,17 @@
                                                     <h5 class="db mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing Information") %></h5>
                                                     <div class="fg mb-3">
                                                         <label class="form-label" for="cboGatewayRefunds"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refunds") %>:</label>
-                                                        <asp:DropDownList ID="cboGatewayRefunds" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                        <asp:DropDownList ID="cboGatewayRefunds" runat="server" CssClass="form-select" AutoPostBack="True">
                                                         </asp:DropDownList>
                                                     </div>
                                                     <div class="fg mb-3">
                                                         <label class="form-label" for="cboGatewayFee"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transaction Fees") %>:</label>
-                                                        <asp:DropDownList ID="cboGatewayFee" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                        <asp:DropDownList ID="cboGatewayFee" runat="server" CssClass="form-select" AutoPostBack="True">
                                                         </asp:DropDownList>
                                                     </div>
                                                     <div class="fg mb-3">
                                                         <label class="form-label" for="cboGatewayChargeback"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Chargeback") %>:</label>
-                                                        <asp:DropDownList ID="cboGatewayChargeback" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                        <asp:DropDownList ID="cboGatewayChargeback" runat="server" CssClass="form-select" AutoPostBack="True">
                                                         </asp:DropDownList>
                                                     </div>
                                                     <br>
@@ -693,7 +693,7 @@
 
                                                     <div class="fg mb-3">
                                                         <label class="form-label" for="cboStatus"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Status") %>:</label>
-                                                        <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                        <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-select" AutoPostBack="True">
                                                         </asp:DropDownList>
                                                     </div>
                                                     <div class="fg mb-3">
@@ -710,7 +710,7 @@
                                                     </div>
                                                     <div class="fg mb-3">
                                                         <label class="form-label" for="txtGroup"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Language") %>:</label>
-                                                        <asp:DropDownList ID="cboLanguage" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                        <asp:DropDownList ID="cboLanguage" runat="server" CssClass="form-select" AutoPostBack="True">
                                                         </asp:DropDownList>
                                                     </div>
 
@@ -731,7 +731,7 @@
                                                     <div id="divSettingsProfile" runat="server">
                                                         <div class="fg mb-3">
                                                             <label class="form-label" for="cboTier">Tier:</label>
-                                                            <asp:DropDownList ID="cboTier" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                            <asp:DropDownList ID="cboTier" runat="server" CssClass="form-select" AutoPostBack="True">
                                                                 <asp:ListItem Value="1" Text="Tier 1 - Single:100 / Daily:100 / Annual:500"></asp:ListItem>
                                                                 <asp:ListItem Value="2" Text="Tier 2 - Single:1000 / Daily:1000 / Annual:10000"></asp:ListItem>
                                                                 <asp:ListItem Value="3" Text="Tier 3 - Single:1000 / Daily:10000 / Annual:500000"></asp:ListItem>
@@ -842,7 +842,7 @@
                                                             <div class="fg mb-3 row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
-                                                                    <asp:DropDownList ID="cboWalletType" CssClass="form-control" runat="server"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                                    <asp:DropDownList ID="cboWalletType" CssClass="form-select" runat="server"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                                                 </div>
                                                             </div>
       
@@ -875,7 +875,7 @@
                                                             <div class="fg mb-3 row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
-                                                                    <asp:DropDownList ID="cboExType" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                                    <asp:DropDownList ID="cboExType" runat="server" CssClass="form-select"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                                                 </div>
                                                             </div>
                                                             <div class="fg mb-3 row">
@@ -907,7 +907,7 @@
                                                             <div class="fg mb-3 row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
-                                                                    <asp:DropDownList ID="cboAnonymous" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                                    <asp:DropDownList ID="cboAnonymous" runat="server" CssClass="form-select"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                                                 </div>
                                                             </div>
                                                             <div class="fg mb-3 row">
@@ -939,7 +939,7 @@
                                                             <div class="fg mb-3 row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
-                                                                    <asp:DropDownList ID="cboWithdrawCB" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                                    <asp:DropDownList ID="cboWithdrawCB" runat="server" CssClass="form-select"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                                                 </div>
                                                             </div>
                                                             <div class="fg mb-3 row">
@@ -971,7 +971,7 @@
                                                             <div class="fg mb-3 row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
-                                                                    <asp:DropDownList ID="cboWithdrawSWusdc" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                                    <asp:DropDownList ID="cboWithdrawSWusdc" runat="server" CssClass="form-select"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                                                 </div>
                                                             </div>
                                                             <div class="fg mb-3 row">
@@ -1003,7 +1003,7 @@
                                                             <div class="fg mb-3 row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
-                                                                    <asp:DropDownList ID="cboWithdrawSWoth" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                                    <asp:DropDownList ID="cboWithdrawSWoth" runat="server" CssClass="form-select"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                                                 </div>
                                                             </div>
                                                             <div class="fg mb-3 row">
@@ -1035,7 +1035,7 @@
                                                             <div class="fg mb-3 row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
-                                                                    <asp:DropDownList ID="cboCard" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                                    <asp:DropDownList ID="cboCard" runat="server" CssClass="form-select"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                                                 </div>
                                                             </div>
                                                             <div class="fg mb-3 row">

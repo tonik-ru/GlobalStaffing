@@ -149,7 +149,7 @@
                             <div class="fg mb-3 row d-none">
 	                            <label for="colFormLabel" class="col-sm-2 col-form-label"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee") %>:</label>
 	                            <div class="col-sm-10">
-                                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-select cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
                                 </div>
                             </div>
 
@@ -157,7 +157,7 @@
                             <div class="fg mb-3 row d-none">
 	                            <label for="colFormLabel" class="col-sm-2 col-form-label"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
 	                            <div class="col-sm-10">
-                                    <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control" ClientIDMode="static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-select" ClientIDMode="static"></asp:DropDownList>
 	                            </div>
                             </div>
 
@@ -165,7 +165,7 @@
                             <div class="fg mb-3 row d-none">
 	                            <label for="colFormLabel" class="col-sm-2 col-form-label"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Type") %>:</label>
 	                            <div class="col-sm-10">
-                                    <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" Enabled="False"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboType" runat="server" CssClass="form-select" Enabled="False"></asp:DropDownList>
 	                            </div>
                             </div>
 
@@ -179,7 +179,7 @@
 	                        <div class="col-sm-7">
                                 <asp:UpdatePanel runat="server">
                                 <ContentTemplate >
-                                    <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server" onchange="freqFields()" disabled>
+                                    <asp:DropDownList ID="cboFrequency" cssClass="form-select" runat="server" onchange="freqFields()" disabled>
                                     </asp:DropDownList>
                                 </ContentTemplate>
                                 </asp:UpdatePanel>
@@ -190,7 +190,7 @@
 	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payment date") %>:</label>
 	                        <div class="col-sm-7 tra_payDateWrp">
                                 <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" disabled runat="server" ></asp:TextBox>
-                                <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" disabled placeholder="Time" >
+                                <asp:DropDownList ID="cboPayTime" CssClass="form-select" runat="server" disabled placeholder="Time" >
                                     <asp:ListItem Value="" class="d-none">Anytime</asp:ListItem>
                                     <asp:ListItem Value="">Anytime</asp:ListItem>
                                     <asp:ListItem Value="12:00 am">12:00 am</asp:ListItem>

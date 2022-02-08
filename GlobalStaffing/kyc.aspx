@@ -13,7 +13,7 @@
             <div class="row med p25">
                 <div class="col col-12 col-md-3 mb-3 dmb0">
                         <label for="exampleInputEmail1" class="muted t-6 form-label">Status:</label>
-                        <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ClientIDMode="Static">
+                        <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-select" ClientIDMode="Static">
                             <asp:ListItem Value="0" Text ="Any" Selected="True" />
                             <asp:ListItem Value="1" Text ="Pending" />
                             <asp:ListItem Value="2" Text ="Approved" />
@@ -22,7 +22,7 @@
                 </div>
                 <div class="col col-12 col-md-3 mb-3 dmb0">
                         <label for="exampleInputEmail1" class="muted t-6 form-label">Flagged:</label>
-                        <asp:DropDownList ID="cboFlagged" runat="server" CssClass="form-control" ClientIDMode="Static">
+                        <asp:DropDownList ID="cboFlagged" runat="server" CssClass="form-select" ClientIDMode="Static">
                             <asp:ListItem Value="0" Text ="Any" Selected="True" />
                             <asp:ListItem Value="1" Text ="Transaction" />
                             <asp:ListItem Value="2" Text ="Account" />

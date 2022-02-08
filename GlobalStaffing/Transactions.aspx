@@ -64,7 +64,7 @@
                             <div class="col col-sm-4">
                                 <div class="fg mb-3">
                                     <label class='form-label' for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recipient") %>:</label>
-                                    <asp:DropDownList ID="choScheduleProfile" runat="server" class="form-control"></asp:DropDownList>
+                                    <asp:DropDownList ID="choScheduleProfile" runat="server" class="form-select"></asp:DropDownList>
                                 </div>
                             </div>
                         </div>
@@ -78,7 +78,7 @@
                             <div class="col col-sm-3">
                                 <div class="fg mb-3">
                                     <label class='form-label' for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Status") %>:</label>
-                                    <asp:DropDownList ID="cboQBStatus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboQBStatus" runat="server" CssClass="form-select" ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                         </div>
@@ -124,7 +124,7 @@
                             <div class="col col-sm-3">
                                 <div class="fg mb-3">
                                     <label class='form-label' for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Type") %>:</label>
-                                    <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboType" runat="server" CssClass="form-select" ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                             <% if isMobile Then%>
@@ -168,19 +168,19 @@
                             <div class="col col-sm-3">
                                 <div class="fg mb-3">
                                     <label class='form-label' for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Vendor") %>:</label>
-                                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control"  ClientIDMode="Static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-select"  ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="fg mb-3">
                                     <label class='form-label' for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Status") %>:</label>
-                                    <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control"  ClientIDMode="Static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-select"  ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="fg mb-3">
                                     <label class='form-label' for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice") %>:</label>
-                                    <asp:DropDownList ID="cboInvoice" runat="server" CssClass="form-control"  ClientIDMode="Static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboInvoice" runat="server" CssClass="form-select"  ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                         </div>

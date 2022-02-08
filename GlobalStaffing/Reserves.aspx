@@ -9,7 +9,7 @@
             <div class="col col-sm-4">
                 <div class="fg mb-3">
                     <label class="form-label" for="exampleInputEmail1">Asset:</label>
-                    <asp:DropDownList ID="cboAsset" runat="server" class="form-control">
+                    select<asp:DropDownList ID="cboAsset" runat="server" class="form-select">
                         <asp:ListItem Value="" Text="Any"></asp:ListItem>
                         <asp:ListItem Value="USDC" Text="USDC"></asp:ListItem>
                         <asp:ListItem Value="ETH" Text="ETH"></asp:ListItem>

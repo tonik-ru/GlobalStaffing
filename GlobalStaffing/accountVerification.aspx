@@ -63,7 +63,7 @@
                             <div class="fg mb-3">
                                 <label for="txtPhone" class="form-label">Phone Number:</label>
                                 <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
-                                    <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-select select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
                                     <asp:TextBox ID="txtPhone" type="tel" runat="server" CssClass="form-control e-kp" ClientIDMode="Static" ></asp:TextBox>
                                     <div class="input-group-append valbox_phone">
                                         <%=phoneVerified %>
@@ -91,7 +91,7 @@
                                 </div>
                                 <div class="fg mb-3">
                                     <label for="cboCompanyType" class="form-label">Company Type:</label>
-                                    <asp:DropDownList ID="cboCompanyType" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                    <asp:DropDownList ID="cboCompanyType" runat="server" CssClass="form-select" ClientIDMode="Static">
                                         <asp:ListItem Value="0" Text="Choose One" />
                                         <asp:ListItem Value="1" Text="General Partnership" />
                                         <asp:ListItem Value="2" Text="For-profit Corporation (Inc)" />
@@ -118,7 +118,7 @@
                                 </div>
                                 <div class="fg mb-3">
                                     <label for="cboPublicBusiness" class="form-label">Is your institution publicly owned?</label>
-                                    <asp:DropDownList ID="cboPublicBusiness" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                    <asp:DropDownList ID="cboPublicBusiness" runat="server" CssClass="form-select" ClientIDMode="Static">
                                         <asp:ListItem Value="0" Text="Choose One" />
                                         <asp:ListItem Value="1" Text="No" />
                                         <asp:ListItem Value="2" Text="Yes" />
@@ -138,7 +138,7 @@
 
                             <div class="fg mb-3">
                                 <label for="txtCountry" class="form-label">Country:</label>
-                                <asp:DropDownList ID="cboCountry" runat="server" CssClass="form-control select2-country cboCountry" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
+                                <asp:DropDownList ID="cboCountry" runat="server" CssClass="form-select select2-country cboCountry" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
                             </div>
                             <div class="fg mb-3">
                                 <label for="txtAddress1" class="form-label">Address 1:</label>
@@ -164,7 +164,7 @@
                             </div>
                             <div class="fg mb-3">
                                 <label for="cboState" class="form-label">State:</label>
-                                <asp:DropDownList ID="cboState" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
+                                <asp:DropDownList ID="cboState" runat="server" CssClass="form-select" ClientIDMode="Static"></asp:DropDownList>
                             </div>
                             
                             <a href="javascript:void(0)" onclick="accverNextStep(2)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg></a>
@@ -177,7 +177,7 @@
                     <div class="form_verify_i">
                         <div class="fg mb-3">
                             <label class="form-label">Select the type of document you would like to upload</label>
-                            <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="setControls();dropzones()">
+                            <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-select" ClientIDMode="Static" onchange="setControls();dropzones()">
                             </asp:DropDownList>
                         </div>
                         <div class="fg mb-3">
@@ -197,7 +197,7 @@
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
                     <h4 onclick="toggleActive(this,'-1', '', '', true)" data-group='accver'>Bank Connection</h4>
                     <div class="form_verify_i">
-                        <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control select2-country" ClientIDMode="Static" Visible="false" onchange="setControls()"></asp:DropDownList>
+                        <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-select select2-country" ClientIDMode="Static" Visible="false" onchange="setControls()"></asp:DropDownList>
                         <div id="bankUSA" runat="server">
                             <div class="fg mb-3 connectAcc">
                                 <h5 class="db mt-0 mb-1">Connect your bank account (US only)</h5>
@@ -223,7 +223,7 @@
                             </div>
                             <div class="fg mb-3">
                                 <label for="cboAccountType" class="form-label">Account Type:</label>
-                                <asp:DropDownList ID="cboAccountType" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                <asp:DropDownList ID="cboAccountType" runat="server" CssClass="form-select" ClientIDMode="Static">
                                     <asp:ListItem Value="0" Text="Choose One" />
                                     <asp:ListItem Value="1" Text="Checking" />
                                     <asp:ListItem Value="2" Text="Saving" />
