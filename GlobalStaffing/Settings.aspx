@@ -1092,6 +1092,17 @@
         });
     }
 
+    function approvalRulesCall(type) {
+        if (type == "basic") {
+            if (chkConfirmOutgoing.checked) {
+                postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 1 });
+            } else {
+                postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 0 });
+            }
+            return;
+        }
+    }
+
     //function approvalRulesCall(type,id) {
     //    let el_approvalRulesNew = x0("#approvalRulesNew");
     //    let el_approvalRules = x0("#approvalRules");

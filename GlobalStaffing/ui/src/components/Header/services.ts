@@ -1,7 +1,8 @@
 import Storage from '../../services/utilities/storage';
 import { clearSession } from '../Login/services';
 import { get } from 'svelte/store'
-import { accountInformation } from '../../services/utilities/stores'
+import { accountInformation } from '../../services/utilities/stores';
+import {approvals} from '../../services/utilities/stores';
 
 const storage = new Storage();
     
@@ -25,14 +26,26 @@ export const userInformation = async () => {
 export class Notifications {
     getNotifications = async () => {
        let userInfo = get(accountInformation);
+       let getApprovals = get(approvals);
         if (location.pathname.toLowerCase().startsWith("/login")) {
             return undefined;
         }
-        if (userInfo.kycApproved == 1) return undefined; // for now skip notifications if kyc is approved, remove once ready to extend notifications logic
 
         let nObj = {};
+        nObj["showNotifications"] = false; // default turn off notifications // added below
 
-        nObj["kycNeeded"] = true;
+        if (userInfo.kycApproved || userInfo.kycSubmitted) {
+            nObj["kycNeeded"] = false;
+        } else {
+            nObj["kycNeeded"] = true;
+            nObj["showNotifications"] = true;
+        }
+
+        if (getApprovals && getApprovals.length > 0) {
+            nObj["approvals"] = getApprovals;
+            nObj["showNotifications"] = true;
+        }
+
 
         return nObj;
         // updateStore.store = notifications;

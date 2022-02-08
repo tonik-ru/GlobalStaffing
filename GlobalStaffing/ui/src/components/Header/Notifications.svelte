@@ -2,7 +2,6 @@
     import { onMount } from 'svelte';
     import {Notifications} from './services';
 	import {Link, SvgIcon} from '../../services/elements';
-	import {approvals} from '../../services/utilities/stores';
 	import {device} from '../../services/utilities/general'
 
 	let core_notify = new Notifications;
@@ -19,14 +18,14 @@
 
 </script>
 
-{#if notifications}
+{#if notifications && notifications.showNotifications}
 	<div class="topNotice">
 		<div class="container{$device.mobile ? "-fluid p0" : ""}">
-			{#if $approvals && $approvals.length > 0}
+			{#if notifications.approvals && notifications.approvals.length > 0}
 				<Link className="tn_msg d-flex flex-row justify-content-between align-items-center gap-2 td-n c-p b-r" kind="white" onClick={()=> window["approveRules"]()}>
 					<span class="d-flex flex-{$device.mobile ? "column align-items-start" : "row align-items-center"} gap-2 lh-1 mfs80">
-						<span class="t-6 d-flex flex-row align-items-center gap-2"><SvgIcon icon="flag" size={14} /> Approval{$approvals.length > 1 ? "s":""} Pending:</span>
-						<span class="">{$approvals.length} pending transaction{$approvals.length > 1 ? "s":""} require{$approvals.length == 1 ? "s":""} your approval.</span>
+						<span class="t-6 d-flex flex-row align-items-center gap-2"><SvgIcon icon="flag" size={14} /> Approval{notifications.approvals.length > 1 ? "s":""} Pending:</span>
+						<span class="">{notifications.approvals.length} pending transaction{notifications.approvals.length > 1 ? "s":""} require{notifications.approvals.length == 1 ? "s":""} your approval.</span>
 					</span>
 					<SvgIcon icon="arrow-right" size={13} />
 				</Link>

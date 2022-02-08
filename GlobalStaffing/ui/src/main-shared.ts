@@ -16,10 +16,10 @@ export const getSessionSettings = async (type?) => {
 		prevAvailableFunds = prevSet.availableFunds;
 	}
 
-	let requestObj: object = { availableFunds: true, escrow: true }
+	let requestObj: object = { availableFunds: true, escrow: true, approvals:true }
 	// temporary check if dashboard // once we integrate router replace this logic to check for if dashboard component or something along these lines
 	if (location.pathname.toLowerCase().startsWith("/wallets")) {
-		requestObj = { availableFunds: true, escrow: true, gasPrices: true }
+		requestObj = { availableFunds: true, escrow: true, gasPrices: true, approvals:true }
 	}
 	let set = await new Data().download("sessionSettings", requestObj);
 	
@@ -50,6 +50,10 @@ export const getSessionSettings = async (type?) => {
 	
 			if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
 				await balanceChange.update(value => value = true);
+			}
+		} else {
+			if (!location.pathname.toLowerCase().startsWith("/login")) {
+				userLogoff(true);
 			}
 		}
 

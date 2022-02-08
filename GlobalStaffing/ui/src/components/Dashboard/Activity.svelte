@@ -84,7 +84,7 @@
                                         <Button text="Cancel" kind="danger round" size="xs" onClick={()=>core.cancelTransaction(p.ID)} />
                                     {/if}
                                     {#if p.allowExpedite}
-                                        <Button text="Expedite" data-tip="Push this transaction through immediately (higer rates might apply)" kind="primary round" size="xs" onClick={()=>core.expediteTransaction(p.ID)} />
+                                        <Button text="Expedite" data-tip="Push this transaction through immediately (higer rates may apply)" kind="primary round" size="xs" onClick={()=>core.expediteTransaction(p.ID)} />
                                     {/if}
                                 </div>
                             </div>
