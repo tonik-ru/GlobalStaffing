@@ -17,6 +17,8 @@ export const accountInformation = derived(sessionSettings, $sessionSettings => {
         kycApproved: $sessionSettings.kycApproved,
         loginStatus: $sessionSettings.loginStatus,
         systemState: $sessionSettings.systemState,
+        publicInvoice: $sessionSettings.publicInvoice,
+        pendingInvoices: $sessionSettings.pendingInvoices
     }
     return newObj;
 });
