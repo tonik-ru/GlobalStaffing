@@ -33,8 +33,10 @@ Public Class DB
         Return r
     End Function
 
-    Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter()) As DataTable
-        HackSafe(params)
+    Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter(), Optional IgnoreHackCheck As Boolean = False) As DataTable
+        If IgnoreHackCheck Then
+            HackSafe(params)
+        End If
 
         Dim err As Exception = Nothing
         Try

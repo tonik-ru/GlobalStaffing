@@ -97,6 +97,7 @@ Public Class restCommon
             output.isLoggedIn = True
             output.customerName = ActiveCustomer.Name
             output.isMasterUser = (ActiveCustomer.MasterUserID = U.ID)
+            output.publicInvoice = ActiveCustomer.HasPublicInvoice
             If ActiveCustomer.kycBlockLevel > 0 OrElse ActiveCustomer.KYCMasterUserBlock > 0 Then
                 output.kycLevel = Math.Max(ActiveCustomer.kycBlockLevel, ActiveCustomer.KYCMasterUserBlock)
             End If

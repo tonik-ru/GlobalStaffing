@@ -23,6 +23,7 @@
     Public Property gasPrices As List(Of LookupItem)
 
     Public Property customerState As Customer.eActiveStatus
+    Public Property publicInvoice As Boolean
     Public Property systemState As Customer.eActiveStatus
     Public Property kycLevel As Integer
     Public Property uKycId As Integer

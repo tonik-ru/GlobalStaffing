@@ -42,7 +42,7 @@ Namespace Controller.ErrorHandler
                 If userID > 0 Then params.Add(New SqlClient.SqlParameter("@userID", userID))
                 params.Add(New SqlClient.SqlParameter("@url", Web.HttpContext.Current.Request.Url.ToString))
                 params.Add(New SqlClient.SqlParameter("@txt", Text))
-                Dim DT = DB.ExecuteDT(CN, "spSaveErrorLog", params.ToArray)
+                Dim DT = DB.ExecuteDT(CN, "spSaveErrorLog", params.ToArray, True)
                 errID = CInt(DT.Rows(0)("id"))
             Catch ex As Exception
                 IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & Web.HttpContext.Current.Request.Url.ToString & vbCrLf & ex.ToString & vbCrLf & "============" & vbCrLf)
