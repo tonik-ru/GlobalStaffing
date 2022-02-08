@@ -512,7 +512,7 @@ async function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, cu
     if (id && id.startsWith("wire")) {
         // temporary - remove once moved to svelte
         let wyre = await postAjax("/api/Site/createWyreUser", {});
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise(resolve => setTimeout(resolve, 2000));
         if (wyre && wyre.status != 200) {
             loading ? loading.classList.remove("visible") : void 0;
             return;
