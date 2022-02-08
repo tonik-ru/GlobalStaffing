@@ -7,19 +7,21 @@
   import AuthCheckModal from '../../modals/AuthCheck.svelte';
 
   let coerSettings = new UserSettings;
-
-  let txtPasswordOld = null;
-  let txtPassword = null;
-  let txtPasswordC = null;
+  
+  let passwordObj = {
+    passwordOld: null,
+    passwordNew: null,
+    confirmPassword: null
+  }
 
   let txtPinOld = null;
   let txtPinNew = null;
   let txtPinConfirm = null;
 
   const changePassword = async () => {
-    let newPassObj = [
-      {txtPasswordOld, txtPassword, txtPasswordC, id: -1}
-    ];
+    passwordObj.resetRequired = false;
+    passwordObj.userID = -1;
+    passwordObj.authentication = {};
 
     await coerSettings.changePassword(newPassObj);
 
@@ -57,13 +59,13 @@
   <div id='changePassword'>
     <h5 class='my-4'>{_.GetLabel('Password')}</h5>
     <div class="mb-3">
-      <Input type="password" label={_.GetLabel("Old Password")} bind:value={txtPasswordOld} required />
+      <Input type="password" label={_.GetLabel("Old Password")} bind:value={passwordObj.passwordOld} required />
     </div>
     <div class="mb-3">
-      <Input type="password" label={_.GetLabel("New Password")} bind:value={txtPassword} required />
+      <Input type="password" label={_.GetLabel("New Password")} bind:value={passwordObj.passwordNew} required />
     </div>
     <div class="mb-3">
-      <Input type="password" label={_.GetLabel('pConfirmPass')} bind:value={txtPasswordC} required />
+      <Input type="password" label={_.GetLabel('pConfirmPass')} bind:value={passwordObj.confirmPassword} required />
     </div>
     <Button text={_.GetLabel('Change Password')} className="px-5 mt-3" validate="changePassword" onClick={changePassword} />
   </div>

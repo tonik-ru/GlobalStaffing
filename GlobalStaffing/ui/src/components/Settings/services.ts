@@ -327,13 +327,13 @@ export class UserSettings {
 
   changePassword = async (newPassObj) => {
     console.log(newPassObj);
-
-    // const response = await fetch.POST("usersPassword", newPassObj)
-    // if(response.ok) {
-    //   let res = await response.json();
-    //   console.log(res)
-    //   return res;
-    // }
+    
+    const response = await fetch.POSTJSON("changePassword", newPassObj)
+    if(response.ok) {
+      let res = await response.json();
+      console.log(res)
+      return res;
+    }
   }
 
   changePin = async (newPinObj) => {
