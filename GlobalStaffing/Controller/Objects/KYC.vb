@@ -155,7 +155,7 @@ Public Class KYC
         params.Add(New SqlParameter("@userID", UserID))
         If CustomerID > 0 Then params.Add(New SqlParameter("@customerID", CustomerID))
         If RejectDate > DateTime.MinValue Then params.Add(New SqlParameter("@rejectDate", ID))
-        If ApproveDate > DateTime.MinValue Then params.Add(New SqlParameter("@approveDate", ID))
+        If ApproveDate > DateTime.MinValue Then params.Add(New SqlParameter("@approveDate", ApproveDate))
         If ApplicantID <> "" Then params.Add(New SqlParameter("@ApplicantID", ApplicantID))
         If SubmitDate > DateTime.MinValue Then params.Add(New SqlParameter("@submitDate", SubmitDate))
         params.Add(New SqlParameter("@rejectMessage", RejectMessage))

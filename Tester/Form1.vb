@@ -420,6 +420,65 @@ Public Class Form1
             Dim msg = ex.Message
         End Try
 
+
+        'test reviewed event
+        Try
+            Dim source = "{
+              ""ApplicantId"":  ""62017c91355ccc0001f99bf2"",
+              ""InspectionId"": ""62017c91355ccc0001f99bf3"",
+              ""ApplicantType"": ""individual"",
+              ""CorrelationId"": ""req-2aea3760-731b-49b3-a47a-cbb836ba432f"",
+              ""ExternalUserId"": ""uid14"",
+              ""Type"": ""applicantReviewed"",
+              ""ReviewResult"": {
+                ""ReviewAnswer"": ""GREEN"",
+                ""ReviewRejectType"": null,
+                ""RejectLabels"": null,
+                ""moderationComment"": null
+              },
+              ""ReviewStatus"": ""completed"",
+              ""CreatedAt"": ""2022-02-07 20:25:19+0000""
+            }"
+
+            Dim js As New System.Web.Script.Serialization.JavaScriptSerializer
+            Dim res = js.Deserialize(source, GetType(SumSub.Models.WebHookResult))
+            Dim reviewAnswer As String = ""
+            Dim rejectType As String = ""
+            Dim rejectLabels As String = ""
+            Dim moderationComment As String = ""
+
+            If Res.ReviewResult IsNot Nothing Then
+                reviewAnswer = Res.ReviewResult.ReviewAnswer
+                If Res.ReviewResult.ReviewRejectType IsNot Nothing Then
+                    rejectType = Res.ReviewResult.ReviewRejectType
+                End If
+                If Res.ReviewResult.RejectLabels IsNot Nothing Then
+                    rejectLabels = Join(Res.ReviewResult.RejectLabels.ToArray, ",")
+                End If
+                If String.IsNullOrEmpty(Res.ReviewResult.moderationComment) = False Then
+                    rejectLabels &= " " & Res.ReviewResult.moderationComment
+                End If
+            End If
+
+            Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlClient.SqlParameter)
+
+
+            params.Add(New SqlClient.SqlParameter("@userID", Res.ExternalUserId.Replace("uid", "")))
+            params.Add(New SqlClient.SqlParameter("@applicantID", Res.ApplicantId))
+            params.Add(New SqlClient.SqlParameter("@status", Res.ReviewStatus))
+            params.Add(New SqlClient.SqlParameter("@answer", reviewAnswer))
+            params.Add(New SqlClient.SqlParameter("@rejectType", rejectType))
+            params.Add(New SqlClient.SqlParameter("@rejectLabels", rejectLabels))
+            Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveKYCStatus", params.ToArray)
+
+            If dt.Rows.Count > 0 Then
+                SessionBasket.KYC(dt.Rows(0).Item(0)) = Nothing
+            End If
+        Catch ex As Exception
+            Dim msg = ex.Message
+        End Try
+
     End Sub
 
     Private Sub Button4_Click(sender As Object, e As EventArgs) Handles Button4.Click

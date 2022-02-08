@@ -1839,6 +1839,10 @@ Public Class restUsers
             If TypeOf obj Is Dictionary(Of String, Object) Then
                 Dim d = CType(obj, Dictionary(Of String, Object))
 
+                If d.ContainsKey("api-error-msg") AndAlso not String.IsNullOrEmpty(d("api-error-msg")) Then
+                    Throw New gsException("Error while performing email check. " & d("api-error-msg"))
+                End If
+
                 If Common.ConvertBoolean(d("valid")) = False OrElse Common.ConvertBoolean(d("is-disposable")) OrElse Common.ConvertBoolean(d("is-catch-all")) Then
                     Return "Not valid Email Address"
                 ElseIf Common.ConvertBoolean(d("verified")) = False Then

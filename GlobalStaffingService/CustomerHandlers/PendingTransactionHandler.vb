@@ -682,7 +682,7 @@ Public Class PendingTransactionHandler
                     If fromCoin.isEthBlockchain AndAlso T.transactionSpeed <> eTransferSpeed.Urgent AndAlso T.transactionSpeed <> eTransferSpeed.Immediate _
                         AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
                         If GasMgr.NetworkFeeV2(fromCoin, eTransferSpeed.Fast) > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
-                            pList.Add(New SqlParameter("@lastError", "Gas Price above allowed threshold"))
+                            pList.Add(New SqlParameter("@lastError", "Gas Price is above allowed threshold"))
                             feeFailed = True
                         End If
                     End If

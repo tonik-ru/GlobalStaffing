@@ -159,11 +159,11 @@
                 allowCancel = Common.ConvertInteger(R("cancelBy")) = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(Val(R("Type"))) AndAlso Common.ConvertInteger(R("reserveCount")) = 0
         End Select
 
-        allowExpedite = transactionSpeed <> eTransferSpeed.Immediate
+        allowExpedite = transactionSpeed <> eTransferSpeed.Immediate AndAlso cancelBy = 0
         Select Case confirmStatus
             Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
                 allowExpedite = False
-            Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn
+            Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn, eTransactionStatus.AdminConfirmation
                 allowExpedite = False
         End Select
 

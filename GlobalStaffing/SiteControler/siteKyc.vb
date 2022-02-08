@@ -218,7 +218,7 @@ Public Class siteKyc
             lockUser = 0
         ElseIf flag = 2 Then
             kyc.RejectDate = Now
-            kyc.ApproveDate = DateTime.MinValue
+            kyc.ApproveDate = #1/1/2000#
 
             Dim rows As DataRow() = SessionBasket.KYCRejectReasons.Select("id in (" & rejectReasons & ")")
             If rows.Where(Function(x) Common.ConvertBoolean(x.Item("lockAccount")) = True).Count > 0 Then

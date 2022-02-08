@@ -171,7 +171,7 @@ Public Class restCommon
                 output.kycApproved = U.KYCApproved
                 If Not U.KYCApproved Then
                     Dim kyc = SessionBasket.KYC(U.KYCid)
-                    output.kycSubmitted = kyc.SubmitDate > kyc.ApproveDate AndAlso kyc.SubmitDate > kyc.RejectDate
+                    output.kycSubmitted = kyc.SubmittedOn > kyc.ApproveDate AndAlso kyc.SubmittedOn > kyc.RejectDate
                 End If
             End If
             output.uKycId = U.KYCid

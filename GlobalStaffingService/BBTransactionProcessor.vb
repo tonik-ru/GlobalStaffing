@@ -113,7 +113,7 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@lastError", "Not enough " & rCoin.CoinCode & " reserve to execute reserve transaction"))
+                pList.Add(New SqlParameter("@lastError", "It might take up to 1 hour to prepare " & rCoin.CoinCode & " reserve"))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                 Return eTransactionStatus.Pending
             End If
