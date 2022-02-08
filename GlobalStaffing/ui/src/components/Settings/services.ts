@@ -316,7 +316,7 @@ export class UserSettings {
 
   reset2FA = async () => {
     
-    const response = await fetch.POST("usersReset2fa", {id: "-1"})
+    const response = await fetch.POSTJSON("reset2fa", {userID: "-1", authentication: {}})
     if(response.ok) {
       let res = await response.json();
       console.log(res)
