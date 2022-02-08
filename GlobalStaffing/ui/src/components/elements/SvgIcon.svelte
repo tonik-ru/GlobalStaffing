@@ -21,6 +21,8 @@ export let text : string = "";
 export let fill : string = "";
 export let fiatAmountHide = undefined // hide fiat amount and stablecoins
 
+const isMobile = process.env.DEVICE === "mobile";
+
 if (fiatAmountHide && coinAmount != undefined) {
   let c = coinCode.toLowerCase();
   if (c == "usdc" || c == "usdt" || c == "usd" || c == "eur") {
@@ -41,30 +43,38 @@ let _source = coinCode == "" ? `${src}/content/icons/` : `${src}/content/icons/c
     <span class="d-flex i-vc nowrap">
       {#key icon}
         <svg
+          data-cache={isProduction ? "86400" : "disabled"}
+          data-src={isMobile ? null : `${_source}${icon}.svg`}
+          data-unique-ids="disabled"
+          data-css-scoping="enabled"
+          fill={fill ? fill : "currentColor"}
+          class="{iconAlign} {typeof size == "string" ? size : ""} {className}"
+          style={typeof size == "number" ? `width:${size}px;max-height:${size}px;` : undefined}
+          {...$$restProps}
+        >
+          {#if isMobile}
+            <image xlink:href="{_source}{icon}.svg" width="100%" height="100%" />
+          {/if}
+        </svg>
+      {/key}
+      <span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + " " : ""}{showCoinCode ? coinCode : ""}{text}</span>
+    </span>
+  {:else}
+    {#key icon}
+      <svg
         data-cache={isProduction ? "86400" : "disabled"}
-        data-src="{_source}{icon}.svg"
+        data-src={isMobile ? null : `${_source}${icon}.svg`}
         data-unique-ids="disabled"
         data-css-scoping="enabled"
         fill={fill ? fill : "currentColor"}
         class="{iconAlign} {typeof size == "string" ? size : ""} {className}"
         style={typeof size == "number" ? `width:${size}px;max-height:${size}px;` : undefined}
         {...$$restProps}
-        />
-      {/key}
-      <span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + " " : ""}{showCoinCode ? coinCode : ""}{text}</span>
-    </span>
-  {:else}
-  {#key icon}
-    <svg
-      data-cache={isProduction ? "86400" : "disabled"}
-      data-src="{_source}{icon}.svg"
-      data-unique-ids="disabled"
-      data-css-scoping="enabled"
-      fill={fill ? fill : "currentColor"}
-      class="{iconAlign} {typeof size == "string" ? size : ""} {className}"
-      style={typeof size == "number" ? `width:${size}px;max-height:${size}px;` : undefined}
-      {...$$restProps}
-    />
+      >
+        {#if isMobile}
+          <image xlink:href="{_source}{icon}.svg" width="100%" height="100%" />
+        {/if}
+      </svg>
     {/key}
   {/if}
 {/if}
