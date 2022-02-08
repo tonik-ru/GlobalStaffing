@@ -968,7 +968,8 @@ Public Class BBTransactionProcessor
         End If
         If amount > toCoinBalance Then
             Dim notEnough = False
-            Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, lockAmount, T.id, T.profileID, T.transactionSpeed).ConfigureAwait(False)
+            Dim forceConsolidation = T.transactionSpeed = eTransferSpeed.Immediate OrElse (Now - T.createDate).TotalMinutes >= 60
+            Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, lockAmount, T.id, T.profileID, forceConsolidation).ConfigureAwait(False)
             If list Is Nothing OrElse list.Count <> 1 Then
                 If list IsNot Nothing AndAlso lockAmount Then
                     For Each R In list

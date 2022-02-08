@@ -345,7 +345,7 @@ Public Class ReservePoolMgr
         Return r.FirstOrDefault()
     End Function
 
-    Public Shared Async Function GetReserveV2(customerID As Integer, poolId As Integer, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, lockAmount As Boolean, parentTransactionID As Integer, destinationProfileID As Integer, Optional transferSpeed As eTransferSpeed = eTransferSpeed.Normal) As Task(Of List(Of ReserveAmount))
+    Public Shared Async Function GetReserveV2(customerID As Integer, poolId As Integer, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, lockAmount As Boolean, parentTransactionID As Integer, destinationProfileID As Integer, Optional forceConsolidation As Boolean = False) As Task(Of List(Of ReserveAmount))
         Dim collectedAmount As Decimal = 0
 
         Dim cache = CacheFactory.GetCache(CacheName)
@@ -400,7 +400,7 @@ Public Class ReservePoolMgr
         'Await CreateReserveConversionTask(pool, coinCode, network, amount, minAmount, parentTransactionID, destinationProfileID)
 
 
-        If transferSpeed = eTransferSpeed.Immediate Then
+        If forceConsolidation Then
             ForceRunReserveHandler(poolId, coinCode, network, amount, parentTransactionID)
         End If
         Throw New ReserveNotReadyException()
