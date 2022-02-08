@@ -341,7 +341,7 @@ Public Class ReservePoolMgr
 
     Public Shared Async Function GetEstimatedReserve(poolId As Integer, coinCode As String, network As String, amountUsd As Decimal, transferSpeed As eTransferSpeed) As Task(Of ReserveAmount)
         Dim amount = Await CoinRates.GetAmountFromFiatAsync(coinCode, "USDC", amountUsd)
-        Dim r = Await GetReserveV2(0, poolId, coinCode, network, amount, amount, False, 0, 0, transferSpeed)
+        Dim r = Await GetReserveV2(0, poolId, coinCode, network, amount, amount, False, 0, 0, transferSpeed = eTransferSpeed.Immediate)
         Return r.FirstOrDefault()
     End Function
 
