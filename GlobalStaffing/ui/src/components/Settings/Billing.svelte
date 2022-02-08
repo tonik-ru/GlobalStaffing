@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {ModalHandler, Dropdown, Table, Tabs, Label, Input} from '../../services/elements';
+  import {ModalHandler, Dropdown, Table, Tabs, Label, Input, Alert} from '../../services/elements';
   import _ from '../../services/utilities/languages';
   import { Billing, SettingsInterface } from './services';
   import { FormatString } from '../../services/utilities/format';
@@ -34,6 +34,16 @@
       openModal = false;
     }
 
+  }
+
+  let df, de;
+  const downloadHistory = async () => {
+    if(df && de){
+      let date = df + '-' + de;
+      // let url = window.location.href + "?date=" + date;
+      let url = 'https://www.globaltest.com/Billing' + "?date=" + date;
+      window.open(url, '_blank');
+    }
   }
 
   const saveManulReplenish = async () => {
@@ -167,11 +177,11 @@
     </ModalHandler>
   {/if}
   {#if openModal && modalValue == 'download'}
-    <ModalHandler title="Download Your Transaction History" type="Modal" on:submit={saveReplenish} bind:open={openModal} actionText="Download">
+    <ModalHandler title="Download Your Transaction History" type="Modal" on:submit={downloadHistory} bind:open={openModal} actionText="Download">
         <Label text='From Date:' className='mx-auto w-50 fs-6'/>
-        <Input type='date' className='mx-auto w-50 mb-4'></Input>
+        <Input type='date' className='mx-auto w-50 mb-4' bind:value={df} />
         <Label text='To Date:' className='mx-auto w-50 fs-6'/>
-        <Input type='date' className='mx-auto w-50'></Input>
+        <Input type='date' className='mx-auto w-50' bind:value={de} />
     </ModalHandler>
   {/if}
 
