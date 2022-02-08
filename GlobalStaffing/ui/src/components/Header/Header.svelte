@@ -95,7 +95,7 @@
 		<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} align-items-center bg-blur {scrollY < 90 ? "p-r" : "p-f sticky"} {hamburgerActive ? "hamActive" : ""}" >
 			
 			{#if $mobilesearch.search}
-				<Search element="{$mobilesearch.searchParent}" child="{$mobilesearch.searchChild}" className="mx-3" />
+				<Search autoFocus element="{$mobilesearch.searchParent}" child="{$mobilesearch.searchChild}" className="mx-3" />
 			{:else}
 				<Device type="desktop">
 					<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo c-p" on:click={()=>window.location.replace("/")} src='/ui/src/contenttheme/{$themeID}/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>

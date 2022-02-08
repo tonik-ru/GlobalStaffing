@@ -217,6 +217,27 @@ export class Settings {
     updateStore.update();
 
   }
+
+  addQBCategory = async (category) => {
+    let catObj = {
+      categoryType: 4,
+      accountType: 10,
+      privateCategory: true,
+      publicCategory: false,
+      name: category
+    }
+
+    const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POSTJSON("newQBcategory", catObj);
+
+    if(response.ok){
+      let res =  await response.json();
+      // _SettingsInterface.data.transactionFees = res;
+      // updateStore.store = SettingsInterface;
+      // updateStore.value = _SettingsInterface;
+      console.log(res);
+    }
+  }
 }
 
 export class UserSettings {

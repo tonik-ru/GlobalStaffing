@@ -1,5 +1,5 @@
 <script lang="ts">
-  import {Button, Tabs, Input, Dropdown, ModalHandler} from '../../services/elements';
+  import {Button, Tabs, Input, Dropdown, ModalHandler, Link} from '../../services/elements';
   import {Settings, SettingsInterface} from './services';
   import { onMount } from "svelte";
 
@@ -7,6 +7,7 @@
 
   let customer = null;
   let proxyZones = [{ID: -1, Value: 'Default Proxy'}];
+
   onMount(async ()=>{
     customer = $SettingsInterface.data.customer;
     await coreSettings.getLookupData();
@@ -22,10 +23,14 @@
   
   let addCategoryModal = false;
   let categoryName = '';
-  const addCategory = () => {
-    console.log(categoryName);
+  
+  const addCategory = async () => {
+    if(categoryName){
+      await coreSettings.addQBCategory(categoryName);
+    }  
   }
   
+
 </script>
 
 <div class="bg-white shadow-ticket">
@@ -90,8 +95,9 @@
           {/if}
         </div>
         <div class="d-flex mt-2">
-          <Button kind="secondary" text='Refreash Token' className='me-1' />
-          <Button kind="secondary" text='New Economic Category' onClick={() => addCategoryModal = true} />
+          <a href={$SettingsInterface.objects.qburl.qbPublicURL || '/#'} target="_blank" class="btn btn-secondary stretched-link me-1">Refreash Token</a>
+          <!-- <Link href={$SettingsInterface.objects.qburl.qbPublicURL} target='_blank' className='btn btn-secondary stretched-link me-1' text="Refreash Token" /> -->
+          <Button kind="secondary" text='New Income Category' onClick={() => addCategoryModal = true} />
         </div>
         <hr>
         <div class="d-flex justify-content-between">
@@ -113,7 +119,7 @@
 
   </div>
   {#if addCategoryModal }
-    <ModalHandler title="New Economic Category" type="Modal" on:submit={addCategory} bind:open={addCategoryModal} >
+    <ModalHandler title="New Income Category" type="Modal" on:submit={addCategory} bind:open={addCategoryModal} >
       <div class="px-4">
         <Input type="text" label="Category Name" bind:value={categoryName} />
       </div>
