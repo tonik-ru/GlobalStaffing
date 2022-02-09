@@ -162,6 +162,146 @@
 
         head.load({ jquery: "/Scripts/jquery-2.2.4.min.js" }, { qtip: "/Scripts/jquery.qtip.min.js" }, function () { });
 
+        /* TEMP - REMOVE AFTER MOVE TO SVELTE COMPLETE // MOVED HERE BECAUSE OF MERGERESOURCE ISSUE WITH ASYNC */
+        async function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
+            loading ? loading.classList.add("visible") : void 0;
+            var el = "";
+            if (element) {
+                el = element;
+            }
+            if (el == "ex__rememberbtn") {
+                el = x0(".ex__rememberbtn");
+            }
+            var title = "";
+            var content = "";
+            var redirect = null;
+            if (redirectAfterSave && redirectAfterSave != null) {
+                redirect = redirectAfterSave.toString();
+            }
+            var popSize = 600;
+            if (size != undefined && size != null) {
+                popSize = size;
+            }
+
+            if (id && typeof id == "string" && id.startsWith("wire")) {
+                // temporary - remove once moved to svelte
+                let wyre = await postAjax("/api/Site/createWyreUser", {});
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                if (wyre && wyre.status != 200) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    return;
+                };
+            }
+
+            if (el != "") {
+                if (!el.toString().endsWith("-1")) {
+                    if (id != null && id != -1 && id.toString().indexOf("-1") <= -1) {
+                        if (el.closest(".gridRow")) {
+                            el.closest(".gridRow").classList.add("editing");
+                        } else if (el.closest(".tempTR")) {
+                            el.closest(".tempTR").previousSibling.classList.add("editing");
+                        }
+                        let tbl = el.closest("table");
+                        if (tbl && tbl.classList.contains("d-none")) {
+                            tbl.classList.remove("d-none");
+                        }
+                    } else {
+                        if (el.closest(".grid_regular")) {
+                            let tbl = el.closest(".grid_regular").querySelector("table");
+                            if (tbl) {
+                                tbl.classList.add("editing");
+                                if (tbl.classList.contains("d-none")) {
+                                    tbl.classList.remove("d-none");
+                                }
+                            }
+                        } else {
+                            head.ready(["jquery"], function () {
+                                let tbl = $(".grid_regular:visible").find("table");
+                                tbl.addClass("editing");
+                                if (tbl.hasClass("d-none")) {
+                                    tbl.removeClass("d-none");
+                                }
+                            });
+                        }
+                    }
+                } else {
+                    head.ready(["jquery"], function () {
+                        let tbl = $(".grid_regular:visible").find("table");
+                        tbl.addClass("editing");
+                        if (tbl.hasClass("d-none")) {
+                            tbl.removeClass("d-none");
+                        }
+                    });
+                }
+            }
+
+            if (!customTitle) {
+                title = "Edit";
+                if (id == -1 || id.toString().indexOf("-1") > -1) {
+                    title = "Add";
+                }
+                const attrTitle = el.getAttribute("data-title") || "";
+                if (attrTitle != "") {
+                    title = attrTitle;
+                }
+            } else {
+                title = customTitle;
+            }
+
+            await postAjax("/api/Site/" + requestAjaxEditUrl(), { id: id, cloneFromId: cloneFromId }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                let d = data;
+                var error = "";
+                let bodyContent = "";
+
+                if (typeof d == "string" && d.startsWith("{")) {
+                    d = JSON.parse(data);
+                    if (typeof d.errors != "undefined") {
+                        error = d.errors;
+                    }
+                    if (typeof d.content != "undefined") {
+                        bodyContent = d.content;
+                    }
+                } else {
+                    bodyContent = data;
+                }
+                content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>" + langdict.gl_Save + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
+                overlayBox.setup({
+                    content: content,
+                    width: popSize,
+                    customclass: "editModule gridEdit widget-form",
+                    modal: true,
+                    hideX: true,
+                    mobileSleek: true,
+                    onOpen: function () {
+                        if (error != "") {
+                            ajaxErrorMulti(error);
+                        }
+
+                        if (el != "" && !el.toString().endsWith("-1")) {
+                            var load = el.getAttribute("data-load");
+                            if (load != undefined && load != null) {
+                                execute({ dataF: load });
+                            }
+                        }
+                        qTipLoad();
+                        document.querySelector(".OverlayBox").click()
+                    },
+                    onClose: function () {
+                        if (document.querySelector(".gridRow.editing")) {
+                            document.querySelector(".gridRow.editing").classList.remove("editing");
+                        }
+                        if (document.querySelector("table.editing")) {
+                            document.querySelector("table.editing").classList.remove("editing");
+                        }
+                    }
+                });
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+
     </script>
     
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700&display=swap" rel="stylesheet">

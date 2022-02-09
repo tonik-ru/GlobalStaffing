@@ -52,6 +52,8 @@
     export let open = false;
     export let data = [];
 
+    export let hideContent = undefined;
+
     let modalBox = null;
     let sizeSet = false;
     let fullSize = false;
@@ -224,7 +226,7 @@
                 {/if}
                 <slot name="subtitle"/>
                 <!-- OB CONTENT -->
-                {#if text != "" || hasSlots}
+                {#if text != "" || hasSlots && !hideContent}
                     <div
                         class="OBContent df w100"
                         class:flex-jc={widget}

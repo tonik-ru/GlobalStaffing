@@ -61,6 +61,7 @@
     data={data}
     width=1000
     kind="crystal"
+    hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
     {...$$restProps}
     on:close={()=> dispatch("close")}
 >
