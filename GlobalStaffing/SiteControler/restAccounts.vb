@@ -550,7 +550,7 @@ Public Class restAccounts
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim ActiveUser As User = SessionBasket.CurrentVisitor.User
 
-        If SessionBasket.CurrentVisitor.User.ID <> ActiveCustomer.MasterUserID Then
+        If ActiveUser.ID <> ActiveCustomer.MasterUserID Then
             Throw New gsException("Only account owner is able to create withdraw link")
         End If
 
@@ -588,15 +588,15 @@ Public Class restAccounts
                         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     Else
                         'user never had wyre user. create new
-                        Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
+                        'Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
 
                         Dim apiKey As String = ConfigurationManager.AppSettings("MasterWyreApiKey")
                         Dim apiSecret As String = ConfigurationManager.AppSettings("MasterWyreApiSecret")
                         Dim apiEnv As String = ConfigurationManager.AppSettings("MasterWyreEnv")
 
-                        apiEnv = "1"
-                        apiKey = "AK-RZVAU8H9-JPHT3ZAB-TGWTLQLC-YBGUL6BT"
-                        apiSecret = "SK-WUYQ24ZT-6GHBAGQM-ZPFWCFDN-263F2CF8"
+                        'apiEnv = "1"
+                        'apiKey = "AK-RZVAU8H9-JPHT3ZAB-TGWTLQLC-YBGUL6BT"
+                        'apiSecret = "SK-WUYQ24ZT-6GHBAGQM-ZPFWCFDN-263F2CF8"
 
                         Dim resp As WyreApi.Model.UserInfo = Nothing
                         Try

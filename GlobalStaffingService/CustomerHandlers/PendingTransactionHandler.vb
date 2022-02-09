@@ -2526,10 +2526,10 @@ Public Class PendingTransactionHandler
                         }
                             taskDestination = ExchangeService.TaskDestination.Exchange2
                         End If
-                        Dim iwa As ExchangeService.IntermediateWyreAccount
-                        If Not String.IsNullOrEmpty(wFrom.App.wyreUserID) Then
+                        Dim iwa As ExchangeService.IntermediateWyreAccount = Nothing
+                        If Not String.IsNullOrEmpty(P.withdrawUserID) Then
                             iwa = New ExchangeService.IntermediateWyreAccount()
-                            iwa.UserId = wFrom.App.wyreUserID
+                            iwa.UserId = P.withdrawUserID 'wyreuserid
                         End If
                         Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(fromWallet.address, If(bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount))
 

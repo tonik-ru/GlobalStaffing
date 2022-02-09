@@ -98,7 +98,6 @@ Public Class CustomerApp
     Public Property autoReplinishMinTrigger As Decimal
     Public Property autoReplinishAmount As Decimal
     Public Property plaidID As Integer
-    Public Property wyreUserID As String
     Public Property cardExternalID As String
     Public Property wyreUserID As String
     Public Property recreateInterval As Integer

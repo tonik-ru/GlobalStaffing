@@ -773,7 +773,7 @@ Public Class Crypto
             .FundsSource = FundsSource,
             .CardProvider = cardProvider,
             .IntermediateWyreAccount = iwa,
-            .UseIntermediateWyreAccount = iwa IsNot Nothing
+            .UseIntermediateWyreAccount = (iwa IsNot Nothing)
         }
         'Newtonsoft.Json.JsonConvert.SerializeObject(req,Newtonsoft.Json.Formatting.Indented)
         Dim res = Await client.CreateExchangeTaskV2Async(req).ConfigureAwait(False)

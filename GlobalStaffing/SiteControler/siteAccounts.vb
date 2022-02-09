@@ -317,7 +317,6 @@ Public Class siteAccounts
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
                                     </div>
                                  </div>") &
             "                </td>" &

@@ -1416,6 +1416,8 @@ Public Class restUsers
 
                 DT = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
                 U.id = DT.Rows(0).Item("id") 'refresh if new record
+
+                SessionBasket.Users = Nothing
             ElseIf U.inviteID > 0 AndAlso U.status = eStatus.Deleted Then
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", U.inviteID))

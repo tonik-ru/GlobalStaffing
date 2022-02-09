@@ -18,6 +18,7 @@ Public Class DestinationProfile
         withdrawBankID = GlobalStaffing.Common.ConvertString(R("withdrawBankID"))
         withdrawProxy = GlobalStaffing.Common.ConvertString(R("withdrawProxy"))
         withdrawAppID = Common.ConvertInteger(R("withdrawAppID"))
+        withdrawUserID = R("withdrawUserID").ToString
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
@@ -51,6 +52,7 @@ Public Class DestinationProfile
     Public Property withdrawApiKey As String
     Public Property withdrawBankName As String
     Public Property withdrawAppID As Integer
+    Public Property withdrawUserID As String
     Public Property lastTransaction As DateTime
     Public Property lastAmount As Decimal
 
