@@ -339,7 +339,7 @@ export class UserSettings {
   changePin = async (newPinObj) => {
     console.log(newPinObj);
     
-    // const response = await fetch.POST("usersResetPin", newPassObj)
+    // const response = await fetch.POST("resetPin", newPinObj)
     // if(response.ok) {
     //   let res = await response.json();
     //   console.log(res)
