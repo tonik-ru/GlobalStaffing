@@ -83,7 +83,7 @@
 
 <main class="d-flex justify-content-center i-vc z2 p-2 p-md-0 p-r flex-{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "row" : "column"} {$LoginInterface.screens.register ? "register" : $LoginInterface.screens.kyc ? "kyc" : "login"}" style="min-height:100vh">
 	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center">
-		<img class="logo {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.kyc ? "logo-white.png" : "logo.png"}" alt="BBA Logo">
+		<img class="logo {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "logo-white.png" : "logo.png"}" alt="Logo">
 	</div>
 	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 	<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
@@ -323,7 +323,7 @@
 					<KYC data={$LoginInterface.objects.loginObj} on:logout={()=>userLogoff()} on:complete={()=>loginState("kyc_complete")} />
 				{/if}
 				{#if !$LoginInterface.states.kyc_complete}
-					<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={()=>userLogoff()} />
+					<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={()=>window.location.replace("/login")} />
 				{/if}
 			</div>
 		</div>
