@@ -131,7 +131,6 @@
         let process = true;
         let dispatchSelect = true;
 
-        
         if (currentValue != undefined && currentValue == selectedValue && selectedItem) {
             process = false;
         }
@@ -257,7 +256,7 @@
             }
             
             // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
-            if (selectedValue != undefined && prevItems != [] && prevItems.length != items.length) {
+            if (selectedValue != undefined && prevItems.length > 0 && prevItems.length != items.length) {
                 selectedValue = items[0][itemValueKey];    
             }
     

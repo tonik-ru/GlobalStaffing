@@ -64,56 +64,60 @@
             errorHandler();
             hadErrorState = false;
         }
+        checkFormatDate();
     })
 
-
-    /* DATE TYPE - IMPORT CALENDAR */
     let isDate = false;
     let tinyDatePicker = null;
-    if (type == "date" || (ref && ref.ariaCurrent == "date") || isDate) {
-        isDate = true;
-        type = "text"; // resets to text because if date type, browser will force its own calendar component
-        if (value && !value.startsWith("000")) {
-            value = new Date(value).toLocaleDateString($accountLocale.locale);
-        } else if (value && value.startsWith("000")) {value = "";}
-        // import('tiny-date-picker/dist/tiny-date-picker').then(res => {
-        //     let tiny = res.default;
-        //     tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
-        // });
-        
-        import('litepicker').then(res => {
-            import('litepicker/dist/plugins/mobilefriendly');
-            let litepicker = res.default;
-            new litepicker({
-                element: document.querySelector("#"+id),
-                format: "MM/DD/YYYY",
-                plugins: ['mobilefriendly'],
-                dropdowns: {
-                    "minYear": 1970,
-                    "maxYear": 2030,
-                    "years": true,
-                    "months": true,
-                },
-                lang: $accountLocale.locale,
-                setup: (picker) => {
-                    picker.on('selected', (date) => {
-                        let { dateInstance } = date;
-                        value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
-                    });
-                },
-            }); 
-        })
-
-    } else if (type == "daterange" || (ref && ref.ariaCurrent == "date") || isDate ) {
-        isDate = true;
-        type = "text";
-        if (value && !value.startsWith("000")) {
-            value = new Date(value).toLocaleDateString($accountLocale.locale);
-        } else if (value && value.startsWith("000")) {value = "";}
+    const checkFormatDate = () => {
+        /* DATE TYPE - IMPORT CALENDAR */
+        if (type == "date" || (ref && ref.ariaCurrent == "date") || isDate) {
+            isDate = true;
+            type = "text"; // resets to text because if date type, browser will force its own calendar component
+            if (value && !value.startsWith("000")) {
+                value = new Date(value).toLocaleDateString($accountLocale.locale);
+            } else if (value && value.startsWith("000")) {value = "";}
+            // import('tiny-date-picker/dist/tiny-date-picker').then(res => {
+            //     let tiny = res.default;
+            //     tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
+            // });
+            
+            import('litepicker').then(res => {
+                import('litepicker/dist/plugins/mobilefriendly');
+                let litepicker = res.default;
+                new litepicker({
+                    element: document.querySelector("#"+id),
+                    format: "MM/DD/YYYY",
+                    plugins: ['mobilefriendly'],
+                    dropdowns: {
+                        "minYear": 1970,
+                        "maxYear": 2030,
+                        "years": true,
+                        "months": true,
+                    },
+                    lang: $accountLocale.locale,
+                    setup: (picker) => {
+                        picker.on('selected', (date) => {
+                            let { dateInstance } = date;
+                            value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
+                        });
+                    },
+                }); 
+            });
+        } else if (type == "daterange" || (ref && ref.ariaCurrent == "date") || isDate ) {
+            isDate = true;
+            type = "text";
+            if (value && !value.startsWith("000")) {
+                value = new Date(value).toLocaleDateString($accountLocale.locale);
+            } else if (value && value.startsWith("000")) {value = "";}
+        }
     }
+    checkFormatDate();
+    
 
     let focusTmr;
     onMount(()=> {
+        
         if (format != "") {
             import('../../services/utilities/format').then(res => {
                 if (format.toLowerCase() == "currency") {
@@ -133,6 +137,8 @@
                 }
             },300);
         }
+
+        
     });
 
     onDestroy(() => {

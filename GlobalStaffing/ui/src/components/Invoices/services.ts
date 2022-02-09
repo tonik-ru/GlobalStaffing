@@ -136,7 +136,6 @@ export class Invoices {
             _InvoicesInterface.data.workingData = _response;
             _InvoicesInterface.data.initialData = JSON.parse(JSON.stringify(_response));
             if (_response.invoices[0].recipient) {
-                // SelectedClient = _response.invoices[0].recipient.id;
                 _InvoicesInterface.data.selectedClient = _response.invoices[0].recipient.id;
                 _RecipientClass.recipientSelect(_response.invoices[0].recipient.id);
             }
@@ -240,16 +239,22 @@ export class Recipient {
         _InvoicesInterface.data.recipient = recipient;
         _InvoicesInterface.data.selectedClient = selectedClient;
 
+         _InvoicesInterface.objects.modal = {
+                selectCustomerModal: false,
+                passData: {recipient: [], companies: []},
+            };
+
 		if (!recipient) return;
 		let linkedCusID = recipient["linkedCustomerID"];
 		if (linkedCusID != 0) {
 			workingData["invoices"][0]["fromCustomerID"] = linkedCusID;
 		} else {
-			let res = await this.searchPublicCompanies(recipient);
+            let res = await this.searchPublicCompanies(recipient);
+
 			if(res){
-				let [detailedRecipient, cJson] = res;
+                let [detailedRecipient, cJson] = res;
                 _InvoicesInterface.objects.modal = {
-                    selectCustomerModal: true,
+                    selectCustomerModal: cJson.customers && cJson.customers.length > 0 ? true : false,
                     passData: {recipient: detailedRecipient.recipients[0], companies: cJson.customers},
                 };
 				// import('./SelectCustomerModal.svelte').then(component => {

@@ -24,7 +24,7 @@
 	})
 
 	const recipientSelect = async () => {
-		coreRecipient.recipientSelect($InvoicesInterface.data.selectedClient);
+		await coreRecipient.recipientSelect($InvoicesInterface.data.selectedClient);
 		recipient = $InvoicesInterface.data.recipient;
 
 		if($InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.selectCustomerModal){
