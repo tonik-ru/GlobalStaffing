@@ -131,7 +131,8 @@
         let process = true;
         let dispatchSelect = true;
 
-        if (currentValue && currentValue == selectedValue && selectedItem) {
+        
+        if (currentValue != undefined && currentValue == selectedValue && selectedItem) {
             process = false;
         }
  
@@ -140,7 +141,7 @@
         // }
         
         // prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
-        if (currentValue && !selectedValue && !selectedItem) {
+        if (currentValue && selectedValue == undefined && !selectedItem) {
             selectedValue = currentValue;
             console.log("dd current value update");
         }
@@ -211,20 +212,20 @@
             if (forceDefault.length == 1) {
                 if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
                     items.unshift(forceDefault[0]);
-                    if (!selectedValue && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
+                    if (selectedValue == undefined && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
                 }
                 
             } else if (forceDefault.length > 1) {
                 for (let f of forceDefault) {
                     if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
                         items.unshift(f);
-                        if (!selectedValue && placeholder == "") selectedValue = f[itemValueKey];
+                        if (selectedValue == undefined && placeholder == "") selectedValue = f[itemValueKey];
                     }
                 }
             }
     
             // IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
-            if (!selectedValue && placeholder == "" && items.length > 0) {
+            if (selectedValue == undefined && placeholder == "" && items.length > 0) {
                 selectedValue = items[0][itemValueKey];
             }
     
@@ -232,7 +233,7 @@
             let findItemInList;
             if (isArray) {
                 let sItem = items.findIndex(i => {
-                    if (selectedValue) {
+                    if (selectedValue != undefined) {
                         if (i[itemValueKey] == selectedValue) {
                             return true;
                         }
@@ -256,7 +257,7 @@
             }
             
             // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
-            if (selectedValue && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
+            if (selectedValue != undefined && prevItems != [] && prevItems.length != items.length) {
                 selectedValue = items[0][itemValueKey];    
             }
     
@@ -275,11 +276,11 @@
                 }
                 // Prevent selection of item with same name as placeholder (used for sequential cases)
                 if (selectedItem != undefined && selectedItem[itemTextKey] == placeholder) {
-                    selectedValue = "";
+                    selectedValue = undefined;
                 }
             }
     
-            if ( required != undefined && (!selectedValue || selectedValue == "-1" || selectedValue == "0")) {
+            if ( required != undefined && (selectedValue == undefined || selectedValue == "-1" || selectedValue == "")) {
                 if (forceDefault.length > 0) {
                     let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? true : false;
                     pass = hasValueof0;
@@ -301,7 +302,7 @@
             }
     
             if (pass && sequential == sharedItemsGroup && sharedItemsObj[selectedValue] == undefined) {
-                if (sharedItems != undefined && selectedValue && selectedValue != "-1" && selectedValue != "0") {
+                if (sharedItems != undefined && selectedValue != undefined && selectedValue != "-1" && selectedValue != "") {
                     sharedItemsObj[selectedValue] = selectedValue;
                 } 
             }
@@ -461,7 +462,7 @@
                     module.default.attachStyle();
                     scrollBar = new module.default(node, {alwaysShowTracks:true});
                     if (items.length > 8) {
-                        if (selectedValue) {
+                        if (selectedValue != undefined) {
                             let scrollC = ref.querySelector(".scroll-content");
                             let activeItem = scrollC.querySelector(".active");
                             if (activeItem) {
@@ -509,7 +510,7 @@
     })
 
     const errorHandler = () => {
-        if ( required != undefined && (!selectedValue || selectedValue == "-1")) {
+        if ( required != undefined && (selectedValue == undefined || selectedValue == "-1" || selectedValue == "")) {
             if (forceDefault.length > 0) {
                 let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? false : true;
                 error = hasValueof0;
