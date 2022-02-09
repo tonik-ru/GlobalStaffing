@@ -2,6 +2,7 @@
 import { onMount } from 'svelte';
 import {Button, ToggleSwitch, ModalHandler} from '../../services/elements';
 import {Settings, SettingsInterface} from './services';
+import AuthCheckModal from '../modals/AuthCheck.svelte';
 
 let coreSettings = new Settings;
 
@@ -19,14 +20,29 @@ let notifyObj = {
 };
 
 const saveNotifications = async () => {
-  await coreSettings.saveNotifications(notifyObj);
-
+    let res = await coreSettings.saveNotifications(notifyObj);
+	handleAuthCheck(res);
 }
 
 onMount(async() => {
   await coreSettings.getNotifications();
   notifyObj = $SettingsInterface.data.notifications;
 })
+
+const handleAuthCheck = async (res) => {
+	var hasAuthCheck = Object.keys(res.authentication).some(k => res.authentication[k]);
+	console.log(hasAuthCheck)
+	if(hasAuthCheck){
+	  authObject = res.authentication;
+	  // openModal = true;
+	  needAuthCheck = true;
+	  return;
+	}
+	// here it should handle success modal too
+  }
+  let needAuthCheck = false;
+  let authObject;
+  let authCheck;
 
 </script>
 
@@ -151,4 +167,9 @@ onMount(async() => {
 <ModalHandler title="Notifications" kind={$SettingsInterface.objects.modalType} text={$SettingsInterface.objects.modalMessage} bind:open={$SettingsInterface.objects.openModal}>
 
 </ModalHandler>
+{/if}
+
+{#if needAuthCheck}
+<AuthCheckModal bind:authCheck bind:needToCheck={authObject} on:close={() => needAuthCheck = false} bind:openModal={needAuthCheck} on:submit={()=> submitAuthCheck() } />
+
 {/if}

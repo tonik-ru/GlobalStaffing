@@ -135,15 +135,15 @@ export class Settings {
 
     if(response.ok){
       let res =  await response.json();
-      _SettingsInterface.objects.modalMessage = 'Notifications saved successfully';
-      _SettingsInterface.objects.modalType = 'success';
-      console.log(res);
+    //   _SettingsInterface.objects.modalMessage = 'Notifications saved successfully';
+    //   _SettingsInterface.objects.modalType = 'success';
+	  return res;
     }else{
       let res =  await response.json();
       _SettingsInterface.objects.modalMessage = res.errors[0].Value;
       _SettingsInterface.objects.modalType = 'error';
+	  _SettingsInterface.objects.openModal = true;
     }
-    _SettingsInterface.objects.openModal = true;
     updateStore.store = SettingsInterface;
     updateStore.value = _SettingsInterface;
     updateStore.update();
