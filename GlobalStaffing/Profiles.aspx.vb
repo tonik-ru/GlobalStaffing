@@ -33,19 +33,19 @@ Public Class Profiles
             Select Case screenMode
                 Case "vendor"
                     screenTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Payees")
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'vendor-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Payee") & "' class='btn btn-primary btn-w2 btn-glow btn-lg'><svg class='icon-add-plus'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Payee") & "</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'vendor-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Payee") & "' class='btn btn-primary btn-w2 btn-glow btn-lg AlignCenter'><svg class='icon-add-plus'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Payee") & "</span></a>"
                     searchPlaceholder = LabelMgr.GetText(LabelMgr.eType.Label, "pPayee")
                 Case "income"
                     screenTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Customers")
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'income-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Customer") & "' class='btn btn-primary btn-w2 btn-glow btn-lg'><svg class='icon-add-plus'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Customer") & "</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'income-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Customer") & "' class='btn btn-primary btn-w2 btn-glow btn-lg AlignCenter'><svg class='icon-add-plus'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Customer") & "</span></a>"
                     searchPlaceholder = LabelMgr.GetText(LabelMgr.eType.Label, "pCustomer")
                 Case "bank"
                     screenTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Bank Withdrawal")
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Withdrawal") & "' class='btn btn-primary btn-w2 btn-glow btn-lg'><svg class='icon-add-plus'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Withdrawal") & "</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Withdrawal") & "' class='btn btn-primary btn-w2 btn-glow btn-lg AlignCenter'><svg class='icon-add-plus'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Withdrawal") & "</span></a>"
                     searchPlaceholder = LabelMgr.GetText(LabelMgr.eType.Label, "pAddress")
                 Case "wire"
                     screenTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Wire Transfer")
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'wire-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Wire") & "' class='btn btn-primary btn-w2 btn-glow btn-lg'><svg class='icon-add-plus'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Wire") & "</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'wire-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Wire") & "' class='btn btn-primary btn-w2 btn-glow btn-lg AlignCenter'><svg class='icon-add-plus'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Wire") & "</span></a>"
                     searchPlaceholder = LabelMgr.GetText(LabelMgr.eType.Label, "pWire")
             End Select
 

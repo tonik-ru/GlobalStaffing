@@ -188,6 +188,8 @@
                 let wyre = await postAjax("/api/Site/createWyreUser", {});
                 await new Promise(resolve => setTimeout(resolve, 2000));
                 if (wyre && wyre.status != 200) {
+                    let response = JSON.parse(wyre.response)
+                    if (response && response[0] && response[0].Value) alert(response[0].Value)
                     loading ? loading.classList.remove("visible") : void 0;
                     return;
                 };
