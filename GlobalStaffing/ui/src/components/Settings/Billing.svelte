@@ -25,6 +25,7 @@
 
   onMount(async() => {
     await coreSettings.getTransactionFees();
+	replenishFee = $SettingsInterface.data.customer.feeReplenishAmount;
   });
 
   const saveReplenish = async () => {
