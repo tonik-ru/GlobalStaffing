@@ -138,11 +138,11 @@
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 				
 				<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:name,value:id">
-					<Dropdown allowInitialRun settingsPage id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={app1a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown allowInitialRun settingsPage id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={app1a==0 || app1a==null} bind:selectedValue={app2a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown allowInitialRun settingsPage id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={app2a==0} bind:selectedValue={app3} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown allowInitialRun settingsPage id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={app3==0} bind:selectedValue={app4} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown allowInitialRun settingsPage id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={app4==0} bind:selectedValue={app5} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={app1a} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={app1a==0 || app1a==null} bind:selectedValue={app2a} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={app2a==0} bind:selectedValue={app3} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={app3==0} bind:selectedValue={app4} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={app4==0} bind:selectedValue={app5} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
 				</DropdownGroup>
 			</div>
 			<Button
