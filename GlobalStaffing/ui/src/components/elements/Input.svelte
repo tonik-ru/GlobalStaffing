@@ -136,7 +136,7 @@
     });
 
     onDestroy(() => {
-        value = "";
+        //value = "";
         if (tinyDatePicker!=null) tinyDatePicker.destroy();
     });
 

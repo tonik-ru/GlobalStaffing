@@ -26,7 +26,7 @@
 <script lang="ts">
     import { fade, fly } from 'svelte/transition';
     import {expoOut} from 'svelte/easing';
-    import {getContext} from 'svelte'
+    import {getContext, onMount} from 'svelte'
     import { onDestroy, beforeUpdate, afterUpdate } from 'svelte';
     import { createEventDispatcher } from 'svelte';
     import {device,arraysEqual} from '../../services/utilities/general'
@@ -114,6 +114,12 @@
     let newItemsObj = [];
 
     let body = document.body;
+
+    onMount(()=> {
+        // if (selectedValue) {
+        //     debugger
+        // }
+    });
 
     $: {
         //console.log("dd run");
@@ -376,7 +382,7 @@
     }
 
     const documentKeydown = event => {  
-        
+        if (!ref) return;
         let _items = [], _visible = [], filteredItems = [];
         _items = ref.querySelectorAll(".gs_cm_item");
         
