@@ -461,4 +461,18 @@ export class Billing {
 
   }
 
+  saveReplenishFeeAmount = async (amount) => {
+	const _SettingsInterface = get(SettingsInterface);
+	const response = await fetch.POST("replenishFeeAccount", {replenishAmount: amount})
+
+	if(response.ok) {
+	  let res = await response.json();
+	  _SettingsInterface.states.saveReplenish = true;
+	  updateStore.store = SettingsInterface;
+	  updateStore.value = _SettingsInterface;
+	  updateStore.update();
+	}
+
+  }
+
 }

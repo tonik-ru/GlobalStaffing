@@ -45,10 +45,12 @@
       window.open(url, '_blank');
     }
   }
+  let replenishFee;
 
-  const saveManulReplenish = async () => {
-    let amount = 100;
-    await coreSettings.saveReplenishAmount(amount);
+  const saveReplenishFeeAmount = async () => {
+    if(replenishFee){
+		await coreSettings.saveReplenishFeeAmount(replenishFee);
+	}
 
   }
 
@@ -81,7 +83,7 @@
                 <label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
             </div>
             <div class="col-auto">
-              <Dropdown items={items}/>
+              <Dropdown items={items} on:select={() => saveReplenishFeeAmount()} bind:selectedValue={replenishFee} />
             </div>
          </div>
 
