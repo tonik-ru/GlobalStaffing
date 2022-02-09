@@ -140,7 +140,7 @@
     let accountSmallList = false;
     let balanceFilterRef;
     let balanceFilter = false;
-    let balanceFilterMod = "<";
+    let balanceFilterMod = ">";
     let balanceFilterAmount = undefined;
     let rememberFilter = false;
 
@@ -170,9 +170,17 @@
                             scrollSensitivity: 150, // px, how near the mouse must be to an edge to start scrolling.
                             scrollSpeed: 200, // px
                             onEnd: () => {
-                                let ids = _sortable.toArray() || [];
-                                if(ids.length > 0){
-                                    core.sortAccounts(ids);
+                                // let ids = _sortable.toArray() || [];
+                                let ids = [];
+                                let children = _sortable.el.querySelectorAll("div[data-id]");
+                                if (children.length > 0) {
+                                    for (let c of children) {
+                                        ids.push(c.getAttribute("data-id"));
+                                    }
+                                    if(ids.length > 0){
+                                        core.sortAccounts(ids);
+                                    }
+
                                 }
                             }
                         });
@@ -230,17 +238,28 @@
         }
     }
 
+    const accountClick = (node, account) => {
+        let target = node ? node.target : "";
+        if (target && (target.classList.contains("gsContextMenu") || target.closest(".gsContextMenu"))) {
+            return;
+        } else if (account.typeAccount == "connector") {
+            return;
+        }
+
+        core.details(account);
+    }
+
 </script>
 
 {#if $AccountsInterface.objects.accounts.length > 0}
     <!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
-    <div class="d-flex flex-row align-items-center mb-{$device.mobile ? "4" : "3"} gap-3" class:dashSettings={dashSettings}>
+    <div class="dash_hdr_w d-flex flex-row align-items-center mb-{$device.mobile ? "4" : "3"} gap-3" class:dashSettings={dashSettings}>
 
         <Device type="desktop,tablet">
             <div class="d-flex flex-column flex-wrap">
                 <h5 class:mb0={anyFilter}>My Accounts</h5>
                 {#if anyFilter}
-                    <div class="fs80 d-flex flex-row flex-wrap gap-1 align-items-center mt-1">
+                <div class="dash_bc_w fs80 d-flex flex-row flex-wrap gap-1 align-items-center mt-1" in:scale="{{duration:200, start: 0.8}}">
                         <span class="text-muted">Showing:</span>
                         {#if filterChecking}
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterChecking = !filterChecking; checkFiltering()}}">
@@ -298,7 +317,7 @@
             </div>
             <div class="ms-auto text-end">
                 <span class="db fs110 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-                <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
+                <span class="db text-muted fs70 w100 lh-1 nowrap">Total Available Balance</span>
             </div>
         </Device>
 
@@ -306,7 +325,7 @@
             <Device type="mobile">
                 <div class="d-flex flex-column justify-content-center align-items-start">
                     <span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-                    <span class="db text-muted fs70 w100 lh-1">Total Available Balance</span>
+                    <span class="db text-muted fs70 w100 lh-1 nowrap">Total Available Balance</span>
                 </div>
             </Device>
             <div class="d-flex flex-row gap-2">
@@ -346,7 +365,7 @@
                         <Label text="Filter By Balance" className="px-3 mt-3" />
                         
                         <div class="d-flex flex-row gap-2 px-3 mt-2 mb-2">
-                            <Dropdown className="wfc" items={[{text:"Less than", value:"<"}, {text:"Greater than", value:">"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
+                            <Dropdown className="wfc" items={[{text:"Greater than", value:">"},{text:"Less than", value:"<"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
                             <Input size="sm" className="w100" format="currency" placeholder="Amount..." bind:valueUnmasked={balanceFilterAmount} bind:this={balanceFilterRef} onInput={handleBalanceFilter} />
                         </div>
 
@@ -381,8 +400,8 @@
     <!-- LIST OF ACCOUNTS-->
 
     {#if $AccountsInterface.objects.accounts.length > 0}
-        <div id="accountsList" class="d-flex {dashSettings ? "gap-0": "gap-4"} flex-column accounts_w mb-4" class:dashSettings={dashSettings} class:ns={dashSettings}>
-            {#each $AccountsInterface.objects.accounts as a, i (i)}
+        <div id="accountsList" class="d-flex {dashSettings ? "gap-0": "gap-3"} flex-column accounts_w mb-4" class:dashSettings={dashSettings} class:ns={dashSettings}>
+            {#each $AccountsInterface.objects.accounts as a, i}
                 {#if
                     (a.favorite || dashSettings || (a.typeAccount == "checkingaccount" || a.typeAccount == "rewardsaccount") ) &&
                     (!balanceFilter || 
@@ -417,151 +436,145 @@
                             class:isBB={a.isBB}
                             class:minimal={dashSettings && accountSmallList}
                             class:c-p={a.subAccounts && a.subAccounts.length > 0 && !dashSettings}
-                            on:click={()=> a.subAccounts && a.subAccounts.length > 0 && !dashSettings ? !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false : undefined}
                             >
-                            <div class="d-flex flex-row align-items-center w100 gap-2 account_i w100 p15 justify-content-start">
-                                <div class="acc_i c-p" on:click|stopPropagation={()=>{a.typeAccount != "connector" ? core.details(a) : undefined}}>
-                                    <div class="acc_i_c p5 br-100 d-flex align-items-center justify-content-center">
-                                        {#if a.coins && a.coins.length > 1}
-                                            <!-- <span>Multi-assets Wallet</span> -->
-                                            {#if a.nftStore}
-                                                <SvgIcon icon="nftstore" fill="white" size="xs" />
-                                            {:else}
-                                                <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coins[0].coinCode.toLowerCase()}`}" fill="white" />
-                                            {/if}
-                                        {:else if (a.coins && a.coins.length > 0)}
-                                            <SvgIcon icon="{!a.isBB ? a.typeAccount : `/crypto/bb${a.coins[0].coinCode.toLowerCase()}`}" fill="white" />
-                                        {/if}
-                                    </div>
-                                </div>
-                                <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"}" class:ms-0={dashSettings} class:ms-2={!dashSettings && $device.desktop}>
-                                    {#if !accountSmallList}
-                                        <span class="{!dashSettings ? "fs80" : "fs70"} text-muted lh-1" class:mb-1={a.isBB}>
-                                            {#if a.isBB}
-                                                <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r" style="top:-1px"><SvgIcon icon="bolt" className="text-primary bbCoinBolt" />BB</span>
-                                            {/if}
-                                            {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
-                                        </span>
-                                    {/if}
-                                    {#if a.typeAccount != "connector"}
-                                        <Link text="{a.displayName}" kind="" className="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm" onClick={()=>core.details(a)} />
-                                    {:else}
-                                        <span class="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm">{a.displayName}</span>
-                                    {/if}
-                                    {#if a.typeAccount == "connector"}
-                                        {#if a.coins && a.coins.length > 1}
-                                            <span class="fs80 lh-1 mt-1">Multi-assets</span>
-                                        {:else if (a.coins && a.coins.length > 0)}
-                                            <span class="fs80 lh-1 mt-1">{a.coins[0].coinCode}</span>
-                                        {/if}
-                                    {/if}
-                                    {#if a.typeAccount != "checkingaccount" && a.typeAccount != "rewardsaccount"}
-                                        <div class="d-flex flex-row align-items-center gap-x-2 acc_balance mt-1 {accountSmallList ? "ms-auto" : ""}">
-                                            <span class="{!dashSettings ? "fs120 mfs100" : "fs90 mfs90"} t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
-                                            {#if a.typeAccount != "connector"}
-                                                {#if a.coins && a.coins.length > 1}
-                                                    <div class="d-flex flex-row align-items-center justify-content-center gap-2">
-                                                        <!-- MULTI-ASSETS WALLET-->
-                                                        {#each a.coins as coin}
-                                                            {#if coin.balanceCoin > 0}
-                                                                <SvgIcon coinCode={coin.coinCode} coinAmount={coin.balanceCoin} fiatAmountHide size="xxs" showCoinCode={false} />
-                                                            {/if}
-                                                        {/each}
-                                                    </div>
-                                                {:else if (a.coins && a.coins.length > 0)}
-                                                    <SvgIcon coinCode={a.coins[0].coinCode} coinAmount={a.coins[0].balanceCoin} fiatAmountHide size="xxs" />
-                                                {/if}
+                            
+                            <!-- on:click={()=> a.subAccounts && a.subAccounts.length > 0 && !dashSettings ? !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false : undefined} -->
+                            <div
+                                class="d-flex flex-row align-items-center w100 gap-2 account_i w100 px-3 justify-content-between c-p"
+                                on:click={(el)=>accountClick(el,a)}
+                                >
+
+                                <!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
+                                <div class="d-flex acc_tl flex-row align-items-center gap-2 {dashSettings ? accountSmallList ? "py-2" : "py-3" : "py-4"}">
+                                    <div class="acc_i">
+                                        <div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
+                                            {#if a.nftStore || a.typeAccount == "connector"}
+                                                <div class="d-flex align-items-center justify-content-center" >
+                                                    <SvgIcon icon="nftstore" fill="white" size={22} />
+                                                </div>
+                                            {:else if a.coins && a.coins.length > 0}
+                                                <SvgIcon icon="{`/crypto/${a.coins[0].coinCode.toLowerCase()}`}" fill="white" size={35} />
                                             {/if}
                                         </div>
-                                    {/if}
+                                    </div>
+                                    <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"}">
+                                        {#if !accountSmallList}
+                                            <span class="{!dashSettings ? "fs80" : "fs70"} text-muted acc_typename lh-1" class:mb-1={a.isBB}>
+                                                {#if a.isBB}
+                                                    <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
+                                                {/if}
+                                                {#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != "connector"}
+                                                {a.coins[0].coinCode}
+                                                {/if}
+                                                {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
+                                            </span>
+                                        {/if}
+                                        <span class="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm acc_name">{a.displayName}</span>
+                                        <!-- {#if a.typeAccount != "connector"}
+                                            <Link text="{a.displayName}" kind="" className="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm" onClick={()=>core.details(a)} />
+                                        {:else}
+                                        {/if} -->
+                                        <!-- {#if a.typeAccount == "connector"}
+                                            {#if a.coins && a.coins.length > 1}
+                                                <span class="fs80 lh-1 mt-1">Multi-assets</span>
+                                            {:else if (a.coins && a.coins.length > 0)}
+                                                <span class="fs80 lh-1 mt-1">{a.coins[0].coinCode}</span>
+                                            {/if}
+                                        {/if} -->
+                                        <!-- {#if a.typeAccount != "checkingaccount" && a.typeAccount != "rewardsaccount"}
+                                            <div class="d-flex flex-row align-items-center gap-x-2 acc_balance mt-1 {accountSmallList ? "ms-auto" : ""}">
+                                                <span class="{!dashSettings ? "fs120 mfs100" : "fs90 mfs90"} t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
+                                                {#if a.typeAccount != "connector"}
+                                                    {#if a.coins && a.coins.length > 1}
+                                                        <div class="d-flex flex-row align-items-center justify-content-center gap-2">
+                                                            
+                                                            {#each a.coins as coin}
+                                                                {#if coin.balanceCoin > 0}
+                                                                    <SvgIcon coinCode={coin.coinCode} coinAmount={coin.balanceCoin} fiatAmountHide size="xxs" showCoinCode={false} />
+                                                                {/if}
+                                                            {/each}
+                                                        </div>
+                                                    {:else if (a.coins && a.coins.length > 0)}
+                                                        <SvgIcon coinCode={a.coins[0].coinCode} coinAmount={a.coins[0].balanceCoin} fiatAmountHide size="xxs" />
+                                                    {/if}
+                                                {/if}
+                                            </div>
+                                        {/if} -->
+                                    </div>
                                 </div>
+
+
+                                <!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
+                                <div class="d-flex acc_tr flex-row gap-{!dashSettings ? "3" : "2"} align-self-stretch align-items-center">
+                                    <div class="d-flex flex-column align-items-end flex-wrap acc_balance gap-1 ms-auto nowrap text-end">
+                                        <span class="fs125 t-6 p0 m0 lh-1" class:fs100={dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
+                                        {#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != "USDC" && a.coins[0].coinCode != "USDT"}
+                                            <span class="lh-1">{a.coins[0].balanceCoin + " " + a.coins[0].coinCode}</span>
+                                        {/if}
+                                    </div>
     
-                            
-                                <div class="ms-auto nowrap" class:dn-i={!dashSettings} class:ps-2={accountSmallList}>
-                                    {#if a.typeAccount != "checkingaccount" && a.typeAccount != "rewardsaccount"}
-                                        <Link onClick={()=>core.favoriteAccount(a)} icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted" tooltip="{a.favorite ? "Remove from" : "Add to"} favorites" />
-                                    {/if}
-                                    <SvgIcon icon="braille" className="text-muted" size="xxxxs" />
+                                    <!-- ACCOUNT OPTIONS AND SETTINGS-->
+                                    <div class="ms-auto nowrap d-flex align-self-stretch align-items-center">
+                                        <div class="ms-auto nowrap" class:dn-i={!dashSettings} class:ps-2={accountSmallList}>
+                                            <Link onClick={()=>core.favoriteAccount(a)} icon="{a.favorite ? "pin-unset" : "pin-set"}" iconSize="{a.favorite ? "xxs" : "xs"}" kind="muted" className="text-muted {a.typeAccount == "checkingaccount" || a.typeAccount == "rewardsaccount" ? "invisible" : ""}" tooltip="{a.favorite ? "Remove from" : "Add to"} favorites" />
+                                            <SvgIcon icon="braille" className="text-muted" size="xxxxs" />
+                                        </div>
+                                    
+            
+                                        {#if !dashSettings && !a.nftStore}
+                                            <Context className="ms-auto" items={[
+                                                // a.typeAccount != "connector" ? {text: "Account Overview", value: "0", onClick: () => core.details(a)} : null,
+                                                // a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
+                                                // a.subAccounts && a.subAccounts.length > 0 ? {} : null,
+                                                a.typeAccount == "debitcard" ? {text: "Fund Card", value: "1", onClick: () => window["prepareFundCard"](a.id) } : null,
+                                                // a.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(a)} : null,
+                                                a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
+                                                a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(a)} : null,
+                                                a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
+                                                // a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
+                                                {},
+                                                a.typeAccount != "bank" && a.typeAccount != "connector" && a.blockchainInternalURL && a.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
+                                                a.typeAccount != "bank" && a.typeAccount != "connector" && a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
+                                                {text: "Edit Account", value: a.id, onClick: () => editAccount(a)}
+                                            ]}/>
+                                        {/if}
+                                        <!-- {#if a.subAccounts && a.subAccounts.length > 0 && !dashSettings}
+                                            <div class="b">
+                                                <SvgIcon icon="arrow-down" size="xxs" className="ms-auto ns ni transitionAll02 {a.showSubAccounts ? "r180" : ""}" />
+                                            </div>
+                                        {/if} -->
+                                    </div>
                                 </div>
+
                             
-    
-                                {#if !dashSettings && !a.nftStore}
-                                    <Context className="ms-auto" items={[
-                                        a.typeAccount != "connector" ? {text: "Account Overview", value: "0", onClick: () => core.details(a)} : null,
-                                        // a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
-                                        // a.subAccounts && a.subAccounts.length > 0 ? {} : null,
-                                        a.typeAccount == "debitcard" ? {text: "Fund Card", value: "1", onClick: () => window["prepareFundCard"](a.id) } : null,
-                                        a.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(a)} : null,
-                                        a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
-                                        a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(a)} : null,
-                                        a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
-                                        // a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
-                                        {},
-                                        a.typeAccount != "bank" && a.typeAccount != "connector" && a.blockchainInternalURL && a.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(a.blockchainInternalURL,'_blank')} : null,
-                                        a.typeAccount != "bank" && a.typeAccount != "connector" && a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
-                                        {text: "Edit Account", value: a.id, onClick: () => editAccount(a)}
-                                    ]}/>
-                                {/if}
-                                {#if a.subAccounts && a.subAccounts.length > 0 && !dashSettings}
-                                    <SvgIcon icon="arrow-down" size="xxs" className="ms-auto ns ni me-3 transitionAll02 {a.showSubAccounts ? "r180" : ""}" />
-                                {/if}
                             </div>
     
-                            {#if a.typeAccount == "checkingaccount" || a.typeAccount == "rewardsaccount"}
+                            {#if a.typeAccount == "rewardsaccount"}
                                 <hr class="m0 p0" />
                                 <div class="d-flex p20 pt-0 flex-wrap acc_psec">
                                     {#if a.typeAccount == "rewardsaccount"}
-                                        <div class="d-flex flex-{$device.mobile ? "column" : "row"} justify-content-around w100 align-items-start">
-                                            <div class="d-flex flex-column">
-                                                <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 {$device.mobile ? "w100" : "flex-1"}">
-                                                    <h5 class="t-6 mfs110 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
-                                                    {#if a.typeAccount != "connector"}
-                                                        {#if a.coins && a.coins.length > 1}
-                                                            <span class="">Multi-assets</span>
-                                                        {:else if (a.coins && a.coins.length > 0)}
-                                                            <SvgIcon coinCode={a.coins[0].coinCode} size="xxs" />
-                                                        {/if}
-                                                    {/if}
-                                                    <span class="text-muted fs70 w100">Available Balance</span>
-                                                </div>
-                                                <!-- <div class="d-flex flex-column justify-content-start mt-2">
-                                                    <span class="fs120 mfs110">{FormatString.Currency(a.coins[0].investedFiat)}</span>
-                                                    <span class="text-muted fs70 w100">Available Balance</span>
-                                                </div> -->
-                                            </div>
-                                            
-                                            <div class="d-flex flex-row justify-content-center {$device.mobile ? "w100" : "flex-2"}">
-                                                <div class="d-flex flex-row {$device.mobile ? "gap-x-1 w100 justify-content-between mt-2" : "gap-x-5 ms-auto justify-content-start"}">
+                                        <div class="d-flex flex-{$device.mobile ? "column" : "row"} justify-content-around w100 align-items-start">                                            
+                                            <div class="d-flex flex-row justify-content-start {$device.mobile ? "w100" : "flex-2"}">
+                                                <div class="d-flex flex-row {$device.mobile ? "gap-x-1 w100 justify-content-between mt-2" : "gap-x-5 justify-content-start"}">
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{a.investAPR}%</span>
                                                         <span class="text-muted fs70 w100">Interest Rate</span>
                                                     </div>
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
-                                                        <span class="text-muted fs70 w100">Earned Interest</span>
+                                                        <span class="text-muted fs70 w100">Life-time Earnings</span>
                                                     </div>
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
-                                                        <span class="text-muted fs70 w100">Unpaid Interest</span>
-                                                        {#if a.coins[0].investedUnpaidFiat > 0}
-                                                            <span class="fs70">Next Payout: {FormatString.Date(a.investedPaydate)}</span>
-                                                        {/if}
+                                                        <span class="text-muted fs70 w100">
+                                                            Unpaid Interest
+                                                            {#if a.coins[0].investedUnpaidFiat > 0}
+                                                                <span class="db cb">Next Payout: {FormatString.Date(a.investedPaydate)}</span>
+                                                            {/if}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </div>
-                                            
-                                        </div>
-                                    {:else}
-                                        <div class="d-flex flex-row align-items-center flex-wrap gap-x-2 acc_balance">
-                                            <h5 class="t-6 mfs110 p0 m0">{FormatString.Currency(a.balanceFiat)}</h5>
-                                            {#if a.typeAccount != "connector"}
-                                                {#if a.coins && a.coins.length > 1}
-                                                    <span class="">Multi-assets</span>
-                                                {:else if (a.coins && a.coins.length > 0)}
-                                                    <SvgIcon coinCode={a.coins[0].coinCode} size="xxs" />
-                                                {/if}
-                                            {/if}
-                                            <span class="text-muted fs70 w100">Available Balance</span>
                                         </div>
                                     {/if}
                                 </div>
@@ -571,40 +584,43 @@
 
                         <!-- SUB ACCOUNTS MULTI WALLETS -->
                         {#if a.subAccounts && a.subAccounts.length > 0  && !dashSettings}
-                            <div class="mw_wrp d-flex flex-column gap-2 algn-self-center justify-content-between AlignCenter align-items-center p-r" class:active={a.showSubAccounts}>
-                                
+                            <div class="mw_wrp d-flex flex-column gap-2 algn-self-center justify-content-between AlignCenter text-start align-items-center p-r" class:active={a.showSubAccounts}>
+
                                 {#if a.showSubAccounts}
                                     <div class="d-flex w100 flex-column gap-2">
                                         {#each a.subAccounts as sub, i}
                                             <div
-                                                class="d-flex bg-white ss br-100 p-1 ps-2 w100 align-items-center justify-content-between"
-                                                transition:fly="{{duration:160 + (i > 5 ? 250 : i*50) , y: -25}}">
-                                                <div class="d-flex flex-row gap-2 align-items-center">
-                                                    <span on:click={()=>core.details(sub)} class="c-p">
-                                                        <SvgIcon coinCode={sub.coins[0].bbCoinCode ? sub.coins[0].bbCoinCode : sub.coins[0].coinCode} showCoinCode={false} size={26} />
+                                                class="d-flex bg-white ss br-100 p-1 ps-2 w100 align-items-center justify-content-between c-p"
+                                                transition:fly="{{duration:160 + (i > 5 ? 250 : i*50) , y: -25}}"
+                                                on:click={(el)=>accountClick(el,sub)}
+                                                >
+
+                                                <div class="d-flex flex-row align-items-center gap-2">
+                                                    <span on:click={()=>core.details(sub)}>
+                                                        <SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
                                                     </span>
                                                     <div class="d-flex flex-column align-items-start">
-                                                        <!-- <span class="fs100 lh-1 t-6" style="margin-bottom: 2px;">{sub.coins[0].coinCode}</span> -->
-                                                        <Link text="{sub.coins[0].coinCode}" kind="" className="fs100 lh-1 t-6" onClick={()=>core.details(sub)} />
-                                                        <div class="d-flex flex-row align-items-start justify-content-start gap-2">
-                                                            <span class="fs100 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
-                                                            <span class="fs90 lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
-                                                        </div>
-
+                                                        <span class="fs110 lh-1 t-6">{sub.coins[0].coinCode}</span>  
                                                     </div>
                                                 </div>
 
-                                                <Context className="text-start" kind="white" items={[
-                                                    sub.typeAccount != "connector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
-                                                    sub.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(sub)} : null,
-                                                    sub.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
-                                                    sub.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(sub)} : null,
-                                                    sub.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(sub.id)} : null,
-                                                    {},
-                                                    sub.typeAccount != "bank" && sub.typeAccount != "connector" && sub.blockchainInternalURL && sub.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(sub.blockchainInternalURL,'_blank')} : null,
-                                                    sub.typeAccount != "bank" && sub.typeAccount != "connector" && sub.blockchainExternalURL ? {text: sub.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(sub.blockchainExternalURL,'_blank')} : null,
-                                                    {text: "Edit Account", value: sub.id, onClick: () => editAccount(sub)}
-                                                ]}/>
+                                                <div class="d-flex flex-row align-items-center gap-3">
+                                                    <div class="d-flex flex-column align-items-end justify-content-center">
+                                                            <span class="fs100 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
+                                                            <span class="fs90 lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
+                                                    </div>
+                                                    <Context className="text-start" kind="white" items={[
+                                                        sub.typeAccount != "connector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
+                                                        sub.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(sub)} : null,
+                                                        sub.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
+                                                        sub.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(sub)} : null,
+                                                        sub.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(sub.id)} : null,
+                                                        {},
+                                                        sub.typeAccount != "bank" && sub.typeAccount != "connector" && sub.blockchainInternalURL && sub.isBB ? {text: "Internal Blockchain", value: "5", onClick: () => window.open(sub.blockchainInternalURL,'_blank')} : null,
+                                                        sub.typeAccount != "bank" && sub.typeAccount != "connector" && sub.blockchainExternalURL ? {text: sub.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(sub.blockchainExternalURL,'_blank')} : null,
+                                                        {text: "Edit Account", value: sub.id, onClick: () => editAccount(sub)}
+                                                    ]}/>
+                                                </div>
 
                                             </div>
                                         {/each}
@@ -640,25 +656,35 @@
 
 <style>
 
-    .account_w:not(.isBB) .acc_i_c, .account_w.type-nft .acc_i_c {width: 45px; height:45px; text-align: center;}
-    .account_w:not(.isBB) .acc_i_c { background-color:#51b938;}
-    /* :global(.acc_i_c svg) {width:100% !important;} */
-    :global(.type-checking:not(.isBB) .acc_i_c svg) {max-width:19px;}
+    /* .account_w:not(.isBB) .acc_i_c, .account_w.type-nft .acc_i_c {width: 45px; height:45px; text-align: center;} */
+    /* .account_w:not(.isBB) .acc_i_c { background-color:#51b938;} */
+    /* :global(.type-checking:not(.isBB) .acc_i_c svg) {max-width:19px;}
     .type-checking:not(.isBB) .acc_i_c {background-color:#4471dc;}
     .type-rewardsaccount:not(.isBB) .acc_i_c {background-color:#aa62ed;}
+    */
+
+    /* accounts colors */
     .type-connector:not(.isBB) .acc_i_c {background-color:#F9BE18;}
     .type-nft .acc_i_c {background-color:#FFDA44;}
 
+    /* .acc_name { color:#4471dc; }
+    .type-rewardsaccount .acc_name { color:#aa62ed; } */
+    .type-checkingaccount .acc_i_c {border:3px solid #4471dc; padding:2px; }
+    .type-rewardsaccount .acc_i_c {border:3px solid #aa62ed; padding:2px; }
+
+
+
+
     .dashSettings .acc_i_c {zoom:0.7;}
 
-    .account_w.isBB .acc_i_c  {padding:0 !important;}
-    :global(.account_w.isBB:not(.type-nft) .acc_i_c svg)  {width:45px; height:45px;}
+    /* :global(.account_w.isBB:not(.type-nft) .acc_i_c svg)  {width:45px; height:45px;} */
     :global(.bbCoinBadge) {padding:3px 6px !important;}
     :global(.bbCoinBolt) {width:10px !important; height:10px !important;}
 
     .dashScope { background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
-    :global(.dashScope .gs_cm_item.active) { position: relative; padding-left: 42px; }
-    :global(.dashScope .gs_cm_item.active:before) { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/src/content/icons/check-black.svg") center center no-repeat; background-size: 16px; }
+    :global(.dashScope .gs_cm_item) { position: relative; padding-left: 42px; }
+    :global(.dashScope .gs_cm_item:before) { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/src/content/icons/checkbox-empty.svg") center center no-repeat; background-size: 16px; opacity:0.4; }
+    :global(.dashScope .gs_cm_item.active:before) { background: url("/ui/src/content/icons/checkbox-full.svg") center center no-repeat; opacity:0.8; }
 
     :global(.dash_setBtn) {width:40px; min-width:40px !important;}
 
@@ -681,12 +707,18 @@
     .mw_wrp.active .mw_exp {position: relative;}
     .mw_wrp.active .mw_exp:after {content:""; display:block; width:80px; height:3px; border-radius:10px; background: #d2d6e3; position:absolute; bottom:-2px; left:calc(50% - 40px);}
 
+    /* DESKTOP AND TABLET */
     @media (min-width: 768px) {
         .mw_wrp:not(.active) {transition:all 0.2s ease;}
         .mw_wrp:not(.active):hover {padding-top:9px; }
         .mw_wrp:hover .mw_exp {color:var(--color-primary); }
     }
+    /* DESKTOP */
+    @media (min-width: 992px) {
+        .dash_hdr_w {min-height:50px;}
+    }
 
+    /* MOBILE ONLY */
      @media (max-width: 767px) {
          .mw_wrp.active {padding:20px 10px 10px;}
      }
