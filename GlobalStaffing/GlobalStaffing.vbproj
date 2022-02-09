@@ -547,6 +547,7 @@
     <Content Include="ui\src\content\icons\app\bill-animated.svg" />
     <Content Include="ui\src\content\icons\app\bill.svg" />
     <Content Include="ui\src\content\icons\app\cactus.svg" />
+    <Content Include="ui\src\content\icons\app\miner.png" />
     <Content Include="ui\src\content\icons\arrow-right.svg" />
     <Content Include="ui\src\content\icons\arrow-up.svg" />
     <Content Include="ui\src\content\icons\at.svg" />

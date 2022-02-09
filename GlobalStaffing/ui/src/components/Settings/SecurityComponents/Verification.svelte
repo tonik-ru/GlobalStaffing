@@ -15,7 +15,6 @@
   let openModal = false;
   let needAuthCheck = false;
   let authObject = {};
-  let authCheck;
 
   const handleAuthCheck = async (res) => {
     var hasAuthCheck = Object.keys(res.authentication).some(k => res.authentication[k]);
@@ -106,7 +105,7 @@
 
   <!-- this is auth check modal, which will handle all types of required auth check -->
   {#if openModal && needAuthCheck}
-    <AuthCheckModal bind:authCheck bind:needToCheck={authObject} on:close={() => needAuthCheck = false} bind:openModal={needAuthCheck} on:submit={()=> submitAuthCheck() } />
+    <AuthCheckModal data={authObject} on:close={() => needAuthCheck = false} on:submit={()=> submitAuthCheck() } />
 
   {/if}
 

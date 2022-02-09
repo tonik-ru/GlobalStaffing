@@ -52,8 +52,7 @@
   }
   let needAuthCheck = false;
   let authObject;
-  let authCheck;
-  
+
   const submitAuthCheck = () => {
       console.log('submitAuthCheck')
   }
@@ -95,6 +94,6 @@
 </div>
 
 {#if needAuthCheck}
-<AuthCheckModal bind:authCheck bind:needToCheck={authObject} on:close={() => needAuthCheck = false} bind:openModal={needAuthCheck} on:submit={()=> submitAuthCheck() } />
+<AuthCheckModal data={authObject} on:close={() => needAuthCheck = false} bind:openModal={needAuthCheck} on:submit={()=> submitAuthCheck() } />
 
 {/if}

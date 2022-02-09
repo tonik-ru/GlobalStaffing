@@ -7,17 +7,17 @@
 -->
 
 <script lang="ts">
-	import { onDestroy } from "svelte";
+	//import { onDestroy } from "svelte";
 
-  export let label:string = '';
-  export let value:any = false;
+    export let label:string = '';
+    export let value:any = false;
 	export let disabled:boolean = false;
 
 	let randomN = Math.floor(Math.random() * 10000);  
 
-	onDestroy(() => {
-		value = false;
-	});
+	// onDestroy(() => {
+	// 	value = false;
+	// });
 
 </script>
 

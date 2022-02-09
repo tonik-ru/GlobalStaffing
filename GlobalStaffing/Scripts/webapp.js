@@ -509,7 +509,7 @@ async function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, cu
         popSize = size;
     }
 
-    if (id && id.startsWith("wire")) {
+    if (id && typeof id == "string" && id.startsWith("wire")) {
         // temporary - remove once moved to svelte
         let wyre = await postAjax("/api/Site/createWyreUser", {});
         await new Promise(resolve => setTimeout(resolve, 2000));

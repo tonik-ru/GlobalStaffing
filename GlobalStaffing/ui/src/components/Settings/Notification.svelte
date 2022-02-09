@@ -6,7 +6,7 @@ import AuthCheckModal from '../modals/AuthCheck.svelte';
 
 let coreSettings = new Settings;
 
-let notifyObj = {
+let notifyObj:any = {
   ConfirmOutgoing: null,
   NotifyPaymentSMS: null,
   NotifyPaymentEmail: null,
@@ -42,7 +42,10 @@ const handleAuthCheck = async (res) => {
   }
   let needAuthCheck = false;
   let authObject;
-  let authCheck;
+
+const submitAuthCheck = async () => {
+    alert("aASDAS")
+}
 
 </script>
 
@@ -170,6 +173,6 @@ const handleAuthCheck = async (res) => {
 {/if}
 
 {#if needAuthCheck}
-<AuthCheckModal bind:authCheck bind:needToCheck={authObject} on:close={() => needAuthCheck = false} bind:openModal={needAuthCheck} on:submit={()=> submitAuthCheck() } />
+<AuthCheckModal data={authObject} on:close={() => needAuthCheck = false} on:submit={()=> submitAuthCheck() } />
 
 {/if}

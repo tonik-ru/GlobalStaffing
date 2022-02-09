@@ -6,15 +6,16 @@ import { Fullpageloader } from '../../services/loaders';
 
 const updateStore = new UpdateStore;
 const SettingsMethods = {
-  states: {
-    deviceInvalidated: false,
-    userRemoved: false,
-    emailInvite: false,
-    userInvite: false,
-    saveReplenish: false,
-    resetQbCache: false,
-    saveSuccess: false,
-    payeesRestrict: false,
+    states: {
+        authenticate: false,
+        deviceInvalidated: false,
+        userRemoved: false,
+        emailInvite: false,
+        userInvite: false,
+        saveReplenish: false,
+        resetQbCache: false,
+        saveSuccess: false,
+        payeesRestrict: false,
   },
   objects: {
       modalMessage : undefined,
@@ -23,20 +24,26 @@ const SettingsMethods = {
       qburl: null,
   },
   data: {
-    devices: [],
-    users: {
-      users: [],
-      invites: []
+        devices: [],
+        users: {
+            users: [],
+            invites: []
+        },
+        userData : undefined,
+        customer: {},
+        activities: [],
+        transactionFees: [],
+        transactions: [],
+        profiles: [],
+        notifications: {},
+        lookup: {},
     },
-    customer: {},
-    activities: [],
-    transactionFees: [],
-    transactions: [],
-    profiles: [],
-    notifications: {},
-    lookup: {},
-  }
-
+    modal: {
+        open: false,
+        name: "",
+        title: ""
+    }
+  
 }
 
 export const rulesData = writable(null);
@@ -241,173 +248,235 @@ export class Settings {
 }
 
 export class UserSettings {
-  getUsers = async () => {
-    Fullpageloader();
-    
-    const _SettingsInterface = get(SettingsInterface);
 
-    const response = await fetch.POSTJSON("getUsers", {users: true, invites: true});
-    if(response.ok) {
-      let res = await response.json();
-      _SettingsInterface.data.users = res;
-      console.log(res)
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
-      
-      return res;
-    }
-  }
 
-  updateUser = async (userData) => {
-    console.log(userData)
-    userData.status = 3;
+    getUsers = async () => {
+        Fullpageloader();
+        
+        const _SettingsInterface = get(SettingsInterface);
 
-    const _SettingsInterface = get(SettingsInterface);
-    const response = await fetch.POSTJSON("SaveUser", {user: userData, authentication: {} })
-    if(response.ok) {
-      let res = await response.json();
-      console.log(res.authentication.success);
-      
-      if(!res.authentication.success) {
-        return await res;
-      } else {
-      // updateStore.store = SettingsInterface;
-      // updateStore.value = _SettingsInterface;
-      // updateStore.update();
-      }
-    }
-    // console.log(response)
-  }
-
-  emailInvite = async (userID) => {
-    const _SettingsInterface = get(SettingsInterface);
-
-    const response = await fetch.POSTJSON("sendInvite", userID);
-    if(response.ok) {
-      _SettingsInterface.states.emailInvite = true; 
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
-      // no need to return anything, just update the store and show a modal
-    }
-  }
-
-  removeInvite = async (user, authentication?) => {
-    user.status = 4; // for delete
-    user.inviteID = user.id;
-    delete user.id;
-
-    const _SettingsInterface = get(SettingsInterface);
-    const response = await fetch.POSTJSON("SaveUser", {user, authentication });
-    if(response.ok) {
-      let res = await response.json();
-      // have issue for validating token and return them.
-      if(!res.authentication.success) {
-        return await res;
-      } else {
-        _SettingsInterface.states.userRemoved = true;
+        const response = await fetch.POSTJSON("getUsers", {users: true, invites: true});
+        if(response.ok) {
+        let res = await response.json();
+        _SettingsInterface.data.users = res;
+        console.log(res)
         updateStore.store = SettingsInterface;
         updateStore.value = _SettingsInterface;
         updateStore.update();
-      }
+        
+        return res;
+        }
     }
-  }
 
-  reset2FA = async () => {
+    openUser = (type,user?) => {
+        const _SettingsInterface = get(SettingsInterface);
+        _SettingsInterface.modal.open = true;
+        if (type == 1) {
+            _SettingsInterface.data.userData = {};
+            _SettingsInterface.modal.name = "inviteUserModal";
+            _SettingsInterface.modal.title = "Invite User";
+        } else {
+            _SettingsInterface.data.userData = user;
+            _SettingsInterface.modal.name = "EditUserModal";
+            _SettingsInterface.modal.title = "Edit User";
+        }
+        
+        updateStore.store = SettingsInterface;
+        updateStore.value = _SettingsInterface;
+        updateStore.update();
+    }
+
+    saveUser = async (modalName) => {
+        
+        if (modalName == "EditUserModal" || modalName == "inviteUserModal") {
+            const _SettingsInterface = get(SettingsInterface);
+            _SettingsInterface.data.userData.status = modalName == "EditUserModal" ? 3 : 2; 
+            if (modalName == "inviteUserModal") _SettingsInterface.data.userData.id = -1;
+
+            let userData = _SettingsInterface.data.userData;
+            let userAuth = _SettingsInterface.data.userData.authentication ? _SettingsInterface.data.userData.authentication : {};
+            
+            const response = await fetch.POSTJSON("SaveUser", { user: userData, authentication: userAuth });
+            if (response.ok) {
+                let res = await response.json();
+                console.log(res)
+
+                if (!res.authentication.success) {
+                    _SettingsInterface.data.userData.authentication = res.authentication;
+                    _SettingsInterface.states.authenticate = true;
+                } else {
+                    _SettingsInterface.data.userData.authentication = undefined;
+                    _SettingsInterface.states.authenticate = false;
+                    _SettingsInterface.modal = clone(SettingsMethods.modal);
+                    this.getUsers();
+                }
+                
+                updateStore.store = SettingsInterface;
+                updateStore.value = _SettingsInterface;
+                updateStore.update();
+            }
+        }
+    }
+
+    modalClose = () => {
+        const _SettingsInterface = get(SettingsInterface);
+        _SettingsInterface.modal = clone(SettingsMethods.modal);
+
+        updateStore.store = SettingsInterface;
+        updateStore.value = _SettingsInterface;
+        updateStore.update();
+        
+    }
+
+    updateUser = async (userData) => {
+        console.log(userData)
+        userData.status = 3;
+
+        const _SettingsInterface = get(SettingsInterface);
+        const response = await fetch.POSTJSON("SaveUser", {user: userData, authentication: {} })
+        if(response.ok) {
+            let res = await response.json();
+            console.log(res.authentication.success);
+            
+            if(!res.authentication.success) {
+                return await res;
+            } else {
+            // updateStore.store = SettingsInterface;
+            // updateStore.value = _SettingsInterface;
+            // updateStore.update();
+            }
+        }
+        // console.log(response)
+    }
+
+    emailInvite = async (userID) => {
+        const _SettingsInterface = get(SettingsInterface);
+
+        const response = await fetch.POSTJSON("sendInvite", userID);
+        if(response.ok) {
+        _SettingsInterface.states.emailInvite = true; 
+        updateStore.store = SettingsInterface;
+        updateStore.value = _SettingsInterface;
+        updateStore.update();
+        // no need to return anything, just update the store and show a modal
+        }
+    }
+
+    removeInvite = async (user, authentication?) => {
+        user.status = 4; // for delete
+        user.inviteID = user.id;
+        delete user.id;
+
+        const _SettingsInterface = get(SettingsInterface);
+        const response = await fetch.POSTJSON("SaveUser", {user, authentication });
+        if(response.ok) {
+        let res = await response.json();
+        // have issue for validating token and return them.
+        if(!res.authentication.success) {
+            return await res;
+        } else {
+            _SettingsInterface.states.userRemoved = true;
+            updateStore.store = SettingsInterface;
+            updateStore.value = _SettingsInterface;
+            updateStore.update();
+        }
+        }
+    }
+
+    reset2FA = async () => {
+        
+        const response = await fetch.POSTJSON("reset2fa", {userID: "-1", authentication: {}})
+        if(response.ok) {
+        let res = await response.json();
+        console.log(res)
+        return res;
+        }
+
+    }
+
+    changePassword = async (newPassObj) => {
+        console.log(newPassObj);
+        
+        const response = await fetch.POSTJSON("changePassword", newPassObj)
+        if(response.ok) {
+        let res = await response.json();
+        console.log(res)
+        return res;
+        }
+    }
+
+    changePin = async (newPinObj) => {
+        console.log(newPinObj);
+        
+        const response = await fetch.POSTJSON("resetPin", newPinObj)
+        if(response.ok) {
+        let res = await response.json();
+        return res;
+        }
+    }
+
+    resetQuestions = async () => {
+        const response = await fetch.POSTJSON("resetQuestions", {userID: -1, authentication: {}})
+        if(response.ok) {
+        let res = await response.json();
+        console.log(res)
+        return res;
+        }else{
+        return await response.json();
+        }
+    }
     
-    const response = await fetch.POSTJSON("reset2fa", {userID: "-1", authentication: {}})
-    if(response.ok) {
-      let res = await response.json();
-      console.log(res)
-      return res;
+    inviteUser = async (userData) => {
+        delete userData.id;
+        userData.status = '2'; // status for new added user
+        userData.InviteID = '-1'; // for new added user
+
+        console.log({user: userData, authentication: {} })
+        const _SettingsInterface = get(SettingsInterface);
+        const response = await fetch.POSTJSON("saveUser", {user: userData, authentication: {} })
+
+        if(response.ok) {
+        _SettingsInterface.states.userInvite = true;
+        updateStore.store = SettingsInterface;
+        updateStore.value = _SettingsInterface;
+        updateStore.update();
+        }
     }
 
-  }
-
-  changePassword = async (newPassObj) => {
-    console.log(newPassObj);
-    
-    const response = await fetch.POSTJSON("changePassword", newPassObj)
-    if(response.ok) {
-      let res = await response.json();
-      console.log(res)
-      return res;
+    invalidateDevice = async () => {
+        const response = await fetch.POSTJSON("usersInvalidateDevice", {})
+        if(response.ok) {
+        let res = await response.json();
+        console.log(res)
+        }    
     }
-  }
 
-  changePin = async (newPinObj) => {
-    console.log(newPinObj);
-    
-    const response = await fetch.POSTJSON("resetPin", newPinObj)
-    if(response.ok) {
-      let res = await response.json();
-      return res;
+    getUserProfiles = async (userID) => {
+        const _SettingsInterface = get(SettingsInterface);
+
+        const response = await fetch.POST("getUserProfiles", userID )
+        if(response.ok) {
+        let res = await response.json();
+        _SettingsInterface.data.profiles = res;
+
+        updateStore.store = SettingsInterface;
+        updateStore.value = _SettingsInterface;
+        updateStore.update();
+        }
     }
-  }
 
-  resetQuestions = async () => {
-    const response = await fetch.POSTJSON("resetQuestions", {userID: -1, authentication: {}})
-    if(response.ok) {
-      let res = await response.json();
-      console.log(res)
-      return res;
-    }else{
-      return await response.json();
+    saveUserProfiles = async (userID, ids) => {
+        const _SettingsInterface = get(SettingsInterface);
+
+        const response = await fetch.POST("saveUserProfiles", {userID, ids})
+        if(response.ok) {
+        _SettingsInterface.states.payeesRestrict = true;
+
+        updateStore.store = SettingsInterface;
+        updateStore.value = _SettingsInterface;
+        updateStore.update();
+        }
     }
-  }
-  
-  inviteUser = async (userData) => {
-    delete userData.id;
-    userData.status = '2'; // status for new added user
-    userData.InviteID = '-1'; // for new added user
-
-    console.log({user: userData, authentication: {} })
-    const _SettingsInterface = get(SettingsInterface);
-    const response = await fetch.POSTJSON("saveUser", {user: userData, authentication: {} })
-
-    if(response.ok) {
-      _SettingsInterface.states.userInvite = true;
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
-    }
-  }
-
-  invalidateDevice = async () => {
-    const response = await fetch.POSTJSON("usersInvalidateDevice", {})
-    if(response.ok) {
-      let res = await response.json();
-      console.log(res)
-    }    
-  }
-
-  getUserProfiles = async (userID) => {
-    const _SettingsInterface = get(SettingsInterface);
-
-    const response = await fetch.POST("getUserProfiles", userID )
-    if(response.ok) {
-      let res = await response.json();
-      _SettingsInterface.data.profiles = res;
-
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
-    }
-  }
-
-  saveUserProfiles = async (userID, ids) => {
-    const _SettingsInterface = get(SettingsInterface);
-
-    const response = await fetch.POST("saveUserProfiles", {userID, ids})
-    if(response.ok) {
-      _SettingsInterface.states.payeesRestrict = true;
-
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
-    }
-  }
 
 }
 

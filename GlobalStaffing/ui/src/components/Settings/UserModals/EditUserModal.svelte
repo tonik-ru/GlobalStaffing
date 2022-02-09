@@ -1,100 +1,141 @@
 <script lang="ts">
-  import {Input, Label, ToggleSwitch, Dropdown} from '../../../services/elements';
-  export let formData;
-  export let expires;
-
+  import {
+    Input,
+    Label,
+    ToggleSwitch,
+    Dropdown,
+  } from "../../../services/elements";
+  import { SettingsInterface } from "../services";
 </script>
 
-<div class="row mb-3">
-  <div class="col-4 mt-2">
-    <Label text="Email Address:" className="align-middle"/>
+{#if $SettingsInterface && $SettingsInterface.data.userData}
+  <div class="row mb-3">
+    <div class="col-4 mt-2">
+      <Label text="Email Address:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <Input
+        type="email"
+        bind:value={$SettingsInterface.data.userData.emailAddress}
+        disabled={$SettingsInterface.data.userData.id ? true : false}
+      />
+    </div>
   </div>
-  <div class="col-8">
-    <Input type="email"  bind:value={formData.emailAddress} disabled={formData.id ? true : false} />
-  </div>
-</div>
 
-<div class="row mb-3">
-  <div class="col-4 mt-2">
-    <Label text="First Name:" className="align-middle"/>
+  <div class="row mb-3">
+    <div class="col-4 mt-2">
+      <Label text="First Name:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <Input
+        type="text"
+        bind:value={$SettingsInterface.data.userData.firstName}
+        disabled={$SettingsInterface.data.userData.id ? true : false}
+      />
+    </div>
   </div>
-  <div class="col-8">
-    <Input type="text" bind:value={formData.firstName} disabled={formData.id ? true : false}/>
-  </div>
-</div>
 
-<div class="row mb-3">
-  <div class="col-4 mt-2">
-    <Label text="Last Name:" className="align-middle"/>
+  <div class="row mb-3">
+    <div class="col-4 mt-2">
+      <Label text="Last Name:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <Input
+        type="text"
+        bind:value={$SettingsInterface.data.userData.lastName}
+        disabled={$SettingsInterface.data.userData.id ? true : false}
+      />
+    </div>
   </div>
-  <div class="col-8">
-    <Input type="text" bind:value={formData.lastName} disabled={formData.id ? true : false} />
-  </div>
-</div>
 
-<div class="row mb-2">
-  <div class="col-4 mt-3">
-    <Label text="Invite Expires After:" className="align-middle"/>
+  <div class="row mb-2">
+    <div class="col-4 mt-3">
+      <Label text="Invite Expires After:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <Dropdown
+        items={[
+          { value: "15", text: "15 min" },
+          { value: "30", text: "30 min" },
+          { value: "60", text: "1 hr" },
+          { value: "120", text: "2 hr" },
+          { value: "180", text: "3 hr" },
+          { value: "1440", text: "1 day" },
+          { value: "2880", text: "2 day" },
+        ]}
+        disabled={$SettingsInterface.data.userData.id ? true : false}
+        bind:selectedValue={$SettingsInterface.data.userData.inviteExpireMin}
+      />
+    </div>
   </div>
-  <div class="col-8">
-    <Dropdown items={expires} disabled={formData.id ? true : false} bind:selectedValue={formData.inviteExpireMin}/>
-  </div>
-</div>  
-<hr>
+  <hr />
 
-<div class="row mb-4">
-  <div class="col-4">
-    <Label text="Allow Transfers:" className="align-middle" />
+  <div class="row mb-4">
+    <div class="col-4">
+      <Label text="Allow Transfers:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <ToggleSwitch
+        bind:value={$SettingsInterface.data.userData.allowTransfer}
+      />
+    </div>
   </div>
-  <div class="col-8">
-    <ToggleSwitch bind:value={formData.allowTransfer}/>
+  <div class="row mb-4">
+    <div class="col-4">
+      <Label text="Allow Profiles:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <ToggleSwitch
+        bind:value={$SettingsInterface.data.userData.allowProfiles}
+      />
+    </div>
   </div>
-</div> 
-<div class="row mb-4">
-  <div class="col-4">
-    <Label text="Allow Profiles:" className="align-middle"/>
+  <div class="row mb-4">
+    <div class="col-4">
+      <Label text="Allow Recipients:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <ToggleSwitch
+        bind:value={$SettingsInterface.data.userData.allowRecipient}
+      />
+    </div>
   </div>
-  <div class="col-8">
-    <ToggleSwitch bind:value={formData.allowProfiles}/>
+  <div class="row mb-4">
+    <div class="col-4">
+      <Label text="Allow Invoices:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <ToggleSwitch
+        bind:value={$SettingsInterface.data.userData.allowInvoices}
+      />
+    </div>
   </div>
-</div> 
-<div class="row mb-4">
-  <div class="col-4">
-    <Label text="Allow Recipients:" className="align-middle"/>
+  <div class="row mb-4">
+    <div class="col-4">
+      <Label text="Allow Users:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <ToggleSwitch bind:value={$SettingsInterface.data.userData.allowUsers} />
+    </div>
   </div>
-  <div class="col-8">
-    <ToggleSwitch bind:value={formData.allowRecipient}/>
+  <div class="row mb-4">
+    <div class="col-4">
+      <Label text="Allow Deposits:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <ToggleSwitch
+        bind:value={$SettingsInterface.data.userData.allowDepositSchedule}
+      />
+    </div>
   </div>
-</div> 
-<div class="row mb-4">
-  <div class="col-4">
-    <Label text="Allow Transactions:" className="align-middle"/>
-  </div>
-  <div class="col-8">
-    <ToggleSwitch bind:value={formData.allowInvoices}/>
-  </div>
-</div> 
-<div class="row mb-4">
-  <div class="col-4">
-    <Label text="Allow Users:" className="align-middle"/>
-  </div>
-  <div class="col-8">
-    <ToggleSwitch bind:value={formData.allowUser}/>
-  </div>
-</div> 
-<div class="row mb-4">
-  <div class="col-4">
-    <Label text="Allow Deposits:" className="align-middle"/>
-  </div>
-  <div class="col-8">
-    <ToggleSwitch bind:value={formData.allowDepositSchedule}/>
-  </div>
-</div> 
-<div class="row mb-4">
-  <div class="col-4">
-    <Label text="Allow Internal:" className="align-middle"/>
-  </div>
-  <div class="col-8">
-    <ToggleSwitch bind:value={formData.allowInternalInvoices}/>
-  </div>
-</div> 
+  <!-- <div class="row mb-4">
+    <div class="col-4">
+      <Label text="Allow Internal:" className="align-middle" />
+    </div>
+    <div class="col-8">
+      <ToggleSwitch
+        bind:value={$SettingsInterface.data.userData.allowInternalInvoices}
+      />
+    </div>
+  </div> -->
+{/if}

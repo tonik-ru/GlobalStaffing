@@ -1,15 +1,16 @@
-<script>
+<script lang="ts">
   import {Checkbox, Table} from '../../../services/elements';
   import Scrollbar from 'smooth-scrollbar';
   import { onDestroy, onMount } from 'svelte';
 
-  export let profiles = [];
-  export let ids = '';
+  export let profiles:any = [];
+  export let ids:any = '';
 
+  let scrollBarDOM:HTMLElement = undefined;
   onMount(() => {
-    let scrollBarDOM = document.querySelector('#my-scrollbar');
+    scrollBarDOM = document.querySelector('#my-scrollbar');
     if(scrollBarDOM){
-      Scrollbar.init(scrollBarDOM, {
+      Scrollbar.init( scrollBarDOM, {
         alwaysShowTracks: true,
         damping: 0.1
       });
@@ -18,7 +19,9 @@
   });
 
   onDestroy(() => {
-      Scrollbar.destroy();
+      if (scrollBarDOM) {
+          Scrollbar.destroy(scrollBarDOM);
+      }
   });
 
   $: {
