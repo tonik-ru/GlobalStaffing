@@ -233,7 +233,7 @@ Public Class siteAccounts
         Dim network As String = ""
 
         If R("bbWallet").ToString <> "" Then
-            network = "Powered by Blockchain Bank"
+            network = "<span class='db w100 cb fs80'>Powered by Blockchain Bank</span>"
         End If
         If R("secretKeyExposedDate").ToString <> "" Then
             network = "Private key exposed"

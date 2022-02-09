@@ -1607,6 +1607,8 @@
     <Content Include="ui\src\components\modals\AuthCheck.svelte" />
     <Content Include="ui\ionic\src\pages\wallets.svelte" />
     <Content Include="ui\src\components\elements\Alert.svelte" />
+    <Content Include="ui\src\components\Dashboard\PendingTransaction.svelte" />
+    <Content Include="ui\src\components\Dashboard\RecentTransaction.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

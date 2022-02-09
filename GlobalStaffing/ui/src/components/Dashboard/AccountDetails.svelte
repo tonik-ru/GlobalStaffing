@@ -8,6 +8,8 @@
     import QR from '../Invoices/QR.svelte'
     import {Transactions, accountActivity} from './services'
     import NFTType from './NFTType.svelte'
+    import PendingTransaction from './PendingTransaction.svelte'
+    import RecentTransaction from './RecentTransaction.svelte'
 
     export let open = false;
     export let data = undefined;
@@ -202,38 +204,7 @@
                                 {/if}
 
                                 {#each activities.pending as activity}
-                                    <div class="trans_p d-flex b-r bg-default px-3 py-2 flex-column" >
-                                        <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
-                
-                                            <div class="d-flex flex-column w100">
-                                                <div class="lh-1 mb-1">
-                                                    <span class="text-muted fs80 lh-1">{FormatString.Date(activity.createDate)}</span>
-                                                    <!-- <span class="text-muted fs80 lh-1"> | {activity.Account.name}</span> -->
-                                                </div>
-                                                <span class="fs90 t-4 lh-1">
-                                                    {activity.name}
-                                                    {#if activity.description}
-                                                        {activity.description}
-                                                    {/if}
-                                                </span>
-                                            </div>
-                                            <span class="fs90 t-6 ms-auto flex-1">{activity.outgoing ? "-" : ""}{FormatString.Currency(activity.toAmountFiat)}</span>
-                                            
-                                        </div>
-                
-                                        <Progress className="mt-2 mb-2" progress={
-                                            activity.processStateText.toLowerCase() == "cancelling" ? 75 : 25 ||
-                                            activity.processStateText.toLowerCase() == "Waiting Admin Confirmation" ? 50 : 25
-                                        }/>
-                
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span class="fs90 text-muted">Status: <span class="t-6">{activity.processStateText}</span></span>
-                                            {#if activity.allowCancel}
-                                                <Button icon="close" text="Cancel" kind="danger round" size="xs" onClick={()=>core.cancelTransaction(activity.ID)} />
-                                            {/if}
-                                        </div>
-                
-                                    </div>
+                                    <PendingTransaction data={activity} core={core} expand />
                                 {/each}
 
                                 {#if activities.recent.length > 0}
