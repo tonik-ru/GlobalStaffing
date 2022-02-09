@@ -55,9 +55,11 @@
     export let sequential = "";
     export let size : string = "";
     /* End element options */
-    export let selectedValue = "";
-    export let selectedValue2 = ""; // alternative value, example phone area code in countries/flags case
+    export let selectedValue: string|number = "";
+    export let selectedValue2: string|number = ""; // alternative value, example phone area code in countries/flags case
     export let placeholder : string = "";
+
+    export let allowInitialRun = false; // 
 
     export let flags = undefined; // will render flag icons in dropdown
     export let codes = undefined; // must pass code object with array of items
@@ -108,14 +110,16 @@
     }
 
     let deselectedItem = undefined;
-    let currentValue = ""
+    let currentValue: string|number = ""
     
     let dispatchTmr;
     let newItemsObj = [];
 
     let body = document.body;
 
+    let mountRun = true;
     onMount(()=> {
+        mountRun = false;
         // if (selectedValue) {
         //     debugger
         // }
@@ -126,7 +130,6 @@
         
         let process = true;
         let dispatchSelect = true;
-        let ignoreSearch = false;
 
         if (currentValue && currentValue == selectedValue && selectedItem) {
             process = false;
@@ -155,7 +158,7 @@
 
         if (process) {
             //console.log("dd run");
-            if (selectedValue) {
+            if (selectedValue || selectedValue == 0) {
                 currentValue = selectedValue;
             }
     
@@ -309,14 +312,16 @@
             // }
             
             if (!selectedValue && !selectedItem) dispatchSelect = false;
-            if (dispatchSelect && (selectedValue || currentValue || selectedItem)) {
+            if (!dispatchSelect && (selectedValue == 0 || selectedValue == "0") && (!mountRun || mountRun && allowInitialRun)) dispatchSelect = true;
+            if (selectedValue && mountRun && !allowInitialRun) dispatchSelect = false;
+            
+            if (dispatchSelect && (selectedValue || currentValue || selectedItem )) {
                 clearTimeout(dispatchTmr)
-                dispatchTmr = setTimeout(() => {               
+                dispatchTmr = setTimeout(() => {         
                     dispatch('select');
                 }, 10);
             }
             
-
             // selectedValue2 Alternative Value
             if (flags && selectedItem && selectedItem["phoneCode"]) {
                 selectedValue2 = "+" + selectedItem["phoneCode"];
@@ -484,7 +489,7 @@
 
     onDestroy(() => {
         // RESEARCH IF THIS SHOULD EXIST OR NOT?
-        // sharedItemsObj = [];
+        sharedItemsObj = [];
         // selectedValue = "";
         // selectedValue2 = "";
     });
@@ -497,6 +502,7 @@
         }
     });
     afterUpdate(()=> {
+        if (mountRun) mountRun = false;
         if (hadErrorState) {
             errorHandler();
             hadErrorState = false;
@@ -575,7 +581,7 @@
                     <span
                         class="gs_cm_item wfc minw100 d-flex gap-2 flex-row justify-content-start align-items-center"
                         class:active="{selectedItem == item}"
-                        class:dn-i="{(hideSelectedFromList != undefined && selectedItem == item) || item.hidden || (sharedItemsObj != undefined && sharedItemsObj[item[itemValueKey]] != undefined) }"
+                        class:dn-i="{(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined) }"
                         value="{item[itemValueKey]}"
                         on:click={() => selectedValue = item[itemValueKey]}
                         on:click={item['click'] || undefined}>

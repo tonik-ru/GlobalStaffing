@@ -30,7 +30,10 @@
 	$: toType = "";
 	$: toAccountsList = AnyType;
 	$: fdef = toType == "2" || toType == "3" ? [{name: "Any", id: "0"}] : [];
-	$: selectableUsers = getDataRes != null ? getDataRes["users"] : null;
+    let getDataRes = null;
+    let selectableUsers = null;
+
+	//$: selectableUsers = getDataRes ? getDataRes["users"] : null;
 	$: {
 		if (toType == "2") {
 			toAccountsList = getDataRes != null ? getDataRes["accounts"] : null;
@@ -53,25 +56,24 @@
 	}
 
 	async function addRule(){
+        toType = "0";
 		appID = "-1";
 		toID ="";
 		fromID = "";
 		triggerBy = "";
 		amountFiat = 0;
 		dayInterval = 1;
+        selectableUsers = getDataRes["users"]
 		app1a = null,app2a = 0,app3 = 0,app4 = 0,app5 = 0;
 		NewRule = true;
 		isEdit = false;
 		cVisRules += 1;
 	}
 
-	let getDataRes = null;
-	let appRules = null;
-
 	const load = async () => {
 		await coreApprovals.getRulesData();
-		appRules = $rulesData;
 		getDataRes = $rulesData;
+        selectableUsers = getDataRes ? getDataRes["users"] : null;
 	}
 
 	onMount(async() => {
@@ -80,7 +82,7 @@
 
 	/* Edit App */
 	async function editApp(id) {
-		if (getDataRes != null && getDataRes.rules[id] != undefined) {
+		if (getDataRes && getDataRes.rules[id]) {
 			let d = getDataRes.rules[id];
 			toType = d.To.typeID;
 			amountFiat = d.amountFiat;
@@ -136,11 +138,11 @@
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 				
 				<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:name,value:id">
-					<Dropdown settingsPage id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={app1a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown settingsPage id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={app1a==0 || app1a==null} bind:selectedValue={app2a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown settingsPage id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={app2a==0} bind:selectedValue={app3} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown settingsPage id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={app3==0} bind:selectedValue={app4} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-					<Dropdown settingsPage id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={app4==0} bind:selectedValue={app5} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={app1a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={app1a==0 || app1a==null} bind:selectedValue={app2a} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={app2a==0} bind:selectedValue={app3} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={app3==0} bind:selectedValue={app4} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+					<Dropdown allowInitialRun settingsPage id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={app4==0} bind:selectedValue={app5} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
 				</DropdownGroup>
 			</div>
 			<Button
