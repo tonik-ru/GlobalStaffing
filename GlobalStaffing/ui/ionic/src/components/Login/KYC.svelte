@@ -1,12 +1,12 @@
 <script lang="ts">
     import { createEventDispatcher, onMount } from 'svelte';
     import Dropzone from "svelte-file-dropzone";
-
     import {KYC, KYCInterface, KYCMethods} from '../../../../src/components/Login/services';
 		import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler, CustomValidator, Link} from '../../../../src/services/elements';
     import {getCountries, getStates} from '../../../../src/services/misc/getCountriesStates';
 		import fetch from '../../../../src/services/utilities/fetch';
     import _ from '../../../../src/services/utilities/languages';
+		import {accountInformation} from '../../../../src/services/utilities/stores'
 	
 		export let data = undefined;
 	
@@ -23,7 +23,7 @@
 
 	let countries;
 	let states;
-	let ssnLbl = "Social Security Number";
+	// let ssnLbl = "Social Security Number";
 	
 	onMount(async()=> {
 		countries = await getCountries();
@@ -362,7 +362,12 @@
 					<SvgIcon icon="animated-success" size="lg" className="mb-3" />
 					<h5>Thank you for trusting us!</h5>
 					<p class="text-center">Your KYC was submitted successfully. We are waiting for your identity verification.<br>Once it is verified, you will be notified by our team.</p>
-					<Button text="Close" kind="primary round" size="lg" onClick={()=>dispatch("logout")} />
+					{#if $accountInformation && ($accountInformation.customerState == 1 || $accountInformation.customerState == 3 ) }
+						<Button text="Continue To Dashboard" kind="primary round mb-2" size="lg" onClick={()=>window.location.replace("/wallets")} />
+						<Button text="Close" kind="default round" size="sm" className="btn-w1" onClick={()=>dispatch("logout")} />
+					{:else}
+						<Button text="Close" kind="primary round" size="lg" onClick={()=>dispatch("logout")} />
+					{/if}
 				</div>
 			</div>
 		{/if}
@@ -393,4 +398,6 @@
 	ol li {margin:0; padding:0; font-size:12px; line-height:14px;}
 	ol li:not(:last-child) {margin-bottom: 5px;}
 </style>
+
+
 
