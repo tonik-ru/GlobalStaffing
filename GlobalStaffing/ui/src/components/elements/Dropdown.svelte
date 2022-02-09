@@ -110,7 +110,7 @@
     }
 
     let deselectedItem = undefined;
-    let currentValue: string|number = ""
+    let currentValue: string|number = undefined
     
     let dispatchTmr;
     let newItemsObj = [];
@@ -310,12 +310,11 @@
             // if (id =="invoiceRecipient") {
             //     debugger
             // }
+            if (selectedValue == undefined  && !selectedItem) dispatchSelect = false;
+            if (!dispatchSelect && selectedValue != undefined && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
+            if (selectedValue != undefined && mountRun && !allowInitialRun) dispatchSelect = false;
             
-            if (!selectedValue && !selectedItem) dispatchSelect = false;
-            if (!dispatchSelect && (selectedValue == 0 || selectedValue == "0") && (!mountRun || mountRun && allowInitialRun)) dispatchSelect = true;
-            if (selectedValue && mountRun && !allowInitialRun) dispatchSelect = false;
-            
-            if (dispatchSelect && (selectedValue || currentValue || selectedItem )) {
+            if (dispatchSelect && (selectedValue != undefined || currentValue != undefined || selectedItem )) {
                 clearTimeout(dispatchTmr)
                 dispatchTmr = setTimeout(() => {         
                     dispatch('select');
