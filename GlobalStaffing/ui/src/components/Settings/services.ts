@@ -339,12 +339,11 @@ export class UserSettings {
   changePin = async (newPinObj) => {
     console.log(newPinObj);
     
-    // const response = await fetch.POST("resetPin", newPinObj)
-    // if(response.ok) {
-    //   let res = await response.json();
-    //   console.log(res)
-    //   return res;
-    // }
+    const response = await fetch.POSTJSON("resetPin", newPinObj)
+    if(response.ok) {
+      let res = await response.json();
+      return res;
+    }
   }
 
   resetQuestions = async () => {

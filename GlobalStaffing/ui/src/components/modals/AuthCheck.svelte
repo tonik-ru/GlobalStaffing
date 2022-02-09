@@ -73,6 +73,12 @@
       <Input type="text" placeholder="Email" autocomplete="off" bind:value={authCheck.email} componentClass=" s__2 mx-auto text-center border-round " />
 
       {/if}
+
+	  {#if check == 'question' }
+      <p>Question Auth</p>
+
+      {/if}
+
     </div>
  
 </ModalHandler>
