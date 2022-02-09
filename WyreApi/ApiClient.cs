@@ -292,7 +292,7 @@ namespace WyreApi
 
             var err = client.Deserialize<ErrorResponse>(res);
             if (err.Data != null)
-                throw new ApplicationException($"Type: {err.Data.Type}, Message: {err.Data.Message}");
+                throw new ApplicationException($"Type: {err.Data.Type}, Message: {err.Data.Message}, ExceptionID: {err.Data.ExceptionId}");
             throw new ApplicationException($"[{res.StatusCode}][{res.StatusDescription}]");
         }
 

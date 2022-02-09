@@ -588,26 +588,37 @@ Public Class restAccounts
                         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     Else
                         'user never had wyre user. create new
-                        Dim kyc = SessionBasket.KYC(ActiveUser.ID)
+                        Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
 
                         Dim apiKey As String = ConfigurationManager.AppSettings("MasterWyreApiKey")
                         Dim apiSecret As String = ConfigurationManager.AppSettings("MasterWyreApiSecret")
                         Dim apiEnv As String = ConfigurationManager.AppSettings("MasterWyreEnv")
-                        Dim client = New WyreApi.ApiClient(apiKey, apiSecret, If(apiEnv = 0, WyreApi.Model.ApiEnvironment.Sandbox, WyreApi.Model.ApiEnvironment.Production))
-                        Dim req = New WyreApi.Model.CreateUserRequest With {
-                            .Blockchains = New List(Of String) From {"BTC", "ETH"},
-                            .Scopes = New List(Of String) From {"TRANSFER"},
-                            .Immediate = False,
-                            .Fields = New WyreApi.Model.UserFieldsList From {
-                                {"firstName", ActiveUser.Fname},
-                                {"lastName", ActiveUser.Lname},
-                                {"cellphone", ActiveUser.PhoneCountryCode & ActiveUser.Mobile},
-                                {"email", ActiveUser.Email},
-                                {"dateOfBirth", kyc.Dob.ToString("yyyy-MM-dd")}
-                            }
-                        }
 
-                        Dim resp = client.CreateUser(req).GetAwaiter.GetResult
+                        apiEnv = "1"
+                        apiKey = "AK-RZVAU8H9-JPHT3ZAB-TGWTLQLC-YBGUL6BT"
+                        apiSecret = "SK-WUYQ24ZT-6GHBAGQM-ZPFWCFDN-263F2CF8"
+
+                        Dim resp As WyreApi.Model.UserInfo = Nothing
+                        Try
+                            Dim client = New WyreApi.ApiClient(apiKey, apiSecret, If(apiEnv = 0, WyreApi.Model.ApiEnvironment.Sandbox, WyreApi.Model.ApiEnvironment.Production))
+                            Dim req = New WyreApi.Model.CreateUserRequest With {
+                                .Blockchains = New List(Of String) From {"BTC", "ETH"},
+                                .Scopes = New List(Of String) From {"TRANSFER", "ACH"},
+                                .Immediate = False,
+                                .Fields = New WyreApi.Model.UserFieldsList From {
+                                    {"firstName", ActiveUser.Fname},
+                                    {"lastName", ActiveUser.Lname}
+                                    }
+                                }
+                            '{"cellphone", ActiveUser.PhoneCountryCode & ActiveUser.Mobile},
+                            '{"email", ActiveUser.Email},
+                            '{"dateOfBirth", kyc.Dob.ToString("yyyy-MM-dd")}
+
+                            resp = client.CreateUser(req).GetAwaiter.GetResult
+                        Catch ex As Exception
+                            Debug.Print(ex.ToString)
+                        End Try
+
                         Dim wyreUserId = resp.Id
 
                         Dim vault As New DataManager(Nothing) With {

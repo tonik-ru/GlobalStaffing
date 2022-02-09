@@ -34,7 +34,7 @@ Public Class DB
     End Function
 
     Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter(), Optional IgnoreHackCheck As Boolean = False) As DataTable
-        If IgnoreHackCheck Then
+        If IgnoreHackCheck = False Then
             HackSafe(params)
         End If
 
@@ -445,7 +445,7 @@ Public Class DB
                     For Each pattern As String In HackCodes
                         Dim R As Regex = New Regex(pattern, RegexOptions.IgnoreCase)
                         If R.IsMatch(p.Value.ToString) Then
-                            Throw New HackException
+                            Throw New HackException(p.Value.ToString)
                         End If
                     Next
             End Select
