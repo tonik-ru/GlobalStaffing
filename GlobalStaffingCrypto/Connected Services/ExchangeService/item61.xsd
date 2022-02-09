@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:ser="http://schemas.microsoft.com/2003/10/Serialization/" xmlns:tns="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:ser="http://schemas.microsoft.com/2003/10/Serialization/" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd4" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
   <xs:complexType name="CreateExchangeTaskRequest">
@@ -258,6 +258,7 @@
       <xs:element minOccurs="0" name="FundsSource" type="tns:FundsSource" />
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
       <xs:element minOccurs="0" name="IntermediateWallets" nillable="true" type="tns:ArrayOfWalletAccount" />
+      <xs:element minOccurs="0" name="IntermediateWyreAccount" nillable="true" type="tns:IntermediateWyreAccount" />
       <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
       <xs:element minOccurs="0" name="RefundAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="RefundAmount" type="xs:decimal" />
@@ -267,6 +268,7 @@
       <xs:element minOccurs="0" name="SendAnonymously" type="xs:boolean" />
       <xs:element minOccurs="0" name="TaskDestination" type="tns:TaskDestination" />
       <xs:element minOccurs="0" name="Urgency" type="tns:ExchangeUrgency" />
+      <xs:element minOccurs="0" name="UseIntermediateWyreAccount" type="xs:boolean" />
       <xs:element minOccurs="0" name="UseSecondExchange" type="xs:boolean" />
       <xs:element minOccurs="0" name="WalletFundsSource" nillable="true" type="tns:WalletAccount" />
       <xs:element minOccurs="0" name="WithdrawDelay" type="ser:duration" />
@@ -315,6 +317,12 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="AssetInfo" nillable="true" type="tns:AssetInfo" />
+  <xs:complexType name="IntermediateWyreAccount">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="UserId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="IntermediateWyreAccount" nillable="true" type="tns:IntermediateWyreAccount" />
   <xs:complexType name="AssetOutput">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" nillable="true" type="tns:AssetAmount" />

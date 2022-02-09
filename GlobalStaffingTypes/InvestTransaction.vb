@@ -7,7 +7,7 @@
         fromWallet = GlobalStaffing.Common.ConvertString(R("fromWallet"))
         toWallet = GlobalStaffing.Common.ConvertString(R("toWallet"))
         coinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
-        network = GlobalStaffing.Common.ConvertString(R("network"))
+        If R.Table.Columns.Contains("network") Then network = GlobalStaffing.Common.ConvertString(R("network"))
         amount = GlobalStaffing.Common.ConvertDecimal(R("amount"))
         amountFiat = GlobalStaffing.Common.ConvertDecimal(R("amountFiat"))
         txID = GlobalStaffing.Common.ConvertString(R("txID"))
@@ -21,7 +21,11 @@
         updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
         lastError = GlobalStaffing.Common.ConvertString(R("lastError"))
         lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
-        transactionSpeed = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
+        withdrawAmount = GlobalStaffing.Common.ConvertDecimal(R("withdrawAmount"))
+        withdrawAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("withdrawAmountFiat"))
+        withdrawFeeAmount = GlobalStaffing.Common.ConvertDecimal(R("withdrawFeeAmount"))
+        withdrawFeeAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("withdrawFeeAmountFiat"))
+        If R.Table.Columns.Contains("transactionSpeeed") Then transactionSpeed = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
         ParentTransactionID = GlobalStaffing.Common.ConvertInteger(R("ParentTransactionID"))
     End Sub
 
@@ -49,4 +53,8 @@
     Public Property ParentTransactionID As Integer
     Public Property transactionSpeed As eTransferSpeed
     Public Property ParentTransaction As Transaction
+    Public Property withdrawAmount As Decimal
+    Public Property withdrawAmountFiat As Decimal
+    Public Property withdrawFeeAmount As Decimal
+    Public Property withdrawFeeAmountFiat As Decimal
 End Class

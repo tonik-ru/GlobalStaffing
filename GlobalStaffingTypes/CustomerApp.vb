@@ -29,6 +29,7 @@ Public Class CustomerApp
         autoReplinishMinTrigger = Common.ConvertDecimal(R("autoReplinishMinTrigger"))
         autoReplinishAmount = Common.ConvertDecimal(R("autoReplinishAmount"))
         plaidID = GlobalStaffing.Common.ConvertInteger(R("plaidID"))
+        wyreUserID = GlobalStaffing.Common.ConvertString(R("wyreUserID"))
         cardExternalID = GlobalStaffing.Common.ConvertString(R("cardExternalID"))
         wyreUserID = Common.ConvertString(R("wyreUserID"))
         recreateInterval = GlobalStaffing.Common.ConvertInteger(R("recreateInterval"))
@@ -97,6 +98,7 @@ Public Class CustomerApp
     Public Property autoReplinishMinTrigger As Decimal
     Public Property autoReplinishAmount As Decimal
     Public Property plaidID As Integer
+    Public Property wyreUserID As String
     Public Property cardExternalID As String
     Public Property wyreUserID As String
     Public Property recreateInterval As Integer

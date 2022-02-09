@@ -1687,6 +1687,9 @@ Namespace ExchangeService
         Private IntermediateWalletsField() As ExchangeService.WalletAccount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IntermediateWyreAccountField As ExchangeService.IntermediateWyreAccount
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputField As ExchangeService.AssetOutput
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1712,6 +1715,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private UrgencyField As ExchangeService.ExchangeUrgency
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private UseIntermediateWyreAccountField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private UseSecondExchangeField As Boolean
@@ -1853,6 +1859,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IntermediateWyreAccount() As ExchangeService.IntermediateWyreAccount
+            Get
+                Return Me.IntermediateWyreAccountField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.IntermediateWyreAccountField, value) <> true) Then
+                    Me.IntermediateWyreAccountField = value
+                    Me.RaisePropertyChanged("IntermediateWyreAccount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property Output() As ExchangeService.AssetOutput
             Get
                 Return Me.OutputField
@@ -1965,6 +1984,19 @@ Namespace ExchangeService
                 If (Me.UrgencyField.Equals(value) <> true) Then
                     Me.UrgencyField = value
                     Me.RaisePropertyChanged("Urgency")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property UseIntermediateWyreAccount() As Boolean
+            Get
+                Return Me.UseIntermediateWyreAccountField
+            End Get
+            Set
+                If (Me.UseIntermediateWyreAccountField.Equals(value) <> true) Then
+                    Me.UseIntermediateWyreAccountField = value
+                    Me.RaisePropertyChanged("UseIntermediateWyreAccount")
                 End If
             End Set
         End Property
@@ -2175,6 +2207,53 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.AssetField, value) <> true) Then
                     Me.AssetField = value
                     Me.RaisePropertyChanged("Asset")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="IntermediateWyreAccount", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class IntermediateWyreAccount
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private UserIdField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property UserId() As String
+            Get
+                Return Me.UserIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.UserIdField, value) <> true) Then
+                    Me.UserIdField = value
+                    Me.RaisePropertyChanged("UserId")
                 End If
             End Set
         End Property

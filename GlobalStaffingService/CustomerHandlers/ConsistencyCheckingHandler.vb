@@ -374,7 +374,37 @@ Public Class ConsistencyCheckingHandler
     End Function
 
     Private Async Function CheckInvestingWithdrawal(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
-        'Throw New NotImplementedException()
+        Dim d As BlockchainDetail = Nothing
+        If T.confirmStatus = eTransactionStatus.Complete Then
+            'invest transaction
+            If DS.Tables("invest").Rows.Count <> 1 Then Throw New Exception("Wrong invest transaction count: " & DS.Tables("invest").Rows.Count.ToString)
+            Dim it = New InvestTransaction(DS.Tables("invest").Rows(0))
+            If it.fromWallet.EnsureHexPrefix.ToLower <> T.fromAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong from address in invest transaction: " & it.fromWallet)
+            If it.toWallet.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in invest transaction: " & it.toWallet)
+            If it.coinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong coin code in invest transaction: " & it.coinCode)
+            If it.amount <> T.fromAmount Then Info(T, "Wrong amount in invest transaction: " & it.amount.ToString)
+            If it.amountFiat <> T.fromAmountFiat Then Info(T, "Wrong amountFiat in invest transaction: " & it.amount.ToString)
+            If it.txID.EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Info(T, "Wrong transaction hash in invest transaction: " & it.txID)
+            If String.IsNullOrEmpty(it.marketTxID) Then Info(T, "Market txID is empty")
+            If it.confirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong transation status in invest transaction: " & it.confirmStatus.ToString)
+            If it.typeID <> eInvestTransactionType.Withdrawal Then Info(T, "Wrong invest transaction type: " & it.typeID.ToString)
+            If it.withdrawAmount <> T.toAmount Then Info(T, "Wrong withdraw amount in invest transaction: " & it.withdrawAmount.ToString)
+            If it.withdrawAmountFiat <> T.toAmountFiat Then Info(T, "Wrong withdraw amountFiat in invest transaction: " & it.withdrawAmountFiat.ToString)
+            d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(it.txID, path.fromCoin).ConfigureAwait(False)
+            If d Is Nothing Then
+                Info(T, "Invest transaction not found in blockchain: " & it.txID)
+            Else
+                If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toWallet in blockchain: " & d.To)
+                If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction on blockchain: " & d.coinCode)
+                If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+            End If
+            If Not String.IsNullOrEmpty(T.fromWalletBB) Then
+                If DS.Tables("book").Rows.Count <> 1 Then
+                    Info(T, "Wrong burn/mint task count: " & DS.Tables("book").Rows.Count.ToString)
+                End If
+            End If
+        ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
+        End If
     End Function
 
     Private Async Function CheckInvestingDeposit(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task

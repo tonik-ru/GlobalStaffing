@@ -685,6 +685,10 @@ Public MustInherit Class HandlerBase
             If T.type = eTransactionType.ServiceReplenish Then
                 ret.Path = eTransactionPath.SameCoin
                 Anonymous = eAnonymousType.None
+            ElseIf Wfrom?.typeID = eAccountType.InterestWalet Then
+                ret.Path = eTransactionPath.InvestingWithdrawal
+            ElseIf Wto?.typeID = eAccountType.InterestWalet Then
+                ret.Path = eTransactionPath.InvestingDeposit
             ElseIf Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
                 toCoin.Network.ToLower <> "sol" AndAlso
                 fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
