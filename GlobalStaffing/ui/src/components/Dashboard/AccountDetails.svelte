@@ -237,7 +237,7 @@
                         ]} bind:selectedValue={activityDays} on:select={()=>activity(walletAddress,activityDays)}/>
 
                         {#if activities.recent.length > 0 || activities.pending.length > 0}
-                            <h6 class="mb-4">Recent Activity</h6>
+                            <h6 class="mb-4">Recent Activities</h6>
                             <div class="d-flex flex-column gap-2">
 
                                 {#if activities.pending.length > 0}

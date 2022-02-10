@@ -460,7 +460,7 @@
                                     </div>
                                     <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"}">
                                         {#if !accountSmallList}
-                                            <span class="{!dashSettings ? "fs80" : "fs70"} text-muted acc_typename lh-1" class:mb-1={a.isBB}>
+                                            <span class="{!dashSettings ? "fs80 mfs70 mb-1 mb-md-0" : "fs70"} text-muted acc_typename lh-1" class:mb-1={a.isBB}>
                                                 {#if a.isBB}
                                                     <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
                                                 {/if}
@@ -508,7 +508,7 @@
                                 <!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
                                 <div class="d-flex acc_tr flex-row gap-{!dashSettings ? "3" : "2"} align-self-stretch align-items-center">
                                     <div class="d-flex flex-column align-items-end flex-wrap acc_balance gap-1 ms-auto nowrap text-end">
-                                        <span class="fs125 t-6 p0 m0 lh-1" class:fs100={dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
+                                        <span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
                                         {#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != "USDC" && a.coins[0].coinCode != "USDT"}
                                             <span class="lh-1">{a.coins[0].balanceCoin + " " + a.coins[0].coinCode}</span>
                                         {/if}

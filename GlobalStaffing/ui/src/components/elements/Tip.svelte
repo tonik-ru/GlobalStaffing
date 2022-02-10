@@ -24,8 +24,8 @@
     }
     
 </script>
-
-<div class="bbTip dib c-p {className}" data-tip="{!$device.mobile ? text: undefined}" data-btip={hasSlots && !$device.mobile ? true : undefined} on:click={hasSlots || $device.mobile ? handleClick : undefined}>
+<!-- data-tip="{!$device.mobile ? text: undefined}" data-btip={hasSlots && !$device.mobile ? true : undefined}-->
+<div class="bbTip dib c-p {className}" on:click={hasSlots || $device.mobile ? handleClick : undefined}>
     <SvgIcon icon="help-circled" className="text-muted-light" size={size} />
 </div>
 
