@@ -1,15 +1,16 @@
 <script lang="ts">
 
     import PageEmpty from '../modals/PageEmpty.svelte'
-    import {SvgIcon, Label, Button, Progress, WalletAddress, Device, Context, Image, DataGrid, Link} from '../../services/elements'
+    import {SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid} from '../../services/elements'
     import {device,src} from '../../services/utilities/general'
     import {FormatString} from '../../services/utilities/format'
-    import { createEventDispatcher } from 'svelte'; 
+    import { createEventDispatcher, onMount } from 'svelte'; 
     import QR from '../Invoices/QR.svelte'
     import {Transactions, accountActivity} from './services'
     import NFTType from './NFTType.svelte'
     import PendingTransaction from './PendingTransaction.svelte'
     import RecentTransaction from './RecentTransaction.svelte'
+    import { fly } from 'svelte/transition';
 
     export let open = false;
     export let data = undefined;
@@ -19,12 +20,21 @@
 
     let coins = [];
     let networks = [];
+    let nfts = data && data.nfts && data.nfts.length > 0 ? data.nfts : [];
     if (data && data.coins) {
         for (let dc of data.coins) {
             coins.push(dc.coinCode);
             networks.push(dc.network);
         }
     }
+
+    onMount(()=> {
+        if (nfts) {
+            for (let nft of nfts) {
+                nft.expand = false;
+            }
+        }
+    })
 
     console.log(data)
 
@@ -52,6 +62,20 @@
 
     }
 
+    const expandAsset = (node,i) => {
+        if (node.target.nodeName == "BUTTON") return;
+        if (node.target.classList.contains("grid-column") || node.target.closest(".grid-column")) {
+            let nft = nfts[i];
+            if (!nft) return;
+            if (nft.expand) {
+                nft.expand = false;
+            } else {
+                nft.expand = true;
+            }
+            nfts = nfts;
+        }
+    }
+
 </script>
 
 {#if open && data}
@@ -61,6 +85,7 @@
     data={data}
     width=1000
     kind="crystal"
+    centerAlign={data.nfts && data.nfts.length > 0 ? false : true}
     hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
     {...$$restProps}
     on:close={()=> dispatch("close")}
@@ -143,8 +168,8 @@
                             <div class="grid-column action"></div>
                         </div>
                     </Device>
-                    {#each data.nfts as nft}
-                        <div class="grid-row flex-wrap" on:click={$device.desktop ? showDetails : undefined} class:c-p={$device.desktop}>
+                    {#each data.nfts as nft,i}
+                        <div class="grid-row flex-wrap" on:click={$device.desktop ? showDetails : undefined} class:c-p={$device.desktop} on:click={(el)=>expandAsset(el,i)}>
                             <div class="grid-column align-items-center"><NFTType type={nft.nftType} /></div>
                             <div class="grid-column flex-2 align-items-center">{nft.name}</div>
                             <div class="grid-column align-items-center">{nft.ownershipPercent}%</div>
@@ -153,28 +178,30 @@
                                 <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => window.open(nft.legalAgreementPDF, "_blank")} />
                             </div>
                             <div class="grid-column action justify-content-end">
-                                <SvgIcon icon="arrow-down" size={14} />
+                                <SvgIcon icon="arrow-down" size={14} className={nfts && nfts[i] && nfts[i].expand ? "r180" : ""} />
                                 <!-- <Context className="ms-auto" items={[
                                     {text: "Open Contract", value: "1", onClick: () => window.open(nft.legalAgreementPDF, "_blank") }
                                 ]}/> -->
                             </div>
 
                             <div class="flex-break"></div>
-                            <div class="bg-default w100 b-r-b-r b-r-b-l bt-lightgrey p-3 d-flex flex-column w100 gap-2">
-                                {#each nft.assets as asset}
-                                    <div class="nft_asset bg-white ss b-r d-flex flex-row gap-4 p-3 align-items-center">
-                                        <Image src="{src}/content/icons/app/miner.png" />
-                                        <div class="d-flex flex-column">
-                                            <span class="t-6 fs100 lh-1">{asset.name}</span>
-                                            <span class="fs90 lh-1 mt-1">{asset.description}</span>
+                            {#if nfts && nfts[i] && nfts[i].expand}
+                                <div in:fly={{y:-50, duration:200}} class="nft_asset_w bg-default w100 b-r-b-r b-r-b-l bt-lightgrey p-3 d-flex flex-column w100 gap-2">
+                                    {#each nft.assets as asset}
+                                        <div class="nft_asset bg-white ss b-r d-flex flex-row gap-4 p-3 align-items-center">
+                                            <Image src="{src}/content/icons/app/miner.png" />
+                                            <div class="d-flex flex-column">
+                                                <span class="t-6 fs100 lh-1">{asset.name}</span>
+                                                <span class="fs90 lh-1 mt-1">{asset.description}</span>
+                                            </div>
+                                            <div class="d-flex flex-column ms-3">
+                                                <Label text="Serial Number" className="mb-0" />
+                                                <span class="fs100 lh-1">{asset.serialNumber}</span>
+                                            </div>
                                         </div>
-                                        <div class="d-flex flex-column ms-3">
-                                            <Label text="Serial Number" className="mb-0" />
-                                            <span class="fs100 lh-1">{asset.serialNumber}</span>
-                                        </div>
-                                    </div>
-                                {/each}
-                            </div>
+                                    {/each}
+                                </div>
+                            {/if}
                         </div>
                            
 
@@ -184,7 +211,6 @@
         
             </div>
         {/if}
-
 
     </div>
 
@@ -213,44 +239,7 @@
                                 {/if}
 
                                 {#each activities.recent as activity, i}
-                                    <div class="b-r bg-default px-3 py-2 flex-column {i>10 && !showingMore ? "dn-i" : ""}">
-                                            <div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
-                    
-                                                <div class="d-flex flex-column w100">
-                                                    <div class="lh-1 mb-1">
-                                                        <span class="text-muted fs80 lh-1">{FormatString.Date(activity.createDate)}</span>
-                                                        {#if activity.confirmStatus == 3}
-                                                            <span class="text-muted fs80 lh-1"> | Cancelled</span>
-                                                        {/if}
-                                                        <!-- <span class="text-muted fs80 lh-1"> | {activity.Account.name}</span> -->
-                                                    </div>
-                                                    <span class="fs90 t-4 lh-1">
-                                                        {activity.name}
-                                                        {#if activity.description}
-                                                            {activity.description}
-                                                        {/if}
-                                                    </span>
-                                                </div>
-                                                <span class="fs90 t-6 ms-auto flex-1 text-end"
-                                                    data-tip={activity.confirmStatus == 3 || activity.lastError ? activity.confirmStatus == 3 && !activity.lastError ? "Cancelled" : activity.lastError ? activity.lastError : "Error Occurred" : undefined}
-                                                    class:c-p={activity.confirmStatus == 3 || activity.lastError}
-                                                    >
-                                                    
-                                                    <span class="d-flex gap-1 align-items-center">
-                                                        <span>
-                                                            {activity.outgoing ? "-" : ""}{FormatString.Currency(activity.toAmountFiat)}
-                                                        </span>
-                                                        {#if activity.confirmStatus == 3 || activity.lastError}
-                                                            <!-- if transaction cancelled-->
-                                                            <SvgIcon icon="warning-red" size="xxxs" />
-                                                        {/if}
-                                                    </span>
-                                                </span>
-
-                                                
-                                                
-                                            </div>
-                                        </div>
+                                    <RecentTransaction data={activity} />
                                 {/each}
                                     
                                 {#if activities.recent.length > 10 && !showingMore}

@@ -53,6 +53,7 @@
     export let data = [];
 
     export let hideContent = undefined;
+    export let centerAlign = true;
 
     let modalBox = null;
     let sizeSet = false;
@@ -190,7 +191,7 @@
         <div
         in:fade="{{duration:100}}"
         bind:this="{modalBox}"
-        class="OBoxWrapper df jc-c i-vc p15{className != "" ? " " + className : ""}"
+        class="OBoxWrapper df jc-c {centerAlign ? "i-vc" : "align-items-start"} p15{className != "" ? " " + className : ""}"
         class:widget={widget}
         class:opacity0={!fullSize && !sizeSet}
         class:full={fullSize}
@@ -205,7 +206,7 @@
             class="OBox df flex-wrap flex-row flex-dc {!fullSize ? "b-r shadow_l" : ""} {look == "crystal" ? "bg-transparent" : ""} w100"
             class:justify-content-center={fullSize}
             class:align-items-center={fullSize}
-            style={fullSize ? "max-width:"+ width+ "px" : undefined}
+            style={fullSize ? !centerAlign ? "padding-top:10vh;max-width:"+ width+ "px;" : "max-width:"+ width+ "px;" : undefined}
             bind:offsetWidth={modalWidth}
             bind:offsetHeight={modalHeight}
             >
@@ -304,6 +305,12 @@
     .OBoxWrapper.full .OBFoot {padding-bottom: 30px;}
     :global(.OBoxWrapper.full .OBFoot button.btn-primary) {width:100%; max-width: 350px;}
     
+    /* DESKTOP */
+    @media (min-width: 992px) {
+        .OBoxWrapper.full {overflow-y: scroll;}
+    }
+
+    /* MOBILE */
     @media (max-width: 767px) {
         .OBoxWrapper.full .OBox { max-height: 95vh !important; height:auto !important;}
     }
