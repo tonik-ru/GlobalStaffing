@@ -451,17 +451,20 @@ export class UserSettings {
         }    
     }
 
-    getUserProfiles = async (userID) => {
+    getUserProfiles = async (user) => {
         const _SettingsInterface = get(SettingsInterface);
 
-        const response = await fetch.POST("getUserProfiles", userID )
+        const response = await fetch.POST("getUserProfiles", user.id )
         if(response.ok) {
-        let res = await response.json();
-        _SettingsInterface.data.profiles = res;
+			let res = await response.json();
+			_SettingsInterface.modal.open = true;
+			_SettingsInterface.modal.name = 'RestrictPayeesModal';
+			_SettingsInterface.modal.title = `Restrict Payees for ${user.username}`;
+			_SettingsInterface.data.profiles = res;
 
-        updateStore.store = SettingsInterface;
-        updateStore.value = _SettingsInterface;
-        updateStore.update();
+			updateStore.store = SettingsInterface;
+			updateStore.value = _SettingsInterface;
+			updateStore.update();
         }
     }
 

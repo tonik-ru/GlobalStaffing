@@ -105,7 +105,7 @@
 
   const restrictPayees = async (user) => {
     //userObject = user;
-    await userSettings.getUserProfiles(user.id);
+    await userSettings.getUserProfiles(user);
     //openModal = true;
     //modalName = 'RestrictPayeesModal';
     //modalTitle = `Restrict Payees for "${user.username}"`;
