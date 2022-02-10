@@ -151,13 +151,13 @@ export class Accounts {
 
 export class Transactions {
 
-    getTransactions = async (walletAddress?) => {
+    getTransactions = async (walletAddress?, days = 30) => {
         let toDate, fromDate;
         let tObject = {recent: [], pending: [], transactionsExist: false, processed: false};
         if (walletAddress) {
             toDate = new Date();
             fromDate = new Date();
-            fromDate = new Date(fromDate.setDate( toDate.getDate() - 25 ));
+            fromDate = new Date(fromDate.setDate( toDate.getDate() - days ));
         }
         let sendObj: object = walletAddress ? { walletAddress: walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
         const request = await fetch.POSTJSONSILENT("GetTransactions", sendObj);
@@ -202,8 +202,8 @@ export class Transactions {
         }
     }
 
-    accountDetailsGetTransactions = async (wallet) => {
-        let transactions = await this.getTransactions(wallet);
+    accountDetailsGetTransactions = async (wallet, days) => {
+        let transactions = await this.getTransactions(wallet, days);
         updateAccounts.objects("detailsTransactions", {...transactions});
         return transactions;
 	}

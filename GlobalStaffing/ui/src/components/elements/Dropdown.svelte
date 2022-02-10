@@ -54,6 +54,7 @@
     export let hideSelectedFromList = undefined;
     export let sequential = "";
     export let size : string = "";
+    export let style : string = ""; // inline css style attribute applied to bbDD parent element
     /* End element options */
     export let selectedValue: string|number = "";
     export let selectedValue2: string|number = ""; // alternative value, example phone area code in countries/flags case
@@ -528,7 +529,7 @@
 
 </script>
 
-<div class="bbDD{className != "" ? " " + className : ""}">
+<div class="bbDD{className != "" ? " " + className : ""}" style={style ? style : undefined}>
 
     {#if label != ""}
     <span class="form-label">{label}</span>
@@ -613,6 +614,8 @@
     
     .fflag {width:24px; height:16px; min-width:24px;}
     .gs_cmw .fflag {width:24px; height:16px}
+
+    :global(.gsContextMenu.xs[data-dropdown] > span ) {height:35px;}
 
     @media only screen and (max-width: 767px) {
         .gs_cmw {opacity:1 !important;}

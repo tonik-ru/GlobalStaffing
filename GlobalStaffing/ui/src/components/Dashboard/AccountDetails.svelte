@@ -1,13 +1,14 @@
 <script lang="ts">
 
     import PageEmpty from '../modals/PageEmpty.svelte'
-    import {SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid} from '../../services/elements'
+    import {SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown} from '../../services/elements'
     import {device,src} from '../../services/utilities/general'
     import {FormatString} from '../../services/utilities/format'
     import { createEventDispatcher, onMount } from 'svelte'; 
     import QR from '../Invoices/QR.svelte'
     import {Transactions, accountActivity} from './services'
     import NFTType from './NFTType.svelte'
+    import ActivityLoader from '../loaders/ActivityLoader.svelte'
     import PendingTransaction from './PendingTransaction.svelte'
     import RecentTransaction from './RecentTransaction.svelte'
     import { fly } from 'svelte/transition';
@@ -28,6 +29,10 @@
         }
     }
 
+    let walletAddress = data.address;
+    let activityDays = 30;
+    let showingMore = false;
+
     onMount(()=> {
         if (nfts) {
             for (let nft of nfts) {
@@ -39,13 +44,14 @@
     console.log(data)
 
     let promise = Promise.resolve(undefined);
-    const activity = async (walletAddress) => {
-        let a = await core.accountDetailsGetTransactions(walletAddress);
-        return await a;
+    const activity = async (walletAddress, days) => {
+        //let a = await core.accountDetailsGetTransactions(walletAddress, days);
+        promise = core.accountDetailsGetTransactions(walletAddress, days);
+        showingMore= false;
     }
-    promise = activity(data.address)
 
-    let showingMore = false;
+    activity(walletAddress, activityDays)
+
 
     const showDetails = node => {
         // prevent toggle of row on some contents click cases
@@ -217,11 +223,19 @@
     
     {#if !data.nftStore}
         {#await promise}
-            loading
+            <ActivityLoader />
         {:then activities}
             <div class="recent">
-                <div class="row g-5">
-                    <div class="col col-12 col-md-8">
+                <div class="row gx-md-5 gy-5 gx-0">
+                    <div class="col col-12 col-md-8 p-r">
+                        <Dropdown size="xs" className="wfc p-a" style="top:0; {$device.mobile ? "right:15px" : "right:25px" } ;" items={[
+                            {text: "Today", value: 1},
+                            {text: "3 days", value: 3},
+                            {text: "10 days", value: 10},
+                            {text: "30 days", value: 30},
+                            {text: "60 days", value: 60}
+                        ]} bind:selectedValue={activityDays} on:select={()=>activity(walletAddress,activityDays)}/>
+
                         {#if activities.recent.length > 0 || activities.pending.length > 0}
                             <h6 class="mb-4">Recent Activity</h6>
                             <div class="d-flex flex-column gap-2">
@@ -239,7 +253,7 @@
                                 {/if}
 
                                 {#each activities.recent as activity, i}
-                                    <RecentTransaction data={activity} />
+                                    <RecentTransaction data={activity} className="{i > 10 && !showingMore ? "dn-i" : ""}" />
                                 {/each}
                                     
                                 {#if activities.recent.length > 10 && !showingMore}
