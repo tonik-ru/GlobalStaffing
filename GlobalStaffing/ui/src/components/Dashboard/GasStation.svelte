@@ -5,7 +5,7 @@
   import { FormatString } from '../../services/utilities/format';
   import { accountInformation, gasInfo } from '../../services/utilities/stores'
   import { ActivityLoader } from '../../services/loaders';
-  import {ModalHandler} from '../../services/elements';
+  import {ModalHandler, Tip} from '../../services/elements';
 
   const gas = new Gas;
 
@@ -60,7 +60,7 @@
 </script>
 
 <div class="d-flex flex-column mt-5 gap-2 mb-4">
-  <span class="flex-break t-6 mb-1 dt w100">Gas Station</span>
+  <span class="flex-break t-6 mb-1 dt w100">Gas Station <Tip title="Gas Station" text="Provides information about Blockchains current conditions" click></Tip></span>
   <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span>
 
   {#if ERC20usdc && BTCusdc }

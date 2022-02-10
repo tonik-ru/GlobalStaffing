@@ -599,7 +599,6 @@
     <Content Include="ui\src\content\icons\graph.svg" />
     <Content Include="ui\src\content\icons\heart-o.svg" />
     <Content Include="ui\src\content\icons\heart.svg" />
-    <Content Include="ui\src\content\icons\help-circled-1.svg" />
     <Content Include="ui\src\content\icons\help-circled.svg" />
     <Content Include="ui\src\content\icons\help.svg" />
     <Content Include="ui\src\content\icons\invest.svg" />
@@ -1612,6 +1611,7 @@
     <Content Include="ui\src\components\Dashboard\RecentTransaction.svelte" />
     <Content Include="ui\ionic\src\components\Dashboard\PendingTransaction.svelte" />
     <Content Include="ui\ionic\src\components\Dashboard\RecentTransaction.svelte" />
+    <Content Include="ui\src\components\elements\Tip.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

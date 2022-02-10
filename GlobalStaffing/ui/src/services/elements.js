@@ -29,6 +29,7 @@ import WalletAddress from './../components/elements/WalletAddress.svelte';
 import ModalHandler from '../components/modals/modalHandler.svelte'
 import CustomValidator from './../components/elements/CustomValidator.svelte';
 import Alert from './../components/elements/Alert.svelte';
+import Tip from './../components/elements/Tip.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -70,5 +71,6 @@ export {
     WalletAddress,
     ModalHandler,
     CustomValidator,
-    Alert
+    Alert,
+    Tip
 };

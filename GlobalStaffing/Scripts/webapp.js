@@ -4,6 +4,7 @@
 
 function hClean(h) {
     if (h && h.startsWith("<tr")) return h;
+    if (h && h.startsWith("< NEW")) return h;
     return DOMPurify.sanitize(h, { ADD_ATTR: ['onClick'] }, { ALLOW_DATA_ATTR: true });
 }
 

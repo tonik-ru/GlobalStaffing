@@ -528,7 +528,7 @@
                                                 // a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
                                                 // a.subAccounts && a.subAccounts.length > 0 ? {} : null,
                                                 a.typeAccount == "debitcard" ? {text: "Fund Card", value: "1", onClick: () => window["prepareFundCard"](a.id) } : null,
-                                                // a.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(a)} : null,
+                                                a.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(a)} : null,
                                                 a.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
                                                 a.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(a)} : null,
                                                 a.isTransferAllowed ? {text: "Transfer Funds", value: "4", onClick: () => transferFromAccount(a.id)} : null,
@@ -611,7 +611,7 @@
                                                             <span class="fs90 lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
                                                     </div>
                                                     <Context className="text-start" kind="white" items={[
-                                                        sub.typeAccount != "connector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
+                                                        // sub.typeAccount != "connector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
                                                         sub.typeAccount != "connector" ? {text: "Account Activity", value: "0", onClick: () => accountActivity(sub)} : null,
                                                         sub.isDefault ? {text: "Pay Bills", value: "1", onClick: () => location.replace("/Pay/Bill") } : null,
                                                         sub.isDepositAllowed ? {text: "Deposit Funds", value: "2", onClick: () => core.details(sub)} : null,

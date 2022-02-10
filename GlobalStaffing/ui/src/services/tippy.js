@@ -3,16 +3,23 @@ import 'tippy.js/animations/scale.css';
 import 'tippy.js/themes/light-border.css';
 import 'tippy.js/dist/tippy.css';
 
+
 delegate('body', { // this is parent component, will work all over body
     target: '[data-tip]', // this is child selector
-    content: (reference) => { return reference.getAttribute('data-tip') },
+    content: (reference) => {
+        return reference.getAttribute('data-tip')
+    },
     animation: 'fade',
     theme: 'light-border',
     interactive: true,
+    allowHTML:false,
     appendTo: document.body,
-    onMount(instance) {
+    onMount(instance,reference) {
         if (instance.props.content == '') {
             instance.hide(); // hide if no text value has in target
+        }
+        if (instance.reference.dataset.btip) {
+            instance.popper.classList.add("tip-hasmore")
         }
     }
 })

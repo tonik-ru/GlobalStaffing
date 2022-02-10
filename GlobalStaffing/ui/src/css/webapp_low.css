@@ -57,6 +57,9 @@ body.rd-d.desktop .hamM { background: var(--hamburger-bg); overflow-y: auto !imp
 
 .hamTgl_v2 > svg { fill:white;}
 
+/* Tippy addons */
+.tip-hasmore .tippy-box {padding-bottom: 19px !important;}
+.tip-hasmore .tippy-box:after {content:"Click on icon to learn more"; color:var(--text-muted); font-size:11px; line-height:11px; position:absolute; bottom:3px; left:1px; width:calc(100% - 2px); z-index:2; text-align: center; background:var(--bg-white); padding:3px; border-top:1px solid var(--border-color);}
 
 /* HOME // NOT VISIBLE */
 .homepageBanner { position: relative; }
