@@ -30,6 +30,7 @@ const SettingsMethods = {
             invites: []
         },
         userData : undefined,
+		authentication: {},
         customer: {},
         activities: [],
         transactionFees: [],
@@ -49,6 +50,12 @@ const SettingsMethods = {
 export const rulesData = writable(null);
 
 export const SettingsInterface = writable(clone(SettingsMethods));
+
+const _updateStore = (value) => {
+	updateStore.store = SettingsInterface;
+	updateStore.value = value;
+	updateStore.update();
+}
 
 export class Settings {
 
@@ -280,7 +287,7 @@ export class UserSettings {
             _SettingsInterface.modal.name = "EditUserModal";
             _SettingsInterface.modal.title = "Edit User";
         }
-        
+
         updateStore.store = SettingsInterface;
         updateStore.value = _SettingsInterface;
         updateStore.update();
@@ -292,7 +299,7 @@ export class UserSettings {
             const _SettingsInterface = get(SettingsInterface);
             _SettingsInterface.data.userData.status = modalName == "EditUserModal" ? 3 : 2; 
             if (modalName == "inviteUserModal") _SettingsInterface.data.userData.id = -1;
-
+			
             let userData = _SettingsInterface.data.userData;
             let userAuth = _SettingsInterface.data.userData.authentication ? _SettingsInterface.data.userData.authentication : {};
             
@@ -384,12 +391,24 @@ export class UserSettings {
     }
 
     reset2FA = async () => {
-        
-        const response = await fetch.POSTJSON("reset2fa", {userID: "-1", authentication: {}})
+		const _SettingsInterface = get(SettingsInterface);
+		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
+            
+        const response = await fetch.POSTJSON("reset2fa", {userID: "-1", authentication: userAuth })
         if(response.ok) {
         let res = await response.json();
-        console.log(res)
-        return res;
+        
+		if (!res.authentication.success) {
+			_SettingsInterface.data.authentication = res.authentication;
+			_SettingsInterface.states.authenticate = true;
+		} else {
+			_SettingsInterface.data.authentication = undefined;
+			_SettingsInterface.states.authenticate = false;
+			_SettingsInterface.modal = clone(SettingsMethods.modal);
+		}
+		_updateStore(_SettingsInterface);
+
+        // return res;
         }
 
     }
@@ -418,11 +437,11 @@ export class UserSettings {
     resetQuestions = async () => {
         const response = await fetch.POSTJSON("resetQuestions", {userID: -1, authentication: {}})
         if(response.ok) {
-        let res = await response.json();
-        console.log(res)
-        return res;
+			let res = await response.json();
+			console.log(res)
+			return res;
         }else{
-        return await response.json();
+        	return await response.json();
         }
     }
     

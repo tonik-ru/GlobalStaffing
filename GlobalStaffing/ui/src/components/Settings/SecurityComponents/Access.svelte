@@ -2,7 +2,7 @@
 
   import {Button, Input} from '../../../services/elements';
   import _ from '../../../services/utilities/languages';
-  import {UserSettings} from '../services';
+  import {UserSettings, SettingsInterface} from '../services';
   import {Validate} from '../../../services/utilities/validate';
   import AuthCheckModal from '../../modals/AuthCheck.svelte';
 
@@ -37,7 +37,7 @@
 
   const reset2FA = async () =>{
 	let res = await coerSettings.reset2FA();
-	handleAuthCheck(res);
+	// handleAuthCheck(res);
   }
 
   const handleAuthCheck = async (res) => {
@@ -89,11 +89,8 @@
   <h5 class='my-4'>{_.GetLabel('Two-Factor Authentication')}</h5>
   <p>Once reset, you will be prompted to relogin.</p>
   <Button text={_.GetLabel('Reset Code')} className="px-5 mt-3" onClick={reset2FA} />
-
-
 </div>
 
-{#if needAuthCheck}
-<AuthCheckModal data={authObject} on:close={() => needAuthCheck = false} bind:openModal={needAuthCheck} on:submit={()=> submitAuthCheck() } />
-
+{#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication}
+	<AuthCheckModal bind:data={$SettingsInterface.data.authentication} on:submit={()=> coerSettings.reset2FA() } />
 {/if}

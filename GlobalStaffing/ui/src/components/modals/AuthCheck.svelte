@@ -1,13 +1,14 @@
 <script lang="ts">
     import { createEventDispatcher } from "svelte";
-
     import { Input, ModalHandler, SvgIcon } from "../../services/elements";
+
+	const dispatch = createEventDispatcher();
 
     export let data;
 
-    const dispatch = createEventDispatcher();
-    let authentication:any = {}
-    const handleAuthReturn = ()=> {
+	let authentication:any = {};
+
+	const handleAuthReturn = ()=> {
         data = authentication;
         dispatch("submit");
     }
