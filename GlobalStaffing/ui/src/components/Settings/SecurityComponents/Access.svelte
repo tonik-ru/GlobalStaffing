@@ -3,7 +3,6 @@
   import {Button, Input} from '../../../services/elements';
   import _ from '../../../services/utilities/languages';
   import {UserSettings, SettingsInterface} from '../services';
-  import {Validate} from '../../../services/utilities/validate';
   import AuthCheckModal from '../../modals/AuthCheck.svelte';
 
   let coerSettings = new UserSettings;
@@ -91,6 +90,6 @@
   <Button text={_.GetLabel('Reset Code')} className="px-5 mt-3" onClick={reset2FA} />
 </div>
 
-{#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication}
-	<AuthCheckModal bind:data={$SettingsInterface.data.authentication} on:submit={()=> coerSettings.reset2FA() } />
+{#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication && $SettingsInterface.modal.open }
+	<AuthCheckModal bind:data={$SettingsInterface.data.authentication} on:close={() => coerSettings.modalClose() } on:submit={()=> coerSettings.reset2FA() } />
 {/if}

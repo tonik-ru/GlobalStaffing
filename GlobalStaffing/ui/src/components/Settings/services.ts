@@ -124,7 +124,6 @@ export class Settings {
 
   }
 
-
   getNotifications = async () => {
     const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POST("getNotifications");
@@ -329,7 +328,6 @@ export class UserSettings {
         updateStore.store = SettingsInterface;
         updateStore.value = _SettingsInterface;
         updateStore.update();
-        
     }
 
     updateUser = async (userData) => {
@@ -398,6 +396,8 @@ export class UserSettings {
 			if (!res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
+				_SettingsInterface.modal.open = true;
+				
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
@@ -432,14 +432,35 @@ export class UserSettings {
     }
 
     resetQuestions = async () => {
-        const response = await fetch.POSTJSON("resetQuestions", {userID: -1, authentication: {}})
-        if(response.ok) {
+		const _SettingsInterface = get(SettingsInterface);
+		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
+		const response = await fetch.POSTJSON("resetQuestions", {userID: -1, authentication: userAuth})
+		if(response.ok) {
 			let res = await response.json();
-			console.log(res)
-			return res;
-        }else{
-        	return await response.json();
+			
+			if (!res.authentication.success) {
+				_SettingsInterface.data.authentication = res.authentication;
+				_SettingsInterface.states.authenticate = true;
+				_SettingsInterface.modal.open = true;
+			} else {
+				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.states.authenticate = false;
+				_SettingsInterface.modal = clone(SettingsMethods.modal);
+			}
+			_updateStore(_SettingsInterface);
+
+        	// return res;
         }
+		
+        // const response = await fetch.POSTJSON("resetQuestions", {userID: -1, authentication: {}})
+        // if(response.ok) {
+		// 	let res = await response.json();
+		// 	console.log(res)
+		// 	return res;
+        // }else{
+        // 	return await response.json();
+        // }
+
     }
     
     inviteUser = async (userData) => {

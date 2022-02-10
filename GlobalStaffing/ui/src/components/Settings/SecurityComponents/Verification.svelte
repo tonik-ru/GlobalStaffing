@@ -2,30 +2,30 @@
 
   import {Input, Button, SvgIcon, Link, Dropdown, Phone} from "../../../services/elements";
   import _ from '../../../services/utilities/languages';
-  import {UserSettings} from "../services";
+  import {UserSettings, SettingsInterface} from "../services";
   import AuthCheckModal from '../../modals/AuthCheck.svelte';
 
   const coreSettings = new UserSettings;
 
   let res;
   const resetQuestions = async () => {
-    res = await coreSettings.resetQuestions();
-    handleAuthCheck(res);
+    await coreSettings.resetQuestions();
+    // handleAuthCheck(res);
   }
-  let openModal = false;
-  let needAuthCheck = false;
-  let authObject = {};
+//   let openModal = false;
+//   let needAuthCheck = false;
+//   let authObject = {};
 
-  const handleAuthCheck = async (res) => {
-    var hasAuthCheck = Object.keys(res.authentication).some(k => res.authentication[k]);
+//   const handleAuthCheck = async (res) => {
+//     var hasAuthCheck = Object.keys(res.authentication).some(k => res.authentication[k]);
 
-    if(hasAuthCheck){
-      authObject = res.authentication;
-      openModal = true;
-      needAuthCheck = true;
-      return;
-    }
-  }
+//     if(hasAuthCheck){
+//       authObject = res.authentication;
+//       openModal = true;
+//       needAuthCheck = true;
+//       return;
+//     }
+//   }
 
   const submitAuthCheck = async () => {
     
@@ -104,8 +104,8 @@
 </div>
 
   <!-- this is auth check modal, which will handle all types of required auth check -->
-  {#if openModal && needAuthCheck}
-    <AuthCheckModal data={authObject} on:close={() => needAuthCheck = false} on:submit={()=> submitAuthCheck() } />
+  {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication && $SettingsInterface.modal.open }
+    <AuthCheckModal bind:data={$SettingsInterface.data.authentication} on:close={() => coreSettings.modalClose() } on:submit={()=> coreSettings.resetQuestions() } />
 
   {/if}
 
