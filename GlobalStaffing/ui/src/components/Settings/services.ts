@@ -52,7 +52,7 @@ export const rulesData = writable(null);
 export const SettingsInterface = writable(clone(SettingsMethods));
 
 const _updateStore = (value) => {
-	updateStore.store = SettingsInterface;
+	updateStore.store = SettingsInterface; // as our store same for this service
 	updateStore.value = value;
 	updateStore.update();
 }
@@ -66,10 +66,10 @@ export class Settings {
     if(response.ok){
       let res =  await response.json();
       _SettingsInterface.data.customer = res.customer;
-      
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
+      _updateStore(_SettingsInterface);
+    //   updateStore.store = SettingsInterface;
+    //   updateStore.value = _SettingsInterface;
+    //   updateStore.update();
     }
   }
 
@@ -93,14 +93,11 @@ export class Settings {
     const response = await fetch.POST("getDevices");
 
     if(response.ok){
-      let res =  await response.json();
-      _SettingsInterface.data.devices = res.reverse(); // reverse for newest first
+      	let res =  await response.json();
+      	_SettingsInterface.data.devices = res.reverse(); // reverse for newest first
+		_updateStore(_SettingsInterface);
 
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
-
-      return res;
+      	return res;
     }
     
 
@@ -396,19 +393,19 @@ export class UserSettings {
             
         const response = await fetch.POSTJSON("reset2fa", {userID: "-1", authentication: userAuth })
         if(response.ok) {
-        let res = await response.json();
-        
-		if (!res.authentication.success) {
-			_SettingsInterface.data.authentication = res.authentication;
-			_SettingsInterface.states.authenticate = true;
-		} else {
-			_SettingsInterface.data.authentication = undefined;
-			_SettingsInterface.states.authenticate = false;
-			_SettingsInterface.modal = clone(SettingsMethods.modal);
-		}
-		_updateStore(_SettingsInterface);
+			let res = await response.json();
+			
+			if (!res.authentication.success) {
+				_SettingsInterface.data.authentication = res.authentication;
+				_SettingsInterface.states.authenticate = true;
+			} else {
+				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.states.authenticate = false;
+				_SettingsInterface.modal = clone(SettingsMethods.modal);
+			}
+			_updateStore(_SettingsInterface);
 
-        // return res;
+        	// return res;
         }
 
     }
