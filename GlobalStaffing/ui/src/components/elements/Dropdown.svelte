@@ -67,7 +67,7 @@
     //let vID = "v-" + id;
     // export let selectedIndex = -1;
     
-    export const text : string = "";
+    // export const text : string = "";
 	export const value : string|number = "";
     export const onclick : object = {};
 
