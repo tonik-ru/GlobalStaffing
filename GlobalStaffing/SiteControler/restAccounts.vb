@@ -550,13 +550,13 @@ Public Class restAccounts
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim ActiveUser As User = SessionBasket.CurrentVisitor.User
 
-        If ActiveUser.ID <> ActiveCustomer.MasterUserID Then
-            Throw New gsException("Only account owner is able to create withdraw link")
-        End If
-
         Dim rows = SessionBasket.Apps.Select("exchangeID in (3) and isnull(bankName,'') = ''")
         If rows.Count = 0 Then
             'no sendwyre app found. need to be created
+
+            If ActiveUser.ID <> ActiveCustomer.MasterUserID Then
+                Throw New gsException("Only account owner is able to create withdraw link")
+            End If
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
