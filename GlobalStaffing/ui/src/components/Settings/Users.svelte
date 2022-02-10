@@ -138,8 +138,8 @@
 
   const handleRemoveInvite = async (user, authentication?) => {
     removeUser = user; // store for later use on modal    
-    removeRes= await userSettings.removeInvite(user, authentication? authentication : {});
-    handleAuthCheck(removeRes);
+    await userSettings.removeInvite(user, authentication? authentication : {});
+    // handleAuthCheck(removeRes);
     // await coreSettings.getUsers();
 
   }

@@ -28,10 +28,8 @@
 
   }
   const createPIN = async () => {
-	pinObj.authentication = {};
-
-	let res = await coerSettings.changePin(pinObj);
-	handleAuthCheck(res);
+	await coerSettings.changePin(pinObj);
+	// handleAuthCheck(res);
   }
 
   const reset2FA = async () =>{

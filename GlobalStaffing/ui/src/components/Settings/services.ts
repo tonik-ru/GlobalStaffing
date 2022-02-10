@@ -67,9 +67,7 @@ export class Settings {
       let res =  await response.json();
       _SettingsInterface.data.customer = res.customer;
       _updateStore(_SettingsInterface);
-    //   updateStore.store = SettingsInterface;
-    //   updateStore.value = _SettingsInterface;
-    //   updateStore.update();
+	  
     }
   }
 
@@ -78,12 +76,10 @@ export class Settings {
 
     const response = await fetch.POSTJSON("getEventLog", {});
     if(response.ok){
-      let res =  await response.json();
-      _SettingsInterface.data.activities = res;
-
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
+      	let res =  await response.json();
+      	_SettingsInterface.data.activities = res;
+		_updateStore(_SettingsInterface);
+		
     }
 
   }
@@ -96,8 +92,6 @@ export class Settings {
       	let res =  await response.json();
       	_SettingsInterface.data.devices = res.reverse(); // reverse for newest first
 		_updateStore(_SettingsInterface);
-
-      	return res;
     }
     
 
@@ -130,10 +124,8 @@ export class Settings {
     if(response.ok){
       let res =  await response.json();
       _SettingsInterface.data.notifications = res;
+	  _updateStore(_SettingsInterface);
 
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
     }
   }
 
@@ -198,9 +190,8 @@ export class Settings {
     const response = await fetch.POST("resetQbCache");
     if(response.ok){
       _SettingsInterface.states.resetQbCache = true;
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
+	  _updateStore(_SettingsInterface);
+	  
     }
   }
 
@@ -221,10 +212,7 @@ export class Settings {
       console.log(res)
       _SettingsInterface.objects.qburl = res;
     }
-    
-    updateStore.store = SettingsInterface;
-    updateStore.value = _SettingsInterface;
-    updateStore.update();
+    _updateStore(_SettingsInterface);
 
   }
 
@@ -255,19 +243,14 @@ export class UserSettings {
 
     getUsers = async () => {
         Fullpageloader();
-        
         const _SettingsInterface = get(SettingsInterface);
 
         const response = await fetch.POSTJSON("getUsers", {users: true, invites: true});
         if(response.ok) {
-        let res = await response.json();
-        _SettingsInterface.data.users = res;
-        console.log(res)
-        updateStore.store = SettingsInterface;
-        updateStore.value = _SettingsInterface;
-        updateStore.update();
-        
-        return res;
+			let res = await response.json();
+			_SettingsInterface.data.users = res;
+			_updateStore(_SettingsInterface);
+
         }
     }
 
@@ -283,10 +266,8 @@ export class UserSettings {
             _SettingsInterface.modal.name = "EditUserModal";
             _SettingsInterface.modal.title = "Edit User";
         }
+		_updateStore(_SettingsInterface);
 
-        updateStore.store = SettingsInterface;
-        updateStore.value = _SettingsInterface;
-        updateStore.update();
     }
 
     saveUser = async (modalName) => {
@@ -313,10 +294,11 @@ export class UserSettings {
                     _SettingsInterface.modal = clone(SettingsMethods.modal);
                     this.getUsers();
                 }
-                
-                updateStore.store = SettingsInterface;
-                updateStore.value = _SettingsInterface;
-                updateStore.update();
+                _updateStore(_SettingsInterface);
+
+                // updateStore.store = SettingsInterface;
+                // updateStore.value = _SettingsInterface;
+                // updateStore.update();
             }
         }
     }
@@ -324,10 +306,10 @@ export class UserSettings {
     modalClose = () => {
         const _SettingsInterface = get(SettingsInterface);
         _SettingsInterface.modal = clone(SettingsMethods.modal);
-
-        updateStore.store = SettingsInterface;
-        updateStore.value = _SettingsInterface;
-        updateStore.update();
+		_updateStore(_SettingsInterface);
+        // updateStore.store = SettingsInterface;
+        // updateStore.value = _SettingsInterface;
+        // updateStore.update();
     }
 
     updateUser = async (userData) => {
@@ -356,10 +338,9 @@ export class UserSettings {
 
         const response = await fetch.POSTJSON("sendInvite", userID);
         if(response.ok) {
-        _SettingsInterface.states.emailInvite = true; 
-        updateStore.store = SettingsInterface;
-        updateStore.value = _SettingsInterface;
-        updateStore.update();
+        _SettingsInterface.states.emailInvite = true;
+		_updateStore(_SettingsInterface);
+		
         // no need to return anything, just update the store and show a modal
         }
     }
@@ -368,20 +349,29 @@ export class UserSettings {
         user.status = 4; // for delete
         user.inviteID = user.id;
         delete user.id;
-
+		
         const _SettingsInterface = get(SettingsInterface);
-        const response = await fetch.POSTJSON("SaveUser", {user, authentication });
+
+		_SettingsInterface.data.userData = user;
+		let userAuth = _SettingsInterface.data.userData.authentication ? _SettingsInterface.data.userData.authentication : {};
+         
+        const response = await fetch.POSTJSON("SaveUser", {user, authentication: userAuth });
         if(response.ok) {
-        let res = await response.json();
-        // have issue for validating token and return them.
-        if(!res.authentication.success) {
-            return await res;
-        } else {
-            _SettingsInterface.states.userRemoved = true;
-            updateStore.store = SettingsInterface;
-            updateStore.value = _SettingsInterface;
-            updateStore.update();
-        }
+        	let res = await response.json();
+        	// have issue for validating token and return them.
+			if(!res.authentication.success) {
+				_SettingsInterface.data.userData.authentication = res.authentication;
+				_SettingsInterface.states.authenticate = true;
+				_SettingsInterface.modal.open = true;
+			} else {
+				
+				_SettingsInterface.data.userData.authentication = undefined;
+				_SettingsInterface.states.authenticate = false;
+				_SettingsInterface.modal = clone(SettingsMethods.modal);
+
+				_SettingsInterface.states.userRemoved = true;
+			}
+			_updateStore(_SettingsInterface);
         }
     }
 
@@ -423,11 +413,25 @@ export class UserSettings {
 
     changePin = async (newPinObj) => {
         console.log(newPinObj);
-        
+		const _SettingsInterface = get(SettingsInterface);
+		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
+		newPinObj.authentication = userAuth;
+
         const response = await fetch.POSTJSON("resetPin", newPinObj)
         if(response.ok) {
-        let res = await response.json();
-        return res;
+			let res = await response.json();
+
+			if (!res.authentication.success) {
+				_SettingsInterface.data.authentication = res.authentication;
+				_SettingsInterface.states.authenticate = true;
+				_SettingsInterface.modal.open = true;
+			} else {
+				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.states.authenticate = false;
+				_SettingsInterface.modal = clone(SettingsMethods.modal);
+			}
+			_updateStore(_SettingsInterface);
+			// return res;
         }
     }
 
@@ -451,15 +455,6 @@ export class UserSettings {
 
         	// return res;
         }
-		
-        // const response = await fetch.POSTJSON("resetQuestions", {userID: -1, authentication: {}})
-        // if(response.ok) {
-		// 	let res = await response.json();
-		// 	console.log(res)
-		// 	return res;
-        // }else{
-        // 	return await response.json();
-        // }
 
     }
     
@@ -473,10 +468,11 @@ export class UserSettings {
         const response = await fetch.POSTJSON("saveUser", {user: userData, authentication: {} })
 
         if(response.ok) {
-        _SettingsInterface.states.userInvite = true;
-        updateStore.store = SettingsInterface;
-        updateStore.value = _SettingsInterface;
-        updateStore.update();
+			_SettingsInterface.states.userInvite = true;
+			_updateStore(_SettingsInterface);
+			// updateStore.store = SettingsInterface;
+			// updateStore.value = _SettingsInterface;
+			// updateStore.update();
         }
     }
 
@@ -499,9 +495,7 @@ export class UserSettings {
 			_SettingsInterface.modal.title = `Restrict Payees for ${user.username}`;
 			_SettingsInterface.data.profiles = res;
 
-			updateStore.store = SettingsInterface;
-			updateStore.value = _SettingsInterface;
-			updateStore.update();
+			_updateStore(_SettingsInterface);
         }
     }
 
@@ -510,11 +504,8 @@ export class UserSettings {
 
         const response = await fetch.POST("saveUserProfiles", {userID, ids})
         if(response.ok) {
-        _SettingsInterface.states.payeesRestrict = true;
-
-        updateStore.store = SettingsInterface;
-        updateStore.value = _SettingsInterface;
-        updateStore.update();
+			_SettingsInterface.states.payeesRestrict = true;
+			_updateStore(_SettingsInterface);
         }
     }
 
@@ -549,9 +540,11 @@ export class Billing {
       let res = await response.json();
       _SettingsInterface.data.transactionFees = res.terms;
       _SettingsInterface.data.transactions = res.transactions;
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
+	  _updateStore(_SettingsInterface);
+
+    //   updateStore.store = SettingsInterface;
+    //   updateStore.value = _SettingsInterface;
+    //   updateStore.update();
     }
     
   }
@@ -563,9 +556,10 @@ export class Billing {
     if(response.ok) {
       let res = await response;
       _SettingsInterface.states.saveReplenish = true;
-      updateStore.store = SettingsInterface;
-      updateStore.value = _SettingsInterface;
-      updateStore.update();
+	  _updateStore(_SettingsInterface);
+    //   updateStore.store = SettingsInterface;
+    //   updateStore.value = _SettingsInterface;
+    //   updateStore.update();
     }
 
   }
@@ -577,9 +571,10 @@ export class Billing {
 	if(response.ok) {
 	  let res = await response.json();
 	  _SettingsInterface.states.saveReplenish = true;
-	  updateStore.store = SettingsInterface;
-	  updateStore.value = _SettingsInterface;
-	  updateStore.update();
+	  _updateStore(_SettingsInterface);
+	//   updateStore.store = SettingsInterface;
+	//   updateStore.value = _SettingsInterface;
+	//   updateStore.update();
 	}
 
   }
