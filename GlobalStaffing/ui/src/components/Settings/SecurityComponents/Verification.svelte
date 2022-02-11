@@ -7,30 +7,6 @@
 
   const coreSettings = new UserSettings;
 
-  let res;
-  const resetQuestions = async () => {
-    await coreSettings.resetQuestions();
-    // handleAuthCheck(res);
-  }
-//   let openModal = false;
-//   let needAuthCheck = false;
-//   let authObject = {};
-
-//   const handleAuthCheck = async (res) => {
-//     var hasAuthCheck = Object.keys(res.authentication).some(k => res.authentication[k]);
-
-//     if(hasAuthCheck){
-//       authObject = res.authentication;
-//       openModal = true;
-//       needAuthCheck = true;
-//       return;
-//     }
-//   }
-
-  const submitAuthCheck = async () => {
-    
-  }
-
 </script>
   
 <div class="bg-white">
@@ -87,7 +63,7 @@
         <Input type="text" label="Secret Question 3:" disabled={true} placeholder="hidden"/>
       </div>
       <div class="mb-3">
-        <Link text={_.GetLabel("Reset Secret Questions")} icon="refresh" iconSize="xxxs" onClick={() => resetQuestions() } />
+        <Link text={_.GetLabel("Reset Secret Questions")} icon="refresh" iconSize="xxxs" onClick={() => coreSettings.resetQuestions() } />
       </div>
       
 

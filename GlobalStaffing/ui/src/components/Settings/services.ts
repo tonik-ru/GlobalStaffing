@@ -312,6 +312,7 @@ export class UserSettings {
                     _SettingsInterface.data.userData.authentication = undefined;
                     _SettingsInterface.states.authenticate = false;
                     _SettingsInterface.modal = clone(SettingsMethods.modal);
+					_SettingsInterface.states.saveSuccess = true;
                     this.getUsers();
                 }
                 _updateStore(_SettingsInterface);
@@ -322,6 +323,7 @@ export class UserSettings {
     modalClose = () => {
         const _SettingsInterface = get(SettingsInterface);
         _SettingsInterface.modal = clone(SettingsMethods.modal);
+		_SettingsInterface.data.authentication = clone(SettingsMethods.data.authentication);
 		_updateStore(_SettingsInterface);
     }
 
@@ -388,11 +390,11 @@ export class UserSettings {
         }
     }
 
-    reset2FA = async () => {
+    reset2FA = async (id='-1') => {
 		const _SettingsInterface = get(SettingsInterface);
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
             
-        const response = await fetch.POSTJSON("reset2fa", {userID: "-1", authentication: userAuth })
+        const response = await fetch.POSTJSON("reset2fa", {userID: id, authentication: userAuth })
         if(response.ok) {
 			let res = await response.json();
 			
@@ -400,6 +402,7 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.open = true;
+				// _SettingsInterface.modal.name = 
 				
 			} else {
 				_SettingsInterface.data.authentication = undefined;

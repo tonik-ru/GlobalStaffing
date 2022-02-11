@@ -144,14 +144,14 @@
 
   }
   
-  const handleAuthCheck = async (res) => {
-    if(res && res.authentication){
-      authObject = res.authentication;
-      //openModal = true;
-      //needAuthCheck = true;
-      return;
-    }
-  }
+//   const handleAuthCheck = async (res) => {
+//     if(res && res.authentication){
+//       authObject = res.authentication;
+//       //openModal = true;
+//       //needAuthCheck = true;
+//       return;
+//     }
+//   }
 
 </script>
 
@@ -183,7 +183,7 @@
             <tr class="gridRow">
               <td class="pl25">{user.username}</td>
               <td>{user.firstName}</td>
-              <td>{user.lastName}</td>
+              <td>{user.lastName}</td> 
               <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowTransfer? 'checkmark-round' : ''}" /></td>
               <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowProfiles? 'checkmark-round' : ''}" /></td>
               <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowRecipient? 'checkmark-round' : ''}" /></td>
@@ -196,7 +196,7 @@
                   {text: "Edit", onClick: () => userSettings.openUser(2,user) },
                   {text: "Restrict Payees", onClick: () => restrictPayees(user) },
                   {text: "Change Password", onClick: () => changePassword(user) },
-                  {text: "Reset 2FA", value: 1,  },
+                  {text: "Reset 2FA", onClick: () => userSettings.reset2FA(user.id)  },
                   {text: "Remove From Here", class: "text-danger" },
                   {text: "Remove From All",  class: "text-danger" },
                 ]} />
@@ -262,7 +262,14 @@
         <AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.userData.authentication} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name)} />
     {/if}
   
+	<!-- {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication }
+		<AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:close={() => userSettings.modalClose() } on:submit={()=> userSettings.reset2FA()} />
+	{/if} -->
   <!-- this modal only for showing success message -->
+    {#if $SettingsInterface.states.saveSuccess}
+		<ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
+		
+	{/if}
   <!-- {#if $SettingsInterface.states.emailInvite && singleModalMessage}
     <ModalHandler title="User Invite" type="Modal" kind="success" on:close={() =>{singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.emailInvite} text={singleModalMessage}/>
       
