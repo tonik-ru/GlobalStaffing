@@ -105,7 +105,7 @@
 
   <!-- this is auth check modal, which will handle all types of required auth check -->
   {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication && $SettingsInterface.modal.open }
-    <AuthCheckModal bind:data={$SettingsInterface.data.authentication} on:close={() => coreSettings.modalClose() } on:submit={()=> coreSettings.resetQuestions() } />
+    <AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:close={() => coreSettings.modalClose() } on:submit={()=> coreSettings.resetQuestions() } />
 
   {/if}
 

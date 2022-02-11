@@ -29,29 +29,6 @@
   }
   const createPIN = async () => {
 	await coerSettings.changePin(pinObj);
-	// handleAuthCheck(res);
-  }
-
-  const reset2FA = async () =>{
-	let res = await coerSettings.reset2FA();
-	// handleAuthCheck(res);
-  }
-
-  const handleAuthCheck = async (res) => {
-	var hasAuthCheck = Object.keys(res.authentication).some(k => res.authentication[k]);
-	console.log(hasAuthCheck)
-	if(hasAuthCheck){
-	  authObject = res.authentication;
-	  // openModal = true;
-	  needAuthCheck = true;
-	  return;
-	}
-  }
-  let needAuthCheck = false;
-  let authObject;
-
-  const submitAuthCheck = () => {
-      console.log('submitAuthCheck')
   }
 
 </script>
@@ -85,9 +62,9 @@
   <hr>
   <h5 class='my-4'>{_.GetLabel('Two-Factor Authentication')}</h5>
   <p>Once reset, you will be prompted to relogin.</p>
-  <Button text={_.GetLabel('Reset Code')} className="px-5 mt-3" onClick={reset2FA} />
+  <Button text={_.GetLabel('Reset Code')} className="px-5 mt-3" onClick={() => coerSettings.reset2FA() } />
 </div>
 
 {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication && $SettingsInterface.modal.open }
-	<AuthCheckModal bind:data={$SettingsInterface.data.authentication} on:close={() => coerSettings.modalClose() } on:submit={()=> coerSettings.reset2FA() } />
+	<AuthCheckModal bind:data={$SettingsInterface.data.authentication} bind:open={$SettingsInterface.states.authenticate} on:close={() => coerSettings.modalClose() } on:submit={()=> coerSettings.reset2FA() } />
 {/if}
