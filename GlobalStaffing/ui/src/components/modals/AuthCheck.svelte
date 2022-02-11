@@ -5,6 +5,7 @@
 	const dispatch = createEventDispatcher();
 
     export let data;
+	export let open  = false;
 
 	let authentication:any = {};
 
@@ -15,8 +16,8 @@
 
 </script>
 
-{#if data}
-<ModalHandler type="Modal" on:close on:submit={handleAuthReturn} open={true} actionText='Confirm'>
+{#if data && open}
+<ModalHandler type="Modal" on:close on:submit={handleAuthReturn} bind:open actionText='Confirm'>
   
     <div class="s2fa_content text-center">
       <SvgIcon icon="/app/2fa-icon.svg" size="md" className="mb-2" />

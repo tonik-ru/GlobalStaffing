@@ -258,8 +258,8 @@
   {/if}
   
     <!-- this is auth check modal, which will handle all types of required auth check -->
-    {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.userData.authentication && $SettingsInterface.modal.name}
-        <AuthCheckModal bind:data={$SettingsInterface.data.userData.authentication} on:close on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name)} />
+    {#if $SettingsInterface.data.userData && $SettingsInterface.states.authenticate && $SettingsInterface.data.userData.authentication && $SettingsInterface.modal.name}
+        <AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.userData.authentication} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name)} />
     {/if}
   
   <!-- this modal only for showing success message -->

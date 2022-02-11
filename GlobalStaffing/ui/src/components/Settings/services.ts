@@ -18,9 +18,6 @@ const SettingsMethods = {
         payeesRestrict: false,
   },
   objects: {
-      modalMessage : undefined,
-      modalType : undefined,
-      openModal: false,
       qburl: null,
   },
   data: {
@@ -36,13 +33,15 @@ const SettingsMethods = {
         transactionFees: [],
         transactions: [],
         profiles: [],
-        notifications: {},
+        notifications: undefined,
         lookup: {},
     },
     modal: {
         open: false,
         name: "",
-        title: ""
+        title: "",
+		text: "",
+		type: "",
     }
   
 }
@@ -129,26 +128,40 @@ export class Settings {
     }
   }
 
-  saveNotifications = async (notification) => {
+  saveNotifications = async () => {
     
-    const _SettingsInterface = get(SettingsInterface);
-    const response = await fetch.POSTJSON("saveNotifications", {notification, authentication: {} } );
-    _SettingsInterface.objects.modalMessage = undefined;
+  	const _SettingsInterface = get(SettingsInterface);
+  	let notification = _SettingsInterface.data.notifications ? _SettingsInterface.data.notifications : {};
+  	let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
+
+	  //TODO: don't submit if authentication (twoFA, pin, email etc) has no value
+    const response = await fetch.POSTJSON("saveNotifications", {notification, authentication: userAuth } );
 
     if(response.ok){
-      let res =  await response.json();
-    //   _SettingsInterface.objects.modalMessage = 'Notifications saved successfully';
-    //   _SettingsInterface.objects.modalType = 'success';
-	  return res;
-    }else{
-      let res =  await response.json();
-      _SettingsInterface.objects.modalMessage = res.errors[0].Value;
-      _SettingsInterface.objects.modalType = 'error';
-	  _SettingsInterface.objects.openModal = true;
-    }
-    updateStore.store = SettingsInterface;
-    updateStore.value = _SettingsInterface;
-    updateStore.update();
+		let res = await response.json();
+		console.log(res)
+
+		if (res.authentication && !res.authentication.success) {
+			_SettingsInterface.data.authentication = res.authentication;
+			_SettingsInterface.states.authenticate = true;
+			console.log("whats going on")
+		} else {
+			// success here
+			_SettingsInterface.data.authentication = undefined;
+			_SettingsInterface.states.authenticate = false;
+			_SettingsInterface.modal.open = true;
+			_SettingsInterface.modal.text = "Notification settings saved successfully";
+			_SettingsInterface.modal.type = "success";
+
+		}
+	}else{
+		let res = await response.json();
+      _SettingsInterface.modal.text = res.errors[0].Value;
+      _SettingsInterface.modal.type = 'error';
+	  _SettingsInterface.modal.open = true;
+	}
+	_updateStore(_SettingsInterface);
+
   }
 
   /*
@@ -236,6 +249,12 @@ export class Settings {
       console.log(res);
     }
   }
+
+	modalClose = () => {
+		const _SettingsInterface = get(SettingsInterface);
+		_SettingsInterface.modal = clone(SettingsMethods.modal);
+		_updateStore(_SettingsInterface);
+	}
 }
 
 export class UserSettings {
@@ -295,10 +314,6 @@ export class UserSettings {
                     this.getUsers();
                 }
                 _updateStore(_SettingsInterface);
-
-                // updateStore.store = SettingsInterface;
-                // updateStore.value = _SettingsInterface;
-                // updateStore.update();
             }
         }
     }
@@ -307,9 +322,6 @@ export class UserSettings {
         const _SettingsInterface = get(SettingsInterface);
         _SettingsInterface.modal = clone(SettingsMethods.modal);
 		_updateStore(_SettingsInterface);
-        // updateStore.store = SettingsInterface;
-        // updateStore.value = _SettingsInterface;
-        // updateStore.update();
     }
 
     updateUser = async (userData) => {
