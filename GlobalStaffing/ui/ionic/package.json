@@ -52,6 +52,7 @@
         "@ionic-native/core": "^5.36.0",
         "@ionic-native/in-app-browser": "^5.36.0",
         "@ionic/core": "^5.8.4",
+        "@originjs/vite-plugin-commonjs": "^1.0.2",
         "cordova-plugin-inappbrowser": "^5.0.0",
         "svelte-custom-elements": "^1.0.2"
     }
