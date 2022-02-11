@@ -9,16 +9,10 @@
   let activeComponent = "CustomerSettings";
 
   let customer = null;
+
   onMount(()=>{
     customer = $SettingsInterface.data.customer;
-    console.log(customer);
   });
-
-  const saveCustomer = async ()=>{
-    console.log(customer);
-    await coreSettings.saveCustomer(false, customer);
-    
-  }
 
 </script>
 
@@ -36,11 +30,11 @@
   
   <div class="pb-4">
     {#if activeComponent == 'CustomerSettings'}
-        <CustomerSettings bind:customer on:submit={saveCustomer} />
+        <CustomerSettings bind:customer on:submit={() => coreSettings.saveCustomer(false, customer)} />
     {/if}
 
     {#if activeComponent == 'FeeSettings'}
-      <FeeSettings bind:customer on:submit={saveCustomer} />
+      <FeeSettings bind:customer on:submit={() => coreSettings.saveCustomer(false, customer)} />
     {/if}
   </div>
 

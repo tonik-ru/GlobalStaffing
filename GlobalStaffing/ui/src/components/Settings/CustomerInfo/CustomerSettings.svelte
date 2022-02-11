@@ -1,26 +1,11 @@
 <script>
-  import { createEventDispatcher, onMount } from 'svelte';
+  import { createEventDispatcher } from 'svelte';
   import {Button, Input, Dropdown, Checkbox} from '../../../services/elements';
-  import {Settings, SettingsInterface} from '../services';
-  
+
   export let customer;
 
   const dispatch = new createEventDispatcher();
-  const coreSettings = new Settings;
-
-  // let customer = null;
-  // onMount(()=>{
-  //   // console.log('Customer Information');
-  //   customer = $SettingsInterface.data.customer;
-  //   console.log(customer);
-  // });
-
-  // const saveData = async ()=>{
-  //   console.log(customer);
-  //   await coreSettings.saveCustomer(customer);
-    
-  // }
-
+ 
 </script>
 
 <div class='px-4 bg-white'>

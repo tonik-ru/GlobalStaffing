@@ -1,13 +1,11 @@
 <script>
   import {Button, Input, Label, Dropdown} from '../../../services/elements';
   import _ from '../../../services/utilities/languages';
-  import {createEventDispatcher, onMount} from 'svelte';
-  import {Settings, SettingsInterface} from '../services';
-  
+  import {createEventDispatcher} from 'svelte';
+ 
   export let customer;
 
   const dispatch = new createEventDispatcher();
-  const coreSettings = new Settings;
 
   let typeItems = [
       {text: "None (true cost)", value:"0"},
@@ -17,19 +15,6 @@
       {text: "Flat $", value: "4", }
     ];
     
-  // let customer = null;
-  // onMount(()=>{
-  //   // console.log('Customer fees');
-  //   customer = $SettingsInterface.data.customer;
-  //   console.log(customer);
-  // })
-
-  // const saveData = async ()=>{
-  //   console.log(customer);
-  //   await coreSettings.saveCustomer(customer);
-    
-  // }
-
 </script>
 
 <div class='bg-white'>

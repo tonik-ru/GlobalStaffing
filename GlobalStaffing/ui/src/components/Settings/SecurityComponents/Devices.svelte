@@ -1,32 +1,30 @@
 <script lang="ts">
-import { onMount } from "svelte";
-import {SvgIcon, Context, ModalHandler, Input} from "../../../services/elements";
-import _ from '../../../services/utilities/languages';
-import {Settings, SettingsInterface} from '../services';
-import {FormatString} from '../../../services/utilities/format';
+	import { onMount } from "svelte";
+	import {SvgIcon, Context, ModalHandler, Input} from "../../../services/elements";
+	import _ from '../../../services/utilities/languages';
+	import {Settings, SettingsInterface} from '../services';
+	import {FormatString} from '../../../services/utilities/format';
 
-  let coerSettings = new Settings;
+  	let coerSettings = new Settings;
 
-  let openModal = false;
-  let editDevice = null;
-  let invalidateDevice = null;
+	let openModal = false;
+	let deviceData = null;
 
-  onMount(async() => {
-    await coerSettings.getDevices();
-  });
+	onMount(async() => {
+		await coerSettings.getDevices();
+	});
 
-  const handleRename = (device) => {
-    openModal = true;
-    editDevice = device;
-  }
+	const handleRename = (device) => {
+		openModal = true;
+		deviceData = device;
+	}
 
-  const saveDevices = async () => {
-    await coerSettings.saveDevices(editDevice);
-  
-    openModal = false;
-    editDevice = null;
-    await coerSettings.getDevices();
-  }
+	const saveDevices = async () => {
+		await coerSettings.saveDevices(deviceData);
+		openModal = false;
+		deviceData = null;
+		await coerSettings.getDevices();
+	}
 </script>
 
 <div class="bg-white">
@@ -74,7 +72,7 @@ import {FormatString} from '../../../services/utilities/format';
 
 </div>
 
-{#if openModal && editDevice}
+{#if openModal && deviceData}
   <ModalHandler title="" type="Modal" bind:open={openModal} on:submit={() => saveDevices()} >
     <div class="editModuleBody ptopadd">
       <h3 class="text-center">Device Name</h3>
@@ -82,7 +80,7 @@ import {FormatString} from '../../../services/utilities/format';
       <div class="popIt_form">
         <div class="fg mb-3 row flex-vm">
           <div class="col-sm-12">
-            <Input type="text" placeholder="Name" componentClass="text-center" bind:value={editDevice.deviceName} />
+            <Input type="text" placeholder="Name" componentClass="text-center" bind:value={deviceData.deviceName} />
           </div>
         </div>
       </div>
