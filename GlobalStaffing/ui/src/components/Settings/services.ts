@@ -108,11 +108,12 @@ export class Settings {
 
   invalidateDevice = async (device) => {
 
+	const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POST("usersInvalidateDevice", {ids: device.id });
     if(response.ok){
-      let res =  await response;
-      this.getDevices();
-      return res;
+    //   let res =  await response;
+		_SettingsInterface.states.deviceInvalidated = true;
+		_updateStore(_SettingsInterface);
     }
 
   }

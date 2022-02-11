@@ -20,12 +20,6 @@ import {FormatString} from '../../../services/utilities/format';
     editDevice = device;
   }
 
-  const handleInvalidate = async (device) => {
-    await coerSettings.invalidateDevice(device);
-    openModal = true;
-    invalidateDevice = true;
-  }
-
   const saveDevices = async () => {
     await coerSettings.saveDevices(editDevice);
   
@@ -52,7 +46,7 @@ import {FormatString} from '../../../services/utilities/format';
               </div>
               <Context items={[
                 {text: "Rename", onClick: () => handleRename(device)  },
-                {text: "Invalidate", onClick: () => handleInvalidate(device)  },
+                {text: "Invalidate", onClick: () => coerSettings.invalidateDevice(device)  },
               ]} />
         
             </div>
@@ -96,9 +90,9 @@ import {FormatString} from '../../../services/utilities/format';
   </ModalHandler>
 {/if}
 
-{#if openModal && invalidateDevice}
-<ModalHandler kind="success" text="Device Invalidated" bind:open={openModal}>
-</ModalHandler>
+{#if $SettingsInterface.states.deviceInvalidated }
+	<ModalHandler kind="success" text="Device Invalidated" on:close={() => coerSettings.getDevices() } bind:open={$SettingsInterface.states.deviceInvalidated} />
+
 {/if}
 
 
