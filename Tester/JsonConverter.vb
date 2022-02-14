@@ -83,11 +83,18 @@ Public Class JsonConverter
         owners.Add(New NFTOwner With {.customerID = 3, .emailAddress = "xishnik19@yahoo.com", .ownershipPercent = 90})
         owners.Add(New NFTOwner With {.customerID = 14, .emailAddress = "myseo101@gmail.com", .ownershipPercent = 10})
 
+        Dim fees As New List(Of NFTFeeDetail)
+        fees.Add(New NFTFeeDetail With {.Description = "management", .valueP = 1})
+        fees.Add(New NFTFeeDetail With {.Description = "hosting", .valueF = 20})
+
         Dim req As New MintNFTInput
         req.Name = "s19 acics"
         req.LegalAgreementPDF = MS.ToArray
         req.Assets = assets
-        req.Owners = owners
+        req.owners = owners
+        req.vendorFee = fees
+        req.nftType = GlobalStaffingCrypto.Models.eNftContractType.WattumMiningMachine
+
 
         Clipboard.SetText(Newtonsoft.Json.JsonConvert.SerializeObject(req))
         Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(req))

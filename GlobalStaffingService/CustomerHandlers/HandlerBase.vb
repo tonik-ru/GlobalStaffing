@@ -601,7 +601,7 @@ Public MustInherit Class HandlerBase
         Return Wfrom
     End Function
 
-    Protected Function FindInvoiceFromWallet(t As Transaction) As CustomerAccount
+    Protected Function FindWalletFromInvoice(t As Transaction) As CustomerAccount
         Dim p = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = t.fromAddress.ToLower)
         If p Is Nothing Then Return Nothing
 
@@ -636,7 +636,7 @@ Public MustInherit Class HandlerBase
                     Wfrom = handler.FindFromWalletAsync(T).GetAwaiter().GetResult
                 End If
                 If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
-                    Wfrom = handler.FindInvoiceFromWallet(T)
+                    Wfrom = handler.FindWalletFromInvoice(T)
                 End If
                 If Wfrom Is Nothing Then
                     Throw New Exception("Customer: " & T.CustomerID & ". From Wallet not found - " & T.fromAddress)

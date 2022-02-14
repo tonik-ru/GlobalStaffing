@@ -101,7 +101,7 @@
         If R.Table.Columns.Contains("reserveCount") Then
             reserveCount = Common.ConvertInteger(R("reserveCount"))
         End If
-        cancelBy = Common.ConvertDecimal(R("cancelBy"))
+        cancelBy = Common.ConvertInteger(R("cancelBy"))
         lastError = Left(R("lastError").ToString, 200)
         detailError = Left(R("detailError").ToString, 200)
         withdrawBankName = R("withdrawBankName").ToString
@@ -156,7 +156,7 @@
                     AllowCancel = False
                 End If
             Case Else
-                allowCancel = Common.ConvertInteger(R("cancelBy")) = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(Val(R("Type"))) AndAlso Common.ConvertInteger(R("reserveCount")) = 0
+                allowCancel = cancelBy = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(type) AndAlso reserveCount = 0 And type <> eTransactionType.VendorForced
         End Select
 
         allowExpedite = transactionSpeed <> eTransferSpeed.Immediate AndAlso cancelBy = 0

@@ -670,6 +670,9 @@ Public Class restUsers
             If req.nftType = 0 Then
                 Throw New gsException("NFT Type is required")
             End If
+            If req.vendorFee Is Nothing OrElse req.vendorFee.Count = 0 Then
+                Throw New gsException("Management Fees are missing")
+            End If
 
             params.Add(New SqlParameter("@serialNumbers", Join(req.assets.Select(Function(x) x.SerialNumber).ToArray, ",")))
             Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
@@ -706,14 +709,23 @@ Public Class restUsers
 
             'create Cochain deposit wallet
             If dsNFT.Tables("nft").Rows.Count = 0 OrElse dsNFT.Tables("nft")(0)("bankID").ToString = "" Then
-                Dim xmlserializer = New XmlSerializer(GetType(List(Of NFTAsset)))
-                Dim xmlString = ""
+                Dim xmlserializerA = New XmlSerializer(GetType(List(Of NFTAsset)))
+                Dim xmlDetails = ""
+                Dim xmlFees = ""
                 Dim emptyNamespaces = New XmlSerializerNamespaces({XmlQualifiedName.Empty})
                 Using strignWriter = New IO.StringWriter
                     Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
                     Using writer = XmlWriter.Create(strignWriter, writerSettings)
-                        xmlserializer.Serialize(writer, req.assets, emptyNamespaces)
-                        xmlString = strignWriter.ToString()
+                        xmlserializerA.Serialize(writer, req.assets, emptyNamespaces)
+                        xmlDetails = strignWriter.ToString()
+                    End Using
+                End Using
+                Dim xmlserializerF = New XmlSerializer(GetType(List(Of NFTFeeDetail)))
+                Using strignWriter = New IO.StringWriter
+                    Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
+                    Using writer = XmlWriter.Create(strignWriter, writerSettings)
+                        xmlserializerF.Serialize(writer, req.vendorFee, emptyNamespaces)
+                        xmlFees = strignWriter.ToString()
                     End Using
                 End Using
 
@@ -758,12 +770,14 @@ Public Class restUsers
                 params.Add(New SqlParameter("@depostAppID", appID))
                 params.Add(New SqlParameter("@type", req.nftType))
                 params.Add(New SqlParameter("@name", req.name))
-                params.Add(New SqlParameter("@details", xmlString))
-                DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
+                params.Add(New SqlParameter("@details", xmlDetails))
+                params.Add(New SqlParameter("@vendorFees", xmlFees))
+                params.Add(New SqlParameter("@bbWallet", bbWallet.Address))
+                params.Add(New SqlParameter("@coinCode", coinCode))
+                DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
 
                 output.nftID = DT.Rows(0)("id")
             Else
-
                 output.depositAddress = dsNFT.Tables("nft")(0)("bankID").ToString
                 output.nftID = dsNFT.Tables("nft")(0)("id")
             End If
@@ -837,7 +851,7 @@ Public Class restUsers
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", R("CustomerID")))
                     params.Add(New SqlParameter("@groupID", DBNull.Value))
-                    params.Add(New SqlParameter("@name", "NFT Storage " & coinCode))
+                    params.Add(New SqlParameter("@name", "Asset Storage " & coinCode))
                     params.Add(New SqlParameter("@SecretKeyID", nftStorageApp("SecretKeyID")))
                     params.Add(New SqlParameter("@BankID", nftStorageApp("BankID")))
                     params.Add(New SqlParameter("@bbwallet", nftStorageApp("bbwallet")))
@@ -856,13 +870,14 @@ Public Class restUsers
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", R("CustomerID")))
                     params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
-                    params.Add(New SqlParameter("@name", "NFT Storage " & coinCode))
+                    params.Add(New SqlParameter("@name", "Asset Storage " & coinCode))
                     params.Add(New SqlParameter("@appID", appID))
                     params.Add(New SqlParameter("@favorite ", 1))
                     DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 
                     SessionBasket.Apps(R("CustomerID")) = Nothing
                 End If
+
             Next
 
 
@@ -876,10 +891,6 @@ Public Class restUsers
             nft.WaitForResult = True
 
             Dim nftRes = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.MintNft(nft)).GetAwaiter.GetResult()
-            params.Clear()
-            params.Add(New SqlParameter("@id", output.nftID))
-            DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
-
             Dim nftRes2 = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetMintNftTaskStatus(nftRes.TaskId)).GetAwaiter.GetResult()
             params.Clear()
             params.Add(New SqlParameter("@id", output.nftID))
@@ -1841,7 +1852,7 @@ Public Class restUsers
             If TypeOf obj Is Dictionary(Of String, Object) Then
                 Dim d = CType(obj, Dictionary(Of String, Object))
 
-                If d.ContainsKey("api-error-msg") AndAlso not String.IsNullOrEmpty(d("api-error-msg")) Then
+                If d.ContainsKey("api-error-msg") AndAlso Not String.IsNullOrEmpty(d("api-error-msg")) Then
                     Throw New gsException("Error while performing email check. " & d("api-error-msg"))
                 End If
 

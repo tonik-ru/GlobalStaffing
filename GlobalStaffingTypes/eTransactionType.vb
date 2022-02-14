@@ -5,8 +5,8 @@
     ServiceTax = 3
     ExchangeFee = 4
     Vendor = 5
-    Taxable = 6
-    NonTaxable = 7
+    VendorForced = 6
+    Reserved_NonTaxable = 7
     Refund = 8
     Transfer = 9
     ServiceReplenish = 10

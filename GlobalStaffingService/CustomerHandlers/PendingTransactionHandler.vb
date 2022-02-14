@@ -568,7 +568,7 @@ Public Class PendingTransactionHandler
                 Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
             End If
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
-                Wfrom = FindInvoiceFromWallet(T)
+                Wfrom = FindWalletFromInvoice(T)
             End If
             If Wfrom Is Nothing Then
                 Throw New Exception("Customer: " & CustomerID & ". From Wallet not found - " & T.fromAddress)
@@ -1397,7 +1397,7 @@ Public Class PendingTransactionHandler
                 Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
             End If
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
-                Wfrom = FindInvoiceFromWallet(T)
+                Wfrom = FindWalletFromInvoice(T)
             End If
 
             Dim fromCoin As CryptoCoin
@@ -2107,7 +2107,7 @@ Public Class PendingTransactionHandler
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
 
             If wFrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
-                wFrom = FindInvoiceFromWallet(T)
+                wFrom = FindWalletFromInvoice(T)
             End If
 
             Dim txList = dt.Select.Select(Function(x) New ReserveTransaction(x)).ToList
@@ -2779,7 +2779,7 @@ Public Class PendingTransactionHandler
                 Wfrom = Await FindFromWalletAsync(T)
             End If
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
-                Wfrom = FindInvoiceFromWallet(T)
+                Wfrom = FindWalletFromInvoice(T)
             End If
             Dim fromCoin = Coins.FindCoin(T.fromCoinCode, Wfrom.network)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
@@ -3036,7 +3036,7 @@ Public Class PendingTransactionHandler
                     Wfrom = Await FindFromWalletAsync(T)
                 End If
                 If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
-                    Wfrom = FindInvoiceFromWallet(T)
+                    Wfrom = FindWalletFromInvoice(T)
                 End If
                 Dim coin = Coins.FindCoin(T.fromCoinCode, Wfrom.network)
                 Dim toCoin = Coins.FindCoin(T.toCoinCode, T.Network)

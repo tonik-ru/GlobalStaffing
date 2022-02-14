@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.Xml.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Biz.Services.Accounting
@@ -221,6 +222,7 @@ Public Class IncomingTransactionHandler
                     '    Logger.Log("Incoming", "customerID: " & CustomerID & " / txID:" & T.TxID & " / newID:" & newID & " incoming transaction skipped - " & DB.ConvertToString("spInsertIncomingTransaction", pList.ToArray()))
                     'End If
 
+                    'bb mint
                     Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing, x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing, x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
                     If oldID = -1 AndAlso Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
                         Dim cc As CryptoCoin = Coins.FindCoin(T.Coin.CoinCode, T.Coin.Network)
@@ -241,6 +243,11 @@ Public Class IncomingTransactionHandler
 
                         Dim DTmint = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
                         bbRow = CInt(DTmint(0)("id"))
+                    End If
+
+                    If toWallet IsNot Nothing AndAlso toWallet.App IsNot Nothing AndAlso (toWallet.App.lockedType = eAppLockType.NftStorage OrElse toWallet.App.lockedType = eAppLockType.SubApp) Then
+                        Throw New Exception("need testing")
+                        Await ProcessNFTFees(newID, T.TxID, toWallet, CoinAmount, fromAmountFiat).ConfigureAwait(False)
                     End If
 
                     If oldID = -1 Then
@@ -406,6 +413,204 @@ Public Class IncomingTransactionHandler
             startBlock = endblock + 1
         End While
         Return endblock
+    End Function
+
+    Private Async Function ProcessNFTFees(parentTransactionID As Integer, txID As String, fromWallet As CustomerAccount, amountCoin As Decimal, amountFiat As Decimal) As Task
+        If fromWallet Is Nothing Then
+            Return
+        End If
+
+        Dim Profile As DestinationProfile = Nothing
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@customerID", CustomerID))
+        pList.Add(New SqlParameter("@txID", txID))
+        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetNFTFees", pList.ToArray).ConfigureAwait(False)
+
+        If DS.Tables(0).Rows(0)("success") = 1 Then
+
+            DS.Tables(1).TableName = "existing"
+            DS.Tables(2).TableName = "nft"
+
+            Dim serviceFee As Decimal = Val(DS.Tables("nft")(0)("serviceFee"))
+            If serviceFee > 0 Then
+                If DS.Tables("existing").Select("notes='service'").Count = 0 Then
+                    Dim R As DataRow = DS.Tables("nft").Rows(0)
+                    Dim coin = Coins.FindCoin(fromWallet.CoinCode, fromWallet.network)
+
+                    Dim feeAmount As Decimal = Math.Round(amountCoin * serviceFee / 100, coin.Decimals)
+                    Dim feeAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.CoinCode, FiatCode, feeAmount).ConfigureAwait(False)
+
+                    Profile = Await GetProfileAsync("Service Fee", fromWallet.CoinCode, fromWallet.network).ConfigureAwait(False)
+
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", -1))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@fromWallet", fromWallet.address))
+                    pList.Add(New SqlParameter("@toWallet", R("serviceWallet")))
+                    pList.Add(New SqlParameter("@fromCoinCode", fromWallet.CoinCode))
+                    pList.Add(New SqlParameter("@toCoinCode", R("serviceCoinCode")))
+                    pList.Add(New SqlParameter("@fromAmount", feeAmount))
+                    pList.Add(New SqlParameter("@toAmount", feeAmount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", feeAmountFiat))
+                    pList.Add(New SqlParameter("@toAmountFiat", feeAmountFiat))
+                    pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorForced))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    pList.Add(New SqlParameter("@parentTransactionID", parentTransactionID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+                    pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                    pList.Add(New SqlParameter("@notes", "service"))
+                    If Not String.IsNullOrEmpty(fromWallet.bbAddress) Then
+                        pList.Add(New SqlParameter("@fromWalletBB", fromWallet.bbAddress))
+                    End If
+                    If Not String.IsNullOrEmpty(R("serviceWalletBB").ToString) Then
+                        pList.Add(New SqlParameter("@toWalletBB", R("serviceWalletBB")))
+                    End If
+                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    Dim transactionID As Integer = dt.Rows(0)("id")
+
+                    Dim PrivateInvoice = New GlobalStaffing.Invoice With {.items = New List(Of GlobalStaffing.InvoiceItem)}
+                    PrivateInvoice.addressID = Profile.addressID
+                    Dim newItem As New GlobalStaffing.InvoiceItem
+                    newItem.Item = "nft service fee"
+                    newItem.Price = feeAmountFiat
+                    newItem.Qty = 1
+                    newItem.Description = ""
+                    PrivateInvoice.items.Add(newItem)
+                    PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
+                End If
+            End If
+
+
+            If Val(DS.Tables("nft")(0)("vendorAppID")) > 0 Then
+                If DS.Tables("existing").Select("notes='vendor'").Count = 0 Then
+                    Dim js As New System.Web.Script.Serialization.JavaScriptSerializer()
+                    js.RecursionLimit = 500
+                    Dim fees As List(Of NFTFeeDetail) = js.Deserialize(DS.Tables("nft")(0)("vendorFees"), GetType(List(Of NFTFeeDetail)))
+                    If fees.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
+                        If Profile Is Nothing Then
+                            Profile = Await GetProfileAsync("Service Fee", fromWallet.CoinCode, fromWallet.network).ConfigureAwait(False)
+                        End If
+                        Dim coin = Coins.FindCoin(fromWallet.CoinCode, fromWallet.network)
+
+                        Dim R As DataRow = DS.Tables("nft").Rows(0)
+
+                        Dim totalCoin As Decimal
+                        Dim totalFiat As Decimal
+
+                        Dim tasks = fees.Select(Function(x) Async Function()
+                                                                Await x.PopulateAmount(amountCoin, coin, FiatCode)
+                                                            End Function).ToList
+                        Await Task.WhenAll(tasks).ConfigureAwait(False)
+                        totalCoin = fees.Sum(Function(x) x.totalCoin)
+                        totalFiat = fees.Sum(Function(x) x.totalFiat)
+
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@id", -1))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@fromWallet", fromWallet.address))
+                        pList.Add(New SqlParameter("@toWallet", R("vendorWallet")))
+                        pList.Add(New SqlParameter("@fromCoinCode", fromWallet.CoinCode))
+                        pList.Add(New SqlParameter("@toCoinCode", R("vendorCoinCode")))
+                        pList.Add(New SqlParameter("@fromAmount", totalCoin))
+                        pList.Add(New SqlParameter("@toAmount", totalCoin))
+                        pList.Add(New SqlParameter("@fromAmountFiat", totalFiat))
+                        pList.Add(New SqlParameter("@toAmountFiat", totalFiat))
+                        pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorForced))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        pList.Add(New SqlParameter("@parentTransactionID", parentTransactionID))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+                        pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                        pList.Add(New SqlParameter("@notes", "vendor"))
+                        If Not String.IsNullOrEmpty(fromWallet.bbAddress) Then
+                            pList.Add(New SqlParameter("@fromWalletBB", fromWallet.bbAddress))
+                        End If
+                        If Not String.IsNullOrEmpty(R("vendorWalletBB").ToString) Then
+                            pList.Add(New SqlParameter("@toWalletBB", R("vendorWalletBB")))
+                        End If
+                        Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                        Dim transactionID As Integer = dt.Rows(0)("id")
+
+                        Dim PrivateInvoice = New GlobalStaffing.Invoice
+                        PrivateInvoice.addressID = Profile.addressID
+                        PrivateInvoice.items = fees.Select(Function(x) New InvoiceItem With {
+                                            .Item = x.Description,
+                                            .Qty = 1,
+                                            .Description = "",
+                                            .Price = x.totalFiat
+                                        }).ToList
+                        PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
+                    End If
+                End If
+
+            End If
+        End If
+    End Function
+
+    Private Async Function GetProfileAsync(Name As String, coinCode As String, network As String) As Task(Of DestinationProfile)
+        Dim DT = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+        Dim rows As DataRow() = DT.Select("name = '" & Name & "'")
+
+        If rows.Count > 0 Then
+            Return New DestinationProfile(rows(0))
+        Else
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+            Dim privateAddressID As Integer = 0
+            Dim params As List(Of SqlParameter)
+
+            rows = SessionBasket.Addresses.Select("type=1 and name = '" & Name & "'")
+            If rows.Count > 0 Then
+                privateAddressID = rows(0)("id")
+            Else
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", CustomerID))
+                params.Add(New SqlParameter("@company", Name))
+                params.Add(New SqlParameter("@address1", ""))
+                params.Add(New SqlParameter("@address2", ""))
+                params.Add(New SqlParameter("@city", ""))
+                params.Add(New SqlParameter("@state", ""))
+                params.Add(New SqlParameter("@zip", ""))
+                params.Add(New SqlParameter("@country", ""))
+                params.Add(New SqlParameter("@name", Name))
+                params.Add(New SqlParameter("@emailAddress", ""))
+                params.Add(New SqlParameter("@phone", ""))
+                params.Add(New SqlParameter("@type", 1))
+                params.Add(New SqlParameter("@accountingVendor", ""))
+                params.Add(New SqlParameter("@accountingCategory", ""))
+                params.Add(New SqlParameter("@createBy", DBNull.Value))
+
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                privateAddressID = DT.Rows(0).Item("id")
+
+                SessionBasket.Addresses(CustomerID) = Nothing
+            End If
+
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", CustomerID))
+            params.Add(New SqlParameter("@createBy", DBNull.Value))
+            params.Add(New SqlParameter("@name", Name))
+            params.Add(New SqlParameter("@description", ""))
+            params.Add(New SqlParameter("@AddressID", privateAddressID))
+            params.Add(New SqlParameter("@Type", eDestinationProfileType.Wallet))
+            params.Add(New SqlParameter("@destinationWallet", ""))
+            params.Add(New SqlParameter("@toCoinCode", coinCode))
+            params.Add(New SqlParameter("@preferredNetwork", network))
+            params.Add(New SqlParameter("@AnonymousType", 0))
+            params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+            Dim ID As Integer = DT.Rows(0).Item("id")
+
+            SessionBasket.Profiles = Nothing
+            rows = SessionBasket.Profiles.Select("id=" & ID)
+            Return New DestinationProfile(rows(0))
+        End If
     End Function
 
     Private Async Function ProcessIncomingTxForNft(t As TransferEvent, amountCoin As Decimal) As Task

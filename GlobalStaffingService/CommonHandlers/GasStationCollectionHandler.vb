@@ -45,7 +45,7 @@ Public Class GasStationCollectionHandler
                 End If
                 bbW = Await WalletPoolMgr.bbWallet(R("feeServiceWallet").ToString).ConfigureAwait(False)
                 If bbW IsNot Nothing Then
-                    params.Add(New SqlParameter("@fromWalletBB", bbW.BBaddress))
+                    params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                 End If
 
                 Await DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)

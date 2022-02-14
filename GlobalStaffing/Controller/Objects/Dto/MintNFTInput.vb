@@ -4,6 +4,7 @@
     Public Property legalAgreementPDF As Byte()
     Public Property name As String
     Public Property nftType As Models.eNftContractType
+    Public Property vendorFee As List(Of NFTFeeDetail)
 End Class
 
 Public Class NFTOwner
@@ -15,4 +16,20 @@ Public Class NFTAsset
     Public Property SerialNumber As String
     Public Property Name As String
     Public Property Description As String
+End Class
+
+Public Class NFTFeeDetail
+    Public Property Description As String
+    Public Property valueP As Decimal
+    Public Property valueF As Decimal
+
+    Public Property totalCoin As Decimal 'incomingTransactionHandler
+    Public Property totalFiat As Decimal 'incomingTransactionHandler
+
+    Public Async Function PopulateAmount(amountCoin As Decimal, Coin As CryptoCoin, FiatCode As String) As Threading.Tasks.Task
+        totalCoin = Math.Round(amountCoin * valueP / 100 +
+             Await GlobalStaffing.CoinRates.ConvertAmountAsync(FiatCode, Coin.CoinCode, valueF).ConfigureAwait(False), Coin.Decimals)
+
+        totalFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(Coin.CoinCode, FiatCode, totalCoin).ConfigureAwait(False)
+    End Function
 End Class

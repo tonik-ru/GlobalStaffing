@@ -628,7 +628,9 @@ Public Class SessionBasket
                                 DS.Tables(0).TableName = "nft"
                                 DS.Tables(1).TableName = "details"
                                 DS.Tables(2).TableName = "customer"
+                                DS.Tables(3).TableName = "vendorFee"
                                 DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
+                                DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))
                                 DS.RemotingFormat = SerializationFormat.Binary
                             End Using
                         End If
@@ -647,7 +649,7 @@ Public Class SessionBasket
                 End Try
             End If
 
-            Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, DS.Tables(2).Rows(0)("ownership"))).ToList
+            Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, DS.Tables("customer").Rows(0)("ownership"))).ToList
         End Get
         Set(value As List(Of AccountNFT))
             If value Is Nothing Then
