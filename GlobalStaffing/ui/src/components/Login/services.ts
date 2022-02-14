@@ -28,9 +28,13 @@ export const clearSession = (auto = false) => {
     storage.remove("getAccounts");
 }
 
-export const userLogoff = async (auto = false, refresh = true) => {
+export const forceuserLogoff = async () => {
+	userLogoff(false,true,true);
+}
+
+export const userLogoff = async (auto = false, refresh = true, force = false) => {
 	let account = get(accountInformation);
-	if (account && account.loginStatus != 200) return;
+	if (account && account.loginStatus != 200 && !force) return;
 
 	fullPageLoader();
 	let passObj = {};
