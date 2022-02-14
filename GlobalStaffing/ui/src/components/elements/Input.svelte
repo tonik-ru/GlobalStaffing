@@ -37,9 +37,12 @@
     export let onKeyDown = undefined;
     export let ref = undefined;
     export let required = undefined; // checks if exist or "silent" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
+    export let min = undefined; // will be used for min number, min date (for expiration date fields)
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
     export let autoFocus = false;
     export let disabled = false;
+
+    export let rejectPattern = undefined;
     /* End element options */
 
     let error= false;
@@ -61,8 +64,7 @@
     });
     afterUpdate(()=> {
         if (hadErrorState) {
-            errorHandler();
-            hadErrorState = false;
+            hadErrorState = errorHandler();
         }
         checkFormatDate();
     })
@@ -179,9 +181,21 @@
             if (error) {
                 errorMessage = _.GetError("strongPassword");
             }
+        } else if (value && (max || min) && (type == "date" || (ref && ref.ariaCurrent == "date") || isDate)) {
+            console.log(value)
+            let vDate = new Date(value).getTime();
+            let mDate = max ? new Date(max).getTime() : new Date(min).getTime();
+
+            if (max) {
+                error = vDate > mDate ? true : false;
+            } else {
+                error = vDate < mDate ? true : false;
+            }
         } else {
             error = false;
         }
+
+        return error;
     }
 
     function formatFix() {
@@ -240,6 +254,7 @@
     aria-current={isDate?"date": undefined}
     aria-required={required}
     aria-valuemax={max || undefined}
+    aria-valuemin={max || undefined}
     {...$$restProps}
     />
     {#if errorMessage && error}

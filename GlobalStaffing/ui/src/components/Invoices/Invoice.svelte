@@ -108,7 +108,7 @@
 					<div class="d-flex gap-3 mb-4">
 						<Input required label="{_.GetLabel("Invoice Date")}" size="lg" type="date" placeholder="Invoice Date..." bind:value={invoice["invoiceDate"]} />
 						<Input required label="{_.GetLabel("Due Date")}" size="lg" type="date" placeholder="Due Date..." bind:value={invoice["dueDate"]} />
-						<Input required label="{_.GetLabel("Expiration Date")}" size="lg" type="date" max={invoice["invoiceDate"]} placeholder="Expiration Date..." bind:value={invoice["expirationDate"]} />
+						<Input required label="{_.GetLabel("Expiration Date")}" size="lg" type="date" min={invoice["invoiceDate"]} placeholder="Expiration Date..." bind:value={invoice["expirationDate"]} />
 					</div>
 				{/each}
 				<Dropdown id="toAccountDD" disabled={$InvoicesInterface.data.workingData.invoices[0].invoiceStatus == 6} required items={$InvoicesInterface.data.workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={$InvoicesInterface.data.workingData.invoices[0].toAccountID} />

@@ -3,6 +3,7 @@
 	import {accountInformation, themeID} from '../../services/utilities/stores'
 	import {Button, Link, Input, Dropdown, Search,Label, Checkbox, SvgIcon} from './../../services/elements'
 	import {src, removeURLQuery} from '../../services/utilities/general'
+	import {Regex} from '../../services/utilities/regex'
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
 	import {userLogoff, Login, LoginInterface, loginScreen, loginState, loadState, handleInvite} from './services'
@@ -127,7 +128,7 @@
 						<!-- NORMAL LOGIN SCREEN -->
 						{#if !$accountInformation.isLoggedIn}
 							<div class="w100">
-								<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
+								<Input required="silent" rejectPattern={Regex.Email()} placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
 								<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={core.pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? ()=>core.userLogin() : undefined} } />
 								<p class="loginNote">Never share your login credentials with anyone else.</p>
 								<Button text={_.GetLabel("login")} validate="_login" kind="primary" size="xl" className="w100" onClick={()=>core.userLogin()} />

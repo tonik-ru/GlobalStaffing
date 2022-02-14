@@ -45,13 +45,21 @@ export function Validate(parent) {
                                     continue;
                                 }
                             }
-                        } else if (el["value"] != "" && el["ariaValueMax"] && el["ariaCurrent"] == "date") { // DATE
+                        } else if (el["value"] != "" && (el["ariaValueMax"] || el["ariaValueMin"]) && el["ariaCurrent"] == "date") { // DATE
                             let valueDate = Unformat.Date(el["value"]);
-                            let maxDate = Unformat.Date(el["ariaValueMax"]);
-                            if (valueDate < maxDate) {
-                                el.classList.add("error");
-                                valid = false;
-                                continue;
+                            let mDate = Unformat.Date(el["ariaValueMax"]);
+                            if (el["ariaValueMax"]) {
+                                if (valueDate > mDate) {
+                                    el.classList.add("error");
+                                    valid = false;
+                                    continue;
+                                }
+                            } else {
+                                if (valueDate < mDate) {
+                                    el.classList.add("error");
+                                    valid = false;
+                                    continue;
+                                }
                             }
                         }
                     } else if (elParentClass.contains("bbDD") && !el["ariaDisabled"]) { // DROPDOWN

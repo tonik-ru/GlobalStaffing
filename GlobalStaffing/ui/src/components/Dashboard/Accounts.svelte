@@ -475,12 +475,8 @@
                                                 {#if a.isBB}
                                                     <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
                                                 {/if}
-                                                {#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != "connector"}
-                                                    {#if a.typeAccount == "rewardsaccount"}
-                                                        Wyre+
-                                                    {:else}
-                                                        {a.coins[0].coinCode}
-                                                    {/if}
+                                                {#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != "connector" && a.typeAccount != "rewardsaccount"}
+                                                    {a.coins[0].coinCode}
                                                 {/if}
                                                 {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
                                             </span>
