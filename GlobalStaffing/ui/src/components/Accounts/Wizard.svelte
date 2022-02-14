@@ -56,8 +56,6 @@
 	{/if}
     <div class="col-12">
 		<Input label="Name" required />
-		<Input label="Name2" required />
-		<Input label="Name3" required />
     </div>
 	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.account.createType == 1 }
 		<div class="col-12">
