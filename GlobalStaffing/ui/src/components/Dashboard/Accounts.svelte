@@ -476,7 +476,11 @@
                                                     <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
                                                 {/if}
                                                 {#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != "connector"}
-                                                {a.coins[0].coinCode}
+                                                    {#if a.typeAccount == "rewardsaccount"}
+                                                        Wyre+
+                                                    {:else}
+                                                        {a.coins[0].coinCode}
+                                                    {/if}
                                                 {/if}
                                                 {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
                                             </span>
@@ -570,7 +574,7 @@
                                                 <div class="d-flex flex-row {$device.mobile ? "gap-x-1 w100 justify-content-between mt-2" : "gap-x-5 justify-content-start"}">
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{a.investAPR}%</span>
-                                                        <span class="text-muted fs70 w100">Interest Rate</span>
+                                                        <span class="text-muted fs70 w100">Reward</span>
                                                     </div>
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
@@ -579,7 +583,7 @@
                                                     <div class="d-flex flex-column justify-content-start">
                                                         <span class="fs120 mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
                                                         <span class="text-muted fs70 w100">
-                                                            Unpaid Interest
+                                                            Unpaid Earnings
                                                             {#if a.coins[0].investedUnpaidFiat > 0}
                                                                 <span class="db cb">Next Payout: {FormatString.Date(a.investedPaydate)}</span>
                                                             {/if}

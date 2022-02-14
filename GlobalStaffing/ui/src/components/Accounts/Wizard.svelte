@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch} from "../../services/elements";
+	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip} from "../../services/elements";
   import {publicTokens} from '../../services/utilities/stores';
   import {Accounts,AccountsInterface} from './services'
 
@@ -73,7 +73,7 @@
 		{/if}
 
 		<div class="col-12">
-			<ToggleSwitch label="Pin on Dashboard" bind:checked={$AccountsInterface.account.favorite} />
+			<ToggleSwitch label="Pin on Dashboard" className="mt-2" bind:checked={$AccountsInterface.account.favorite} />
 		</div>
 
 		<SectionReveal>
@@ -88,7 +88,7 @@
 				</div>
 	
 				<div class="col-12">
-					<ToggleSwitch label="Threat Monitor" bind:checked={$AccountsInterface.account.threatMonitor} />
+					<ToggleSwitch label="Threat Monitor" className="mb-2" bind:checked={$AccountsInterface.account.threatMonitor} />
 				</div>
 
 				<div class="col-12">

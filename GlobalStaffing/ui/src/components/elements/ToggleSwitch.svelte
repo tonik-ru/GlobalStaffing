@@ -12,6 +12,7 @@
     export let label:string = '';
 	export let checked:boolean = false;
 	export let disabled:boolean = false;
+	export let className = ""
 
 	let randomN = Math.floor(Math.random() * 10000);  
 
@@ -21,7 +22,7 @@
 
 </script>
 
-<div class="bbToggleSwitch checkbox switcher" class:c-p={!disabled}>
+<div class="bbToggleSwitch checkbox switcher {className}" class:c-p={!disabled}>
   <label for="switch{randomN}" class:c-p={!disabled} class:disabled={disabled} >
     <input type="checkbox" id="switch{randomN}" bind:checked={checked} {disabled} >
     <span><small></small></span>
