@@ -18,7 +18,7 @@ const SettingsMethods = {
         payeesRestrict: false,
   },
   objects: {
-      qburl: null,
+      	qburl: null,
   },
   data: {
         devices: [],
@@ -28,13 +28,13 @@ const SettingsMethods = {
         },
         userData : undefined,
 		authentication: {},
-        customer: {},
+        customer: undefined,
         activities: [],
         transactionFees: [],
         transactions: [],
         profiles: [],
         notifications: undefined,
-        lookup: {},
+        lookup: undefined,
     },
     modal: {
         open: false,
@@ -418,12 +418,25 @@ export class UserSettings {
 
     changePassword = async (newPassObj) => {
         console.log(newPassObj);
-        
+		const _SettingsInterface = get(SettingsInterface);
+		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
+		newPassObj.authentication = userAuth;
+
         const response = await fetch.POSTJSON("changePassword", newPassObj)
         if(response.ok) {
-        let res = await response.json();
-        console.log(res)
-        return res;
+			let res = await response.json();
+
+			if (!res.authentication.success) {
+				_SettingsInterface.data.authentication = res.authentication;
+				_SettingsInterface.states.authenticate = true;
+				_SettingsInterface.modal.open = true;
+			} else {
+				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.states.authenticate = false;
+				_SettingsInterface.modal = clone(SettingsMethods.modal);
+			}
+			_updateStore(_SettingsInterface);
+
         }
     }
 

@@ -19,18 +19,6 @@
 	pinConfirm: null
   }
 
-  const changePassword = async () => {
-	passwordObj.resetRequired = false;
-	passwordObj.userID = -1;
-	passwordObj.authentication = {};
-
-	await coerSettings.changePassword(newPassObj);
-
-  }
-  const createPIN = async () => {
-	await coerSettings.changePin(pinObj);
-  }
-
 </script>
 
 <div class='bg-white'>
@@ -45,7 +33,7 @@
 	<div class="mb-3">
 	  <Input type="password" label={_.GetLabel('pConfirmPass')} bind:value={passwordObj.confirmPassword} required />
 	</div>
-	<Button text={_.GetLabel('Change Password')} className="px-5 mt-3" validate="changePassword" onClick={changePassword} />
+	<Button text={_.GetLabel('Change Password')} className="px-5 mt-3" validate="changePassword" onClick={() => coerSettings.changePassword(passwordObj) } />
   </div>
 
   <hr>
@@ -57,7 +45,7 @@
 	<div class="mb-3">
 	  <Input type="text" label={_.GetLabel("Confirm PIN")} bind:value={pinObj.pinConfirm} required />
 	</div>
-	<Button text={_.GetLabel('Create PIN')} className="px-5 mt-3" validate="createPIN" onClick={createPIN} />
+	<Button text={_.GetLabel('Create PIN')} className="px-5 mt-3" validate="createPIN" onClick={() => coerSettings.changePin(pinObj) } />
   </div>
   <hr>
   <h5 class='my-4'>{_.GetLabel('Two-Factor Authentication')}</h5>

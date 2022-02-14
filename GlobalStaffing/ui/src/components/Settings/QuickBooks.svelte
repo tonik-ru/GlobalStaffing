@@ -5,32 +5,22 @@
 
   const coreSettings = new Settings;
 
-  let customer = null;
+  let activeComponent = 'Billing'; 
+  let addCategoryModal = false;
+  let categoryName = '';
   let proxyZones = [{ID: -1, Value: 'Default Proxy'}];
 
   onMount(async ()=>{
-    customer = $SettingsInterface.data.customer;
     await coreSettings.getLookupData();
     proxyZones.push(...$SettingsInterface.data.lookup.proxyZones);
   });
 
-  let activeComponent = 'Billing'; 
-  
-  const saveCustomer = async () => {
-    console.log(customer);
-    await coreSettings.saveCustomer(false, customer);
-  }
-  
-  let addCategoryModal = false;
-  let categoryName = '';
-  
   const addCategory = async () => {
     if(categoryName){
       await coreSettings.addQBCategory(categoryName);
     }  
   }
   
-
 </script>
 
 <div class="bg-white shadow-ticket">
@@ -51,34 +41,34 @@
       <h5 class='my-4'>Billing Information</h5>
       <p>Invoice bill to block (Name / Address):</p>
 
-      {#if customer}
+      {#if $SettingsInterface.data.customer}
         <div class="mb-3">
-          <Input type="text" label="Company" bind:value={customer.company} />
+          <Input type="text" label="Company" bind:value={$SettingsInterface.data.customer.company} />
         </div>
         <div class="mb-3">
-          <Input type="text" label="Phone" bind:value={customer.phone} />
+          <Input type="text" label="Phone" bind:value={$SettingsInterface.data.customer.phone} />
         </div>
         <div class="mb-3">
-          <Input type="text" label="Country" bind:value={customer.country} />
-        </div>
-
-        <div class="mb-3">
-          <Input type="text" label="Address 1" bind:value={customer.address1} />
-        </div>
-        <div class="mb-3">
-          <Input type="text" label="Address 2" bind:value={customer.address2} />
-        </div>
-        <div class="mb-3">
-          <Input type="text" label="City" bind:value={customer.city} />
-        </div>
-        <div class="mb-3">
-          <Input type="text" label="State" bind:value={customer.state} />
-        </div>
-        <div class="mb-3">
-          <Input type="text" label="Zip" bind:value={customer.zip} />
+          <Input type="text" label="Country" bind:value={$SettingsInterface.data.customer.country} />
         </div>
 
-        <Button text='Save' className="px-5 mt-3" onClick={saveCustomer}/>
+        <div class="mb-3">
+          <Input type="text" label="Address 1" bind:value={$SettingsInterface.data.customer.address1} />
+        </div>
+        <div class="mb-3">
+          <Input type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
+        </div>
+        <div class="mb-3">
+          <Input type="text" label="City" bind:value={$SettingsInterface.data.customer.city} />
+        </div>
+        <div class="mb-3">
+          <Input type="text" label="State" bind:value={$SettingsInterface.data.customer.state} />
+        </div>
+        <div class="mb-3">
+          <Input type="text" label="Zip" bind:value={$SettingsInterface.data.customer.zip} />
+        </div>
+
+        <Button text='Save' className="px-5 mt-3" onClick={() => coreSettings.saveCustomer(true) }/>
       {/if}
     
     </div>
@@ -87,9 +77,9 @@
     {#if activeComponent == 'QuickBooks'}
       <h5 class="my-4">Quickbooks Information</h5>
       <p>Accounting Company ID:</p>
-      {#if customer}
+      {#if $SettingsInterface.data.customer}
         <div class="d-flex">
-          <Input placeholder="{customer.accountingCompanyPrivate}" disabled={true} className="me-1" style='height:44px'/>
+          <Input placeholder="{$SettingsInterface.data.customer.accountingCompanyPrivate}" disabled={true} className="me-1" style='height:44px'/>
           {#if $SettingsInterface.data.lookup}
             <Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" />
           {/if}

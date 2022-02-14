@@ -21,10 +21,11 @@
 
 	const saveDevices = async () => {
 		await coerSettings.saveDevices(deviceData);
+		await coerSettings.getDevices();
 		openModal = false;
 		deviceData = null;
-		await coerSettings.getDevices();
 	}
+	
 </script>
 
 <div class="bg-white">

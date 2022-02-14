@@ -49,10 +49,9 @@
   let replenishFee;
 
   const saveReplenishFeeAmount = async () => {
-    if(replenishFee){
-		await coreSettings.saveReplenishFeeAmount(replenishFee);
-	}
-
+  	  if(replenishFee){
+		  await coreSettings.saveReplenishFeeAmount(replenishFee);
+	  }
   }
 
 </script>

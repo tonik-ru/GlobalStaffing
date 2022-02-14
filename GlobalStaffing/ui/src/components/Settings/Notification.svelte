@@ -6,45 +6,9 @@ import AuthCheckModal from '../modals/AuthCheck.svelte';
 
 let coreSettings = new Settings;
 
-// let notifyObj:any = {
-//   ConfirmOutgoing: null,
-//   NotifyPaymentSMS: null,
-//   NotifyPaymentEmail: null,
-//   NotifyPaymentCompleteSMS: null,
-//   NotifyPaymentCompleteEmail: null,
-//   NotifyIncomeSMS: null,
-//   NotifyIncomeEmail: null,
-//   NotifyNewPayeeSMS: null,
-//   NotifyNewPayeeEmail: null,
-//   SigninAlertSMS: null
-// };
-
-// const saveNotifications = async () => {
-//     await coreSettings.saveNotifications();
-// 	// handleAuthCheck(res);
-// }
-
 onMount(async() => {
   await coreSettings.getNotifications();
 })
-
-// const handleAuthCheck = async (res) => {
-// 	var hasAuthCheck = Object.keys(res.authentication).some(k => res.authentication[k]);
-// 	console.log(hasAuthCheck)
-// 	if(hasAuthCheck){
-// 	  authObject = res.authentication;
-// 	  // openModal = true;
-// 	  needAuthCheck = true;
-// 	  return;
-// 	}
-// 	// here it should handle success modal too
-//   }
-  let needAuthCheck = false;
-  let authObject;
-
-const submitAuthCheck = async () => {
-    alert("aASDAS")
-}
 
 </script>
 
