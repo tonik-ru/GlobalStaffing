@@ -46,7 +46,7 @@ if (window) {
 
 const src = process.env.DEVICE === "mobile" ? LOCAL_DOMAIN + '/../../../../ui/src' : '/ui/src';
 export { src };
-export const isProduction = process.env.PRODUCTION; // rollup replaces on compile
+export const isProduction:boolean = process.env.PRODUCTION ? true : false; // rollup replaces on compile
 
 export function debounce(func, time){
     var time = time || 100; // 100 by default if no param

@@ -7,7 +7,8 @@
     import { scale, fly } from 'svelte/transition';
     import {Accounts, accountActivity} from './services'
     import { onMount } from 'svelte';
-    import AccountDetails from './AccountDetails.svelte'
+    import AccountDetails from './AccountDetails.svelte';
+    import Wizard from '../Accounts/Wizard.svelte'
 
     let core = new Accounts;
 	let _sortable;
@@ -250,7 +251,17 @@
         core.details(account);
     }
 
+
+    let openWizard = false;
+    const handleNewAccount = () => {
+        openWizard = true;
+    }
+
 </script>
+
+{#if openWizard}
+    <Wizard bind:open={openWizard}/>
+{/if}
 
 {#if $AccountsInterface.objects.accounts.length > 0}
     <!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
@@ -363,7 +374,7 @@
                             <span class="gs_cm_item" class:active={filterredAssets.length > 0 && filterredAssets.includes(asset)} on:click={()=> filterAsset(asset)} >{asset}</span>
                         {/each}
     
-                        <Label text="Filter By Balance" className="px-3 mt-3" />
+                        <Label text="By Balance" className="px-3 mt-3" />
                         
                         <div class="d-flex flex-row gap-2 px-3 mt-2 mb-2">
                             <Dropdown className="wfc" items={[{text:"Greater than", value:">"},{text:"Less than", value:"<"}, {text:"Equals", value:"="}]} size="sm" bind:selectedValue={balanceFilterMod} />
@@ -380,7 +391,7 @@
                     <Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? "active": ""}" icon="minimize" iconSize="xxs" onClick={()=>accountSmallList = !accountSmallList} />
                 {/if}        
                 
-                <!-- <Button kind="primary" className="p0 br-100 dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Account" /> -->
+                <Button kind="primary" className="p0 br-100 dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Account" onClick={handleNewAccount} />
             </div>
             
             <Device type="mobile">

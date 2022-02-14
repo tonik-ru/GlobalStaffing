@@ -27,14 +27,14 @@ onMount(async() => {
 				<div class="mb-3 row">
 					<div class="col-sm-4 text-secondary">SMS</div>
 					<div class="col-sm-8">
-					<ToggleSwitch bind:value={$SettingsInterface.data.notifications.NotifyPaymentSMS}/>            
+					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentSMS}/>            
 					</div>
 				</div>
 
 				<div class="mb-3 row">
 					<div class="col-sm-4 text-secondary">Email</div>
 					<div class="col-sm-8">
-					<ToggleSwitch bind:value={$SettingsInterface.data.notifications.NotifyPaymentEmail} />            
+					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentEmail} />            
 					</div>
 				</div>
 
@@ -49,14 +49,14 @@ onMount(async() => {
 				<div class="mb-3 row">
 					<div class="col-sm-4">SMS</div>
 					<div class="col-sm-8">
-					<ToggleSwitch bind:value={$SettingsInterface.data.notifications.NotifyPaymentCompleteSMS} />            
+					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentCompleteSMS} />            
 					</div>
 				</div>
 
 				<div class="mb-3 row">
 					<div class="col-sm-4">Email</div>
 					<div class="col-sm-8">
-					<ToggleSwitch bind:value={$SettingsInterface.data.notifications.NotifyPaymentCompleteEmail} />            
+					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentCompleteEmail} />            
 					</div>
 				</div>
 
@@ -71,14 +71,14 @@ onMount(async() => {
 				<div class="mb-3 row">
 					<div class="col-sm-4">SMS</div>
 					<div class="col-sm-8">
-					<ToggleSwitch bind:value={$SettingsInterface.data.notifications.NotifyIncomeSMS} />            
+					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyIncomeSMS} />            
 					</div>
 				</div>
 
 				<div class="mb-3 row">
 					<div class="col-sm-4">Email</div>
 					<div class="col-sm-8">
-					<ToggleSwitch bind:value={$SettingsInterface.data.notifications.NotifyIncomeEmail} />            
+					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyIncomeEmail} />            
 					</div>
 				</div>
 
@@ -93,14 +93,14 @@ onMount(async() => {
 				<div class="mb-3 row">
 					<div class="col-sm-4">SMS</div>
 					<div class="col-sm-8">
-					<ToggleSwitch bind:value={$SettingsInterface.data.notifications.NotifyNewPayeeSMS} />            
+					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyNewPayeeSMS} />            
 					</div>
 				</div>
 
 				<div class="mb-3 row">
 					<div class="col-sm-4">Email</div>
 					<div class="col-sm-8">
-					<ToggleSwitch bind:value={$SettingsInterface.data.notifications.NotifyNewPayeeEmail} />            
+					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyNewPayeeEmail} />            
 					</div>
 				</div>
 
@@ -115,7 +115,7 @@ onMount(async() => {
 				<div class="mb-3 row">
 					<div class="col-sm-4">SMS</div>
 					<div class="col-sm-8">
-					<ToggleSwitch bind:value={$SettingsInterface.data.notifications.SigninAlertSMS} />            
+					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.SigninAlertSMS} />            
 					</div>
 				</div>
 

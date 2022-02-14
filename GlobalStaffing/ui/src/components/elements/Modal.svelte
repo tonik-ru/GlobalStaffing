@@ -39,6 +39,7 @@
     export let widget = false; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
     export let singleAction = false;
     export let message = false; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
+    export let hidePrimaryButton = false;
 
     export let actionText : string = message ? "Close": "Save";
     
@@ -123,12 +124,20 @@
         if (message && singleAction) {
             kind = "default round";
         } else {
-            kind = "primary round";
+            if (message) {
+                hidePrimaryButton = true;
+            } else {
+                kind = "primary round";
+            }
         }
     }  else if (kind == "crystal") {
         fullSize = true;
         look = "crystal"
-        kind = "default round";
+        if (message) {
+            hidePrimaryButton = true;
+        } else {
+            kind = "primary round";
+        }
     }
     
     /* document event to detect clicks outside element, will close context menu */
@@ -247,16 +256,18 @@
                 {/if}
                 <!-- OB FOOT -->
                 <div class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? "gap-2" : "gap-1"}" class:flex-dc={widget || fullSize}>
-                    <Button
-                        kind={kind}
-                        text={actionText}
-                        size="lg"
-                        onClick={postURL == "" ? message ? close : submit : undefined}
-                        postURL={postURL || undefined}
-                        postData={postData || undefined}
-                        on:submit={submit}
-                    />
-                    {#if !singleAction}
+                    {#if !hidePrimaryButton}
+                        <Button
+                            kind={kind}
+                            text={actionText}
+                            size="lg"
+                            onClick={postURL == "" ? message ? close : submit : undefined}
+                            postURL={postURL || undefined}
+                            postData={postData || undefined}
+                            on:submit={submit}
+                        />
+                    {/if}
+                    {#if !singleAction || hidePrimaryButton}
                     <Button
                         kind="default"
                         className={fullSize ? "round" : ""}

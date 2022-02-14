@@ -6,6 +6,7 @@ import Context from './../components/elements/Context.svelte';
 import Dropdown from './../components/elements/Dropdown.svelte';
 import DropdownGroup from './../components/elements/DropdownGroup.svelte';
 import TextArea from './../components/elements/TextArea.svelte';
+import ToggleButton from './../components/elements/ToggleButton.svelte';
 import Toggle from './../components/elements/Toggle.svelte';
 import ToggleSwitch from './../components/elements/ToggleSwitch.svelte';
 import ToggleGroup from './../components/elements/ToggleGroup.svelte';
@@ -30,6 +31,7 @@ import ModalHandler from '../components/modals/modalHandler.svelte'
 import CustomValidator from './../components/elements/CustomValidator.svelte';
 import Alert from './../components/elements/Alert.svelte';
 import Tip from './../components/elements/Tip.svelte';
+import SectionReveal from './../components/elements/SectionReveal.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -47,6 +49,7 @@ export {
     DropdownGroup,
     Modal,
     TextArea,
+    ToggleButton,
     Toggle,
     ToggleSwitch,
     ToggleGroup,
@@ -72,5 +75,6 @@ export {
     ModalHandler,
     CustomValidator,
     Alert,
-    Tip
+    Tip,
+    SectionReveal
 };

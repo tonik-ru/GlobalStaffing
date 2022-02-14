@@ -5,41 +5,81 @@ import { UpdateStore } from '../../services/utilities/stores'
 
 const updateStore = new UpdateStore;
 
-const HelpdeskMethods = {
-    states: {
-        loadingTickets : false
+const AccountsMethods = {
+    account: {
+        createType: 1, // used on UI to determine what account type is being created
+        type: 2,
+        name: "",
+        asset: undefined,
+        id: -1,
+        status: 2,
+        favorite: true,
+        recreateInterval: -1,
+        replenish: false,
+        proxy: false,
+        threatMonitor: false,
+        forwardID:undefined
     },
     objects: {
-        tickets : [],
-        modal : undefined
+        availableNetworks: undefined
     }
 }
-export const HelpdeskInterface = writable(clone(HelpdeskMethods));
+export const AccountsInterface = writable(clone(AccountsMethods));
 
-export class Helpdesk {
+export class Accounts {
 
-    loadTickets = async () => {
-        const _HelpdeskInterface = get(HelpdeskInterface);
-        const response = await fetch.POSTJSONSILENT("gettickets", {});
-        const boards = await fetch.POSTJSONSILENT("GetTicketBoards", {});
-        if (response.ok) {
-            let tickets = await response.json();
-            console.log(tickets);
+    create = async () => {
+        const _AccountsInterface = get(AccountsInterface);
+
+
+
+        // const response = await fetch.POSTJSONSILENT("gettickets", {});
+        // if (response.ok) {
+            //     let tickets = await response.json();
+            //     console.log(tickets);
             
-            updateStore.store = HelpdeskInterface;
-            updateStore.object = "objects";
-            updateStore.key = "tickets";
-            updateStore.value = tickets;
+            
+            // }
+            
+    }
+        
+    availableNetwork = async (coinCode) => { 
+        const _AccountsInterface = get(AccountsInterface);
+        const response = await fetch.POSTJSON("availableNetworks", { coinCode: coinCode });
+        if (response.ok) {
+            const res = await response.json();
+            let networks = [];
+            for (let network of res) {
+                networks.push({text:network.network,value:network.network,description:network.title, selected:network.isDefault ? true : false})
+            }
+            _AccountsInterface.objects.availableNetworks = networks;
+            updateStore.store = AccountsInterface;
+            updateStore.value = _AccountsInterface;
             updateStore.update();
+            return networks;
         }
-        if (boards.ok) {
-            console.log(boards)
-        }
+            
     }
 
-    submitTicket = async (id?) => {
-        const ticketID = id ? id : -1;
-        const response = await fetch.POSTJSON("addTicket", {id:ticketID});
+    resetWizard = () => {
+        const _AccountsInterface = clone(AccountsMethods);
+        updateStore.store = AccountsInterface;
+        updateStore.value = _AccountsInterface;
+        updateStore.update();
     }
 
 }
+
+
+
+
+/* Public Enum eAccountType
+    None = 0
+    IncomeWallet = 1
+    StorageWallet = 2
+    InterestWalet = 3
+    Bank = 4
+    Exchange = 5
+    DebitCard = 6
+    InternalUse = 7
+End Enum*/

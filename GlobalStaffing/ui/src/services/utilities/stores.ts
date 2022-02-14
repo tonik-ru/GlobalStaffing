@@ -48,6 +48,14 @@ export const gasInfo = derived(sessionSettings, $sessionSettings => {
 export const balanceChange = writable(false);
 
 export const accounts = writable(undefined);
+export const publicTokens = derived(sessionSettings, $sessionSettings => {
+    if ($sessionSettings == undefined) { return undefined; }
+    let publicTokens = $sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0 ? $sessionSettings.publicTokens : undefined;
+    if (publicTokens) {
+        publicTokens = publicTokens.filter(item => item.network != "TRX")
+        return publicTokens;
+    }
+});
 
 // export const notifications = writable(undefined);
 

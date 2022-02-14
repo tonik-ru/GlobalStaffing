@@ -30,7 +30,7 @@
     import { onDestroy, beforeUpdate, afterUpdate } from 'svelte';
     import { createEventDispatcher } from 'svelte';
     import {device,arraysEqual} from '../../services/utilities/general'
-    import {Search} from '../../services/elements'
+    import {Search,SvgIcon} from '../../services/elements'
 
     const dispatch = createEventDispatcher();
     let randomN = Math.floor(Math.random() * 10000);
@@ -56,8 +56,8 @@
     export let size : string = "";
     export let style : string = ""; // inline css style attribute applied to bbDD parent element
     /* End element options */
-    export let selectedValue: string|number = "";
-    export let selectedValue2: string|number = ""; // alternative value, example phone area code in countries/flags case
+    export let selectedValue: string|number = undefined;
+    export let selectedValue2: string|number = undefined; // alternative value, example phone area code in countries/flags case
     export let placeholder : string = "";
 
     export let allowInitialRun = false; // 
@@ -65,6 +65,8 @@
     export let flags = undefined; // will render flag icons in dropdown
     export let codes = undefined; // must pass code object with array of items
     export let minimal = false;
+
+    export let coins = undefined; // will render asset type (coins) icon
     //let vID = "v-" + id;
     // export let selectedIndex = -1;
     
@@ -552,6 +554,9 @@
         >
             {#if selectedItem}
                 <span class="d-flex gap-2 flex-row justify-content-start align-items-center {elementClass}" on:click="{({ target }) => {ddClickOpen(target)}}">
+                    {#if coins}
+                        <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
+                    {/if}
                     {#if flags}
                         <div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db"></div>
                     {/if}
@@ -587,6 +592,9 @@
                         on:click={item['click'] || undefined}>
                             {#if flags}
                                 <div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2"></div>
+                            {/if}
+                            {#if coins}
+                                <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
                             {/if}
                             <span class="wfc nowrap text-break">{item[itemTextKey]}</span>
                             {#if flags && codes && item["phoneCode"]}

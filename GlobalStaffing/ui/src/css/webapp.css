@@ -4,6 +4,14 @@ body { overflow-x: hidden; overflow-y: auto; font-family: 'Open Sans', sans-seri
 body > form {height:100%; overflow:visible !important; min-height:100vh;}
 body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
+:root{
+    --bba-primary: #1c60d6;
+    --bba-primary-rgb: 28, 96, 214;
+    --bba-primary-text: white;
+    --bba-primary-hover: #1c407b;
+    --bba-primary-hover-text: white;
+}
+
 /* basic elements */
 a {text-decoration: none; color: var(--link-color);}
 a:hover { color: var(--link-hover-color);}
@@ -57,6 +65,11 @@ a.bbLink:hover {text-decoration: underline;}
 .AlignLeft { text-align: left; }
 .AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
 .AlignRight, .btn.AlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
+
+.basis-0 {
+    flex-basis: 0 !important;
+    -webkit-flex-basis: 0 !important;
+}
 
 .p-a { position: absolute !important; }
 .p-r { position: relative !important; }

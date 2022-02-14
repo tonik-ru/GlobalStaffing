@@ -7,8 +7,6 @@
     *** Second way of using it is by adding it as component into your component <ModalHandler/> and accessing normally using props. Dispatch will work normally.
 -->
 <script type="ts">
-import { onDestroy } from 'svelte';
-
     import {modalHandler, modalReset} from './modalHandler';
     import { createEventDispatcher } from 'svelte';
 
@@ -73,10 +71,6 @@ import { onDestroy } from 'svelte';
         modalReset();
     }
 
-    onDestroy(()=> {
-        //alert("asdas")
-    })
-
 </script>
 <!-- MODAL INSERT VERSION -->
 {#if component && open}
@@ -88,7 +82,7 @@ import { onDestroy } from 'svelte';
         text={text ? text : undefined}
         {...$$restProps}
         on:submit={()=> dispatch("submit")}
-        on:close={()=> dispatch("close")}
+        on:close={()=> {dispatch("close")}}
     >
         <slot/>
     </svelte:component>

@@ -223,7 +223,7 @@
     
     {#if !data.nftStore}
         {#await promise}
-            <ActivityLoader />
+            <ActivityLoader height="160" />
         {:then activities}
             <div class="recent">
                 <div class="row gx-md-5 gy-5 gx-0">

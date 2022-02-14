@@ -76,7 +76,7 @@
     </div>
     <div class="col-8">
       <ToggleSwitch
-        bind:value={$SettingsInterface.data.userData.allowTransfer}
+        bind:checked={$SettingsInterface.data.userData.allowTransfer}
       />
     </div>
   </div>
@@ -86,7 +86,7 @@
     </div>
     <div class="col-8">
       <ToggleSwitch
-        bind:value={$SettingsInterface.data.userData.allowProfiles}
+        bind:checked={$SettingsInterface.data.userData.allowProfiles}
       />
     </div>
   </div>
@@ -96,7 +96,7 @@
     </div>
     <div class="col-8">
       <ToggleSwitch
-        bind:value={$SettingsInterface.data.userData.allowRecipient}
+        bind:checked={$SettingsInterface.data.userData.allowRecipient}
       />
     </div>
   </div>
@@ -106,7 +106,7 @@
     </div>
     <div class="col-8">
       <ToggleSwitch
-        bind:value={$SettingsInterface.data.userData.allowInvoices}
+        bind:checked={$SettingsInterface.data.userData.allowInvoices}
       />
     </div>
   </div>
@@ -115,7 +115,7 @@
       <Label text="Allow Users:" className="align-middle" />
     </div>
     <div class="col-8">
-      <ToggleSwitch bind:value={$SettingsInterface.data.userData.allowUsers} />
+      <ToggleSwitch bind:checked={$SettingsInterface.data.userData.allowUsers} />
     </div>
   </div>
   <div class="row mb-4">
@@ -124,7 +124,7 @@
     </div>
     <div class="col-8">
       <ToggleSwitch
-        bind:value={$SettingsInterface.data.userData.allowDepositSchedule}
+        bind:checked={$SettingsInterface.data.userData.allowDepositSchedule}
       />
     </div>
   </div>

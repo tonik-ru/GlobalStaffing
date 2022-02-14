@@ -1,7 +1,8 @@
 import fullPageLoader from '../../components/loaders/FullpageLoader'
 import Storage from './storage'
 import { CUSTOM_DOMAIN, LOCAL_DOMAIN } from './urls'
-import { userLogoff} from '../../components/Login/services'
+import { userLogoff } from '../../components/Login/services'
+import { isProduction } from './general'
 
 const storage = new Storage()
 
@@ -187,7 +188,7 @@ export const startSessionExpireCountdown = () => {
 }
 
 const runFetch = async (actionName, config, silent: boolean = false) => {
-    if (!actionName.toLowerCase().endsWith("sessionsettings") && !actionName.toLowerCase().endsWith("refreshtoken") && !actionName.toLowerCase().endsWith("gettoken") && !location.pathname.toLowerCase().startsWith("/login")) {
+    if (!isProduction || (!actionName.toLowerCase().endsWith("sessionsettings") && !actionName.toLowerCase().endsWith("refreshtoken") && !actionName.toLowerCase().endsWith("gettoken") && !location.pathname.toLowerCase().startsWith("/login"))) {
         clearInterval(expireTmr);
         startSessionExpireCountdown();
     }
@@ -311,3 +312,14 @@ function mapData(data) {
 }
 
 export default new Fetch();
+
+
+/*
+Public Enum eStatus
+    Invalid = 0
+    Existing = 1
+    NewAdded = 2
+    Updated = 3
+    Deleted = 4
+End Enum
+*/

@@ -2,7 +2,7 @@
     BBA ToggleSwitch
     Developer: Kawsar Ahmed
     Example of use:
-		<ToggleSwitch bind:value />
+		<ToggleSwitch bind:checked />
        
 -->
 
@@ -10,7 +10,7 @@
 	//import { onDestroy } from "svelte";
 
     export let label:string = '';
-    export let value:any = false;
+	export let checked:boolean = false;
 	export let disabled:boolean = false;
 
 	let randomN = Math.floor(Math.random() * 10000);  
@@ -21,11 +21,11 @@
 
 </script>
 
-<div class="bbToggleSwitch checkbox switcher c-p">
-  <label for="switch{randomN}" class="c-p" class:opacity-50={disabled} >
-    <input type="checkbox" id="switch{randomN}" value="" bind:checked={value} {disabled} >
+<div class="bbToggleSwitch checkbox switcher" class:c-p={!disabled}>
+  <label for="switch{randomN}" class:c-p={!disabled} class:disabled={disabled} >
+    <input type="checkbox" id="switch{randomN}" bind:checked={checked} {disabled} >
     <span><small></small></span>
-    <small>{label}</small>
+    <span>{label}</span>
   </label>
 </div>
 

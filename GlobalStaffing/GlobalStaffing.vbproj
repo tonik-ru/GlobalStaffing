@@ -543,7 +543,7 @@
     <Content Include="ui\src\content\icons\angle-double-down.svg" />
     <Content Include="ui\src\content\icons\animated-warning.svg" />
     <Content Include="ui\src\content\icons\apart.svg" />
-    <Content Include="ui\src\content\icons\app\accounts.svg" />
+    <Content Include="ui\src\content\icons\app\stats.svg" />
     <Content Include="ui\src\content\icons\app\bill-animated.svg" />
     <Content Include="ui\src\content\icons\app\bill.svg" />
     <Content Include="ui\src\content\icons\app\cactus.svg" />
@@ -1612,6 +1612,9 @@
     <Content Include="ui\ionic\src\components\Dashboard\PendingTransaction.svelte" />
     <Content Include="ui\ionic\src\components\Dashboard\RecentTransaction.svelte" />
     <Content Include="ui\src\components\elements\Tip.svelte" />
+    <Content Include="ui\src\components\elements\SectionReveal.svelte" />
+    <Content Include="ui\src\components\elements\ToggleButton.svelte" />
+    <Content Include="ui\src\components\Accounts\Wizard.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
