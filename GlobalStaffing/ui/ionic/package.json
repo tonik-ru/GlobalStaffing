@@ -26,6 +26,7 @@
         "@capacitor/browser": "^1.0.5",
         "@capacitor/toast": "^1.0.5",
         "@ionic/storage": "^3.0.6",
+        "@originjs/vite-plugin-commonjs": "^1.0.2",
         "@rollup/plugin-replace": "^3.0.0",
         "@roxi/routify": "^2.18.0",
         "@sveltejs/vite-plugin-svelte": "*",
@@ -52,7 +53,6 @@
         "@ionic-native/core": "^5.36.0",
         "@ionic-native/in-app-browser": "^5.36.0",
         "@ionic/core": "^5.8.4",
-        "@originjs/vite-plugin-commonjs": "^1.0.2",
         "cordova-plugin-inappbrowser": "^5.0.0",
         "svelte-custom-elements": "^1.0.2"
     }
