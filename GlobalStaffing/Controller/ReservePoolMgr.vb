@@ -410,14 +410,14 @@ Public Class ReservePoolMgr
     Public Shared Async Function GetDefaultReserveWallet(poolId As Integer) As Task(Of ReserveWallet)
         'do not pass pool here. it may contain incomplete wallets data
         Dim pool = Await ReservePoolAsync(poolId, "USDC", "ETH")
-        Dim mainUsdcWallet = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = "usdc" AndAlso x.network.ToLower() = "eth") _
+        Dim mainUsdcWallet = pool.Wallets.Where(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower() = "usdc" AndAlso x.network.ToLower() = "eth") _
            .OrderBy(Function(x) x.ID) _
            .FirstOrDefault()
         Return mainUsdcWallet
     End Function
 
     Public Shared Function GetPoolConsolidationWallet(pool As ReservePool, coinCode As String, network As String) As ReserveWallet
-        Dim consolidationWallet = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
+        Dim consolidationWallet = pool.Wallets.Where(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
             .OrderBy(Function(x) x.ID) _
             .FirstOrDefault()
         Return consolidationWallet

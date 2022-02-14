@@ -246,7 +246,7 @@ Public Class IncomingTransactionHandler
                     End If
 
                     If toWallet IsNot Nothing AndAlso toWallet.App IsNot Nothing AndAlso (toWallet.App.lockedType = eAppLockType.NftStorage OrElse toWallet.App.lockedType = eAppLockType.SubApp) Then
-                        Throw New Exception("need testing")
+                        'Throw New Exception("need testing")
                         Await ProcessNFTFees(newID, T.TxID, toWallet, CoinAmount, fromAmountFiat).ConfigureAwait(False)
                     End If
 
@@ -485,9 +485,11 @@ Public Class IncomingTransactionHandler
 
             If Val(DS.Tables("nft")(0)("vendorAppID")) > 0 Then
                 If DS.Tables("existing").Select("notes='vendor'").Count = 0 Then
-                    Dim js As New System.Web.Script.Serialization.JavaScriptSerializer()
-                    js.RecursionLimit = 500
-                    Dim fees As List(Of NFTFeeDetail) = js.Deserialize(DS.Tables("nft")(0)("vendorFees"), GetType(List(Of NFTFeeDetail)))
+
+                    Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
+                    Dim temp = New IO.StringReader(DS.Tables("nft")(0)("vendorFees"))
+                    Dim fees As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
+
                     If fees.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
                         If Profile Is Nothing Then
                             Profile = Await GetProfileAsync("Service Fee", fromWallet.CoinCode, fromWallet.network).ConfigureAwait(False)
@@ -499,10 +501,10 @@ Public Class IncomingTransactionHandler
                         Dim totalCoin As Decimal
                         Dim totalFiat As Decimal
 
-                        Dim tasks = fees.Select(Function(x) Async Function()
-                                                                Await x.PopulateAmount(amountCoin, coin, FiatCode)
-                                                            End Function).ToList
-                        Await Task.WhenAll(tasks).ConfigureAwait(False)
+                        For Each f In fees
+                            Await f.PopulateAmount(amountCoin, coin, FiatCode).ConfigureAwait(False)
+                        Next
+
                         totalCoin = fees.Sum(Function(x) x.totalCoin)
                         totalFiat = fees.Sum(Function(x) x.totalFiat)
 
@@ -551,7 +553,7 @@ Public Class IncomingTransactionHandler
     End Function
 
     Private Async Function GetProfileAsync(Name As String, coinCode As String, network As String) As Task(Of DestinationProfile)
-        Dim DT = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+        Dim DT = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)).Tables(0)
         Dim rows As DataRow() = DT.Select("name = '" & Name & "'")
 
         If rows.Count > 0 Then
@@ -562,7 +564,7 @@ Public Class IncomingTransactionHandler
             Dim privateAddressID As Integer = 0
             Dim params As List(Of SqlParameter)
 
-            rows = SessionBasket.Addresses.Select("type=1 and name = '" & Name & "'")
+            rows = SessionBasket.Addresses(CustomerID).Select("type=1 and name = '" & Name & "'")
             If rows.Count > 0 Then
                 privateAddressID = rows(0)("id")
             Else
@@ -607,7 +609,7 @@ Public Class IncomingTransactionHandler
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
             Dim ID As Integer = DT.Rows(0).Item("id")
 
-            SessionBasket.Profiles = Nothing
+            SessionBasket.ResetProfilesForCustomer(CustomerID)
             rows = SessionBasket.Profiles.Select("id=" & ID)
             Return New DestinationProfile(rows(0))
         End If

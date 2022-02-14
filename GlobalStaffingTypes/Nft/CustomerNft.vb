@@ -7,7 +7,7 @@
         Public Property MintTaskID As Integer?
         Public Property DepositAppID As Integer
         Public Property Name As String
-        Public Property Details As String
+        'Public Property Details As String
         Public Property ServiceAppID As Integer?
         Public Property ServiceFee As Integer?
         Public Property BankID As String
@@ -20,7 +20,7 @@
             MintTaskID = r.Field(Of Integer?)("mintTaskID")
             DepositAppID = r.Field(Of Integer)("depositAppID")
             Name = r.Field(Of String)("name")
-            Details = r.Field(Of String)("details")
+            'Details = r.Field(Of String)("details")
             ServiceAppID = r.Field(Of Integer?)("serviceAppID")
             ServiceFee = r.Field(Of Integer?)("serviceFee")
             BankID = r.Field(Of String)("bankID")

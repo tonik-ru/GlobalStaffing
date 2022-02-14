@@ -71,7 +71,7 @@ Public Class Account
     Public ReadOnly Property DisplayName As String
         Get
             If Type = eAccountType.InterestWalet Then
-                Return If(Name <> "", Name & " - ", "") & TypeName
+                Return Name
             ElseIf Type = eAccountType.Bank OrElse Type = eAccountType.Exchange Then
                 If Name <> "" Then
                     Return Name

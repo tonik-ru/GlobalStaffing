@@ -52,28 +52,29 @@ Public Class NftIncomeHandler
         Dim amountCoinLeft = t.AmountCoin
         Dim amountFiatLeft = t.AmountFiat
 
-        Dim ownerAmountCoin = 0D
-        Dim ownerAmountFiat = 0D
-        If t.ServiceFeePercent > 0 Then
-            ownerAmountCoin = t.AmountCoin * CDec(t.ServiceFeePercent) / 100D
-            ownerAmountFiat = t.AmountFiat * CDec(t.ServiceFeePercent) / 100D
+        'DONT TAKE ANYTHING BEHIND THE SCENE
+        'Dim ownerAmountCoin = 0D
+        'Dim ownerAmountFiat = 0D
+        'If t.ServiceFeePercent > 0 Then
+        '    ownerAmountCoin = t.AmountCoin * CDec(t.ServiceFeePercent) / 100D
+        '    ownerAmountFiat = t.AmountFiat * CDec(t.ServiceFeePercent) / 100D
 
-            Dim m = SessionBasket.NFTMapping(Nothing, Nothing, t.TokenId).FirstOrDefault()
+        '    Dim m = SessionBasket.NFTMapping(Nothing, Nothing, t.TokenId).FirstOrDefault()
 
-            lstDistr.Add(New NftIncomeDistribution With
-            {
-                .NftIncomeId = t.Id,
-                .Address = t.ServiceAddress,
-                .Shares = 0,
-                .AmountCoin = ownerAmountCoin,
-                .AmountFiat = ownerAmountFiat,
-                .Status = eNftIncomeDistributionStatus.Pending,
-                .CustomerId = t.ServiceCustomerId.Value,
-                .CustomerAppID = m.serviceAppID
-            })
-            amountCoinLeft -= ownerAmountCoin
-            amountFiatLeft -= ownerAmountFiat
-        End If
+        '    lstDistr.Add(New NftIncomeDistribution With
+        '    {
+        '        .NftIncomeId = t.Id,
+        '        .Address = t.ServiceAddress,
+        '        .Shares = 0,
+        '        .AmountCoin = ownerAmountCoin,
+        '        .AmountFiat = ownerAmountFiat,
+        '        .Status = eNftIncomeDistributionStatus.Pending,
+        '        .CustomerId = t.ServiceCustomerId.Value,
+        '        .CustomerAppID = m.serviceAppID
+        '    })
+        '    amountCoinLeft -= ownerAmountCoin
+        '    amountFiatLeft -= ownerAmountFiat
+        'End If
 
         Dim sharesLeft = 100
         Dim amountCoinToDistribute = amountCoinLeft

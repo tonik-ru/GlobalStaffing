@@ -381,9 +381,12 @@ Public Class SessionBasket
 
     Public Shared Property Addresses(CustomerID As Integer) As DataTable
         Get
-            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Addresses" & CustomerID), DataTable)
-            If DT IsNot Nothing Then
-                Return DT
+            Dim DT As DataTable
+            If Web.HttpContext.Current IsNot Nothing Then
+                DT = CType(Web.HttpContext.Current.Items("_Addresses" & CustomerID), DataTable)
+                If DT IsNot Nothing Then
+                    Return DT
+                End If
             End If
 
 
@@ -417,7 +420,9 @@ Public Class SessionBasket
                 End Try
             End If
 
-            Web.HttpContext.Current.Items("_Addresses" & CustomerID) = DT
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items("_Addresses" & CustomerID) = DT
+            End If
             Return DT
         End Get
         Set(value As DataTable)
@@ -428,7 +433,9 @@ Public Class SessionBasket
             Else
                 cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
             End If
-            Web.HttpContext.Current.Items("_Addresses" & CustomerID) = value
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items("_Addresses" & CustomerID) = value
+            End If
         End Set
     End Property
 
@@ -783,6 +790,11 @@ Public Class SessionBasket
 
     End Function
 
+    Public Shared Sub ResetProfilesForCustomer(CustomerID As Integer)
+        Dim key As String = "profiles" & CustomerID
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        cache.Remove(key)
+    End Sub
     Public Shared Property Profiles() As DataTable
         Get
             Dim DT As DataTable
@@ -802,14 +814,14 @@ Public Class SessionBasket
             Return DT
         End Get
         Set(value As DataTable)
-            Dim key As String = "profiles" & CurrentVisitor.ActiveCustomer.ID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
-                cache.Remove(key)
+                ResetProfilesForCustomer(CurrentVisitor.ActiveCustomer.ID)
                 If HttpContext.Current IsNot Nothing Then
                     Web.HttpContext.Current.Items("_Profiles") = Nothing
                 End If
             Else
+                Dim key As String = "profiles" & CurrentVisitor.ActiveCustomer.ID
                 cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
             End If
         End Set
