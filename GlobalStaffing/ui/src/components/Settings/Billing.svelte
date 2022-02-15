@@ -25,7 +25,6 @@
 
   onMount(async() => {
     await coreSettings.getTransactionFees();
-	replenishFee = $SettingsInterface.data.customer.feeReplenishAmount;
   });
 
   const saveReplenish = async () => {
@@ -34,7 +33,6 @@
       singleModalMessage = 'Transaction was submitted successfully';
       openModal = false;
     }
-
   }
 
   let df, de;
@@ -45,13 +43,6 @@
       let url = 'https://www.globaltest.com/Billing' + "?date=" + date;
       window.open(url, '_blank');
     }
-  }
-  let replenishFee;
-
-  const saveReplenishFeeAmount = async () => {
-  	  if(replenishFee){
-		  await coreSettings.saveReplenishFeeAmount(replenishFee);
-	  }
   }
 
 </script>
@@ -83,7 +74,7 @@
                 <label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
             </div>
             <div class="col-auto">
-              <Dropdown items={items} on:select={() => saveReplenishFeeAmount()} bind:selectedValue={replenishFee} />
+              <Dropdown items={items} on:select={() => coreSettings.saveReplenishFeeAmount() } bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
             </div>
          </div>
 
