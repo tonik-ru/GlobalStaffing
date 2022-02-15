@@ -280,6 +280,10 @@
     <Content Include="ui\ionic\resources\android\splash\drawable-port-xxxhdpi-screen.png" />
     <Content Include="ui\ionic\resources\icon.png" />
     <Content Include="ui\ionic\resources\splash.png" />
+    <Content Include="ui\ionic\src\assets\css\global.css" />
+    <Content Include="ui\ionic\src\assets\imgs\lock.png" />
+    <Content Include="ui\ionic\src\assets\imgs\svelte_ionic_cap.png" />
+    <Content Include="ui\ionic\src\assets\svelte_ionic_cap.png" />
     <Content Include="ui\public\index.html" />
     <Content Include="ui\src\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-144x144.png" />
