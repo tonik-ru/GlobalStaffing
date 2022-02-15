@@ -298,18 +298,17 @@ export class UserSettings {
             if (modalName == "inviteUserModal") _SettingsInterface.data.userData.id = -1;
 			
             let userData = _SettingsInterface.data.userData;
-            let userAuth = _SettingsInterface.data.userData.authentication ? _SettingsInterface.data.userData.authentication : {};
+            let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
             
             const response = await fetch.POSTJSON("SaveUser", { user: userData, authentication: userAuth });
             if (response.ok) {
                 let res = await response.json();
-                console.log(res)
 
                 if (!res.authentication.success) {
-                    _SettingsInterface.data.userData.authentication = res.authentication;
+                    _SettingsInterface.data.authentication = res.authentication;
                     _SettingsInterface.states.authenticate = true;
                 } else {
-                    _SettingsInterface.data.userData.authentication = undefined;
+                    _SettingsInterface.data.authentication = undefined;
                     _SettingsInterface.states.authenticate = false;
                     _SettingsInterface.modal = clone(SettingsMethods.modal);
 					_SettingsInterface.states.saveSuccess = true;
@@ -320,10 +319,14 @@ export class UserSettings {
         }
     }
 
-    modalClose = () => {
-        const _SettingsInterface = get(SettingsInterface);
-        _SettingsInterface.modal = clone(SettingsMethods.modal);
-		_SettingsInterface.data.authentication = clone(SettingsMethods.data.authentication);
+    modalClose = (auth) => {
+		const _SettingsInterface = get(SettingsInterface);
+		if(auth){			
+			_SettingsInterface.states.authenticate = false;	
+			_SettingsInterface.data.authentication = clone(SettingsMethods.data.authentication);
+		}else{
+			_SettingsInterface.modal = clone(SettingsMethods.modal);
+		}
 		_updateStore(_SettingsInterface);
     }
 
@@ -368,19 +371,19 @@ export class UserSettings {
         const _SettingsInterface = get(SettingsInterface);
 
 		_SettingsInterface.data.userData = user;
-		let userAuth = _SettingsInterface.data.userData.authentication ? _SettingsInterface.data.userData.authentication : {};
+		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
          
         const response = await fetch.POSTJSON("SaveUser", {user, authentication: userAuth });
         if(response.ok) {
         	let res = await response.json();
         	// have issue for validating token and return them.
 			if(!res.authentication.success) {
-				_SettingsInterface.data.userData.authentication = res.authentication;
+				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.open = true;
 			} else {
 				
-				_SettingsInterface.data.userData.authentication = undefined;
+				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 

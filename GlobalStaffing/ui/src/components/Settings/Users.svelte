@@ -47,7 +47,7 @@
 //     inviteExpireMin: 15,
 //     status: '',
 //   };
-  
+
   onMount(async() => {
     await userSettings.getUsers();
   });
@@ -114,7 +114,7 @@
         <h4 class="">Users</h4>
       </div>
       <div>
-        <Button size="lg" text="Invite User" icon="add-plus" iconSize="xxxxs" onClick={()=>userSettings.openUser(1)} />
+        <Button size="lg" text="Invite User" icon="add-plus" iconSize="xxxxs" onClick={() => userSettings.openUser(1)} />
       </div>
     </div>
   </div>
@@ -196,7 +196,7 @@
   
   <!-- these are general modals used for all user actions -->
   {#if $SettingsInterface && $SettingsInterface.modal.open && $SettingsInterface.modal.name}
-    <ModalHandler title={$SettingsInterface.modal.title} type="Modal" on:close={()=> userSettings.modalClose()} open={true} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name) }>
+    <ModalHandler title={$SettingsInterface.modal.title} type="Modal" on:close={() => userSettings.modalClose(false) } open={true} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name) }>
       {#if ['EditUserModal', 'inviteUserModal'].includes($SettingsInterface.modal.name)}
         <EditUserModal />
       {/if}
@@ -210,8 +210,8 @@
   {/if}
   
     <!-- this is auth check modal, which will handle all types of required auth check -->
-    {#if $SettingsInterface.data.userData && $SettingsInterface.states.authenticate && $SettingsInterface.data.userData.authentication }
-        <AuthCheckModal on:close={() => userSettings.modalClose() } bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.userData.authentication} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name)} />
+    {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.userData && $SettingsInterface.data.authentication }
+        <AuthCheckModal on:close={() => userSettings.modalClose(true) } bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name)} />
     {/if}
   
 	<!-- {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication }
@@ -221,7 +221,7 @@
     {#if $SettingsInterface.states.saveSuccess}
 		<ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
 	{/if}
-	
+
 	{#if $SettingsInterface.states.emailInvite }
 		<ModalHandler title="User Invite" type="Modal" kind="success" on:close bind:open={$SettingsInterface.states.emailInvite} text="User invite was created and sent" />      
 	{/if}
