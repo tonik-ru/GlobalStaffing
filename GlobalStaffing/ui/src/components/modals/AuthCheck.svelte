@@ -8,11 +8,30 @@
 	export let open  = false;
 
 	let authentication:any = {};
+	let message = 'Please enter ';
 
 	const handleAuthReturn = ()=> {
         data = authentication;
         dispatch("submit");
     }
+	if(data){
+		if(data.twoFA){
+			message += 'Two-factor authentication code, ';
+		}
+		if(data.email){
+			message += 'Email verification code, ';
+		}
+		if(data.pass){
+			message += 'Your Password, ';
+		}
+		if(data.sms){
+			message += 'SMS verification code, ';
+		}
+		if(data.question){
+			message += 'Security questions answers, ';
+		}
+		message = message.slice(0, -2);
+	}
 
 </script>
 
@@ -22,25 +41,25 @@
     <div class="s2fa_content text-center">
       <SvgIcon icon="/app/2fa-icon.svg" size="md" className="mb-2" />
       <h2>Authentication Needed</h2>
+	  <p>{message || ''}</p>
       {#if data.twoFA}
-        <p>Please enter  two-Factor authentication token</p>
-        <Input type="text" placeholder="Enter Token" autocomplete="off" bind:value={authentication.twoFA} componentClass=" s__2 mx-auto text-center border-round " />
+        <Input type="text" placeholder="Enter Token" autocomplete="off" bind:value={authentication.twoFA} componentClass=" s__2 mx-auto text-center border-round mb-2" />
       {/if}
       
       {#if data.pin }
-        <p>Please enter your pin</p>
-        <Input type="text" placeholder="PIN" autocomplete="off" bind:value={authentication.pin} componentClass=" s__2 mx-auto text-center border-round " />
+        <Input type="text" placeholder="PIN Code" autocomplete="off" bind:value={authentication.pin} componentClass=" s__2 mx-auto text-center border-round mb-2" />
       {/if}
 
       {#if data.sms }
-        <p>Please enter</p>
-        <Input type="text" placeholder="SMS" autocomplete="off" bind:value={authentication.sms} componentClass=" s__2 mx-auto text-center border-round " />
+        <Input type="text" placeholder="SMS Code" autocomplete="off" bind:value={authentication.sms} componentClass=" s__2 mx-auto text-center border-round mb-2" />
       {/if}
 
       {#if data.email }
-        <p>Please enter your email</p>
-        <Input type="text" placeholder="Email" autocomplete="off" bind:value={authentication.email} componentClass=" s__2 mx-auto text-center border-round " />
+        <Input type="text" placeholder="Email Code" autocomplete="off" bind:value={authentication.email} componentClass=" s__2 mx-auto text-center border-round mb-2" />
       {/if}
+	  {#if data.pass }
+		<Input type="password" placeholder="Password" autocomplete="off" bind:value={authentication.pass} componentClass=" s__2 mx-auto text-center border-round mb-2" />
+	  {/if}
 
 	  {#if data.question }
         <p>Question Auth</p>

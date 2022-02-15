@@ -53,6 +53,6 @@
   <Button text={_.GetLabel('Reset Code')} className="px-5 mt-3" onClick={() => coerSettings.reset2FA() } />
 </div>
 
-{#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication && $SettingsInterface.modal.open }
-	<AuthCheckModal bind:data={$SettingsInterface.data.authentication} bind:open={$SettingsInterface.states.authenticate} on:close={() => coerSettings.modalClose() } on:submit={()=> coerSettings.reset2FA() } />
+{#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication }
+	<AuthCheckModal bind:data={$SettingsInterface.data.authentication} bind:open={$SettingsInterface.states.authenticate} on:close={() => coerSettings.modalClose(true) } on:submit={()=> coerSettings.reset2FA() } />
 {/if}
