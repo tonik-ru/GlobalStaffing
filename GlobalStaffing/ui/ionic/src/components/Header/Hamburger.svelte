@@ -1,12 +1,12 @@
 <script lang="ts">
-import {Label,SvgIcon,Device,Button} from '../../services/elements'
-import { fly } from 'svelte/transition';
-import { quadInOut } from 'svelte/easing';
-import {userLogoff, switchUser} from '../Login/services'
-import {accountInformation} from '../../services/utilities/stores'
-import {FormatString} from '../../services/utilities/format'
-import { onMount } from 'svelte';
-import {userInformation} from './services'
+    import { onMount } from 'svelte';
+    import { quadInOut } from 'svelte/easing';
+    import { fly } from 'svelte/transition';
+    import {userInformation} from '../../../../src/components/Header/services';
+    import {userLogoff, switchUser} from '../../../../src/components/Login/services';
+    import {Label,SvgIcon,Device,Button} from '../../../../src/services/elements';
+    import {FormatString} from '../../../../src/services/utilities/format';
+    import {accountInformation} from '../../../../src/services/utilities/stores';
 
 export let className = "";
 export let hamburgerActive = false;

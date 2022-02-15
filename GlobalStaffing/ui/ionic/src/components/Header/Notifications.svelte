@@ -1,8 +1,8 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import {Notifications} from './services';
-	import {Link, SvgIcon} from '../../services/elements';
-	import {device} from '../../services/utilities/general'
+    import {Notifications} from '../../../../src/components/Header/services';
+		import {Link, SvgIcon} from '../../../../src/services/elements';
+		import {device} from '../../../../src/services/utilities/general'
 
 	let core_notify = new Notifications;
 	let notifications;

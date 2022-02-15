@@ -1,15 +1,14 @@
 <script lang="ts">
-
-	import { themeID, accountInformation } from '../../services/utilities/stores'
-	import Data from '../../services/utilities/data';
-	import Storage from '../../services/utilities/storage';
+	import { quintOut } from 'svelte/easing';
+	import { fly } from 'svelte/transition';
+	import {Label, Device, Search} from '../../../../src/services/elements'
+	import Data from '../../../../src/services/utilities/data';
+	import {device, mobilesearch} from '../../../../src/services/utilities/general';
+	import { themeID, accountInformation } from '../../../../src/services/utilities/stores';
+	import Storage from '../../../../src/services/utilities/storage';
 	import CompanySwitch from './CompanySwitch.svelte';
 	import Hamburger from './Hamburger.svelte';
-	import {Label, Device, Search} from '../../services/elements'
-	import { fly } from 'svelte/transition';
-	import { quintOut } from 'svelte/easing';
-	import {device, mobilesearch} from '../../services/utilities/general'
-	import Notifications from './Notifications.svelte'
+	import Notifications from './Notifications.svelte';
 	
 	let menus;
 	let data = new Data();

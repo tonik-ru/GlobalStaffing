@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { accountInformation } from '../../services/utilities/stores'
-    import fetch from '../../services/utilities/fetch';
-    import {switchCustomer, userInformation} from './services'
-    import {userLogoff} from '../Login/services'
-    import {Link, Button, Search, Action, SvgIcon} from '../../services/elements'
-    import {onMount} from 'svelte'
-    import { scale } from 'svelte/transition';
+    import {onMount} from 'svelte';
     import { quintOut } from 'svelte/easing';
+    import { scale } from 'svelte/transition';
+    import {switchCustomer, userInformation} from '../../../../src/components/Header/services';
+    import {userLogoff} from '../../../../src/components/Login/services';
+    import {Link, Button, Search, Action, SvgIcon} from '../../../../src/services/elements';
+    import fetch from '../../../../src/services/utilities/fetch';
+    import { accountInformation } from '../../../../src/services/utilities/stores';
 
     export let customers = undefined;
     

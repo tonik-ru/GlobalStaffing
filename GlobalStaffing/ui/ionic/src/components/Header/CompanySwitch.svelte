@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { accountInformation } from '../../services/utilities/stores'
-	import Data from '../../services/utilities/data';
-	import Storage from '../../services/utilities/storage';
-	import {SvgIcon, Link} from '../../services/elements'
     import { onMount } from 'svelte';
+    import { quadIn } from 'svelte/easing';
     import { fly } from 'svelte/transition';
-	import { quadIn } from 'svelte/easing';
-    import { device } from '../../services/utilities/general';
+    import {SvgIcon, Link} from '../../../../src/services/elements';
+    import Data from '../../../../src/services/utilities/data';
+    import { device } from '../../../../src/services/utilities/general';
+    import { accountInformation } from '../../../../src/services/utilities/stores';
+	import Storage from '../../../../src/services/utilities/storage';
 
     export let deviceType = undefined;
 
