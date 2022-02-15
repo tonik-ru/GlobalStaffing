@@ -360,7 +360,7 @@ export class UserSettings {
         }
     }
 
-    removeInvite = async (user, authentication?) => {
+    removeInvite = async (user) => {
         user.status = 4; // for delete
         user.inviteID = user.id;
         delete user.id;

@@ -59,43 +59,6 @@
     }
   }
 
-//   const inviteUser = () => {
-//     //openModal = true;
-//     //modalName = 'inviteUserModal';
-//     //modalTitle = 'Invite User';
-//   }
-
-//   const editUser = (user) => {
-//     //userObject = user;
-//     //$SettingsInterface.data.userData = user;
-//     //openModal = true;
-//     //modalName = 'EditUserModal';
-//     //modalTitle = 'Edit User';
-
-
-//     // formData = {
-//     //   id: user.id,
-//     //   emailAddress: user.emailAddress,
-//     //   firstName: user.firstName, 
-//     //   lastName: user.lastName,    
-//     //   inviteExpireMin: user.inviteExpireMin,
-//     //   allowTransfer: user.allowTransfer,
-//     //   allowProfiles: user.allowProfiles,
-//     //   allowInternalInvoices: user.allowInternalInvoices, 
-//     //   allowRecipient: user.allowRecipient,
-//     //   allowUser: user.allowUsers,
-//     //   allowDepositSchedule: user.allowDepositSchedule,
-//     //   allowInvoices: user.allowInvoices,
-//     //   status: user.status,
-//     // };
-//   }
-
-  const closeModal = () => {
-    //formData.id = null;
-    //modalName = '';
-    //needAuthCheck = false;
-    //userObject = null;
-  }
 
   const changePassword = (user) => {
     //openModal = true;
@@ -136,22 +99,11 @@
   let removeRes;
   let removeUser;
 
-  const handleRemoveInvite = async (user, authentication?) => {
-    removeUser = user; // store for later use on modal    
-    await userSettings.removeInvite(user, authentication? authentication : {});
-    // handleAuthCheck(removeRes);
-    // await coreSettings.getUsers();
-
-  }
-  
-//   const handleAuthCheck = async (res) => {
-//     if(res && res.authentication){
-//       authObject = res.authentication;
-//       //openModal = true;
-//       //needAuthCheck = true;
-//       return;
-//     }
+//   const handleRemoveInvite = async (user, authentication?) => {
+//     removeUser = user; // store for later use on modal    
+//     await userSettings.removeInvite(user);
 //   }
+  
 
 </script>
 
@@ -194,7 +146,7 @@
               <td class="action">
                 <Context items={[
                   {text: "Edit", onClick: () => userSettings.openUser(2,user) },
-                  {text: "Restrict Payees", onClick: () => restrictPayees(user) },
+                  {text: "Restrict Payees", onClick: () => userSettings.getUserProfiles(user) },
                   {text: "Change Password", onClick: () => changePassword(user) },
                   {text: "Reset 2FA", onClick: () => userSettings.reset2FA(user.id)  },
                   {text: "Remove From Here", class: "text-danger" },
@@ -233,7 +185,7 @@
               <td class="action">
                 <Context items={[
                   {text: "Email Invite", onClick: () => userSettings.emailInvite(user.id) },
-                  {text: "Remove", onClick: () => handleRemoveInvite(user) },
+                  {text: "Remove", onClick: () => userSettings.removeInvite(user) },
                 ]} />
               </td>
             </tr>
@@ -244,7 +196,7 @@
   
   <!-- these are general modals used for all user actions -->
   {#if $SettingsInterface && $SettingsInterface.modal.open && $SettingsInterface.modal.name}
-    <ModalHandler title={$SettingsInterface.modal.title} type="Modal" on:close={()=>userSettings.modalClose()} open={true} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name) }>
+    <ModalHandler title={$SettingsInterface.modal.title} type="Modal" on:close={()=> userSettings.modalClose()} open={true} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name) }>
       {#if ['EditUserModal', 'inviteUserModal'].includes($SettingsInterface.modal.name)}
         <EditUserModal />
       {/if}
@@ -258,8 +210,8 @@
   {/if}
   
     <!-- this is auth check modal, which will handle all types of required auth check -->
-    {#if $SettingsInterface.data.userData && $SettingsInterface.states.authenticate && $SettingsInterface.data.userData.authentication && $SettingsInterface.modal.name}
-        <AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.userData.authentication} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name)} />
+    {#if $SettingsInterface.data.userData && $SettingsInterface.states.authenticate && $SettingsInterface.data.userData.authentication }
+        <AuthCheckModal on:close={() => userSettings.modalClose() } bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.userData.authentication} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name)} />
     {/if}
   
 	<!-- {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication }
@@ -268,13 +220,13 @@
   <!-- this modal only for showing success message -->
     {#if $SettingsInterface.states.saveSuccess}
 		<ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
-		
 	{/if}
-  <!-- {#if $SettingsInterface.states.emailInvite && singleModalMessage}
-    <ModalHandler title="User Invite" type="Modal" kind="success" on:close={() =>{singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.emailInvite} text={singleModalMessage}/>
-      
-  {/if} -->
-<!-- 
+	
+	{#if $SettingsInterface.states.emailInvite }
+		<ModalHandler title="User Invite" type="Modal" kind="success" on:close bind:open={$SettingsInterface.states.emailInvite} text="User invite was created and sent" />      
+	{/if}
+
+  <!-- 
   {#if $SettingsInterface.states.userInvite && singleModalMessage}
     <ModalHandler title="User Invite" type="Modal" kind="success" on:close={() => {singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.userInvite} text={singleModalMessage}/>
       

@@ -2,7 +2,7 @@
     BBA Daterange Picker
     Developer: Kawsar Ahmed
     Example of use:
-        <Daterange isRange={true/false} />
+        <Daterange isRange={true/false} yearAddition={2} label="From Date" />
 -->
 
 <script lang="ts">
