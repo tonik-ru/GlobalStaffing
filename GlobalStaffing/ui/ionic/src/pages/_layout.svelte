@@ -4,7 +4,5 @@
 </script>
 
 <Header />
-<div class="ion-page" id="main">
-  <slot />
-</div>
+<slot />
 
