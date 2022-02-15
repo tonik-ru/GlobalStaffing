@@ -26,7 +26,9 @@
   <label for="switch{randomN}" class:c-p={!disabled} class:disabled={disabled} >
     <input type="checkbox" id="switch{randomN}" bind:checked={checked} {disabled} >
     <span><small></small></span>
-    <span>{label}</span>
+	{#if label}
+	    <span>{label}</span>
+	{/if}
   </label>
 </div>
 

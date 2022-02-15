@@ -24,29 +24,7 @@
     'Invoices'
   ];
   
-  //let openModal = false;
-  //let needAuthCheck = false;
-  let authObject = {};
-  //let modalName;
-  //let modalTitle = '';
-    //let userObject;
   let profileIds;
-
-//   let formData = {
-//     id: '',
-//     allowDepositSchedule: '',
-//     allowInternalInvoices: '',
-//     allowInvoices: '',
-//     allowProfiles: '',
-//     allowRecipient: '',
-//     allowTransfer: '',
-//     allowUser: '',
-//     emailAddress: '',
-//     firstName: '', 
-//     lastName: '',
-//     inviteExpireMin: 15,
-//     status: '',
-//   };
 
   onMount(async() => {
     await userSettings.getUsers();
@@ -64,15 +42,6 @@
     //openModal = true;
     //modalName = 'PasswordChangeModal';
     //modalTitle = 'Change Password';
-  }
-
-  const restrictPayees = async (user) => {
-    //userObject = user;
-    await userSettings.getUserProfiles(user);
-    //openModal = true;
-    //modalName = 'RestrictPayeesModal';
-    //modalTitle = `Restrict Payees for "${user.username}"`;
-
   }
 
 //   const submitModal = async () => {
@@ -96,14 +65,6 @@
 
 //   }
 
-  let removeRes;
-  let removeUser;
-
-//   const handleRemoveInvite = async (user, authentication?) => {
-//     removeUser = user; // store for later use on modal    
-//     await userSettings.removeInvite(user);
-//   }
-  
 
 </script>
 
