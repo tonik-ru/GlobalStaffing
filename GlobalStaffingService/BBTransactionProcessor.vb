@@ -177,6 +177,16 @@ Public Class BBTransactionProcessor
             Dim bbdetails = T.Details.LastOrDefault(Function(x) x.txID = T.txIDBB)
             Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0).ConfigureAwait(False)
             If Status = eTransactionStatus.Complete Then
+                If T.confirmStatusBB <> eTransactionStatus.Complete AndAlso bbdetails IsNot Nothing Then
+                    Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, Status, bbdetails).ConfigureAwait(False)
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", T.id))
+                    pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                End If
+
                 If bbdetails IsNot Nothing Then bbdetails.Status = True
                 If SendReserves Then
                     If bbCoinTo IsNot Nothing Then

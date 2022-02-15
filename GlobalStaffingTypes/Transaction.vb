@@ -54,6 +54,7 @@
         reserveAmount = Common.ConvertDecimal(R("reserveAmount"))
         estimateFee = Common.ConvertDecimal(R("estimateFee"))
         Network = Common.ConvertString(R("network"))
+        fromNetwork = Common.ConvertString(R("fromNetwork"))
         If R.Table.Columns.Contains("additionalReserve") Then
             additionalReserve = Common.ConvertDecimal(R("additionalReserve"))
         End If
@@ -139,6 +140,7 @@
     Public Property reserveAmount As Decimal
     Public Property estimateFee As Decimal
     Public Property Network As String
+    Public Property fromNetwork As String
     Public Property additionalReserve As Decimal
     Public Property reserveCount As Integer
     Public Property cancelBy As Integer
