@@ -916,26 +916,36 @@ Public Class PendingTransactionHandler
                                     End If
                                     Dim bal = CDec(Await GetBalanceAsync(Wfrom.address, fromCoin).ConfigureAwait(False))
                                     If bal < amount Then
-                                        pList.Add(New SqlParameter("@id", T.id))
-                                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
-                                        pList.Add(New SqlParameter("@confirmDate", Now))
+                                        If T.type = eTransactionType.VendorForced Then
+                                            pList.Add(New SqlParameter("@id", T.id))
+                                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                            pList.Add(New SqlParameter("@lastError", "Not enough balance to complete forced transaction. Required: " & amount / CDec(Math.Pow(10, fromCoin.Decimals))))
+                                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                            Return False
+                                        Else
+                                            pList.Add(New SqlParameter("@id", T.id))
+                                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+                                            pList.Add(New SqlParameter("@confirmDate", Now))
 
-                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                                        Await FakeRefund(T).ConfigureAwait(False)
-                                        GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
-                                        Try
-                                            GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, eTransactionStatus.Cancelled)
-                                        Catch ex As Exception
-                                            Logger.Log("PendingTransactionHandler.runAsync ProcessStep1 customerID: " & CustomerID & " / tID: " & T.id, ex)
-                                        End Try
+                                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                            Await FakeRefund(T).ConfigureAwait(False)
+                                            GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
+                                            Try
+                                                GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, eTransactionStatus.Cancelled)
+                                            Catch ex As Exception
+                                                Logger.Log("PendingTransactionHandler.runAsync ProcessStep1 customerID: " & CustomerID & " / tID: " & T.id, ex)
+                                            End Try
+                                        End If
                                     End If
                                     Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
                                 End If
                                 If fromCoin.isbbEthBlockchain Then
                                     T.txIDBB = te.TxID
                                     pList.Add(New SqlParameter("@txIDBB", T.txIDBB))
+                                    pList.Add(New SqlParameter("@txID", T.txIDBB))
                                     pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Processing))
                                 Else
                                     T.txID = te.TxID

@@ -580,7 +580,7 @@ Public Class siteWallets
                 WalletFrom = ActiveCustomer.EntryWallet
             End If
             'TODO Nick - refactor code to search coins by network
-            Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
+            Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value  'wyre account (Exchange) need to extract USDC
             Dim coinCode As String = If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode)  'needed for debit Visa card, as its USD
             Dim CoinTo = ActiveCustomer.Coin(coinCode, WalletTo.Network)
 

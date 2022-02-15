@@ -23,7 +23,10 @@ Public Class NFTFeeDetail
     Public Property valueP As Decimal
     Public Property valueF As Decimal
 
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore>
     Public Property totalCoin As Decimal 'incomingTransactionHandler
+
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore>
     Public Property totalFiat As Decimal 'incomingTransactionHandler
 
     Public Async Function PopulateAmount(amountCoin As Decimal, Coin As CryptoCoin, FiatCode As String) As Threading.Tasks.Task

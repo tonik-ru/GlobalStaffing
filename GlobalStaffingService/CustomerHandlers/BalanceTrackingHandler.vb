@@ -303,7 +303,7 @@ Public Class BalanceTrackingHandler
             End If
 
             Dim app = SessionBasket.Apps(Customer.ID).Select("id=" & Customer.EntryWallet.AppID)(0)
-            Dim walletFrom As New Account With {.Type = Customer.EntryWallet.Type, .AppID = app("id")}
+            Dim walletFrom As New Account With {.Type = Customer.EntryWallet.Type, .AppID = app("id"), .Address = app("bankID").ToString, .bbWallet = app("bbWallet").ToString}
             Dim walletTo As New Account With {.Type = W.typeID, .AppID = W.appID}
             walletFrom.Coins.Add(New AccountCoin With {.CoinCode = Customer.EntryWallet.CoinCode, .Network = app("network").ToString.ToUpper})
             walletTo.Coins.Add(New AccountCoin With {.CoinCode = W.CoinCode, .Network = "ETH"})
