@@ -1,0 +1,236 @@
+<script lang="ts">
+
+	import { themeID, accountInformation } from '../../services/utilities/stores'
+	import Data from '../../services/utilities/data';
+	import Storage from '../../services/utilities/storage';
+	import CompanySwitch from './CompanySwitch.svelte';
+	import Hamburger from './Hamburger.svelte';
+	import {Label, Device, Search} from '../../services/elements'
+	import { fly } from 'svelte/transition';
+	import { quintOut } from 'svelte/easing';
+	import {device, mobilesearch} from '../../services/utilities/general'
+	import Notifications from './Notifications.svelte'
+	
+	let menus;
+	let data = new Data();
+	let hamburgerActive = false;
+
+	const headerInit = async () => {
+		menus = await data.get("bbMenus");
+		if ($accountInformation.isLoggedIn && (!menus || (menus && !menus.Accounts))) {
+			menus = await data.download("sessionSettings", {menu:true}, {storageName:"bbMenus", scope:"headerMenu"});	
+		}
+
+		setTimeout(()=> {
+			const storage = new Storage();
+			const bbHdr = document.getElementById("bbHeader");
+			if (bbHdr) {
+				const html = bbHdr.outerHTML.toString();
+				storage.set("bbHdr",encodeURI(html))
+			}
+		},10)
+	}
+	
+	if (!location.pathname.toLowerCase().startsWith("/login")) {
+		headerInit();
+	}
+
+	let scrollY = 0;
+	let showSubMenu = false;
+	let inSubMenu = false;
+	let subID;
+	let subPositionLeft = 0;
+	let subTmr;
+	const subMenu = el => {
+		el.onmouseover = ()=> {
+			clearTimeout(subTmr);
+			subID = el.dataset.id;
+			subPositionLeft = el.offsetLeft
+			showSubMenu = true;
+			inSubMenu = false;
+		}
+		el.onmouseout = event => {
+			clearTimeout(subTmr);
+			subTmr = setTimeout(()=> {
+				showSubMenu = false;
+			}, 150)
+		}
+	}
+	const subMenuEnter = el => {
+		clearTimeout(subTmr);
+		inSubMenu = true;
+	}
+
+	const subMenuLeave = el => {
+		clearTimeout(subTmr);
+		subTmr = setTimeout(()=> {
+			inSubMenu = false;
+			showSubMenu = false;
+		}, 300)
+	}
+
+	let thdr = document.getElementById("thdr");
+	if(thdr) thdr.remove();
+
+	/* HELLO BAR CASE
+	todo:
+	if ($accountInformation.systemState == 3) => show hello bar error saying their account is view only // aka annoying error
+
+	*/
+
+
+</script>
+
+
+
+<div id="bbHeader" class="container-fluid p0 m0 w100">
+
+	<Notifications />
+
+	{#if menus}
+		{#if scrollY > 90}
+			<div class="hdrPh w100 p-r z1"></div>
+		{/if}
+		
+		<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} align-items-center bg-blur {scrollY < 90 ? "p-r" : "p-f sticky"} {hamburgerActive ? "hamActive" : ""}" >
+			
+			{#if $mobilesearch.search}
+				<Search autoFocus element="{$mobilesearch.searchParent}" child="{$mobilesearch.searchChild}" className="mx-3" />
+			{:else}
+				<Device type="desktop">
+					<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo c-p" on:click={()=>window.location.replace("/")} src='/ui/src/contenttheme/{$themeID}/logo-icon.svg' alt="logo" style="margin-left:15px;"></div>
+				</Device>
+				<div class="container">
+					<div class="d-flex justify-content-start gap-2 p-r">
+						<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive={hamburgerActive} menus={menus} />
+							<Device type="desktop">
+								<div class="bbMenu d-flex gap-4 p-r align-items-center">
+									<!-- MENUS-->
+									<a href="/wallets">Dashboard</a>
+									{#if menus["Pay Bills"] || menus["Transfer Funds"] || menus["Invoices"] || menus["Withdraw To Bank"] || menus["Send Wire Transfer"]}
+										<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
+									{/if}
+									{#if menus["Onetime Deposit"]}
+										<a href="{menus["Onetime Deposit"]}">Deposit</a>
+									{/if}
+									{#if menus["Recipients"]}
+										<a href="{menus["Recipients"]}">Recipients</a>
+									{/if}
+									{#if menus["Accounts"]}
+										<a href="{menus["Accounts"]}">Accounts</a>
+									{/if}
+									{#if menus["Gift Cards"]}
+										<a href="{menus["Gift Cards"]}">Gift Cards</a>
+									{/if}
+									{#if menus["New Customer"] || menus["Compliance"] || menus["Reserves"] || menus["Exchanges"] || menus["Blocked IPs"] || menus["Reports"] || menus["Cashflow"]}
+										<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "backoffice"} data-id="backoffice">Backoffice</a>
+									{/if}
+
+									<!-- SUB MENUS-->
+									{#if showSubMenu}
+										<div use:subMenuEnter in:fly={{y:30, duration:300, easing:quintOut}} on:mouseenter={subMenuEnter} on:mouseleave={subMenuLeave} class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start" style="left:{subPositionLeft}px">
+											{#if subID == "payments"}
+												{#if menus["Pay Bills"]}
+													<a href={menus["Pay Bills"]}>Pay</a>
+												{/if}
+												{#if menus["Transfer Funds"]}
+													<a href={menus["Transfer Funds"]}>Transfer</a>
+												{/if}
+												{#if menus["Invoices"]}
+													<a href={menus["Invoices"]}>Invoices</a>
+												{/if}
+												{#if menus["Withdraw To Bank"]}
+													<a href={menus["Withdraw To Bank"]}>Withdraw to Bank</a>
+												{/if}
+												{#if menus["Send Wire Transfer"]}
+													<a href={menus["Send Wire Transfer"]}>Send Wire</a>
+												{/if}
+											{/if}
+											<!-- {#if subID == "deposit"}
+												<a href={menus["Onetime Deposit"]}>Onetime Deposit</a>
+												<a href={menus["Recurring Deposits"]}>Recurring Deposits</a>
+											{/if} -->
+											{#if subID == "backoffice"}
+												<div class="row g-5">
+													<div class="col-6">
+														<Label text="System"/>
+														{#if menus["New Customer"]}
+															<a href={menus["New Customer"]}>New Customer</a>
+														{/if}
+														{#if menus["Compliance"]}
+															<a href={menus["Compliance"]}>Compliance</a>
+														{/if}
+														{#if menus["Reserves"]}
+															<a href={menus["Reserves"]}>Reserves</a>
+														{/if}
+														{#if menus["Exchanges"]}
+															<a href={menus["Exchanges"]}>Exchanges</a>
+														{/if}
+														{#if menus["Blocked IPs"]}
+															<a href={menus["Blocked IPs"]}>Blocked IPs</a>
+														{/if}
+														{#if menus["Reports"]}
+															<a href={menus["Reports"]}>Reports</a>
+														{/if}
+													</div>
+													<div class="col-6">
+														<Label text="Operation"/>
+														{#if menus["Cashflow"]}
+															<a href={menus["Cashflow"]}>Cashflow</a>
+														{/if}
+													</div>
+												</div>
+											{/if}
+										</div>
+									{/if}
+
+								</div>
+							</Device>
+							<Device type="mobile">
+								<div class="flex-1 align-items-center justify-content-center d-flex" on:click={()=>window.location.replace("/")}><img class="bbLogo" src='/ui/src/contenttheme/{$themeID}/logo-icon.svg' alt="logo"></div>
+							</Device>
+							<Device type="desktop">
+								<div class="bbUser ms-auto" >
+									<CompanySwitch deviceType={$device}/>
+								</div>
+							</Device>
+							<!-- <Device type="desktop">
+							</Device> -->
+					</div>
+				</div>
+			{/if}
+			<div class="flex-1"></div>
+		</header>
+	{/if}
+</div>
+
+<svelte:window bind:scrollY={scrollY} />
+
+<style>
+	#bbHeader header {border-bottom:1px solid var(--border-color-light); padding:12px 0; z-index: 100; transition:padding 0.3s ease; height:65px;}
+	#bbHeader header.sticky {padding:5px 0; height:auto; top:0;}
+	#bbHeader header.hamActive {z-index: 505 !important;}
+	.hdrPh {height: 65px;}
+	.bbLogo {display:block; max-width:50px; max-height:28px; width:100%;}
+	#bbHeader header.sticky .bbLogo {max-height:26px;}
+
+	:global(body.ham .topNotice) {display:none !important;}
+
+	.bbMenu a { font-weight: 600; color:var(--text-color); text-decoration: none !important; white-space: nowrap; word-break:keep-all;}
+	.bbMenu > a {font-size:14px;position:relative;}
+	.bbMenu > a[data-id] {margin-right:25px;}
+	.bbMenu > a[data-id]:after {content:""; position:absolute; top:calc(50% - 6px); right:-22px; display:block; width:12px; height:12px; transition:all 0.2s ease; background-color: var(--text-color); -webkit-mask-image: url(/ui/src/content/icons/arrow-down.svg);mask-image: url(/ui/src/content/icons/arrow-down.svg);}
+	.bbMenu > a[data-id]:hover:after, .bbMenu > a[data-id].active:after {background-color: var(--link-color); transform:rotate(180deg);}
+	#bbHeader header.sticky .bbMenu > a {font-size: 14px;}
+	.bbMenu a:hover, .bbMenu a.active {color:var(--link-color);}
+
+	.bbSubMenu {margin-top:40px; transition:left 0.15s ease; min-width:150px;}
+	.bbSubMenu a {display:block; padding:5px; white-space: nowrap; word-break:keep-all;}
+
+	@media only screen and (max-width: 991px) {
+		#bbHeader header {min-height:65px;}
+		:global(#thdr) {height:65px;}
+        :global(body.contextOpen #bbHeader header, body.sheetOpen #bbHeader header ) {z-index: 10 !important;}
+    }
+
+</style>

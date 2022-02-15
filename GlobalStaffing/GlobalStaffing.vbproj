@@ -1639,6 +1639,11 @@
     <Content Include="ui\src\components\elements\SectionReveal.svelte" />
     <Content Include="ui\src\components\elements\ToggleButton.svelte" />
     <Content Include="ui\src\components\Accounts\Wizard.svelte" />
+    <Content Include="ui\ionic\src\components\Header\CompanySwitch.svelte" />
+    <Content Include="ui\ionic\src\components\Header\CustomersList.svelte" />
+    <Content Include="ui\ionic\src\components\Header\Hamburger.svelte" />
+    <Content Include="ui\ionic\src\components\Header\Header.svelte" />
+    <Content Include="ui\ionic\src\components\Header\Notifications.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
