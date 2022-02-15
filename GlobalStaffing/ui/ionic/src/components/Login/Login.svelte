@@ -1,15 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import {scale} from 'svelte/transition';
-
-	import {userLogoff, Login, LoginInterface, loginScreen, loginState, loadState, handleInvite} from '../../../../src/components/Login/services';
+	import {forceuserLogoff, handleInvite, Login, LoginInterface, loadState, loginScreen, loginState,  userLogoff} from '../../../../src/components/Login/services';
 	import {Button, Dropdown, Input, Label, Link, ModalHandler, Search, SvgIcon} from '../../../../src/services/elements';
-	import {src, removeURLQuery} from '../../../../src/services/utilities/general'
+	import {removeURLQuery, src} from '../../../../src/services/utilities/general'
 	import _ from '../../../../src/services/utilities/languages';
+	import {Regex} from '../../../../src/services/utilities/regex';
 	import {accountInformation, themeID} from '../../../../src/services/utilities/stores';
 	import {ModalCreate} from '../../../../src/components/modals/modalHandler';
 	import TwoFactorVerifyModal from '../modals/TwoFactorVerifyModal.svelte';
-
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
 
@@ -28,15 +27,17 @@
 
 		/* LOAD STATES */
 		
-		if ($accountInformation.loginStatus === 200 && registerQuery.indexOf("permission=0") > -1) {
-			core.waitingUI();
-			userLogoff(false,false);
-			modalCreate.modalType = "Error";
-			modalCreate.modalTitle = "No Permissions To Access Account";
-			modalCreate.modalOpen = true;
-			modalCreate.create();
-			loadState(registerQuery)
-			return;
+		if ($accountInformation.loginStatus === 200) {
+			if (registerQuery.indexOf("permission=0") > -1) {
+				core.waitingUI();
+				userLogoff(false,false);
+				modalCreate.modalType = "Error";
+				modalCreate.modalTitle = "No Permissions To Access Account";
+				modalCreate.modalOpen = true;
+				modalCreate.create();
+				loadState(registerQuery)
+				return;
+			}
 		}
 
 		if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc) {
@@ -109,7 +110,7 @@
 							</div>
 						</div>
 					</div>
-					<Link text={_.GetLabel("cancel")} kind="white" className="loginNote AlignCenter" onClick={()=>userLogoff()} />
+					<Link text={_.GetLabel("cancel")} kind="white" className="loginNote AlignCenter" onClick={()=>forceuserLogoff()} />
 				</div>
 			{/if}
 
@@ -128,7 +129,7 @@
 						<!-- NORMAL LOGIN SCREEN -->
 						{#if !$accountInformation.isLoggedIn}
 							<div class="w100">
-								<Input required="silent" placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
+								<Input required="silent" rejectPattern={Regex.Email()} placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
 								<Input required="silent" type="password" placeholder="Password" componentClass="btl0 btr0" bind:value={core.pass} size="xl" onKeyUp={(e)=> {e.key == "Enter" ? ()=>core.userLogin() : undefined} } />
 								<p class="loginNote">Never share your login credentials with anyone else.</p>
 								<Button text={_.GetLabel("login")} validate="_login" kind="primary" size="xl" className="w100" onClick={()=>core.userLogin()} />
@@ -138,7 +139,7 @@
 							<!-- <Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
 							<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
 						{:else}
-							<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={()=>userLogoff()} />
+							<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={()=>forceuserLogoff()} />
 							<!-- <Button text="Switch" kind="primary" size="lg" className="w100" onClick={switchUser} /> -->
 						{/if}
 					{/if}
@@ -251,7 +252,7 @@
 					{/if}
 				</div>
 				<div class="w100 p20">
-					<Button text="Logoff" kind="default" className="btn-w1 AlignCenter" onClick={()=>userLogoff()} />
+					<Button text="Logoff" kind="default" className="btn-w1 AlignCenter" onClick={()=>forceuserLogoff()} />
 				</div>
 			</div>
 			{/if}
@@ -317,10 +318,10 @@
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
 			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{$LoginInterface.screens.kyc && !$LoginInterface.states.kyc_complete ? "start" : "center"}">
 				{#if $LoginInterface.screens.register}
-					<Register query={registerQuery} on:reject={()=>userLogoff()} on:success={()=>{loginState("login"); loginScreen("login")}} />
+					<Register query={registerQuery} on:reject={()=>forceuserLogoff()} on:success={()=>{loginState("login"); loginScreen("login")}} />
 				{/if}
 				{#if $LoginInterface.screens.kyc}
-					<KYC data={$LoginInterface.objects.loginObj} on:logout={()=>userLogoff()} on:complete={()=>loginState("kyc_complete")} />
+					<KYC data={$LoginInterface.objects.loginObj} on:logout={()=>forceuserLogoff()} on:complete={()=>loginState("kyc_complete")} />
 				{/if}
 				{#if !$LoginInterface.states.kyc_complete}
 					<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={()=>window.location.replace("/login")} />
@@ -329,7 +330,7 @@
 		</div>
 	{/if}
 	<div class="altBg_w">
-		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{src}/ContentTheme/{$themeID}/altStyle-1.jpg');"></div>
+		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{$themeID}/altStyle-1.jpg');"></div>
 	</div>
 </main>
 
@@ -395,4 +396,3 @@
 	
 
 </style>
-
