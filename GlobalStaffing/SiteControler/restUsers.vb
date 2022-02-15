@@ -5,7 +5,7 @@ Imports System.Xml.Serialization
 Imports VaultClient
 
 Public Class restUsers
-    Const captchaAttempts As Integer = 1
+    Public Const captchaAttempts As Integer = 1
     Const forceRegistation As String = "EtkjEzD3nTOL8q"
 
     Public Shared Function Login(Request As HttpRequestMessage, req As LoginInput) As HttpResponseMessage

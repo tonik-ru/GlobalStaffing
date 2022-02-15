@@ -181,6 +181,11 @@ Public Class restCommon
             End If
 
             output.isSuperUser = U.SuperUser
+        Else
+            Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(SessionBasket.CurrentVisitor.IPAddress)
+            If attempts.Count > restUsers.captchaAttempts Then
+                output.captchaNeeded = True
+            End If
         End If
 
         Select Case output.currency
