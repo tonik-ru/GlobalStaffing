@@ -16,21 +16,19 @@
   export let isRange : boolean = true;
   export let label : string = '';
   export let className : string = '';
+  export let componentClass : string = '';
   export let startDate = null, endDate = null;
+  export let yearAddition : number = 0;
+  export let size : string = "lg"; //lg
 
   let ref = null;
-  
+  let currentYear = new Date().getFullYear();
+
   let _ranges : object = {
         singleMode: false,
         numberOfMonths: 2,
         numberOfColumns: 2,
         resetButton: true,
-        autoApply: true,
-        dropdowns: {
-          "maxYear": 2030,
-          "years": true,
-          "months": true,
-        } 
       };
 
   onMount(() => {
@@ -42,10 +40,17 @@
       // removing left side ranges for mobile
       if($device.mobile || !isRange) range = '';
 
-      const picker = new Litepicker({ 
+	  const picker = new Litepicker({ 
         element: document.getElementById('litepicker'),
         format: "MM/DD/YYYY",
         plugins: ['mobilefriendly', range ],
+		autoApply: true,
+        dropdowns: {
+		  "minYear": 1970,
+          "maxYear": currentYear + yearAddition,
+          "years": true,
+          "months": true,
+        },
         setup: (picker) => {
         picker.on('selected', (date1, date2) => {          
             startDate = date1;
@@ -75,7 +80,8 @@
   {#if label}
     <Label text={label}/>
   {/if}
-  <Input bind:this={ref} type="daterange" id="litepicker" {...$$restProps} />
+  <!-- <Input bind:this={ref} type="daterange" id="litepicker" {...$$restProps} /> -->
+  <input class="form-control {componentClass} {size}" bind:this={ref} type="daterange" id="litepicker" {...$$restProps} />
 </div>
 
 <style>
