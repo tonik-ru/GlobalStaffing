@@ -21,7 +21,7 @@ const handleClick = () => {
     active = !active;
     hamburgerActive = active;
     if (active) {
-        import('./../elements/Modal.svelte').then(component => {
+        import('../../../../src/components/elements/Modal.svelte').then(component => {
             modalComponent = component.default;
         });
         if (body) body.classList.add("ham");

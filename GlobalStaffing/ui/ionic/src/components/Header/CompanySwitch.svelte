@@ -54,7 +54,7 @@
 	}
 
     const mobileSwitchScreen = async () => {
-        switchComponent = (await import('../modals/PageEmpty.svelte')).default;
+        switchComponent = (await import('../../../../src/components/modals/PageEmpty.svelte')).default;
         modalOpen = true;
     }
 
