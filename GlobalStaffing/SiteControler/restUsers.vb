@@ -2056,6 +2056,15 @@ Public Class restUsers
                 output.question = (Questions = eAuthenticateRequest.Force)
                 output.pass = (Password = eAuthenticateRequest.Force)
 
+                If output.question Then
+                    Dim list As List(Of DataItem) = ActiveUser.SecretQuestions
+                    Dim outputList As New List(Of String)
+
+                    outputList.Add(SessionBasket.SecretQuestions(1).FirstOrDefault(Function(x) x.Key = list(0).ID).Value)
+                    outputList.Add(SessionBasket.SecretQuestions(2).FirstOrDefault(Function(x) x.Key = list(1).ID).Value)
+                    outputList.Add(SessionBasket.SecretQuestions(3).FirstOrDefault(Function(x) x.Key = list(2).ID).Value)
+                    output.questionList = outputList
+                End If
             Else
 
                 If Pin = eAuthenticateRequest.Force Then '"2fa-pin" 

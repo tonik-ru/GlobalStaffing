@@ -7,6 +7,7 @@
     Public Property email As Boolean
     Public Property question As Boolean
     Public Property pass As Boolean
+    Public Property questionList As List(Of String)
 
     Public Property eventID As Integer
     Public Property success As Boolean
