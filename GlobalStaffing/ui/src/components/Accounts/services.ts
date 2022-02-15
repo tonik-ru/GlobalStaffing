@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore } from '../../services/utilities/stores'
+import { UpdateStore, accounts } from '../../services/utilities/stores';
 
 const updateStore = new UpdateStore;
 
@@ -9,7 +9,7 @@ const AccountsMethods = {
     account: {
         createType: 1, // used on UI to determine what account type is being created
         type: 2,
-        name: "",
+        name: "test",
         asset: undefined,
         id: -1,
         status: 2,
@@ -21,7 +21,8 @@ const AccountsMethods = {
         forwardID:undefined
     },
     objects: {
-        availableNetworks: undefined
+        availableNetworks: undefined,
+        existingWallets : []
     }
 }
 export const AccountsInterface = writable(clone(AccountsMethods));
@@ -61,11 +62,28 @@ export class Accounts {
             
     }
 
-    resetWizard = () => {
-        const _AccountsInterface = clone(AccountsMethods);
+    listWallets = () => {
+        const _accounts = get(accounts);
+        let wallets = [];
+        for (let wallet of _accounts.accounts) {
+            if (wallet.type == 2) wallets.push(wallet);
+        }
         updateStore.store = AccountsInterface;
-        updateStore.value = _AccountsInterface;
+        updateStore.object = "objects";
+        updateStore.key = "existingWallets";
+        updateStore.value = wallets;
         updateStore.update();
+        return wallets;
+    }
+
+    resetWizard = async () => {
+        const _AccountsMethods = clone(AccountsMethods);
+        updateStore.store = AccountsInterface;
+        updateStore.value = _AccountsMethods;
+        updateStore.update();
+        
+        let test = get(AccountsInterface)
+        console.log(test)
     }
 
 }

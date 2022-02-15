@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
-	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip} from "../../services/elements";
+	import { onDestroy } from "svelte";
+	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip, Button} from "../../services/elements";
   import {publicTokens} from '../../services/utilities/stores';
   import {Accounts,AccountsInterface} from './services'
 
@@ -10,10 +10,9 @@
 	const accounts = new Accounts;
 
 	onDestroy(()=> {
-    accounts.resetWizard();
-  });
+		accounts.resetWizard();
+	});
 
-	console.log($publicTokens)
 </script>
 
 <svelte:component
@@ -46,36 +45,59 @@
         ]}
       />
     </div>
+
 	{#if $AccountsInterface.account.type == 2}
 		<div class="col-12">
-		<Dropdown required label="New Wallet or Attach Existing?" items={[
-			{text: "Create New Wallet", value:"1"},
-			{text: "Attach Existing Wallet", value:"2"},
-		]} bind:selectedValue={$AccountsInterface.account.createType} />
+			<Dropdown required label="New Wallet or Attach Existing?" items={[
+				{text: "Create New Wallet", value:1},
+				{text: "Attach Existing Wallet", value:2}
+			]} bind:selectedValue={$AccountsInterface.account.createType} on:select={()=>accounts.listWallets()} />
 		</div>
 	{/if}
+
+		<!-- ATTACH EXISTING WALLET -->
+	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.account.createType == 2 }
+		{#if $AccountsInterface.objects.existingWallets.length > 0}
+			<div class="col-9 w100">
+				<div class="d-flex flex-row gap-2 align-content-end">
+					<div class="flex-1">
+						<Dropdown search required label="Existing Wallet to Attach" items={$AccountsInterface.objects.existingWallets} itemsConstructor="text:name,value:id"  />
+					</div>
+					<div class="flex-3 d-flex align-items-end">
+						<Button text="Import Wallet" size="lg" kind="default" />
+					</div>
+				</div>
+			</div>
+		{/if}
+	{/if}
+
     <div class="col-12">
-		<Input label="Name" required />
+			<Input label="Name" bind:value={$AccountsInterface.account.name} required />
     </div>
+
+	<!-- ONLY IF NEW WALLET -->
 	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.account.createType == 1 }
 		<div class="col-12">
-		<Dropdown coins required placeholder="Select Asset" label="Coin" items={$publicTokens} itemsConstructor="text:coinCode,value:coinCode" bind:selectedValue={$AccountsInterface.account.asset} on:select={()=>accounts.availableNetwork($AccountsInterface.account.asset)} />
+			<Dropdown coins search required placeholder="Select Asset" label="Coin" items={$publicTokens} itemsConstructor="text:coinCode,value:coinCode" bind:selectedValue={$AccountsInterface.account.asset} on:select={()=>accounts.availableNetwork($AccountsInterface.account.asset)} />
 		</div>
 
 		{#if $AccountsInterface.objects.availableNetworks && $AccountsInterface.objects.availableNetworks.length > 0}
 			<div class="col-12">
-			<ToggleButton
-				label="Network"
-				required
-				items={$AccountsInterface.objects.availableNetworks}
-			/>
+				<ToggleButton
+					label="Network"
+					required
+					items={$AccountsInterface.objects.availableNetworks}
+				/>
 			</div>
 		{/if}
+	{/if}
 
-		<div class="col-12">
-			<ToggleSwitch label="Pin on Dashboard" className="mt-2" bind:checked={$AccountsInterface.account.favorite} />
-		</div>
+	<div class="col-12">
+		<ToggleSwitch label="Pin on Dashboard" className="mt-2" bind:checked={$AccountsInterface.account.favorite} />
+	</div>
 
+	<!-- ONLY IF NEW WALLET -->
+	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.account.createType == 1 }
 		<SectionReveal>
 			
 			<div class="row g-3">
@@ -113,5 +135,6 @@
 		</SectionReveal>
 
 	{/if}
+	
   </div>
 </svelte:component>

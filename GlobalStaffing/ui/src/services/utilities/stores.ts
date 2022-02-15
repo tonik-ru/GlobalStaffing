@@ -66,7 +66,7 @@ class StoreObject {
     value: any; // value for selected object/key OR whole object
 }
 export class UpdateStore extends StoreObject {
-	update = () => {
+    update = () => {
 		if (this.store != undefined) {
             this.store.update(value => {
                 if (this.object) {
@@ -78,6 +78,10 @@ export class UpdateStore extends StoreObject {
                 } else {
                     value = this.value;
                 }
+                this.store = undefined;
+                this.object = undefined;
+                this.key = undefined;
+                this.value = undefined;
                 return value;
 			});
 		}
