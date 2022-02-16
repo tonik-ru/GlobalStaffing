@@ -304,7 +304,7 @@ export class UserSettings {
             if (response.ok) {
                 let res = await response.json();
 
-                if (!res.authentication.success) {
+                if (res.authentication && !res.authentication.success) {
                     _SettingsInterface.data.authentication = res.authentication;
                     _SettingsInterface.states.authenticate = true;
                 } else {

@@ -9,8 +9,10 @@
 
 	let authentication:any = {};
 	let message = 'Please enter ';
+	let answers = {};
 
 	const handleAuthReturn = ()=> {
+		authentication = {...authentication, ...answers};
         data = authentication;
         dispatch("submit");
     }
@@ -42,6 +44,18 @@
       <SvgIcon icon="/app/2fa-icon.svg" size="md" className="mb-2" />
       <h2>Authentication Needed</h2>
 	  <p>{message || ''}</p>
+	  <hr>
+	  {#if data.question }
+		{#if data.questionList}
+			{#each data.questionList as question,index}
+				<div class="mb-2">
+					<p>{question}</p>
+					<Input type="text" placeholder="Answer" autocomplete="off" bind:value={answers['a'+(index+1)]} componentClass=" s__2 mx-auto text-center border-round mb-2" />
+				</div>
+			{/each}
+		{/if}
+      {/if}
+	  <hr>
       {#if data.twoFA}
         <Input type="text" placeholder="Enter Token" autocomplete="off" bind:value={authentication.twoFA} componentClass=" s__2 mx-auto text-center border-round mb-2" />
       {/if}
@@ -60,10 +74,6 @@
 	  {#if data.pass }
 		<Input type="password" placeholder="Password" autocomplete="off" bind:value={authentication.pass} componentClass=" s__2 mx-auto text-center border-round mb-2" />
 	  {/if}
-
-	  {#if data.question }
-        <p>Question Auth</p>
-      {/if}
 
     </div>
  
