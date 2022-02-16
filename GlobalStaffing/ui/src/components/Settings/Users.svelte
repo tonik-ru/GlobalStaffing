@@ -109,7 +109,7 @@
                   {text: "Edit", onClick: () => userSettings.openUser(2,user) },
                   {text: "Restrict Payees", onClick: () => userSettings.getUserProfiles(user) },
                   {text: "Change Password", onClick: () => changePassword(user) },
-                  {text: "Reset 2FA", onClick: () => userSettings.reset2FA(user.id)  },
+                  {text: "Reset 2FA", onClick: () => userSettings.reset2FA(user)  },
                   {text: "Remove From Here", class: "text-danger" },
                   {text: "Remove From All",  class: "text-danger" },
                 ]} />

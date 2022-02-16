@@ -291,9 +291,9 @@ export class UserSettings {
     }
 
     saveUser = async (modalName) => {
-        
+		const _SettingsInterface = get(SettingsInterface);
         if (modalName == "EditUserModal" || modalName == "inviteUserModal") {
-            const _SettingsInterface = get(SettingsInterface);
+   
             _SettingsInterface.data.userData.status = modalName == "EditUserModal" ? 3 : 2; 
             if (modalName == "inviteUserModal") _SettingsInterface.data.userData.id = -1;
 			
@@ -316,7 +316,11 @@ export class UserSettings {
                 }
                 _updateStore(_SettingsInterface);
             }
+
         }
+		if(modalName == 'Reset2FA'){
+			this.reset2FA(_SettingsInterface.data.userData);
+		}
     }
 
     modalClose = (auth) => {
@@ -324,6 +328,7 @@ export class UserSettings {
 		if(auth){			
 			_SettingsInterface.states.authenticate = false;	
 			_SettingsInterface.data.authentication = clone(SettingsMethods.data.authentication);
+			
 		}else{
 			_SettingsInterface.modal = clone(SettingsMethods.modal);
 		}
@@ -393,11 +398,14 @@ export class UserSettings {
         }
     }
 
-    reset2FA = async (id='-1') => {
+    reset2FA = async (user = null) => {
 		const _SettingsInterface = get(SettingsInterface);
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
-            
-        const response = await fetch.POSTJSON("reset2fa", {userID: id, authentication: userAuth })
+		
+		if(user == null){ user.id = '-1'; }
+		else { _SettingsInterface.data.userData = user; }
+
+        const response = await fetch.POSTJSON("reset2fa", {userID: user.id, authentication: userAuth })
         if(response.ok) {
 			let res = await response.json();
 			
@@ -405,12 +413,15 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.open = true;
-				// _SettingsInterface.modal.name = 
+				
+				_SettingsInterface.modal.name = 'Reset2FA' 
 				
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
+				_SettingsInterface.states.saveSuccess = true;
+				
 			}
 			_updateStore(_SettingsInterface);
 

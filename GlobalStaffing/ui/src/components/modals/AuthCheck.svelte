@@ -53,9 +53,10 @@
 					<Input type="text" placeholder="Answer" autocomplete="off" bind:value={answers['a'+(index+1)]} componentClass=" s__2 mx-auto text-center border-round mb-2" />
 				</div>
 			{/each}
+			<hr>
 		{/if}
       {/if}
-	  <hr>
+	  
       {#if data.twoFA}
         <Input type="text" placeholder="Enter Token" autocomplete="off" bind:value={authentication.twoFA} componentClass=" s__2 mx-auto text-center border-round mb-2" />
       {/if}
