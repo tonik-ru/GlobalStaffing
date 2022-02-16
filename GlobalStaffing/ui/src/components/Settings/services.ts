@@ -381,13 +381,11 @@ export class UserSettings {
         const response = await fetch.POSTJSON("SaveUser", {user, authentication: userAuth });
         if(response.ok) {
         	let res = await response.json();
-        	// have issue for validating token and return them.
 			if(!res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.open = true;
-			} else {
-				
+			} else {				
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
@@ -501,32 +499,6 @@ export class UserSettings {
 
     }
     
-    inviteUser = async (userData) => {
-        delete userData.id;
-        userData.status = '2'; // status for new added user
-        userData.InviteID = '-1'; // for new added user
-
-        console.log({user: userData, authentication: {} })
-        const _SettingsInterface = get(SettingsInterface);
-        const response = await fetch.POSTJSON("saveUser", {user: userData, authentication: {} })
-
-        if(response.ok) {
-			_SettingsInterface.states.userInvite = true;
-			_updateStore(_SettingsInterface);
-			// updateStore.store = SettingsInterface;
-			// updateStore.value = _SettingsInterface;
-			// updateStore.update();
-        }
-    }
-
-    invalidateDevice = async () => {
-        const response = await fetch.POSTJSON("usersInvalidateDevice", {})
-        if(response.ok) {
-        let res = await response.json();
-        console.log(res)
-        }    
-    }
-
     getUserProfiles = async (user) => {
         const _SettingsInterface = get(SettingsInterface);
 
@@ -570,7 +542,6 @@ export class Approvals {
 
 	}
 
-
 }
 
 export class Billing {
@@ -584,10 +555,6 @@ export class Billing {
       _SettingsInterface.data.transactionFees = res.terms;
       _SettingsInterface.data.transactions = res.transactions;
 	  _updateStore(_SettingsInterface);
-
-    //   updateStore.store = SettingsInterface;
-    //   updateStore.value = _SettingsInterface;
-    //   updateStore.update();
     }
     
   }
@@ -600,9 +567,6 @@ export class Billing {
       let res = await response;
       _SettingsInterface.states.saveReplenish = true;
 	  _updateStore(_SettingsInterface);
-    //   updateStore.store = SettingsInterface;
-    //   updateStore.value = _SettingsInterface;
-    //   updateStore.update();
     }
 
   }
