@@ -89,7 +89,7 @@
     this={PageEmpty}
     open={open}
     data={data}
-    width=1000
+    width=850
     kind="crystal"
     centerAlign={data.nfts && data.nfts.length > 0 ? false : true}
     hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
@@ -100,7 +100,7 @@
         <div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
             <div class="d-flex i-vc justify-content-between gap-1 w100">
                 <div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-                    {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector" && !data.nftStore}
+                    {#if data.typeAccount != "debitcard" && data.typeAccount != "bankconnector" && data.typeAccount != "apiconnector" && !data.nftStore}
                         <div class="d-flex flex-column align-items-center {$device.desktop ? "bg-white p-3 b-r ss maxW_2" : "mz8"}">
                             <QR value={data.address} size="{$device.mobile ? "80" : "150"}" title="{data.name}" text="Deposit {coins.join(", ")} only!"/>
                             <span class="fs80 text-center w90">Deposit <span class="t-6">
@@ -110,16 +110,16 @@
                     {/if}
                     <div class="mw100 {$device.mobile ? "d-flex flex-column align-items-center gap-1" : "gap-1"}">
                         <Device type="desktop">
-                            <Label text="Account Information"/>
+                            <Label text="Wallet Information"/>
                         </Device>
                         <h5 class="mb-1">{data.displayName}</h5>
 
                         {#if !data.nftStore}
-                            {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                            {#if data.typeAccount != "debitcard" && data.typeAccount != "bankconnector" && data.typeAccount != "apiconnector"}
                                 <WalletAddress address={data.address} className="mb-2" />
                             {/if}
                             <span class="d-flex gap-2 align-items-center">
-                                {#if data.typeAccount == "connector"}
+                                {#if data.typeAccount == "apiconnector"}
                                     <span class="fs90 text-muted">{coins.join(", ")}</span>
                                 {:else}
                                     {#if data.coins.length > 1}
@@ -142,10 +142,10 @@
             </div>
             <div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
                 {#if !data.nftStore}
-                    {#if data.typeAccount != "connector"}
+                    {#if data.typeAccount != "apiconnector"}
                         <Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>accountActivity(data)} />
                     {/if}
-                    {#if data.typeAccount != "debitcard" && data.typeAccount != "bank" && data.typeAccount != "connector"}
+                    {#if data.typeAccount != "debitcard" && data.typeAccount != "bankconnector" && data.typeAccount != "apiconnector"}
                         {#if data.isBB}
                             <Button text="Internal Blockchain" size="md" className="btn-md-sm"  icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
                         {/if}
@@ -227,7 +227,7 @@
         {:then activities}
             <div class="recent">
                 <div class="row gx-md-5 gy-5 gx-0">
-                    <div class="col col-12 col-md-8 p-r">
+                    <div class="col col-12 p-r">
                         <Dropdown size="xs" className="wfc p-a" style="top:0; {$device.mobile ? "right:15px" : "right:25px" } ;" items={[
                             {text: "Today", value: 1},
                             {text: "3 days", value: 3},
@@ -271,11 +271,11 @@
                             </div>
                         {/if}
                     </div>
-                    <div class="col col-12 col-md-4">
+                    <!-- <div class="col col-12 col-md-4">
                         <h6 class="mb-4">Recent Payments</h6>
                         <p class="text-muted">Feature Coming Soon.</p>
                         <Button text="New Payment" size="md" icon="transaction" kind="primary round btn-w1 w100" onClick={()=>location.replace("/Pay/Bill")} />
-                    </div>
+                    </div> -->
                 </div>
             </div>
         {:catch error}

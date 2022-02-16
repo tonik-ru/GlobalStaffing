@@ -64,7 +64,7 @@
         <span class="h6 mb-2 db">Your Gas Account</span>
         <p>Prepaid gas account is used to cover gas expenses along with any fees that might occur while initiating transactions.</p>
   </Tip></span>
-  <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span>
+  <!-- <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span> -->
 
   {#if ERC20usdc && BTCusdc }
   <div class="d-flex flex-row mp0 mb-3">

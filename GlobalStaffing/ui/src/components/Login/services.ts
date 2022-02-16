@@ -448,6 +448,7 @@ export class Login {
     userLogin = async (object?) => {
 
         const _LoginInterface = get(LoginInterface);
+        const _account = get(accountInformation);
 
 		if (object) {
 			this.passObj = object;
@@ -476,15 +477,15 @@ export class Login {
 			this.passObj["lauc"] = this.lauc ? this.lauc : storage.getCookie("lauc");
 		}
 		
-		if (_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) {
+		if ((_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) || _account.captchaNeeded) {
 			const captcha = await runCaptcha();
 			this.passObj["captcha"] = captcha;
 		}
 
 		const res = await fetch.POSTJSON("usersLogin", this.passObj);
 		if (res.ok) {
-            _LoginInterface.objects.loginObj = await res.json();
-            LoginInterface.update(value => value = _LoginInterface);
+			_LoginInterface.objects.loginObj = await res.json();
+			LoginInterface.update(value => value = _LoginInterface);
 
 
 			// pass lad if received from server response, if no lad, remove it from cookies
@@ -501,21 +502,21 @@ export class Login {
 			}
 
 			// COMPANY LIST
-            if (_LoginInterface.objects.loginObj.status == 38) {
-                loginState("customers");
+			if (_LoginInterface.objects.loginObj.status == 38) {
+					loginState("customers");
 				//resetView();
 				//companyList = _LoginInterface.objects.loginObj.data;
-                _LoginInterface.objects.companyList = _LoginInterface.objects.loginObj.data;
+				_LoginInterface.objects.companyList = _LoginInterface.objects.loginObj.data;
 			}
 
 			// 2FA
 			if (_LoginInterface.objects.loginObj.status == 20) {
 				//resetView();
-                if (_LoginInterface.objects.loginObj.data && _LoginInterface.objects.loginObj.data.entryKey) { // add this when done testin:  && !loginObj.data.exists
-                    loginState("create2fa")
+				if (_LoginInterface.objects.loginObj.data && _LoginInterface.objects.loginObj.data.entryKey) { // add this when done testin:  && !loginObj.data.exists
+					loginState("create2fa")
 					//create2FA = true;
 				} else {
-                    loginState("enter2fa")
+					loginState("enter2fa")
 					//enter2FA = true;
 				}
 			}
@@ -524,20 +525,20 @@ export class Login {
 			if (_LoginInterface.objects.loginObj.status == 35) {
 				//resetView();
 				//askQuestions = true;
-                loginState("questions")
+				loginState("questions")
 			}
 
 			// RESET PASSWORD
 			if (_LoginInterface.objects.loginObj.status == 30) {
 				//switchMode("recover")
-                loginState("reset")
+				loginState("reset")
 			}
 
 			// KYC NEEDED
 			if (_LoginInterface.objects.loginObj.status == 42) {
 				//resetView();
 				//switchMode("kyc");
-                loginScreen("kyc")
+				loginScreen("kyc")
 				return;
 			}
 

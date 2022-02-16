@@ -15,11 +15,15 @@
   export let width = 40;
   export let side = "left";
   export let searchString = '';
+  export let expanded = false;
+  export let maxWidth = 250;
   
   let ref;
   let open = false;
 
-  $: if (open) {
+  if (expanded) open = true;
+
+  $: if (open && !expanded) {
       document.addEventListener('click', documentClick, true);
       if (ref) {
         ref.querySelector("input").focus();
@@ -36,7 +40,7 @@
   }
 
   const documentClick = event => {
-    if (event.target && !searchString && (!event.target.classList.contains("bbSearchMini") && !event.target.closest(".bbSearchMini"))) {
+    if (!expanded && event.target && !searchString && (!event.target.classList.contains("bbSearchMini") && !event.target.closest(".bbSearchMini"))) {
       open = false;
     }
   }
@@ -54,7 +58,7 @@
 <div style="width: 100%; display:inline-block;">
   <div bind:this={ref} class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right'? 'float-end' : ''}" class:active={open && !$mobilesearch.search} style="width:{width}px; height:{width}px;" on:click={()=>open = true}>
     {#if !$mobilesearch.search}
-      <Search isExpanded={open} bind:searchString className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
+      <Search isExpanded={open} maxWidth={maxWidth} bind:searchString className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
     {/if}
   </div>
 </div>
@@ -67,6 +71,7 @@
   :global(.bbSearchMini.mobile.active .bbSearch) {position: fixed !important; width: 100% !important;}
   :global(.bbSearchMini.active .btn-white-default) {background:var(--bg-white) !important;}
   :global(.bbSearchMini .bbSearch input.form-control) {border:none !important; background:none !important;}
+  :global(.bbSearchMini.active .bbSearch input.form-control) {padding-right:37px !important;}
   :global(.bbSearchMini .bbSearch .bbInput ) {position:relative; overflow: hidden !important; width:0px; background:none !important;}
   :global(.bbSearchMini.active .bbSearch .bbInput ) {width:100%;}
   :global(.bbSearchMini .bbSearch .searchIcon ) {margin:0 !important; z-index:10; position:absolute !important; top:0 !important; left:0 !important; transform:none !important; width:100% !important; height:100% !important; display:flex; justify-content:center; align-items: center;}

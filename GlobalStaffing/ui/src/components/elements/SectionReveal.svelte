@@ -9,10 +9,10 @@
   import {SvgIcon} from '../../services/elements';
   import { scale, fly } from 'svelte/transition';
 
-  export let text : string = 'Advanced Options';
+  export let text : string = 'Other Settings';
   export let className : string = '';
 
-  let reveal = false;
+  export let reveal = false;
 
 </script>
 
@@ -32,8 +32,6 @@
 </div>
 
 <style>
-  .BBSR_trig:after {content: ""; width:100%; height:2px; border-radius:20px; background:var(--bg-default); position:absolute; top:50%; left:0; z-index: 1;}
-  .BBSR_trig:hover:after {background: var(--bg-default-hover);}
-  .BBSR_trig > span {background: var(--bg-default); font-size:12px; padding:8px 15px;}
-  .BBSR_trig:hover > span {background: var(--bg-default-hover); font-size:12px; padding:8px 15px;}
+  .BBSR_trig > span {background: var(--bg-default); font-size:11px; padding:6px 12px;}
+  .BBSR_trig:hover > span {background: var(--bg-default-hover);}
 </style>

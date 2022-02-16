@@ -16,6 +16,10 @@
     export let componentClass = "";
     export let spread = false;
     export let label = "";
+    export let itemsConstructor = "";
+    export let coins = false;
+    let itemTextKey = "text"
+    let itemValueKey = "value";
 
     let checked = false;
 
@@ -43,7 +47,7 @@
     const initSelect = () => {
         for (let item of items) {
             if (item.selected) {
-                preselected = item.value;
+                preselected = item[itemValueKey];
                 break;
             }
         }
@@ -52,10 +56,35 @@
 
         if (!selectedValue)
             // select first item if selectedValue is undefined
-            selectedValue = items.length > 0 && items[0].value != undefined ? items[0].value : undefined; 
+            selectedValue = items.length > 0 && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined; 
+    }
+
+    const runItemsConstructor = () => {
+        if (itemsConstructor != "") {
+            let icArr = itemsConstructor.split(",");
+            for (let c of icArr) {
+                let cRepl = c.split(":")[1];
+                c = c.split(":")[0];
+                switch (c) {
+                    case "text":
+                        itemTextKey = cRepl;
+                        if (items.length > 0 && items[0][itemTextKey] == undefined) {
+                            itemTextKey = "text";
+                        }
+                        break;
+                    case "value":
+                        itemValueKey = cRepl;
+                        if (items.length > 0 && items[0][itemValueKey] == undefined) {
+                            itemValueKey = "value";
+                        }
+                        break;
+                }
+            }
+        }
     }
 
     onMount(()=> {
+        runItemsConstructor();
         initSelect();
     });
 
@@ -72,18 +101,22 @@
             aria-checked={ checked }
             {...$$restProps}>
                 {#each items as item,i}
-                    {#if item.value}
+                    {#if item[itemValueKey]}
                         <span
                             class="bbTB_b c-p d-flex flex-column align-items-center justify-content-center lh-1 {spread ? "flex-grow-1 basis-0" : ""}"
-                            class:active={selectedValue == item.value} class:icon={item.icon}
+                            class:active={selectedValue == item[itemValueKey]} class:icon={item.icon || coins}
                             class:disabled={item.disabled}
                             class:ni={item.disabled}
-                            on:click={()=>handleSelect(item.value)}
+                            on:click={()=>handleSelect(item[itemValueKey])}
                             >
-                                {#if item.icon}
+                                {#if item.icon && !coins}
                                     <SvgIcon icon={item.icon} size={item.size ? item.size : 22} className="mb-2" />
                                 {/if}
-                                <span class="lh-1">{item.text}</span>
+                                {#if coins}
+                                    <SvgIcon coinCode={item[itemValueKey]} size={14} />
+                                {:else}
+                                    <span class="lh-1">{item[itemTextKey]}</span>
+                                {/if}
                         </span>
                     {/if}
                 {/each}
@@ -93,9 +126,9 @@
 
 <style>
 
-    .bbTB_b {padding:12px; font-size:13px; font-weight: 600; border-radius: var(--border-radius); background: none; border:1px solid var(--bba-primary); color:var(--bba-primary);}
+    .bbTB_b {padding:12px; font-size:13px; font-weight: 600; border-radius: var(--border-radius); background: none; border:1px solid var(--bg-primary); color:var(--text-color);}
     .bbTB_b.icon {padding:8px 15px;}
-    .bbTB_b:not(.active):hover {background: rgba(var(--bba-primary-rgb), 0.1);}
-    .bbTB_b.active { background: var(--bba-primary); border:1px solid var(--bba-primary); color:var(--bba-primary-text);}
+    .bbTB_b:not(.active):hover {background: rgba(var(--bg-primary-rgb), 0.1);}
+    .bbTB_b.active { background: var(--bg-primary); border:1px solid var(--bg-primary); color:var(--bg-primary-text);}
 
 </style>

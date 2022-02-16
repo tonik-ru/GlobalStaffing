@@ -58,11 +58,11 @@ Public Class Account
     Public ReadOnly Property TypeName As String
         Get
             Select Case Type
-                Case 1 : Return "Checking Account"
-                Case 2 : Return "Account"
-                Case 3 : Return "Rewards Account"
-                Case 4 : Return "Bank"
-                Case 5 : Return "Connector"
+                Case 1 : Return "Primary Wallet"
+                Case 2 : Return "Wallet"
+                Case 3 : Return "Rewards Wallet"
+                Case 4 : Return "Bank Connector"
+                Case 5 : Return "API Connector"
                 Case 6 : Return "Debit Card"
                 Case Else : Return "Unknown"
             End Select

@@ -8,10 +8,12 @@ const updateStore = new UpdateStore;
 const AccountsMethods = {
     account: {
         createType: 1, // used on UI to determine what account type is being created
-        type: 2,
-        name: "test",
-        asset: undefined,
+        type: 2, // account type
+        bankID: undefined, // wallet address or < NEW > if new wallet
+        name: "", // app name
+        bankName: undefined, // coinCode
         id: -1,
+        secretKey : "", //
         status: 2,
         favorite: true,
         recreateInterval: -1,
@@ -21,8 +23,7 @@ const AccountsMethods = {
         forwardID:undefined
     },
     objects: {
-        availableNetworks: undefined,
-        existingWallets : []
+        availableNetworks: undefined
     }
 }
 export const AccountsInterface = writable(clone(AccountsMethods));
@@ -31,9 +32,9 @@ export class Accounts {
 
     create = async () => {
         const _AccountsInterface = get(AccountsInterface);
-
-
-
+        
+        
+        
         // const response = await fetch.POSTJSONSILENT("gettickets", {});
         // if (response.ok) {
             //     let tickets = await response.json();
@@ -42,6 +43,17 @@ export class Accounts {
             
             // }
             
+        }
+        
+    handleType = () => {
+        const _AccountsInterface = get(AccountsInterface);
+        
+        if (_AccountsInterface.account.type == 2 && _AccountsInterface.account.createType == 1) {
+            _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
+        }
+        updateStore.store = AccountsInterface;
+        updateStore.value = _AccountsInterface;
+        updateStore.update();
     }
         
     availableNetwork = async (coinCode) => { 
@@ -51,6 +63,7 @@ export class Accounts {
             const res = await response.json();
             let networks = [];
             for (let network of res) {
+                // add logic to put isDefault on first position
                 networks.push({text:network.network,value:network.network,description:network.title, selected:network.isDefault ? true : false})
             }
             _AccountsInterface.objects.availableNetworks = networks;
@@ -59,21 +72,28 @@ export class Accounts {
             updateStore.update();
             return networks;
         }
-            
+        
     }
+    
+    // listWallets = () => {
+    //     const _accounts = get(accounts);
+    //     let wallets = [];
+    //     for (let wallet of _accounts.accounts) {
+    //         if (wallet.type == 2) wallets.push(wallet);
+    //     }
+    //     updateStore.store = AccountsInterface;
+    //     updateStore.object = "objects";
+    //     updateStore.key = "existingWallets";
+    //     updateStore.value = wallets;
+    //     updateStore.update();
+    //     return wallets;
+    // }
+    
+    getWallet = async (key?) => {
+        let passObj = {};
+        if (key) passObj = {key: key}
+        const response = await fetch.POSTJSON("getWallet", passObj);
 
-    listWallets = () => {
-        const _accounts = get(accounts);
-        let wallets = [];
-        for (let wallet of _accounts.accounts) {
-            if (wallet.type == 2) wallets.push(wallet);
-        }
-        updateStore.store = AccountsInterface;
-        updateStore.object = "objects";
-        updateStore.key = "existingWallets";
-        updateStore.value = wallets;
-        updateStore.update();
-        return wallets;
     }
 
     resetWizard = async () => {

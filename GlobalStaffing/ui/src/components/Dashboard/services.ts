@@ -80,14 +80,14 @@ export class Accounts {
                 if (a.nftStore) {
                     a.typeName = "Storage Account"
                 }
-                if (a["typeAccount"] != "connector"  && a.coins && a.coins.length > 0) {
+                if (a["typeAccount"] != "apiconnector"  && a.coins && a.coins.length > 0) {
                     for (let c of a.coins) {
                         if (!_AccountsInterface.objects.availableAssets.includes(c["coinCode"])) {
                             _AccountsInterface.objects.availableAssets.push(c["coinCode"])
                         }
                     }
                 }
-                // if (a["typeAccount"] != "connector" && !_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
+                // if (a["typeAccount"] != "apiconnector" && !_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
                 //     _AccountsInterface.objects.availableAssets.push(a["coinCode"])
                 // }
             }
@@ -240,7 +240,7 @@ export const accountActivity = (object) => {
         // connector/exchange activity not allowed
         let t = "w";
         let id = "";
-        if (object.typeAccount == "debitcard" || object.typeAccount == "bank") {
+        if (object.typeAccount == "debitcard" || object.typeAccount == "bankconnector") {
             t = "aid";
             id = object.id;
         } else {

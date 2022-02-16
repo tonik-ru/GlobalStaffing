@@ -23,6 +23,7 @@
     export let activate = false; // will toggle active class on item when clicked
     export let single = false; // works with activate prop, it will only allow one item to be active at a time
     export let className : string = "";
+    export let contextClass : string = "";
     export let icon = "menu-dots"
     export let iconSize = "xxs"
     export let kind = "" // white
@@ -145,7 +146,7 @@
     >
     <SvgIcon icon={open ? "close" : icon} size="{open ? "xxxxxs" : iconSize}" className="ns ni"/>
     {#if open}
-    <div class="gs_cmw animated animated-fast" class:settingsPage in:ddAnimate >
+    <div class="gs_cmw animated animated-fast {contextClass}" class:settingsPage in:ddAnimate >
         {#if items.length > 0}
         {#each items as item}
             {#if item} 

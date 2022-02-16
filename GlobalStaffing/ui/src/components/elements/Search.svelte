@@ -18,6 +18,7 @@
   export let autoFocus = undefined;
   export let searchString = '';
   export let isExpanded = true; // for SearchExpand
+  export let maxWidth = undefined;
 
   let isSearching = false;
   let hasResult = [];
@@ -77,7 +78,7 @@
 
 </script>
 
-<div class="bbSearch {className}">
+<div class="bbSearch {className}" style="{maxWidth && isExpanded ? "width:"+maxWidth+"px" : ""}">
   <div class="p-r">
     <div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
       {#if isSearching}
