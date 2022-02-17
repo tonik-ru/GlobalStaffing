@@ -154,7 +154,7 @@
   {/if}
   
   <!-- these are general modals used for all user actions -->
-  {#if $SettingsInterface && $SettingsInterface.modal.open && $SettingsInterface.modal.name && $SettingsInterface.modal.name != 'Reset2FA' }
+  {#if $SettingsInterface && $SettingsInterface.modal.open && $SettingsInterface.modal.name && !['RemoveInvite', 'Reset2FA'].includes($SettingsInterface.modal.name) }
     <ModalHandler title={$SettingsInterface.modal.title} type="Modal" on:close={() => userSettings.modalClose(false) } open={true} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name) }>
       {#if ['EditUserModal', 'inviteUserModal'].includes($SettingsInterface.modal.name)}
         <EditUserModal />

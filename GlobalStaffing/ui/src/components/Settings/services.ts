@@ -395,7 +395,6 @@ export class UserSettings {
 			if(!res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
-				_SettingsInterface.modal.open = true;
 				_SettingsInterface.modal.name = "RemoveInvite";
 			} else {				
 				_SettingsInterface.data.authentication = undefined;
@@ -408,14 +407,16 @@ export class UserSettings {
         }
     }
 
-    reset2FA = async (user = null) => {
+    reset2FA = async (user?) => {
 		const _SettingsInterface = get(SettingsInterface);
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
-		
-		if(user == null){ user.id = '-1'; }
-		else { _SettingsInterface.data.userData = user; }
+		let id = user ? user.id : '-1';
 
-        const response = await fetch.POSTJSON("reset2fa", {userID: user.id, authentication: userAuth })
+		if(user && user.id){
+			_SettingsInterface.data.userData = user;
+		}
+
+        const response = await fetch.POSTJSON("reset2fa", {userID: id, authentication: userAuth })
         if(response.ok) {
 			let res = await response.json();
 			
