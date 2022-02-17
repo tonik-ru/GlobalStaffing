@@ -26,6 +26,7 @@
   actionText="Complete"
   centerAlign={false}
   on:submit={()=>accounts.create()}
+  on:open={()=>accounts.init()}
 >
   <div slot="subtitle" class="mt-2 d-flex w100 flex-column">
     <div class="d-flex i-vc justify-content-center gap-1">
@@ -110,10 +111,10 @@
 
                 {#if $AccountsInterface.ui.createType == 2}			
                     <div class="col-12 mt-4">
-                        <ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.replenish} />
+                        <ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.autoReplenish} />
                     </div>
                     <div class="col-12">
-                        <ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.proxy} />
+                        <ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.clearGas} />
                     </div>
                     <!-- <div class="col-12">
                         <ToggleSwitch label="Threat Monitor" className="mb-2" bind:checked={$AccountsInterface.account.threatMonitor} />
@@ -132,9 +133,7 @@
                 {/if}
 
                 <div class="col-12">
-                    <Dropdown label="Auto-Tranfer To" items={[
-                        {text: "Off", value:"-1"}
-                    ]} bind:selectedValue={$AccountsInterface.account.forwardID} />
+                    <Dropdown label="Auto-Tranfer To" forceDefault={[{name:"Off", id:-1}]} items={$AccountsInterface.objects.forwardToWallets} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
                 </div>
             </div>
                 

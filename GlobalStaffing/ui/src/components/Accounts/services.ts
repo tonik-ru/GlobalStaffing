@@ -21,18 +21,35 @@ const AccountsMethods = {
         status: 2,
         favorite: true,
         recreateInterval: -1,
-        replenish: false,
-        proxy: false,
+        autoReplenish: false,
+        clearGas: false,
         threatMonitor: false,
-        forwardID:undefined
+        forwardToGroupID: undefined
     },
     objects: {
-        availableNetworks: undefined
+        availableNetworks: undefined,
+        forwardToWallets : []
     }
 }
 export const AccountsInterface = writable(clone(AccountsMethods));
 
 export class Accounts {
+
+    init = async () => {
+        const _AccountsInterface = get(AccountsInterface);
+        const _accounts = get(accounts);
+
+        let wallets = [];
+        for (let account of _accounts.accounts) {
+            if (account.type == 2) wallets.push(account);
+        }
+        
+        _AccountsInterface.objects.forwardToWallets = wallets;
+
+        updateStore.store = AccountsInterface;
+        updateStore.value = _AccountsInterface;
+        updateStore.update();
+    }
 
     create = async () => {
         const _AccountsInterface = get(AccountsInterface);
@@ -42,7 +59,7 @@ export class Accounts {
             passObj.bankID = "< NEW >";
         }
 
-        const response = await fetch.POSTJSONSILENT("saveApp", passObj);
+        const response = await fetch.POSTJSONSILENT("saveApp",{data: passObj});
         if (response.ok) {
             let appResponse = await response.json();
             console.log(appResponse);
