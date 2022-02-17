@@ -24,8 +24,6 @@
     'Invoices'
   ];
   
-  let profileIds;
-
   onMount(async() => {
     await userSettings.getUsers();
   });
@@ -156,13 +154,13 @@
   {/if}
   
   <!-- these are general modals used for all user actions -->
-  {#if $SettingsInterface && $SettingsInterface.modal.open && $SettingsInterface.modal.name}
+  {#if $SettingsInterface && $SettingsInterface.modal.open && $SettingsInterface.modal.name && $SettingsInterface.modal.name != 'Reset2FA' }
     <ModalHandler title={$SettingsInterface.modal.title} type="Modal" on:close={() => userSettings.modalClose(false) } open={true} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name) }>
       {#if ['EditUserModal', 'inviteUserModal'].includes($SettingsInterface.modal.name)}
         <EditUserModal />
       {/if}
       {#if $SettingsInterface.modal.name == 'RestrictPayeesModal'}
-        <RestrictPayeesModal profiles={$SettingsInterface.data.profiles} bind:ids={profileIds} />
+        <RestrictPayeesModal profiles={$SettingsInterface.data.profiles}  />
       {/if}
       {#if $SettingsInterface.modal.name == 'PasswordChangeModal'}
         <PasswordChangeModal/>

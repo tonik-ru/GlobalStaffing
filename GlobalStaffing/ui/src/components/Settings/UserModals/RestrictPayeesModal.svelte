@@ -4,7 +4,6 @@
   import { onDestroy, onMount } from 'svelte';
 
   export let profiles:any = [];
-  export let ids:any = '';
 
   let scrollBarDOM:HTMLElement = undefined;
   onMount(() => {
@@ -23,13 +22,6 @@
           Scrollbar.destroy(scrollBarDOM);
       }
   });
-
-  $: {
-    // first check if that profile is selected
-    ids = profiles.filter(item => item.selected == true );
-    // then getting only selected profiles ids
-    ids = ids.map(item => item.id).toString();
-  }
 
 </script>
 

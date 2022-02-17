@@ -292,7 +292,8 @@ export class UserSettings {
 
     saveUser = async (modalName) => {
 		const _SettingsInterface = get(SettingsInterface);
-        if (modalName == "EditUserModal" || modalName == "inviteUserModal") {
+
+		if (modalName == "EditUserModal" || modalName == "inviteUserModal") {
    
             _SettingsInterface.data.userData.status = modalName == "EditUserModal" ? 3 : 2; 
             if (modalName == "inviteUserModal") _SettingsInterface.data.userData.id = -1;
@@ -320,6 +321,16 @@ export class UserSettings {
         }
 		if(modalName == 'Reset2FA'){
 			this.reset2FA(_SettingsInterface.data.userData);
+		}
+		if(modalName == 'RemoveInvite'){
+			this.removeInvite(_SettingsInterface.data.userData);
+		}
+		if(modalName == 'RestrictPayeesModal'){
+			let ids;
+			ids = _SettingsInterface.data.profiles.filter(item => item.selected == true );
+			ids = ids.map(item => item.id).toString();
+			this.saveUserProfiles(ids);
+			// console.log(ids)
 		}
     }
 
@@ -385,12 +396,13 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.open = true;
+				_SettingsInterface.modal.name = "RemoveInvite";
 			} else {				
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
-
 				_SettingsInterface.states.userRemoved = true;
+				_SettingsInterface.states.saveSuccess = true;
 			}
 			_updateStore(_SettingsInterface);
         }
@@ -502,6 +514,8 @@ export class UserSettings {
     getUserProfiles = async (user) => {
         const _SettingsInterface = get(SettingsInterface);
 
+		_SettingsInterface.data.userData = user;
+
         const response = await fetch.POST("getUserProfiles", user.id )
         if(response.ok) {
 			let res = await response.json();
@@ -514,14 +528,16 @@ export class UserSettings {
         }
     }
 
-    saveUserProfiles = async (userID, ids) => {
+    saveUserProfiles = async (ids) => {
         const _SettingsInterface = get(SettingsInterface);
+		let userID = _SettingsInterface.data.userData.id;
 
         const response = await fetch.POST("saveUserProfiles", {userID, ids})
         if(response.ok) {
 			_SettingsInterface.states.payeesRestrict = true;
 			_updateStore(_SettingsInterface);
         }
+		console.log(ids);
     }
 
 }
