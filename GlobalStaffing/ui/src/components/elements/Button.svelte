@@ -4,6 +4,7 @@
     import { createEventDispatcher } from 'svelte';
 	
 	export let text: any = "";
+	export let disabled: boolean = false;
     export let onClick: any = [];
     export let postURL : string = ""; // API URL where to submit serialized string after validating included form elements // checks automatically
     export let postForm : string = ""; // Either class name or ID to identify parent element of form elements // parses and validates automatically // if empty, logic will try to get it automatically for general cases
@@ -197,6 +198,7 @@
 </script>
 <button
     class="btn btn-{kind}{size!="" ? " btn-"+size : ""}{className != "" ? " " + className : ""}{text==""?" iconOnly":""}"
+    class:disabled={disabled}
     on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
     on:click|preventDefault={postFunction}
     on:click|preventDefault={clipboard!=""? ()=>handleClipboard() : undefined}

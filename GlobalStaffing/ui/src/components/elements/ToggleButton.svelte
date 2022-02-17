@@ -8,7 +8,6 @@
     
     import { beforeUpdate, createEventDispatcher, onMount } from 'svelte';
     import {SvgIcon, Label} from '../../services/elements'
-
     export let items:any = []; // text, value, onClick
     export let required = false;
     export let selectedValue = undefined;
@@ -28,6 +27,8 @@
     const handleSelect = (value) => {
         selectedValue = value;
         checked = selectedValue ? true : false;
+
+        if (checked) dispatch("select");
     }
 
     let preselected = undefined;
@@ -57,6 +58,8 @@
         if (!selectedValue)
             // select first item if selectedValue is undefined
             selectedValue = items.length > 0 && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined; 
+
+        if (selectedValue) dispatch("select");
     }
 
     const runItemsConstructor = () => {
@@ -104,7 +107,7 @@
                     {#if item[itemValueKey]}
                         <span
                             class="bbTB_b c-p d-flex flex-column align-items-center justify-content-center lh-1 {spread ? "flex-grow-1 basis-0" : ""}"
-                            class:active={selectedValue == item[itemValueKey]} class:icon={item.icon || coins}
+                            class:active={selectedValue == item[itemValueKey]} class:icon={item.icon}
                             class:disabled={item.disabled}
                             class:ni={item.disabled}
                             on:click={()=>handleSelect(item[itemValueKey])}

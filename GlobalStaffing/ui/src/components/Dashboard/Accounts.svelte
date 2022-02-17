@@ -13,11 +13,13 @@
     let core = new Accounts;
 	let _sortable;
 
-    onMount(()=> {
-        core.getAccounts();
+    let largeList = false;
+
+    onMount(async ()=> {
+        await core.getAccounts();
 
         try {
-            if ($AccountsInterface && $AccountsInterface.objects.accounts.length > 11) {
+            if ($AccountsInterface && $AccountsInterface.objects.accounts.length > 10) {
                 largeList = true;
             }
         } catch (e) {console.log(e)}
@@ -47,7 +49,7 @@
         window["redirectStorage"]("/Accounts", "editAcc", type + object.id);
     }
 
-    let largeList = false;
+    
 
     /* ---------- FILTERS ---------- */
     let hideEmpty = false;
@@ -402,7 +404,7 @@
                     <Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? "active": ""}" icon="minimize" iconSize="xxs" onClick={()=>accountSmallList = !accountSmallList} />
                 {/if}        
                 
-                <!-- <Button kind="primary" className="p0 br-100 dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Account" onClick={handleNewAccount} /> -->
+                <Button kind="primary" className="p0 br-100 dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Wallet/Connector" onClick={handleNewAccount} />
             </div>
             
             <Device type="mobile">
@@ -489,7 +491,7 @@
                                                 {#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != "apiconnector" && a.typeAccount != "rewardswallet"}
                                                     {a.coins[0].coinCode}
                                                 {/if}
-                                                {a.typeName}{!a.isTransferAllowed ? " | View Only" : ""}
+                                                {a.typeName}{!a.isTransferAllowed && a.typeAccount != "debitcard" ? " | View Only" : ""}
                                             </span>
                                         {/if}
                                         <span class="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm acc_name">{a.displayName}</span>

@@ -25,6 +25,7 @@
   kind="crystal"
   actionText="Complete"
   centerAlign={false}
+  on:submit={()=>accounts.create()}
 >
   <div slot="subtitle" class="mt-2 d-flex w100 flex-column">
     <div class="d-flex i-vc justify-content-center gap-1">
@@ -53,12 +54,12 @@
 			<Dropdown required items={[
 				{text: "Create Wallet", value:1},
 				{text: "Import Wallet", value:2}
-			]} bind:selectedValue={$AccountsInterface.account.createType} on:select={()=>{accounts.handleType(); revealAdvanced = false}} />
+			]} bind:selectedValue={$AccountsInterface.ui.createType} on:select={()=>{accounts.handleType();revealAdvanced = false}} />
 		</div>
 	{/if}
 
 		<!-- ATTACH EXISTING WALLET -->
-	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.account.createType == 2 }
+	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.ui.createType == 2 }
         <div class="col-12">
             <Input required label="Wallet Address" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
         </div>
@@ -69,13 +70,21 @@
 
 
 	<!-- ONLY IF NEW WALLET -->
-	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.account.createType == 1 }
+	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.ui.createType == 1 }
 		<!-- <div class="col-12">
 			<Dropdown coins search required placeholder="Select Asset" label="Coin" items={$publicTokens} itemsConstructor="text:coinCode,value:coinCode" bind:selectedValue={$AccountsInterface.account.bankName} on:select={()=>accounts.availableNetwork($AccountsInterface.account.bankName)} />
 		</div> -->
 
         <div class="col-12">
-            <ToggleButton label="Coin" coins required items={$publicTokens} itemsConstructor="text:coinCode,value:coinCode" bind:selectedValue={$AccountsInterface.account.bankName}/>
+            <ToggleButton
+              label="Coin"
+              coins
+              required
+              items={$publicTokens}
+              itemsConstructor="text:coinCode,value:coinCode"
+              bind:selectedValue={$AccountsInterface.account.bankName}
+              on:select={()=> {accounts.availableNetwork($AccountsInterface.account.bankName); accounts.handleType()}}
+              />
         </div>
 
 		<!-- {#if $AccountsInterface.objects.availableNetworks && $AccountsInterface.objects.availableNetworks.length > 0}
@@ -99,8 +108,8 @@
             
             <div class="row g-3">
 
-                {#if $AccountsInterface.account.createType == 2}			
-                    <div class="col-12">
+                {#if $AccountsInterface.ui.createType == 2}			
+                    <div class="col-12 mt-4">
                         <ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.replenish} />
                     </div>
                     <div class="col-12">

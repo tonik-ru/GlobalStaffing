@@ -38,6 +38,7 @@
     
     export let widget = false; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
     export let singleAction = false;
+    export let disabledAction = false;
     export let message = false; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
     export let hidePrimaryButton = false;
 
@@ -261,6 +262,7 @@
                             kind={kind}
                             text={actionText}
                             size="lg"
+                            disabled={disabledAction}
                             onClick={postURL == "" ? message ? close : submit : undefined}
                             postURL={postURL || undefined}
                             postData={postData || undefined}
@@ -314,10 +316,12 @@
     .OBoxWrapper.full .OBIcons {padding-top:0;}
     .OBoxWrapper.full .OBContent {box-shadow: var(--shadow-l); border-radius: var(--border-radius);}
     .OBoxWrapper.full .OBFoot {padding-bottom: 30px;}
-    :global(.OBoxWrapper.full .OBFoot button.btn-primary) {width:100%; max-width: 350px;}
+    
+    :global(.OBoxWrapper.full .OBFoot button.btn-primary) {width:100%;}
     
     /* DESKTOP */
     @media (min-width: 992px) {
+        :global(.OBoxWrapper.full .OBFoot button.btn-primary) {max-width: 250px;}
         .OBoxWrapper.full {overflow-y: scroll;}
     }
 

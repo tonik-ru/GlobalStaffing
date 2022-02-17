@@ -6,12 +6,16 @@ import { UpdateStore, accounts } from '../../services/utilities/stores';
 const updateStore = new UpdateStore;
 
 const AccountsMethods = {
-    account: {
+    ui: {
         createType: 1, // used on UI to determine what account type is being created
+        //allowCreate : false
+    },
+    account: {
         type: 2, // account type
         bankID: undefined, // wallet address or < NEW > if new wallet
         name: "", // app name
         bankName: undefined, // coinCode
+        network: undefined,
         id: -1,
         secretKey : "", //
         status: 2,
@@ -33,23 +37,33 @@ export class Accounts {
     create = async () => {
         const _AccountsInterface = get(AccountsInterface);
         
-        
-        
-        // const response = await fetch.POSTJSONSILENT("gettickets", {});
-        // if (response.ok) {
-            //     let tickets = await response.json();
-            //     console.log(tickets);
-            
-            
-            // }
-            
+        let passObj = _AccountsInterface.account;
+        if (passObj.type == 2 && _AccountsInterface.ui.createType == 1) {
+            passObj.bankID = "< NEW >";
         }
+
+        const response = await fetch.POSTJSONSILENT("saveApp", passObj);
+        if (response.ok) {
+            let appResponse = await response.json();
+            console.log(appResponse);
+        
+        
+        }
+            
+    }
         
     handleType = () => {
         const _AccountsInterface = get(AccountsInterface);
         
-        if (_AccountsInterface.account.type == 2 && _AccountsInterface.account.createType == 1) {
-            _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
+        // IF WALLET
+        if (_AccountsInterface.account.type == 2) {
+            if (_AccountsInterface.ui.createType == 1) {
+                if (_AccountsInterface.account.name == "" || (_AccountsInterface.account.name.startsWith("My") && _AccountsInterface.account.name.endsWith("Wallet"))) {
+                    _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
+                }
+            } else {
+                _AccountsInterface.account.name = "";
+            }
         }
         updateStore.store = AccountsInterface;
         updateStore.value = _AccountsInterface;
@@ -61,16 +75,24 @@ export class Accounts {
         const response = await fetch.POSTJSON("availableNetworks", { coinCode: coinCode });
         if (response.ok) {
             const res = await response.json();
-            let networks = [];
+            let defaultNetwork = undefined;
             for (let network of res) {
-                // add logic to put isDefault on first position
-                networks.push({text:network.network,value:network.network,description:network.title, selected:network.isDefault ? true : false})
+                if (network.isDefault) {
+                    defaultNetwork = network.network;
+                    break;
+                }
             }
-            _AccountsInterface.objects.availableNetworks = networks;
+            _AccountsInterface.account.network = defaultNetwork;
+            // let networks = [];
+            // for (let network of res) {
+            //     // add logic to put isDefault on first position
+            //     networks.push({text:network.network,value:network.network,description:network.title, selected:network.isDefault ? true : false})
+            // }
+            // _AccountsInterface.objects.availableNetworks = networks;
             updateStore.store = AccountsInterface;
             updateStore.value = _AccountsInterface;
             updateStore.update();
-            return networks;
+            return defaultNetwork;
         }
         
     }
