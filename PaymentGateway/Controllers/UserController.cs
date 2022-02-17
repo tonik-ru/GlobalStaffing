@@ -114,6 +114,26 @@ namespace PaymentGateway.Controllers
             }
         }
 
-
+        [Route("api/User/MintNFT")]
+        [HMACAuthentication]
+        [HttpPost]
+        public SaveNFTResponse SaveNFT(SaveNFTRequest req)
+        {
+            try
+            {
+                var res = GS.restUsers.SaveNFT(req.SaveNFTInput);
+                return new SaveNFTResponse { IsSuccessful = true, SaveNFTResult = res };
+            }
+            catch (GS.gsException e)
+            {
+                return new SaveNFTResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "MintNFT", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
     }
 }

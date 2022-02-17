@@ -484,7 +484,7 @@ Public Class IncomingTransactionHandler
 
 
             If Val(DS.Tables("nft")(0)("vendorAppID")) > 0 Then
-                If DS.Tables("existing").Select("notes='vendor'").Count = 0 Then
+                If DS.Tables("existing").Select("notes='vendor'").Count = 0 AndAlso DS.Tables("nft")(0)("vendorFees").ToString <> "" Then
 
                     Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
                     Dim temp = New IO.StringReader(DS.Tables("nft")(0)("vendorFees"))
@@ -500,9 +500,18 @@ Public Class IncomingTransactionHandler
 
                         Dim totalCoin As Decimal
                         Dim totalFiat As Decimal
+                        Dim previousDistribution = GlobalStaffing.Common.ConvertDate(R("previousDistribution"))
+                        If previousDistribution = DateTime.MinValue Then previousDistribution = Today 'start with today ?
+
+                        Dim dayMultiplier = Math.Max(1, DateDiff(DateInterval.Day, previousDistribution, Today))
 
                         For Each f In fees
-                            Await f.PopulateAmount(amountCoin, coin, FiatCode).ConfigureAwait(False)
+                            Dim unitMultiplier = 1
+                            If f.flatHarvestDriven Then
+                                'calculate unit multiplier
+                                'what if calclulator not available
+                            End If
+                            Await f.PopulateAmount(amountCoin, coin, FiatCode, dayMultiplier, unitMultiplier).ConfigureAwait(False)
                         Next
 
                         totalCoin = fees.Sum(Function(x) x.totalCoin)

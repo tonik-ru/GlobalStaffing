@@ -139,6 +139,8 @@
     <Compile Include="Models\BBA\Payments\MerchantCC.cs" />
     <Compile Include="Models\BBA\Payments\MerchantData.cs" />
     <Compile Include="Helpers\FileLogger.cs" />
+    <Compile Include="Models\BBA\User\SaveNFTRequest.cs" />
+    <Compile Include="Models\BBA\User\SaveNFTResponse.cs" />
     <Compile Include="Models\BBA\User\СheckUserRequest.cs" />
     <Compile Include="Models\BBA\User\СheckUserResponse.cs" />
     <Compile Include="Models\Neutrino\BinLookup.cs" />

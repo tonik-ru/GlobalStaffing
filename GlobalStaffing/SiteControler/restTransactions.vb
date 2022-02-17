@@ -164,7 +164,8 @@ Public Class restTransactions
         If errors.Count = 0 Then
             If Invoice.status = eStatus.Deleted Then
                 params.Add(New SqlParameter("@id", Invoice.id))
-                params.Add(New SqlParameter("@customerID", -1))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@deleteItems", 1))
                 Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
             ElseIf Invoice.status <> eStatus.Invalid AndAlso Invoice.status <> eStatus.Existing Then
                 params.Add(New SqlParameter("@id", Invoice.id))

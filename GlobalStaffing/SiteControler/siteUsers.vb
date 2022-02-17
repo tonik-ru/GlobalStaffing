@@ -866,6 +866,8 @@ Public Class siteUsers
     End Function
 
     Public Shared Function UserLookup(Request As HttpRequestMessage) As HttpResponseMessage
+        Throw New Exception("Discontinued feature.  too much info going out")
+
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim email As String = ReqParams("email")
 

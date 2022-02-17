@@ -631,7 +631,7 @@ Public Class restUsers
         If PhoneCountry <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", PhoneCountry))
         params.Add(New SqlParameter("@phoneMobileCarrier", PhoneCarrierName))
         params.Add(New SqlParameter("@phoneMobile", PhoneNumber.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
-
+        If CustomerPrefix <> "" Then params.Add(New SqlParameter("@returnExisting", 1))
 
         Dim DT As DataTable
         Try
@@ -641,12 +641,28 @@ Public Class restUsers
         End Try
         Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
         If ID <= 0 Then
+            IO.File.AppendAllText("c:\log\userRegisterError.txt", Now & " - " & DB.ConvertToString("spSaveUser", params.ToArray) & vbCrLf)
             Throw New gsException("User wasn't saved")
         End If
 
         Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl)
         Return customerInfo
     End Function
+
+    Public Shared Function SaveNFT(req As SaveNFTInput) As SaveNFTResult
+        If req.id <= 0 Then
+            Throw New gsException("ID required")
+        End If
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@harvestData", req.harvestData))
+
+        Dim DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
+        Dim nftID As Integer = DT.Rows(0).Item("id")
+    End Function
+
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -670,9 +686,9 @@ Public Class restUsers
             If req.nftType = 0 Then
                 Throw New gsException("NFT Type is required")
             End If
-            If req.vendorFee Is Nothing OrElse req.vendorFee.Count = 0 Then
-                Throw New gsException("Management Fees are missing")
-            End If
+            'If req.vendorFee Is Nothing OrElse req.vendorFee.Count = 0 Then
+            '    Throw New gsException("Management Fees are missing")
+            'End If
 
             params.Add(New SqlParameter("@serialNumbers", Join(req.assets.Select(Function(x) x.SerialNumber).ToArray, ",")))
             Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
@@ -720,14 +736,16 @@ Public Class restUsers
                         xmlDetails = strignWriter.ToString()
                     End Using
                 End Using
-                Dim xmlserializerF = New XmlSerializer(GetType(List(Of NFTFeeDetail)))
-                Using strignWriter = New IO.StringWriter
-                    Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
-                    Using writer = XmlWriter.Create(strignWriter, writerSettings)
-                        xmlserializerF.Serialize(writer, req.vendorFee, emptyNamespaces)
-                        xmlFees = strignWriter.ToString()
+                If req.vendorFee IsNot Nothing Then
+                    Dim xmlserializerF = New XmlSerializer(GetType(List(Of NFTFeeDetail)))
+                    Using strignWriter = New IO.StringWriter
+                        Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
+                        Using writer = XmlWriter.Create(strignWriter, writerSettings)
+                            xmlserializerF.Serialize(writer, req.vendorFee, emptyNamespaces)
+                            xmlFees = strignWriter.ToString()
+                        End Using
                     End Using
-                End Using
+                End If
 
                 Dim depositWallet As WalletBasket
                 Dim coin = New CryptoCoin() With {.CoinCode = coinCode, .Network = network}
@@ -1369,12 +1387,14 @@ Public Class restUsers
             If String.IsNullOrEmpty(U.firstName) Then errors.Add(New DataItem With {.ID = "txtFname", .Value = "First Name is required"})
             If String.IsNullOrEmpty(U.emailAddress) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
             If U.inviteExpireMin < 1 Then errors.Add(New DataItem With {.ID = "cboExpire", .Value = "Expiration is required"})
-        Else
+        End If
+
+        If errors.Count = 0 Then
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "UserPermission", 0, "Authentication Needed")
             output.authentication = auth
         End If
 
-        If errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
+        If errors.Count = 0 AndAlso output.authentication.success Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             If U.status = eStatus.NewAdded Then

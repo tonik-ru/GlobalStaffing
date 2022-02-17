@@ -22,6 +22,7 @@ Public Class NFTFeeDetail
     Public Property Description As String
     Public Property valueP As Decimal
     Public Property valueF As Decimal
+    Public Property flatHarvestDriven As Boolean
 
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore>
     Public Property totalCoin As Decimal 'incomingTransactionHandler
@@ -29,9 +30,9 @@ Public Class NFTFeeDetail
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore>
     Public Property totalFiat As Decimal 'incomingTransactionHandler
 
-    Public Async Function PopulateAmount(amountCoin As Decimal, Coin As CryptoCoin, FiatCode As String) As Threading.Tasks.Task
-        totalCoin = Math.Round(amountCoin * valueP / 100 +
-             Await GlobalStaffing.CoinRates.ConvertAmountAsync(FiatCode, Coin.CoinCode, valueF).ConfigureAwait(False), Coin.Decimals)
+    Public Async Function PopulateAmount(amountCoin As Decimal, Coin As CryptoCoin, FiatCode As String, dayMultiplier As Integer, unitMultiplier As Integer) As Threading.Tasks.Task
+        totalCoin = Math.Round((amountCoin * valueP / 100) +
+             Await GlobalStaffing.CoinRates.ConvertAmountAsync(FiatCode, Coin.CoinCode, valueF * unitMultiplier * dayMultiplier).ConfigureAwait(False), Coin.Decimals)
 
         totalFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(Coin.CoinCode, FiatCode, totalCoin).ConfigureAwait(False)
     End Function

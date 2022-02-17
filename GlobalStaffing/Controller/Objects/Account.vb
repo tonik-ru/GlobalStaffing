@@ -104,9 +104,9 @@ Public Class Account
         Get
             If Me.Type <> eAccountType.InterestWalet AndAlso Me.InvestType <> eInvestAccountType.SendWyre Then
                 If Me.CoinCode = "BTC" Then
-                    If Type = eBlockChain.External OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                    If (Type = eBlockChain.External AndAlso Me.Address <> Me.bbWallet) OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() = "") Then
                         Return "https://www.blockchain.com/btc/address/" & Me.Address
-                    ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                    ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() <> "") Then
                         Return "http://144.168.49.239:4000/address/" & Me.bbWallet & "/token-transfers"
                     End If
                 Else
