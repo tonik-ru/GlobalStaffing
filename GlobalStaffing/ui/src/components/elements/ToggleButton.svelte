@@ -24,7 +24,9 @@
 
     const dispatch = createEventDispatcher();
 
+    let userInteraction = false;
     const handleSelect = (value) => {
+        userInteraction = true;
         selectedValue = value;
         checked = selectedValue ? true : false;
 
@@ -34,16 +36,38 @@
     let preselected = undefined;
     let currentItems:any = [];
 
-    beforeUpdate(()=> {
-        // if items are updated it resets selectedValue and runs as on onMount
-        if (selectedValue != undefined && items.length > 0 && currentItems != items) {
-            currentItems = items;
-            selectedValue = undefined;
-            initSelect();
-            console.log("updating toggles")
-
+    const fastCompare = (a,b) => {
+        var lookup = {};
+        let equals = true;
+        for (var j in b) {
+            lookup[b[j]] = b[j];
         }
-    });
+
+        for (var i in a) {
+            if (typeof lookup[a[i]] != 'undefined') {
+            } else {
+                equals = false;
+            }
+            break;
+        }
+
+        return equals;
+    }
+
+    $: {
+        if (!userInteraction) {
+            // if items are updated it resets selectedValue and runs as on onMount
+           if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
+               // debugger
+               currentItems = items;
+               selectedValue = undefined;
+               initSelect();
+               console.log("updating toggles")
+           }
+        }
+        // reset userInteraction
+        if (userInteraction) userInteraction = false;
+    }
 
     const initSelect = () => {
         for (let item of items) {
