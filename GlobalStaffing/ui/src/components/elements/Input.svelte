@@ -41,6 +41,7 @@
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
     export let autoFocus = false;
     export let disabled = false;
+	export let maxYear : number = 0;
 
     export let rejectPattern = undefined;
     /* End element options */
@@ -88,13 +89,25 @@
                 import('litepicker').then(res => {
                     import('litepicker/dist/plugins/mobilefriendly');
                     let litepicker = res.default;
+
+					let currentYear = new Date().getFullYear();
+					let _maxYear = currentYear, _minYear = currentYear;
+					if(maxYear > 0) {
+						_maxYear = currentYear + maxYear;
+					}else if(maxYear < 0) {
+						_minYear = currentYear + maxYear;
+					}else{
+						_minYear = currentYear - 100;
+						_maxYear = currentYear + 1;
+					}
+
                     new litepicker({
                         element: document.querySelector("#"+id),
                         format: "MM/DD/YYYY",
                         plugins: ['mobilefriendly'],
                         dropdowns: {
-                            "minYear": 1970,
-                            "maxYear": 2030,
+                            "minYear": _minYear,
+                            "maxYear": _maxYear,
                             "years": true,
                             "months": true,
                         },
