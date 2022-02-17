@@ -54,7 +54,7 @@
 		<div class="col-12">
 			<Dropdown required items={[
 				{text: "Create Wallet", value:1},
-				{text: "Import Wallet", value:2}
+				//{text: "Import Wallet", value:2}
 			]} bind:selectedValue={$AccountsInterface.ui.createType} on:select={()=>{accounts.handleType();revealAdvanced = false}} />
 		</div>
 	{/if}
