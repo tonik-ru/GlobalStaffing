@@ -23,7 +23,7 @@ const AccountsMethods = {
         favorite: true,
         recreateInterval: 0,
         autoReplenish: false,
-        clearGas: false,
+        useIntermediate: false,
         threatMonitor: false,
         forwardToGroupID: undefined
     },
@@ -62,6 +62,7 @@ export class Accounts {
         
         let passObj = _AccountsInterface.account;
         if (passObj.appType == 1 && _AccountsInterface.ui.createType == 1) {
+            passObj.type = 1;
             passObj.bankID = "< NEW >";
         }
 

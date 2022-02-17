@@ -54,7 +54,7 @@
 		<div class="col-12">
 			<Dropdown required items={[
 				{text: "Create Wallet", value:1},
-				//{text: "Import Wallet", value:2}
+				{text: "Import Wallet", value:2}
 			]} bind:selectedValue={$AccountsInterface.ui.createType} on:select={()=>{accounts.handleType();revealAdvanced = false}} />
 		</div>
 	{/if}
@@ -114,7 +114,7 @@
                         <ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.autoReplenish} />
                     </div>
                     <div class="col-12">
-                        <ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.clearGas} />
+                        <ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
                     </div>
                     <!-- <div class="col-12">
                         <ToggleSwitch label="Threat Monitor" className="mb-2" bind:checked={$AccountsInterface.account.threatMonitor} />
@@ -133,7 +133,7 @@
                 {/if}
 
                 <div class="col-12">
-                    <Dropdown label="Auto-Tranfer To" forceDefault={[{name:"Off", id:0}]} items={$AccountsInterface.objects.forwardToWallets} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
+                    <Dropdown label="Auto-Tranfer To" forceDefault={[{name:"Off", GroupID:0}]} items={$AccountsInterface.objects.forwardToWallets} itemsConstructor="text:name,value:GroupID" bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
                 </div>
             </div>
                 
