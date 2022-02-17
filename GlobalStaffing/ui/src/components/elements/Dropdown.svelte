@@ -51,7 +51,7 @@
     export let componentClass : string = "";
     export let elementClass : string = "";
     export let disabled = undefined;
-    export let hideSelectedFromList = undefined;
+    export let hideSelectedFromList = false;
     export let sequential = "";
     export let size : string = "";
     export let style : string = ""; // inline css style attribute applied to bbDD parent element
@@ -125,6 +125,23 @@
         mountRun = false;
     });
 
+    const processForceDefault = () => {
+        if (forceDefault.length == 1) {
+            if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
+                items.unshift(forceDefault[0]);
+                if (selectedValue == undefined && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
+            }
+            
+        } else if (forceDefault.length > 1) {
+            for (let f of forceDefault) {
+                if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
+                    items.unshift(f);
+                    if (selectedValue == undefined && placeholder == "") selectedValue = f[itemValueKey];
+                }
+            }
+        }
+    }
+
     $: {
         //console.log("dd run");
         let process = true;
@@ -143,9 +160,9 @@
             selectedValue = currentValue;
             console.log("dd current value update");
         }
-        
+
         /* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
-        if (prevItems && prevItems.length > 0 && items && items.length > 0 && ((prevItems.length != items.length) || !arraysEqual(prevItems, items))) {
+        if (forceDefault.length == 0 && prevItems && prevItems.length > 0 && items && items.length > 0 && ((prevItems.length != items.length) || !arraysEqual(prevItems, items))) {
             process = true;
             selectedValue = "";
         }
@@ -170,8 +187,6 @@
 
             items = items && Object.values(items).length > 0 ? Object.values(items) : []; 
             isArray = Array.isArray(items);
-        
-            
 
             /* Read custom items contructor string and change variable/keys to match the items object */
             if (itemsConstructor != "") {
@@ -194,6 +209,7 @@
                             break;
                     }
                 }
+
             }
             
             /* consturct object if array of not objects */
@@ -207,20 +223,7 @@
                 items = newItemsObj;
             }
             
-            if (forceDefault.length == 1) {
-                if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
-                    items.unshift(forceDefault[0]);
-                    if (selectedValue == undefined && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
-                }
-                
-            } else if (forceDefault.length > 1) {
-                for (let f of forceDefault) {
-                    if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
-                        items.unshift(f);
-                        if (selectedValue == undefined && placeholder == "") selectedValue = f[itemValueKey];
-                    }
-                }
-            }
+            processForceDefault();
     
             // IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
             if (selectedValue == undefined && placeholder == "" && items.length > 0) {
@@ -245,7 +248,7 @@
 
                 if (findItemInList > -1) {
                     if (selectedItem == undefined) {
-                        if (hideSelectedFromList == undefined) {
+                        if (hideSelectedFromList) {
                             delete items[findItemInList]["selected"];
                         }
                         let itmVal = items[findItemInList][itemValueKey];
@@ -326,7 +329,9 @@
             }
     
             /* Save previous items to compare if different to reset selected value */ 
-            prevItems = items; 
+            prevItems = items;
+
+            console.log(items)
         }
 
     }
@@ -335,6 +340,9 @@
     let firstOpen = false;
     //let searchBar;
     $: if (open) {
+        
+        processForceDefault();
+
         document.addEventListener('click', documentClick, true);
         document.addEventListener('keydown', documentKeydown, true);
         
@@ -568,38 +576,38 @@
                     class="{elementClass}"
                     class:t-i={placeholder != ""}
                     on:click|self="{({ target }) => {ddClickOpen(target)}}">
-                {items.length > 0 ? placeholder != "" ? placeholder : items[0][itemTextKey] : placeholder != "" ? placeholder : ""}
-            </span>
+                        {items.length > 0 ? placeholder != "" ? placeholder : items[0][itemTextKey] : placeholder != "" ? placeholder : ""}
+                </span>
             {/if}
             {#if open}
-            <div class="gs_cmw wfc" class:search={search && items.length > 10} class:settingsPage bind:this={dd} in:ddAnimate use:createScrollBar>
-                
-                {#if search && items.length > 5}
-                    <Search element="{id}" autoFocus size="lg" child="gs_cm_item" className="mb-2" />
-                {/if}
-                
-                {#each items as item}
-                    <span
-                        class="gs_cm_item wfc minw100 d-flex gap-2 flex-row justify-content-start align-items-center"
-                        class:active="{selectedItem == item}"
-                        class:dn-i="{(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined) }"
-                        value="{item[itemValueKey]}"
-                        on:click={() => selectedValue = item[itemValueKey]}
-                        on:click={item['click'] || undefined}>
-                            {#if flags}
-                                <div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2"></div>
-                            {/if}
-                            {#if coins}
-                                <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
-                            {/if}
-                            <span class="wfc nowrap text-break">{item[itemTextKey]}</span>
-                            {#if flags && codes && item["phoneCode"]}
-                                <span class="muted-light ms-2">+{item["phoneCode"]}</span>
-                            {/if}
-                    </span>
-                {/each}
-            </div>
-        {/if}
+                <div class="gs_cmw wfc" class:search={search && items.length > 10} class:settingsPage bind:this={dd} in:ddAnimate use:createScrollBar>
+                    
+                    {#if search && items.length > 5}
+                        <Search element="{id}" autoFocus size="lg" child="gs_cm_item" className="mb-2" />
+                    {/if}
+                    
+                    {#each items as item}
+                        <span
+                            class="gs_cm_item wfc minw100 d-flex gap-2 flex-row justify-content-start align-items-center"
+                            class:active="{selectedItem == item}"
+                            class:dn-i="{(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined) }"
+                            value="{item[itemValueKey]}"
+                            on:click={() => selectedValue = item[itemValueKey]}
+                            on:click={item['click'] || undefined}>
+                                {#if flags}
+                                    <div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2"></div>
+                                {/if}
+                                {#if coins}
+                                    <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+                                {/if}
+                                <span class="wfc nowrap text-break">{item[itemTextKey]}</span>
+                                {#if flags && codes && item["phoneCode"]}
+                                    <span class="muted-light ms-2">+{item["phoneCode"]}</span>
+                                {/if}
+                        </span>
+                    {/each}
+                </div>
+            {/if}
     </div>
     <!-- {#if addHiddenControl}
     <input hidden id="{id}" name="{name}" bind:value="{selectedValue}" disabled={disabled != null}>

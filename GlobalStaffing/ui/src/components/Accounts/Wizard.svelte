@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onDestroy } from "svelte";
-	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip, Button} from "../../services/elements";
+	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip, Button, ModalHandler} from "../../services/elements";
     import {publicTokens} from '../../services/utilities/stores';
-    import {Accounts,AccountsInterface} from './services'
+    import {Accounts,AccountsInterface} from './services';
 
 	export let open = false;
 	export let data: any = {};
@@ -41,8 +41,8 @@
 
   <div class="row g-3">
     <div class="col-12">
-      <ToggleButton spread bind:selectedValue={$AccountsInterface.account.type} items={[
-          { text: "Wallet", value: 2 },
+      <ToggleButton spread bind:selectedValue={$AccountsInterface.account.appType} items={[
+          { text: "Wallet", value: 1 },
           { text: "API Connector", value: 5, disabled:true },
           { text: "Bank Connector", value: 4, disabled:true },
           { text: "Debit Card", value: 6, disabled:true },
@@ -50,7 +50,7 @@
       />
     </div>
 
-	{#if $AccountsInterface.account.type == 2}
+	{#if $AccountsInterface.account.appType == 1}
 		<div class="col-12">
 			<Dropdown required items={[
 				{text: "Create Wallet", value:1},
@@ -60,7 +60,7 @@
 	{/if}
 
 		<!-- ATTACH EXISTING WALLET -->
-	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.ui.createType == 2 }
+	{#if $AccountsInterface.account.appType == 1 && $AccountsInterface.ui.createType == 2 }
         <div class="col-12">
             <Input required label="Wallet Address" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
         </div>
@@ -71,7 +71,7 @@
 
 
 	<!-- ONLY IF NEW WALLET -->
-	{#if $AccountsInterface.account.type == 2 && $AccountsInterface.ui.createType == 1 }
+	{#if $AccountsInterface.account.appType == 1 && $AccountsInterface.ui.createType == 1 }
 		<!-- <div class="col-12">
 			<Dropdown coins search required placeholder="Select Asset" label="Coin" items={$publicTokens} itemsConstructor="text:coinCode,value:coinCode" bind:selectedValue={$AccountsInterface.account.bankName} on:select={()=>accounts.availableNetwork($AccountsInterface.account.bankName)} />
 		</div> -->
@@ -104,7 +104,7 @@
 	</div>
 	
 
-	{#if $AccountsInterface.account.type == 2 }
+	{#if $AccountsInterface.account.appType == 1 }
         <SectionReveal bind:reveal={revealAdvanced} >
             
             <div class="row g-3">
@@ -121,7 +121,7 @@
                     </div> -->
                     <div class="col-12">
                         <Dropdown label="Floating Wallet" items={[
-                            {text: "Off", value:"-1"},
+                            {text: "Off", value:"0"},
                             {text: "Everyday", value:"1"},
                             {text: "Every 3 days", value:"3"},
                             {text: "Every 7 days", value:"7"},
@@ -133,7 +133,7 @@
                 {/if}
 
                 <div class="col-12">
-                    <Dropdown label="Auto-Tranfer To" forceDefault={[{name:"Off", id:-1}]} items={$AccountsInterface.objects.forwardToWallets} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
+                    <Dropdown label="Auto-Tranfer To" forceDefault={[{name:"Off", id:0}]} items={$AccountsInterface.objects.forwardToWallets} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
                 </div>
             </div>
                 
@@ -142,3 +142,17 @@
 	
   </div>
 </svelte:component>
+
+
+{#if $AccountsInterface.objects.modal.open}
+<ModalHandler
+    open={$AccountsInterface.objects.modal.open}
+    type="success"
+    title={$AccountsInterface.objects.modal.title}
+    text={$AccountsInterface.objects.modal.text}
+    singleAction = {false}
+    actionText="Create Another"
+    on:submit={()=>{accounts.resetWizard(); accounts.init()}}
+    on:clickclose={()=> open= false}
+    />
+{/if}

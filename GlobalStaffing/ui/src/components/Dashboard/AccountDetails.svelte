@@ -149,7 +149,9 @@
                         {#if data.isBB}
                             <Button text="Internal Blockchain" size="md" className="btn-md-sm"  icon="cube" kind="default round btn-w1" onClick={()=> window.open(data.blockchainInternalURL,'_blank')} />
                         {/if}
-                        <Button text="{data.isBB ? "External " : "View "}Blockchain" size="md" className="btn-md-sm"  kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
+                        {#if data.blockchainExternalURL}
+                            <Button text="{data.isBB ? "External " : "View "}Blockchain" size="md" className="btn-md-sm"  kind="default round btn-w1" icon="cube" onClick={()=> window.open(data.blockchainExternalURL,'_blank')} />
+                        {/if}
                     {/if}
                     {#if data.typeAccount == "debitcard"}
                         <Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={()=>window["prepareFundCard"](data.id)} />

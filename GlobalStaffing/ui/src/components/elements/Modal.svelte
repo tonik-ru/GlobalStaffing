@@ -30,19 +30,21 @@
     /* Element options */
     export let title : string = "";
 	export let text : string = "";
-    export let kind:any = "primary";
+    export let kind:any = "success";
+    export let actionKind:any = "primary";
     export let look:any = "default";
     export let postURL : string = "";
     export let postData : any = undefined;
     export let width : number = 600;
     
     export let widget = false; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
-    export let singleAction = false;
+    export let singleAction = undefined; // if passed is "false" logic will change, leave this prop default to underfined!
     export let disabledAction = false;
     export let message = false; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
     export let hidePrimaryButton = false;
 
     export let actionText : string = message ? "Close": "Save";
+    export let detectClickClose = false;
     
     export let keepOpen = true;
     export let className : string = "";
@@ -68,11 +70,15 @@
     modals += 1;
 
     let closeRan = false;
-    const close = async () => {
+    const close = async (click = false) => {
         closeRan= true;
         modals -= 1;
         open = false;
-        dispatch('close');  
+        if (click && detectClickClose) {
+            dispatch('clickclose');  
+        } else {
+            dispatch('close');  
+        }
     }
     
     const submit = async () => {
@@ -80,11 +86,12 @@
         dispatch('submit'); 
     }
     
-    onMount(() => {
+    onMount(async () => {
         document.addEventListener('click', documentClick, true);
         if (ref != null) {
             document.body.insertAdjacentElement("beforeend", ref);
         }
+
         dispatch('open'); 
     });
     
@@ -99,25 +106,27 @@
     });    
     
     if (kind == "success") {
+        if (singleAction == undefined) {
+            message = true;
+            singleAction = true;
+            actionText = "Close";
+        }
+        actionKind = "primary round"; // resets kind into primary so action button is primary color
         widget = true;
-        message = true;
-        singleAction = true;
         icon = icon != undefined ? icon : "animated-success";
-        kind = "primary round"; // resets kind into primary so action button is primary color
-        actionText = "Close";
     } else if (kind =="error") {
         widget = true;
         message = true;
         singleAction = true;
         icon = icon != undefined ? icon : "animated-error";
-        kind = "danger round"; // resets kind into primary so action button is primary color
+        actionKind = "danger round"; // resets kind into primary so action button is primary color
         actionText = "Close";
     }  else if (kind == "form") {
-        kind = "primary"; // resets kind into primary so action button is primary color
+        actionKind = "primary"; // resets kind into primary so action button is primary color
     }  else if (kind == "noaction") {
         singleAction = true;
         message = true;
-        kind = "primary round"; // resets kind into primary so action button is primary color
+        actionKind = "primary round"; // resets kind into primary so action button is primary color
         actionText = "Close";
     } else if (kind == "full") {
         fullSize = true;
@@ -128,7 +137,7 @@
             if (message) {
                 hidePrimaryButton = true;
             } else {
-                kind = "primary round";
+                actionKind = "primary round";
             }
         }
     }  else if (kind == "crystal") {
@@ -137,9 +146,10 @@
         if (message) {
             hidePrimaryButton = true;
         } else {
-            kind = "primary round";
+            actionKind = "primary round";
         }
     }
+
     
     /* document event to detect clicks outside element, will close context menu */
     const documentClick = event => {
@@ -259,7 +269,7 @@
                 <div class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? "gap-2" : "gap-1"}" class:flex-dc={widget || fullSize}>
                     {#if !hidePrimaryButton}
                         <Button
-                            kind={kind}
+                            kind={actionKind}
                             text={actionText}
                             size="lg"
                             disabled={disabledAction}
@@ -272,10 +282,10 @@
                     {#if !singleAction || hidePrimaryButton}
                     <Button
                         kind="default"
-                        className={fullSize ? "round" : ""}
-                        size={fullSize ? "sm" : "lg"}
+                        className={widget || fullSize ? "round" : ""}
+                        size={widget || fullSize ? "sm" : "lg"}
                         text="Cancel"
-                        onClick={close}
+                        onClick={()=>close(true)}
                     />
                     {/if}
                 </div>

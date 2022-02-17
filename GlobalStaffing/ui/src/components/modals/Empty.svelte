@@ -12,7 +12,7 @@
 
 
 {#if open}
-<svelte:component bind:open={open} this={Modal} title={title} kind="noaction" text={text} {...$$restProps} on:close={()=> dispatch("close")}>
+<svelte:component bind:open={open} this={Modal} title={title} kind="noaction" text={text} {...$$restProps} on:close={()=> dispatch("close")} on:clickclose={()=> dispatch("clickclose")}>
     <slot/>
 </svelte:component>
 {/if}

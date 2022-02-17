@@ -11,6 +11,7 @@ const AccountsMethods = {
         //allowCreate : false
     },
     account: {
+        appType: 1, // app type
         type: 2, // account type
         bankID: undefined, // wallet address or < NEW > if new wallet
         name: "", // app name
@@ -20,7 +21,7 @@ const AccountsMethods = {
         secretKey : "", //
         status: 2,
         favorite: true,
-        recreateInterval: -1,
+        recreateInterval: 0,
         autoReplenish: false,
         clearGas: false,
         threatMonitor: false,
@@ -28,7 +29,12 @@ const AccountsMethods = {
     },
     objects: {
         availableNetworks: undefined,
-        forwardToWallets : []
+        forwardToWallets: [],
+        modal: {
+            open: false,
+            title: "",
+            text: ""
+        }
     }
 }
 export const AccountsInterface = writable(clone(AccountsMethods));
@@ -55,25 +61,44 @@ export class Accounts {
         const _AccountsInterface = get(AccountsInterface);
         
         let passObj = _AccountsInterface.account;
-        if (passObj.type == 2 && _AccountsInterface.ui.createType == 1) {
+        if (passObj.appType == 1 && _AccountsInterface.ui.createType == 1) {
             passObj.bankID = "< NEW >";
         }
 
-        const response = await fetch.POSTJSONSILENT("saveApp",{data: passObj});
+        const response = await fetch.POSTJSON("saveApp",{data: passObj});
+        
         if (response.ok) {
             let appResponse = await response.json();
             console.log(appResponse);
-        
-        
-        }
+
+            // CREATE ACCOUNT FOR JUST CREATED APP
+            let accountObj:any = {};
+            if (appResponse.app.type == 1) { // WALLET
+                accountObj.id = -1;
+                accountObj.type = 2; // storage wallet type
+                accountObj.appID = appResponse.app.id;
+                accountObj.name = appResponse.app.name;
+                accountObj.status = 2;
+            }
+
+            const accountRes = await fetch.POSTJSON("saveAccount", { data: accountObj });
             
+            if (accountRes.ok && _AccountsInterface.objects.modal) {
+                _AccountsInterface.objects.modal.open = true;
+                _AccountsInterface.objects.modal.title = "Wallet Created Successfully";
+
+                updateStore.store = AccountsInterface;
+                updateStore.value = _AccountsInterface;
+                updateStore.update();
+            }
+        }
     }
         
     handleType = () => {
         const _AccountsInterface = get(AccountsInterface);
         
         // IF WALLET
-        if (_AccountsInterface.account.type == 2) {
+        if (_AccountsInterface.account.appType == 1) {
             if (_AccountsInterface.ui.createType == 1) {
                 if (_AccountsInterface.account.name == "" || (_AccountsInterface.account.name.startsWith("My") && _AccountsInterface.account.name.endsWith("Wallet"))) {
                     _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
@@ -136,7 +161,9 @@ export class Accounts {
     }
 
     resetWizard = async () => {
+
         const _AccountsMethods = clone(AccountsMethods);
+        //_AccountsMethods.objects.modal.open = false;
         updateStore.store = AccountsInterface;
         updateStore.value = _AccountsMethods;
         updateStore.update();
@@ -159,4 +186,13 @@ export class Accounts {
     Exchange = 5
     DebitCard = 6
     InternalUse = 7
-End Enum*/
+End Enum
+
+Public Enum eAppType
+    None = 0
+    Wallet = 1
+    Bank = 4
+    Exchange = 5
+    DebitCard = 6
+End Enum
+*/
