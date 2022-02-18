@@ -114,7 +114,7 @@ namespace PaymentGateway.Controllers
             }
         }
 
-        [Route("api/User/MintNFT")]
+        [Route("api/User/SaveNFT")]
         [HMACAuthentication]
         [HttpPost]
         public SaveNFTResponse SaveNFT(SaveNFTRequest req)
@@ -131,7 +131,7 @@ namespace PaymentGateway.Controllers
             catch (Exception e)
             {
                 var id = Guid.NewGuid().ToString();
-                FileLogger.ReportToLog(id, "MintNFT", e);
+                FileLogger.ReportToLog(id, "SaveNFT", e);
                 throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
