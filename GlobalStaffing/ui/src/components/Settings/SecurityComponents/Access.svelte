@@ -1,18 +1,12 @@
 <script>
 
-  import {Button, Input} from '../../../services/elements';
+  import {Button, Input, ModalHandler} from '../../../services/elements';
   import _ from '../../../services/utilities/languages';
   import {UserSettings, SettingsInterface} from '../services';
   import AuthCheckModal from '../../modals/AuthCheck.svelte';
 
   let coerSettings = new UserSettings;
   
-  let passwordObj = {
-	passwordOld: null,
-	passwordNew: null,
-	confirmPassword: null
-  }
-
   let pinObj = {
 	pinOld: null,
 	pinNew: null,
@@ -25,15 +19,15 @@
   <div id='changePassword'>
 	<h5 class='my-4'>{_.GetLabel('Password')}</h5>
 	<div class="mb-3">
-	  <Input type="password" label={_.GetLabel("Old Password")} bind:value={passwordObj.passwordOld} required />
+	  <Input type="password" label={_.GetLabel("Old Password")} bind:value={$SettingsInterface.data.passwordObj.passwordOld} required />
 	</div>
 	<div class="mb-3">
-	  <Input type="password" label={_.GetLabel("New Password")} bind:value={passwordObj.passwordNew} required />
+	  <Input type="password" label={_.GetLabel("New Password")} bind:value={$SettingsInterface.data.passwordObj.passwordNew} required />
 	</div>
 	<div class="mb-3">
-	  <Input type="password" label={_.GetLabel('pConfirmPass')} bind:value={passwordObj.confirmPassword} required />
+	  <Input type="password" label={_.GetLabel('pConfirmPass')} bind:value={$SettingsInterface.data.passwordObj.confirmPassword} required />
 	</div>
-	<Button text={_.GetLabel('Change Password')} className="px-5 mt-3" validate="changePassword" onClick={() => coerSettings.changePassword(passwordObj) } />
+	<Button text={_.GetLabel('Change Password')} className="px-5 mt-3" validate="changePassword" onClick={() => coerSettings.changePassword() } />
   </div>
 
   <hr>
@@ -55,4 +49,8 @@
 
 {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication }
 	<AuthCheckModal bind:data={$SettingsInterface.data.authentication} bind:open={$SettingsInterface.states.authenticate} on:close={() => coerSettings.modalClose(true) } on:submit={()=> coerSettings.reset2FA() } />
+{/if}
+
+{#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error' }
+	<ModalHandler text={$SettingsInterface.modal.text} type="Modal" kind="error" bind:open={$SettingsInterface.modal.error} />
 {/if}

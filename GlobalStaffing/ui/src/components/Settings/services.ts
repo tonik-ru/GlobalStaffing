@@ -35,9 +35,9 @@ const SettingsMethods = {
         profiles: [],
         notifications: undefined,
         lookup: undefined,
-		passwordOb: {
-			oldPassword: '',
-			newPassword: '',
+		passwordObj: {
+			passwordOld: '',
+			passwordNew: '',
 			confirmPassword: '',
 			forceReset: false,
 			authentication: {},
@@ -470,9 +470,9 @@ export class UserSettings {
 		}
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
 		// newPassObj.authentication = userAuth;
-		_SettingsInterface.data.passwordOb.authentication = userAuth;
+		_SettingsInterface.data.passwordObj.authentication = userAuth;
 
-        const response = await fetch.POSTJSON("changePassword", _SettingsInterface.data.passwordOb)
+        const response = await fetch.POSTJSON("changePassword", _SettingsInterface.data.passwordObj)
         if(response.ok) {
 			let res = await response.json();
 
