@@ -323,7 +323,7 @@ export class UserSettings {
 			this.reset2FA(_SettingsInterface.data.userData);
 		}
 		if(modalName == 'RemoveInvite'){
-			this.removeInvite(_SettingsInterface.data.userData);
+			this.removeInvite();
 		}
 		if(modalName == 'RestrictPayeesModal'){
 			let ids;
@@ -379,19 +379,24 @@ export class UserSettings {
         }
     }
 
-    removeInvite = async (user) => {
-        user.status = 4; // for delete
-        user.inviteID = user.id;
-        delete user.id;
-		
+    removeInvite = async (user?) => {
         const _SettingsInterface = get(SettingsInterface);
+		let _user; // for later use on authentication
 
-		_SettingsInterface.data.userData = user;
+		if(user){
+			user.status = 4; // for delete
+			user.inviteID = user.id;
+			delete user.id;
+			_SettingsInterface.data.userData = user;
+			_user = user;
+		}else{
+			_user = _SettingsInterface.data.userData;
+		}
+
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
-         
-        const response = await fetch.POSTJSON("SaveUser", {user, authentication: userAuth });
-        if(response.ok) {
-        	let res = await response.json();
+		const response = await fetch.POSTJSON("SaveUser", {user: _user, authentication: userAuth });
+		if(response.ok) {
+			let res = await response.json();
 			if(!res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
@@ -404,7 +409,8 @@ export class UserSettings {
 				_SettingsInterface.states.saveSuccess = true;
 			}
 			_updateStore(_SettingsInterface);
-        }
+		}
+		
     }
 
     reset2FA = async (user?) => {
