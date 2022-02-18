@@ -30,7 +30,7 @@
     /* Element options */
     export let title : string = "";
 	export let text : string = "";
-    export let kind:any = "success";
+    export let kind:any = "";
     export let actionKind:any = "primary";
     export let look:any = "default";
     export let postURL : string = "";
