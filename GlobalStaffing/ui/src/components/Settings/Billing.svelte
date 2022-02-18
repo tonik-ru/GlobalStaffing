@@ -74,8 +74,10 @@
                 <label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
             </div>
             <div class="col-auto">
-              <Dropdown items={items} on:select={() => coreSettings.saveReplenishFeeAmount() } bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
-            </div>
+				{#if $SettingsInterface.data.customer}
+					<Dropdown items={items} on:select={() => coreSettings.saveReplenishFeeAmount() } bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
+				{/if}
+			</div>
          </div>
 
       </div>

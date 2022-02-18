@@ -77,7 +77,6 @@
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
     export let search = false;
-    export let settingsPage = false;
     
     if (disabled) required = false;
 
@@ -580,7 +579,7 @@
                 </span>
             {/if}
             {#if open}
-                <div class="gs_cmw wfc" class:search={search && items.length > 10} class:settingsPage bind:this={dd} in:ddAnimate use:createScrollBar>
+                <div class="gs_cmw wfc" class:search={search && items.length > 10} bind:this={dd} in:ddAnimate use:createScrollBar>
                     
                     {#if search && items.length > 5}
                         <Search element="{id}" autoFocus size="lg" child="gs_cm_item" className="mb-2" />

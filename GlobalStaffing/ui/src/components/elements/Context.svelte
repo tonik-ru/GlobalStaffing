@@ -36,8 +36,6 @@
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
 
-    export let settingsPage = false;
-
     let body = document.body;
 
     let mBar = document.getElementById("mBar");
@@ -146,7 +144,7 @@
     >
     <SvgIcon icon={open ? "close" : icon} size="{open ? "xxxxxs" : iconSize}" className="ns ni"/>
     {#if open}
-    <div class="gs_cmw animated animated-fast {contextClass}" class:settingsPage in:ddAnimate >
+    <div class="gs_cmw animated animated-fast {contextClass}" in:ddAnimate >
         {#if items.length > 0}
         {#each items as item}
             {#if item} 
