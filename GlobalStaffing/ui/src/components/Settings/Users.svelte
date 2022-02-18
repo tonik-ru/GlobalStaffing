@@ -153,18 +153,18 @@
 		<ModalHandler title="User Invite" type="Modal" kind="success" on:close bind:open={$SettingsInterface.states.emailInvite} text="User invite was created and sent" />      
 	{/if}
 
+	  
+	<!-- {#if $SettingsInterface.states.userInvite && singleModalMessage}
+		<ModalHandler title="User Invite" type="Modal" kind="success" on:close={() => {singleModalMessage = null;} } bind:open={$SettingsInterface.states.userInvite} text={singleModalMessage}/>
+	{/if}
+
+ 	{#if $SettingsInterface.states.payeesRestrict && singleModalMessage}
+    	<ModalHandler title="Restrict Payees" type="Modal" kind="success" on:close={() => {singleModalMessage = null}} bind:open={$SettingsInterface.states.payeesRestrict} text={singleModalMessage}/>      
+  	{/if} -->
+
 	{#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error' }
 		<ModalHandler text={$SettingsInterface.modal.text} type="Modal" kind="error" bind:open={$SettingsInterface.modal.error} />
 	{/if}
-  <!-- 
-  {#if $SettingsInterface.states.userInvite && singleModalMessage}
-    <ModalHandler title="User Invite" type="Modal" kind="success" on:close={() => {singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.userInvite} text={singleModalMessage}/>
-      
-  {/if} -->
 
-  <!-- {#if $SettingsInterface.states.payeesRestrict && singleModalMessage}
-    <ModalHandler title="Restrict Payees" type="Modal" kind="success" on:close={() => {singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.payeesRestrict} text={singleModalMessage}/>
-      
-  {/if} -->
 
 </div>
