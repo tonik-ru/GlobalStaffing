@@ -3472,7 +3472,7 @@ Public Class PendingTransactionHandler
                         'pList.Add(New SqlParameter("@txID", te.TxID))
                         pList.Add(New SqlParameter("@txIDBB", te.TxID))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.bbBurn))
                         pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Processing))
                         pList.Add(New SqlParameter("@confirmDate", Now))
 

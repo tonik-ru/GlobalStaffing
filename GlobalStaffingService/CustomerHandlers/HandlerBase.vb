@@ -697,7 +697,7 @@ Public MustInherit Class HandlerBase
                 P.Type = eDestinationProfileType.Wallet Then
                 ret.Path = eTransactionPath.BBSameBaseCoin
             ElseIf Wfrom.IsWalletSource AndAlso
-                (T.fromCoinCode = T.toCoinCode OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
+                ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
                 Anonymous = eAnonymousType.None AndAlso
                 P.Type = eDestinationProfileType.Wallet AndAlso
                 P.exchangeSplit <= 1 AndAlso

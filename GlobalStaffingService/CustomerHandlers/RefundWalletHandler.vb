@@ -25,9 +25,24 @@ Public Class RefundWalletHandler
                 Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
                 Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
-                Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 4)}).ConfigureAwait(False)
+                Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 9)}).ConfigureAwait(False)
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
                 Dim txList = DS.Tables(0).Select().Select(Function(x) New Transaction(CN, x))
+                For Each tx In txList
+                    If Service1.isPaused(CustomerID) Then Return
+                    currentTransaction = tx
+                    If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                        Try
+                            Await RefundStep2BB(tx).ConfigureAwait(False)
+                        Finally
+                            ReleaseTransaction(currentTransaction).GetAwaiter.GetResult()
+                        End Try
+                    End If
+                Next
+
+                DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 4)}).ConfigureAwait(False)
+                DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+                txList = DS.Tables(0).Select().Select(Function(x) New Transaction(CN, x))
                 For Each tx In txList
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = tx
@@ -250,19 +265,58 @@ Public Class RefundWalletHandler
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@toWallet", IncomingAddress))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                'ElseIf (Now - Tx.sendTxDate).TotalMinutes > 2 Then
-                '    Dim newTxID = Await PendingTransactionHandler.AdjustGasPriceAsync(CN, tx.refundTxID, tx, 0, 0, 0, RefundWallet, RefundWalletPrivateKey, Nothing, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), False, Nothing).ConfigureAwait(False)
+            End If
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
 
-                '    Dim pList As New List(Of SqlParameter)
-                '    pList.Add(New SqlParameter("@id", tx.id))
-                '    pList.Add(New SqlParameter("@customerID", CustomerID))
-                '    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+    Private Async Function RefundStep2BB(tx As Transaction) As Task
+        SubTask.Enter("RefundStep2")
+        Try
+            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.Network)
+            Coin = Coins.FindCoin(Coin.bbCoinCode, "BB")
+            Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, tx.txIDBB), Nothing, Coin, 2).ConfigureAwait(False)
+            If status <> eTransactionStatus.Processing Then
+                If status = eTransactionStatus.Complete Then
+                    Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, tx.txIDBB, True) = 0)
+                    Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, If(status = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete), detail).ConfigureAwait(False)
 
-                '    If newTxID.ToLower <> tx.refundTxID.ToLower Then
-                '        pList.Add(New SqlParameter("@refundTxID", newTxID))
-                '    End If
-                '    pList.Add(New SqlParameter("@sendTxDate", Now))
-                '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                    Dim newInvoice As New GlobalStaffing.Invoice() With {
+                    .id = -1,
+                    .items = New List(Of GlobalStaffing.InvoiceItem),
+                    .discount = 0,
+                    .exchangeFee = 0,
+                    .networkFee = 0,
+                    .tax = 0,
+                    .shipping = 0,
+                    .memo = ""}
+                    newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
+                                     .ID = -1,
+                                     .Item = "Refund USD to " + Coin.CoinCode,
+                                     .Description = "",
+                                     .Price = tx.fromAmountFiat,
+                                     .Qty = 1})
+                    Await newInvoice.SaveAsync(CN, CustomerID, 1, tx.id).ConfigureAwait(False)
+                    newInvoice.id = -1
+                    newInvoice.items(0).ID = -1
+                    Await newInvoice.SaveAsync(CN, CustomerID, 2, tx.id).ConfigureAwait(False)
+                    Dim P = Profiles.FirstOrDefault(Function(x) x.ID = tx.profileID)
+                    If Not String.IsNullOrEmpty(P?.accountingCompanySale) Then
+                        newInvoice.id = -1
+                        newInvoice.items(0).ID = -1
+                        Await newInvoice.SaveAsync(CN, CustomerID, 3, tx.id).ConfigureAwait(False)
+                    End If
+                End If
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", tx.id))
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@confirmStatus", status))
+                pList.Add(New SqlParameter("@confirmStatusBB", status))
+                pList.Add(New SqlParameter("@confirmDate", Now))
+                'pList.Add(New SqlParameter("@toWallet", IncomingAddress))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
             End If
         Finally
             SubTask.Exit()
