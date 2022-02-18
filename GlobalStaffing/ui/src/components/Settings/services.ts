@@ -35,14 +35,22 @@ const SettingsMethods = {
         profiles: [],
         notifications: undefined,
         lookup: undefined,
+		passwordOb: {
+			oldPassword: '',
+			newPassword: '',
+			confirmPassword: '',
+			forceReset: false,
+			authentication: {},
+		}
     },
     modal: {
         open: false,
+		error: false,
         name: "",
         title: "",
 		text: "",
 		type: "",
-    }
+    },
   
 }
 
@@ -330,7 +338,9 @@ export class UserSettings {
 			ids = _SettingsInterface.data.profiles.filter(item => item.selected == true );
 			ids = ids.map(item => item.id).toString();
 			this.saveUserProfiles(ids);
-			// console.log(ids)
+		}
+		if(modalName == 'PasswordChangeModal'){
+			this.changePassword();
 		}
     }
 
@@ -429,8 +439,7 @@ export class UserSettings {
 			if (!res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
-				_SettingsInterface.modal.open = true;
-				
+				_SettingsInterface.modal.open = true;				
 				_SettingsInterface.modal.name = 'Reset2FA' 
 				
 			} else {
@@ -447,28 +456,45 @@ export class UserSettings {
 
     }
 
-    changePassword = async (newPassObj) => {
-        console.log(newPassObj);
+    changePassword = async (openModal = false) => {
+		
+		// console.log(newPassObj);
 		const _SettingsInterface = get(SettingsInterface);
-		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
-		newPassObj.authentication = userAuth;
+		if(openModal){
+				_SettingsInterface.modal.name = 'PasswordChangeModal';
+				_SettingsInterface.modal.title = 'Change Password';
+				_SettingsInterface.modal.open = true;
 
-        const response = await fetch.POSTJSON("changePassword", newPassObj)
+				_updateStore(_SettingsInterface);
+				return;
+		}
+		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
+		// newPassObj.authentication = userAuth;
+		_SettingsInterface.data.passwordOb.authentication = userAuth;
+
+        const response = await fetch.POSTJSON("changePassword", _SettingsInterface.data.passwordOb)
         if(response.ok) {
 			let res = await response.json();
 
 			if (!res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
-				_SettingsInterface.modal.open = true;
+				// _SettingsInterface.modal.open = true;
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 			}
-			_updateStore(_SettingsInterface);
 
-        }
+        }else {
+			let res = await response.json();
+			_SettingsInterface.modal.text = res.errors[0].Value;
+			_SettingsInterface.modal.type = 'error';
+			_SettingsInterface.modal.open = true;
+			_SettingsInterface.modal.error = true;
+		}
+		
+		_updateStore(_SettingsInterface);
     }
 
     changePin = async (newPinObj) => {

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {Button, SvgIcon, Table, Context, ModalHandler, Input, Label, ToggleSwitch, Dropdown} from '../../services/elements';
+  import {Button, SvgIcon, Table, Context, ModalHandler, Input} from '../../services/elements';
   import EditUserModal from './UserModals/EditUserModal.svelte';
   import RestrictPayeesModal from './UserModals/RestrictPayeesModal.svelte';
   import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
@@ -34,35 +34,6 @@
       singleModalMessage = 'User invite was created and sent';
     }
   }
-
-
-  const changePassword = (user) => {
-    //openModal = true;
-    //modalName = 'PasswordChangeModal';
-    //modalTitle = 'Change Password';
-  }
-
-//   const submitModal = async () => {
-//     let res;
-//     if(modalName === 'inviteUserModal') {
-//       await userSettings.inviteUser(formData);
-//     }else if(modalName === 'EditUserModal') {
-//       res = await userSettings.updateUser(formData);
-//       handleAuthCheck(res);
-//     }
-//     else if(modalName === 'PasswordChangeModal') {
-//       await userSettings.changePassword(formData);
-//     } else if(modalName === 'RestrictPayeesModal') {
-//       console.log(profileIds);
-//       if(profileIds != null || profileIds != undefined) {
-//         await userSettings.saveUserProfiles(userObject.id, profileIds);
-//       }
-//     }
-//     // openModal = false;
-//     await userSettings.getUsers();
-
-//   }
-
 
 </script>
 
@@ -106,7 +77,7 @@
                 <Context items={[
                   {text: "Edit", onClick: () => userSettings.openUser(2,user) },
                   {text: "Restrict Payees", onClick: () => userSettings.getUserProfiles(user) },
-                  {text: "Change Password", onClick: () => changePassword(user) },
+                  {text: "Change Password", onClick: () => userSettings.changePassword(true) },
                   {text: "Reset 2FA", onClick: () => userSettings.reset2FA(user)  },
                   {text: "Remove From Here", class: "text-danger" },
                   {text: "Remove From All",  class: "text-danger" },
@@ -172,10 +143,7 @@
     {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication }
         <AuthCheckModal on:close={() => userSettings.modalClose(true) } bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:submit={()=> userSettings.saveUser($SettingsInterface.modal.name)} />
     {/if}
-  
-	<!-- {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication }
-		<AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:close={() => userSettings.modalClose() } on:submit={()=> userSettings.reset2FA()} />
-	{/if} -->
+
   <!-- this modal only for showing success message -->
     {#if $SettingsInterface.states.saveSuccess}
 		<ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
@@ -185,6 +153,9 @@
 		<ModalHandler title="User Invite" type="Modal" kind="success" on:close bind:open={$SettingsInterface.states.emailInvite} text="User invite was created and sent" />      
 	{/if}
 
+	{#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error' }
+		<ModalHandler text={$SettingsInterface.modal.text} type="Modal" kind="error" bind:open={$SettingsInterface.modal.error} />
+	{/if}
   <!-- 
   {#if $SettingsInterface.states.userInvite && singleModalMessage}
     <ModalHandler title="User Invite" type="Modal" kind="success" on:close={() => {singleModalMessage = null; openModal=false}} bind:open={$SettingsInterface.states.userInvite} text={singleModalMessage}/>
