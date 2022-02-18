@@ -2,7 +2,6 @@
     import { onMount } from 'svelte';
     import Components from '../services/listComponents';
     import {ModalHandler} from '../services/elements'
-    import '../services/tippy';
 
     export let component = "";
 
@@ -12,6 +11,9 @@
     let firstLoad = passProps.firstLoad ? passProps.firstLoad : false;
 
     onMount(async () => {
+
+       
+
         const res = await Components.Get(component);
 		LoadComponent = res.load;
         componentName = res.name;

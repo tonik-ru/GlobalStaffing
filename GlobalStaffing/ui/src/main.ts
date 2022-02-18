@@ -1,5 +1,7 @@
 import App from './components/App.svelte';
+import { get } from 'svelte/store';
 import { handleInit } from './main-shared'
+import {device} from './services/utilities/general'
 
 let findIncluded = document.querySelectorAll("div[id^='bbaSvelte-']");
 let exportApps = [];
@@ -32,6 +34,13 @@ const runApp = async () => {
 		firstLoad = false;
 		exportApps.push(app);
 	});
+
+    let _device = get(device);
+    if (_device.desktop) {
+        await import('./services/tippy').then(res => {
+           //console.log("tippy imported")
+       });
+    }
 }
 
 runApp();

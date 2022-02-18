@@ -33,7 +33,7 @@
       <div class="d-flex i-vc justify-content-center gap-3">
         <SvgIcon icon="/app/accounts" size={80} />
         <div>
-          <h5>Wallet</h5>
+          <h5>{$AccountsInterface.ui.wizardTitle}</h5>
         </div>
       </div>
     </div>

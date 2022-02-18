@@ -8,6 +8,7 @@ const updateStore = new UpdateStore;
 const AccountsMethods = {
     ui: {
         createType: 1, // used on UI to determine what account type is being created
+        wizardTitle: "New Wallet"
         //allowCreate : false
     },
     account: {
@@ -101,11 +102,13 @@ export class Accounts {
         // IF WALLET
         if (_AccountsInterface.account.appType == 1) {
             if (_AccountsInterface.ui.createType == 1) {
+                _AccountsInterface.ui.wizardTitle = "New Wallet";
                 if (_AccountsInterface.account.name == "" || (_AccountsInterface.account.name.startsWith("My") && _AccountsInterface.account.name.endsWith("Wallet"))) {
                     _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
                 }
             } else {
                 _AccountsInterface.account.name = "";
+                _AccountsInterface.ui.wizardTitle = "Import Wallet";
             }
         }
         updateStore.store = AccountsInterface;
