@@ -8,7 +8,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Search } from '../../services/elements';
-  import { device, mobilesearch } from '../../services/utilities/general'
+  import {device, mobilesearch } from '../../services/utilities/general'
     
   export let className = "";
   export let componentClass = "";
@@ -21,11 +21,17 @@
   let ref;
   let open = false;
 
-  if (expanded) open = true;
+    $: if ($device.change) {
+        open = false;
+        $mobilesearch.search = false;
+        if ($device.desktop && expanded) {
+            open = true;
+        }
+    }
 
-  $: if (open && !expanded) {
+  $: if (open) {
       document.addEventListener('click', documentClick, true);
-      if (ref) {
+      if (ref && ref.querySelector("input")) {
         ref.querySelector("input").focus();
         if($device.mobile && $$props.element && $$props.child){
           // setting mobilesearch true only for mobile

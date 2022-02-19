@@ -229,6 +229,11 @@
         
     }
 
+    const handleDateInputKeyPress = (node) => {
+        node.stopPropagation();
+        node.preventDefault();
+    }
+
     const handlePassTyping = () => {
         clearTimeout(fixTmr);
         fixTmr = setTimeout(()=>  {
@@ -260,6 +265,7 @@
     on:input={format == "currency" && ref ? bindUnmasked : undefined}
     on:input={type == "password" && required && required != "silent" ? handlePassTyping : undefined}
     on:input={onInput || undefined}
+    on:keypress={isDate ? node=>handleDateInputKeyPress(node): undefined}
     on:keypress={onKeyPress || undefined}
     on:keyup={onKeyUp || undefined}
     on:keydown={onKeyDown || undefined}
@@ -278,3 +284,10 @@
 </div>
 
 <svelte:options accessors/>
+
+<style>
+
+    :global(.month-item-header > div > select) {padding:7px 10px !important; border:1px solid var(--border-color); border-radius: var(--border-radius); cursor: pointer;}
+    :global(.month-item-header > div > select option) {font-size:13px !important;}
+
+</style>

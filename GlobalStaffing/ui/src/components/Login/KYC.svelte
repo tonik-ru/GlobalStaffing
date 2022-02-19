@@ -5,7 +5,8 @@
 	import { createEventDispatcher, onMount } from 'svelte';
 	import Dropzone from "svelte-file-dropzone";
 	import {KYC, KYCInterface, KYCMethods} from './services'
-	import {accountInformation} from '../../services/utilities/stores'
+	import {accountInformation} from '../../services/utilities/stores';
+	import WalletLoader from '../loaders/WalletLoader.svelte';
 
 	export let data = undefined;
 	
@@ -352,7 +353,14 @@
 			{/if}
 
 			{#if activeStep == "identity"}
-				<div id="sumSubPanel" class="w100"></div>
+            
+                {#if !$KYCInterface.objects.sumsubLoaded}
+                    <div class="mt-4 dt w100">
+                        <WalletLoader />
+                    </div>
+                {/if}
+
+                <div id="sumSubPanel" class="w100"></div>
 			{/if}
 		
 		{:else}

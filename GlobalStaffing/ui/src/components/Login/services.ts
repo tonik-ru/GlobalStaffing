@@ -697,7 +697,8 @@ export const KYCMethods = {
 		modal: undefined,
 		businessDocuments: undefined,
 		EINDocument: undefined,
-		files: undefined,
+        files: undefined,
+        sumsubLoaded : false
     }
 }
 export const KYCInterface = writable(clone(KYCMethods));
@@ -716,7 +717,7 @@ export class KYC {
 			return true;
 		} else {
 			console.log(await res.json())
-			debugger
+			
 			return false;
 		}
 		
@@ -853,10 +854,15 @@ export class KYC {
 					lang: "en",
 					uiConf: {
 						customCss: LOCATION_ORIGIN + "/Content/sumsub.css"
-					},
+                    },
 					onMessage: (type, payload) => {
 						console.log('WebSDK onMessage', type, payload)
 						
+                        if (type == "idCheck.onReady") {
+                            _KYCInterface.objects.sumsubLoaded = true;
+							KYCInterface.update(value => value = _KYCInterface);
+                        }
+
 						////if (typeof type != "undefined" && type.toString() == "idCheck.onResize") {
 						////    let iframe = document.querySelector('#sum' + name + " iframe");
 						////    let el_section = iframe.contentWindow.querySelector("section.content");
@@ -876,8 +882,11 @@ export class KYC {
 					onError: (error) => {
 						console.log('WebSDK onError', error)
 					},
-				}).build()
-			snsWebSdkInstance.launch('#sumSubPanel');
+                })
+                .withOptions({ addViewportTag: false, adaptIframeHeight: true })
+                .build()
+            snsWebSdkInstance.launch('#sumSubPanel');   
+            
 		}
 	}
 

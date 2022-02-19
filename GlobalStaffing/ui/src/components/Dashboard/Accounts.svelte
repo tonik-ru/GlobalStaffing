@@ -278,7 +278,7 @@
         <Device type="desktop,tablet">
             <div class="d-flex flex-column flex-1">
                 <!-- <h5 class:mb0={anyFilter}>My Accounts</h5> -->
-                <div class="text-start">
+                <div class="text-start ps-lg-0 ps-xl-3">
                     <span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
                     <span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Available Balance</span>
                 </div>
@@ -341,7 +341,7 @@
             </div>
         </Device>
 
-        <div class="{$device.mobile ? "d-flex flex-row shadow-ticket bg-white p20 w100 flex-wrap justify-content-between" : ""}">
+        <div class="{$device.mobile ? "d-flex flex-row shadow-ticket bg-white p20 w100 flex-wrap justify-content-between" : "pe-lg-0 pe-xl-3"}">
             <Device type="mobile">
                 <div class="d-flex flex-column justify-content-center align-items-start">
                     <span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
@@ -677,7 +677,7 @@
 {/if}
 
 {#if $AccountsInterface.objects.details}
-<AccountDetails open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={core.detailsClose} />
+    <AccountDetails open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={core.detailsClose} />
 {/if}
 
 <style>

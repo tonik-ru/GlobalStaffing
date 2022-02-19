@@ -1,4 +1,5 @@
 import { LOCAL_DOMAIN } from './urls';
+import { get } from 'svelte/store'
 
 export const Selectors = {
     bbInput: ".bbInput > input",
@@ -14,7 +15,8 @@ import { writable } from 'svelte/store';
 const DeviceMethods = {
     mobile: false,
     tablet: false,
-    desktop: false
+    desktop: false,
+    change:false
 }
 export const device = writable(DeviceMethods);
 export const mobilesearch = writable({
@@ -24,24 +26,42 @@ export const mobilesearch = writable({
 });
 
 const checkDevice = () => {
-    DeviceMethods.mobile = false;
-    DeviceMethods.tablet = false;
-    DeviceMethods.desktop = false;
+    let _DeviceMethods = get(device)
     if (window.matchMedia("only screen and (max-width: 760px)").matches) {
-        DeviceMethods.mobile = true;
+        if (!_DeviceMethods.mobile) {
+            _DeviceMethods.change = true;
+        } else {
+            _DeviceMethods.change = false;
+        }
+        _DeviceMethods.mobile = true;
+        _DeviceMethods.tablet = false;
+        _DeviceMethods.desktop = false;
     } else if (window.matchMedia("only screen and (min-width: 768px) and (max-width: 991px)").matches) {
-        DeviceMethods.tablet = true;
+        if (!_DeviceMethods.tablet) {
+            _DeviceMethods.change = true;
+        } else {
+            _DeviceMethods.change = false;
+        }
+        _DeviceMethods.tablet = true;
+         _DeviceMethods.mobile = false;
+        _DeviceMethods.desktop = false;
     } else if (window.matchMedia('(min-width: 992px)').matches) {
-        DeviceMethods.desktop = true;
+        if (!_DeviceMethods.desktop) {
+            _DeviceMethods.change = true;
+        } else {
+            _DeviceMethods.change = false;
+        }
+        _DeviceMethods.desktop = true;
+         _DeviceMethods.mobile = false;
+        _DeviceMethods.tablet = false;
     }
-
-    device.update(value => value = DeviceMethods);
+    device.update(value => value = _DeviceMethods);
 }
 checkDevice();
 if (window) {
     window.addEventListener("resize", debounce(function (e) {
         checkDevice();
-    },50));
+    },100));
 }
 
 const src = process.env.DEVICE === "mobile" ? LOCAL_DOMAIN + '/../../../../ui/src' : '/ui/src';
