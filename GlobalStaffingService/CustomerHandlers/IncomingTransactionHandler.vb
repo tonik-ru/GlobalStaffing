@@ -500,8 +500,8 @@ Public Class IncomingTransactionHandler
 
                         Dim totalCoin As Decimal
                         Dim totalFiat As Decimal
-                        Dim previousDistribution = GlobalStaffing.Common.ConvertDate(R("previousDistribution"))
-                        If previousDistribution = DateTime.MinValue Then previousDistribution = Today 'start with today ?
+                        Dim previousDistribution = GlobalStaffing.Common.ConvertDate(R("previousDistribution")) 'start with today if not avaialble ?
+                        Dim activeUnits = GlobalStaffing.Common.ConvertInteger(R("activeUnits"))
 
                         Dim dayMultiplier = Math.Max(1, DateDiff(DateInterval.Day, previousDistribution, Today))
 
@@ -509,7 +509,12 @@ Public Class IncomingTransactionHandler
                             Dim unitMultiplier = 1
                             If f.flatHarvestDriven Then
                                 'calculate unit multiplier
-                                'what if calclulator not available
+                                unitMultiplier = activeUnits
+                                'what if calclulator not available?
+                                'what if calculation didn't trigger for 2 days,   should invoice be split in 2, or one invoice is fine?
+                                If activeUnits <= 0 Then
+                                    Throw New gsException("Active units are not available for calculation")
+                                End If
                             End If
                             Await f.PopulateAmount(amountCoin, coin, FiatCode, dayMultiplier, unitMultiplier).ConfigureAwait(False)
                         Next

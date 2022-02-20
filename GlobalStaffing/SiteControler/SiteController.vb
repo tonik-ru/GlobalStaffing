@@ -961,7 +961,13 @@ Public Class SiteController
         restUsers.MintNFT(req)
         Return Nothing
     End Function
-
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFT(<FromBody> req As SaveNFTInput) As HttpResponseMessage
+        'Throw New Exception("not available through json")
+        restUsers.SaveNFT(req)
+        Return Nothing
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

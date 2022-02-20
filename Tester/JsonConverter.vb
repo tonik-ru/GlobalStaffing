@@ -113,4 +113,14 @@ Public Class JsonConverter
         End Using
 
     End Sub
+
+    Private Sub Button2_Click(sender As Object, e As EventArgs) Handles Button2.Click
+        Dim req As New SaveNFTInput
+        req.id = 7
+        req.harvestData = New List(Of NFTHarvestData)
+        req.harvestData.Add(New NFTHarvestData With {.type = eNFTHarvestDataType.viaBTC, .accessKey = "f19f4c7755e64bd78ae664ebf9bda058", .userID = "1036779"})
+
+        Clipboard.SetText(Newtonsoft.Json.JsonConvert.SerializeObject(req))
+        Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(req))
+    End Sub
 End Class

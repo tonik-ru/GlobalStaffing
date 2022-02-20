@@ -153,6 +153,10 @@
     <Reference Include="Nethereum.Web3, Version=4.0.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
       <HintPath>..\packages\Nethereum.Web3.4.0.5\lib\net461\Nethereum.Web3.dll</HintPath>
     </Reference>
+    <Reference Include="Newtonsoft.Json, Version=6.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="soss_cachedotnet, Version=5.0.0.0, Culture=neutral, PublicKeyToken=a1ec0b86f746a476, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\GlobalStaffing\bin\soss_cachedotnet.dll</HintPath>
@@ -211,6 +215,7 @@
     <Compile Include="CommonHandlers\BatchHandler.vb" />
     <Compile Include="CommonHandlers\GasStationCollectionHandler.vb" />
     <Compile Include="CommonHandlers\InvoicePaymentMapper.vb" />
+    <Compile Include="CommonHandlers\NftHarvestStatsHandler.vb" />
     <Compile Include="CommonHandlers\NftIncomeHandler.vb" />
     <Compile Include="CommonHandlers\StorageWalletBalanceHandler.vb" />
     <Compile Include="CommonHandlers\CommissionHandler.vb" />

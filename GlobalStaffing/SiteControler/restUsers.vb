@@ -653,13 +653,30 @@ Public Class restUsers
         If req.id <= 0 Then
             Throw New gsException("ID required")
         End If
+        If req.harvestData Is Nothing Then
+            Throw New gsException("harvest data required")
+        End If
+        If req.harvestData.FirstOrDefault(Function(x) x.accessKey = "" OrElse x.userID = "" OrElse x.type = eNFTHarvestDataType.None) IsNot Nothing Then
+            Throw New gsException("invalid harvest data")
+        End If
+
+        Dim xmlserializer = New XmlSerializer(GetType(List(Of NFTHarvestData)))
+        Dim xml = ""
+        Dim emptyNamespaces = New XmlSerializerNamespaces({XmlQualifiedName.Empty})
+        Using strignWriter = New IO.StringWriter
+            Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
+            Using writer = XmlWriter.Create(strignWriter, writerSettings)
+                xmlserializer.Serialize(writer, req.harvestData, emptyNamespaces)
+                xml = strignWriter.ToString()
+            End Using
+        End Using
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", req.id))
-        params.Add(New SqlParameter("@harvestData", req.harvestData))
+        params.Add(New SqlParameter("@harvestData", xml))
 
-        Dim DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
+        Dim DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
         Dim nftID As Integer = DT.Rows(0).Item("id")
     End Function
 
