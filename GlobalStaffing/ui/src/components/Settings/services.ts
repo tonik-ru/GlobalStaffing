@@ -41,7 +41,8 @@ const SettingsMethods = {
 			confirmPassword: '',
 			forceReset: false,
 			authentication: {},
-		}
+		},
+		approvalRules: undefined,
     },
     modal: {
         open: false,
@@ -552,10 +553,15 @@ export class UserSettings {
 export class Approvals {
 
   getRulesData = async () => {
+	const _SettingsInterface = get(SettingsInterface);
+
     const response = await fetch.POSTJSON("usersTransactionApprovalRules", {})
     // const response = await fetch.POST("getApprovalRules", {})
     if(response.ok) {
-      // rulesData = await response.json();
+    //   let res = await response.json();
+	//   _SettingsInterface.data.approvalRules = res;
+	//   _updateStore(_SettingsInterface);
+	//   console.log(res);
 
       updateStore.store = rulesData;
       updateStore.value = await response.json();

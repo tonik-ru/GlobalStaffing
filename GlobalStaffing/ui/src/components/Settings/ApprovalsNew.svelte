@@ -4,7 +4,7 @@
 	import { scale } from 'svelte/transition';
 	import ApprovalsLoader from '../loaders/ApprovalsLoader.svelte';
 	import {Button, Input, Dropdown, DropdownGroup, Context, Modal} from '../../services/elements';
-	import { Approvals, rulesData } from './services';
+	import { Approvals, SettingsInterface, rulesData } from './services';
 	import { onMount } from 'svelte';
 	import Format, {FormatString} from '../../services/utilities/format';
 
@@ -31,7 +31,11 @@
 	$: toType = "";
 	$: toAccountsList = AnyType;
 	$: fdef = toType == "2" || toType == "3" ? [{name: "Any", id: "0"}] : [];
-	$: selectableUsers = getDataRes != null ? getDataRes["users"] : null;
+	
+	let selectableUsers = null;
+
+	// $: selectableUsers = getDataRes != null ? getDataRes["users"] : null;
+
 	$: {
 		if (toType == "2") {
 			toAccountsList = getDataRes != null ? getDataRes["accounts"] : null;
@@ -71,21 +75,25 @@
 
 	const load = async () => {
 		await coreApprovals.getRulesData();
-		appRules = $rulesData;
-		getDataRes = $rulesData;
+		appRules = $SettingsInterface.data.approvalRules;
+		getDataRes = $SettingsInterface.data.approvalRules;
 	}
 
 	onMount(async() => {
-		load();
+		// load();
+		await coreApprovals.getRulesData();
+		appRules = $SettingsInterface.data.approvalRules;
+		selectableUsers = appRules ? appRules["users"] : null;
+
 	})
 
 	/* Edit App */
 	async function editApp(id) {
 		console.log(id)
 		id = id-1;
-		console.log(getDataRes)
-		if (getDataRes != null && getDataRes.rules[id] != undefined) {
-			let d = getDataRes.rules[id];
+		console.log($SettingsInterface.data.approvalRules)
+		if ($SettingsInterface.data.approvalRules != null && $SettingsInterface.data.approvalRules.rules[id] != undefined) {
+			let d = $SettingsInterface.data.approvalRules.rules[id];
 			toType = d.ToType;
 			amountFiat = d.AmountFiat;
 			appID = d.ID;
@@ -111,7 +119,7 @@
 
 </script>
 
-{#if !$rulesData}
+{#if !$SettingsInterface.data.approvalRules}
 	<ApprovalsLoader width="900" height="120" />
 	<ApprovalsLoader width="900" height="120" />
 {:else}
@@ -133,8 +141,8 @@
 				]} />
 				<Dropdown settingsPage id="toID" label="To Account" disabled={isEdit} items={toAccountsList} forceDefault={fdef} bind:selectedValue={toID} itemsConstructor="{itemConst}"/>
 				<div class="flex-break mb-2"></div>
-				<Dropdown search settingsPage id="fromID" label="From Account" disabled={isEdit} items={$rulesData["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
-				<Dropdown settingsPage id="triggerBy" label="Trigger By" disabled={isEdit} items={$rulesData["users"]} forceDefault={[{firstName: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:firstName,value:id"/>
+				<Dropdown search settingsPage id="fromID" label="From Account" disabled={isEdit} items={$SettingsInterface.data.approvalRules["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
+				<Dropdown settingsPage id="triggerBy" label="Trigger By" disabled={isEdit} items={$SettingsInterface.data.approvalRules["users"]} forceDefault={[{firstName: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:firstName,value:id"/>
 				<div class="flex-break mb-2"></div>
 				<Input id="amountFiat" type="text" bind:value={amountFiat} label="Minimum Trigger Amount" format="currency" />
 				<Input id="dayInterval" name="dayInterval" type="number" bind:value={dayInterval} label="Day Interval" />
@@ -161,9 +169,9 @@
 	{/if}
 
 	<!-- Check for exisint approvals rules and show them on screen -->
-	{#if Object.values($rulesData["rules"]).length > 0 && !NewRule}
+	{#if Object.values($SettingsInterface.data.approvalRules["rules"]).length > 0 && !NewRule}
 		<h6 class="t-6 mt-4" class:dn-i={cVisRules == 0}>Approval Rules</h6>
-		{#each Object.values($rulesData["rules"]) as rule,index }
+		{#each Object.values($SettingsInterface.data.approvalRules["rules"]) as rule,index }
 			<div in:scale="{{duration:150 + (index > 10 ? 400 : index*100) , start: 0.95}}" class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m" data-id="{rule['id']}">
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>

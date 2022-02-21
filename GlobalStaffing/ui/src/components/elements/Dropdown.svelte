@@ -329,8 +329,6 @@
     
             /* Save previous items to compare if different to reset selected value */ 
             prevItems = items;
-
-            console.log(items)
         }
 
     }
