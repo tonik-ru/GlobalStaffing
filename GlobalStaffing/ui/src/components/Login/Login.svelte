@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import {accountInformation, themeID} from '../../services/utilities/stores'
 	import {Button, Link, Input, Dropdown, Search,Label, Checkbox, SvgIcon} from './../../services/elements'
-	import {src, removeURLQuery} from '../../services/utilities/general'
+	import {src, removeURLQuery, device} from '../../services/utilities/general'
 	import {Regex} from '../../services/utilities/regex'
 	import Register from './Register.svelte'
 	import KYC from './KYC.svelte'
@@ -81,8 +81,8 @@
 <!-- ##################### -->
 
 
-<main class="d-flex justify-content-center i-vc z2 p-2 p-md-0 p-r flex-{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "row" : "column"} {$LoginInterface.screens.register ? "register" : $LoginInterface.screens.kyc ? "kyc" : "login"}" style="min-height:100vh">
-	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center">
+<main class="d-flex justify-content-center i-vc z2 {$device.desktop ? "p-2" : $LoginInterface.screens.kyc ? "p-0" : "p-2"} p-md-0 p-r flex-{($LoginInterface.screens.register || $LoginInterface.screens.kyc) && $device.desktop ? "row" : "column"} {$LoginInterface.screens.register ? "register" : $LoginInterface.screens.kyc ? "kyc" : "login"}" style="min-height:100vh">
+	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center {$device.desktop ? "" : "p-3"}">
 		<img class="logo {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "logo-white.png" : "logo.png"}" alt="Logo">
 	</div>
 	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
@@ -332,7 +332,7 @@
 	{/if}
 	{#if $LoginInterface.screens.register ||  $LoginInterface.screens.kyc}
 		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
-			<div class="_fullpage_r p30 d-flex flex-1 flex-column align-items-center justify-content-{$LoginInterface.screens.kyc && !$LoginInterface.states.kyc_complete ? "start" : "center"}">
+			<div class="_fullpage_r {$device.desktop ? "p30": "p-4 px-0"} d-flex flex-1 flex-column align-items-center justify-content-{$LoginInterface.screens.kyc && !$LoginInterface.states.kyc_complete ? "start" : "center"}">
 				{#if $LoginInterface.screens.register}
 					<Register query={registerQuery} on:reject={()=>forceuserLogoff()} on:success={()=>{loginState("login"); loginScreen("login")}} />
 				{/if}
@@ -355,9 +355,6 @@
 	.loginPage_i {max-width: 800px; }
 	
 	.logo_w {max-width: 800px; width:100%; }
-	main.kyc .logo_w, main.register .logo_w {width:36%;}
-	.logo {max-width: 200px; }
-	main.kyc .logo {position:fixed; top:50%;}
 
 	.altBg_w {max-height:100%; height:100%; width:100%; z-index: 1; position:Absolute; overflow:hidden !important;}
 
@@ -376,7 +373,8 @@
     animation: breath 115s linear infinite;
     -webkit-animation: breath 115s linear infinite;}
 	.altStyle_bg::before {content:""; opacity: 0; transition: all 1.4s ease; }
-	main.kyc .altStyle_bg, main.register .altStyle_bg {width:36%; transition:all 0.3s ease;}
+	main.kyc .altStyle_bg, main.register .altStyle_bg {transition:all 0.3s ease; width:100%;}
+	
 	main.kyc .altStyle_bg:before, main.register .altStyle_bg:before {content: "";display: block;width: 100%;height: 100%;position: absolute;top: 0;left: 0;z-index: 5;opacity: 0.75;background: rgb(3,22,88);background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);}
 	:global(.loginNote) {display: block;color: white !important;text-align: center;padding: 10px 0; margin:0;font-size: 13px;font-weight: 600;text-shadow: 1px 2px 5px rgb(0 0 0 / 60%)}
 
@@ -406,8 +404,19 @@
 	._fullpage {height:100%; min-height:100vh;}
 	._fullpage_r {box-shadow: -50px 0px 90px rgb(7 29 62 / 29%);}
 
-
-	
+	/* desktop only */
+	@media only screen and (min-width: 992px) {
+        main.kyc .logo_w, main.register .logo_w {width:36%;}
+        main.kyc .logo {position:fixed; top:50%;}
+        main.kyc .altStyle_bg, main.register .altStyle_bg {width:36%;}
+        .logo {max-width: 200px; }
+	}
+    
+    /* mobile only and tablet */
+	@media only screen and (max-width: 991px) {
+        .logo {max-width: 140px; }
+        ._fullpage {width:100%;}
+    }
 
 </style>
 

@@ -862,17 +862,19 @@ export class KYC {
                             _KYCInterface.objects.sumsubLoaded = true;
 							KYCInterface.update(value => value = _KYCInterface);
                         }
-
+                        if (type == "idCheck.onInitialized") {
+                           //this.handleIframeScroll();
+                        }
 						////if (typeof type != "undefined" && type.toString() == "idCheck.onResize") {
 						////    let iframe = document.querySelector('#sum' + name + " iframe");
 						////    let el_section = iframe.contentWindow.querySelector("section.content");
 						////    console.log(el_section)
 						////}
-							
 						let status = "";
 						if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
-							status = payload.reviewStatus;
+                            status = payload.reviewStatus;
 						}
+                        
 						if (status == "pending") {
 							/* show thank you */
 							_KYCInterface.states.kycComplete = true;
@@ -883,7 +885,7 @@ export class KYC {
 						console.log('WebSDK onError', error)
 					},
                 })
-                .withOptions({ addViewportTag: false, adaptIframeHeight: true })
+                .withOptions({ addViewportTag: false, adaptIframeHeight: true})
                 .build()
             snsWebSdkInstance.launch('#sumSubPanel');   
             
