@@ -345,7 +345,7 @@ Public Class ReserveHandler
         Dim dstProfileId = CInt(reader.GetValue("ConsolidationDestinationProfileID", GetType(Integer)))
         Dim fromAmount = If(tr.SendFullAmount, -100, tr.AmountCoin)
         Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(tr.FromWallet.coinCode, "USD", tr.AmountCoin)
-        Dim toAmountCoin = Await CoinRates.GetAmountFromFiatAsync(tr.ToWallet.coinCode, "USD", amountFiat)
+        Dim toAmountCoin = Await CoinRates.ConvertAmountAsync(tr.FromWallet.coinCode, tr.ToWallet.coinCode, tr.AmountCoin)
 
         Dim pl1 = ParametersList.Create("id", 0) _
             .Add("customerID", customerId) _
