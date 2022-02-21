@@ -63,6 +63,7 @@
   }
   ion-img {
     width: 40px;
+    height: 40px;
     margin-top: 20px;
     margin-bottom: 20px;
   }
