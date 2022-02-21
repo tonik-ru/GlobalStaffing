@@ -90,12 +90,9 @@ namespace PaymentGateway.Controllers
                 else
                     addressId = address.Field<int>("id");
 
-                int customerPrimaryAccount = DbManager.GetCustomerPrimaryAccount(customerId);
-
                 GS.InvoiceV2 invoice = new GS.InvoiceV2();
 
                 req.Invoice.toCustomerID = customerId;
-                req.Invoice.toAccountID = customerPrimaryAccount;
                 req.Invoice.addressID = addressId;
                 req.Invoice.publicInvoiceID = invoice.publicInvoiceID;
                 req.Invoice.publicURL = invoice.publicURL;

@@ -187,13 +187,5 @@ namespace PaymentGateway.Helpers
             
             return DB.ExecuteDT(CN, "spSaveAddress", sqlParams.ToArray());
         }
-
-        public static int GetCustomerPrimaryAccount(int customerId)
-        {
-            var sqlParams = new List<SqlParameter>();
-            sqlParams.Add(new SqlParameter("@customerID", customerId));
-
-            return DB.ExecuteDT(CN, "spGetCustomerPrimaryAccount", sqlParams.ToArray()).Rows[0].Field<int>("id");
-        }
     }
 }
