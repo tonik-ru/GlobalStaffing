@@ -557,6 +557,24 @@ Public Class restTransactions
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+            DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        End If
+
+        If req.ChangeSource Then
+            Dim walletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(X) X.ID = req.NewSourceAccountID)
+            params.Clear()
+            params.Add(New SqlParameter("@id", req.ID))
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@fromWallet", walletFrom.Address))
+            params.Add(New SqlParameter("@fromCoinCode", walletFrom.CoinCode))
+            params.Add(New SqlParameter("@fromNetwork", walletFrom.Network))
+            params.Add(New SqlParameter("@fromWalletBB", walletFrom.bbWallet))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+            DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

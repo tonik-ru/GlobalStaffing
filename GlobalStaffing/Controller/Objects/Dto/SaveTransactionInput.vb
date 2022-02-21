@@ -9,4 +9,6 @@
     Public Property ChangeInvoice As Boolean
     Public Property ChangeInvoiceID As String
 
+    Public Property ChangeSource As Boolean
+    Public Property NewSourceAccountID As Integer
 End Class
