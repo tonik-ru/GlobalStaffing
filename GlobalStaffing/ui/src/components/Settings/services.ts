@@ -327,6 +327,7 @@ export class UserSettings {
             }
 
         }
+		// handling other modals api calls those are coming from Users
 		if(modalName == 'Reset2FA'){
 			this.reset2FA(_SettingsInterface.data.userData);
 		}
@@ -354,27 +355,6 @@ export class UserSettings {
 			_SettingsInterface.modal = clone(SettingsMethods.modal);
 		}
 		_updateStore(_SettingsInterface);
-    }
-
-    updateUser = async (userData) => {
-        console.log(userData)
-        userData.status = 3;
-
-        const _SettingsInterface = get(SettingsInterface);
-        const response = await fetch.POSTJSON("SaveUser", {user: userData, authentication: {} })
-        if(response.ok) {
-            let res = await response.json();
-            console.log(res.authentication.success);
-            
-            if(!res.authentication.success) {
-                return await res;
-            } else {
-            // updateStore.store = SettingsInterface;
-            // updateStore.value = _SettingsInterface;
-            // updateStore.update();
-            }
-        }
-        // console.log(response)
     }
 
     emailInvite = async (userID) => {
@@ -457,8 +437,6 @@ export class UserSettings {
     }
 
     changePassword = async (openModal = false) => {
-		
-		// console.log(newPassObj);
 		const _SettingsInterface = get(SettingsInterface);
 		if(openModal){
 				_SettingsInterface.modal.name = 'PasswordChangeModal';
@@ -469,7 +447,6 @@ export class UserSettings {
 				return;
 		}
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
-		// newPassObj.authentication = userAuth;
 		_SettingsInterface.data.passwordObj.authentication = userAuth;
 
         const response = await fetch.POSTJSON("changePassword", _SettingsInterface.data.passwordObj)
@@ -538,15 +515,12 @@ export class UserSettings {
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 			}
 			_updateStore(_SettingsInterface);
-
-        	// return res;
         }
 
     }
     
     getUserProfiles = async (user) => {
         const _SettingsInterface = get(SettingsInterface);
-
 		_SettingsInterface.data.userData = user;
 
         const response = await fetch.POST("getUserProfiles", user.id )
