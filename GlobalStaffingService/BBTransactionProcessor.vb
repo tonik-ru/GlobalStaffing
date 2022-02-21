@@ -610,7 +610,7 @@ Public Class BBTransactionProcessor
         Try
             Await AccountingTakeBBImp()
         Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
+            Logger.Info("Accounting tx: " & T.id.ToString, ex.ToString())
         End Try
     End Function
 
@@ -684,7 +684,7 @@ Public Class BBTransactionProcessor
         Try
             Await AccountingTakeReserveImp()
         Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
+            Logger.Info("Accounting tx: " & T.id.ToString, ex.ToString())
         End Try
     End Function
 
@@ -766,7 +766,7 @@ Public Class BBTransactionProcessor
         Try
             Await AccountingTransferCompleteImp()
         Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
+            Logger.Info("Accounting tx: " & T.id.ToString, ex.ToString())
         End Try
     End Function
 
@@ -1020,7 +1020,7 @@ Public Class BBTransactionProcessor
         Try
             Await AccountingBurnCoinImp(bbRow)
         Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
+            Logger.Info("Accounting tx: " & T.id.ToString, ex.ToString())
         End Try
     End Function
 

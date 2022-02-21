@@ -2984,7 +2984,9 @@ Public Class PendingTransactionHandler
                         newConfirmStatus = eTransactionStatus.SentToDestination
                     End If
                 End If
-
+                If String.IsNullOrEmpty(result.txID) AndAlso (newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.SentToDestination) Then
+                    newConfirmStatus = eTransactionStatus.Step7
+                End If
                 If newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.SentToDestination Then
                     newConfirmStatus = eTransactionStatus.SentToDestination
                     If Not String.IsNullOrEmpty(T.txIDBB) Then

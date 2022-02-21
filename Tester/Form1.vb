@@ -165,7 +165,7 @@ Public Class Form1
         'Await GlobalStaffingService.FloatingWalletHandler.RunAsync()
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 149)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 32)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
@@ -173,8 +173,8 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 174)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 27)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 27)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
@@ -185,7 +185,7 @@ Public Class Form1
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 165).ConfigureAwait(False)
-        'Await ConsistencyCheckingHandler.CheckTransaction(40, 49553).ConfigureAwait(False)
+        'Await ConsistencyCheckingHandler.CheckTransaction(6, 49837).ConfigureAwait(False)
         'Await DebugConsistency().ConfigureAwait(False)
         'Await CheckFees().ConfigureAwait(False)
         'Await CheckFeesIntermediate().ConfigureAwait(False)
@@ -416,65 +416,6 @@ Public Class Form1
             Dim importApplicants = Await sumSubClient.ImportApplicantsAsync(applicantsForAdd)
             'status
             Dim status = sumSubClient.GetApplicantStatus(id)
-        Catch ex As Exception
-            Dim msg = ex.Message
-        End Try
-
-
-        'test reviewed event
-        Try
-            Dim source = "{
-              ""ApplicantId"":  ""62017c91355ccc0001f99bf2"",
-              ""InspectionId"": ""62017c91355ccc0001f99bf3"",
-              ""ApplicantType"": ""individual"",
-              ""CorrelationId"": ""req-2aea3760-731b-49b3-a47a-cbb836ba432f"",
-              ""ExternalUserId"": ""uid14"",
-              ""Type"": ""applicantReviewed"",
-              ""ReviewResult"": {
-                ""ReviewAnswer"": ""GREEN"",
-                ""ReviewRejectType"": null,
-                ""RejectLabels"": null,
-                ""moderationComment"": null
-              },
-              ""ReviewStatus"": ""completed"",
-              ""CreatedAt"": ""2022-02-07 20:25:19+0000""
-            }"
-
-            Dim js As New System.Web.Script.Serialization.JavaScriptSerializer
-            Dim res = js.Deserialize(source, GetType(SumSub.Models.WebHookResult))
-            Dim reviewAnswer As String = ""
-            Dim rejectType As String = ""
-            Dim rejectLabels As String = ""
-            Dim moderationComment As String = ""
-
-            If Res.ReviewResult IsNot Nothing Then
-                reviewAnswer = Res.ReviewResult.ReviewAnswer
-                If Res.ReviewResult.ReviewRejectType IsNot Nothing Then
-                    rejectType = Res.ReviewResult.ReviewRejectType
-                End If
-                If Res.ReviewResult.RejectLabels IsNot Nothing Then
-                    rejectLabels = Join(Res.ReviewResult.RejectLabels.ToArray, ",")
-                End If
-                If String.IsNullOrEmpty(Res.ReviewResult.moderationComment) = False Then
-                    rejectLabels &= " " & Res.ReviewResult.moderationComment
-                End If
-            End If
-
-            Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            Dim params As New List(Of SqlClient.SqlParameter)
-
-
-            params.Add(New SqlClient.SqlParameter("@userID", Res.ExternalUserId.Replace("uid", "")))
-            params.Add(New SqlClient.SqlParameter("@applicantID", Res.ApplicantId))
-            params.Add(New SqlClient.SqlParameter("@status", Res.ReviewStatus))
-            params.Add(New SqlClient.SqlParameter("@answer", reviewAnswer))
-            params.Add(New SqlClient.SqlParameter("@rejectType", rejectType))
-            params.Add(New SqlClient.SqlParameter("@rejectLabels", rejectLabels))
-            Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveKYCStatus", params.ToArray)
-
-            If dt.Rows.Count > 0 Then
-                SessionBasket.KYC(dt.Rows(0).Item(0)) = Nothing
-            End If
         Catch ex As Exception
             Dim msg = ex.Message
         End Try
