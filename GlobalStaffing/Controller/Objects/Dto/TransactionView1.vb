@@ -57,6 +57,7 @@
     Public Property etaText As String
     Public Property allowCancel As Boolean
     Public Property allowExpedite As Boolean
+    Public Property allowChangeSource As Boolean
     Public Property inputNeeded As Boolean
     Public Property inputResetNeeded As Boolean
     Public Property outgoing As Boolean
@@ -172,6 +173,7 @@
             inputResetNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
         End If
 
+        allowChangeSource = Common.ConvertDate(R("createDate")) > Now OrElse (confirmStatus = eTransactionStatus.Pending AndAlso lastError <> "")
 
         If Common.ConvertDate(R("createDate")) > Now Then
             processState = 0
