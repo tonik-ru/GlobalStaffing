@@ -1,3 +1,8 @@
+IF NOT EXISTS(SELECT * FROM sys.columns c WHERE c.name='toAmountCoin' AND c.object_id=OBJECT_ID('consolidationTransaction'))
+	ALTER TABLE dbo.consolidationTransaction ADD toAmountCoin DECIMAL(36, 18)
+
+GO
+
 ALTER PROCEDURE [dbo].[spGetBBRest] @coinCode AS NVARCHAR(10) = DEFAULT
 AS
 BEGIN
@@ -179,6 +184,49 @@ AS
 
 
 
+
+GO
+
+
+ALTER PROCEDURE [dbo].[spSaveConsolidationTransaction] @id INTEGER = 0
+   ,@transactionId INT = DEFAULT
+   ,@reserveId INT = DEFAULT
+   ,@txid NVARCHAR(300) = DEFAULT
+   ,@fromCoinCode nvarchar(10) = DEFAULT
+   ,@fromWallet NVARCHAR(64) = DEFAULT
+   ,@fromWalletId INT = DEFAULT
+   ,@toCoinCode NVARCHAR(10) = DEFAULT
+   ,@toWallet NVARCHAR(64) = DEFAULT
+   ,@toWalletId INT = DEFAULT
+   ,@network NVARCHAR(20) = DEFAULT
+   ,@amount DECIMAL(38, 18) = DEFAULT
+   ,@finishDate DATETIME = DEFAULT
+   ,@customerReserveRuleId INT = DEFAULT
+   ,@customerId INT = DEFAULT
+   ,@transferReason INT = DEFAULT
+   ,@confirmStatus INT = DEFAULT
+   ,@toAmountCoin decimal(38, 18) = 0
+AS
+
+
+IF @id <= 0
+BEGIN
+	INSERT INTO dbo.consolidationTransaction (transactionId, reserveId, txid, fromCoinCode, fromWallet, fromWalletId, toCoinCode, toWallet, toWalletId, network, amount, createDate, finishDate, customerReserveRuleId, customerId, feeAmountFiat, confirmDate, transferReason, confirmStatus, toAmountCoin)
+    VALUES (@transactionId, @reserveId, @txid, @fromCoinCode, @fromWallet, @fromWalletId, @toCoinCode, @toWallet, @toWalletId, @network, @amount, GETDATE(), NULL, @customerReserveRuleId, @customerId, 0, GETDATE(), @transferReason, @confirmStatus, @toAmountCoin);
+
+    SELECT @id = SCOPE_IDENTITY();
+END;
+ELSE
+BEGIN
+    UPDATE dbo.consolidationTransaction
+    SET txid = ISNULL(@txid, txid)
+       ,finishDate = ISNULL(@finishDate, finishDate)
+       ,confirmStatus = ISNULL(@confirmStatus, confirmStatus)
+	   ,confirmDate = GETDATE()
+    WHERE id = @id;
+END;
+
+SELECT @id Id
 
 GO
 

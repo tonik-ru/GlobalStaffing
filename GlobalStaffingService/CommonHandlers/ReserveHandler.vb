@@ -345,6 +345,7 @@ Public Class ReserveHandler
         Dim dstProfileId = CInt(reader.GetValue("ConsolidationDestinationProfileID", GetType(Integer)))
         Dim fromAmount = If(tr.SendFullAmount, -100, tr.AmountCoin)
         Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(tr.FromWallet.coinCode, "USD", tr.AmountCoin)
+        Dim toAmountCoin = Await CoinRates.GetAmountFromFiatAsync(tr.ToWallet.coinCode, "USD", amountFiat)
 
         Dim pl1 = ParametersList.Create("id", 0) _
             .Add("customerID", customerId) _
@@ -378,14 +379,15 @@ Public Class ReserveHandler
             .Add("CustomerId", customerId) _
             .Add("CustomerReserveRuleId", tr.ReserveRuleId) _
             .Add("TransferReason", tr.TransferReason) _
-            .Add("ConfirmStatus", eTransactionStatus.Pending)
+            .Add("ConfirmStatus", eTransactionStatus.Pending) _
+            .Add("toAmountCoin", toAmountCoin)
 
         dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveConsolidationTransaction", pl2.ToArray()).ConfigureAwait(False)
         Dim ctxId = dt.Rows(0).Field(Of Integer)("id")
 
         tr.FromWallet.PendingBalance += tr.AmountCoin
         If tr.FromWallet.coinCode = tr.ToWallet.coinCode Then
-            tr.ToWallet.PendingIncome += tr.AmountCoin
+            tr.ToWallet.PendingIncome += toAmountCoin
         End If
         Await ReservePoolMgr.SetWalletBalanceV2(tr.FromWallet, tr.FromWallet.WalletBalance).ConfigureAwait(False)
 
@@ -616,10 +618,11 @@ Public Class ReserveHandler
 
         Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.Balance + x.PendingIncome) + collectedAmount
         Dim totalAmountRequired = bbMintedAmountRest + reserveRule.TargetBalanceCoin
+        Dim freeAmount = poolBalanceCoin - totalAmountRequired
         Dim amountToConvert = totalAmountRequired - poolBalanceCoin
         If amountToConvert <= 0 Then Return 0D
 
-        Dim balancePercent = poolBalanceCoin / totalAmountRequired * 100
+        Dim balancePercent = freeAmount / reserveRule.TargetBalanceCoin * 100
 
         If balancePercent <= rcr.BalancePercent AndAlso amountToConvert > rcr.MinAmountCoin AndAlso
             gasFeePercent < rcr.GasPricePercent Then
@@ -627,7 +630,7 @@ Public Class ReserveHandler
             Dim masterWallet = Await ReservePoolMgr.GetDefaultReserveWallet(p.ID)
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountToConvert)
 
-            Logger.Info("GetAmountToConvertFromMasterWallet", $"poolBalanceCoin: {poolBalanceCoin}, totalAmountRequired: {totalAmountRequired}, amountToConvert: {amountToConvert}")
+            Logger.Info("GetAmountToConvertFromMasterWallet", $"poolBalanceCoin: {poolBalanceCoin}, totalAmountRequired: {totalAmountRequired}, amountToConvert: {amountToConvert}, freeAmount: {freeAmount}")
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
                 Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
