@@ -2664,6 +2664,9 @@ Public Class PendingTransactionHandler
                                             End Try
 
                                         End If
+                                        If originalFromAmount = -100 Then
+                                            pList.Add(New SqlParameter("@fromAmount", fromAmount))
+                                        End If
                                         newConfirmStatus = eTransactionStatus.Step7
                                     Else
                                         Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
