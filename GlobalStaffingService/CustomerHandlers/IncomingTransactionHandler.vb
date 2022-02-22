@@ -246,7 +246,7 @@ Public Class IncomingTransactionHandler
                     End If
 
                     If toWallet IsNot Nothing AndAlso toWallet.App IsNot Nothing AndAlso (toWallet.App.lockedType = eAppLockType.NftStorage OrElse toWallet.App.lockedType = eAppLockType.SubApp) Then
-                        'Throw New Exception("need testing")
+                        Throw New Exception("need testing")
                         Await ProcessNFTFees(newID, T.TxID, toWallet, CoinAmount, fromAmountFiat).ConfigureAwait(False)
                     End If
 
@@ -430,6 +430,7 @@ Public Class IncomingTransactionHandler
 
             DS.Tables(1).TableName = "existing"
             DS.Tables(2).TableName = "nft"
+            DS.Tables(3).TableName = "activeUnits"
 
             Dim serviceFee As Decimal = Val(DS.Tables("nft")(0)("serviceFee"))
             If serviceFee > 0 Then
@@ -488,9 +489,9 @@ Public Class IncomingTransactionHandler
 
                     Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
                     Dim temp = New IO.StringReader(DS.Tables("nft")(0)("vendorFees"))
-                    Dim fees As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
+                    Dim feesDetails As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
 
-                    If fees.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
+                    If feesDetails.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
                         If Profile Is Nothing Then
                             Profile = Await GetProfileAsync("Service Fee", fromWallet.CoinCode, fromWallet.network).ConfigureAwait(False)
                         End If
@@ -501,22 +502,39 @@ Public Class IncomingTransactionHandler
                         Dim totalCoin As Decimal
                         Dim totalFiat As Decimal
                         Dim previousDistribution = GlobalStaffing.Common.ConvertDate(R("previousDistribution")) 'start with today if not avaialble ?
-                        Dim activeUnits = GlobalStaffing.Common.ConvertInteger(R("activeUnits"))
+                        Dim activeUnits = DS.Tables("activeUnits").Select.Select(Function(x) New LookupItem() With {.ID = x("dt"), .Value = x("count")}).ToList
 
-                        Dim dayMultiplier = Math.Max(1, DateDiff(DateInterval.Day, previousDistribution, Today))
+                        If previousDistribution = DateTime.MinValue Then
+                            previousDistribution = activeUnits.Min(Function(x) CDate(x.ID))
+                        End If
+
+                        Dim fees As New List(Of NFTFeeDetail)
+                        If previousDistribution < Today Then
+                            fees.AddRange(feesDetails.Where(Function(x) x.valueP > 0))
+
+                            Dim dayMultiplier = DateDiff(DateInterval.Day, previousDistribution, Today)
+
+                            For count As Integer = 1 To dayMultiplier
+                                Dim newdt = previousDistribution.AddDays(count)
+                                Dim units = Val(activeUnits.FirstOrDefault(Function(x) x.ID = newdt)?.Value)
+
+                                fees.AddRange(feesDetails.Where(Function(x) x.valueF > 0).Select(Function(x)
+                                                                                                     If x.flatHarvestDriven AndAlso units = 0 Then
+                                                                                                         Throw New gsException("Active units are not available for calculation of " & newdt.ToShortDateString)
+                                                                                                     End If
+                                                                                                     Return New NFTFeeDetail With {
+                                                                                                        .dt = newdt,
+                                                                                                        .Description = x.Description,
+                                                                                                        .flatHarvestDriven = x.flatHarvestDriven,
+                                                                                                        .units = units,
+                                                                                                        .valueF = x.valueF
+                                                                                                     }
+                                                                                                 End Function).ToList)
+                            Next
+                        End If
 
                         For Each f In fees
-                            Dim unitMultiplier = 1
-                            If f.flatHarvestDriven Then
-                                'calculate unit multiplier
-                                unitMultiplier = activeUnits
-                                'what if calclulator not available?
-                                'what if calculation didn't trigger for 2 days,   should invoice be split in 2, or one invoice is fine?
-                                If activeUnits <= 0 Then
-                                    Throw New gsException("Active units are not available for calculation")
-                                End If
-                            End If
-                            Await f.PopulateAmount(amountCoin, coin, FiatCode, dayMultiplier, unitMultiplier).ConfigureAwait(False)
+                            Await f.PopulateAmount(amountCoin, coin, FiatCode).ConfigureAwait(False)
                         Next
 
                         totalCoin = fees.Sum(Function(x) x.totalCoin)
