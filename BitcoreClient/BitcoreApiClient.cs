@@ -22,6 +22,12 @@ namespace BitcoreClient
             client.UseSerializer(() => new JsonNetSerializer());
         }
 
+        public Task<Tip> GetBlockNumber()
+        {
+            var req = new RestRequest($"/api/{chain}/{network}/block/tip", Method.GET);
+            return ExecuteRequest<Tip>(req);
+        }
+
         public Task<List<Coin>> GetAddressUtxos(string address, int limit = 100000)
         {
             var req = new RestRequest($"/api/{chain}/{network}/address/{address}", Method.GET, DataFormat.Json);
@@ -58,6 +64,12 @@ namespace BitcoreClient
         {
             var req = new RestRequest($"/api/{chain}/{network}/tx/send", Method.POST, DataFormat.Json);
             return ExecuteRequest<object>(req, rawTransaction);
+        }
+
+        public Task<List<string>> GetAffectedAddressesFor1155(string contractAddress, long tokenId, long fromBlock, long toBlock)
+        {
+            var req = new RestRequest($"/api/{chain}/{network}/address/affected?type=erc1155&normContractAddress={contractAddress}&fromBlock={fromBlock}&toBlock={toBlock}&tokenId={tokenId}", Method.POST);
+            return ExecuteRequest<List<string>>(req);
         }
 
         protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body = null) where T : new()

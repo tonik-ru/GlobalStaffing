@@ -80,4 +80,32 @@ namespace BitcoreClient.Model
     {
         public string message { get; set; }
     }
+
+    public class Tip
+    {
+        public string chain { get; set; }
+        public string hash { get; set; }
+        public string network { get; set; }
+        public string coinbase { get; set; }
+        public string difficulty { get; set; }
+        public int gasLimit { get; set; }
+        public int gasUsed { get; set; }
+        public int height { get; set; }
+        public string logsBloom { get; set; }
+        public string merkleRoot { get; set; }
+        public string nextBlockHash { get; set; }
+        public string nonce { get; set; }
+        public string previousBlockHash { get; set; }
+        public bool processed { get; set; }
+        public string receiptsRoot { get; set; }
+        public int reward { get; set; }
+        public string sha3Uncles { get; set; }
+        public int size { get; set; }
+        public string stateRoot { get; set; }
+        public DateTime time { get; set; }
+        public DateTime timeNormalized { get; set; }
+        public string totalDifficulty { get; set; }
+        public int transactionCount { get; set; }
+    }
+
 }
