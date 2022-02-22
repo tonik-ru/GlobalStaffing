@@ -45,6 +45,10 @@
     }
   }
 
+  const formatFee = (value) => {
+	return value < 0 ? '(' + FormatString.Currency(Math.abs(value)) + ')' : FormatString.Currency(Math.abs(value));
+  }
+
 </script>
 
 <div class="bg-white py-2 shadow-ticket">
@@ -110,12 +114,12 @@
       <tbody>
         {#each $SettingsInterface.data.transactions as item}
           <tr class="gridRow">
-            <td>{(item)}</td>
-            <td>Gas Prices</td>
-            <td>Gas Prices</td>
-            <td>Gas Prices</td>
-            <td>Gas Prices</td>
-            <td>Gas Prices</td>
+            <td>{FormatString.Date(item.createDate) }</td>
+            <td></td>
+            <td>{item.type}</td>
+            <td>{@html item.description ? `To <span class="badge bg-default">${item.description}</span>` : item.name}</td>
+            <td>{item.transAmount ? FormatString.Currency(item.transAmount) : '' }</td>
+            <td>{formatFee(item.amount)}</td>
           </tr>
         {/each}
       </tbody>
@@ -195,4 +199,8 @@
   .active{
     border: 2px solid #91b99a !important;
   }
+  :global(.badge){
+	  color: #000 !important;
+	}
+
 </style>
