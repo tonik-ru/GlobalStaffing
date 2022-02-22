@@ -279,6 +279,7 @@ Public Class IncomingTransactionHandler
                             params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
                             params.Add(New SqlParameter("@toAmount", CoinAmount))
                             params.Add(New SqlParameter("@fromAmountFixed", 1))
+                            params.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
                             params.Add(New SqlParameter("@network", toWalletApp.Network))
 
                             params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
@@ -462,6 +463,8 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
                     pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
                     pList.Add(New SqlParameter("@notes", "service"))
+                    pList.Add(New SqlParameter("@fromNetwork", fromWallet.network))
+                    pList.Add(New SqlParameter("@network", R("serviceNetwork")))
                     If Not String.IsNullOrEmpty(fromWallet.bbAddress) Then
                         pList.Add(New SqlParameter("@fromWalletBB", fromWallet.bbAddress))
                     End If
@@ -559,6 +562,8 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
                         pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
                         pList.Add(New SqlParameter("@notes", "vendor"))
+                        pList.Add(New SqlParameter("@fromNetwork", fromWallet.network))
+                        pList.Add(New SqlParameter("@network", R("vendorNetwork")))
                         If Not String.IsNullOrEmpty(fromWallet.bbAddress) Then
                             pList.Add(New SqlParameter("@fromWalletBB", fromWallet.bbAddress))
                         End If
@@ -774,6 +779,8 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+            pList.Add(New SqlParameter("@fromNetwork", ev.Coin.Network))
+            pList.Add(New SqlParameter("@network", ev.Coin.Network))
             If Not String.IsNullOrEmpty(CheckingWallet.bbAddress) Then
                 pList.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
             End If
@@ -836,6 +843,8 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+            pList.Add(New SqlParameter("@fromNetwork", ev.Coin.Network))
+            pList.Add(New SqlParameter("@network", ev.Coin.Network))
             If Not String.IsNullOrEmpty(CheckingWallet.bbAddress) Then
                 pList.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
             End If

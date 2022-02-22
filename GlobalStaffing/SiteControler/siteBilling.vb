@@ -53,6 +53,8 @@ Public Class siteBilling
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+                params.Add(New SqlParameter("@fromNetwork", Customer.Coin.Network))
+                params.Add(New SqlParameter("@network", "ETH"))
                 If Customer.EntryWallet.IsBB Then
                     params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
                 End If

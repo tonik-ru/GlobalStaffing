@@ -355,6 +355,7 @@ Public Class ReserveHandler
             .Add("toWallet", tr.ToWallet.address) _
             .Add("fromCoinCode", tr.FromWallet.coinCode) _
             .Add("toCoinCode", tr.ToWallet.coinCode) _
+            .Add("fromNetwork", tr.FromWallet.network) _
             .Add("network", tr.Network) _
             .Add("transactionSpeeed", eTransferSpeed.Immediate) _
             .Add("fromAmount", fromAmount) _

@@ -334,6 +334,8 @@ Public Class ReplenishmentHandler
                 params.Add(New SqlParameter("@fromAmountFiat", fiatAmountToCharge))
                 'params.Add(New SqlParameter("@toAmount", Math.Round(ethBalance, 8)))
                 'params.Add(New SqlParameter("@toAmountFixed", 1))
+                params.Add(New SqlParameter("@fromNetwork", CheckingWallet.network))
+                params.Add(New SqlParameter("@network", "ETH"))
 
 
                 params.Add(New SqlParameter("@fromAmount", Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", CheckingWallet.CoinCode, fiatAmountToCharge).ConfigureAwait(False))) 'TODO: coin conversion

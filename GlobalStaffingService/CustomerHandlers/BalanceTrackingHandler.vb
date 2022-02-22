@@ -403,6 +403,8 @@ Public Class BalanceTrackingHandler
 
             params.Add(New SqlParameter("@fromCoinCode", "USDC"))
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
+            params.Add(New SqlParameter("@fromNetwork", "ETH"))
+            params.Add(New SqlParameter("@network", Profile.PreferredNetwork))
             params.Add(New SqlParameter("@fromAmountFiat", Amount))
             params.Add(New SqlParameter("@fromAmount", Amount))
             params.Add(New SqlParameter("@toAmountFiat", Amount))

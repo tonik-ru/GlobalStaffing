@@ -511,6 +511,8 @@ Public Class siteWallets
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
             params.Add(New SqlParameter("@estimateFee", fees))
+            params.Add(New SqlParameter("@network", Profile.PreferredNetwork))
+            params.Add(New SqlParameter("@fromNetwork", WalletFrom.Network))
 
             If holdPayment IsNot Nothing Then
                 If holdPayment.Rule IsNot Nothing Then

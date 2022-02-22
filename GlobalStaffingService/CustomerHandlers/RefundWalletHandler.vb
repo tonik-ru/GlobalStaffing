@@ -138,6 +138,7 @@ Public Class RefundWalletHandler
                             pList.Add(New SqlParameter("@toCoinCode", T.Coin.CoinCode))
                             pList.Add(New SqlParameter("@fromAmount", CoinAmount))
                             pList.Add(New SqlParameter("@toAmount", CoinAmount))
+                            pList.Add(New SqlParameter("@fromNetwork", T.Coin.Network))
                             pList.Add(New SqlParameter("@network", T.Coin.Network))
                             pList.Add(New SqlParameter("@fromAmountFiat", AmountFiat))
                             pList.Add(New SqlParameter("@toAmountFiat", AmountFiat))

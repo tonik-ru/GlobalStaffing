@@ -1346,6 +1346,8 @@ Public Class siteTransactions
                 plist.Add(New SqlParameter("@createBy", DBNull.Value))
                 plist.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 plist.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+                plist.Add(New SqlParameter("@fromNetwork", "ETH"))
+                plist.Add(New SqlParameter("@network", "ETH"))
                 DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
             End If
         Next

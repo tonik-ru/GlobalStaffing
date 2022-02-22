@@ -1858,6 +1858,9 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@parentTransactionID", T.id))
                 pList.Add(New SqlParameter("@destinationProfileID", T.profileID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@fromNetwork", coin.Network))
+                pList.Add(New SqlParameter("@network", coin.Network))
+
                 Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                 ClearAnnouncementCache(CustomerID)
                 Dim tID = CInt(dt.Rows(0)("id"))
@@ -3460,6 +3463,9 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@parentTransactionID", T.id))
             pList.Add(New SqlParameter("@destinationProfileID", T.profileID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@fromNetwork", T.Network))
+            pList.Add(New SqlParameter("@network", T.fromNetwork))
+
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             ClearAnnouncementCache(T.CustomerID)
             Dim tID = CInt(dt.Rows(0)("id"))

@@ -667,6 +667,8 @@ Public Class siteGiftCards
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
+        params.Add(New SqlParameter("@fromNetwork", Customer.Coin.Network))
+        params.Add(New SqlParameter("@network", Profile.PreferredNetwork))
         If holdPayment IsNot Nothing Then
             If holdPayment.Rule IsNot Nothing Then
                 params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
