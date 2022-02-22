@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {ModalHandler, Dropdown, Table, Tabs, Label, Input, Alert} from '../../services/elements';
+  import {ModalHandler, Dropdown, Table, Tabs, Label, Input} from '../../services/elements';
   import _ from '../../services/utilities/languages';
   import { Billing, SettingsInterface } from './services';
   import { FormatString } from '../../services/utilities/format';
@@ -11,19 +11,9 @@
   let activeComponent = 'History',
       amount;
 
-  let items = [
-    {text: 'Off', value: '0'},
-    {text: '$20.00', value: '20'},
-    {text: '$30.00', value: '30'},
-    {text: '$40.00', value: '40'},
-    {text: '$50.00', value: '50'},
-    {text: '$100.00', value: '100'},
-  ];
-
   onMount(async() => {
     await coreSettings.getTransactionFees();
   });
-
 
   let df, de;
   const downloadHistory = async () => {

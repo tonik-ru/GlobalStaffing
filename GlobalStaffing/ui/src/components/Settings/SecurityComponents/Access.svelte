@@ -34,13 +34,13 @@
   <div id='createPIN'>
 	<h5 class='my-4'>{_.GetLabel('PIN code')}</h5>
 	<div class="mb-3">
-		<Input type="text" label={_.GetLabel("Old PIN")} bind:value={pinObj.pinOld} required />
+		<Input type="pin" label={_.GetLabel("Old PIN")} bind:value={pinObj.pinOld} required />
 	</div>
 	<div class="mb-3">
-	  <Input type="text" label={_.GetLabel("New PIN")} bind:value={pinObj.pinNew} required />
+	    <Input type="pin" label={_.GetLabel("New PIN")} bind:value={pinObj.pinNew} required />
 	</div>
 	<div class="mb-3">
-	  <Input type="text" label={_.GetLabel("Confirm PIN")} bind:value={pinObj.pinConfirm} required />
+	    <Input type="pin" label={_.GetLabel("Confirm PIN")} bind:value={pinObj.pinConfirm} required />
 	</div>
 	<Button text={_.GetLabel('Create PIN')} className="px-5 mt-3" validate="createPIN" onClick={() => coerSettings.changePin(pinObj) } />
   </div>

@@ -54,6 +54,9 @@
     /* SET TYPE */
     const setType = (node) => {
         node.type = type;
+		if(type == 'pin'){
+			node.type = 'password';
+		}
     };
 
     // checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
