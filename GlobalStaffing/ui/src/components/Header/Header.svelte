@@ -110,18 +110,18 @@
 									{#if menus["Pay Bills"] || menus["Transfer Funds"] || menus["Invoices"] || menus["Withdraw To Bank"] || menus["Send Wire Transfer"]}
 										<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
 									{/if}
-									{#if menus["Onetime Deposit"]}
+									<!-- {#if menus["Onetime Deposit"]}
 										<a href="{menus["Onetime Deposit"]}">Deposit</a>
-									{/if}
-									{#if menus["Recipients"]}
+									{/if} -->
+									<!-- {#if menus["Recipients"]}
 										<a href="{menus["Recipients"]}">Recipients</a>
-									{/if}
-									{#if menus["Accounts"]}
+									{/if} -->
+									<!-- {#if menus["Accounts"]}
 										<a href="{menus["Accounts"]}">Accounts</a>
-									{/if}
-									{#if menus["Gift Cards"]}
+									{/if} -->
+									<!-- {#if menus["Gift Cards"]}
 										<a href="{menus["Gift Cards"]}">Gift Cards</a>
-									{/if}
+									{/if} -->
 									{#if menus["New Customer"] || menus["Compliance"] || menus["Reserves"] || menus["Exchanges"] || menus["Blocked IPs"] || menus["Reports"] || menus["Cashflow"]}
 										<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "backoffice"} data-id="backoffice">Backoffice</a>
 									{/if}

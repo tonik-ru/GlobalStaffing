@@ -41,70 +41,55 @@
 
   <div class="row g-3">
     <div class="col-12">
-      <ToggleButton spread bind:selectedValue={$AccountsInterface.account.appType} items={[
+      <ToggleButton spread bind:selectedValue={$AccountsInterface.account.appType} on:select={()=>{accounts.resetWizard(); accounts.handleType();}} items={[
           { text: "Wallet", value: 1 },
-          { text: "API Connector", value: 5, disabled:true },
+          { text: "API Connector", value: 5 },
           { text: "Bank Connector", value: 4, disabled:true },
           { text: "Debit Card", value: 6, disabled:true },
         ]}
       />
     </div>
 
+    <!--$$$$$$$ WALLET ACCOUNT $$$$$$$-->
 	{#if $AccountsInterface.account.appType == 1}
 		<div class="col-12">
-			<Dropdown required items={[
+            <ToggleButton bind:selectedValue={$AccountsInterface.ui.createType} className="mt-3" on:select={()=>{accounts.handleType();revealAdvanced = false}} items={[
 				{text: "Create Wallet", value:1},
 				{text: "Import Wallet", value:2}
-			]} bind:selectedValue={$AccountsInterface.ui.createType} on:select={()=>{accounts.handleType();revealAdvanced = false}} />
+			]}/>
 		</div>
-	{/if}
-
-		<!-- ATTACH EXISTING WALLET -->
-	{#if $AccountsInterface.account.appType == 1 && $AccountsInterface.ui.createType == 2 }
-        <div class="col-12">
-            <Input required label="Wallet Address" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
-        </div>
-        <div class="col-12">
-            <Input label="Private Key (optional)" placeholder="Private Key" bind:value={$AccountsInterface.account.secretKey} />
-        </div>
-	{/if}
-
-
-	<!-- ONLY IF NEW WALLET -->
-	{#if $AccountsInterface.account.appType == 1 && $AccountsInterface.ui.createType == 1 }
-		<!-- <div class="col-12">
-			<Dropdown coins search required placeholder="Select Asset" label="Coin" items={$publicTokens} itemsConstructor="text:coinCode,value:coinCode" bind:selectedValue={$AccountsInterface.account.bankName} on:select={()=>accounts.availableNetwork($AccountsInterface.account.bankName)} />
-		</div> -->
-
-        <div class="col-12">
-            <ToggleButton
-              label="Coin"
-              coins
-              required
-              items={$publicTokens}
-              itemsConstructor="text:coinCode,value:coinCode"
-              bind:selectedValue={$AccountsInterface.account.bankName}
-              on:select={()=> {accounts.availableNetwork($AccountsInterface.account.bankName); accounts.handleType()}}
-              />
-        </div>
-
-		<!-- {#if $AccountsInterface.objects.availableNetworks && $AccountsInterface.objects.availableNetworks.length > 0}
-			<div class="col-12">
-				<ToggleButton
-					label="Network"
-					required
-					items={$AccountsInterface.objects.availableNetworks}
-				/>
-			</div>
-		{/if} -->
-	{/if}
-
-	<div class="col-12">
-		<Input label="Wallet Name" bind:value={$AccountsInterface.account.name} required />
-	</div>
 	
 
-	{#if $AccountsInterface.account.appType == 1 }
+        <!-- ATTACH EXISTING WALLET -->
+        {#if $AccountsInterface.ui.createType == 2 }
+            <div class="col-12">
+                <Input required label="Wallet Address" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
+            </div>
+            <div class="col-12">
+                <Input label="Private Key (optional)" placeholder="Private Key" bind:value={$AccountsInterface.account.secretKey} />
+            </div>
+        {/if}
+
+
+        <!-- ONLY IF NEW WALLET -->
+        {#if $AccountsInterface.ui.createType == 1 }
+            <div class="col-12">
+                <ToggleButton
+                label="Coin"
+                coins
+                required
+                items={$publicTokens}
+                itemsConstructor="text:coinCode,value:coinCode"
+                bind:selectedValue={$AccountsInterface.account.bankName}
+                on:select={()=> {accounts.availableNetwork($AccountsInterface.account.bankName); accounts.handleType()}}
+                />
+            </div>
+        {/if}
+
+        <div class="col-12">
+            <Input label="Wallet Name" bind:value={$AccountsInterface.account.name} required />
+        </div>
+
         <SectionReveal bind:reveal={revealAdvanced} >
             
             <div class="row g-3">
@@ -138,8 +123,41 @@
             </div>
                 
         </SectionReveal>
-	{/if}
-	
+    {/if}
+
+
+    <!--$$$$$$$ API CONNECTOR ACCOUNT $$$$$$$-->
+	{#if $AccountsInterface.account.appType == 5}
+        <div class="col-12">
+			 <ToggleButton bind:selectedValue={$AccountsInterface.ui.createType} className="mt-3" on:select={()=>{accounts.handleType();revealAdvanced = false}} items={$AccountsInterface.ui.apiConnectors}/>
+		</div>
+        
+        <div class="col-12">
+            <Input label="API Key" required bind:value={$AccountsInterface.account.apiKey} onInput={()=>accounts.handleAPIInput()} />
+        </div>
+
+        <div class="col-12">
+            <Input label="Secret Key:" bind:value={$AccountsInterface.account.secretKey} onInput={()=>accounts.handleAPIInput()} required />
+        </div>
+
+        {#if $AccountsInterface.objects.bankAccounts.length > 0}
+            <div class="col-12">
+                <Dropdown label="Bank Account" items={$AccountsInterface.objects.bankAccounts} itemsConstructor="text:Value,value:ID" bind:selectedValue={$AccountsInterface.account.exchangeID} />
+            </div>
+        {/if}
+        
+        <div class="col-12">
+            <Input label="Connector Name" bind:value={$AccountsInterface.account.name} required />
+        </div>
+
+        <SectionReveal bind:reveal={revealAdvanced} >
+            <div class="col-12">
+                <Input label="Proxy" bind:value={$AccountsInterface.account.proxyID} />
+            </div>
+        </SectionReveal>
+    {/if}
+
+
   </div>
 </svelte:component>
 

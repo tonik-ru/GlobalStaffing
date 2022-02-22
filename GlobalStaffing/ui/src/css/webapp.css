@@ -619,9 +619,10 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .btn.round.btn-lg { font-size: 16px; line-height: 16px; padding: 13px 40px; }
 .btn-xxs.round, .btn-xxxs.round { padding-left: 10px; padding-right: 10px; }
 .btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px; }
-.btn.btn-w3 {padding-left:40px; padding-right:40px;}
-.btn.btn-w2 { padding-left: 30px; padding-right: 30px; }
-.btn.btn-w1 { padding-left: 20px; padding-right: 20px; }
+.btn.btn-w4 {padding-left:50px !important; padding-right:50px !important;}
+.btn.btn-w3 {padding-left:40px !important; padding-right:40px !important;}
+.btn.btn-w2 { padding-left: 30px !important; padding-right: 30px !important; }
+.btn.btn-w1 { padding-left: 20px !important; padding-right: 20px !important; }
 
 .btn svg {width:14px; height:14px; position:relative; vertical-align:middle; margin-right:5px;}
 .btn.iconOnly svg {margin:0;}
@@ -2006,10 +2007,10 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mpr { position: relative; }
     .mpf { position: fixed; }
 
-    .form-control, .form-select { height: 42px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+    .form-control, .form-select { height: 40px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
     .form-control.small-text, .form-select.small-text { height: 36px; }
 
-    .btn { min-height: 42px; line-height: 1.88; }
+    .btn { min-height: 40px; line-height: 1.88; }
     .btn-xxxs, .btn.btn-xxs, .btn-xs, .btn-sm, .btn-lg, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs, .mbtn-lg, .tbtn-lg { height: auto; min-height:30px; min-width:30px;}
 
     .mbtn-sm, .mbtn-group-sm > .btn { padding: 0.25rem 0.5rem; font-size: 0.875rem; line-height: 1.88; border-radius: 0.2rem; }

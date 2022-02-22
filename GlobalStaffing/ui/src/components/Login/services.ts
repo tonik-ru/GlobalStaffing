@@ -859,10 +859,14 @@ export class KYC {
 						console.log('WebSDK onMessage', type, payload)
 						
                         if (type == "idCheck.onReady") {
-                            _KYCInterface.objects.sumsubLoaded = true;
-							KYCInterface.update(value => value = _KYCInterface);
+                            let panel = document.querySelector("#sumSubPanel");
+                            if (panel) panel.classList.remove("loadingBlock");
                         }
                         if (type == "idCheck.onInitialized") {
+                            _KYCInterface.objects.sumsubLoaded = true;
+                            KYCInterface.update(value => value = _KYCInterface);
+                            let panel = document.querySelector("#sumSubPanel");
+                            if (panel) panel.classList.add("initialized");
                            //this.handleIframeScroll();
                         }
 						////if (typeof type != "undefined" && type.toString() == "idCheck.onResize") {

@@ -103,7 +103,7 @@ onMount(async ()=> {
                 {#if menus["Pay Bills"]}
                     <div in:fly={{y:15, delay:160, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Pay Bills"])}>
                         <SvgIcon icon="/app/multicolor/mc-paybills" className="mb-3" size="sm" />
-                        <span class="t-6 fs90">Pay</span>
+                        <span class="t-6 fs90">Pay (BETA)</span>
                     </div>
                 {/if}
 
@@ -145,7 +145,7 @@ onMount(async ()=> {
                 {#if menus["Onetime Deposit"]}
                     <div in:fly={{y:15, delay:230, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Onetime Deposit"])}>
                         <SvgIcon icon="/app/multicolor/mc-deposit" className="mb-3" size="sm" />
-                        <span class="t-6 fs90">Deposit</span>
+                        <span class="t-6 fs90">Deposit (BETA)</span>
                     </div>
                 {/if}
 
@@ -159,7 +159,7 @@ onMount(async ()=> {
                 {#if menus["Gift Cards"]}
                     <div in:fly={{y:15, delay:250, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Gift Cards"])}>
                         <SvgIcon icon="/app/multicolor/mc-giftcards" className="mb-3" size="sm" />
-                        <span class="t-6 fs90">Gift Cards</span>
+                        <span class="t-6 fs90">Gift Cards (BETA)</span>
                     </div>
                 {/if}
             </div>
@@ -170,7 +170,7 @@ onMount(async ()=> {
                 {#if menus["Recipients"]}
                     <div in:fly={{y:15, delay:260, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center " on:click={()=>location.replace(menus["Recipients"])}>
                         <SvgIcon icon="/app/multicolor/mc-recipients" className="mb-3" size="sm" />
-                        <span class="t-6 fs90">Recipients</span>
+                        <span class="t-6 fs90">Recipients (BETA)</span>
                     </div>
                 {/if}
                 {#if menus["Accounts"]}

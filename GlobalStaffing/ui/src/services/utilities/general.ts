@@ -25,6 +25,14 @@ export const mobilesearch = writable({
     searchChild: ''
 });
 
+export const debounce = (func, time = 100) => {
+    let debounceTmr;
+    return (event)=> {
+        if(debounceTmr) clearTimeout(debounceTmr);
+        debounceTmr = setTimeout(func, time, event);
+    };
+}
+
 const checkDevice = () => {
     let _DeviceMethods = get(device)
     if (window.matchMedia("only screen and (max-width: 760px)").matches) {
@@ -59,23 +67,17 @@ const checkDevice = () => {
 }
 checkDevice();
 if (window) {
-    window.addEventListener("resize", debounce(function (e) {
+    window.addEventListener("resize", debounce(() => {
         checkDevice();
-    },100));
+        console.log("resize")  
+    }, 100))
 }
 
 const src = process.env.DEVICE === "mobile" ? LOCAL_DOMAIN + '/../../../../ui/src' : '/ui/src';
 export { src };
 export const isProduction:boolean = process.env.PRODUCTION ? true : false; // rollup replaces on compile
 
-export function debounce(func, time){
-    var time = time || 100; // 100 by default if no param
-    var timer;
-    return function(event){
-        if(timer) clearTimeout(timer);
-        timer = setTimeout(func, time, event);
-    };
-}
+
 
 export function arraysEqual(a, b) {
   if (a === b) return true;

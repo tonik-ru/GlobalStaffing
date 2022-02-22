@@ -691,7 +691,7 @@
 
     /* accounts colors */
     .type-connector:not(.isBB) .acc_i_c {background-color:#F9BE18;}
-    .type-nft .acc_i_c {background-color:#FFDA44;}
+    .type-nft .acc_i_c, .type-apiconnector .acc_i_c {background-color:#FFDA44;}
 
     /* .acc_name { color:#4471dc; }
     .type-rewardswallet .acc_name { color:#aa62ed; } */

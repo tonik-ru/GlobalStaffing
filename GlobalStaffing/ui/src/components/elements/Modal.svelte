@@ -313,7 +313,7 @@
     .OBTitle {padding: 25px;}
     .OBTitle h2, .OBTitle h3 {margin:0 !important;}
     .OBContent {padding:25px;}
-    .OBoxWrapper:not(.full) .OBFoot {padding:25px; background-color: #f3f3f3;}
+    .OBoxWrapper:not(.full) .OBFoot {padding:25px; background-color: #f8f9fb;}
     .widget .OBFoot {background-color: none;}
     :global(.OBFoot button) {font-size: 14px; font-weight: 600; margin:0 3px; border-width: 2px; min-width: 100px;}
     :global(.widget .OBFoot button) {margin-bottom: 5px;}
