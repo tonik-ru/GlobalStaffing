@@ -478,7 +478,6 @@ export class UserSettings {
     }
 
     changePin = async (newPinObj) => {
-        console.log(newPinObj);
 		const _SettingsInterface = get(SettingsInterface);
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
 		newPinObj.authentication = userAuth;

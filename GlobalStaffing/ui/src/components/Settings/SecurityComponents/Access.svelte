@@ -34,6 +34,9 @@
   <div id='createPIN'>
 	<h5 class='my-4'>{_.GetLabel('PIN code')}</h5>
 	<div class="mb-3">
+		<Input type="text" label={_.GetLabel("Old PIN")} bind:value={pinObj.pinOld} required />
+	</div>
+	<div class="mb-3">
 	  <Input type="text" label={_.GetLabel("New PIN")} bind:value={pinObj.pinNew} required />
 	</div>
 	<div class="mb-3">
