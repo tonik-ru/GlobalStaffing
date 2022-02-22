@@ -3,6 +3,7 @@ import { onMount } from 'svelte';
 import {Button, ToggleSwitch, ModalHandler} from '../../services/elements';
 import {Settings, SettingsInterface} from './services';
 import AuthCheckModal from '../modals/AuthCheck.svelte';
+import {accountInformation} from '../../services/utilities/stores'
 
 let coreSettings = new Settings;
 
@@ -107,20 +108,21 @@ onMount(async() => {
 				</div>
 			</div>
 
-			<div class="row py-2">
-				<div class="col-4">
-				<label for="">User Sign-in:</label>
-				</div>
-				<div class="col-8 d-flex">
-				<div class="mb-3 row">
-					<div class="col-sm-4">SMS</div>
-					<div class="col-sm-8">
-					<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.SigninAlertSMS} />            
+			{#if $accountInformation.isMasterUser}
+				<div class="row py-2">
+					<div class="col-4">
+					<label for="">User Sign-in:</label>
+					</div>
+					<div class="col-8 d-flex">
+						<div class="mb-3 row">
+							<div class="col-sm-4">SMS</div>
+							<div class="col-sm-8">
+							<ToggleSwitch bind:checked={$SettingsInterface.data.notifications.SigninAlertSMS} />            
+							</div>
+						</div>
 					</div>
 				</div>
-
-				</div>
-			</div>
+			{/if}
 		{/if}
     </div>
     <hr>
