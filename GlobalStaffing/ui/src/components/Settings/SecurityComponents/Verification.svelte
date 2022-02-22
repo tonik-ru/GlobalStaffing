@@ -14,15 +14,15 @@
   <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
   
   <div class="col-6">
-    
+    {#if $SettingsInterface.data.loggedUser}
       <div class="mb-3">
-        <Input type="text" label={_.GetLabel("First Name")} />
+        <Input type="text" label={_.GetLabel("First Name")} bind:value={$SettingsInterface.data.loggedUser.firstName} />
       </div>
       <div class="mb-3">
-        <Input type="text" label={_.GetLabel("Last Name")} />
+        <Input type="text" label={_.GetLabel("Last Name")} bind:value={$SettingsInterface.data.loggedUser.lastName} />
       </div>
       <div class="mb-3 input-group">
-        <Input type="email" label={_.GetLabel("Email Address")} />
+        <Input type="email" label={_.GetLabel("Email Address")} bind:value={$SettingsInterface.data.loggedUser.emailAddress} disabled />
         <!-- Nick said there will no need to verify -->
         <!-- <div class="mt-4">
           <div class="verify_check">
@@ -36,7 +36,7 @@
 
       <div class="mb-3 input-group">
         <div class='p-r'>
-          <Phone label={_.GetLabel("Mobile Phone")} required  />
+          <Phone bind:phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode} bind:phoneNumber={$SettingsInterface.data.loggedUser.mobile} label={_.GetLabel("Mobile Phone")} required disabled />
           <!-- <Dropdown flags search size="sm" className='p-a w30' items={countries} itemsConstructor="text:name,value:code"  />
           <Label text='1+' className='p-a top-50 start-50'/>
           <Input type="text" componentClass="ht75 pl50" /> -->
@@ -75,7 +75,7 @@
       </p>
 	  <!-- TODO: Save api call -->
       <Button text={_.GetLabel('Save')} className="px-5 mt-3"/>
-    
+	  {/if}
     </div>
 </div>
 

@@ -20,6 +20,7 @@
     export let phoneNumber = "";
     export let selectedValue = "";
     export let size = "lg";
+	export let disabled = false;
 
     let countries;
     onMount(async ()=> {
@@ -48,8 +49,8 @@
     <Label text="{label}"/>
     {/if}
     <div class="d-flex gap-0">
-        <Dropdown search items={countries} size={size} required placeholder={_.GetLabel("choose")} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:name,value:code" bind:selectedValue={selectedValue} bind:selectedValue2={phoneCode} on:select={()=>focusInput()} />
-        <Input ID="codeDDIn" type="tel" className="flex-1" required={required} onInput={()=>handleInput()} componentClass="phDDIn bl-h btl0 bbl0" size={size} bind:value={phoneNumber} />
+        <Dropdown {disabled} search items={countries} size={size} required placeholder={_.GetLabel("choose")} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:name,value:code" bind:selectedValue={selectedValue} bind:selectedValue2={phoneCode} on:select={()=>focusInput()} />
+        <Input {disabled} ID="codeDDIn" type="tel" className="flex-1" required={required} onInput={()=>handleInput()} componentClass="phDDIn bl-h btl0 bbl0" size={size} bind:value={phoneNumber} />
     </div>
 </div>
 

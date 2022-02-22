@@ -27,6 +27,7 @@ const SettingsMethods = {
             invites: []
         },
         userData : undefined,
+		loggedUser: undefined,
 		authentication: {},
         customer: undefined,
         activities: [],
@@ -74,6 +75,7 @@ export class Settings {
     if(response.ok){
       let res =  await response.json();
       _SettingsInterface.data.customer = res.customer;
+	  _SettingsInterface.data.loggedUser = res.user;
       _updateStore(_SettingsInterface);
 	  
     }
