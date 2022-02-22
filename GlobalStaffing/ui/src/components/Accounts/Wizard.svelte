@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from "svelte";
 	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip, Button, ModalHandler} from "../../services/elements";
-    import {publicTokens} from '../../services/utilities/stores';
+    import {accountInformation, publicTokens} from '../../services/utilities/stores';
     import {Accounts,AccountsInterface} from './services';
 
 	export let open = false;
@@ -43,7 +43,7 @@
     <div class="col-12">
       <ToggleButton spread bind:selectedValue={$AccountsInterface.account.appType} on:select={()=>{accounts.resetWizard(); accounts.handleType();}} items={[
           { text: "Wallet", value: 1 },
-          { text: "API Connector", value: 5 },
+          { text: "API Connector", value: 5, disabled:true  },
           { text: "Bank Connector", value: 4, disabled:true },
           { text: "Debit Card", value: 6, disabled:true },
         ]}
@@ -133,6 +133,10 @@
 		</div>
         
         <div class="col-12">
+            <Dropdown label="Proxy" items={$AccountsInterface.objects.proxyList} forceDefault={[{name:"Default", id:0}]} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsInterface.account.proxyID} on:select={()=> accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
+        </div>
+
+        <div class="col-12">
             <Input label="API Key" required bind:value={$AccountsInterface.account.apiKey} onInput={()=>accounts.handleAPIInput()} />
         </div>
 
@@ -151,8 +155,15 @@
         </div>
 
         <SectionReveal bind:reveal={revealAdvanced} >
-            <div class="col-12">
-                <Input label="Proxy" bind:value={$AccountsInterface.account.proxyID} />
+            <div class="row g-3">
+                {#if $accountInformation.isSuperUser}
+                    <div class="col-12">
+                        <Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={$AccountsInterface.account.lockedType} />
+                    </div>
+                {/if}
+                <div class="col-12">
+                    <Input label="Tag" bind:value={$AccountsInterface.account.tag} />
+                </div>
             </div>
         </SectionReveal>
     {/if}

@@ -68,7 +68,7 @@ export const getSessionSettings = async (type?) => {
 			await getToken();
 		}
 	}
-
+	console.log(set)
 	await sessionSettings.update(value => value = set);
 	return set;
 }

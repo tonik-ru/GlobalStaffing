@@ -321,7 +321,7 @@
 					<div class="w100 p30">
 						<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.pass} />
 						<Input required label="Confirm Password" type="password" size="xl" className="mb-4" onKeyUp={(e)=> {e.key == "Enter" ? core.submitNewPassword() : undefined}}  />
-						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={core.submitNewPassword()} />
+						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={()=>core.submitNewPassword()} />
 						
 					</div>
 				</div>
@@ -378,7 +378,7 @@
 
 	main.kyc .altStyle_bg, main.register .altStyle_bg {transition:all 0.3s ease; width:100%; max-height:100vh;}
 	
-	main.kyc .altStyle_bg:before, main.register .altStyle_bg:before {content: "";display: block;width: 100%;height: 100%;position: absolute;top: 0;left: 0;z-index: 5;opacity: 0.75;background: rgb(3,22,88);background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);}
+	main.kyc .altStyle_bg:before, main.register .altStyle_bg:before {content: "";display: block;width: 100%;height: 100%;position: absolute;top: 0;left: 0;z-index: 5;opacity: 0.75;}
 	:global(.loginNote) {display: block;color: white !important;text-align: center;padding: 10px 0; margin:0;font-size: 13px;font-weight: 600;text-shadow: 1px 2px 5px rgb(0 0 0 / 60%)}
 
 	._login {max-width:400px;}

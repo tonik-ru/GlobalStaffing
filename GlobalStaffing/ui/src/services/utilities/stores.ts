@@ -74,7 +74,7 @@ export class UpdateStore extends StoreObject {
                     if (this.key) {
                         value[this.object][this.key] = this.value;
                     } else {
-                        value = value[this.object] = this.value;
+                        value[this.object] = this.value;
                     }
                 } else {
                     value = this.value;

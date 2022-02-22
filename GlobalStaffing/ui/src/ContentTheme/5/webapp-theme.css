@@ -108,11 +108,7 @@ input.match_context_dd, input.form-control.match_context_dd { border: 1px solid 
 /* *********** PAGES & COMPONENTS *********** */
 .homeBnr { background: #191727; }
 
-/* account verification page */
-body.accver { background: linear-gradient(153deg, #242134 0%, #0f0d1b 100%); }
-.accver_top .gs-logo-login img { max-width: 151px; }
-.form_verify > h4 { background: #f5f6f9; background: linear-gradient(133deg, #fbfbfb 0%, #f6f7f9 100%); border: 1px solid #e4e7f7;}
-.form_verify.active > h4 { color: #fff; background: rgb(38,76,229); background: linear-gradient(153deg, rgb(79, 114, 255) 0%, rgb(111, 103, 232) 100%); border-bottom: 1px solid #2256b5; }
+.featureBG:before, main.kyc .altStyle_bg:before, main.register .altStyle_bg:before { background: rgb(0 0 0); background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%); background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, #5a4200 100%); background: linear-gradient(41deg, rgb(0 0 0) 0%, #5a4200 100%); }
 
 /* data styles */
 /*grid*/

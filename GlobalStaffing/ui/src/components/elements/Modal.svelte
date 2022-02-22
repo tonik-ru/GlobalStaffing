@@ -109,7 +109,7 @@
         if (singleAction == undefined) {
             message = true;
             singleAction = true;
-            actionText = "Close";
+            //actionText = "Close";
         }
         actionKind = "primary round"; // resets kind into primary so action button is primary color
         widget = true;
@@ -120,14 +120,14 @@
         singleAction = true;
         icon = icon != undefined ? icon : "animated-error";
         actionKind = "danger round"; // resets kind into primary so action button is primary color
-        actionText = "Close";
+        //actionText = "Close";
     }  else if (kind == "form") {
         actionKind = "primary"; // resets kind into primary so action button is primary color
     }  else if (kind == "noaction") {
         singleAction = true;
         message = true;
         actionKind = "primary round"; // resets kind into primary so action button is primary color
-        actionText = "Close";
+        //actionText = "Close";
     } else if (kind == "full") {
         fullSize = true;
         look = "light"
@@ -148,6 +148,10 @@
         } else {
             actionKind = "primary round";
         }
+    }
+
+    if (message && actionText == "Save") {
+        actionText = "Close";
     }
 
     

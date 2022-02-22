@@ -98,6 +98,7 @@
         {...$modalHandler.modalProps ? $modalHandler.modalProps : undefined}
         title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
         text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
+        actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
         {...$$restProps}
         on:close={handleClose}
         on:submit={()=> dispatch("submit")}

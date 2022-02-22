@@ -9,6 +9,7 @@ class ModalInterface {
     modalProps? = undefined;
     modalTitle? : string = "";
     modalText? :string = "";
+    modalActionText? :string = "";
 }
 
 
@@ -24,6 +25,7 @@ export class ModalInsert extends ModalInterface {
             modalProps: this.modalProps ? this.modalProps : undefined,
             modalTitle: this.modalTitle ? this.modalTitle : undefined,
             modalText: this.modalText ? this.modalText : undefined,
+            modalActionText: this.modalActionText ? this.modalActionText : undefined,
         }
         return this._modalObj;
     }
@@ -48,6 +50,7 @@ export class ModalCreate extends ModalInterface {
             modalProps: this.modalProps ? this.modalProps : undefined,
             modalTitle: this.modalTitle ? this.modalTitle : undefined,
             modalText: this.modalText ? this.modalText : undefined,
+            modalActionText: this.modalActionText ? this.modalActionText : undefined
         }
         modalHandler.update(value => value = this._modalObj);
     }

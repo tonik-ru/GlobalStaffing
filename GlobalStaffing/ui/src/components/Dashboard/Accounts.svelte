@@ -484,14 +484,14 @@
                                     </div>
                                     <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"}">
                                         {#if !accountSmallList}
-                                            <span class="{!dashSettings ? "fs80 mfs70 mb-1 mb-md-0" : "fs70"} text-muted acc_typename lh-1" class:mb-1={a.isBB}>
-                                                {#if a.isBB}
-                                                    <span class="btn-menubg br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
-                                                {/if}
+                                            <span class="{!dashSettings ? "fs80 mfs70" : "fs70"} text-muted acc_typename lh-1">
                                                 {#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != "apiconnector" && a.typeAccount != "rewardswallet"}
-                                                    {a.coins[0].coinCode}
+                                                {a.coins[0].coinCode}
                                                 {/if}
                                                 {a.typeName}{!a.isTransferAllowed && a.typeAccount != "debitcard" ? " | View Only" : ""}
+                                                {#if a.isBB}
+                                                    <span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
+                                                {/if}
                                             </span>
                                         {/if}
                                         <span class="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm acc_name">{a.displayName}</span>
@@ -704,7 +704,7 @@
     .dashSettings .acc_i_c {zoom:0.7;}
 
     /* :global(.account_w.isBB:not(.type-nft) .acc_i_c svg)  {width:45px; height:45px;} */
-    :global(.bbCoinBadge) {padding:3px 6px !important;}
+    :global(.bbCoinBadge) {padding:2px 4px !important;}
     :global(.bbCoinBolt) {width:10px !important; height:10px !important;}
 
     .dashScope { background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
@@ -737,11 +737,12 @@
     @media (min-width: 768px) {
         .mw_wrp:not(.active) {transition:all 0.2s ease;}
         .mw_wrp:not(.active):hover {padding-top:9px; }
-        .mw_wrp:hover .mw_exp {color:var(--color-primary); }
+        .mw_wrp:hover .mw_exp {color:var(--bba-primary); }
     }
     /* DESKTOP */
     @media (min-width: 992px) {
         .dash_hdr_w {min-height:50px;}
+        .acc_name {margin-top: 2px;}
     }
 
     /* MOBILE ONLY */

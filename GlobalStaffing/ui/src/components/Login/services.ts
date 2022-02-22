@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
-// import {UpdateStore} from '../../services/utilities/stores';
+import {UpdateStore} from '../../services/utilities/stores';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
@@ -15,6 +15,7 @@ let invitationKey = "";
 
 export const storage = new Storage();
 const modal = new ModalCreate();
+const updateStore = new UpdateStore;
 
 /* /////// GENERAL SESSION/USER SERVICES /////// */
 
@@ -111,8 +112,14 @@ export const loadState = async (query) => {
 		loginScreen("register");
 	} else if (query.indexOf("reset=") > -1) {
 		loginScreen("login");
-		// updateLogin.states("passResetCode", resetCode);
-		loginState("reset");
+		let resetCode = query.split("reset=")[1];
+		//updateLogin.states("passResetCode", resetCode);
+		loginState("recover");
+		const _LoginInterface = get(LoginInterface);
+		_LoginInterface.states.passResetCode = resetCode;
+		updateStore.store = LoginInterface;
+		updateStore.value = _LoginInterface;
+		updateStore.update();
 	} else if (query.indexOf("getKYC") > -1) {
 		let account = get(accountInformation);
 		if (account.isLoggedIn) {
@@ -577,13 +584,11 @@ export class Login {
 			//modalData = await res.json();
 
 			// handle password reset code sent to user // else show error normally
-			if (_LoginInterface.objects.error && _LoginInterface.objects.error["errors"] && _LoginInterface.objects.error["errors"][0] && _LoginInterface.objects.error["errors"][0].ID == "info" &&  _LoginInterface.objects.error["errors"][0].Value == 'Password Required') {
+			if (_LoginInterface.states.reset) {
 				modal.modalType = "Success";
 				modal.modalOpen = true;
-				modal.modalProps = {
-					title : "Password Reset Code Sent",
-					text : "We have sent you a reset password code into your inbox. Use it to set a new password.",
-				}
+				modal.modalTitle = "Password Reset Code Sent";
+				modal.modalText = "If you have entered a valid email address, check your inbox for a reset code link.";
 				modal.create();
 				// _LoginInterface.objects.modal = {
 				// 	// modalComponent: res.default,
@@ -673,9 +678,11 @@ export class Login {
 		this.userLogin(this.passObj);
 	}
 	
-    submitNewPassword = () => {
-		this.passObj["passr"] = this.passResetCode;
+	submitNewPassword = () => {
+		const _LoginInterface = get(LoginInterface);
+		this.passObj["passr"] = _LoginInterface.states.passResetCode;
 		this.passObj["passn"] = this.pass;
+
 		this.userLogin(this.passObj);
 	}
 }

@@ -30,8 +30,10 @@ const AccountsMethods = {
         apiKey : "", //
         secretKey : "", //
         appID : "", //
-        proxyID : "", //
+        proxyID : 0, //
         proxy : "", //
+        tag : "", //
+        lockedType : 0, // coin exchange dropdown
         status: 2,
         favorite: true,
         recreateInterval: 0,
@@ -42,8 +44,10 @@ const AccountsMethods = {
     },
     objects: {
         bankAccounts: [],
+        coinExchanges: [{ text: "Not Used", value: 0 }, {text:"Coin Exchange", value:1}, {text:"Anonymous Exchange", value:2}],
         availableNetworks: undefined,
         forwardToWallets: [],
+        proxyList: [],
         modal: {
             open: false,
             title: "",
@@ -110,7 +114,7 @@ export class Accounts {
         }
     }
         
-    handleType = () => {
+    handleType = async () => {
         const _AccountsInterface = get(AccountsInterface);
         
         if (_AccountsInterface.account.appType == 1) { // IF WALLET
@@ -125,9 +129,24 @@ export class Accounts {
             }
         } else if (_AccountsInterface.account.appType == 5) { // IF API CONNECTOR
             _AccountsInterface.ui.wizardTitle = "New API Connector";
-            const selectedAPI:any = _AccountsInterface.ui.apiConnectors.filter(type => type.value == _AccountsInterface.ui.createType)
+            const selectedAPI: any = _AccountsInterface.ui.apiConnectors.filter(type => type.value == _AccountsInterface.ui.createType);
+            _AccountsInterface.account.apiKey = "";
+            _AccountsInterface.account.secretKey = "";
+            _AccountsInterface.account.proxyID = 0;
+            _AccountsInterface.account.lockedType = 0; // coin exchanges
+            _AccountsInterface.account.tag = "";
             if (selectedAPI && selectedAPI.length > 0 && _AccountsInterface.account.name == "" || (_AccountsInterface.account.name.startsWith("My") && _AccountsInterface.account.name.endsWith("Connector"))) {
                 _AccountsInterface.account.name = `My ${selectedAPI[0].text} Connector`;
+            }
+
+            if (_AccountsInterface.objects.proxyList.length == 0) {
+                const response = await fetch.POSTJSONSILENT("getProxies", {});
+                if (response.ok) {
+                    _AccountsInterface.objects.proxyList = await response.json();
+                    updateStore.store = AccountsInterface;
+                    updateStore.value = _AccountsInterface;
+                    updateStore.update();
+                }
             }
         }
 
@@ -163,20 +182,6 @@ export class Accounts {
         }
         
     }
-    
-    // listWallets = () => {
-    //     const _accounts = get(accounts);
-    //     let wallets = [];
-    //     for (let wallet of _accounts.accounts) {
-    //         if (wallet.type == 2) wallets.push(wallet);
-    //     }
-    //     updateStore.store = AccountsInterface;
-    //     updateStore.object = "objects";
-    //     updateStore.key = "existingWallets";
-    //     updateStore.value = wallets;
-    //     updateStore.update();
-    //     return wallets;
-    // }
     
     getWallet = async (key?) => {
         let passObj = {};
@@ -231,6 +236,19 @@ export class Accounts {
             }
             
         }, 1000);
+    }
+
+    extractProxyName = (selectedID, list) => {
+        const _AccountsInterface = get(AccountsInterface);
+        let proxyString = ""
+        if (list.length > 0 && selectedID > 0) {
+            let ps = list.filter(proxy => proxy.id == selectedID);
+            proxyString = ps[0].proxy;
+        }
+        _AccountsInterface.account.proxy = proxyString;
+        updateStore.store = AccountsInterface;
+        updateStore.value = _AccountsInterface;
+        updateStore.update();
     }
 
 }

@@ -56,7 +56,7 @@ Public Class restUsers
         If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing Then
             If String.IsNullOrWhiteSpace(req.passr) = False Then
                 'user resetting forgot password
-                Dim mes As String = V.ResetPassword(CN, req.passn, HttpUtility.HtmlDecode(req.passr))
+                Dim mes As String = V.ResetPassword(CN, req.passn, HttpUtility.UrlDecode(req.passr))
                 If mes <> "" Then
                     validationError = New DataItem() With {.ID = "critical", .Value = mes}
                 End If
