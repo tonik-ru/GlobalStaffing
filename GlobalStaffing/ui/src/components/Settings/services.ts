@@ -582,13 +582,22 @@ export class Billing {
 
     if(response.ok) {
       let res = await response.json();
-      _SettingsInterface.data.transactionFees = res.terms;
+	  _SettingsInterface.data.transactionFees = res.terms;
       _SettingsInterface.data.transactions = res.transactions;
 	  _updateStore(_SettingsInterface);
     }
     
   }
 
+  openModal = (modalName) => {
+    const _SettingsInterface = get(SettingsInterface);
+	if(modalName){
+		_SettingsInterface.modal.open = true;
+		_SettingsInterface.modal.name = modalName;
+		_updateStore(_SettingsInterface);
+	}
+
+  }
   saveReplenishAmount = async (amount) => {
     const _SettingsInterface = get(SettingsInterface);
     const response = await fetch.POST("saveReplenishAmount", {newAmount: amount})

@@ -9,10 +9,7 @@
   const coreSettings = new Billing;
 
   let activeComponent = 'History',
-      openModal = false,
-      amount,
-      modalValue,
-      singleModalMessage;
+      amount;
 
   let items = [
     {text: 'Off', value: '0'},
@@ -27,13 +24,6 @@
     await coreSettings.getTransactionFees();
   });
 
-  const saveReplenish = async () => {
-    if(amount) {
-      await coreSettings.saveReplenishAmount(amount);
-      singleModalMessage = 'Transaction was submitted successfully';
-      openModal = false;
-    }
-  }
 
   let df, de;
   const downloadHistory = async () => {
@@ -79,7 +69,14 @@
             </div>
             <div class="col-auto">
 				{#if $SettingsInterface.data.customer}
-					<Dropdown items={items} on:select={() => coreSettings.saveReplenishFeeAmount() } bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
+					<Dropdown items={[
+						{text: 'Off', value: '0'},
+						{text: '$20.00', value: '20'},
+						{text: '$30.00', value: '30'},
+						{text: '$40.00', value: '40'},
+						{text: '$50.00', value: '50'},
+						{text: '$100.00', value: '100'},
+					  ]} on:select={() => coreSettings.saveReplenishAmount($SettingsInterface.data.customer.feeReplenishAmount) } bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
 				{/if}
 			</div>
          </div>
@@ -88,13 +85,13 @@
 
       <div class="w100 dt AlignCenter text-center" style="max-width:340px;">
           <p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.</p>
-          <a href="javascript:void(0)" class="btn btn-primary btn-sm round" on:click={() => {openModal = true; modalValue = 'fundManual'}}>Fund Manually</a>
+          <a href="javascript:void(0)" class="btn btn-primary btn-sm round" on:click={() => { coreSettings.openModal('fundManual') }}>Fund Manually</a>
       </div>
 
     </div>
     <div class="form_regular w100 maxw100 borderRadius shadow-normal mb-0 mp0 mshadow_n mmb-2">
         <div class="float-end">
-            <button type="button" value="Download" class="btn btn-default btn-xxs round mt-2 mmt-0" on:click={()=>{openModal=true; modalValue='download'}}>Download</button>
+            <button type="button" value="Download" class="btn btn-default btn-xxs round mt-2 mmt-0" on:click={()=>{ coreSettings.openModal('download') }}>Download</button>
         </div>
         <h3 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h3>
     </div>
@@ -153,8 +150,8 @@
   </div>
 
   
-  {#if openModal && modalValue == 'fundManual'}
-    <ModalHandler title="Manual Fee Replenishment" type="Modal" on:submit={saveReplenish} bind:open={openModal} actionText="Replenish">
+  {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'fundManual'}
+    <ModalHandler title="Manual Fee Replenishment" type="Modal" on:submit={() => coreSettings.saveReplenishAmount(amount) } bind:open={$SettingsInterface.modal.open} actionText="Replenish">
 
       <span class="db">Available Replenish Packages:</span>
 
@@ -175,8 +172,8 @@
       <p>Gas Account is used to pay for future transactions and doesn't expire</p>
     </ModalHandler>
   {/if}
-  {#if openModal && modalValue == 'download'}
-    <ModalHandler title="Download Your Transaction History" type="Modal" on:submit={downloadHistory} bind:open={openModal} actionText="Download">
+  {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'download'}
+    <ModalHandler title="Download Your Transaction History" type="Modal" on:submit={downloadHistory} bind:open={$SettingsInterface.modal.open} actionText="Download">
         <Label text='From Date:' className='mx-auto w-50 fs-6'/>
         <Input type='date' className='mx-auto w-50 mb-4' bind:value={df} />
         <Label text='To Date:' className='mx-auto w-50 fs-6'/>
@@ -184,9 +181,8 @@
     </ModalHandler>
   {/if}
 
-  {#if $SettingsInterface.states.saveReplenish && singleModalMessage}
-    <ModalHandler title={singleModalMessage} type="Modal" kind="success" on:close={() => {singleModalMessage = null;} } bind:open={$SettingsInterface.states.saveReplenish} message text="Account will be funded shortly." />
-      
+  {#if $SettingsInterface.states.saveReplenish}
+    <ModalHandler title='Transaction was submitted successfully' type="Modal" kind="success" bind:open={$SettingsInterface.states.saveReplenish} message text="Account will be funded shortly." />
   {/if}
 
 </div>
