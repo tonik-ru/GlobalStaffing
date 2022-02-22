@@ -208,7 +208,7 @@ Public Class restAccounts
     Public Shared Function getProxies(Request As HttpRequestMessage, req As GetProxiesInput) As HttpResponseMessage
         Dim output As List(Of Proxy)
 
-        output = SessionBasket.ProxyZones(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Select("proxyZoneId <> 1").Select(Function(x) New Proxy(x))
+        output = SessionBasket.ProxyZones(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Select("proxyZoneId <> 1").Select(Function(x) New Proxy(x)).ToList
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
