@@ -3,8 +3,10 @@ import Storage from './storage'
 import { CUSTOM_DOMAIN, LOCAL_DOMAIN } from './urls'
 import { userLogoff } from '../../components/Login/services'
 import { isProduction } from './general'
+import { ModalCreate } from '../../components/modals/modalHandler'
 
 const storage = new Storage()
+const modal = new ModalCreate();
 
 function handleURL(actionName = '') {
     actionName =
@@ -239,6 +241,18 @@ const sessionErrorsHandler = (error) => {
             redirectToLogin();
         } else if (error.Message.toLowerCase() == 'account kyc block') {
             redirectToLogin();
+        }
+    } else {
+        if (error.errors && error.errors) {
+            modal.modalType = "Error";
+            modal.modalOpen = true;
+            modal.modalData = error;
+            modal.create();
+        } else if (error && error[0] && error[0].ID == "abort") {
+            modal.modalType = "Error";
+            modal.modalOpen = true;
+            modal.modalData = error;
+            modal.create();
         }
     }
 

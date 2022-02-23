@@ -2,7 +2,6 @@ import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, accounts } from '../../services/utilities/stores';
-import { debounce } from '../../services/utilities/general'
 
 const updateStore = new UpdateStore;
 
@@ -14,19 +13,19 @@ const AccountsMethods = {
             {text: "Binance", value: 1},
             {text: "Coinbase", value: 2},
             {text: "SendWyre", value: 3},
-            {text: "Bitpay Card", value: 99}
+            {text: "Bitpay Card", value: 99, disabled: true}
         ]
         //allowCreate : false
     },
     account: {
-        appType: 1, // app type
-        type: 2, // account type
+        type: 1,
         bankID: undefined, // wallet address or < NEW > if new wallet
         name: "", // app name
-        bankName: undefined, // coinCode
+        bankName: "", // coinCode
         network: undefined,
-        id: -1,
+        wyreUserID: undefined,
         exchangeID : undefined,
+        id: -1,
         apiKey : "", //
         secretKey : "", //
         appID : "", //
@@ -40,6 +39,7 @@ const AccountsMethods = {
         autoReplenish: false,
         useIntermediate: false,
         threatMonitor: false,
+        clearGas: 2, // 2 is NO
         forwardToGroupID: undefined
     },
     objects: {
@@ -78,29 +78,29 @@ export class Accounts {
 
     create = async () => {
         const _AccountsInterface = get(AccountsInterface);
+        let passObj = { ..._AccountsInterface.account };
         
-        let passObj = _AccountsInterface.account;
-        if (passObj.appType == 1 && _AccountsInterface.ui.createType == 1) {
-            passObj.type = 1;
+
+        // WALLET
+        if (passObj.type == 1 && _AccountsInterface.ui.createType == 1) {
             passObj.bankID = "< NEW >";
         }
 
         const response = await fetch.POSTJSON("saveApp",{data: passObj});
-        
         if (response.ok) {
             let appResponse = await response.json();
             console.log(appResponse);
 
             // CREATE ACCOUNT FOR JUST CREATED APP
             let accountObj:any = {};
-            if (appResponse.app.type == 1) { // WALLET
-                accountObj.id = -1;
-                accountObj.type = 2; // storage wallet type
-                accountObj.appID = appResponse.app.id;
-                accountObj.name = appResponse.app.name;
-                accountObj.status = 2;
-            }
-
+            accountObj.id = -1;
+            accountObj.type = _AccountsInterface.account.type == 1 ? 2 : _AccountsInterface.account.type ;
+            accountObj.appID = appResponse.app.id;
+            accountObj.name = appResponse.app.name;
+            accountObj.favorite = _AccountsInterface.account.favorite;
+            if (appResponse.app.exchangeID) accountObj.exchangeID = appResponse.app.exchangeID;
+            accountObj.status = 2;
+            
             const accountRes = await fetch.POSTJSON("saveAccount", { data: accountObj });
             
             if (accountRes.ok && _AccountsInterface.objects.modal) {
@@ -117,7 +117,7 @@ export class Accounts {
     handleType = async () => {
         const _AccountsInterface = get(AccountsInterface);
         
-        if (_AccountsInterface.account.appType == 1) { // IF WALLET
+        if (_AccountsInterface.account.type == 1) { // IF WALLET
             if (_AccountsInterface.ui.createType == 1) {
                 _AccountsInterface.ui.wizardTitle = "New Wallet";
                 if (_AccountsInterface.account.name == "" || (_AccountsInterface.account.name.startsWith("My") && _AccountsInterface.account.name.endsWith("Wallet"))) {
@@ -127,9 +127,9 @@ export class Accounts {
                 _AccountsInterface.account.name = "";
                 _AccountsInterface.ui.wizardTitle = "Import Wallet";
             }
-        } else if (_AccountsInterface.account.appType == 5) { // IF API CONNECTOR
+        } else if (_AccountsInterface.account.type == 5) { // IF API CONNECTOR
             _AccountsInterface.ui.wizardTitle = "New API Connector";
-            const selectedAPI: any = _AccountsInterface.ui.apiConnectors.filter(type => type.value == _AccountsInterface.ui.createType);
+            const selectedAPI: any = _AccountsInterface.ui.apiConnectors.filter(type => type.value == _AccountsInterface.account.exchangeID);
             _AccountsInterface.account.apiKey = "";
             _AccountsInterface.account.secretKey = "";
             _AccountsInterface.account.proxyID = 0;
@@ -190,16 +190,19 @@ export class Accounts {
 
     }
 
-    resetWizard = async () => {
+    resetWizard = async (full?) => {
         const _AccountsInterface = get(AccountsInterface);
-        let appType = _AccountsInterface.account.appType;
-        const _AccountsMethods = clone(AccountsMethods);
-        
-        _AccountsMethods.account.appType = appType;
-        if (appType == 1) { // IF WALLET
+        let _AccountsMethods = clone(AccountsMethods);
+
+        if (!full) {
+            _AccountsMethods = _AccountsInterface;
+            _AccountsMethods.account.name = "";
+        }
+
+        if (_AccountsMethods.account.type == 1) { // IF WALLET
             _AccountsMethods.ui.createType = 1
-        } else if (appType == 5) {
-            _AccountsMethods.ui.createType = 1
+        } else if (_AccountsMethods.account.type == 5) { // API CONNECTOR
+            _AccountsMethods.account.exchangeID = undefined
         }
 
         //_AccountsMethods.objects.modal.open = false;
@@ -220,7 +223,7 @@ export class Accounts {
             if (_AccountsInterface.account.apiKey == "" || _AccountsInterface.account.secretKey == "") return false;
 
             let passObj = {};
-            passObj["exchangeID"] = _AccountsInterface.ui.createType;
+            passObj["exchangeID"] = _AccountsInterface.account.exchangeID;
             passObj["apiK"] = _AccountsInterface.account.apiKey;
             passObj["secretK"] = _AccountsInterface.account.secretKey;
             passObj["appID"] = _AccountsInterface.account.appID;

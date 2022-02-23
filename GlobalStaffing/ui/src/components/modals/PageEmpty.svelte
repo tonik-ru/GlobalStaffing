@@ -26,9 +26,9 @@
         actionText={actionText ? actionText : undefined}
         message= {!actionText ? true : undefined}
         singleAction= {!actionText ? true : undefined}
+        {...$$restProps}
         on:close={()=> dispatch("close")}
         on:clickclose={()=> dispatch("clickclose")}
-        {...$$restProps}
     >
     <div slot="subtitle" class="w100" class:dn-i={!$$slots.subtitle}><slot name="subtitle"/></div>
     <slot/>

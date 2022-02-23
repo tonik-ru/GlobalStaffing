@@ -222,7 +222,9 @@
                 items = newItemsObj;
             }
             
-            processForceDefault();
+            if (items.length > 0) {
+                processForceDefault();
+            }
     
             // IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
             if (selectedValue == undefined && placeholder == "" && items.length > 0) {

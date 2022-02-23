@@ -270,7 +270,6 @@
 {#if openWizard}
     <Wizard bind:open={openWizard}/>
 {/if}
-
 {#if $AccountsInterface.objects.accounts.length > 0}
     <!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
     <div class="dash_hdr_w d-flex flex-row align-items-center mb-{$device.mobile ? "4" : "3"} gap-3 w100" class:dashSettings={dashSettings}>
@@ -282,8 +281,8 @@
                     <span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
                     <span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Available Balance</span>
                 </div>
-                {#if anyFilter}
-                <div class="dash_bc_w fs80 d-flex flex-row flex-wrap gap-1 align-items-center mt-1" in:scale="{{duration:200, start: 0.8}}">
+                <!-- {#if anyFilter}
+                    <div class="dash_bc_w fs80 d-flex flex-row flex-wrap gap-1 align-items-center mt-1  ps-lg-0 ps-xl-3" in:scale="{{duration:200, start: 0.8}}">
                         <span class="text-muted">Showing:</span>
                         {#if filterChecking}
                         <span class="btn btn-default d_fltr_tbb round btn-xxxs p1 fs90" on:click="{() => {filterChecking = !filterChecking; checkFiltering()}}">
@@ -337,7 +336,7 @@
                         {/if}
 
                     </div>
-                {/if}
+                {/if} -->
             </div>
         </Device>
 

@@ -3,6 +3,7 @@
 	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip, Button, ModalHandler} from "../../services/elements";
     import {accountInformation, publicTokens} from '../../services/utilities/stores';
     import {Accounts,AccountsInterface} from './services';
+    import {Accounts as GlobalAccounts} from '../Dashboard/services';
 
 	export let open = false;
 	export let data: any = {};
@@ -11,8 +12,10 @@
 
     let revealAdvanced = false;
 
-	onDestroy(()=> {
-		accounts.resetWizard();
+	onDestroy(async ()=> {
+		accounts.resetWizard(true);
+        const globalAccounts = new GlobalAccounts;
+        await globalAccounts.getAccounts();
 	});
 
 </script>
@@ -41,17 +44,16 @@
 
   <div class="row g-3">
     <div class="col-12">
-      <ToggleButton spread bind:selectedValue={$AccountsInterface.account.appType} on:select={()=>{accounts.resetWizard(); accounts.handleType();}} items={[
+      <ToggleButton spread bind:selectedValue={$AccountsInterface.account.type} on:select={()=>{accounts.resetWizard(); accounts.handleType();}} items={[
           { text: "Wallet", value: 1 },
-          { text: "API Connector", value: 5, disabled:true  },
-          { text: "Bank Connector", value: 4, disabled:true },
-          { text: "Debit Card", value: 6, disabled:true },
+          { text: "API Connector", value: 5 },
+          { text: "Bank Connector", value: 4 }
         ]}
       />
     </div>
 
     <!--$$$$$$$ WALLET ACCOUNT $$$$$$$-->
-	{#if $AccountsInterface.account.appType == 1}
+	{#if $AccountsInterface.account.type == 1}
 		<div class="col-12">
             <ToggleButton bind:selectedValue={$AccountsInterface.ui.createType} className="mt-3" on:select={()=>{accounts.handleType();revealAdvanced = false}} items={[
 				{text: "Create Wallet", value:1},
@@ -127,9 +129,9 @@
 
 
     <!--$$$$$$$ API CONNECTOR ACCOUNT $$$$$$$-->
-	{#if $AccountsInterface.account.appType == 5}
+	{#if $AccountsInterface.account.type == 5}
         <div class="col-12">
-			 <ToggleButton bind:selectedValue={$AccountsInterface.ui.createType} className="mt-3" on:select={()=>{accounts.handleType();revealAdvanced = false}} items={$AccountsInterface.ui.apiConnectors}/>
+			 <ToggleButton bind:selectedValue={$AccountsInterface.account.exchangeID} className="mt-3" on:select={()=>{accounts.handleType();revealAdvanced = false}} items={$AccountsInterface.ui.apiConnectors}/>
 		</div>
         
         <div class="col-12">
@@ -146,7 +148,7 @@
 
         {#if $AccountsInterface.objects.bankAccounts.length > 0}
             <div class="col-12">
-                <Dropdown label="Bank Account" items={$AccountsInterface.objects.bankAccounts} itemsConstructor="text:Value,value:ID" bind:selectedValue={$AccountsInterface.account.exchangeID} />
+                <Dropdown label="Bank Account" items={$AccountsInterface.objects.bankAccounts} itemsConstructor="text:Value,value:ID" bind:selectedValue={$AccountsInterface.account.bankID} />
             </div>
         {/if}
         
@@ -181,7 +183,8 @@
     text={$AccountsInterface.objects.modal.text}
     singleAction = {false}
     actionText="Create Another"
-    on:submit={()=>{accounts.resetWizard(); accounts.init()}}
-    on:clickclose={()=> open= false}
+    differentiateCloseClick
+    on:submit={()=>{accounts.resetWizard(true); accounts.init()}}
+    on:clickclose={()=>open = false}
     />
 {/if}

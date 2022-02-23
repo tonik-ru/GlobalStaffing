@@ -44,8 +44,9 @@
     export let hidePrimaryButton = false;
 
     export let actionText : string = message ? "Close": "Save";
-    export let detectClickClose = false;
-    
+    export let closeButtonText : string = "Cancel";
+    export let differentiateCloseClick = undefined; // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
+
     export let keepOpen = true;
     export let className : string = "";
     export let icon = undefined;
@@ -74,7 +75,7 @@
         closeRan= true;
         modals -= 1;
         open = false;
-        if (click && detectClickClose) {
+        if (click && differentiateCloseClick) {
             dispatch('clickclose');  
         } else {
             dispatch('close');  
@@ -107,10 +108,10 @@
     
     if (kind == "success") {
         if (singleAction == undefined) {
-            message = true;
             singleAction = true;
             //actionText = "Close";
         }
+        message = true;
         actionKind = "primary round"; // resets kind into primary so action button is primary color
         widget = true;
         icon = icon != undefined ? icon : "animated-success";
@@ -150,17 +151,17 @@
         }
     }
 
-    if (message && actionText == "Save") {
-        actionText = "Close";
-    }
+    if (message) {
+        closeButtonText = "Close";
 
+        if (actionText == "Save") {
+            actionText = "Close";
+        }
+
+    }
     
     /* document event to detect clicks outside element, will close context menu */
     const documentClick = event => {
-        // if ( (event.target && ref) && event.target.classList.contains("bbModal") && !event.target.classList.contains("OBox") && !event.target.closest(".OBox")){
-        //     debugger
-        //     close();
-        // }
     }
 
     /* Modal Size Logic */
@@ -277,7 +278,7 @@
                             text={actionText}
                             size="lg"
                             disabled={disabledAction}
-                            onClick={postURL == "" ? message ? close : submit : undefined}
+                            onClick={postURL == "" ? message || singleAction ? ()=>close(false) : submit : undefined}
                             postURL={postURL || undefined}
                             postData={postData || undefined}
                             on:submit={submit}
@@ -288,7 +289,7 @@
                         kind="default"
                         className={widget || fullSize ? "round" : ""}
                         size={widget || fullSize ? "sm" : "lg"}
-                        text="Cancel"
+                        text={closeButtonText}
                         onClick={()=>close(true)}
                     />
                     {/if}

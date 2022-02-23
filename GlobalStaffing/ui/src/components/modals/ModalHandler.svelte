@@ -82,8 +82,8 @@
         text={text ? text : undefined}
         {...$$restProps}
         on:submit={()=> dispatch("submit")}
+        on:clickclose={()=> dispatch("clickclose")}
         on:close={()=> {dispatch("close")}}
-        on:clickclose={()=> {dispatch("clickclose")}}
     >
         <slot/>
     </svelte:component>
@@ -102,7 +102,7 @@
         {...$$restProps}
         on:close={handleClose}
         on:submit={()=> dispatch("submit")}
+        on:clickclose={()=> dispatch("clickclose")}
         on:close={()=> dispatch("close")}
-        on:clickclose={()=> {dispatch("clickclose")}}
     />
 {/if}

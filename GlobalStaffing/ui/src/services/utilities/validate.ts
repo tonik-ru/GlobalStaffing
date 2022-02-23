@@ -9,7 +9,6 @@ export function Validate(parent) {
     if (parentWrap) {
         let s = Selectors;
         let sObj = Object.values(s);
-        
         for (let element of sObj) {
             let elements = parentWrap.querySelectorAll(element);
             for (let el of elements) {

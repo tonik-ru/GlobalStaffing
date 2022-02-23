@@ -285,7 +285,7 @@
                             </div>
 
                             <span class="tra_btm_totalLbl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Total Amount") %>:</span>
-                            <div class="input-group">
+                            <div class="d-flex AlignCenter mb-3" style="max-width:200px;">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">$</div>
                                 </div>
@@ -501,6 +501,7 @@
         function invoiceCopyLastPaid(x) {
             event.stopPropagation();
             var lblDate = x0(".lblLastPaidDate");
+            if (!hClean) return;
             if (lblDate && lblDate.innerHTML != "n/a" && lblDate.innerHTML != "") {
                 var id = x0(".cboProfile").value;
                 head.ready(["jquery"], function () {
@@ -586,6 +587,7 @@
                     url: "/api/Site/transferRenderInvoice?id=" + profileID + "",
                     data: '',
                     success: function (data) {
+                        if (!hClean) return;
                         document.querySelector(".tra_mid").innerHTML = hClean(data); 
                         var privateInvoice = document.getElementById("traInvoice1");
                         var publicInvoice = document.getElementById("traInvoice2");
@@ -1170,6 +1172,7 @@
                                 url: "/api/Site/transferTransferETA",
                                 data: "txtAmount=" + element.value + "&hProfileID=" + profile + "&cboSpeed=" + cboSpeedInvoice + "&hSendType=1",
                                 success: function (data) {
+                                    if (!hClean) return;
                                     let comp = data.eta;
                                     let total = data.fromAmountFiat || "";
                                     let feeType = data.feeType || "";

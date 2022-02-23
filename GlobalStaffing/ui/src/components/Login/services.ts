@@ -266,16 +266,13 @@ export class Register {
 			console.log(_RegisterInterface.objects.registerObj);
 		} else {
 			_RegisterInterface.objects.error = await response.json();
-			// modal.modalType = "Error";
-			// modal.modalOpen = true;
-			// modal.modalData = _RegisterInterface.objects.error;
-			// modal.create();
 
-			_RegisterInterface.objects.modal = {
-				modalType: "Error",
-				modalData : _RegisterInterface.objects.error,
-				modalOpen : true
-			}
+			// commented out because fetch.ts now handles errors general
+			// _RegisterInterface.objects.modal = {
+			// 	modalType: "Error",
+			// 	modalData : _RegisterInterface.objects.error,
+			// 	modalOpen : true
+			// }
 
 			// decide either to take them back to reg step 1 (user info) or step 2 (security questions)
 			if (_RegisterInterface.objects.error && _RegisterInterface.objects.error["errors"] && this.passObj["wizardStep"] == 3) {
@@ -601,16 +598,11 @@ export class Login {
                 // await import('../modals/Success.svelte').then(res => {
 				// });
 			} else {
-				modal.modalType = "Error";
-				modal.modalOpen = true;
-				modal.modalData = _LoginInterface.objects.error;
-				modal.create();
-				// _LoginInterface.objects.modal = {
-				// 	// modalComponent : res.default,
-				// 	modalOpen : true
-				// }
-				// await import('../modals/Error.svelte').then(res => {
-				// });
+				// commented out because fetch.ts now handles error handling general cases
+				// modal.modalType = "Error";
+				// modal.modalOpen = true;
+				// modal.modalData = _LoginInterface.objects.error;
+				// modal.create();
 			}
 
             LoginInterface.update(value => value = _LoginInterface);
@@ -786,15 +778,12 @@ export class KYC {
 		} else {
 			_KYCInterface.objects.modal.modalData = await response.json();
 			
-			modal.modalType = "Error";
-			modal.modalOpen = true;
-			modal.modalData = _KYCInterface.objects.modal.modalData;
-			modal.create();
+			// commented out because fetch.ts now handles errors general
+			// modal.modalType = "Error";
+			// modal.modalOpen = true;
+			// modal.modalData = _KYCInterface.objects.modal.modalData;
+			// modal.create();
 
-			// await import('../modals/Error.svelte').then(res => {
-			// 	_KYCInterface.objects.modal.modalComponent = res.default;
-			// 	_KYCInterface.objects.modal.modalOpen = true;
-			// });
 		}
 	}
 

@@ -47,7 +47,6 @@ export const updateAccounts = {
 export class Accounts {
 
     getAccounts = async () => {
-        
         let oldData = data.get("getAccounts");
         if (oldData) {
             let d = this.processAccounts(oldData);

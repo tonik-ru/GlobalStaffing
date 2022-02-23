@@ -5,7 +5,7 @@
 function hClean(h) {
     if (h && h.startsWith("<tr")) return h;
     if (h && h.startsWith("< NEW")) return h;
-    return DOMPurify.sanitize(h, { ADD_ATTR: ['onClick', 'target'] }, { ALLOW_DATA_ATTR: true });
+    return DOMPurify.sanitize(h, { ADD_ATTR: ['onClick', 'target', 'onkeyup', 'onchange', 'onkeypress'] }, { ALLOW_DATA_ATTR: true });
 }
 
 var loading = x0(".loadingAnimation");

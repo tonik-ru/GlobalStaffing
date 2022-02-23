@@ -20,7 +20,11 @@
 	let coreRecipient = new Recipient;
 
 	onMount(async() => {
-		coreInvoices.loadNewInvoice();
+		let invoice = await coreInvoices.loadNewInvoice();
+		if (invoice.invoices[0]) {
+			invoice = invoice.invoices[0];
+			if (invoice.recipient) recipient = invoice.recipient
+		}
 	})
 
 	const recipientSelect = async () => {
