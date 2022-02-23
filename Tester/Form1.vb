@@ -173,7 +173,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 27)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
@@ -186,14 +186,14 @@ Public Class Form1
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 165).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckTransaction(6, 49837).ConfigureAwait(False)
-        'Await DebugConsistency().ConfigureAwait(False)
+        Await DebugConsistency().ConfigureAwait(False)
         'Await CheckFees().ConfigureAwait(False)
         'Await CheckFeesIntermediate().ConfigureAwait(False)
     End Sub
 
     Private Async Function DebugConsistency() As Task
         Dim i As Integer
-        For i = 2 To 193
+        For i = 2 To 200
             Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), i).ConfigureAwait(False)
         Next
     End Function
