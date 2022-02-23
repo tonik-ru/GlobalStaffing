@@ -194,6 +194,8 @@
             error = true;
         } else if (type == "email") {
             error = !Regex.Email().test(value);
+        } else if (type == "pin") {
+            error = !Regex.Pin().test(value);
         } else if (type == "password") {
             error = !Regex.Password().test(value);
             if (error) {
@@ -246,6 +248,15 @@
             }
         },300);
     }
+	const handlePinTyping = () => {
+        clearTimeout(fixTmr);
+        fixTmr = setTimeout(()=>  {
+            error = !Regex.Pin().test(value);
+            if (error) {
+                errorMessage = "Pin should be min 4 and max 6 digits of Numbers Only";
+            }
+        },300);
+    }
 
 </script>
 
@@ -267,6 +278,7 @@
     on:input={format != "" && ref != null ? formatFix : undefined }
     on:input={format == "currency" && ref ? bindUnmasked : undefined}
     on:input={type == "password" && required && required != "silent" ? handlePassTyping : undefined}
+	on:input={type == "pin" && required && required != "silent" ? handlePinTyping : undefined}
     on:input={onInput || undefined}
     on:keypress={isDate ? node=>handleDateInputKeyPress(node): undefined}
     on:keypress={onKeyPress || undefined}
