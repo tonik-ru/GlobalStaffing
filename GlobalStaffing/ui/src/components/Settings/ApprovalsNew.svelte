@@ -82,8 +82,8 @@
 	onMount(async() => {
 		// load();
 		await coreApprovals.getRulesData();
-		appRules = $SettingsInterface.data.approvalRules;
-		selectableUsers = appRules ? appRules["users"] : null;
+		// appRules = $SettingsInterface.data.approvalRules;
+		selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules["users"] : null;
 
 	})
 
