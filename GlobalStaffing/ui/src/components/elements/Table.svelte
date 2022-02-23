@@ -37,6 +37,7 @@
   export let id : string = '';
   export let className : string = '';
   export let mobileColumnsIndex = undefined;
+  export let clickAble : boolean = false;
   //mobileColumnsIndex is those column index show on mobile view
   
   if (mobileColumnsIndex && mobileColumnsIndex.indexOf(",") > -1) {
@@ -135,7 +136,7 @@
         parentTR.classList.add("gridRowToggled");
         parentTR.classList.add("toggled"); // for change icon
 
-        let _table = "<table  class='grid_extraFieldsWrap'>"
+        let _table = "<table  class='collapsedFieldData'>"
         tData.forEach((element, i) => {
           if( mobileColumnsIndex && !mobileColumnsIndex.includes(i.toString() )){
             if(!tHeads[i].classList.contains('action')){
@@ -152,6 +153,53 @@
       
     }
     
+  }
+
+  const handleTableClickWeb = event => {
+	if(!clickAble) return; // not processing if clickAble is false
+	let target = event.target;
+    let tHeads = ref.querySelectorAll("thead th");
+    let colCount = tHeads.length;
+
+    if (target) {
+      let parentTR = target.closest("tr");
+      let mTable = target.closest("table");
+      let tData = parentTR.querySelectorAll('td');
+
+      // removing .toggled from untracked element
+      mTable.querySelectorAll('tbody tr').forEach(element => {
+        if(element.classList.contains('toggled')){
+          element.classList.remove('toggled');
+        }
+      });
+
+      if (parentTR.classList.contains("gridRowToggled")) {
+        parentTR.classList.remove("gridRowToggled");
+        mTable.classList.remove('tbl_row_focused');
+        ref.querySelector(".tempWeb").remove();
+      } else {
+        if (parentTR.classList.contains("tempWeb")) return;
+        
+        if (ref.querySelector(".tempWeb")) {
+          ref.querySelector(".tempWeb").remove();
+
+          if (ref.querySelector("tr.gridRowToggled")) {
+            ref.querySelector("tr.gridRowToggled").classList.remove("gridRowToggled");
+          }
+        }
+        mTable.classList.add('tbl_row_focused');
+        parentTR.classList.add("gridRowToggled");
+        parentTR.classList.add("toggled"); // for change icon
+
+        let _table = "<table  class='collapsedFieldData'>"
+			_table += "<tr class='grid_extra_line'>";
+			_table += "<td><b>Transaction Details </b></td>";
+			_table += "</table>"
+			parentTR.insertAdjacentHTML("afterEnd", "<tr class='tempWeb'><td colspan='"+ colCount +"'>"+ _table +"</td></tr>")
+
+      }
+      
+    }
   }
 
 </script>
@@ -172,7 +220,7 @@
     </div>
   {/if}
   
-  <table {id} bind:this={ref} on:click={$device.mobile ? handleTableClick : undefined} class:mobileTable={$device.mobile && mobileColumnsIndex} class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}" >
+  <table {id} bind:this={ref} on:click={$device.mobile ? handleTableClick : handleTableClickWeb } class:mobileTable={$device.mobile && mobileColumnsIndex} class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}" >
     <slot />
   </table>
 </div>
@@ -197,6 +245,11 @@
     margin-right: 7px;
     /* transform: rotateX(180deg); */
   }
+
+  :global(.grid_regular table.collapsedFieldData) { table-layout:fixed; }
+  :global(.grid_regular table.collapsedFieldData td) { padding:7px 10px !important; border:none !important; vertical-align:top;}
+  :global(.grid_regular table.collapsedFieldData td:first-child ){ padding-left:0 !important;}
+  :global(.grid_regular table.collapsedFieldData td:last-child ) { padding-right:0 !important;}
 
   :global(table.mobileTable > thead th:not(.action), table.mobileTable > tbody > tr > td:not(.action)) {display:none;}
   :global(table.mobileTable.mc-0 > thead > tr > th:nth-child(1), table.mobileTable.mc-0 > tbody > tr > td:nth-child(1)) {display:table-cell;}
