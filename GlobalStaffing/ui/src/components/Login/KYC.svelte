@@ -203,7 +203,7 @@
 							<Dropdown required label={_.GetLabel("Country")} items={countries} search flags placeholder="Choose Country" itemsConstructor="text:name,value:code" bind:selectedValue={$KYCInterface.objects.kycDataNew.countryCode} on:select={()=>requestStates($KYCInterface.objects.kycDataNew.countryCode)} />
 						</div>
 						<div class="col-12">
-							<Input required label={_.GetLabel("Address 1")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address1} />
+							<Input required componentClass="addressEl" label={_.GetLabel("Address 1")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address1} />
 						</div>
 
 						<div class="col-12">

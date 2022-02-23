@@ -10,6 +10,7 @@ import { getSessionSettings } from '../../main-shared'
 import { load } from 'recaptcha-v3'
 import { ModalCreate } from '../modals/modalHandler'
 import { accountInformation } from '../../services/utilities/stores'
+import { loadPlacesLibrary, runPlacesAPI } from '../../services/misc/placesAutocomplete'
 
 let invitationKey = "";
 
@@ -126,7 +127,12 @@ export const loadState = async (query) => {
 			let kyc = new KYC;
 			let get = await kyc.getKYC();
 			if (get) {
-				loginScreen("kyc"); // load KYC page (user forced kyc not a part of login)
+				await loginScreen("kyc"); // load KYC page (user forced kyc not a part of login)
+
+				let pl_el = document.querySelector(".addressEl");
+				await loadPlacesLibrary();
+				runPlacesAPI(pl_el, {})
+				
 			} else {
 				loginScreen("login");
 				loginState("login");
@@ -419,8 +425,8 @@ const LoginMethods = {
     }
 }
 export const LoginInterface = writable(clone(LoginMethods));
-export const loginScreen = (screen) => {
-    LoginInterface.update(value => {
+export const loginScreen = async (screen) => {
+    await LoginInterface.update(value => {
         value.screens = {...LoginMethods.screens}
 		value.screens[screen] = true;
         return value;
@@ -713,10 +719,10 @@ export class KYC {
 			const _LoginInterface = get(LoginInterface);
 			_LoginInterface.objects.loginObj = await res.json();
 			LoginInterface.update(value => value = _LoginInterface);
+
 			return true;
 		} else {
 			console.log(await res.json())
-			
 			return false;
 		}
 		

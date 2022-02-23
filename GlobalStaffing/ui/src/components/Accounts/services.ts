@@ -95,6 +95,7 @@ export class Accounts {
 
         // BANK
         if (passObj.type == 4) {
+
             if (!_AccountsInterface.objects.plaid.plaidMeta) {
                 _AccountsInterface.objects.plaid.plaidError = "Plaid bank connection missing. Please connect your Plaid before saving a bank connector."
                 updateStore.store = AccountsInterface;
@@ -102,25 +103,7 @@ export class Accounts {
                 updateStore.update();
                 return false;
             }
-        }
 
-        const response = await fetch.POSTJSON("saveApp",{data: passObj});
-        if (response.ok) {
-            let appResponse = await response.json();
-            console.log(appResponse);
-
-            // CREATE ACCOUNT FOR JUST CREATED APP
-            let accountObj:any = {};
-            accountObj.id = -1;
-            accountObj.type = _AccountsInterface.account.type == 1 ? 2 : _AccountsInterface.account.type ;
-            accountObj.appID = appResponse.app.id;
-            accountObj.name = appResponse.app.name;
-            accountObj.favorite = _AccountsInterface.account.favorite;
-            if (appResponse.app.exchangeID) accountObj.exchangeID = appResponse.app.exchangeID;
-            accountObj.status = 2;
-            
-            const accountRes = await fetch.POSTJSON("saveAccount", { data: accountObj });
-            
             if (_AccountsInterface.account.type == 4 && _AccountsInterface.objects.plaid.plaidMeta) {
                 let meta = _AccountsInterface.objects.plaid.plaidMeta;
                 let _accountInformation = get(accountInformation);
@@ -141,7 +124,37 @@ export class Accounts {
                     },
                     body: JSON.stringify(passObj)
                 });
+
+                if (_AccountsInterface.objects.modal) {
+                    _AccountsInterface.objects.modal.open = true;
+                    _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
+
+                    updateStore.store = AccountsInterface;
+                    updateStore.value = _AccountsInterface;
+                    updateStore.update();
+                }
+
+                return false; // STOPS THE CODE BECUASE WITH BANK SAVEAPP AND SAVEACCOUNT SHOULDN'T BE CREATED
             }
+ 
+        }
+
+        const response = await fetch.POSTJSON("saveApp",{data: passObj});
+        if (response.ok) {
+            let appResponse = await response.json();
+            console.log(appResponse);
+
+            // CREATE ACCOUNT FOR JUST CREATED APP
+            let accountObj:any = {};
+            accountObj.id = -1;
+            accountObj.type = _AccountsInterface.account.type == 1 ? 2 : _AccountsInterface.account.type ;
+            accountObj.appID = appResponse.app.id;
+            accountObj.name = appResponse.app.name;
+            accountObj.favorite = _AccountsInterface.account.favorite;
+            if (appResponse.app.exchangeID) accountObj.exchangeID = appResponse.app.exchangeID;
+            accountObj.status = 2;
+            
+            const accountRes = await fetch.POSTJSON("saveAccount", { data: accountObj });
 
             if (accountRes.ok && _AccountsInterface.objects.modal) {
                 _AccountsInterface.objects.modal.open = true;
