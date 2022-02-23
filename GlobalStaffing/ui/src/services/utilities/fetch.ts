@@ -140,6 +140,11 @@ class Fetch {
 
         return runFetch( actionName, Fetch._config({ method: "GET" }));
     }
+
+    // native fetch (regular)
+    public async fetch(actionName = '', config = {}) {
+        return fetch(actionName, config);
+    }
 }
 
 

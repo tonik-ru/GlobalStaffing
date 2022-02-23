@@ -1,7 +1,8 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore, accounts } from '../../services/utilities/stores';
+import { UpdateStore, accounts, accountInformation } from '../../services/utilities/stores';
+import { loadScript } from '../../services/utilities/general'
 
 const updateStore = new UpdateStore;
 
@@ -48,6 +49,12 @@ const AccountsMethods = {
         availableNetworks: undefined,
         forwardToWallets: [],
         proxyList: [],
+        plaid: {
+            plaidMeta: undefined,
+            plaidToken: undefined,
+            plaidLoaded: false,
+            plaidError: undefined,
+        },
         modal: {
             open: false,
             title: "",
@@ -86,6 +93,17 @@ export class Accounts {
             passObj.bankID = "< NEW >";
         }
 
+        // BANK
+        if (passObj.type == 4) {
+            if (!_AccountsInterface.objects.plaid.plaidMeta) {
+                _AccountsInterface.objects.plaid.plaidError = "Plaid bank connection missing. Please connect your Plaid before saving a bank connector."
+                updateStore.store = AccountsInterface;
+                updateStore.value = _AccountsInterface;
+                updateStore.update();
+                return false;
+            }
+        }
+
         const response = await fetch.POSTJSON("saveApp",{data: passObj});
         if (response.ok) {
             let appResponse = await response.json();
@@ -103,9 +121,31 @@ export class Accounts {
             
             const accountRes = await fetch.POSTJSON("saveAccount", { data: accountObj });
             
+            if (_AccountsInterface.account.type == 4 && _AccountsInterface.objects.plaid.plaidMeta) {
+                let meta = _AccountsInterface.objects.plaid.plaidMeta;
+                let _accountInformation = get(accountInformation);
+                let passObj = {
+                    public_token: _AccountsInterface.objects.plaid.plaidToken,
+                    institution_id: meta["institution"].institution_id,
+                    institution_name: meta["institution"].name,
+                    accounts: meta["accounts"],
+                    userID: _accountInformation.uid,
+                    customerID: _accountInformation.cid,
+                    replaceID: undefined,
+                    name: _AccountsInterface.account.name
+                }
+                const retrieveToken = await fetch.fetch("/api/PlaidToken/RetrieveToken", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(passObj)
+                });
+            }
+
             if (accountRes.ok && _AccountsInterface.objects.modal) {
                 _AccountsInterface.objects.modal.open = true;
-                _AccountsInterface.objects.modal.title = "Wallet Created Successfully";
+                _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 
                 updateStore.store = AccountsInterface;
                 updateStore.value = _AccountsInterface;
@@ -143,11 +183,11 @@ export class Accounts {
                 const response = await fetch.POSTJSONSILENT("getProxies", {});
                 if (response.ok) {
                     _AccountsInterface.objects.proxyList = await response.json();
-                    updateStore.store = AccountsInterface;
-                    updateStore.value = _AccountsInterface;
-                    updateStore.update();
                 }
             }
+        } else if (_AccountsInterface.account.type == 4) { // BANK 
+            this.loadPlaid();
+            _AccountsInterface.ui.wizardTitle = "New Bank Connector";
         }
 
 
@@ -190,20 +230,20 @@ export class Accounts {
 
     }
 
-    resetWizard = async (full?) => {
+    resetWizard = async (type?) => {
         const _AccountsInterface = get(AccountsInterface);
         let _AccountsMethods = clone(AccountsMethods);
+        let currentType = _AccountsInterface.account.type;
 
-        if (!full) {
-            _AccountsMethods = _AccountsInterface;
-            _AccountsMethods.account.name = "";
+        if (type && type > 0) { // tab switch only
+            _AccountsMethods.account.type = currentType;
         }
 
-        if (_AccountsMethods.account.type == 1) { // IF WALLET
-            _AccountsMethods.ui.createType = 1
-        } else if (_AccountsMethods.account.type == 5) { // API CONNECTOR
-            _AccountsMethods.account.exchangeID = undefined
-        }
+        // if (_AccountsMethods.account.type == 1) { // IF WALLET
+        //     _AccountsMethods.ui.createType = 1
+        // } else if (_AccountsMethods.account.type == 5) { // API CONNECTOR
+        //     _AccountsMethods.account.exchangeID = undefined
+        // }
 
         //_AccountsMethods.objects.modal.open = false;
         updateStore.store = AccountsInterface;
@@ -252,6 +292,63 @@ export class Accounts {
         updateStore.store = AccountsInterface;
         updateStore.value = _AccountsInterface;
         updateStore.update();
+    }
+
+    loadPlaid = async () => {
+        const _AccountsInterface = get(AccountsInterface);
+
+        if (!window["Plaid"]) {
+            loadScript("https://cdn.plaid.com/link/v2/stable/link-initialize.js")
+                .then((data) => {
+                    this.initPlaid();
+                })
+                .catch((err) => {
+                    _AccountsInterface.objects.plaid.plaidLoaded = true;
+                    _AccountsInterface.objects.plaid.plaidError = err;
+                    updateStore.store = AccountsInterface;
+                    updateStore.value = _AccountsInterface;
+                    updateStore.update();
+                });
+        } else {
+            this.initPlaid();
+        }
+    }
+
+    initPlaid = async () => {
+        const _AccountsInterface = get(AccountsInterface);
+
+        const fetchLinkToken = async () => {
+            const response = await fetch.fetch('/api/PlaidToken/CreateLinkToken', { method: 'POST' });
+            const responseJSON = await response.json();
+            return responseJSON.link_token;
+        };
+
+        const configs = {
+            // 1. Pass a new link_token to Link.
+            token: await fetchLinkToken(),
+            onLoad: () => {
+                 _AccountsInterface.objects.plaid.plaidLoaded = true;
+                _AccountsInterface.objects.plaid.plaidError = undefined;
+                updateStore.store = AccountsInterface;
+                updateStore.value = _AccountsInterface;
+                updateStore.update();
+            }, 
+            onSuccess: async function (public_token, metadata) {
+                const _AccountsInterface = get(AccountsInterface);
+                _AccountsInterface.objects.plaid.plaidToken = public_token;
+                _AccountsInterface.objects.plaid.plaidMeta = metadata;
+                _AccountsInterface.account.name = metadata["institution"].name;
+                updateStore.store = AccountsInterface;
+                updateStore.value = _AccountsInterface;
+                updateStore.update();
+            },
+            onExit: async function (err, metadata) {
+                    linkHandler.destroy();
+            },
+        };
+
+        let linkHandler = window["Plaid"].create(configs);
+        linkHandler.open();
     }
 
 }

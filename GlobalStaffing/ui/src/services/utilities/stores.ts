@@ -5,6 +5,8 @@ export const sessionSettings = writable(undefined);
 export const accountInformation = derived(sessionSettings, $sessionSettings => {
     if ($sessionSettings == undefined) {return undefined;}
     const newObj = {
+        uid: $sessionSettings.uid,
+        cid: $sessionSettings.cid,
         availableFunds: $sessionSettings.availableFunds,
         escrow: $sessionSettings.escrow,
         customerName: $sessionSettings.customerName,

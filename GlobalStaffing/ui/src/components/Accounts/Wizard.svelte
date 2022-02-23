@@ -4,6 +4,7 @@
     import {accountInformation, publicTokens} from '../../services/utilities/stores';
     import {Accounts,AccountsInterface} from './services';
     import {Accounts as GlobalAccounts} from '../Dashboard/services';
+    import ActivityLoader from '../loaders/ActivityLoader.svelte'
 
 	export let open = false;
 	export let data: any = {};
@@ -13,7 +14,7 @@
     let revealAdvanced = false;
 
 	onDestroy(async ()=> {
-		accounts.resetWizard(true);
+		accounts.resetWizard();
         const globalAccounts = new GlobalAccounts;
         await globalAccounts.getAccounts();
 	});
@@ -44,7 +45,7 @@
 
   <div class="row g-3">
     <div class="col-12">
-      <ToggleButton spread bind:selectedValue={$AccountsInterface.account.type} on:select={()=>{accounts.resetWizard(); accounts.handleType();}} items={[
+      <ToggleButton spread bind:selectedValue={$AccountsInterface.account.type} on:select={()=>{accounts.resetWizard(1); accounts.handleType();}} items={[
           { text: "Wallet", value: 1 },
           { text: "API Connector", value: 5 },
           { text: "Bank Connector", value: 4 }
@@ -170,6 +171,24 @@
         </SectionReveal>
     {/if}
 
+    <!--$$$$$$$ BANK CONNECTOR $$$$$$$-->
+	{#if $AccountsInterface.account.type == 4}
+        {#if !$AccountsInterface.objects.plaid.plaidLoaded}
+            <div class="col-12">
+                <ActivityLoader height="160" />
+            </div>
+        {:else if $AccountsInterface.objects.plaid.plaidError}
+            <div class="col-12">
+                <h6>Plaid Error</h6>
+                <p>{$AccountsInterface.objects.plaid.plaidError}</p>
+                <Button kind="default" size="sm" text="Reload Plaid" onClick={()=>accounts.loadPlaid()} />
+            </div>
+        {/if}
+        <div class="col-12">
+            <Input label="Bank Connector Name" bind:value={$AccountsInterface.account.name} required />
+        </div>
+    {/if}
+
 
   </div>
 </svelte:component>
@@ -184,7 +203,7 @@
     singleAction = {false}
     actionText="Create Another"
     differentiateCloseClick
-    on:submit={()=>{accounts.resetWizard(true); accounts.init()}}
+    on:submit={()=>{accounts.resetWizard(); accounts.init()}}
     on:clickclose={()=>open = false}
     />
 {/if}
