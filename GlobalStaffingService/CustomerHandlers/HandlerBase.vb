@@ -579,7 +579,7 @@ Public MustInherit Class HandlerBase
                                               If address.StartsWith("accID:") Then
                                                   Return x.ID = address.Replace("accID:", "")
                                               Else
-                                                  Return x.address.ToLower = address.ToLower
+                                                  Return x.address?.ToLower() = address.ToLower()
                                               End If
                                           End Function)
         Finally
