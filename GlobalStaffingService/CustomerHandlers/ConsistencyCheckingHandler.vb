@@ -726,7 +726,7 @@ Public Class ConsistencyCheckingHandler
                             If d.To.EnsureHexPrefix.ToLower <> bbWalletAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toWallet in blockchain: " & d.To)
                             If detBB.fromCoinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction details: " & detBB.fromCoinCode)
                             If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction on blockchain: " & d.coinCode)
-                            If detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> If({"eth", "btc"}.Contains(path.fromCoin.CoinCode.ToLower), T.fromAmount - detBB.GasUsed, T.fromAmount) Then Info(T, "Wrong amount in transaction details: " & (detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString) Then
+                            If detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> If({"eth", "btc"}.Contains(path.fromCoin.CoinCode.ToLower), T.fromAmount - detBB.GasUsed, T.fromAmount) Then Info(T, "Wrong amount in transaction details: " & (detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
                             If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> If({"eth", "btc"}.Contains(path.fromCoin.CoinCode.ToLower), T.fromAmount - detBB.GasUsed, T.fromAmount) Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
                         End If
                     End If
