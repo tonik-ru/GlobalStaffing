@@ -1698,6 +1698,7 @@
     <TypeScriptCompile Include="ui\src\components\Settings\services.ts" />
     <TypeScriptCompile Include="ui\src\main-shared.ts" />
     <TypeScriptCompile Include="ui\src\services\misc\getCountriesStates.ts" />
+    <TypeScriptCompile Include="ui\src\services\misc\placesAutocomplete.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\data.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\dates.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\regex.ts" />
