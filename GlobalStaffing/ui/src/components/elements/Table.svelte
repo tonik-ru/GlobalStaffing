@@ -102,6 +102,7 @@
   }
 
   const handleTableClick = event => {
+	if(!mobileColumnsIndex) return;
     let target = event.target;
     let tHeads = ref.querySelectorAll("thead th");
     let colCount = tHeads.length;
@@ -218,14 +219,18 @@
       </span>
       <input type="text" id="recSearchA" class="recSearch form-control" bind:value={searchString} on:keyup="{searchTable}" on:paste="{searchTable}" placeholder="Search..." autocomplete="off">
     </div>
-  {/if}
-  
+  {/if}  
   <table {id} bind:this={ref} on:click={$device.mobile ? handleTableClick : handleTableClickWeb } class:mobileTable={$device.mobile && mobileColumnsIndex} class="cell-valignMiddle {tiny ? 'noAction tiny' : ''} {className} {mobileColumnsClass}" >
     <slot />
   </table>
 </div>
 
 <style>
+	:global(tr.gridRowToggled, .tempWeb) { background: white; }
+    :global(.tbl_row_focused > tbody > tr) { opacity: 0.5; transition: opacity 0.2s ease; -webkit-transition: opacity 0.2s ease; }
+    :global(.tbl_row_focused tr.gridRowToggled, .tbl_row_focused tr.tempWeb) { opacity: 1; }
+    :global(.tbl_row_focused tr.tempWeb) { -webkit-animation: shadowbiganimate 0.4s forwards ease; animation: shadowbiganimate 0.4s forwards ease; position: relative; z-index: 5; }
+    
   :global(table.mobileTable > tbody > tr:not(.tempTR) > td:nth-child(1):before) { 
     content: '';
     display: inline-block;
