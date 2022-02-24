@@ -10,7 +10,7 @@ import { getSessionSettings } from '../../main-shared'
 import { load } from 'recaptcha-v3'
 import { ModalCreate } from '../modals/modalHandler'
 import { accountInformation } from '../../services/utilities/stores'
-import { loadPlacesLibrary, runPlacesAPI } from '../../services/misc/placesAutocomplete'
+import { initPlaces } from '../../services/misc/placesAutocomplete'
 
 let invitationKey = "";
 
@@ -57,9 +57,6 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 	} else {
 		await getSessionSettings();
 	}
-    // if (!location.pathname.toLowerCase().startsWith("/login")) {
-    //     location.replace("/login");
-    // }
 }
 
 export const switchUser = async () => {
@@ -84,15 +81,6 @@ export const handleInvite = async (type) => {
 	} else {
 		loginScreen("register");
 	}
-
-	// if (invitationKey) {
-	// 	let updateObj = new updateStore;
-	// 	updateObj.store = LoginInterface;
-	// 	updateObj.object = "states";
-	// 	updateObj.key = "inviteKey";
-	// 	updateObj.value = invitationKey;
-	// 	updateObj.update();
-	// }
 }
 
 export const runCaptcha = async () => {
@@ -102,6 +90,12 @@ export const runCaptcha = async () => {
 	fullPageLoader(false)
 	return token;
 }
+
+
+const testgetplace = () => {
+	alert("test")
+}
+
 
 export const loadState = async (query) => {
 	if (query.indexOf("invite=") > -1) {
@@ -129,9 +123,8 @@ export const loadState = async (query) => {
 			if (get) {
 				await loginScreen("kyc"); // load KYC page (user forced kyc not a part of login)
 
-				let pl_el = document.querySelector(".addressEl");
-				await loadPlacesLibrary();
-				runPlacesAPI(pl_el, {})
+				// let addressInput = document.querySelector(".addressEl");
+				// await initPlaces(addressInput, testgetplace);
 				
 			} else {
 				loginScreen("login");
@@ -236,10 +229,6 @@ export class Register {
 
 			// REGISTER STEP 2 - REGISTER FORM
             if (this.passObj["wizardStep"] == 2) {
-				// resetView();
-				// regCompleted = false;
-				// registerForm = true;
-                // register = true;
                 registerState("registerForm")
                 _RegisterInterface.states.activeStep = "user";
 
@@ -247,38 +236,23 @@ export class Register {
 				if (_RegisterInterface.objects.registerObj["emailAddress"]) this.email = _RegisterInterface.objects.registerObj["emailAddress"];
 				if (_RegisterInterface.objects.registerObj["firstName"]) this.fName = _RegisterInterface.objects.registerObj["firstName"];
 				if (_RegisterInterface.objects.registerObj["lastName"]) this.lName = _RegisterInterface.objects.registerObj["lastName"];
-				
 			}
-
             
 			// VERIFIED REGISTER FORM
             if (this.passObj["wizardStep"] == 3) {
-                //_RegisterInterface.states.registerForm = false;
                 _RegisterInterface.states.activeStep = "verification";
-				// registerForm = false;
-				// activeStep = "verification";
 			}
 
 			// REGISTRATION COMPLETED // SUCCESS
             if (this.passObj["wizardStep"] == 4) {
                 _RegisterInterface.states.registerForm = false;
-                _RegisterInterface.states.regCompleted = true;
-				// registerForm = false;
-				// regCompleted = true;
-				
+                _RegisterInterface.states.regCompleted = true;				
             }
             
             RegisterInterface.update(value => value = _RegisterInterface);
 			console.log(_RegisterInterface.objects.registerObj);
 		} else {
 			_RegisterInterface.objects.error = await response.json();
-
-			// commented out because fetch.ts now handles errors general
-			// _RegisterInterface.objects.modal = {
-			// 	modalType: "Error",
-			// 	modalData : _RegisterInterface.objects.error,
-			// 	modalOpen : true
-			// }
 
 			// decide either to take them back to reg step 1 (user info) or step 2 (security questions)
 			if (_RegisterInterface.objects.error && _RegisterInterface.objects.error["errors"] && this.passObj["wizardStep"] == 3) {
@@ -513,42 +487,34 @@ export class Login {
 
 			// COMPANY LIST
 			if (_LoginInterface.objects.loginObj.status == 38) {
-					loginState("customers");
-				//resetView();
-				//companyList = _LoginInterface.objects.loginObj.data;
+				loginState("customers");
 				_LoginInterface.objects.companyList = _LoginInterface.objects.loginObj.data;
 			}
 
 			// 2FA
 			if (_LoginInterface.objects.loginObj.status == 20) {
-				//resetView();
 				if (_LoginInterface.objects.loginObj.data && _LoginInterface.objects.loginObj.data.entryKey) { // add this when done testin:  && !loginObj.data.exists
 					loginState("create2fa")
-					//create2FA = true;
 				} else {
 					loginState("enter2fa")
-					//enter2FA = true;
 				}
 			}
 
 			// SECURITY QUESTIONS
 			if (_LoginInterface.objects.loginObj.status == 35) {
-				//resetView();
-				//askQuestions = true;
 				loginState("questions")
 			}
 
 			// RESET PASSWORD
 			if (_LoginInterface.objects.loginObj.status == 30) {
-				//switchMode("recover")
 				loginState("reset")
 			}
 
 			// KYC NEEDED
 			if (_LoginInterface.objects.loginObj.status == 42) {
-				//resetView();
-				//switchMode("kyc");
-				loginScreen("kyc")
+				loginScreen("kyc");
+				// let addressInput = document.querySelector(".addressEl");
+				// await initPlaces(addressInput);
 				return;
 			}
 
@@ -584,7 +550,6 @@ export class Login {
 
         } else {
             _LoginInterface.objects.error = await res.json();
-			//modalData = await res.json();
 
 			// handle password reset code sent to user // else show error normally
 			if (_LoginInterface.states.reset) {
@@ -593,22 +558,6 @@ export class Login {
 				modal.modalTitle = "Password Reset Code Sent";
 				modal.modalText = "If you have entered a valid email address, check your inbox for a reset code link.";
 				modal.create();
-				// _LoginInterface.objects.modal = {
-				// 	// modalComponent: res.default,
-				// 	modalProps: {
-				// 		title : "Password Reset Code Sent",
-				// 		text : "We have sent you a reset password code into your inbox. Use it to set a new password.",
-				// 	},
-				// 	modalOpen : true
-				// }
-                // await import('../modals/Success.svelte').then(res => {
-				// });
-			} else {
-				// commented out because fetch.ts now handles error handling general cases
-				// modal.modalType = "Error";
-				// modal.modalOpen = true;
-				// modal.modalData = _LoginInterface.objects.error;
-				// modal.create();
 			}
 
             LoginInterface.update(value => value = _LoginInterface);
@@ -783,13 +732,6 @@ export class KYC {
 
 		} else {
 			_KYCInterface.objects.modal.modalData = await response.json();
-			
-			// commented out because fetch.ts now handles errors general
-			// modal.modalType = "Error";
-			// modal.modalOpen = true;
-			// modal.modalData = _KYCInterface.objects.modal.modalData;
-			// modal.create();
-
 		}
 	}
 
@@ -837,10 +779,6 @@ export class KYC {
 
 	launchWebSdk = (name) => {
 		const _KYCInterface = get(KYCInterface);
-
-							// _KYCInterface.states.kycComplete = true;
-							// KYCInterface.update(value => value = _KYCInterface);
-							// return
 		
 		let accessToken = _KYCInterface.objects.kycData.sumSubToken;
 		if (accessToken != "" && accessToken != "ERROR") {
@@ -871,17 +809,13 @@ export class KYC {
                             if (panel) panel.classList.add("initialized");
                            //this.handleIframeScroll();
                         }
-						////if (typeof type != "undefined" && type.toString() == "idCheck.onResize") {
-						////    let iframe = document.querySelector('#sum' + name + " iframe");
-						////    let el_section = iframe.contentWindow.querySelector("section.content");
-						////    console.log(el_section)
-						////}
+
 						let status = "";
 						if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
                             status = payload.reviewStatus;
 						}
                         
-						if (status == "pending") {
+						if (status == "pending" ||status == "completed") {
 							/* show thank you */
 							_KYCInterface.states.kycComplete = true;
 							KYCInterface.update(value => value = _KYCInterface);
@@ -935,10 +869,6 @@ export class KYC {
 		} else { 
 			files.rejected = [...fileRejections];
 		}
-		//uploadFiles(acceptedFiles)
-
-		//const upload = await fetch.POSTFILE("SaveKYCdoc",data);
-		//console.log(upload);
 		
 		if (type == 5) {
 			_KYCInterface.objects.businessDocuments = files;

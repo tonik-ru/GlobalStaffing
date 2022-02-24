@@ -179,9 +179,14 @@
             </div>
         {:else if $AccountsInterface.objects.plaid.plaidError}
             <div class="col-12">
-                <h6>Plaid Error</h6>
+                <h6 class="mt-3">Plaid Error</h6>
                 <p>{$AccountsInterface.objects.plaid.plaidError}</p>
                 <Button kind="default" size="sm" text="Reload Plaid" onClick={()=>accounts.loadPlaid()} />
+            </div>
+        {:else if $AccountsInterface.objects.plaid.plaidMeta && !$AccountsInterface.objects.plaid.plaidError}
+            <div class="col-12">
+                <h6 class="mt-3">Plaid Linked Successfully</h6>
+                <p class="mb-0">Plaid link to your bank account has been created. Assign a name and click on complete button to save your connector.</p>
             </div>
         {/if}
         <div class="col-12">
@@ -197,7 +202,7 @@
 {#if $AccountsInterface.objects.modal.open}
 <ModalHandler
     open={$AccountsInterface.objects.modal.open}
-    type="success"
+    type={$AccountsInterface.objects.modal.type ? $AccountsInterface.objects.modal.type : "success" }
     title={$AccountsInterface.objects.modal.title}
     text={$AccountsInterface.objects.modal.text}
     singleAction = {false}

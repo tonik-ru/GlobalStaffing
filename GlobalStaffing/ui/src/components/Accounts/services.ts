@@ -58,7 +58,8 @@ const AccountsMethods = {
         modal: {
             open: false,
             title: "",
-            text: ""
+            text: "",
+            type: "success"
         }
     }
 }
@@ -125,14 +126,21 @@ export class Accounts {
                     body: JSON.stringify(passObj)
                 });
 
-                if (_AccountsInterface.objects.modal) {
-                    _AccountsInterface.objects.modal.open = true;
+                if (retrieveToken.ok) {
+                    _AccountsInterface.objects.modal.type = "success";
                     _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
-
-                    updateStore.store = AccountsInterface;
-                    updateStore.value = _AccountsInterface;
-                    updateStore.update();
+                    _AccountsInterface.objects.modal.text = "";
+                } else {
+                    _AccountsInterface.objects.modal.type = "error";
+                    _AccountsInterface.objects.modal.title = `Plaid Error`;
+                    _AccountsInterface.objects.modal.text = `A problem occured during retrieving a Plaid token. Please try again or contact our support team for assistance.`;
                 }
+                _AccountsInterface.objects.modal.open = true;
+                
+
+                updateStore.store = AccountsInterface;
+                updateStore.value = _AccountsInterface;
+                updateStore.update();
 
                 return false; // STOPS THE CODE BECUASE WITH BANK SAVEAPP AND SAVEACCOUNT SHOULDN'T BE CREATED
             }
