@@ -1047,10 +1047,14 @@
     <Compile Include="Controller\Objects\Dto\ChangePasswordInput.vb" />
     <Compile Include="Controller\Objects\Dto\ChangePasswordResult.vb" />
     <Compile Include="Controller\Objects\Dto\Country.vb" />
+    <Compile Include="Controller\Objects\Dto\CreateTransactionInput.vb" />
+    <Compile Include="Controller\Objects\Dto\CreateTransactionResult.vb" />
     <Compile Include="Controller\Objects\Dto\CryptoCoinView1.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchInput.vb" />
     <Compile Include="Controller\Objects\Dto\CustomerSearchResult.vb" />
     <Compile Include="Controller\Objects\Dto\Device.vb" />
+    <Compile Include="Controller\Objects\Dto\EstimateTransactionInput.vb" />
+    <Compile Include="Controller\Objects\Dto\EstimateTransactionResult.vb" />
     <Compile Include="Controller\Objects\Dto\EventLog.vb" />
     <Compile Include="Controller\Objects\Dto\GenerateMerchantAPIInput.vb" />
     <Compile Include="Controller\Objects\Dto\GenerateMerchantAPIResult.vb" />

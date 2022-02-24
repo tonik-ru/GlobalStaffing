@@ -1,0 +1,30 @@
+﻿Public Class EstimateTransactionResult
+    Public Property errors As List(Of DataItem)
+
+    Public Property fromFees As Decimal
+    Public Property toFees As Decimal
+    Public Property feeType As eFeeType
+    Public Property walletFromID As Integer
+    Public Property walletToID As Integer
+    Public Property CoinFrom As CryptoCoinView1
+    Public Property CoinTo As CryptoCoinView1
+    Public Property CoinCurrency As CryptoCoinView1
+
+    Public Property maxCoinCurrency As Decimal
+    Public Property totalCoinCurrency As Decimal
+    Public Property feeDetails As SortedDictionary(Of String, Decimal)
+
+    Public Property etaTicks As Long
+    Public Property etaText As String
+
+    Public Property availableNetworks As List(Of DataItem)
+
+
+    Public Property fromAmountFiat As Decimal
+    Public Property fromAmount As Decimal
+    Public Property fromAmountFiatTotal As Decimal
+    Public Property toAmountFiat As Decimal
+    Public Property toAmount As Decimal
+    Public Property toAmountFiatTotal As Decimal
+    Public Property gasThreshold As Decimal
+End Class

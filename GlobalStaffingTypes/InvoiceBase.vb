@@ -67,7 +67,7 @@ Public Class InvoiceBase
             item.Item = R("description")
             item.Qty = R("qty")
             item.Description = R("note")
-            item.Price = R("amountFiat") / R("qty")
+            item.Price = R("amountFiat")
 
             Me.Items.Add(item)
         Next
@@ -103,7 +103,7 @@ Public Class InvoiceBase
             params.Add(New SqlParameter("@description", item.Item))
             params.Add(New SqlParameter("@qty", item.Qty))
             params.Add(New SqlParameter("@note", item.Description))
-            params.Add(New SqlParameter("@amountFiat", item.Price * item.Qty))
+            params.Add(New SqlParameter("@amountFiat", item.Price))
 
             DT = DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
             item.ID = DT.Rows(0).Item("id")
@@ -140,7 +140,7 @@ Public Class InvoiceBase
             params.Add(New SqlParameter("@description", item.Item))
             params.Add(New SqlParameter("@qty", item.Qty))
             params.Add(New SqlParameter("@note", item.Description))
-            params.Add(New SqlParameter("@amountFiat", item.Price * item.Qty))
+            params.Add(New SqlParameter("@amountFiat", item.Price))
 
             DT = Await DB.ExecuteDTAsync(CN, "spSaveInvoiceLine", params.ToArray).ConfigureAwait(False)
             item.ID = DT.Rows(0).Item("id")

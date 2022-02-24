@@ -81,7 +81,9 @@ Public Class PlaidTokenController
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSavePlaidToken", params.ToArray)
             Dim id As Integer = DT.Rows(0).Item("id")
-
+            Dim accID As Integer = DT.Rows(0).Item("accID")
+            Dim appID As Integer = DT.Rows(0).Item("appID")
+            Dim groupID As Integer = DT.Rows(0).Item("groupID")
 
             For Each A In req.accounts
                 params = New List(Of SqlParameter)
@@ -98,6 +100,24 @@ Public Class PlaidTokenController
 
             SessionBasket.Plaids(req.customerID) = Nothing
             SessionBasket.Apps(req.customerID) = Nothing
+
+            Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+            If ActiveCustomer IsNot Nothing AndAlso ActiveCustomer.ID = req.customerID Then
+                Dim W As New Account
+                W.ID = accID
+                W.Type = eAccountType.Bank
+                W.Name = req.name
+                W.Favorite = True
+                W.CheckBalance = True
+                W.Coins.Add(New AccountCoin With {.coinCode = "USD"})
+                W.AppID = appID
+                W.PlaidID = id
+
+                ActiveCustomer.Accounts.Add(W)
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
+            End If
+
 
         Catch ex As Exception
             Dim info As String = "clientID: " & client_id & " / public_token: " & req.public_token

@@ -266,4 +266,110 @@ Public Class restProfiles
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+
+
+
+
+    '----------------------------
+    Friend Shared Function GetProfileDebitCart(WalletTo As Account) As DestinationProfile
+        Dim rows As DataRow()
+        Dim defaultProfile As String = "BitPay Debit " & WalletTo.DisplayName
+        rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
+
+        If rows.Count > 0 Then
+            Return New DestinationProfile(rows(0))
+        Else
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim App As DataRow = SessionBasket.Apps.Select("id = " & WalletTo.AppID)(0)
+
+            Dim privateAddressID As Integer = 0
+            Dim publicAddressID As Integer = 0
+            Dim params As List(Of SqlParameter)
+            Dim DT As DataTable
+            Dim addressCreated As Boolean = False
+
+            rows = SessionBasket.Addresses.Select("type=1 and name = 'BitPay Debit'")
+            If rows.Count > 0 Then
+                privateAddressID = rows(0)("id")
+            Else
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", "BitPay Debit"))
+                params.Add(New SqlParameter("@address1", ""))
+                params.Add(New SqlParameter("@address2", ""))
+                params.Add(New SqlParameter("@city", ""))
+                params.Add(New SqlParameter("@state", ""))
+                params.Add(New SqlParameter("@zip", ""))
+                params.Add(New SqlParameter("@country", ""))
+                params.Add(New SqlParameter("@name", "BitPay Debit"))
+                params.Add(New SqlParameter("@emailAddress", ""))
+                params.Add(New SqlParameter("@phone", ""))
+                params.Add(New SqlParameter("@type", 1))
+                params.Add(New SqlParameter("@accountingVendor", ""))
+                params.Add(New SqlParameter("@accountingCategory", ""))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                privateAddressID = DT.Rows(0).Item("id")
+                addressCreated = True
+            End If
+
+            rows = SessionBasket.Addresses.Select("type=2 and name = 'BitPay Debit'")
+            If rows.Count > 0 Then
+                publicAddressID = rows(0)("id")
+            Else
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", "BitPay Debit"))
+                params.Add(New SqlParameter("@address1", ""))
+                params.Add(New SqlParameter("@address2", ""))
+                params.Add(New SqlParameter("@city", ""))
+                params.Add(New SqlParameter("@state", ""))
+                params.Add(New SqlParameter("@zip", ""))
+                params.Add(New SqlParameter("@country", ""))
+                params.Add(New SqlParameter("@name", "BitPay Debit"))
+                params.Add(New SqlParameter("@emailAddress", ""))
+                params.Add(New SqlParameter("@phone", ""))
+                params.Add(New SqlParameter("@type", 2))
+                params.Add(New SqlParameter("@accountingVendor", ""))
+                params.Add(New SqlParameter("@accountingCategory", ""))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                publicAddressID = DT.Rows(0).Item("id")
+                addressCreated = True
+            End If
+
+            If addressCreated Then
+                SessionBasket.Addresses = Nothing
+            End If
+
+
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@name", defaultProfile))
+            params.Add(New SqlParameter("@description", ""))
+            params.Add(New SqlParameter("@AddressID", privateAddressID))
+            params.Add(New SqlParameter("@PublicAddressID", publicAddressID))
+            params.Add(New SqlParameter("@Type", 4))
+            params.Add(New SqlParameter("@destinationWallet", "DebitCard:" & App("cardExternalID") & ":" & App("apiKey")))
+            params.Add(New SqlParameter("@toCoinCode", "USDC"))
+            params.Add(New SqlParameter("@anonymousType", eAnonymousType.None))
+            params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+            Dim ID As Integer = DT.Rows(0).Item("id")
+
+            SessionBasket.Profiles = Nothing
+            rows = SessionBasket.Profiles.Select("id=" & ID)
+            Return New DestinationProfile(rows(0))
+        End If
+    End Function
 End Class

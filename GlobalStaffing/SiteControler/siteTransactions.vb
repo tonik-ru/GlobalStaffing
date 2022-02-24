@@ -12,7 +12,7 @@ Public Class siteTransactions
 
         Dim html As String = ""
         If ReqParams(FindKey("hAccount")) <> "" Then
-            Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams(FindKey("hAccount")))
+            Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Val(ReqParams(FindKey("hAccount"))))
             If account.Type = eAccountType.DebitCard Then
                 html = DebitCardTransaction(account)
             ElseIf account.Type = eAccountType.Bank Then
@@ -732,8 +732,8 @@ Public Class siteTransactions
                         "                <td Class=""action"">" &
                         "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                             <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                                <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                                <a href = ""javascript:void(0)"" class='gs_cm_item' onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Note") & "</a>" &
+                                                <span class='gs_cm_title'>ID: " & R("id") & "</span>" &
+                        If(SessionBasket.publicTransactionTypeIDs.Contains(type), "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Note") & "</a>", "") &
                         If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Receipt") & If(HasPublicInvoice, " (" & LabelMgr.GetText(LabelMgr.eType.Label, "private") & ")", "") & "</a>", "") &
                         If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Receipt") & If(HasPublicInvoice, " (" & LabelMgr.GetText(LabelMgr.eType.Label, "public") & ")", "") & "</a>", "") &
                         If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Sales Invoice") & "</a>", "") &

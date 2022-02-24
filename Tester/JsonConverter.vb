@@ -85,7 +85,7 @@ Public Class JsonConverter
 
         Dim fees As New List(Of NFTFeeDetail)
         fees.Add(New NFTFeeDetail With {.Description = "management", .valueP = 1})
-        fees.Add(New NFTFeeDetail With {.Description = "hosting", .valueF = 20})
+        fees.Add(New NFTFeeDetail With {.Description = "hosting", .valueF = 20, .flatHarvestDriven = True})
 
         Dim req As New MintNFTInput
         req.Name = "s19 acics"
@@ -95,17 +95,16 @@ Public Class JsonConverter
         req.vendorFee = fees
         req.nftType = GlobalStaffingCrypto.Models.eNftContractType.WattumMiningMachine
 
-
         Clipboard.SetText(Newtonsoft.Json.JsonConvert.SerializeObject(req))
         Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(req))
 
-        Dim xmlserializer = New Xml.Serialization.XmlSerializer(GetType(List(Of NFTAsset)))
+        Dim xmlserializer = New Xml.Serialization.XmlSerializer(GetType(List(Of NFTFeeDetail)))
         Dim xmlString = ""
         Dim emptyNamespaces = New Xml.Serialization.XmlSerializerNamespaces({Xml.XmlQualifiedName.Empty})
         Using strignWriter = New IO.StringWriter
             Dim writerSettings = New Xml.XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
             Using writer = Xml.XmlWriter.Create(strignWriter, writerSettings)
-                xmlserializer.Serialize(writer, assets, emptyNamespaces)
+                xmlserializer.Serialize(writer, fees, emptyNamespaces)
                 xmlString = strignWriter.ToString()
 
                 Debug.Print(xmlString)

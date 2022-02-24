@@ -56,13 +56,13 @@ Public Class restUsers
         If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing Then
             If String.IsNullOrWhiteSpace(req.passr) = False Then
                 'user resetting forgot password
-                Dim mes As String = V.ResetPassword(CN, req.passn, HttpUtility.UrlDecode(req.passr))
+                Dim mes As String = V.ResetPassword(CN, req.passn, req)
                 If mes <> "" Then
                     validationError = New DataItem() With {.ID = "critical", .Value = mes}
                 End If
             ElseIf String.IsNullOrWhiteSpace(req.passn) = False Then
                 'user setting new password
-                Dim mes As String = V.ResetPassword(CN, req.passn, "")
+                Dim mes As String = V.ResetPassword(CN, req.passn, Nothing)
                 If mes <> "" Then
                     validationError = New DataItem() With {.ID = "critical", .Value = mes}
                 End If
@@ -434,6 +434,9 @@ Public Class restUsers
                     If String.IsNullOrWhiteSpace(req.password) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Password cannot be blank"})
                     If Common.ValidatePassword(req.password) = False Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Password must be at least 8 characters long and include at least one Upper Case, one Lower Case, and one Digit"})
                     If Len(req.username) < 4 Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Username must be at least 4 characters long"})
+                    If req.username.ToLower = req.emailAddress.ToLower Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Username cannot be your email address"})
+                    If req.username.ToLower = req.lastName.ToLower Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Username cannot be your last name"})
+                    If req.username.ToLower = req.firstName.ToLower Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Username cannot be your first name"})
 
                     If req.q1 <= 0 OrElse String.IsNullOrWhiteSpace(req.a1) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 1 is required", .Value2 = "q"})
                     If req.q2 <= 0 OrElse String.IsNullOrWhiteSpace(req.a2) Then output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Secret Question 2 is required", .Value2 = "q"})
@@ -703,6 +706,9 @@ Public Class restUsers
             If req.nftType = 0 Then
                 Throw New gsException("NFT Type is required")
             End If
+            If req.startDate = DateTime.MinValue Then
+                Throw New gsException("Start Date is required")
+            End If
             'If req.vendorFee Is Nothing OrElse req.vendorFee.Count = 0 Then
             '    Throw New gsException("Management Fees are missing")
             'End If
@@ -809,6 +815,7 @@ Public Class restUsers
                 params.Add(New SqlParameter("@vendorFees", xmlFees))
                 params.Add(New SqlParameter("@bbWallet", bbWallet.Address))
                 params.Add(New SqlParameter("@coinCode", coinCode))
+                params.Add(New SqlParameter("@startDate", req.startDate))
                 DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
 
                 output.nftID = DT.Rows(0)("id")

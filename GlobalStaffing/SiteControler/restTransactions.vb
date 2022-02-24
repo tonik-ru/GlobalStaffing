@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Threading.Tasks
 Imports System.Web.Script.Serialization
 Imports GlobalStaffing
 
@@ -209,7 +210,7 @@ Public Class restTransactions
                         Invoice.items.Remove(item)
                     ElseIf item.status <> eStatus.Invalid AndAlso item.status <> eStatus.Existing Then
                         Dim itmPrice As Double
-                        item.price = if(Double.TryParse(item.price, itmPrice), item.price, siteCommon.ConvertStringToNumber(Web.HttpContext.Current.Request, item.price, True))
+                        item.price = If(Double.TryParse(item.price, itmPrice), item.price, siteCommon.ConvertStringToNumber(Web.HttpContext.Current.Request, item.price, True))
                         params = New List(Of SqlParameter)
                         params.Add(New SqlParameter("@id", item.id))
                         params.Add(New SqlParameter("@invoiceID", Invoice.id))
@@ -581,6 +582,289 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function CreateTransaction(Request As HttpRequestMessage, req As CreateTransactionInput) As HttpResponseMessage
+        Dim output As New CreateTransactionResult With {.errors = New List(Of DataItem)}
+
+
+    End Function
+
+    Public Shared Function EstimateTransaction(Request As HttpRequestMessage, req As EstimateTransactionInput) As HttpResponseMessage
+        Dim output As New EstimateTransactionResult With {.errors = New List(Of DataItem)}
+
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim WalletFrom As Account = Nothing
+        Dim WalletTo As Account = Nothing
+        Dim Profile As DestinationProfile = Nothing
+        Dim allReceivingFee As Boolean
+
+        If req.transaction.fromAccountID > 0 Then
+            WalletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.transaction.fromAccountID)
+
+            If WalletFrom.Type = eAccountType.Exchange Then
+                If SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
+                    allReceivingFee = True
+                End If
+            End If
+        Else
+            WalletFrom = ActiveCustomer.EntryWallet
+        End If
+
+        If req.transaction.toAccountID > 0 Then
+            WalletTo = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.transaction.toAccountID)
+            req.includeNetworks = False
+
+            If WalletTo.Type = eAccountType.DebitCard Then
+                Profile = restProfiles.GetProfileDebitCart(WalletTo)
+                req.transaction.toProfileID = Profile.ID
+            End If
+        ElseIf req.transaction.toProfileID > 0 Then
+            Profile = New DestinationProfile(SessionBasket.Profiles.Select("id = " & req.transaction.toProfileID)(0))
+        Else
+            Throw New gsException("Destination not defined")
+        End If
+
+        Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
+        Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
+        Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
+
+        If req.transaction.coinCurrency Is Nothing Then
+            CoinCurrency = CoinFrom
+        ElseIf req.transaction.coinCurrency.coinCode = "USD" Then
+            CoinCurrency = ActiveCustomer.Coin("USDC", "ETH")
+        Else
+            CoinCurrency = ActiveCustomer.Coin(req.transaction.coinCurrency.coinCode, req.transaction.coinCurrency.network)
+        End If
+
+        If WalletTo IsNot Nothing Then
+            CoinTo = ActiveCustomer.Coin(If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode), WalletTo.Network)
+        Else
+            If {"GBP", "EUR"}.Contains(Profile.toCoinCode.ToUpper) Then
+                CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile.toCoinCode.ToUpper, .Decimals = 0, .ContractAddress = "", .Network = "FIAT"}
+            Else
+                Dim network As String = "ETH"
+                If Profile.toCoinCode.ToLower = "btc" AndAlso Profile.PreferredNetwork = "" Then
+                    network = "btc"
+                End If
+                CoinTo = ActiveCustomer.Coin(Profile.toCoinCode, If(Profile.PreferredNetwork <> "", Profile.PreferredNetwork, network))
+            End If
+        End If
+
+
+        Dim usdcAmount As Decimal
+        Dim allFees As List(Of FeeInfo) = Nothing
+        Dim fees As FeeInfo = Nothing
+        Dim fiatAmount As Decimal
+
+        If req.transaction.amount = 0 Then
+            fees = New FeeInfo
+        Else
+            If CoinCurrency.CoinCode = "USDC" Then
+                usdcAmount = req.transaction.amount
+                fiatAmount = usdcAmount
+            Else
+                usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", req.transaction.amount).GetAwaiter.GetResult())
+                fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdcAmount).GetAwaiter.GetResult())
+            End If
+
+
+            allFees = SessionBasket.GetTransferFee(
+                        ActiveCustomer,
+                        WalletFrom,
+                        WalletTo,
+                        req.transaction.toProfileID,
+                        req.transaction.toAddress,
+                        CoinFrom,
+                        req.transaction.amount,
+                        CoinCurrency,
+                        CoinTo,
+                        usdcAmount,
+                        True,
+                        req.transaction.speed, req.transaction.direction, req.transaction.gurantee, req.includeNetworks)
+
+            fees = allFees.FirstOrDefault(Function(x) x.Choosen)
+
+            If req.transaction.toNetwork <> "" Then
+                If fees.Network <> req.transaction.toNetwork Then
+                    Dim override = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = req.transaction.toNetwork)
+
+                    fees.Choosen = False
+
+                    fees = allFees.FirstOrDefault(Function(x) x.Network = override.ID)
+                    fees.Choosen = True
+
+                    allFees.Sort()
+                End If
+            ElseIf String.IsNullOrEmpty(req.transaction.toAddress) = False Then
+                Dim list = SessionBasket.AvailableNetworks(CoinTo.CoinCode).Where(Function(x) Regex.IsMatch(req.transaction.toAddress, x.Value2)).ToList
+                If list.Count > 0 AndAlso list.FirstOrDefault(Function(x) x.ID = fees.Network) Is Nothing Then
+                    fees.Choosen = False
+
+                    fees = allFees.FirstOrDefault(Function(x) x.Network = list(0).ID)
+                    If fees Is Nothing Then
+                        output.errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidNetwork")})
+                    Else
+                        fees.Choosen = True
+
+                        allFees.Sort()
+                    End If
+                End If
+            End If
+        End If
+
+
+
+        If output.errors.Count = 0 Then
+            For Each F In allFees
+                If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
+                    F.FiatSendingFee = F.SendingFee
+                    F.FiatReceivingFee = F.ReceivingFee
+                Else
+                    F.FiatSendingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.SendingFee).GetAwaiter.GetResult())
+                    F.FiatReceivingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.ReceivingFee).GetAwaiter.GetResult())
+                End If
+
+                If allReceivingFee Then
+                    F.FiatReceivingFee += F.FiatSendingFee
+                    F.FiatSendingFee = 0
+                Else
+                    If F.FiatSendingFee < 5 Then
+                        F.FiatSendingFee = Math.Round(F.FiatSendingFee * 1.15 * 100) / 100
+                    End If
+                End If
+            Next
+
+            output.fromFees = fees.FiatSendingFee
+            output.toFees = fees.FiatReceivingFee
+            output.feeType = fees.Type
+            output.walletFromID = WalletFrom.ID
+            output.walletToID = WalletTo?.ID
+            output.CoinFrom = New CryptoCoinView1 With {.coinCode = CoinFrom.CoinCode, .network = CoinFrom.Network}
+            output.CoinTo = New CryptoCoinView1 With {.coinCode = CoinTo.CoinCode, .network = CoinTo.Network}
+            output.CoinCurrency = New CryptoCoinView1 With {.coinCode = CoinCurrency.CoinCode, .network = CoinCurrency.Network}
+            output.feeDetails = fees.FeeDetails
+
+            Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
+            Dim balance As Decimal = item.availableCoin
+            Dim usdcBalanceReserved As Decimal = 0
+            Dim balanceReserved As Decimal = 0
+            If req.transaction.prefill <> 100 AndAlso WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
+                Dim networkFee As Decimal
+                If CoinFrom.isBtcBlockchain Then
+                    networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(WalletFrom.PrivateKey, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
+                    networkFee = Task.Run(Async Function() Await CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / Math.Pow(10, CoinFrom.Decimals))).GetAwaiter.GetResult
+                Else
+                    networkFee = GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)
+                End If
+
+                usdcBalanceReserved = networkFee * 1.2
+                balanceReserved = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdcBalanceReserved)).GetAwaiter.GetResult())
+            End If
+            If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then
+                Dim multiplier = Math.Pow(10, CoinCurrency.RoundingDigits)
+                output.maxCoinCurrency = Math.Floor((balance - balanceReserved) * multiplier) / multiplier
+                output.totalCoinCurrency = Math.Floor(balance * multiplier) / multiplier
+            Else
+                Dim usdAmount As Decimal
+                If WalletFrom.CoinCode = "USDC" Then
+                    usdAmount = balance
+                Else
+                    usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", balance).GetAwaiter.GetResult())
+                End If
+                output.maxCoinCurrency = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdAmount).GetAwaiter.GetResult()), CoinCurrency.RoundingDigits)
+                If WalletFrom.CoinCode = "USDC" Then
+                    usdAmount = balance - balanceReserved
+                Else
+                    usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", balance - balanceReserved).GetAwaiter.GetResult())
+                End If
+                output.totalCoinCurrency = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdAmount).GetAwaiter.GetResult()), CoinCurrency.RoundingDigits)
+            End If
+
+            If req.includeETA Then
+                Dim client As New ExchangeService.TokensExchangeServiceClient
+                Dim response As String = client.GetEstimatedFinishDate(usdcAmount, 1)
+                Dim dt As DateTime
+                If DateTime.TryParse(response, dt) Then
+                    Dim span As New TimeSpan(dt.Ticks)
+                    span = span.Subtract(New TimeSpan(Now.Ticks))
+
+                    output.etaTicks = span.Ticks
+                    If span.TotalDays >= 1 Then
+                        output.etaText = Math.Floor(span.TotalDays) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "days") & " " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr")
+                    ElseIf span.TotalHours >= 1 Then
+                        output.etaText = Math.Floor(span.TotalHours) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min")
+                    Else
+                        output.etaText = Math.Floor(span.TotalMinutes) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min")
+                    End If
+                Else
+                    output.etaText = "NOT VALID"
+                End If
+            End If
+
+            Dim networks As New List(Of DataItem)
+            For Each F In allFees
+                'If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
+                Dim d As New DataItem
+                d.ID = F.Network
+                If fees.FiatReceivingFee + fees.FiatSendingFee > 0 Then
+                    d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
+                Else
+                    d.Value = 0
+                End If
+                d.Value2 = F.FiatSendingFee
+                d.Value3 = F.FiatReceivingFee
+                d.Value4 = F.Choosen
+
+                networks.Add(d)
+                'End If
+            Next
+            output.availableNetworks = networks
+
+            If req.transaction.amount <= 0 Then
+                output.fromAmountFiat = 0
+                output.fromAmount = 0
+                output.fromAmountFiatTotal = 0
+
+                output.toAmountFiat = 0
+                output.toAmount = 0
+                output.toAmountFiatTotal = 0
+            ElseIf req.transaction.Direction = eTransferDirection.Sending Then
+                output.fromAmountFiat = fiatAmount
+                If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
+                    output.fromAmount = req.transaction.amount
+                Else
+                    output.fromAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits)
+                End If
+                output.fromAmountFiatTotal = fiatAmount + fees.FiatSendingFee
+
+                output.toAmountFiat = fiatAmount
+                output.toAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits)
+                output.toAmountFiatTotal = fiatAmount - fees.FiatReceivingFee
+            Else
+                output.fromAmountFiat = fiatAmount
+                output.fromAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits)
+                output.fromAmountFiatTotal = fiatAmount + fees.FiatSendingFee
+
+                output.toAmountFiat = fiatAmount
+                If CoinTo.CoinCode = CoinCurrency.CoinCode Then
+                    output.toAmount = req.transaction.amount
+                Else
+                    output.toAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits)
+                End If
+                output.toAmountFiatTotal = fiatAmount - fees.FiatReceivingFee
+            End If
+
+            If CoinFrom.isEthBlockchain AndAlso req.transaction.speed <> eTransferSpeed.Urgent AndAlso req.transaction.speed <> eTransferSpeed.Immediate AndAlso WalletFrom.IsBB = False Then
+                If GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Fast) > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
+                    output.gasThreshold = ConfigurationManager.AppSettings.Item("EthGasMaxCost")
+                End If
+            End If
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function SaveQBOStatus(Request As HttpRequestMessage, req As SaveQBOStatusInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
@@ -620,7 +904,7 @@ Public Class restTransactions
     Public Shared Function SaveReciept(Request As HttpRequestMessage, inv As InvoiceV2, Type As Integer, TransacitonID As Integer) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        inv.Save(CN, type, TransacitonID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        inv.Save(CN, Type, TransacitonID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res

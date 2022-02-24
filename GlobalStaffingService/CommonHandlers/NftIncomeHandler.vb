@@ -19,17 +19,17 @@ Public Class NftIncomeHandler
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
-        Await ProcessNftIncomes(eNftIncomeStatus.Pending, AddressOf ProcessPendingIncome)
-        Await ProcessNftIncomes(eNftIncomeStatus.Distribution, AddressOf ProcessDistribution)
-        Await ProcessNftIncomes(eNftIncomeStatus.AwaitingConfirmation, AddressOf ProcessDistributionConfirmation)
+        Await ProcessNftIncomes(eNftIncomeStatus.Pending, AddressOf ProcessPendingIncome).ConfigureAwait(False)
+        Await ProcessNftIncomes(eNftIncomeStatus.Distribution, AddressOf ProcessDistribution).ConfigureAwait(False)
+        Await ProcessNftIncomes(eNftIncomeStatus.AwaitingConfirmation, AddressOf ProcessDistributionConfirmation).ConfigureAwait(False)
     End Function
 
     Private Async Function ProcessNftIncomes(status As eNftIncomeStatus, processor As Func(Of NftIncome, Task)) As Task
-        Dim tasks = Await nftService.FindNftIncomeByStatus(status)
+        Dim tasks = Await nftService.FindNftIncomeByStatus(status).ConfigureAwait(False)
 
         For Each t In tasks
             Try
-                Await processor(t)
+                Await processor(t).ConfigureAwait(False)
             Catch ex As Exception
                 Logger.Log("NftIncomeHandler.ProcessIncome", ex)
             End Try
@@ -40,9 +40,9 @@ Public Class NftIncomeHandler
     Private Async Function ProcessPendingIncome(t As NftIncome) As Task
         Logger.Info("NftIncomeHandler", $"Processing NftIncome Id: {t.Id}")
 
-        Dim nft = Await nftService.GetNftTokenById(t.TokenId)
+        Dim nft = Await nftService.GetNftTokenById(t.TokenId).ConfigureAwait(False)
 
-        Dim distribution = Await GlobalStaffingCrypto.Crypto.GetNftDistribution(nft.TokenId.Value)
+        Dim distribution = Await GlobalStaffingCrypto.Crypto.GetNftDistribution(nft.TokenId.Value).ConfigureAwait(False)
 
         Dim strDistr = String.Join($"{Environment.NewLine}\t", distribution.Balances.Select(Function(x) $"{x.Address} : {x.Balance}"))
         Logger.Info($"NftIncomeHandler", $"NftIncome Id: {t.Id}{Environment.NewLine}\t{strDistr}")
@@ -163,12 +163,12 @@ Public Class NftIncomeHandler
             'Await DB.ExecuteDTAsync(CN, "spSaveNftIncomeDistribution", pl.ToArray).ConfigureAwait(False)
 
             Dim pl = ParametersList.Create("nftIncomeDistributionId", d.Id)
-            Await DB.ExecuteNonQueryAsync(CN, "spCreateTransactionForNftIncomeDistribution", pl.ToArray())
+            Await DB.ExecuteNonQueryAsync(CN, "spCreateTransactionForNftIncomeDistribution", pl.ToArray()).ConfigureAwait(False)
         Next
 
         Dim pl2 = ParametersList.Create("id", t.Id) _
             .Add("status", eNftIncomeStatus.AwaitingConfirmation)
-        Await DB.ExecuteNonQueryAsync(CN, "spSaveNftIncome", pl2.ToArray())
+        Await DB.ExecuteNonQueryAsync(CN, "spSaveNftIncome", pl2.ToArray()).ConfigureAwait(False)
 
         Logger.Info("NftIncomeHandler", $"All mint tasks created for NftIncome Id: {t.Id}")
     End Function
@@ -193,7 +193,7 @@ Public Class NftIncomeHandler
         If t.Distributions.All(Function(x) x.Status = eNftIncomeDistributionStatus.Complete) Then
             Dim pl2 = ParametersList.Create("id", t.Id) _
                 .Add("status", eNftIncomeStatus.Complete)
-            Await DB.ExecuteNonQueryAsync(CN, "spSaveNftIncome", pl2.ToArray())
+            Await DB.ExecuteNonQueryAsync(CN, "spSaveNftIncome", pl2.ToArray()).ConfigureAwait(False)
 
             Logger.Info("NftIncomeHandler", $"NftIncome Id:{t.Id} processed. All distributions confirmed")
         End If
@@ -204,7 +204,7 @@ Public Class NftIncomeHandler
             If d.Status <> eNftIncomeDistributionStatus.TransactionCreated Then Continue For
 
             Dim pl = ParametersList.Create("id", d.BbBookId)
-            Dim r = Await DB.ExecuteListAsync(Of BBCoinBook)(CN, "spGetBBCoinBook", pl.ToArray())
+            Dim r = Await DB.ExecuteListAsync(Of BBCoinBook)(CN, "spGetBBCoinBook", pl.ToArray()).ConfigureAwait(False)
             Dim bbBook = r.FirstOrDefault()
 
             If bbBook.ConfirmStatus = eTransactionStatus.Complete Then
@@ -221,7 +221,7 @@ Public Class NftIncomeHandler
         If t.Distributions.All(Function(x) x.Status = eNftIncomeDistributionStatus.Complete) Then
             Dim pl2 = ParametersList.Create("id", t.Id) _
                 .Add("status", eNftIncomeStatus.Complete)
-            Await DB.ExecuteNonQueryAsync(CN, "spSaveNftIncome", pl2.ToArray())
+            Await DB.ExecuteNonQueryAsync(CN, "spSaveNftIncome", pl2.ToArray()).ConfigureAwait(False)
 
             Logger.Info("NftIncomeHandler", $"NftIncome Id:{t.Id} processed. All distributions confirmed")
         End If

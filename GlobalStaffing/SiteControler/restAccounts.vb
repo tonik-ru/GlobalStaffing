@@ -196,9 +196,9 @@ Public Class restAccounts
     Public Shared Function getPlaids(Request As HttpRequestMessage, req As getPlaidsInput) As HttpResponseMessage
         Dim output As List(Of Plaid)
         If req.id = 0 Then
-            output = SessionBasket.Plaids.Tables("Plaid").Select.Select(Function(x) New Plaid(x))
+            output = SessionBasket.Plaids.Tables("Plaid").Select.Select(Function(x) New Plaid(x)).ToList
         Else
-            output = SessionBasket.Plaids.Tables("Plaid").Select("id=" & req.id).Select(Function(x) New Plaid(x))
+            output = SessionBasket.Plaids.Tables("Plaid").Select("id=" & req.id).Select(Function(x) New Plaid(x)).ToList
         End If
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

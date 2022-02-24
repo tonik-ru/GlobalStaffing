@@ -687,7 +687,7 @@ Public Class Visitor
         Return output
     End Function
 
-    Public Function ResetPassword(CN As SqlConnection, NewPassword As String, PassResetCode As String) As String
+    Public Function ResetPassword(CN As SqlConnection, NewPassword As String, req As LoginInput) As String
         If String.IsNullOrEmpty(NewPassword) Then
             Return LabelMgr.GetText(LabelMgr.eType.Err, "loginPass1")
             'ElseIf txtPasswordN.Text <> txtPasswordC.Text Then
@@ -698,8 +698,8 @@ Public Class Visitor
 
         Dim userData As String() = Nothing
         Try
-            If PassResetCode <> "" Then
-                userData = Split(Common.Decrypt(PassResetCode), ",")
+            If req IsNot Nothing AndAlso req.passr <> "" Then
+                userData = Split(Common.Decrypt(HttpUtility.UrlDecode(req.passr)), ",")
             End If
 
             If CDate(userData(0)) > Now Then
@@ -743,6 +743,10 @@ Public Class Visitor
             SessionBasket.Visitor = SessionBasket.CurrentVisitor
         Else
             'user reset forgot password through secured link
+            req.userid = userData(2)
+            req.pass = NewPassword
+
+
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
             Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", userData(3))})
             Dim R As DataRow = DT.Rows(0)
