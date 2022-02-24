@@ -6,7 +6,7 @@
 	import {Button, Input, Dropdown, DropdownGroup, Context, Modal, ModalHandler} from '../../services/elements';
 	import { Approvals, SettingsInterface } from './services';
 	import { onMount } from 'svelte';
-	import Format, {FormatString} from '../../services/utilities/format';
+	import {FormatString} from '../../services/utilities/format';
 
 	let coreApprovals = new Approvals;
 
@@ -21,28 +21,7 @@
 	let itemConst = "text:name,value:id";
 	let fdef = null;
 
-	$: toAccountsList = AnyType;
-	$: {
-		if($SettingsInterface.objects.approval){
-			fdef = $SettingsInterface.objects.approval.ToType == "2" || $SettingsInterface.objects.approval.ToType == "3" ? [{name: "Any", id: "0"}] : [];	
-		}
-	}
-	
 	let selectableUsers = null;
-
-	$: {
-		if($SettingsInterface.objects.approval){
-			console.log($SettingsInterface.objects.approval.ToType);
-			if ($SettingsInterface.objects.approval.ToType == "2") { // type accounts
-				toAccountsList = $SettingsInterface.data.approvalRules != null ? $SettingsInterface.data.approvalRules["accounts"] : null;
-			} else if ($SettingsInterface.objects.approval.ToType == "3") { // type profiles
-				toAccountsList = $SettingsInterface.data.approvalRules != null ? $SettingsInterface.data.approvalRules["profiles"] : null;
-			} else {
-				toAccountsList = AnyType;
-			}
-			console.log(toAccountsList)
-		}
-	}
 
 	onMount(async() => {
 		// load();
@@ -59,9 +38,21 @@
 	let OBAppROpen=false;
 	let cVisRules;
 	const hideApp = (id) => {
-		console.log(id)
 		document.querySelector(".appRule[data-id='"+id+"']").classList.add("dn-i");
 		cVisRules = document.querySelectorAll(".appRule:not(.dn-i)").length;
+	}
+
+	let toAccountsList = [{name: "Any", id: "0", selected: true}];
+
+	const selectAccount = () => {
+		if ($SettingsInterface.objects.approval.ToType == 2) { // type accounts
+			toAccountsList = $SettingsInterface.data.approvalRules != null ? $SettingsInterface.data.approvalRules["accounts"] : null;
+		} else if ($SettingsInterface.objects.approval.ToType == 3) { // type profiles
+			toAccountsList = $SettingsInterface.data.approvalRules != null ? $SettingsInterface.data.approvalRules["profiles"] : null;
+		} else {
+			toAccountsList = [{name: "Any", id: "0", selected: true}];
+		}
+		fdef = $SettingsInterface.objects.approval.ToType == "2" || $SettingsInterface.objects.approval.ToType == "3" ? [{name: "Any", id: "0"}] : [];
 	}
 
 </script>
@@ -80,13 +71,13 @@
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
 				<input hidden id="ID" name="id" value={ID}>
 				<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
-				<Dropdown settingsPage id="toType" label="To Account Type" disabled={$SettingsInterface.states.approvalEdit} hideSelectedFromList bind:selectedValue={$SettingsInterface.objects.approval.ToType} items={[
+				<Dropdown settingsPage id="toType" label="To Account Type" disabled={$SettingsInterface.states.approvalEdit} hideSelectedFromList on:select={() => selectAccount() } bind:selectedValue={$SettingsInterface.objects.approval.ToType} items={[
 					{text: "Any", value: "0"},
 					{text: "Gift Cards", value: "1"},
 					{text: "Account", value: "2"},
 					{text: "Profile", value: "3" }
 				]} />
-				<Dropdown settingsPage id="ToID" label="To Account" disabled={$SettingsInterface.states.approvalEdit} items={toAccountsList} forceDefault={AnyType} bind:selectedValue={$SettingsInterface.objects.approval.ToID} itemsConstructor="{itemConst}"/>
+				<Dropdown settingsPage id="ToID" label="To Account" disabled={$SettingsInterface.states.approvalEdit} items={toAccountsList} bind:selectedValue={$SettingsInterface.objects.approval.ToID} itemsConstructor="{itemConst}"/>
 				<div class="flex-break mb-2"></div>
 				<Dropdown search settingsPage id="FromAccountID" label="From Account" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.FromAccountID} itemsConstructor="text:name,value:id"/>
 				<Dropdown settingsPage id="TriggerBy" label="Trigger By" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["users"]} forceDefault={[{firstName: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy} itemsConstructor="text:firstName,value:id"/>
@@ -119,27 +110,22 @@
 			<div in:scale="{{duration:150 + (index > 10 ? 400 : index*100) , start: 0.95}}" class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m" data-id="{rule['id']}">
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
-					<!-- <span class="fs90">{rule['TriggerBy']['name']}</span> -->
 					<span class="fs90">{rule['TriggerByName'] || 'Any'}</span>
 				</div>
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">From:</label>
-					<!-- <span class="fs90">{rule['fromAccountID']['name']}</span> -->
 					<span class="fs90">{rule['FromAccountName'] || 'Any'}</span>
 				</div>
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">To:</label>
-					<!-- <span class="fs90">{rule['To']['name']}</span> -->
 					<span class="fs90">{rule['ToName'] || 'Any'}</span>
 				</div>
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Amount:</label>
-					<!-- <span class="fs90">{rule['AmountFiat']}</span> -->
 					<span class="fs90">{FormatString.Currency(rule['AmountFiat']) }</span>
 				</div>
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Day Interval::</label>
-					<!-- <span class="fs90">{rule['DayInterval']}</span> -->
 					<span class="fs90">{rule['DayInterval']}</span>
 				</div>
 

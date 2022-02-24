@@ -599,9 +599,8 @@ export class Approvals {
 		console.log(res);
 
     }
-    return undefined;
 
-	}
+  }
 
 	editApproval = (approval={}) => {
 		
