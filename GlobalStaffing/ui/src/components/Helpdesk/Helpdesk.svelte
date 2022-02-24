@@ -1,10 +1,10 @@
 <script lang="ts">
-import { onMount } from 'svelte';
-	
+	import { onMount } from 'svelte';
+	import Dropzone from "svelte-file-dropzone";
 	import {HelpdeskInterface, Helpdesk} from './services'
 	import ActivityLoader from '../loaders/ActivityLoader.svelte'
 	import {FormatString} from '../../services/utilities/format'
-	import {SvgIcon, Button, TextArea} from '../../services/elements'
+	import {SvgIcon, Button, TextArea, Dropdown, Checkbox} from '../../services/elements'
 	import PageTitle from '../PageTitle.svelte'
 	import MissingData from '../MissingData.svelte'
 
@@ -17,22 +17,35 @@ import { onMount } from 'svelte';
 		loadingTickets = false;
 	});
 
+	const submitTicket = async (id) => {
+		await core.submitTicket(id)
+	};
+
 	let newTicket = false;
+
+	const categoryItems = [
+		{text: "Data", value: "Data", selected: true},
+		{text: "Test category", value: "Test Category"},
+		{text: "Test category 2", value: "Test Category 2"}
+	];
+
+	const switchNewTicket = () => newTicket = !newTicket;
 
 </script>
 
 
 <PageTitle title="Helpdesk">
 	<svelte:fragment slot="button">
-		<Button text="Open New Ticket" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={()=>newTicket = true}/>
+		{#if !newTicket}
+			<Button text="Open New Tickets" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={switchNewTicket}/>
+		{/if}
 	</svelte:fragment>
 </PageTitle>
 
 
 <div class="container mainContainer">
 	<div class="row g-3 g-lg-4 g-xl-5 pb-5">
-		<div class="col col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3 col-xxl-3">asdadas</div>
-		<div class="col col-12 col-sm-12 col-md-12 col-lg-9 col-xl-9 col-xxl-9">
+		<div class="col col-12">
 
 			{#if !newTicket}
 				{#if loadingTickets}
@@ -40,7 +53,7 @@ import { onMount } from 'svelte';
 				{:else if $HelpdeskInterface.objects.tickets && $HelpdeskInterface.objects.tickets.length > 0}
 					<div class="tickets d-flex flex-column gap-4">
 						{#each $HelpdeskInterface.objects.tickets as ticket}
-							<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-2">
+							<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-2" data-ticket={ticket.id}>
 								<div class="d-flex flex-column flex-1">
 									<div class="summary">
 										<span>{ticket.summary}</span>
@@ -60,11 +73,48 @@ import { onMount } from 'svelte';
 						{/each}
 					</div>
 				{:else if $HelpdeskInterface.objects.tickets == null}
-				<MissingData title="You have no tickets" buttonText="Open New Ticket" />
+				<MissingData title="You have no tickets" buttonText="Open New Ticket" onClick={switchNewTicket} />
 				{/if}
 			{:else}
 				<!-- new ticket -->
-				new ticket
+				<h3>Open support ticket</h3>
+				<Dropdown 
+				  label={"Issue category"} 
+				  items={categoryItems}
+				  className={"mb-3"}
+				/>
+				<TextArea label="Describe the problem in detail" className={"mb-3"} />
+				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={e=>core.handleFilesSelect(e)}>
+					<div class="p-2 d-flex gap-2 align-items-center ns ni">
+						<SvgIcon icon="upload" className="text-default" size="sm" />
+						<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (JPG/PNG)</span>
+					</div>
+				</Dropzone>
+
+				{#if $HelpdeskInterface.objects.ticketAttachment}
+				<ol>
+				{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
+					{#if item.Value2}
+						<li class="d-flex align-items-center justify-content-between gap-2">
+							<span class="text-muted">{item.Value2}</span>
+							{#if item.Value3 == "True"}
+								<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
+							{:else}
+								<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+							{/if}
+						</li>
+					{:else}
+						<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
+							<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i)} />
+						</li>
+					{/if}
+				{/each}
+				</ol>
+			{/if}
+
+
+				<Button text="Open support ticket" />
+				<Button text="Cancel" kind={"outline-dark"} onClick={switchNewTicket}/>
 			{/if}
 
 		</div>
