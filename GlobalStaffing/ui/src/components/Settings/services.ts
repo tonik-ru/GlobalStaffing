@@ -16,9 +16,13 @@ const SettingsMethods = {
         resetQbCache: false,
         saveSuccess: false,
         payeesRestrict: false,
+		approvalSaved: false,
+		approvalForm: false,
+		approvalEdit: false,
   },
   objects: {
       	qburl: null,
+		approval: null,
   },
   data: {
         devices: [],
@@ -584,17 +588,51 @@ export class Approvals {
     const response = await fetch.POSTJSON("usersTransactionApprovalRules", {})
     // const response = await fetch.POST("getApprovalRules", {})
     if(response.ok) {
-    //   let res = await response.json();
+      let res = await response.json();
 	//   _SettingsInterface.data.approvalRules = res;
 	//   _updateStore(_SettingsInterface);
-	//   console.log(res);
 
       updateStore.store = rulesData;
-      updateStore.value = await response.json();
+    //   updateStore.value = await response.json();
+      updateStore.value = res;
       updateStore.update();
+		console.log(res);
+
     }
     return undefined;
 
+	}
+
+	editApproval = (approval={}) => {
+		
+		const _SettingsInterface = get(SettingsInterface);
+		if(Object.keys(approval).length !== 0){
+			_SettingsInterface.states.approvalEdit = true;		
+		}
+		console.log(_SettingsInterface.states.approvalEdit)
+		_SettingsInterface.objects.approval = approval;
+        _SettingsInterface.states.approvalForm = true;
+
+		_updateStore(_SettingsInterface);
+	}
+
+	saveRulesData = async (newRule = false) => {
+
+		const _SettingsInterface = get(SettingsInterface);
+		if(newRule){
+			_SettingsInterface.objects.approval.ID = 0;
+			_SettingsInterface.objects.approval.status = 2; // new added status
+		}
+
+		const response = await fetch.POST("saveApprovalRules", _SettingsInterface.objects.approval )
+		if(response.ok) {
+		  let res = await response.json();
+		  _SettingsInterface.states.approvalSaved = true;
+		//   _SettingsInterface.data.approvalRules = res;
+		  _updateStore(_SettingsInterface);	
+			console.log(res);	
+			this.getRulesData();
+		}	
 	}
 
 }
