@@ -82,9 +82,9 @@
 <!-- ##################### -->
 
 
-<main class="d-flex justify-content-center i-vc z2 {$device.desktop ? "p-2" : $LoginInterface.screens.kyc ? "p-0" : "p-2"} p-md-0 p-r flex-{($LoginInterface.screens.register || $LoginInterface.screens.kyc) && $device.desktop ? "row" : "column"} {$LoginInterface.screens.register ? "register" : $LoginInterface.screens.kyc ? "kyc" : "login"}" style="min-height:100vh">
+<main class="d-flex justify-content-center i-vc z2 {$device.desktop ? "p-3" : $LoginInterface.screens.login ? "p-2" : "p-1"} p-r flex-column {$LoginInterface.screens.register ? "register" : $LoginInterface.screens.kyc ? "kyc" : "login"}">
 	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center {$device.desktop ? "" : "p-3"}">
-		<img class="logo {$LoginInterface.screens.login || $LoginInterface.screens.invite ? "mb-3" : ""}" src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "logo-white.png" : "logo.png"}" alt="Logo">
+		<img class="logo my-4" src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "logo-white.png" : "logo.png"}" alt="Logo">
 	</div>
 	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 	<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
@@ -305,7 +305,7 @@
 					<div class="w100 p30">
 						<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.pass} />
 						<Input required label="Confirm Password" type="password" size="xl" className="mb-4" onKeyUp={(e)=> {e.key == "Enter" ? core.submitNewPassword() : undefined}}  />
-						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={core.submitNewPassword()} />
+						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={()=>core.submitNewPassword()} />
 						
 					</div>
 				</div>
@@ -314,9 +314,9 @@
 			
 		</div>		
 	{/if}
-	{#if $LoginInterface.screens.register ||  $LoginInterface.screens.kyc}
-		<div class="_fullpage d-flex flex-1 z2 bg-lightgrey">
-			<div class="_fullpage_r {$device.desktop ? "p30": "p-4 px-0"} d-flex flex-1 flex-column align-items-center justify-content-{$LoginInterface.screens.kyc && !$LoginInterface.states.kyc_complete ? "start" : "center"}">
+	{#if $LoginInterface.screens.register || $LoginInterface.screens.kyc}
+		<div class="_fullpage align-items-center justify-content-center b-r d-flex z2">
+			<div class="_fullpage_r b-r shadow-menu bg-white {$device.desktop ? "p-5": "p-4 px-0"} d-flex flex-1 flex-column align-items-center justify-content-center">
 				{#if $LoginInterface.screens.register}
 					<Register query={registerQuery} on:reject={()=>forceuserLogoff()} on:success={()=>{loginState("login"); loginScreen("login")}} />
 				{/if}
@@ -337,14 +337,15 @@
 <ModalHandler />
 
 <style>
-	main {width:100vw; min-height:100vh; overflow:hidden;}
-	.loginPage_i {max-width: 800px; }
+	main {width:100vw; overflow:hidden; min-height:100vh;}
+
+	.loginPage_i {width:100%; }
 	
-	.logo_w {max-width: 800px; width:100%; }
+	.logo_w { width:100%; }
 
-	.altBg_w {max-height:100%; height:100%; width:100%; z-index: 1; position:Absolute; overflow:hidden !important;}
+	.altBg_w {max-height:100%; height:100%; width:100%; z-index: 1; position:absolute; overflow:hidden !important;}
 
-	.altStyle_bg {background: lightblue; display: block;
+	.altStyle_bg {background: none; display: block;
     position: fixed;
     width: 100%;
     height: 100%;
@@ -358,10 +359,12 @@
     background-position: center center;
     animation: breath 115s linear infinite;
     -webkit-animation: breath 115s linear infinite;}
+
 	.altStyle_bg::before {content:""; opacity: 0; transition: all 1.4s ease; }
-	main.kyc .altStyle_bg, main.register .altStyle_bg {transition:all 0.3s ease; width:100%;}
+
+	main.kyc .altStyle_bg, main.register .altStyle_bg {transition:all 0.3s ease; width:100%; max-height:100vh;}
 	
-	main.kyc .altStyle_bg:before, main.register .altStyle_bg:before {content: "";display: block;width: 100%;height: 100%;position: absolute;top: 0;left: 0;z-index: 5;opacity: 0.75;background: rgb(3,22,88);background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%);}
+	main.kyc .altStyle_bg:before, main.register .altStyle_bg:before {content: "";display: block;width: 100%;height: 100%;position: absolute;top: 0;left: 0;z-index: 5;opacity: 0.75;}
 	:global(.loginNote) {display: block;color: white !important;text-align: center;padding: 10px 0; margin:0;font-size: 13px;font-weight: 600;text-shadow: 1px 2px 5px rgb(0 0 0 / 60%)}
 
 	._login {max-width:400px;}
@@ -387,20 +390,16 @@
 
 	._resetPass {max-width:500px;}
 
-	._fullpage {height:100%; min-height:100vh;}
-	._fullpage_r {box-shadow: -50px 0px 90px rgb(7 29 62 / 29%);}
+	._fullpage { width:800px;}
 
 	/* desktop only */
 	@media only screen and (min-width: 992px) {
-        main.kyc .logo_w, main.register .logo_w {width:36%;}
-        main.kyc .logo {position:fixed; top:50%;}
-        main.kyc .altStyle_bg, main.register .altStyle_bg {width:36%;}
-        .logo {max-width: 200px; }
+			.logo {max-width: 200px; max-height:35px;}
 	}
     
     /* mobile only and tablet */
 	@media only screen and (max-width: 991px) {
-        .logo {max-width: 140px; }
+        .logo {max-width: 140px;  max-height:35px;}
         ._fullpage {width:100%;}
     }
 
