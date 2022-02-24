@@ -154,6 +154,11 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
+                    Case "estimatetransaction", "createtransaction"
+                        'pay new
+                        If p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
                     Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "savekycdoc", "usersgetkyc"
                         'users new - open permissions
                         Return True
@@ -212,7 +217,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "gettickets", "getticketboards", "addticket", "mintnft", "savenft", "createwyreuser"
+                    Case "gettickets", "getticketboards", "addticket", "mintnft", "savenft", "createwyreuser", "getnftstats"
                         Return True
                     Case Else
                         errText = "unexpected route"

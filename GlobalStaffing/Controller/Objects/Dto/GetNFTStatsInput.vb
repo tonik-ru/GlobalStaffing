@@ -1,0 +1,9 @@
+﻿Public Class GetNFTStatsInput
+    Public Property nftID As Integer
+    Public Property type As eGetNFTStatsType
+End Class
+Public Enum eGetNFTStatsType
+    None = 0
+    Hourly = 1
+    Daily = 2
+End Enum

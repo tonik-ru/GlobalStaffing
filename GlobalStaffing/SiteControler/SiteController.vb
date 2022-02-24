@@ -380,6 +380,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetNFTStats(<FromBody> req As GetNFTStatsInput) As HttpResponseMessage
+        Return restAccounts.GetNFTStats(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function wyreBankPaymentMethod(<FromBody> req As WyreBankPaymentMethodInput) As HttpResponseMessage
         Return restAccounts.WyreBankPaymentMethod(Request, req)
     End Function
@@ -791,6 +797,17 @@ Public Class SiteController
         Return restTransactions.SaveQBOStatus(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function EstimateTransaction(<FromBody> req As EstimateTransactionInput) As HttpResponseMessage
+        Return restTransactions.EstimateTransaction(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function CreateTransaction(<FromBody> req As CreateTransactionInput) As HttpResponseMessage
+        Return restTransactions.CreateTransaction(Request, req)
+    End Function
 #End Region
 
 #Region "Transfer"

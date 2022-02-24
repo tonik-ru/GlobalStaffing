@@ -758,6 +758,36 @@ Public Class restAccounts
         Return res
     End Function
 
+    Public Shared Function GetNFTStats(Request As HttpRequestMessage, req As GetNFTStatsInput) As HttpResponseMessage
+        Dim output As New GetNFTStatsResult With {.categories = New List(Of String), .activeMinerData = New List(Of Integer), .hashrateData = New List(Of Decimal)}
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim pList = New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@nftid", req.nftID))
+        pList.Add(New SqlParameter("@type", req.type))
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetNFTMiningStats", pList.ToArray)
+
+
+        output.LatestActiveMiners = DS.Tables(0).Rows(0)("activeMiners")
+        output.LatestHashrate = DS.Tables(0).Rows(0)("hashrate")
+        output.LatestTimestamp = DS.Tables(0).Rows(0)("stamp")
+
+        For Each R As DataRow In DS.Tables(1).Rows
+            If req.type = eGetNFTStatsType.Daily Then
+                output.categories.Add(CDate(R("stamp")).ToString("ddd HH"))
+            Else
+                output.categories.Add(CDate(R("stamp")).ToString("MMM dd"))
+            End If
+
+            output.hashrateData.Add(R("hashrate"))
+            output.activeMinerData.Add(R("activeMiners"))
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function WalletExport(Request As HttpRequestMessage, req As WalletExportInput) As HttpResponseMessage
         If req.authentication Is Nothing Then
             Throw New Exception("Authentication is missing")
