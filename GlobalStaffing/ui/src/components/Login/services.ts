@@ -129,10 +129,10 @@ export const loadState = async (query) => {
 			if (get) {
 				await loginScreen("kyc"); // load KYC page (user forced kyc not a part of login)
 
-				// let pl_el = document.querySelector(".addressEl");
-				// await loadPlacesLibrary();
-				// runPlacesAPI(pl_el, {})
-
+				let pl_el = document.querySelector(".addressEl");
+				await loadPlacesLibrary();
+				runPlacesAPI(pl_el, {})
+				
 			} else {
 				loginScreen("login");
 				loginState("login");
