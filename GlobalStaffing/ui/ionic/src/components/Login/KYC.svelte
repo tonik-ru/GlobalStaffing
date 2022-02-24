@@ -68,6 +68,8 @@
 
 	console.log($KYCInterface)
 
+	
+
 </script>
 
 <!-- ##################### -->
@@ -80,16 +82,16 @@
 
 		{#if !$KYCInterface.states.kycComplete}
 			{#if $KYCInterface.objects.kycData.kycMode == "user"}
-				<h2>User Verification</h2>
+				<h5 class="mt-3">User Verification</h5>
 			{:else}
-				<h2>Business Verification</h2>
+				<h5 class="mt-3">Business Verification</h5>
 			{/if}
 			<!-- <span class:mb-4={$KYCInterface.objects.kycData.kycMode != "user" || $KYCInterface.states.kycComplete}>kycReason</span> -->
 		{/if}
 
 		{#if activeStep != "identity" && $KYCInterface.objects.kycData.kycMode == "user"}
 			<Steps
-				className="mb-4 mt-5"
+				className="mb-4 mt-5 bbStepsKYC"
 				completed={$KYCInterface.states.kycComplete}
 				steps={[
 					{step: 'information', name: _.GetLabel("Information")}, 
@@ -101,7 +103,7 @@
 
 		{#if !$KYCInterface.states.kycComplete}
 			{#if $KYCInterface.objects.kycData && $KYCInterface.objects.kycDataNew && activeStep == "information"}
-			<div class="_kyc d-flex flex-column p30 align-content-center align-items-start w100 bg-white b-r shadow-normal">
+			<div class="_kyc d-flex flex-column p-4 pb-0 align-content-center align-items-start w100 bg-white b-r">
 				<div class="w100">
 
 					<h6 class="mb-4">User Information</h6>
@@ -201,7 +203,7 @@
 							<Dropdown required label={_.GetLabel("Country")} items={countries} search flags placeholder="Choose Country" itemsConstructor="text:name,value:code" bind:selectedValue={$KYCInterface.objects.kycDataNew.countryCode} on:select={()=>requestStates($KYCInterface.objects.kycDataNew.countryCode)} />
 						</div>
 						<div class="col-12">
-							<Input required label={_.GetLabel("Address 1")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address1} />
+							<Input required componentClass="addressEl" label={_.GetLabel("Address 1")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address1} />
 						</div>
 
 						<div class="col-12">
@@ -224,9 +226,9 @@
 						{/if}
 					</div>
 
-					<hr class="my-5">
+					<!-- <hr class="my-5"> -->
 
-					<h6 class="mb-1 mt-0">Bank Connection (Optional)</h6>
+					<!-- <h6 class="mb-1 mt-0">Bank Connection (Optional)</h6>
 					<p>Banking information is optional and will unlock withdraw to bank account features.</p>
 
 					{#if $KYCInterface.objects.kycDataNew.countryCode == "US"}
@@ -252,7 +254,7 @@
 						<div class="col-12">
 							<Input label="Additional Information" size="lg" bind:value={$KYCInterface.objects.kycDataNew.bankNotes}/>
 						</div>
-					</div>
+					</div> -->
 
 					<hr class="my-5">
 
@@ -353,12 +355,20 @@
 			{/if}
 
 			{#if activeStep == "identity"}
-				<div id="sumSubPanel" class="w100"></div>
+            
+                <!-- {#if !$KYCInterface.objects.sumsubLoaded}
+                    <div class="mt-4 dt w100">
+                        <WalletLoader />
+                        <WalletLoader />
+                    </div>
+                {/if} -->
+
+                <div id="sumSubPanel" class="w100 loadingBlock"></div>
 			{/if}
 		
 		{:else}
 			<div class="kyc_complete z2 w100 d-flex flex-column align-items-center justify-content-center">
-				<div class="_kycdone d-flex flex-column p30 py-5 align-content-center align-items-center w100 bg-white b-r shadow-normal">
+				<div class="_kycdone d-flex flex-column p30 py-5 align-content-center align-items-center w100 bg-white b-r">
 					<SvgIcon icon="animated-success" size="lg" className="mb-3" />
 					<h5>Thank you for trusting us!</h5>
 					<p class="text-center">Your KYC was submitted successfully. We are waiting for your identity verification.<br>Once it is verified, you will be notified by our team.</p>
@@ -397,6 +407,12 @@
 	ol {margin:10px 0; padding:0;}
 	ol li {margin:0; padding:0; font-size:12px; line-height:14px;}
 	ol li:not(:last-child) {margin-bottom: 5px;}
+	:global(.bbStepsKYC) {max-width:600px !important;}
+
+	:global(#sumSubPanel) {height:450px !important; overflow:hidden !important; transition: all 0.3s ease;}
+	:global(#sumSubPanel.initialized) {height:auto !important; overflow:visible !important;}
+	:global(#sumSubPanel iframe) {margin-bottom: -20px !important; min-height: 200px;}
+	
 </style>
 
 
