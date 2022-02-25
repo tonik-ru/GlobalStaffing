@@ -49,8 +49,11 @@
 
     export let keepOpen = true;
     export let className : string = "";
+    export let componentClass : string = "";
+    export let contentClass : string = "";
+    export let titleClass : string = "";
     export let icon = undefined;
-    export let iconSize : string = "lg";
+    export let iconSize : string|number = "lg";
     /* End element options */
 
     export let ref = null; /** Obtain a reference to the button HTML element */
@@ -106,7 +109,11 @@
         }
     });    
     
-    if (kind == "success") {
+    if (!kind) {
+        if (widget) {
+            actionKind = "primary round";
+        }
+    } else if (kind == "success") {
         if (singleAction == undefined) {
             singleAction = true;
             //actionText = "Close";
@@ -153,11 +160,9 @@
 
     if (message) {
         closeButtonText = "Close";
-
         if (actionText == "Save") {
             actionText = "Close";
         }
-
     }
     
     /* document event to detect clicks outside element, will close context menu */
@@ -228,7 +233,7 @@
         >
             <div
             in:animate
-            class="OBox df flex-wrap flex-row flex-dc {!fullSize ? "b-r shadow_l" : ""} {look == "crystal" ? "bg-transparent" : ""} w100"
+            class="OBox df flex-wrap flex-row flex-dc {!fullSize ? "b-r shadow_l" : ""} {look == "crystal" ? "bg-transparent" : ""} w100 {componentClass}"
             class:justify-content-center={fullSize}
             class:align-items-center={fullSize}
             style={fullSize ? !centerAlign ? "padding-top:10vh;max-width:"+ width+ "px;" : "max-width:"+ width+ "px;" : undefined}
@@ -242,7 +247,7 @@
                     </div>
                 {/if}
                 {#if title != ""}
-                    <div class="OBTitle df w100" class:pt0={icon} class:flex-jc={widget} class:justify-content-center={fullSize}>
+                    <div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:justify-content-center={fullSize}>
                         {#if widget}
                             <h3 class="mSleek_title text-center wrap">{title}</h3>
                         {:else}
@@ -254,7 +259,7 @@
                 <!-- OB CONTENT -->
                 {#if text != "" || hasSlots && !hideContent}
                     <div
-                        class="OBContent df w100"
+                        class="OBContent df w100 {contentClass}"
                         class:flex-jc={widget}
                         class:my-4={fullSize}
                         class:pt0={title || icon}
