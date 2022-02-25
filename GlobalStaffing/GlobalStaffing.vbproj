@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -639,7 +642,7 @@
     <Content Include="ui\src\content\icons\rewardsaccount.svg" />
     <Content Include="ui\src\content\icons\saving-1.svg" />
     <Content Include="ui\src\content\icons\saving.svg" />
-    <Content Include="ui\src\content\icons\sce-cart2.svg" />
+    <Content Include="ui\src\content\icons\cart.svg" />
     <Content Include="ui\src\content\icons\search-find.svg" />
     <Content Include="ui\src\content\icons\server.svg" />
     <Content Include="ui\src\content\icons\settings.svg" />
