@@ -922,6 +922,11 @@ Public Class SiteController
     Public Function resetPin(<FromBody> req As ResetPinInput) As HttpResponseMessage
         Return restUsers.ResetPin(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveEmailSecurityCode(<FromBody> req As SaveEmailSecurityCodeInput) As HttpResponseMessage
+        Return restUsers.SaveEmailSecurityCode(Request, req)
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

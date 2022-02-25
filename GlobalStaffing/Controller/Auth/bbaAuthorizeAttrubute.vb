@@ -162,7 +162,7 @@ Namespace Controller.Auth
                     Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "savekycdoc", "usersgetkyc"
                         'users new - open permissions
                         Return True
-                    Case "changepassword", "resetpin", "reset2fa", "resetquestions"
+                    Case "changepassword", "resetpin", "reset2fa", "resetquestions", "saveemailsecuritycode"
                         'users new - check inside logic
                         Return True
                     Case "getusers", "saveuser", "savecustomermaster", "sendinvite", "getuserprofiles", "saveuserprofiles"

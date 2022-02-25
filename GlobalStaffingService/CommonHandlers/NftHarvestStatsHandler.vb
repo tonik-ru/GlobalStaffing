@@ -28,7 +28,12 @@ Public Class NftHarvestStatsHandler
                             Using client = New Net.WebClient()
                                 Dim url = "https://www.viabtc.net/res/observer/worker/group?coin=BTC&access_key=" & H.accessKey & "&user_id=" & H.userID
                                 Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
-                                viaBTCRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCResponse)(res)
+                                Try
+                                    viaBTCRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCResponse)(res)
+                                Catch ex As Exception
+                                    Throw New Exception("Error parsing " & url & ".  payload: " & res)
+                                End Try
+
                                 If viaBTCRes.message <> "OK" Then
                                     Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC stat . nftID: " & R("id").ToString & " res: " & res)
                                     Throw New Exception("failed to retrieve viaBTC stat")

@@ -21,10 +21,10 @@
     Public Property receipt As List(Of InvoiceV2Item)
     Public Property wireNote As String
     Public Property frequency As eScheduleFrequency
-    Public Property invoiceNumber As String
-    Public Property invoceDate As DateTime
     Public Property executeDate As DateTime
-    Public Property po As String
+    'Public Property invoiceNumber As String
+    Public Property invoceDate As DateTime
+    'Public Property po As String
 
 
 End Class

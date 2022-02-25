@@ -52,7 +52,7 @@ Public Class NftFeeHandler
                         Dim feeAmount As Decimal = Math.Round(amountCoin * serviceFee / 100, coin.Decimals)
                         Dim feeAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coinCode, fiatCode, feeAmount).ConfigureAwait(False)
 
-                        Profile = Await GetProfileAsync(customerID, "NFT Service Fee", coinCode, network).ConfigureAwait(False)
+                        Profile = Await GetProfileAsync(customerID, "Service Fee", coinCode, network).ConfigureAwait(False)
 
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", -1))
@@ -65,7 +65,7 @@ Public Class NftFeeHandler
                         pList.Add(New SqlParameter("@toAmount", feeAmount))
                         pList.Add(New SqlParameter("@fromAmountFiat", feeAmountFiat))
                         pList.Add(New SqlParameter("@toAmountFiat", feeAmountFiat))
-                        pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorForced))
+                        pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
                         pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         pList.Add(New SqlParameter("@parentTransactionID", tID))
@@ -85,7 +85,7 @@ Public Class NftFeeHandler
                         Dim PrivateInvoice = New GlobalStaffing.Invoice With {.items = New List(Of GlobalStaffing.InvoiceItem)}
                         PrivateInvoice.addressID = Profile.addressID
                         Dim newItem As New GlobalStaffing.InvoiceItem
-                        newItem.Item = "nft service fee"
+                        newItem.Item = "service fee"
                         newItem.Price = feeAmountFiat
                         newItem.Qty = 1
                         newItem.Description = ""
@@ -103,7 +103,7 @@ Public Class NftFeeHandler
 
                             If feesDetails.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
                                 If Profile Is Nothing Then
-                                    Profile = Await GetProfileAsync(customerID, "NFT Service Fee", coinCode, network).ConfigureAwait(False)
+                                    Profile = Await GetProfileAsync(customerID, "Service Fee", coinCode, network).ConfigureAwait(False)
                                 End If
 
                                 Dim previousDistribution = GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate"))
@@ -166,6 +166,10 @@ Public Class NftFeeHandler
                                     Next
                                 End If
 
+                                If fees.Count = 0 Then
+                                    Continue For
+                                End If
+
                                 'For Each f In fees.Where(Function(x) x.valueP > 0)
                                 '    Await f.PopulateAmount(amountCoin, coin, fiatCode).ConfigureAwait(False)
                                 'Next
@@ -195,14 +199,14 @@ Public Class NftFeeHandler
                                 pList.Add(New SqlParameter("@toAmount", totalCoin))
                                 pList.Add(New SqlParameter("@fromAmountFiat", totalFiat))
                                 pList.Add(New SqlParameter("@toAmountFiat", totalFiat))
-                                pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorForced))
+                                pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
                                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                                 pList.Add(New SqlParameter("@confirmDate", Now))
                                 pList.Add(New SqlParameter("@parentTransactionID", tID))
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
                                 pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-                                pList.Add(New SqlParameter("@notes", "vendor"))
+                                pList.Add(New SqlParameter("@notes", "hosting"))
                                 pList.Add(New SqlParameter("@fromNetwork", network))
                                 pList.Add(New SqlParameter("@network", rNFT("vendorNetwork")))
                                 pList.Add(New SqlParameter("@fromWalletBB", fromAddress))
@@ -298,7 +302,7 @@ Public Class NftFeeHandler
             Dim ID As Integer = DT.Rows(0).Item("id")
 
             SessionBasket.ResetProfilesForCustomer(CustomerID)
-            rows = SessionBasket.Profiles.Select("id=" & ID)
+            rows = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)).Tables(0).Select("id=" & ID)
             Return New DestinationProfile(rows(0))
         End If
     End Function

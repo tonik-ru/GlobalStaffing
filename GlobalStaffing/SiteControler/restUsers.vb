@@ -1369,6 +1369,38 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function SaveEmailSecurityCode(Request As HttpRequestMessage, req As SaveEmailSecurityCodeInput) As HttpResponseMessage
+        Dim output As New SaveEmailSecurityCodeResult
+        Dim errors As New List(Of DataItem)
+
+        Dim ID As Integer = SessionBasket.CurrentVisitor.User.ID
+
+        Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetEmailCode", 0, "Authentication Needed", Pin:=siteCommon.eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        output.authentication = auth
+
+        If output.authentication.success Then
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@emailSecurityCode", req.emailCode))
+
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+            SessionBasket.CurrentVisitor.User.emailSecurityCode = req.emailCode
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function GetUsers(Request As HttpRequestMessage, req As GetUsersInput) As HttpResponseMessage
         Dim output As New GetUsersResult
         If req.users Then

@@ -633,7 +633,12 @@ Public Class siteTransfer
             End If
 
             If WalletFrom.CoinCode.ToLower = "btc" Then
-                Dim C = ActiveCustomer.Coin("BTC", "BTC")
+                Dim C As CryptoCoin
+                If WalletFrom.IsBB Then
+                    C = ActiveCustomer.Coin("BBBTC", "BB")
+                Else
+                    C = ActiveCustomer.Coin("BTC", "BTC")
+                End If
                 Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
                 Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                 Dim neededAmount As Decimal
@@ -1106,14 +1111,22 @@ Public Class siteTransfer
             ElseIf {"GBP", "EUR"}.Contains(Profile("toCoinCode").ToUpper) Then
                 CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile("toCoinCode").ToUpper, .Decimals = 0, .ContractAddress = "", .Network = "FIAT"}
             Else
-                If Profile("toCoinCode").tolower = "btc" AndAlso Profile("preferredNetwork").ToString = "" Then
+                If Profile("preferredNetwork").ToString <> "" Then
+                    network = Profile("preferredNetwork").ToString
+                ElseIf Profile("toCoinCode").tolower = "btc" Then
                     network = "btc"
+                Else
+                    network = "ETH"
                 End If
-                CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"), If(Profile("preferredNetwork").ToString <> "", Profile("preferredNetwork"), network))
+                CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"), network)
             End If
         Else
-            If Profile("toCoinCode").tolower = "btc" AndAlso Profile("preferredNetwork").ToString = "" Then
+            If Profile("preferredNetwork").ToString <> "" Then
+                network = Profile("preferredNetwork").ToString
+            ElseIf Profile("toCoinCode").tolower = "btc" Then
                 network = "btc"
+            Else
+                network = "ETH"
             End If
             CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"), If(Profile("preferredNetwork").ToString <> "", Profile("preferredNetwork"), network))
             CoinCurrency = CoinFrom
@@ -1228,7 +1241,13 @@ Public Class siteTransfer
             If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
                 Dim networkFee As Decimal
                 If CoinFrom.isBtcBlockchain Then
-                    networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(WalletFrom.PrivateKey, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
+                    If WalletFrom.IsBB Then
+                        Dim pool = Task.Run(Async Function() Await ReservePoolMgr.ReservePoolAsync(ActiveCustomer.ReserveID, "BTC", "BTC")).GetAwaiter.GetResult()
+                        Dim w = ReservePoolMgr.GetPoolConsolidationWallet(pool, "BTC", "BTC")
+                        networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(w.PrivateKey, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
+                    Else
+                        networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(WalletFrom.PrivateKey, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
+                    End If
                     networkFee = Task.Run(Async Function() Await CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / Math.Pow(10, CoinFrom.Decimals))).GetAwaiter.GetResult
                 Else
                     networkFee = GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)

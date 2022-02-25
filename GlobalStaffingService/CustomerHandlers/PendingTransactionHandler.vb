@@ -916,7 +916,7 @@ Public Class PendingTransactionHandler
                                     End If
                                     Dim bal = CDec(Await GetBalanceAsync(Wfrom.address, fromCoin).ConfigureAwait(False))
                                     If bal < amount Then
-                                        If T.type = eTransactionType.VendorForced Then
+                                        If T.type = eTransactionType.VendorAutoPay Then
                                             pList.Add(New SqlParameter("@id", T.id))
                                             pList.Add(New SqlParameter("@customerID", CustomerID))
                                             pList.Add(New SqlParameter("@createBy", DBNull.Value))

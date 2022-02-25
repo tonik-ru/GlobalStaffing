@@ -157,7 +157,7 @@
                     AllowCancel = False
                 End If
             Case Else
-                allowCancel = cancelBy = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(type) AndAlso reserveCount = 0 And type <> eTransactionType.VendorForced
+                allowCancel = cancelBy = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(type) AndAlso reserveCount = 0 And type <> eTransactionType.VendorAutoPay
         End Select
 
         allowExpedite = transactionSpeed <> eTransferSpeed.Immediate AndAlso cancelBy = 0

@@ -1065,6 +1065,8 @@
     <Compile Include="Controller\Objects\Dto\MintNFTInput.vb" />
     <Compile Include="Controller\Objects\Dto\MintNFTResult.vb" />
     <Compile Include="Controller\Objects\Dto\NFTHarvestData.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTResult.vb" />
     <Compile Include="Controller\Objects\Dto\Ticket.vb" />
