@@ -350,6 +350,26 @@ export class UserSettings {
 		if(modalName == 'PasswordChangeModal'){
 			this.changePassword();
 		}
+		if(modalName == 'Verification'){
+			_SettingsInterface.data.loggedUser.status = 3;
+			const response = await fetch.POSTJSON("SaveUser", { user: _SettingsInterface.data.loggedUser, authentication: _SettingsInterface.data.authentication });
+            if (response.ok) {
+                let res = await response.json();
+
+				if (res.authentication && !res.authentication.success) {
+                    _SettingsInterface.data.authentication = res.authentication;
+                    _SettingsInterface.states.authenticate = true;
+					_SettingsInterface.modal.name = 'Verification';
+                } else {
+                    _SettingsInterface.data.authentication = undefined;
+                    _SettingsInterface.states.authenticate = false;
+                    _SettingsInterface.modal = clone(SettingsMethods.modal);
+					_SettingsInterface.states.saveSuccess = true;
+                    this.getUsers();
+                }
+                _updateStore(_SettingsInterface);
+            }
+		}
     }
 
 	removeUser = async (user, removeAll = false) => {
@@ -429,6 +449,7 @@ export class UserSettings {
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 				_SettingsInterface.states.userRemoved = true;
 				_SettingsInterface.states.saveSuccess = true;
+				this.getUsers();
 			}
 			_updateStore(_SettingsInterface);
 		}

@@ -86,7 +86,7 @@
         <h3 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h3>
     </div>
 
-    <Table id='detailsTable'>
+    <Table id='detailsTable' clickAble >
       <thead>
         <tr>
           <th>Date</th>          
@@ -108,6 +108,7 @@
             <td>{item.transAmount ? FormatString.Currency(item.transAmount) : '' }</td>
             <td>{formatFee(item.amount)}</td>
           </tr>
+
         {/each}
       </tbody>
       {/if}

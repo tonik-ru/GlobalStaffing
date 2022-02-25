@@ -76,10 +76,13 @@ export class FormatString {
         
         return string;
     }
-    static Date(string) {
+    static Date(string, withTime = false) {
         const accLocale = get(accountLocale);
         let locale = accLocale.locale
         string = new Date(string).toLocaleDateString(locale);
+		if(withTime) {
+			string = new Date(string).toLocaleString(locale);
+		}
         return string;
     }
 }

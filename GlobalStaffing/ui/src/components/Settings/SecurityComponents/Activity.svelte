@@ -3,6 +3,7 @@
   import _ from '../../../services/utilities/languages';
   import {Table} from "../../../services/elements";
   import {Settings, SettingsInterface} from '../services';
+  import {FormatString} from '../../../services/utilities/format';
 
   let coerSettings = new Settings;
 
@@ -29,7 +30,7 @@
     <tbody>
       {#each $SettingsInterface.data.activities as item}
         <tr class="gridRow">
-          <td>{item.dt}</td>
+          <td>{ FormatString.Date(item.dt, true)}</td>
           <td>{item.name}</td>
           <td>{item.createBy}</td>
           <td>{item.type}</td>
