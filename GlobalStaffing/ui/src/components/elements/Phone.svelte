@@ -25,6 +25,7 @@
     let countries;
     onMount(async ()=> {
         countries = await getCountries();
+        if (phoneCode && !selectedValue) selectedValue = phoneCode;
     });
 
     const focusInput = () => {
@@ -36,6 +37,7 @@
     const handleInput = () => {
         clearTimeout(tmr)
         setTimeout(()=> {
+            debugger
             if (phoneNumber.indexOf(phoneCode) > -1) {
                 phoneNumber = phoneNumber.replace(phoneCode,"");
             }
