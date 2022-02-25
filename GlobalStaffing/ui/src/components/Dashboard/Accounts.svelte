@@ -446,7 +446,7 @@
                             )
                         ) &&
                         //(!filteringAssets || filterredAssets.includes(a.coins[0].coinCode))                     
-                        (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some(ac => filterredAssets.includes(ac.coinCode) )  )) // TEST IF THIS WORK <- MULTI COINS
+                        (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some(ac => ac.balanceCoin > 0 && filterredAssets.includes(ac.coinCode) )  )) // TEST IF THIS WORK <- MULTI COINS
                         
                     ))
                 }
@@ -472,9 +472,17 @@
                                 <div class="d-flex acc_tl flex-row align-items-center gap-2 {dashSettings ? accountSmallList ? "py-2" : "py-3" : largeList ? "py-3" : "py-4"}">
                                     <div class="acc_i">
                                         <div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
-                                            {#if a.nftStore || a.typeAccount == "apiconnector"}
+                                            {#if a.nftStore || a.typeAccount == "apiconnector" || a.typeAccount == "bankconnector" || a.typeAccount == "debitcard"}
                                                 <div class="d-flex align-items-center justify-content-center" >
-                                                    <SvgIcon icon="nftstore" fill="white" size={22} />
+                                                    <SvgIcon
+                                                        icon={
+                                                            a.typeAccount == "apiconnector" ? "plug" :
+                                                            a.typeAccount == "bankconnector" ? "bank" :
+                                                            a.typeAccount == "debitcard" ? "card" :
+                                                            "nftstore"
+                                                        }
+                                                        fill="white"
+                                                        size={22} />
                                                 </div>
                                             {:else if a.coins && a.coins.length > 0}
                                                 <SvgIcon icon="{`/crypto/${a.coins[0].coinCode.toLowerCase()}`}" fill="white" size={35} />
@@ -484,10 +492,10 @@
                                     <div class="acc_n d-flex flex-{accountSmallList ? "row w100": "column"}">
                                         {#if !accountSmallList}
                                             <span class="{!dashSettings ? "fs80 mfs70" : "fs70"} text-muted acc_typename lh-1">
-                                                {#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != "apiconnector" && a.typeAccount != "rewardswallet"}
-                                                {a.coins[0].coinCode}
+                                                {#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != "apiconnector" && a.typeAccount != "rewardswallet" && a.typeAccount != "bankconnector" && a.typeAccount != "debitcard"}
+                                                    {a.coins[0].coinCode}
                                                 {/if}
-                                                {a.typeName}{!a.isTransferAllowed && a.typeAccount != "debitcard" ? " | View Only" : ""}
+                                                {a.typeName}{!a.isTransferAllowed && a.typeAccount != "debitcard" && a.typeAccount != "bankconnector" ? " | View Only" : ""}
                                                 {#if a.isBB}
                                                     <span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
                                                 {/if}
@@ -495,36 +503,6 @@
                                         {/if}
                                         <span class="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm acc_name">{a.displayName}</span>
                                         <span class="dn-i">{a.address}</span>
-                                        <!-- {#if a.typeAccount != "apiconnector"}
-                                            <Link text="{a.displayName}" kind="" className="t-6 {!dashSettings ? "fs100" : "fs90"} mfs90 lh-sm" onClick={()=>core.details(a)} />
-                                        {:else}
-                                        {/if} -->
-                                        <!-- {#if a.typeAccount == "apiconnector"}
-                                            {#if a.coins && a.coins.length > 1}
-                                                <span class="fs80 lh-1 mt-1">Multi-assets</span>
-                                            {:else if (a.coins && a.coins.length > 0)}
-                                                <span class="fs80 lh-1 mt-1">{a.coins[0].coinCode}</span>
-                                            {/if}
-                                        {/if} -->
-                                        <!-- {#if a.typeAccount != "primarywallet" && a.typeAccount != "rewardswallet"}
-                                            <div class="d-flex flex-row align-items-center gap-x-2 acc_balance mt-1 {accountSmallList ? "ms-auto" : ""}">
-                                                <span class="{!dashSettings ? "fs120 mfs100" : "fs90 mfs90"} t-6 p0 m0">{FormatString.Currency(a.balanceFiat)}</span>
-                                                {#if a.typeAccount != "apiconnector"}
-                                                    {#if a.coins && a.coins.length > 1}
-                                                        <div class="d-flex flex-row align-items-center justify-content-center gap-2">
-                                                            
-                                                            {#each a.coins as coin}
-                                                                {#if coin.balanceCoin > 0}
-                                                                    <SvgIcon coinCode={coin.coinCode} coinAmount={coin.balanceCoin} fiatAmountHide size="xxs" showCoinCode={false} />
-                                                                {/if}
-                                                            {/each}
-                                                        </div>
-                                                    {:else if (a.coins && a.coins.length > 0)}
-                                                        <SvgIcon coinCode={a.coins[0].coinCode} coinAmount={a.coins[0].balanceCoin} fiatAmountHide size="xxs" />
-                                                    {/if}
-                                                {/if}
-                                            </div>
-                                        {/if} -->
                                     </div>
                                 </div>
 
@@ -535,6 +513,9 @@
                                         <span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={dashSettings} class:fs110={largeList && !dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
                                         {#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != "USDC" && a.coins[0].coinCode != "USDT"}
                                             <span class="lh-1">{a.coins[0].balanceCoin + " " + a.coins[0].coinCode}</span>
+                                            {/if}
+                                        {#if a.typeAccount == "bankconnector" && a.balanceLastCheckDt}
+                                            <span class="lh-1 fs70">Updated on {FormatString.Date(a.balanceLastCheckDt)}</span>
                                         {/if}
                                     </div>
     
@@ -689,9 +670,11 @@
     */
 
     /* accounts colors */
-    .type-connector:not(.isBB) .acc_i_c {background-color:#F9BE18;}
     .type-nft .acc_i_c, .type-apiconnector .acc_i_c {background-color:#FFDA44;}
-
+    .type-bankconnector .acc_i_c {background-color:#0d64d6;}
+    .type-debitcard .acc_i_c {background-color:#031327;}
+    :global(.type-nft svg), :global(.type-apiconnector svg), :global(.type-bankconnector svg), :global(.type-debitcard svg) { max-height:15px !important;}
+    
     /* .acc_name { color:#4471dc; }
     .type-rewardswallet .acc_name { color:#aa62ed; } */
     .type-primarywallet .acc_i_c {border:3px solid #4471dc; padding:2px; }
