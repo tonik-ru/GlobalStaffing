@@ -200,24 +200,40 @@
 					<h6 class="mb-4 mt-5">{#if $KYCInterface.objects.kycData.kycMode == "user"}Address Information{:else}Business Registered Address{/if}</h6>
 					<div class="row g-3">
 						<div class="col-12">
-							<Dropdown required label={_.GetLabel("Country")} items={countries} search flags placeholder="Choose Country" itemsConstructor="text:name,value:code" bind:selectedValue={$KYCInterface.objects.kycDataNew.countryCode} on:select={()=>requestStates($KYCInterface.objects.kycDataNew.countryCode)} />
+							<Dropdown
+								id="kyc_country"
+								addressAutocomplete={{
+									addressInputID	: "kyc_address1",
+									postcodeInputID : "kyc_zip",
+									stateSelectID 	: "kyc_state",
+									cityInputID		: "kyc_city"
+								}}
+								required
+								label={_.GetLabel("Country")}
+								items={countries}
+								search
+								flags
+								placeholder="Choose Country"
+								itemsConstructor="text:name,value:code"
+								bind:selectedValue={$KYCInterface.objects.kycDataNew.countryCode}
+								on:select={()=>requestStates($KYCInterface.objects.kycDataNew.countryCode)} />
 						</div>
 						<div class="col-12">
-							<Input required componentClass="addressEl" label={_.GetLabel("Address 1")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address1} />
+							<Input id="kyc_address1" required label={_.GetLabel("Address 1")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address1} />
 						</div>
 
 						<div class="col-12">
-							<Input label={_.GetLabel("Address 2")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address2}/>
+							<Input id="kyc_address2" label={_.GetLabel("Address 2")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address2}/>
 						</div>
 						<div class="col-12">
-							<Input required size="lg" label={_.GetLabel("City")} bind:value={$KYCInterface.objects.kycDataNew.city} />
+							<Input id="kyc_city" required size="lg" label={_.GetLabel("City")} bind:value={$KYCInterface.objects.kycDataNew.city} />
 						</div>
 
 						<div class="col-12">
-							<Dropdown required label={_.GetLabel("State")} search items={states} bind:selectedValue={$KYCInterface.objects.kycDataNew.state} itemsConstructor="text:Value,value:ID" />
+							<Dropdown id="kyc_state" required label={_.GetLabel("State")} search items={states} bind:selectedValue={$KYCInterface.objects.kycDataNew.state} itemsConstructor="text:Value,value:ID" />
 						</div>
 						<div class="col-12">
-							<Input required label={_.GetLabel("Zip")} bind:value={$KYCInterface.objects.kycDataNew.postalCode} />
+							<Input id="kyc_zip" required label={_.GetLabel("Zip")} bind:value={$KYCInterface.objects.kycDataNew.postalCode} />
 						</div>
 						{#if $KYCInterface.objects.kycData.kycMode != "user"}
 							<div class="col-12">

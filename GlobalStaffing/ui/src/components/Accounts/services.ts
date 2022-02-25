@@ -150,7 +150,6 @@ export class Accounts {
         const response = await fetch.POSTJSON("saveApp",{data: passObj});
         if (response.ok) {
             let appResponse = await response.json();
-            console.log(appResponse);
 
             // CREATE ACCOUNT FOR JUST CREATED APP
             let accountObj:any = {};
@@ -270,9 +269,6 @@ export class Accounts {
         updateStore.store = AccountsInterface;
         updateStore.value = _AccountsMethods;
         updateStore.update();
-        
-        let test = get(AccountsInterface)
-        console.log(test)
     }
 
     

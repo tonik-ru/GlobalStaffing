@@ -69,7 +69,6 @@ checkDevice();
 if (window) {
     window.addEventListener("resize", debounce(() => {
         checkDevice();
-        console.log("resize")  
     }, 100))
 }
 
@@ -123,9 +122,13 @@ export const removeURLQuery = (query) => {
     return newURL;
 }
 
-export const loadScript = (src, async = true, type = "text/javascript") => {
+var loadedSrcs = {}
+export const loadScript = async (src, async = true, type = "text/javascript") => {
+    if (loadedSrcs[src]) return;
+
     return new Promise((resolve, reject) => {
         try {
+            loadedSrcs[src] = true;
             const el = document.createElement("script");
             const container = document.head || document.body;
 
@@ -142,6 +145,7 @@ export const loadScript = (src, async = true, type = "text/javascript") => {
                     status: false,
                     message: `Failed to load the script ${src}`
                 });
+                loadedSrcs[src] = false;
             });
 
             container.appendChild(el);
@@ -150,3 +154,28 @@ export const loadScript = (src, async = true, type = "text/javascript") => {
         }
     });
 };
+
+export async function asyncLoadScript(src) {
+    if (asyncLoadScript.loading.has(src)) return;
+    asyncLoadScript.loading.add(src);
+    function load(src) {
+        return new Promise(function (resolve, reject) {
+            
+            if (asyncLoadScript.loaded.has(src)) {
+                resolve(null);
+            } else {
+                var script = document.createElement('script');
+                script.onload = resolve;
+                script.src = src
+                document.head.appendChild(script);
+            }
+        });
+    }
+    var promises = [];
+    promises.push(load(src));
+    await Promise.all(promises);
+    asyncLoadScript.loaded.add(src);
+    asyncLoadScript.loading.delete(src)
+}
+asyncLoadScript.loaded = new Set();
+asyncLoadScript.loading = new Set();

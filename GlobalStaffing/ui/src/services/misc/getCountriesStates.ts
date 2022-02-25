@@ -15,6 +15,7 @@ export const getCountries = async () => {
 }
 
 export const getStates = async (countryCode = "US") => {
+    if (!countryCode) return;
     const s = await fetch.POST("getStatesByCountry", { "code": countryCode });
     let states = await s.json()
     return states.states

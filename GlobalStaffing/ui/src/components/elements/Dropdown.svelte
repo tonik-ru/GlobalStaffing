@@ -77,7 +77,17 @@
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
     export let search = false;
-    
+
+    export let addressAutocomplete = {
+        addressInputID  : "",
+        postcodeInputID : "",
+        stateSelectID   : "",
+        cityInputID     : ""
+    };
+    let initPlaces = undefined;
+
+
+
     if (disabled) required = false;
 
     /* variables used in items/options loop */
@@ -120,9 +130,43 @@
     let body = document.body;
 
     let mountRun = true;
-    onMount(()=> {
+    onMount(async ()=> {
         mountRun = false;
+
+        if (addressAutocomplete.addressInputID) {
+            await import('../../services/misc/placesAutocomplete').then(res => {
+			    initPlaces = res.default;
+                initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
+            });
+        }
     });
+
+    const handleAutocomplete = async(placesData) => {
+        let address_input = window["address_input"] ? window["address_input"] : document.getElementById(addressAutocomplete.addressInputID);
+        let postcodeInputID = window["postcodeInputID"] ? window["postcodeInputID"] : document.getElementById(addressAutocomplete.postcodeInputID);
+        let stateSelectID = window["stateSelectID"] ? window["stateSelectID"] : document.getElementById(addressAutocomplete.stateSelectID);
+        let cityInputID = window["cityInputID"] ? window["cityInputID"] : document.getElementById(addressAutocomplete.cityInputID);
+
+        if (!placesData) {
+            placesData = {address:{}}
+            placesData.address.address1 = ""
+            placesData.address.postcode = ""
+            placesData.address.state = ""
+            placesData.address.city = ""
+        };
+        
+        if (address_input) address_input.value = placesData.address.address1;
+        if (postcodeInputID) postcodeInputID.value = placesData.address.postcode;
+        if (stateSelectID) stateSelectID.dataset.selected = placesData.address.state;
+        if (stateSelectID.refreshValue) {
+            stateSelectID.refreshValue();
+        }
+        
+        if (cityInputID) cityInputID.value = placesData.address.city;
+
+        console.log(placesData);
+        
+    }
 
     const processForceDefault = () => {
         if (forceDefault.length == 1) {
@@ -142,6 +186,12 @@
     }
 
     $: {
+        // add refreshValue function to ref element for programatically changing selected value // example in google place autofill of state dropdown
+        if (ref && !ref.refreshValue) {
+            ref.refreshValue = ()=>{
+                selectedValue = ref.dataset.selected;
+            }
+        }
         //console.log("dd run");
         let process = true;
         let dispatchSelect = true;
@@ -157,7 +207,7 @@
         // prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
         if (currentValue && selectedValue == undefined && !selectedItem) {
             selectedValue = currentValue;
-            console.log("dd current value update");
+            // console.log("dd current value update");
         }
 
         /* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
@@ -217,7 +267,7 @@
                     for (let i of items) {
                         newItemsObj.push({"text": i, "value": i});
                     }
-                    console.log(newItemsObj);
+                    // console.log(newItemsObj);
                 }
                 items = newItemsObj;
             }
@@ -319,8 +369,15 @@
             
             if (dispatchSelect && (selectedValue != undefined || currentValue != undefined || selectedItem )) {
                 clearTimeout(dispatchTmr)
-                dispatchTmr = setTimeout(() => {         
+                dispatchTmr = setTimeout(() => {      
+                    // CONFIRM A SELECTION   
                     dispatch('select');
+
+                    // reinit google places logic
+                    if (addressAutocomplete.addressInputID && initPlaces) {
+                        handleAutocomplete(null);
+                        initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
+                    }
                 }, 10);
             }
             

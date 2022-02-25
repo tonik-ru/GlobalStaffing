@@ -10,7 +10,6 @@ import { getSessionSettings } from '../../main-shared'
 import { load } from 'recaptcha-v3'
 import { ModalCreate } from '../modals/modalHandler'
 import { accountInformation } from '../../services/utilities/stores'
-import { initPlaces } from '../../services/misc/placesAutocomplete'
 
 let invitationKey = "";
 
@@ -92,8 +91,17 @@ export const runCaptcha = async () => {
 }
 
 
-const testgetplace = () => {
-	alert("test")
+const handlePlaceAutocomplete = (place) => {
+	let address1:any = document.getElementById("kyc_address1");
+	let postcode:any =  document.getElementById("kyc_zip");
+	let state:any = document.getElementById("kyc_state");
+	let locality:any = document.getElementById("kyc_city");
+	console.log(place);
+	
+	address1.value = place.address.address1;
+	postcode.value = place.address.postcode;
+	state.value = place.address.state;
+	locality.value = place.address.city;
 }
 
 
@@ -122,10 +130,6 @@ export const loadState = async (query) => {
 			let get = await kyc.getKYC();
 			if (get) {
 				await loginScreen("kyc"); // load KYC page (user forced kyc not a part of login)
-
-				// let addressInput = document.querySelector(".addressEl");
-				// await initPlaces(addressInput, testgetplace);
-				
 			} else {
 				loginScreen("login");
 				loginState("login");
@@ -513,8 +517,6 @@ export class Login {
 			// KYC NEEDED
 			if (_LoginInterface.objects.loginObj.status == 42) {
 				loginScreen("kyc");
-				// let addressInput = document.querySelector(".addressEl");
-				// await initPlaces(addressInput);
 				return;
 			}
 

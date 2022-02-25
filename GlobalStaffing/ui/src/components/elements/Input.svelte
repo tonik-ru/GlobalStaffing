@@ -202,7 +202,7 @@
                 errorMessage = _.GetError("strongPassword");
             }
         } else if (value && (max || min) && (type == "date" || (ref && ref.ariaCurrent == "date") || isDate)) {
-            console.log(value)
+            // console.log(value)
             let vDate = new Date(value).getTime();
             let mDate = max ? new Date(max).getTime() : new Date(min).getTime();
 

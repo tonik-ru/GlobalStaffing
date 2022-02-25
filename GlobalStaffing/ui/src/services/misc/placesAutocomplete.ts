@@ -1,76 +1,111 @@
-import { loadScript } from "../utilities/general";
+import { loadScript, asyncLoadScript  } from "../utilities/general";
 
 let apiKey = "AIzaSyCu_USguL-__Ab3ZhjVuqw1xuCPSc3ydhg";
 
+
 const loadPlacesLibrary = async () => {
-    let placesLibrary = await loadScript(`https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`);
+    //loadScript(`https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`)
+    await asyncLoadScript(`https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`);
 }
 
 var autocomplete;
-const runPlacesAPI = (element, options) => {
+const runPlacesAPI = async (element: HTMLElement, options = {}) => {
     if (!element) return autocomplete;
     if (window["google"]) {
-        autocomplete = new window["google"].maps.places.Autocomplete(element, options);
+        autocomplete = await new window["google"].maps.places.Autocomplete(element, options);
         window["google"].maps.event.addDomListener(element, 'focus', e => e.target.setAttribute('autocomplete', 'new-password'));
     }
     return autocomplete;
 }
 
-export const initPlaces = async (element, callback, country?) => {
-    if (!window["google"] || (window["google"] && !window["google"].maps.places)) {
-        await loadPlacesLibrary();
-    }
-    autocomplete = runPlacesAPI(element, {})
+const initPlaces = async (addressInputID: string, callback: Function, country: string) => {
+    
+    await loadPlacesLibrary();
+
+    let addressElement = document.getElementById(addressInputID);
+    if (!addressElement) return;
+
+    autocomplete = await runPlacesAPI(addressElement);
+    if (!autocomplete) return;
+
     if (country) {
         autocomplete.setComponentRestrictions({
-            country: [country],
+            country: [country.toLowerCase()],
         });
     }
-	autocomplete.addListener('place_changed', fillInAddress(callback));
+    autocomplete.addListener('place_changed', () => {
+        let placeObject = fillInAddress(country ? country.toLowerCase() : undefined);
+        if (callback) callback(placeObject);
+    });
 }
+export default initPlaces;
 
-const fillInAddress = (callback) => {
+const fillInAddress = (country) => {
 	const place = autocomplete.getPlace();
 	let address = {
 		address1: "",
 		postcode: "",
 		state: "",
-		locality: ""
+		city: ""
 	};
 
+    if (!place) { address: address };
 	// Get each component of the address from the place details,
 	// and then fill-in the corresponding field on the form.
 	// place.address_components are google.maps.GeocoderAddressComponent objects
 	// which are documented at http://goo.gle/3l5i5Mr
 	
+    let locality = false;
 	for (const component of place.address_components) {
 		const componentType = component.types[0];
 
 		switch (componentType) {
-			case "street_number": {
-				address.address1 = `${component.long_name} ${address.address1}`;
-				break;
+            case "street_number": {
+                if (address.address1) {
+                    if (country == "us") {
+                        address.address1 = `${component.long_name} ${address.address1}`;
+                    } else {
+                        address.address1 = `${address.address1} ${component.long_name}`;
+                    }
+                } else {
+                    address.address1 = `${component.long_name}`;
+                }
+                break;
 			}
 
-			case "route": {
-				address.address1 += component.short_name;
+            case "route": {
+                if (country == "us") {
+                    address.address1 = address.address1 + " " + component.short_name;
+                } else {
+                    address.address1 = component.short_name + " " + address.address1;
+                }
 				break;
 			}
 
 			case "postal_code": {
-				address.postcode = `${component.long_name}${address.postcode}`;
+				address.postcode = `${component.long_name}`;
 				break;
 			}
-
-			case "postal_code_suffix": {
-				address.postcode = `${address.postcode}-${component.long_name}`;
-				break;
-			}
+			// case "postal_code_suffix": {
+			// 	address.postcode = `${address.postcode}-${component.long_name}`;
+			// 	break;
+			// }
 			case "locality":
-				address.locality = component.long_name;
-				break;
-			case "administrative_area_level_1": {
-				address.state = component.short_name;
+				address.city = component.long_name;
+                address.state = component.short_name;
+                locality = true;
+                break;
+            
+            case "administrative_area_level_1": {
+                if (country == "us") {
+                    address.state = component.short_name.toUpperCase();
+                    address.city = component.long_name;
+                } else {
+                    if (!locality) {
+                        address.city = component.long_name;
+                    }
+                    address.state = component.short_name;
+                }
 				break;
 			}
 			//   case "country":
@@ -80,5 +115,5 @@ const fillInAddress = (callback) => {
 		}
     }
 
-    return () => callback({address: address, place: place})
+    return {address: address, place: place}
 }
