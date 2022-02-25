@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {ModalHandler, Dropdown, Table, Tabs, Label, Input} from '../../services/elements';
+  import {ModalHandler, Dropdown, Table, Tabs, Label, Input, Ticket} from '../../services/elements';
   import _ from '../../services/utilities/languages';
   import { Billing, SettingsInterface } from './services';
   import { FormatString } from '../../services/utilities/format';
@@ -75,7 +75,7 @@
 
       <div class="w100 dt AlignCenter text-center" style="max-width:340px;">
           <p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.</p>
-          <a href="javascript:void(0)" class="btn btn-primary btn-sm round" on:click={() => { coreSettings.openModal('fundManual') }}>Fund Manually</a>
+          <a href="javascript:void(0)" class="btn btn-primary btn-sm round btn-w1" on:click={() => { coreSettings.openModal('fundManual') }}>Fund Manually</a>
       </div>
 
     </div>
@@ -144,10 +144,17 @@
   {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'fundManual'}
     <ModalHandler title="Manual Fee Replenishment" type="Modal" on:submit={() => coreSettings.saveReplenishAmount(amount) } bind:open={$SettingsInterface.modal.open} actionText="Replenish">
 
-      <span class="db">Available Replenish Packages:</span>
+      <span class="db mb-3 t-6">Available Replenish Packages:</span>
 
-      <div class="d-flex justify-content-center my-4">
-        <div class="w30 border rounded me-2 pt-2 ps-2 item c-p" class:active={amount==100}  on:click={()=>amount=100}>
+      <div class="d-flex justify-content-center gap-2">
+        <Ticket title="$100" className="mb-3" value=100 selectable group="a1" on:select={()=>amount=100}/>
+        <Ticket title="$500" className="mb-3" value=500 selectable group="a1" on:select={()=>amount=500}>
+           <span>+$10 free</span>
+        </Ticket>
+        <Ticket title="$1000" className="mb-3" value=1000 selectable group="a1" on:select={()=>amount=1000}>
+           <span>+$30 free</span>
+        </Ticket>
+        <!-- <div class="w30 border rounded me-2 pt-2 ps-2 item c-p" class:active={amount==100}  on:click={()=>amount=100}>
           <Label text= '$100' className='fs-5 c-p'/>
         </div>
         <div class="w30 border rounded me-2 pt-2 ps-2 item c-p" class:active={amount==500} on:click={()=>amount=500}>
@@ -157,7 +164,7 @@
         <div class="w30 border rounded pt-2 ps-2 item c-p" class:active={amount==1000} on:click={()=>amount=1000}>
           <Label text= '$1000' className='fs-5 mb-0 c-p' />
           <Label text= '+$30 free' className='fs-6 fw-light c-p'/>
-        </div>
+        </div> -->
       </div>
       <p>Above amount will be deducted from your account right away.  It will appear in your Gas Account within few min</p>
       <p>Gas Account is used to pay for future transactions and doesn't expire</p>
@@ -173,7 +180,7 @@
   {/if}
 
   {#if $SettingsInterface.states.saveReplenish}
-    <ModalHandler title='Transaction was submitted successfully' type="Modal" kind="success" bind:open={$SettingsInterface.states.saveReplenish} message text="Account will be funded shortly." />
+    <ModalHandler title='Transaction was submitted successfully' type="Modal" kind="success" bind:open={$SettingsInterface.states.saveReplenish} message text="Account will be funded shortly." on:close={()=>$SettingsInterface.modal.open = false} />
   {/if}
 
 </div>
