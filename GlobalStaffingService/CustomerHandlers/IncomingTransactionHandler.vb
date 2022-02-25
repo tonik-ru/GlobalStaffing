@@ -171,7 +171,7 @@ Public Class IncomingTransactionHandler
                         eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
                     End If
 
-                    Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
+                    Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode), FiatCode, CoinAmount).ConfigureAwait(False)
 
                     Dim isValidTE = Await IsValidTransferEvent(T, refAddr)
                     Await ProcessIncomingTxForNft(T, CoinAmount)
