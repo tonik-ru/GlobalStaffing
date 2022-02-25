@@ -13,7 +13,8 @@ const runPlacesAPI = async (element: HTMLElement, options = {}) => {
     if (!element) return autocomplete;
     if (window["google"]) {
         autocomplete = await new window["google"].maps.places.Autocomplete(element, options);
-        window["google"].maps.event.addDomListener(element, 'focus', e => e.target.setAttribute('autocomplete', 'new-password'));
+        let randomN = Math.floor(Math.random() * 10000);
+        window["google"].maps.event.addDomListener(element, 'focus', e => e.target.setAttribute('autocomplete', 'new-password'+randomN));
     }
     return autocomplete;
 }
