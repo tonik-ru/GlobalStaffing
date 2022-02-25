@@ -36,7 +36,7 @@
     <!-- <div class="col-6"> -->
       {#if $SettingsInterface.data.devices}
         {#each $SettingsInterface.data.devices as device}
-          <div class="bg-white shadow-ticket m-1" style="width: 49%;" >
+          <div class="bg-white shadow-ticket m-1 col-sm-12" style="width: 49%;" >
           
             <div class="d-flex justify-content-between p-4 pb-2">
               <div>

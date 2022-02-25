@@ -9,6 +9,7 @@
   import { device } from '../../services/utilities/general';
   import { onMount } from 'svelte';
   import {Settings} from './services';
+  import { accountInformation } from '../../services/utilities/stores'
 
   const coreSettings = new Settings;
 
@@ -28,12 +29,13 @@
       tabs={[
               {title: 'Security', name: 'Security', icon: 'shield' }, 
               // {name: 'Users', icon: 'payees', url: '/Users'},
-              {title: 'Customer Information', name: 'CustomerInfo', icon: 'customer' }, 
+              {title: 'Customer Information', name: 'CustomerInfo', icon: 'customer', visibility: $accountInformation.isSuperUser }, 
               {title: 'Users', name: 'Users', icon: 'payees' },
               {title: 'Notifications', name: 'Notifications', icon: 'commenting-o' }, 
               // {name: 'Gas Account', icon: 'invest', url: '/Billing'},
               {title: 'Gas Account', name: 'Billing', icon: 'invest' },
-              {title: 'QuickBooks', name: 'QuickBooks', icon: 'table'}
+              {title: 'QuickBooks', name: 'QuickBooks', icon: 'table'},
+			  {title: 'Gateway', name: 'Processing Gateway', icon: 'cart', visibility: $accountInformation.isMasterUser },
             ]} 
       bind:activeComponent
     >

@@ -20,7 +20,7 @@
 <div class="bg-white shadow-ticket">
 		<h4 class="p30">Customer Information</h4>
 		
-	{#if $accountInformation.isMasterUser}
+	{#if $accountInformation.isSuperUser}
 		<Tabs 
 			sub
 			tabs={[
