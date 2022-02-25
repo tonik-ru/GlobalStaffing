@@ -49,7 +49,7 @@
     </div>
   </div>
   <!-- <div class="row"> -->
-    <Table tiny id="usersTable" mobileColumnsIndex="0,1">
+    <Table tiny id="usersTable" mobileColumnsIndex="0,1,2">
       <thead>
         <tr>
           {#each tableHeaders as header}

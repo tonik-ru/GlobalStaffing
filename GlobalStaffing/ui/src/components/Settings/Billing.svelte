@@ -66,7 +66,7 @@
 						{text: '$40.00', value: '40'},
 						{text: '$50.00', value: '50'},
 						{text: '$100.00', value: '100'},
-					  ]} on:select={() => coreSettings.saveReplenishAmount($SettingsInterface.data.customer.feeReplenishAmount) } bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
+					  ]} on:select={() => coreSettings.saveReplenishAmount() } bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
 				{/if}
 			</div>
          </div>
@@ -142,7 +142,7 @@
 
   
   {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'fundManual'}
-    <ModalHandler title="Manual Fee Replenishment" type="Modal" on:submit={() => coreSettings.saveReplenishAmount(amount) } bind:open={$SettingsInterface.modal.open} actionText="Replenish">
+    <ModalHandler title="Manual Fee Replenishment" type="Modal" on:submit={() => coreSettings.saveReplenishFeeAmount(amount) } bind:open={$SettingsInterface.modal.open} actionText="Replenish">
 
       <span class="db mb-3 t-6">Available Replenish Packages:</span>
 
@@ -154,17 +154,6 @@
         <Ticket title="$1000" className="mb-3" value=1000 selectable group="a1" on:select={()=>amount=1000}>
            <span>+$30 free</span>
         </Ticket>
-        <!-- <div class="w30 border rounded me-2 pt-2 ps-2 item c-p" class:active={amount==100}  on:click={()=>amount=100}>
-          <Label text= '$100' className='fs-5 c-p'/>
-        </div>
-        <div class="w30 border rounded me-2 pt-2 ps-2 item c-p" class:active={amount==500} on:click={()=>amount=500}>
-          <Label text= '$500' className='fs-5 mb-0 c-p'/>
-          <Label text= '+$10 free' className='fs-6 pb-2 fw-light c-p'/>
-        </div>
-        <div class="w30 border rounded pt-2 ps-2 item c-p" class:active={amount==1000} on:click={()=>amount=1000}>
-          <Label text= '$1000' className='fs-5 mb-0 c-p' />
-          <Label text= '+$30 free' className='fs-6 fw-light c-p'/>
-        </div> -->
       </div>
       <p>Above amount will be deducted from your account right away.  It will appear in your Gas Account within few min</p>
       <p>Gas Account is used to pay for future transactions and doesn't expire</p>
@@ -186,13 +175,6 @@
 </div>
 
 <style>
-  .item:hover{
-    border-color: transparent !important;
-    box-shadow: 0 6px 18px -3px rgb(16 27 53 / 20%);
-  }
-  .active{
-    border: 2px solid #91b99a !important;
-  }
   :global(.badge){
 	  color: #000 !important;
 	}

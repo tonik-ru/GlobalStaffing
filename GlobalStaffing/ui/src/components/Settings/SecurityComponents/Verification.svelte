@@ -68,13 +68,13 @@
       
 
       <div class="mb-3">
-        <Input type="text" label={_.GetLabel("Email Secret Code")} />
+        <Input type="text" label={_.GetLabel("Email Secret Code")} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
       </div>
       <p class="fs11">
         Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.
       </p>
 	  <!-- TODO: Save api call -->
-      <Button text={_.GetLabel('Save')} className="px-5 mt-3" onClick={() => coreSettings.saveUser('Verification')} />
+      <Button text={_.GetLabel('Save')} className="px-5 mt-3" onClick={() => coreSettings.saveEmailSecret()} />
 	  {/if}
     </div>
 </div>
@@ -82,7 +82,7 @@
   <!-- this is auth check modal, which will handle all types of required auth check -->
 {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication }
 	{#if $SettingsInterface.modal.name == 'Verification'}
-		<AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:close={() => coreSettings.modalClose(true) } on:submit={()=> coreSettings.saveUser('Verification') } />
+		<AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:close={() => coreSettings.modalClose(true) } on:submit={()=> coreSettings.saveEmailSecret() } />
 	{:else}
 		<AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:close={() => coreSettings.modalClose(true) } on:submit={()=> coreSettings.resetQuestions() } />
 	{/if}
