@@ -56,6 +56,7 @@ const SettingsMethods = {
         title: "",
 		text: "",
 		type: "",
+		ask: false,
     },
   
 }
@@ -374,11 +375,19 @@ export class UserSettings {
 	}
 
 	removeUser = async (user, removeAll = false) => {
-		user.status = 4;
-		if(removeAll) user.deleteAll = true;
-
 		const _SettingsInterface = get(SettingsInterface);
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
+
+		// if(!_SettingsInterface.modal.ask){
+		// 	_SettingsInterface.modal.ask = true;
+		// 	_SettingsInterface.modal.title = 'Remove User';
+		// 	_SettingsInterface.modal.text = 'Are you sure you want to remove this user?';
+		// 	_updateStore(_SettingsInterface);
+		// 	return;
+		// }
+		
+		user.status = 4;
+		if(removeAll) user.deleteAll = true;
 
 		const response = await fetch.POSTJSON("saveUser", {user, authentication: userAuth});
 		if(response.ok){
@@ -610,16 +619,13 @@ export class Approvals {
     const response = await fetch.POSTJSON("usersTransactionApprovalRules", {})
     // const response = await fetch.POST("getApprovalRules", {})
     if(response.ok) {
-      let res = await response.json();
-	//   _SettingsInterface.data.approvalRules = res;
-	//   _updateStore(_SettingsInterface);
+		let res = await response.json();
+		_SettingsInterface.data.approvalRules = res;
+		_updateStore(_SettingsInterface);
 
-      updateStore.store = rulesData;
-    //   updateStore.value = await response.json();
-      updateStore.value = res;
-      updateStore.update();
-		console.log(res);
-
+		updateStore.store = rulesData;
+		updateStore.value = res;
+		updateStore.update();
     }
 
   }
@@ -628,30 +634,42 @@ export class Approvals {
 		
 		const _SettingsInterface = get(SettingsInterface);
 		if(Object.keys(approval).length !== 0){
-			_SettingsInterface.states.approvalEdit = true;		
+			_SettingsInterface.states.approvalEdit = true;
+			_SettingsInterface.objects.approval = approval;	
+		}else{
+			_SettingsInterface.objects.approval = {
+				ToType: 0,
+				DayInterval: 1,
+				AmountFiat: 0
+			};
 		}
-		console.log(_SettingsInterface.states.approvalEdit)
-		_SettingsInterface.objects.approval = approval;
+
         _SettingsInterface.states.approvalForm = true;
 
 		_updateStore(_SettingsInterface);
 	}
 
-	saveRulesData = async (newRule = false) => {
+	saveRulesData = async () => {
 
 		const _SettingsInterface = get(SettingsInterface);
-		if(newRule){
+		if(_SettingsInterface.objects.approval.ID > 0){
+			_SettingsInterface.objects.approval.status = 3; // updated status
+		}else{
 			_SettingsInterface.objects.approval.ID = 0;
 			_SettingsInterface.objects.approval.status = 2; // new added status
 		}
+		// required to parse due to text type
+		if(typeof _SettingsInterface.objects.approval.AmountFiat == 'string'){
+			_SettingsInterface.objects.approval.AmountFiat = parseFloat(_SettingsInterface.objects.approval.AmountFiat.replace('$', ''));
+		}
+		// _SettingsInterface.objects.approval.AmountFiat = parseFloat(_SettingsInterface.objects.approval.AmountFiat.replace('$', ''));
 
 		const response = await fetch.POST("saveApprovalRules", _SettingsInterface.objects.approval )
 		if(response.ok) {
-		  let res = await response.json();
-		  _SettingsInterface.states.approvalSaved = true;
+			let res = await response.json();
+			_SettingsInterface.states.approvalSaved = true;
 		//   _SettingsInterface.data.approvalRules = res;
-		  _updateStore(_SettingsInterface);	
-			console.log(res);	
+		  	_updateStore(_SettingsInterface);	
 			this.getRulesData();
 		}	
 	}

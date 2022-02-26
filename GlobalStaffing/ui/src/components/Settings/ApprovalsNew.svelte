@@ -12,11 +12,6 @@
 
 	/* Form Values */	
 	let ID = "-1";
-	let ToID ="";
-	let FromAccountID = "";
-	let TriggerBy = "";
-	let AmountFiat = 0;
-	let DayInterval = 1;
 	let AnyType = [{text: "Any", value: "0", selected: true}];
 	let itemConst = "text:name,value:id";
 	let fdef = null;
@@ -24,15 +19,9 @@
 	let selectableUsers = null;
 
 	onMount(async() => {
-		// load();
 		await coreApprovals.getRulesData();
-		// appRules = $SettingsInterface.data.approvalRules;
 		selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules["users"] : null;
 	})
-
-	const saveRulesData = () => {
-		coreApprovals.saveRulesData();
-	}
 
 	/* Remove App */
 	let OBAppROpen=false;
@@ -52,7 +41,7 @@
 		} else {
 			toAccountsList = [{name: "Any", id: "0", selected: true}];
 		}
-		fdef = $SettingsInterface.objects.approval.ToType == "2" || $SettingsInterface.objects.approval.ToType == "3" ? [{name: "Any", id: "0"}] : [];
+		fdef = $SettingsInterface.objects.approval.ToType == 2 || $SettingsInterface.objects.approval.ToType == 3 ? [{name: "Any", id: "0"}] : [];
 	}
 
 </script>
@@ -97,7 +86,7 @@
 			<Button
 				text="Save Rule"
 				size="lg"
-				on:submit={()=>{saveRulesData() }}
+				onClick ={()=> coreApprovals.saveRulesData() }
 			/>
 			<Button size="lg" text="{_.GetLabel("cancel")}" kind="default" onClick={() => {$SettingsInterface.states.approvalForm = false; $SettingsInterface.states.approvalEdit = false }} />
 	</div>
@@ -182,6 +171,11 @@
 {/if}
 
 {#if $SettingsInterface.states.approvalSaved }
-	<ModalHandler bind:open={$SettingsInterface.states.approvalSaved} type='modal' kind="success" text="Approval rule saved." />
+	<ModalHandler 
+	bind:open={$SettingsInterface.states.approvalSaved}
+	on:close={()=>{$SettingsInterface.states.approvalForm = false; $SettingsInterface.states.approvalEdit = false  }}
+	type='modal' 
+	kind="success" 
+	text="Approval rule saved." />
 
 {/if}
