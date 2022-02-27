@@ -17,20 +17,6 @@
 	let fdef = null;
 
 	let selectableUsers = null;
-
-	onMount(async() => {
-		await coreApprovals.getRulesData();
-		selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules["users"] : null;
-	})
-
-	/* Remove App */
-	let AskRemoveRule=false;
-	let cVisRules;
-	const hideApp = (id) => {
-		document.querySelector(".appRule[data-id='"+id+"']").classList.add("dn-i");
-		cVisRules = document.querySelectorAll(".appRule:not(.dn-i)").length;
-	}
-
 	let toAccountsList = [{name: "Any", id: "0", selected: true}];
 
 	const selectAccount = () => {
@@ -42,6 +28,19 @@
 			toAccountsList = [{name: "Any", id: "0", selected: true}];
 		}
 		fdef = $SettingsInterface.objects.approval.ToType == 2 || $SettingsInterface.objects.approval.ToType == 3 ? [{name: "Any", id: "0"}] : [];
+	}
+	
+	onMount(async() => {
+		await coreApprovals.getRulesData();
+		selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules["users"] : null;
+	})
+
+	/* Remove App */
+	let AskRemoveRule=false;
+	let cVisRules;
+	const hideApp = (id) => {
+		document.querySelector(".appRule[data-id='"+id+"']").classList.add("dn-i");
+		cVisRules = document.querySelectorAll(".appRule:not(.dn-i)").length;
 	}
 
 </script>
@@ -60,27 +59,27 @@
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
 				<input hidden id="ID" name="id" value={ID}>
 				<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
-				<Dropdown settingsPage id="toType" label="To Account Type" disabled={$SettingsInterface.states.approvalEdit} hideSelectedFromList on:select={() => selectAccount() } bind:selectedValue={$SettingsInterface.objects.approval.ToType} items={[
+				<Dropdown id="toType" label="To Account Type" disabled={$SettingsInterface.states.approvalEdit} hideSelectedFromList on:select={() => selectAccount() } bind:selectedValue={$SettingsInterface.objects.approval.ToType} items={[
 					{text: "Any", value: "0"},
 					{text: "Gift Cards", value: "1"},
 					{text: "Account", value: "2"},
 					{text: "Profile", value: "3" }
 				]} />
-				<Dropdown settingsPage id="ToID" label="To Account" disabled={$SettingsInterface.states.approvalEdit} items={toAccountsList} bind:selectedValue={$SettingsInterface.objects.approval.ToID} itemsConstructor="{itemConst}"/>
+				<Dropdown  id="ToID" label="To Account" disabled={$SettingsInterface.states.approvalEdit} items={toAccountsList} bind:selectedValue={$SettingsInterface.objects.approval.ToID} itemsConstructor="{itemConst}"/>
 				<div class="flex-break mb-2"></div>
-				<Dropdown search settingsPage id="FromAccountID" label="From Account" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.FromAccountID} itemsConstructor="text:name,value:id"/>
-				<Dropdown settingsPage id="TriggerBy" label="Trigger By" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["users"]} forceDefault={[{firstName: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy} itemsConstructor="text:firstName,value:id"/>
+				<Dropdown search id="FromAccountID" label="From Account" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.FromAccountID} itemsConstructor="text:name,value:id"/>
+				<Dropdown  id="TriggerBy" label="Trigger By" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["users"]} forceDefault={[{firstName: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy} itemsConstructor="text:firstName,value:id"/>
 				<div class="flex-break mb-2"></div>
 				<Input id="AmountFiat" type="text" bind:value={$SettingsInterface.objects.approval.AmountFiat} label="Minimum Trigger Amount" format="currency" />
 				<Input id="DayInterval" name="DayInterval" type="number" bind:value={$SettingsInterface.objects.approval.DayInterval} label="Day Interval" />
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 				
 				<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:firstName,value:id">
-					<Dropdown settingsPage id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
-					<Dropdown settingsPage id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy1a==0 || $SettingsInterface.objects.approval.ApproveBy1a==null} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy2a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
-					<Dropdown settingsPage id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy2a==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy3} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
-					<Dropdown settingsPage id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy3==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy4} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
-					<Dropdown settingsPage id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy4==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy5} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy1a==0 || $SettingsInterface.objects.approval.ApproveBy1a==null} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy2a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy2a==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy3} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy3==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy4} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy4==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy5} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
 				</DropdownGroup>
 			</div>
 			<Button
@@ -120,7 +119,7 @@
 
 				{#if $accountInformation.isMasterUser || true}
 					<div class="wa">
-						<Context settingsPage items={[
+						<Context  items={[
 							{text: "Edit", value: rule["ID"], onClick:()=>{ coreApprovals.editApproval(rule)} },
 							{text: "Remove", value: rule["ID"], onClick: ()=>{AskRemoveRule=true; ID=rule["ID"]} }
 						]}/>
