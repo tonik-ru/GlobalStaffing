@@ -24,7 +24,7 @@
 	})
 
 	/* Remove App */
-	let OBAppROpen=false;
+	let AskRemoveRule=false;
 	let cVisRules;
 	const hideApp = (id) => {
 		document.querySelector(".appRule[data-id='"+id+"']").classList.add("dn-i");
@@ -122,7 +122,7 @@
 					<div class="wa">
 						<Context settingsPage items={[
 							{text: "Edit", value: rule["ID"], onClick:()=>{ coreApprovals.editApproval(rule)} },
-							{text: "Remove", value: rule["ID"], onClick: ()=>{OBAppROpen=true; ID=rule["ID"]} }
+							{text: "Remove", value: rule["ID"], onClick: ()=>{AskRemoveRule=true; ID=rule["ID"]} }
 						]}/>
 					</div>
 				{/if}
@@ -153,19 +153,21 @@
 		{/each}
 	{/if}
 
-	{#if OBAppROpen}
-	<Modal
-		bind:open={OBAppROpen}
-		on:submit={()=> hideApp(ID)}
-		keepOpen = {false}
+	{#if AskRemoveRule}
+	<ModalHandler
+		bind:open={AskRemoveRule}
+		on:submit={()=> coreApprovals.getRulesData() }
+		keepOpen={false}
+		type="Modal"
 		title="Are you sure?"
 		text="You are about to remove the approval rule."
-		kind="danger"
-		icon=""
-		widget
+		kind=""
+		actionKind="danger"
 		actionText="Remove"
-		postURL="usersSaveCustomerApprovalRule"
-		postData="{{id:ID}}"
+		componentClass="text-center"
+		widget		
+		postURL="saveApprovalRules"
+		postData="{{ID, status: 4}}"
 	/>
 	{/if}
 {/if}
