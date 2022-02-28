@@ -74,15 +74,11 @@
     onMount(async ()=> {
         userClipboard = await userInformation();
 
-        if (customers["notpinned"].length > 20) {
-            setTimeout(() => {
+        setTimeout(() => {
                 renderCustomers = true;
                 if (scrollBar) scrollBar.destroy();
                 createScrollBar(ref);
             }, 150);
-        } else {
-            renderCustomers = true;
-        }
     });
 	
     let clipboard = false;
@@ -123,7 +119,7 @@
 
     {#if customers}
     <div class="bbCSw_list_w d-flex w100 h-100 overflow-h hfc">
-        <div class="bbCSw_list p15 w100 db" use:createScrollBar bind:this={ref}>
+        <div class="bbCSw_list p15 w100 db"  bind:this={ref}>
             {#if renderCustomers}
                 <div in:scale={{start:0.9, duration:250, opacity:0, easing:quintOut, delay:50}}>
                     {#if customers["pinned"].length > 0}
