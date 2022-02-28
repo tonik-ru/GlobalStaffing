@@ -780,9 +780,9 @@ Public Class restAccounts
 
         For Each R As DataRow In DS.Tables(1).Rows
             If req.type = eGetNFTStatsType.Daily Then
-                output.categories.Add(CDate(R("stamp")).ToString("ddd HH"))
-            Else
                 output.categories.Add(CDate(R("stamp")).ToString("MMM dd"))
+            Else
+                output.categories.Add(CDate(R("stamp")).ToString("ddd HH"))
             End If
 
             output.hashrateData.Add(R("hashrate"))
