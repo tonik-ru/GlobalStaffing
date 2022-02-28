@@ -1,7 +1,7 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import {accountInformation, themeID} from '../../services/utilities/stores'
-	import {Button, Link, Input, Dropdown, Search,Label, Checkbox, SvgIcon} from './../../services/elements'
+	import {Button, Link, Input, Dropdown, Search,Label, Checkbox, SvgIcon, ModalHandler} from './../../services/elements'
 	import {src, removeURLQuery, device} from '../../services/utilities/general'
 	import {Regex} from '../../services/utilities/regex'
 	import Register from './Register.svelte'
@@ -346,9 +346,11 @@
 		</div>
 	{/if}
 	<div class="altBg_w">
-		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('/ui/src/ContentTheme/{$themeID}/altStyle-1.jpg');"></div>
+		<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{src}/ContentTheme/{$themeID}/altStyle-1.jpg');"></div>
 	</div>
 </main>
+
+<ModalHandler />
 
 <style>
 	main {width:100vw; overflow:hidden; min-height:100vh;}
