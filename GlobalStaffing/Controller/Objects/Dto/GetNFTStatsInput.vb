@@ -1,5 +1,6 @@
 ﻿Public Class GetNFTStatsInput
     Public Property nftID As Integer
+    Public Property appID As Integer
     Public Property type As eGetNFTStatsType
 End Class
 Public Enum eGetNFTStatsType

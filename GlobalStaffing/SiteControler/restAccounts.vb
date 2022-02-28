@@ -763,14 +763,20 @@ Public Class restAccounts
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim pList = New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@nftid", req.nftID))
+        If req.nftID > 0 Then
+            pList.Add(New SqlParameter("@nftid", req.nftID))
+        Else
+            pList.Add(New SqlParameter("@appID", req.appID))
+            pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        End If
         pList.Add(New SqlParameter("@type", req.type))
         Dim DS As DataSet = DB.ExecuteDS(CN, "spGetNFTMiningStats", pList.ToArray)
 
-
-        output.LatestActiveMiners = DS.Tables(0).Rows(0)("activeMiners")
-        output.LatestHashrate = DS.Tables(0).Rows(0)("hashrate")
-        output.LatestTimestamp = DS.Tables(0).Rows(0)("stamp")
+        If DS.Tables(0).Rows.Count > 0 Then
+            output.LatestActiveMiners = DS.Tables(0).Rows(0)("activeMiners")
+            output.LatestHashrate = DS.Tables(0).Rows(0)("hashrate")
+            output.LatestTimestamp = DS.Tables(0).Rows(0)("stamp")
+        End If
 
         For Each R As DataRow In DS.Tables(1).Rows
             If req.type = eGetNFTStatsType.Daily Then

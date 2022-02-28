@@ -841,7 +841,7 @@ Public Class restUsers
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", R("CustomerID")))
                     params.Add(New SqlParameter("@groupID", DBNull.Value))
-                    params.Add(New SqlParameter("@name", "NFT Storage"))
+                    params.Add(New SqlParameter("@name", "Asset Storage"))
                     params.Add(New SqlParameter("@SecretKeyID", newWallet.EncodedKey))
                     params.Add(New SqlParameter("@BankID", newWallet.Address))
                     params.Add(New SqlParameter("@bbwallet", newWallet.Address))
@@ -852,7 +852,7 @@ Public Class restUsers
                     params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
                     params.Add(New SqlParameter("@locked", 1))
                     params.Add(New SqlParameter("@lockedType", eAppLockType.NftStorage))
-                    params.Add(New SqlParameter("@tag", "nft"))
+                    params.Add(New SqlParameter("@tag", "asset"))
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     appID = DT.Rows(0)("id")
 
@@ -860,7 +860,7 @@ Public Class restUsers
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", R("CustomerID")))
                     params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
-                    params.Add(New SqlParameter("@name", "NFT Storage"))
+                    params.Add(New SqlParameter("@name", "Asset Storage"))
                     params.Add(New SqlParameter("@appID", appID))
                     params.Add(New SqlParameter("@favorite ", 1))
                     DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
@@ -904,7 +904,9 @@ Public Class restUsers
                     params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
                     params.Add(New SqlParameter("@locked", 1))
                     params.Add(New SqlParameter("@lockedType", eAppLockType.SubApp))
-                    params.Add(New SqlParameter("@tag", "nft"))
+                    params.Add(New SqlParameter("@tag", "asset"))
+                    params.Add(New SqlParameter("@createLinkCustomerID", dsNFT.Tables("nft")(0)("vendorCustomerID")))
+
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     appID = DT.Rows(0)("id")
 
