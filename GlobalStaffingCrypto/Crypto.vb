@@ -660,7 +660,7 @@ Public Class Crypto
         If accessor IsNot Nothing Then
             Return Await accessor.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
-            Return Nothing
+            Return Await Bitcoin.AdjustGasPriceAsync(TE, privateKey, maxGasSpeed, False).ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
             Return Await bbEth.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed).ConfigureAwait(False)
         Else

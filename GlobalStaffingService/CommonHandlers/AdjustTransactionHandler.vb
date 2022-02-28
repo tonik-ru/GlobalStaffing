@@ -19,14 +19,15 @@ Public Class AdjustTransactionHandler
                 'Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, Nothing)
                 If Await HandlerBase.LockTransaction(D.transactionID).ConfigureAwait(False) Then
                     Try
-                        Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, If(D.fromCoinCode.ToLower = "btc", "btc", If(D.fromCoinCode.ToLower.StartsWith("bb"), "bb", "eth")))
-                        If fromCoin.isEthBlockchain Then ' skip for BTC and BB
-                            If used.Contains(D.fromWallet.ToLower & "-" & D.nonce.ToString) Then
+                        Dim usedKey = D.fromWallet.ToLower & "-" & D.nonce.ToString & D.transactionID
+                        Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, D.Network)
+                        If fromCoin.isEthBlockchain() OrElse fromCoin.isBtcBlockchain() Then ' only ETH and BTC for now
+                            If used.Contains(usedKey) Then
                                 Continue For
                             End If
 
                             If Await CheckTx(D, details).ConfigureAwait(False) Then
-                                used.Add(D.fromWallet.ToLower & "-" & D.nonce.ToString)
+                                used.Add(usedKey)
                             End If
                         End If
                     Finally
@@ -43,14 +44,23 @@ Public Class AdjustTransactionHandler
 
     Private Async Function CheckTx(D As TransactionDetail, details As List(Of TransactionDetail)) As Task(Of Boolean)
         Dim nonceToLow As Boolean = False
+        Dim checkAllDetails = (D.fromCoinCode = "BTC")
 
         Try
-            If D.dt.AddMinutes(2) > Now Then Return False
+            Dim coin = CoinList.FindCoin(D.fromCoinCode, D.Network)
+
+            If coin.CoinCode = "BTC" Then
+                If D.dt.AddMinutes(30) > DateTime.Now Then Return False
+            Else
+                If D.dt.AddMinutes(2) > Now Then Return False
+            End If
+
+            'If D.dt.AddMinutes(10) > Now And 
 
             Dim pList As New List(Of SqlParameter)
             'TODO add network column to details table to search proper coin
             'Dim coin = CoinList.FindCoin(D.fromCoinCode, Nothing)
-            Dim coin = CoinList.FindCoin(D.fromCoinCode, If(D.fromCoinCode.ToLower = "btc", "btc", If(D.fromCoinCode.ToLower.StartsWith("bb"), "bb", "eth")))
+
             Dim T = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(D.txID, coin).ConfigureAwait(False)
             If T IsNot Nothing Then
                 If T.blockNum > 0 Then
@@ -77,7 +87,7 @@ Public Class AdjustTransactionHandler
                     End If
                     Return True
 
-                ElseIf D Is details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce).OrderBy(Function(z) z.gasPrice).Last Then
+                ElseIf checkAllDetails OrElse D Is details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce).OrderBy(Function(z) z.gasPrice).Last() Then
                     Dim pk As String = Nothing, sk As String = Nothing
                     If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
                     If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
@@ -151,6 +161,10 @@ Public Class AdjustTransactionHandler
                     End If
                 End If
             Else
+                'for BTC we should not send once more
+                If D.fromCoinCode = "BTC" Then Return False
+
+
                 Dim sentTransaction As Boolean = False
                 Dim te As New GlobalStaffingCrypto.TransferEvent(coin, D.txID) With {
                         .Amount = D.fromAmount,
@@ -245,7 +259,7 @@ Public Class AdjustTransactionHandler
             End If
         End Try
 
-        If noncetolow Then
+        If nonceToLow Then
             Await FindExecutedTransaction(D, details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce)).ConfigureAwait(False)
             Return True
         End If
