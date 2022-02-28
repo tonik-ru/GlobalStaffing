@@ -135,9 +135,11 @@
 			 <ToggleButton bind:selectedValue={$AccountsInterface.account.exchangeID} className="mt-3" on:select={()=>{accounts.handleType();revealAdvanced = false}} items={$AccountsInterface.ui.apiConnectors}/>
 		</div>
         
-        <div class="col-12">
-            <Dropdown label="Proxy" items={$AccountsInterface.objects.proxyList} forceDefault={[{name:"Default", id:0}]} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsInterface.account.proxyID} on:select={()=> accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
-        </div>
+        {#if $AccountsInterface.objects.proxyList.length > 0}
+            <div class="col-12">
+                <Dropdown label="Proxy" items={$AccountsInterface.objects.proxyList} forceDefault={[{name:"Default", id:0}]} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsInterface.account.proxyID} on:select={()=> accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
+            </div>
+        {/if}
 
         <div class="col-12">
             <Input label="API Key" required bind:value={$AccountsInterface.account.apiKey} onInput={()=>accounts.handleAPIInput()} />

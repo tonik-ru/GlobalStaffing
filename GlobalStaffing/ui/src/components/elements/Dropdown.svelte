@@ -309,7 +309,7 @@
             }
             
             // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
-            if (selectedValue != undefined && prevItems.length > 0 && prevItems.length != items.length) {
+            if (items[0] && selectedValue != undefined && prevItems.length > 0 && prevItems.length != items.length) {
                 selectedValue = items[0][itemValueKey];    
             }
     

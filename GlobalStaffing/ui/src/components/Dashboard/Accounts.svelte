@@ -13,16 +13,9 @@
     let core = new Accounts;
 	let _sortable;
 
-    let largeList = false;
-
     onMount(async ()=> {
-        await core.getAccounts();
 
-        try {
-            if ($AccountsInterface && $AccountsInterface.objects.accounts.length > 10) {
-                largeList = true;
-            }
-        } catch (e) {console.log(e)}
+        await core.getAccounts();
 
         let hasFilter = core.getFilters();
         if(hasFilter){
@@ -424,7 +417,7 @@
     <!-- LIST OF ACCOUNTS-->
 
     {#if $AccountsInterface.objects.accounts.length > 0}
-        <div id="accountsList" class="d-flex {dashSettings ? "gap-0": largeList ? "gap-2" : "gap-3"} flex-column accounts_w mb-4" class:dashSettings={dashSettings} class:ns={dashSettings}>
+        <div id="accountsList" class="d-flex {dashSettings ? "gap-0": $AccountsInterface.objects.largeList ? "gap-2" : "gap-3"} flex-column accounts_w mb-4" class:dashSettings={dashSettings} class:ns={dashSettings}>
             {#each $AccountsInterface.objects.accounts as a, i}
                 {#if
                     (a.favorite || dashSettings || (a.typeAccount == "primarywallet" || a.typeAccount == "rewardswallet") ) &&
@@ -469,7 +462,7 @@
                                 >
 
                                 <!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
-                                <div class="d-flex acc_tl flex-row align-items-center gap-2 {dashSettings ? accountSmallList ? "py-2" : "py-3" : largeList ? "py-3" : "py-4"}">
+                                <div class="d-flex acc_tl flex-row align-items-center gap-2 {dashSettings ? accountSmallList ? "py-2" : "py-3" : $AccountsInterface.objects.largeList ? "py-3" : "py-4"}">
                                     <div class="acc_i">
                                         <div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
                                             {#if a.nftStore || a.typeAccount == "apiconnector" || a.typeAccount == "bankconnector" || a.typeAccount == "debitcard"}
@@ -510,7 +503,7 @@
                                 <!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
                                 <div class="d-flex acc_tr flex-row gap-{!dashSettings ? "3" : "2"} align-self-stretch align-items-center">
                                     <div class="d-flex flex-column align-items-end flex-wrap acc_balance gap-1 ms-auto nowrap text-end">
-                                        <span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={dashSettings} class:fs110={largeList && !dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
+                                        <span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={dashSettings} class:fs110={$AccountsInterface.objects.largeList && !dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
                                         {#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != "USDC" && a.coins[0].coinCode != "USDT"}
                                             <span class="lh-1">{a.coins[0].balanceCoin + " " + a.coins[0].coinCode}</span>
                                             {/if}
@@ -557,21 +550,21 @@
     
                             {#if a.typeAccount == "rewardswallet"}
                                 <hr class="m0 p0" />
-                                <div class="d-flex {largeList ? "px20 py-2" : "p20"} flex-wrap acc_psec">
+                                <div class="d-flex {$AccountsInterface.objects.largeList ? "px20 py-2" : "p20"} flex-wrap acc_psec">
                                     {#if a.typeAccount == "rewardswallet"}
                                         <div class="d-flex flex-{$device.mobile ? "column" : "row"} justify-content-around w100 align-items-start">                                            
                                             <div class="d-flex flex-row justify-content-start {$device.mobile ? "w100" : "flex-2"}">
                                                 <div class="d-flex flex-row {$device.mobile ? "gap-x-1 w100 justify-content-between mt-2" : "gap-x-5 justify-content-start"}">
                                                     <div class="d-flex flex-column justify-content-start">
-                                                        <span class="{largeList ? "fs110" : "fs120"} mfs100">{a.investAPR}%</span>
+                                                        <span class="{$AccountsInterface.objects.largeList ? "fs110" : "fs120"} mfs100">{a.investAPR}%</span>
                                                         <span class="text-muted fs70 w100">Reward</span>
                                                     </div>
                                                     <div class="d-flex flex-column justify-content-start">
-                                                        <span class="{largeList ? "fs110" : "fs120"} mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
+                                                        <span class="{$AccountsInterface.objects.largeList ? "fs110" : "fs120"} mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
                                                         <span class="text-muted fs70 w100">Life-time Earnings</span>
                                                     </div>
                                                     <div class="d-flex flex-column justify-content-start">
-                                                        <span class="{largeList ? "fs110" : "fs120"} mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
+                                                        <span class="{$AccountsInterface.objects.largeList ? "fs110" : "fs120"} mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
                                                         <span class="text-muted fs70 w100">
                                                             Unpaid Earnings
                                                             {#if a.coins[0].investedUnpaidFiat > 0}
@@ -637,7 +630,7 @@
                                     class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex justify-content-center align-content-center gap-2"
                                     on:click={()=> !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false }
                                     >
-                                    <span>{!a.showSubAccounts ? "Show Sub Accounts" : "Hide Sub Accounts"}</span>
+                                    <span>{!a.showSubAccounts ? "Expand Wallets" : "Collapse Wallets"}</span>
                                     <!-- <SvgIcon icon="arrow-down" size={12} className={a.showSubAccounts ? "r180" : ""} /> -->
                                     </span>
                             </div>

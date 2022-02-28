@@ -32,6 +32,9 @@
       tooltip: {
         formatter: (value) => `${value}`,
       },
+      exportMenu: {
+          visible: false
+      },
       theme,
       // legend: {
       //     align: 'bottom',

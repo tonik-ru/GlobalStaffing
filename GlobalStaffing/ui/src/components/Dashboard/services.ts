@@ -15,6 +15,7 @@ const filterKey = accInfo['firstName'] + (accInfo['customerName'] ? accInfo['cus
 const AccountsMethods = {
     objects: {
         accounts: [],
+        largeList: false,
         availableAccTypes: [],
         availableAssets: [],
         accountsTotal: 0,
@@ -68,8 +69,12 @@ export class Accounts {
         const _AccountsInterface = get(AccountsInterface);
         _AccountsInterface.objects.accounts = accounts;
         _AccountsInterface.objects.accountsTotal = 0;
+
+        let countDashboardList = 0;
         for (let a of _AccountsInterface.objects.accounts) {
             a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
+
+            if (a.favorite) countDashboardList += 1;
 
             if (a.typeName) {
                 a["typeAccount"] = a.typeName.toLowerCase().replace(Regex.Space(),'').trim();
@@ -92,6 +97,12 @@ export class Accounts {
             }
             if (a.balanceFiat) {
                 _AccountsInterface.objects.accountsTotal += a.balanceFiat
+            }
+
+            if (countDashboardList > 10) {
+                _AccountsInterface.objects.largeList = true;
+            } else {
+                _AccountsInterface.objects.largeList = false;
             }
         }
         return _AccountsInterface.objects;
@@ -205,7 +216,18 @@ export class Transactions {
         let transactions = await this.getTransactions(wallet, days);
         updateAccounts.objects("detailsTransactions", {...transactions});
         return transactions;
-	}
+    }
+    
+    machineStats = async (appID: number, type: number = 2) => {
+        //type  None = 0 Hourly = 1 Daily = 2
+        const request = await fetch.POSTJSONSILENT("getNFTStats", {appID:appID, type:type });
+        if (request.ok) {
+            let machineStats = await request.json();
+            return machineStats
+        } else {
+            return false;
+        }
+    }
 }
 
 let gasObject = {

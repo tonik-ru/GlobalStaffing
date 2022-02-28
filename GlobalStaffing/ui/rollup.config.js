@@ -5,7 +5,7 @@ import resolve from '@rollup/plugin-node-resolve';
 import { terser } from 'rollup-plugin-terser';
 import sveltePreprocess from 'svelte-preprocess';
 import typescript from '@rollup/plugin-typescript';
-//import css from 'rollup-plugin-css-only';
+// import css from 'rollup-plugin-css-only';
 //import cleaner from 'rollup-plugin-cleaner';
 import del from 'rollup-plugin-delete';
 import postcss from 'rollup-plugin-postcss'
@@ -47,7 +47,10 @@ export default [{
         },
         plugins: [
             svelte({
-                preprocess: sveltePreprocess({ sourceMap: false}), //!production 
+                preprocess: sveltePreprocess({
+                    sourceMap: false
+                }), //!production 
+                
                 compilerOptions: {
                     // enable run-time checks when not in production
                     dev: !production,

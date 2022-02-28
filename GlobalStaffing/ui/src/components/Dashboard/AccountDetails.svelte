@@ -1,7 +1,7 @@
 <script lang="ts">
 
     import PageEmpty from '../modals/PageEmpty.svelte'
-    import {SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown} from '../../services/elements'
+    import {SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ChartsMinimal, Charts} from '../../services/elements'
     import {device,src} from '../../services/utilities/general'
     import {FormatString} from '../../services/utilities/format'
     import { createEventDispatcher, onMount } from 'svelte'; 
@@ -30,13 +30,17 @@
     }
 
     let walletAddress = data.address;
-    let activityDays = 30;
+    let activityDays = 10;
     let showingMore = false;
+    let activeMachines:any = "--";
 
-    onMount(()=> {
-        if (nfts) {
-            for (let nft of nfts) {
-                nft.expand = false;
+    let machineStats;
+    onMount(async ()=> {
+        if (nfts.length > 0) {
+            machineStats = await core.machineStats(data.appID);
+            if (machineStats) {
+                activeMachines = machineStats.LatestActiveMiners;
+                console.log(machineStats);
             }
         }
     })
@@ -53,23 +57,24 @@
     activity(walletAddress, activityDays)
 
 
-    const showDetails = node => {
-        // prevent toggle of row on some contents click cases
-        if ( node.target && node.target.nodeName == "BUTTON" || node.target.closest("button") || node.target.classList.contains("gsContextMenu") || node.target.closest(".gsContextMenu")) return;
+    // const showDetails = node => {
+    //     // prevent toggle of row on some contents click cases
+    //     if ( node.target && node.target.nodeName == "BUTTON" || node.target.closest("button") || node.target.classList.contains("gsContextMenu") || node.target.closest(".gsContextMenu")) return;
         
-        let row = node.currentTarget;
-        if (!row) return;
+    //     let row = node.currentTarget;
+    //     if (!row) return;
 
-        if (row.classList.contains("active")) {
-            row.classList.remove("active")
-        } else {
-            row.classList.add("active");
-        }
+    //     if (row.classList.contains("active")) {
+    //         row.classList.remove("active")
+    //     } else {
+    //         row.classList.add("active");
+    //     }
 
-    }
+    // }
 
     const expandAsset = (node,i) => {
-        if (node.target.nodeName == "BUTTON") return;
+        if ( node.target && node.target.nodeName == "BUTTON" || node.target.closest("button") || node.target.classList.contains("gsContextMenu") || node.target.closest(".gsContextMenu")) return;
+
         if (node.target.classList.contains("grid-column") || node.target.closest(".grid-column")) {
             let nft = nfts[i];
             if (!nft) return;
@@ -91,7 +96,7 @@
     data={data}
     width=850
     kind="crystal"
-    centerAlign={data.nfts && data.nfts.length > 0 ? false : true}
+    centerAlign={data.nfts && data.nfts.length > 2 ? false : true}
     hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
     {...$$restProps}
     on:close={()=> dispatch("close")}
@@ -162,26 +167,28 @@
 
         <!-- NFT COLLECTION -->
         {#if data && data.nfts && data.nfts.length > 0}
-            <div class="nftCollection mt-4 p-4 p-md-0">
-                <h6 class="mb-2">Assets Collection</h6>
+            <div class="nftCollection mt-4 p-4 p-md-0 mb-4">
+                <h6 class="mb-2">Mining Machines</h6>
 
                 <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
                     <Device type="desktop,tablet">
                         <div class="grid-header">
                             <div class="grid-column w15 nowrap">Type</div>
                             <div class="grid-column flex-2">Name</div>
-                            <div class="grid-column text-center">Ownership</div>
-                            <div class="grid-column text-center">QTY</div>
+                            <div class="grid-column text-center align-items-center justify-content-center">Ownership</div>
+                            <div class="grid-column text-center align-items-center justify-content-center">QTY</div>
+                            <div class="grid-column text-center align-items-center justify-content-center">Active Miners</div>
                             <div class="grid-column text-center"></div>
                             <div class="grid-column action"></div>
                         </div>
                     </Device>
                     {#each data.nfts as nft,i}
-                        <div class="grid-row flex-wrap" on:click={$device.desktop ? showDetails : undefined} class:c-p={$device.desktop} on:click={(el)=>expandAsset(el,i)}>
+                        <div class="grid-row flex-wrap" class:c-p={$device.desktop} on:click={(el)=>expandAsset(el,i)}>
                             <div class="grid-column align-items-center"><NFTType type={nft.nftType} /></div>
-                            <div class="grid-column flex-2 align-items-center">{nft.name}</div>
-                            <div class="grid-column align-items-center">{nft.ownershipPercent}%</div>
-                            <div class="grid-column align-items-center">{nft.assets.length}</div>
+                            <div class="grid-column flex-2 align-items-center justify-content-center">{nft.name}</div>
+                            <div class="grid-column align-items-center justify-content-center">{nft.ownershipPercent}%</div>
+                            <div class="grid-column align-items-center justify-content-center">{nft.assets.length}</div>
+                            <div class="grid-column align-items-center justify-content-center">{activeMachines}</div>
                             <div class="grid-column align-items-center">
                                 <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => window.open(nft.legalAgreementPDF, "_blank")} />
                             </div>
@@ -195,6 +202,22 @@
                             <div class="flex-break"></div>
                             {#if nfts && nfts[i] && nfts[i].expand}
                                 <div in:fly={{y:-50, duration:200}} class="nft_asset_w bg-default w100 b-r-b-r b-r-b-l bt-lightgrey p-3 d-flex flex-column w100 gap-2">
+                                    
+                                    {#if machineStats && machineStats.categories.length > 0}
+                                    <div class="bg-white ss b-r p-3 w100">
+                                        <div class="row g-3">
+                                            <div class="col col-12 col-md-6">
+                                                <Label text="Active Machines"/>
+                                                <Charts categories={machineStats.categories} series={machineStats.activeMinerData} title="Active Machines" />
+                                            </div>
+                                            <div class="col col-12 col-md-6">
+                                                <Label text="Hash Rate"/>
+                                                <Charts categories={machineStats.categories} series={machineStats.hashrateData} title="Hash Rate" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {/if}
+                                    
                                     {#each nft.assets as asset}
                                         <div class="nft_asset bg-white ss b-r d-flex flex-row gap-4 p-3 align-items-center">
                                             <Image src="{src}/content/icons/app/miner.png" />

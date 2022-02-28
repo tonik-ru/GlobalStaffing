@@ -380,7 +380,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function GetNFTStats(<FromBody> req As GetNFTStatsInput) As HttpResponseMessage
+    Public Function getNFTStats(<FromBody> req As GetNFTStatsInput) As HttpResponseMessage
         Return restAccounts.GetNFTStats(Request, req)
     End Function
 

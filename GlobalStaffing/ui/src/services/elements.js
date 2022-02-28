@@ -36,6 +36,8 @@ import SectionReveal from './../components/elements/SectionReveal.svelte';
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
 
+import Charts from './../components/elements/Charts.svelte';
+import ChartsMinimal from './../components/elements/ChartsMinimal.svelte';
 
 // HELPERS
 import Device from './../components/helpers/Device.svelte';
@@ -76,5 +78,7 @@ export {
     CustomValidator,
     Alert,
     Tip,
-    SectionReveal
+    SectionReveal,
+    Charts,
+    ChartsMinimal
 };

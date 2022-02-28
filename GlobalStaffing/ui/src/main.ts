@@ -37,7 +37,7 @@ const runApp = async () => {
 
     let _device = get(device);
     if (_device.desktop) {
-        await import('./services/tippy').then(res => {
+        await import('../public/tippy').then(res => {
            //console.log("tippy imported")
        });
     }

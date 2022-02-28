@@ -1,7 +1,7 @@
 <script type="ts">
     import { onMount } from 'svelte';
     import Components from '../services/listComponents';
-    import '../services/tippy';
+    import '../../public/tippy';
     import Header from './Header/Header.svelte';
 
     export let component = "";

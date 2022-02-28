@@ -267,6 +267,7 @@
     <Content Include="ui\ionic\src\assets\imgs\svelte_ionic_cap.png" />
     <Content Include="ui\ionic\src\assets\svelte_ionic_cap.png" />
     <Content Include="ui\public\index.html" />
+    <Content Include="ui\public\tippy.js" />
     <Content Include="ui\src\ContentTheme\1\altStyle-1.jpg" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-144x144.png" />
     <Content Include="ui\src\ContentTheme\1\favicon\android-icon-192x192.png" />
@@ -791,7 +792,6 @@
     <Content Include="ui\src\services\listComponents.js" />
     <Content Include="ui\src\services\loaders.js" />
     <Content Include="ui\src\services\misc\markUpdate.js" />
-    <Content Include="ui\src\services\tippy.js" />
     <Content Include="ui\src\services\utilities\execute.ts" />
     <Content Include="ui\src\services\utilities\fetch.ts" />
     <Content Include="ui\src\services\utilities\fingerprint.js" />
