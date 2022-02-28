@@ -23,8 +23,11 @@
     export let selectAll = undefined;
     export let onInput = undefined;
     export let ref = null;
+    export let disabled = false;
+    export let required = undefined;
     /* End element options */
 
+    if (disabled) required = false;
 
     // onDestroy(() => {
     //     value = "";
@@ -40,7 +43,7 @@
 
 </script>
 
-<div class="bbTextArea{className != "" ? " " + className : ""}">
+<div class="bbTextArea {className}">
     {#if label != ""}
     <Label text={label}/>
     {/if}
@@ -54,6 +57,8 @@
     bind:value="{value}"
     on:input={onInput || undefined}
     placeholder="{placeholder}"
+    aria-required={required}
+    aria-disabled={disabled || undefined}
     {...$$restProps}
     />
 </div>

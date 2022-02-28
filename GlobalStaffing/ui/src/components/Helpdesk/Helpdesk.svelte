@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import _ from '../../services/utilities/languages';
 	import Dropzone from "svelte-file-dropzone";
 	import {HelpdeskInterface, Helpdesk} from './services'
 	import ActivityLoader from '../loaders/ActivityLoader.svelte'
@@ -45,7 +46,7 @@
 
 <div class="container mainContainer">
 	<div class="row g-3 g-lg-4 g-xl-5 pb-5">
-		<div class="col col-12">
+		<div id="sup_ticket" class="col col-12">
 
 			{#if !newTicket}
 				{#if loadingTickets}
@@ -111,10 +112,13 @@
 				{/each}
 				</ol>
 			{/if}
-
-
-				<Button text="Open support ticket" />
-				<Button text="Cancel" kind={"outline-dark"} onClick={switchNewTicket}/>
+				<Button
+				size="lg"
+				text="Submit a ticket"
+				validate="sup_ticket"
+				on:submit={()=>core.submitTicket()}
+				/>
+				<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>alert("close")} />
 			{/if}
 
 		</div>

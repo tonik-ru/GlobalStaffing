@@ -1640,6 +1640,8 @@
     <Content Include="ui\ionic\src\components\Header\Notifications.svelte" />
     <Content Include="ui\ionic\src\pages\_layout.svelte" />
     <Content Include="ui\src\components\Settings\ApprovalsNew.svelte" />
+    <Content Include="ui\src\components\elements\Charts.svelte" />
+    <Content Include="ui\src\components\elements\ChartsMinimal.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

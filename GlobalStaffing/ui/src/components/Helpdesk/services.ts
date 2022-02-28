@@ -40,8 +40,9 @@ export class Helpdesk {
 
     submitTicket = async (id?) => {
         const _HelpdeskInterface = get(HelpdeskInterface);
-        const ticketID = id ? id : -1;
-        const response = await fetch.POSTJSON("addTicket", {id:ticketID});
+		const ticketID = id ? id : -1;
+		alert("submit")
+       // const response = await fetch.POSTJSON("addTicket", {id:ticketID});
     }
 
 	handleFilesSelect = async (event) => {

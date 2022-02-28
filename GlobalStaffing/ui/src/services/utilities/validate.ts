@@ -61,6 +61,12 @@ export function Validate(parent) {
                                 }
                             }
                         }
+                    } else if (elParentClass.contains("bbTextArea") && !el["ariaDisabled"]) { // TEXTAREA
+                        if (!el["value"]) {
+                            el.classList.add("error");
+                            valid = false;
+                            continue;
+                        }
                     } else if (elParentClass.contains("bbDD") && !el["ariaDisabled"]) { // DROPDOWN
                         if (!el["ariaSelected"] || el["ariaSelected"] == "false") {
                             el.classList.add("error");
