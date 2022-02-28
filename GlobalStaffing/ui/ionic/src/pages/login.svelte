@@ -1,5 +1,5 @@
 <script>
-  import Login from '../components/Login/Login.svelte';
+  import Login from '../../../src/components/Login/Login.svelte';
 </script>
 
 <Login />
