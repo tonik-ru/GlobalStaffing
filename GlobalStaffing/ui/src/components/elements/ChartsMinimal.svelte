@@ -7,7 +7,7 @@
     export let series = [];
     export let size:string = "tiny"; 
     export let className:string = ""; 
-    export let width:number = 100;
+    export let width:number = 80;
     export let height:number = 70;
     export let showPoint:boolean = false;
     export let showLine:boolean = true;
@@ -86,7 +86,7 @@
     });
 </script>
 
-<div bind:this={ref} class="bbChartsMin {size} {className}" style="width:100px;height:{height}px;" />
+<div bind:this={ref} class="bbChartsMin {size} {className}" style="width:{width}px;height:{height}px;" />
 
 <style>
     .bbChartsMin { position: relative;}
