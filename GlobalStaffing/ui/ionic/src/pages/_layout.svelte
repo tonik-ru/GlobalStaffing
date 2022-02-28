@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Header from '../components/Header/Header.svelte';
+  import Header from '../../../src/components/Header/Header.svelte';
 
 </script>
 
