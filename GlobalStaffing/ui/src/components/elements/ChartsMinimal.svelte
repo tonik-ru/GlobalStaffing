@@ -49,7 +49,11 @@
                 offset: 0
             },
             chartPadding: chartPadding,
-            low: 0
+            low: 0,
+            lineSmooth: Chartist.Interpolation.simple({
+                divisor: 2,
+                fillHoles: false
+            })
         };
 
         var responsiveOptions = [
