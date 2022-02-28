@@ -12,7 +12,7 @@
             <div class="nft d-flex align-items-center justify-content-center">
                 <SvgIcon icon="server" size={16}/>
             </div>
-            <span class="nowrap fs90">ASIC Miner</span>
+            <span class="nowrap fs80">ASIC Miner</span>
         </span>
     {/if}
 </span>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, WalletAddress } from '../../services/elements'
+	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, ChartsMinimal } from '../../services/elements'
 	import {FormatString} from '../../services/utilities/format';
     import { device } from '../../services/utilities/general'
     import {AccountsInterface} from './services'
@@ -502,6 +502,11 @@
 
                                 <!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
                                 <div class="d-flex acc_tr flex-row gap-{!dashSettings ? "3" : "2"} align-self-stretch align-items-center">
+                                    
+                                    <!-- {#if a.nftStore}
+                                        <ChartsMinimal height={100} />
+                                    {/if} -->
+
                                     <div class="d-flex flex-column align-items-end flex-wrap acc_balance gap-1 ms-auto nowrap text-end">
                                         <span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={dashSettings} class:fs110={$AccountsInterface.objects.largeList && !dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
                                         {#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != "USDC" && a.coins[0].coinCode != "USDT"}
@@ -589,7 +594,7 @@
                                     <div class="d-flex w100 flex-column gap-2">
                                         {#each a.subAccounts as sub, i}
                                             <div
-                                                class="d-flex bg-white ss br-100 p-1 ps-2 w100 align-items-center justify-content-between c-p"
+                                                class="mw_i d-flex bg-white ss br-100 p-1 ps-2 w100 align-items-center justify-content-between c-p"
                                                 transition:fly="{{duration:160 + (i > 5 ? 250 : i*50) , y: -25}}"
                                                 on:click={(el)=>accountClick(el,sub)}
                                                 >
@@ -712,12 +717,14 @@
     @media (min-width: 768px) {
         .mw_wrp:not(.active) {transition:all 0.2s ease;}
         .mw_wrp:not(.active):hover {padding-top:9px; }
-        .mw_wrp:hover .mw_exp {color:var(--bba-primary); }
+        .mw_exp:hover {color:var(--bba-primary); }
     }
     /* DESKTOP */
     @media (min-width: 992px) {
         .dash_hdr_w {min-height:50px;}
         .acc_name {margin-top: 2px;}
+
+        .account_w:hover, .mw_i:hover {background: #F9F9FB !important;}
     }
 
     /* MOBILE ONLY */

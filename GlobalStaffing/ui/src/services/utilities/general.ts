@@ -3,6 +3,7 @@ import { get } from 'svelte/store'
 
 export const Selectors = {
     bbInput: ".bbInput > input",
+    bbTextArea: ".bbTextArea > textarea",
     bbDD: ".bbDD > .gsContextMenu",
     bbToggle: ".bbToggle",
     bbToggleGroup: ".bbToggleGroup",

@@ -6,11 +6,28 @@ import { UpdateStore } from '../../services/utilities/stores'
 const updateStore = new UpdateStore;
 
 const HelpdeskMethods = {
+	ticket: {
+		id: -1,
+		summary: "",
+		category: 1,
+		addonData: {
+			uid: 0,
+			cid: 0,
+			username: "",
+			customerName: "",
+			kycApproved: true,
+			escrow: 0,
+			isMasterUser: false,
+			transactionID: 0,
+			walletID:0
+		}
+	},
     states: {
         loadingTickets: false
     },
     objects: {
-        tickets : [],
+		tickets: [],
+		boards: [],
         modal : undefined,
         ticketAttachment: undefined
     }
@@ -22,27 +39,39 @@ export class Helpdesk {
     loadTickets = async () => {
         const _HelpdeskInterface = get(HelpdeskInterface);
         const response = await fetch.POSTJSONSILENT("gettickets", {});
-        const boards = await fetch.POSTJSONSILENT("GetTicketBoards", {});
+        const boards = await fetch.POSTJSONSILENT("getTicketBoards", {});
         if (response.ok) {
             let tickets = await response.json();
-            console.log(tickets);
-                
-            updateStore.store = HelpdeskInterface;
-            updateStore.object = "objects";
-            updateStore.key = "tickets";
-            updateStore.value = tickets;
-            updateStore.update();
+			console.log(tickets);
+			updateStore.store = HelpdeskInterface;
+			updateStore.object = "objects";
+			updateStore.key = "tickets";
+			updateStore.value = tickets == null ? [] : tickets;
+			updateStore.update();
         }
-        if (boards.ok) {
-            console.log(await boards.json())
-        }
+		if (boards.ok) {
+			let _boards = await boards.json();
+			console.log(_boards)
+			updateStore.store = HelpdeskInterface;
+			updateStore.object = "objects";
+			updateStore.key = "boards";
+			updateStore.value = _boards;
+			updateStore.update();
+		}
     }
 
     submitTicket = async (id?) => {
-        const _HelpdeskInterface = get(HelpdeskInterface);
-		const ticketID = id ? id : -1;
-		alert("submit")
-       // const response = await fetch.POSTJSON("addTicket", {id:ticketID});
+		const _HelpdeskInterface = get(HelpdeskInterface);
+		let addonData = _HelpdeskInterface.ticket.addonData;
+		let addonDataString = JSON.stringify(addonData, null, '\t');
+		addonDataString = addonDataString.replace(/[{}]/g, '');
+		addonDataString = addonDataString.replace(/\s\s+/g, ' ');
+
+		 _HelpdeskInterface.ticket.summary += "\n\n" + addonDataString.trim()
+		console.log();
+		
+
+      	const response = await fetch.POSTJSON("addTicket", _HelpdeskInterface.ticket);
     }
 
 	handleFilesSelect = async (event) => {
@@ -99,5 +128,13 @@ export class Helpdesk {
 
 
 		HelpdeskInterface.update(value => value = _HelpdeskInterface);
-    }
+	}
+	
+	cancelCreate = () => {
+		const _HelpdeskInterface = get(HelpdeskInterface);
+		const _HelpdeskMethods = clone(HelpdeskMethods);
+		updateStore.store = HelpdeskInterface;
+		updateStore.value = _HelpdeskMethods;
+		updateStore.update();
+	}
 }

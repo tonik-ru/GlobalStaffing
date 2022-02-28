@@ -15,6 +15,7 @@ export function Validate(parent) {
                 if (!el["ariaRequired"]) continue;
                 let elParent = el.parentElement;
                 let elParentClass;
+                
                 if (elParent) {
                     elParentClass = elParent.classList;
                     

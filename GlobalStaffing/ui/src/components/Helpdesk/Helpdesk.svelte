@@ -18,24 +18,25 @@
 		loadingTickets = false;
 	});
 
-	const submitTicket = async (id) => {
-		await core.submitTicket(id)
-	};
-
 	let newTicket = false;
 
-	const categoryItems = [
-		{text: "Data", value: "Data", selected: true},
-		{text: "Test category", value: "Test Category"},
-		{text: "Test category 2", value: "Test Category 2"}
-	];
+	// const categoryItems = [
+	// 	{text: "Transaction Issue", value: "Data", selected: true},
+	// 	{text: "Test category", value: "Test Category"},
+	// 	{text: "Test category 2", value: "Test Category 2"}
+	// ];
 
 	const switchNewTicket = () => newTicket = !newTicket;
+
+	const handleClose = () => {
+		core.cancelCreate();
+		newTicket = false;
+	}
 
 </script>
 
 
-<PageTitle title="Helpdesk">
+<PageTitle title={newTicket ? "New Ticket" : "Help desk" }>
 	<svelte:fragment slot="button">
 		{#if !newTicket}
 			<Button text="Open New Tickets" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={switchNewTicket}/>
@@ -73,18 +74,19 @@
 							<Button text="Submit" onClick={()=>core.submitTicket(ticket.id)} />
 						{/each}
 					</div>
-				{:else if $HelpdeskInterface.objects.tickets == null}
+				{:else if $HelpdeskInterface.objects.tickets.length == 0}
 				<MissingData title="You have no tickets" buttonText="Open New Ticket" onClick={switchNewTicket} />
 				{/if}
 			{:else}
 				<!-- new ticket -->
-				<h3>Open support ticket</h3>
 				<Dropdown 
+					bind:selectedValue={$HelpdeskInterface.ticket.category}
 				  label={"Issue category"} 
-				  items={categoryItems}
+				  items={$HelpdeskInterface.objects.boards[0].tasks}
+				  itemsConstructor="text:Value,value:ID"
 				  className={"mb-3"}
 				/>
-				<TextArea label="Describe the problem in detail" className={"mb-3"} />
+				<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={"mb-3"} />
 				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={e=>core.handleFilesSelect(e)}>
 					<div class="p-2 d-flex gap-2 align-items-center ns ni">
 						<SvgIcon icon="upload" className="text-default" size="sm" />
@@ -118,7 +120,7 @@
 				validate="sup_ticket"
 				on:submit={()=>core.submitTicket()}
 				/>
-				<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>alert("close")} />
+				<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={handleClose} />
 			{/if}
 
 		</div>

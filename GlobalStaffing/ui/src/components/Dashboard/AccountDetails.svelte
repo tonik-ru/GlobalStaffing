@@ -30,18 +30,21 @@
     }
 
     let walletAddress = data.address;
-    let activityDays = 10;
+    let activityDays = 3;
     let showingMore = false;
     let activeMachines:any = "--";
 
     let machineStats;
+    let machineStatsProcessing = false;
     onMount(async ()=> {
         if (nfts.length > 0) {
+            machineStatsProcessing = true;
             machineStats = await core.machineStats(data.appID);
             if (machineStats) {
                 activeMachines = machineStats.LatestActiveMiners;
                 console.log(machineStats);
             }
+            machineStatsProcessing = false;
         }
     })
 
@@ -96,7 +99,7 @@
     data={data}
     width=850
     kind="crystal"
-    centerAlign={data.nfts && data.nfts.length > 2 ? false : true}
+    centerAlign={data.nfts && data.nfts.length > 0 ? false : true}
     hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
     {...$$restProps}
     on:close={()=> dispatch("close")}
@@ -168,7 +171,25 @@
         <!-- NFT COLLECTION -->
         {#if data && data.nfts && data.nfts.length > 0}
             <div class="nftCollection mt-4 p-4 p-md-0 mb-4">
-                <h6 class="mb-2">Mining Machines</h6>
+                <h6 class="mb-4">Mining Machines</h6>
+
+                <div class="bg-white ss b-r p-3 w100 mb-4">
+                    {#if machineStatsProcessing}
+                        <ActivityLoader height="170" />
+                    {/if}
+                    {#if machineStats && machineStats.categories.length > 0}
+                        <div class="row g-3">
+                            <div class="col col-12 col-md-6">
+                                <Label text="Active Machines"/>
+                                <Charts categories={machineStats.categories} series={machineStats.activeMinerData} height={250} title="Active Machines" />
+                            </div>
+                            <div class="col col-12 col-md-6">
+                                <Label text="Hash Rate"/>
+                                <Charts categories={machineStats.categories} series={machineStats.hashrateData} height={250} title="Hash Rate" />
+                            </div>
+                        </div>
+                    {/if}
+                </div>
 
                 <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
                     <Device type="desktop,tablet">
@@ -185,7 +206,7 @@
                     {#each data.nfts as nft,i}
                         <div class="grid-row flex-wrap" class:c-p={$device.desktop} on:click={(el)=>expandAsset(el,i)}>
                             <div class="grid-column align-items-center"><NFTType type={nft.nftType} /></div>
-                            <div class="grid-column flex-2 align-items-center justify-content-center">{nft.name}</div>
+                            <div class="grid-column flex-2 align-items-center justify-content-center fs90">{nft.name}</div>
                             <div class="grid-column align-items-center justify-content-center">{nft.ownershipPercent}%</div>
                             <div class="grid-column align-items-center justify-content-center">{nft.assets.length}</div>
                             <div class="grid-column align-items-center justify-content-center">{activeMachines}</div>
@@ -200,24 +221,10 @@
                             </div>
 
                             <div class="flex-break"></div>
+                            
                             {#if nfts && nfts[i] && nfts[i].expand}
                                 <div in:fly={{y:-50, duration:200}} class="nft_asset_w bg-default w100 b-r-b-r b-r-b-l bt-lightgrey p-3 d-flex flex-column w100 gap-2">
-                                    
-                                    {#if machineStats && machineStats.categories.length > 0}
-                                    <div class="bg-white ss b-r p-3 w100">
-                                        <div class="row g-3">
-                                            <div class="col col-12 col-md-6">
-                                                <Label text="Active Machines"/>
-                                                <Charts categories={machineStats.categories} series={machineStats.activeMinerData} title="Active Machines" />
-                                            </div>
-                                            <div class="col col-12 col-md-6">
-                                                <Label text="Hash Rate"/>
-                                                <Charts categories={machineStats.categories} series={machineStats.hashrateData} title="Hash Rate" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {/if}
-                                    
+
                                     {#each nft.assets as asset}
                                         <div class="nft_asset bg-white ss b-r d-flex flex-row gap-4 p-3 align-items-center">
                                             <Image src="{src}/content/icons/app/miner.png" />
