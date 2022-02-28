@@ -36,7 +36,7 @@ Public Class restTransactions
             DS.Relations.Add(New DataRelation("Items", DS.Tables("Invoice").Columns("id"), DS.Tables("Item").Columns("invoiceID")))
             DS.Relations.Add(New DataRelation("Methods", DS.Tables("Invoice").Columns("id"), DS.Tables("Method").Columns("invoiceID")))
             DS.Relations.Add(New DataRelation("Payments", DS.Tables("Invoice").Columns("id"), DS.Tables("Payment").Columns("externalPrivateInvoiceID")))
-            DS.Relations.Add(New DataRelation("Customer", DS.Tables("Customer").Columns("id"), DS.Tables("Invoice").Columns("customerID")))
+            DS.Relations.Add(New DataRelation("Customer", DS.Tables("Customer").Columns("id"), DS.Tables("Invoice").Columns("toCustomerID")))
         Catch ex As Exception
             Throw New Exception("error processing - " & DB.ConvertToString("spGetInvoiceForPayment", params.ToArray), ex)
         End Try

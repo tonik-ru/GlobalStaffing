@@ -34,6 +34,10 @@ Public Class restTickets
             Try
                 Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/GetTicketServiceBoards", "")
                 DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
+
+                'relationships were lost :(
+                DS.Relations.Add(New DataRelation("Tasks", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("serviceBoardID")))
+                DS.Relations.Add(New DataRelation("Users", DS.Tables(0).Columns("id"), DS.Tables(2).Columns("serviceBoardID")))
             Catch ex As WebException
                 Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
                 Throw New Exception(errText)
