@@ -2,6 +2,7 @@
 Imports System.Data.SqlClient
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
 
@@ -770,6 +771,12 @@ Public Class BBTransactionProcessor
         End Try
     End Function
 
+    Private Async Function GetFeeDetails(id As Integer) As Task(Of List(Of ExchangeFeeAmount))
+        Dim pl = ParametersList.Create("@transactionID", id)
+        Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactionFeeDetails", pl.ToArray())
+        Return ds.Tables(1).Select().Select(Function(x) New ExchangeFeeAmount(x)).ToList()
+    End Function
+
     Protected Async Function AccountingTransferCompleteImp() As Task
         Dim ars = ServiceFactory.GetAccountingRegisterService()
         Dim cs = ServiceFactory.GetCoinService()
@@ -909,7 +916,39 @@ Public Class BBTransactionProcessor
             End If
         End If
 
-        If td.GasFiat > 0 Then
+        Dim gasFeeFiat As Decimal = 0
+        If T.toAddress.ToLower().Contains("card:") Then
+            Dim feeDetails = Await GetFeeDetails(T.id)
+            Dim gasFee = feeDetails.FirstOrDefault(Function(x) x.TypeId = eExchangeFeeType.Network)
+            If gasFee IsNot Nothing Then
+                Dim ar6 = New AccountingRegisterItem With
+                {
+                    .RecorderType = eDocumentType.Transaction,
+                    .RecorderId = T.id,
+                    .AccountIdDt = aps.GetByCode("8").Id,
+                    .AccountIdCt = aps.GetByCode("7").Id,
+                    .CustomerIdDt = T.CustomerID,
+                    .CustomerIdCt = Nothing,
+                    .AmountFiat = gasFee.Amount,
+                    .CoinIdDt = Nothing,
+                    .CoinIdCt = Nothing,
+                    .AmountCoinDt = 0,
+                    .AmountCoinCt = 0,
+                    .WalletTypeDt = Nothing,
+                    .WalletIdDt = Nothing,
+                    .WalletAddressDt = Nothing,
+                    .WalletTypeCt = Nothing,
+                    .WalletIdCt = Nothing,
+                    .WalletAddressCt = Nothing,
+                    .TransferReason = eTransferReason.Gas,
+                    .Comment = "AccountingTransferCompleteImp"
+                }
+                docMovements.Add(ar6)
+                gasFeeFiat = gasFee.Amount
+            End If
+        End If
+
+        If td IsNot Nothing AndAlso td.GasFiat > 0 AndAlso gasFeeFiat = 0 Then
             Dim ar4 = New AccountingRegisterItem With
             {
                 .RecorderType = eDocumentType.Transaction,
@@ -932,9 +971,8 @@ Public Class BBTransactionProcessor
                 .TransferReason = eTransferReason.Gas,
                 .Comment = "AccountingTransferCompleteImp"
             }
-            'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar4).ConfigureAwait(False)
             docMovements.Add(ar4)
-
+            gasFeeFiat = td.GasFiat
         End If
 
         ' TODO: filedFee should be here
@@ -946,7 +984,7 @@ Public Class BBTransactionProcessor
             .AccountIdCt = aps.GetByCode("8").Id,
             .CustomerIdDt = T.CustomerID,
             .CustomerIdCt = T.CustomerID,
-            .AmountFiat = aF + td.GasFiat,
+            .AmountFiat = aF + gasFeeFiat,
             .CoinIdDt = Nothing,
             .CoinIdCt = Nothing,
             .AmountCoinDt = 0,
