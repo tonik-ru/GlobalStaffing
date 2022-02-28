@@ -503,9 +503,11 @@
                                 <!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
                                 <div class="d-flex acc_tr flex-row gap-{!dashSettings ? "3" : "2"} align-self-stretch align-items-center">
                                     
-                                    <!-- {#if a.nftStore}
-                                        <ChartsMinimal height={100} />
-                                    {/if} -->
+                                    {#if a.nftStore && $AccountsInterface.objects.miners.machineDailyStats && !dashSettings && $device.desktop}
+                                        <div class="me-2" in:fly="{{duration:250, y: 20}}">
+                                            <ChartsMinimal categories={$AccountsInterface.objects.miners.machineDailyStats.categories} series={$AccountsInterface.objects.miners.machineDailyStats.activeMinerData} height={40} />
+                                        </div>
+                                    {/if}
 
                                     <div class="d-flex flex-column align-items-end flex-wrap acc_balance gap-1 ms-auto nowrap text-end">
                                         <span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={dashSettings} class:fs110={$AccountsInterface.objects.largeList && !dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
@@ -671,7 +673,7 @@
     .type-nft .acc_i_c, .type-apiconnector .acc_i_c {background-color:#FFDA44;}
     .type-bankconnector .acc_i_c {background-color:#0d64d6;}
     .type-debitcard .acc_i_c {background-color:#031327;}
-    :global(.type-nft svg), :global(.type-apiconnector svg), :global(.type-bankconnector svg), :global(.type-debitcard svg) { max-height:15px !important;}
+    :global(.type-nft .acc_i_c svg), :global(.type-apiconnector .acc_i_c svg), :global(.type-bankconnector svg), :global(.type-debitcard .acc_i_c svg) { max-height:15px !important;}
     
     /* .acc_name { color:#4471dc; }
     .type-rewardswallet .acc_name { color:#aa62ed; } */
@@ -725,6 +727,7 @@
         .acc_name {margin-top: 2px;}
 
         .account_w:hover, .mw_i:hover {background: #F9F9FB !important;}
+        :global(.account_w:hover .bbChartsMin:before) {    background: linear-gradient(0deg, #F9F9FB 10%, rgba(255,255,255,0)) !important;}
     }
 
     /* MOBILE ONLY */

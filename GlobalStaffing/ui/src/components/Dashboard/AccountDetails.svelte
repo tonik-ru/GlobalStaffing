@@ -173,11 +173,11 @@
             <div class="nftCollection mt-4 p-4 p-md-0 mb-4">
                 <h6 class="mb-4">Mining Machines</h6>
 
-                <div class="bg-white ss b-r p-3 w100 mb-4">
-                    {#if machineStatsProcessing}
-                        <ActivityLoader height="170" />
-                    {/if}
-                    {#if machineStats && machineStats.categories.length > 0}
+                {#if machineStatsProcessing}
+                <ActivityLoader height="170" />
+                {/if}
+                {#if machineStats && machineStats.categories.length > 0}
+                    <div class="bg-white ss b-r p-3 w100 mb-4">
                         <div class="row g-3">
                             <div class="col col-12 col-md-6">
                                 <Label text="Active Machines"/>
@@ -188,8 +188,8 @@
                                 <Charts categories={machineStats.categories} series={machineStats.hashrateData} height={250} title="Hash Rate" />
                             </div>
                         </div>
-                    {/if}
-                </div>
+                    </div>
+                {/if}
 
                 <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
                     <Device type="desktop,tablet">

@@ -21,6 +21,11 @@ const AccountsMethods = {
         accountsTotal: 0,
         details: false,
         detailsData: undefined,
+        miners: {
+            machinesAppID : 0,
+            machineDailyStats : undefined,
+            MDSCheckDate : "",
+        },
         transactions: {
             processed : false,
             recent: [],
@@ -63,6 +68,11 @@ export class Accounts {
         updateStore.value = d;
         updateStore.update();
         console.log(d.accounts); 
+
+        if (d.miners.machinesAppID) {
+            let transactions = new Transactions;
+            await transactions.machineStatsDashboard(d.miners.machinesAppID);
+        }
     }
 
     processAccounts = (accounts) => {
@@ -82,7 +92,8 @@ export class Accounts {
                     _AccountsInterface.objects.availableAccTypes.push(a["typeAccount"])
                 }
                 if (a.nftStore) {
-                    a.typeName = "Storage Account"
+                    a.typeName = "Mining Machines";
+                    _AccountsInterface.objects.miners.machinesAppID = a.appID;
                 }
                 if (a["typeAccount"] != "apiconnector"  && a.coins && a.coins.length > 0) {
                     for (let c of a.coins) {
@@ -226,6 +237,18 @@ export class Transactions {
             return machineStats
         } else {
             return false;
+        }
+    }
+
+    machineStatsDashboard = async (appID: number) => {
+        const _AccountsInterface = get(AccountsInterface);
+
+        let machineStats = undefined;
+        if (!_AccountsInterface.objects.miners.MDSCheckDate) {
+            machineStats = await this.machineStats(appID, 2);
+            _AccountsInterface.objects.miners.machineDailyStats = machineStats;
+            _AccountsInterface.objects.miners.MDSCheckDate = new Date().toUTCString();
+            updateAccounts.objects("", _AccountsInterface.objects);
         }
     }
 }

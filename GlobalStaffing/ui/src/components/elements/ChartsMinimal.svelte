@@ -3,7 +3,8 @@
     import "chartist/dist/chartist.min.css"
     import { onMount } from "svelte";
 
-    export let data = [];
+    export let categories = [];
+    export let series = [];
     export let size:string = "tiny"; 
     export let className:string = ""; 
     export let width:number = 100;
@@ -22,10 +23,10 @@
         let el = ref;
 
         var data = {
-            labels: ["1", "2", "3", "4", "5", "6"],
+            labels: categories,
             series: [
             {
-                data: [1, 2, 3, 5, 8, 13],
+                data: series,
             },
             ],
         };
@@ -35,6 +36,7 @@
             showLine: showLine,
             showArea: showArea,
             fullWidth: true,
+            fullHeight: true,
             showLabel: showLabel,
             axisX: {
                 showGrid: showGrid,
@@ -80,13 +82,15 @@
     });
 </script>
 
-<div bind:this={ref} class="bbChartsMin {size} {className}" style="width:100px;height:70px;" />
+<div bind:this={ref} class="bbChartsMin {size} {className}" style="width:100px;height:{height}px;" />
 
 <style>
-    .bbChartsMin.tiny {position: relative;}
+    .bbChartsMin { position: relative;}
     .bbChartsMin.tiny:before {content:""; position: absolute; bottom:0; left:0; width:100%; height:22px; background:linear-gradient(0deg, rgba(255,255,255,1) 10%, rgba(255,255,255,0) 100%); z-index:10;}
-    :global(.bbChartsMin.tiny svg) {width:100%; height:100%;}
+    :global(.bbChartsMin svg) {width:100%; height:100%;}
     :global(.bbChartsMin.tiny svg .ct-line) {stroke-width: 1px !important;}
     :global(.bbChartsMin.tiny svg .ct-point) {stroke-width: 4px !important;}
-
+    :global(.ct-chart-line) {display:table !important; vertical-align:middle;}
+    :global(.ct-series-a .ct-area, .ct-series-a .ct-slice-donut-solid, .ct-series-a .ct-slice-pie) {fill:var(--bba-primary)}
+    :global(.ct-series-a .ct-bar, .ct-series-a .ct-line, .ct-series-a .ct-point, .ct-series-a .ct-slice-donut) {stroke:var(--bba-primary)}
 </style>
