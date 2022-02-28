@@ -174,7 +174,16 @@
                 <h6 class="mb-4">Mining Machines</h6>
 
                 {#if machineStatsProcessing}
-                <ActivityLoader height="170" />
+                    <div class="bg-white ss b-r p-3 w100 mb-4">
+                        <div class="row g-3">
+                            <div class="col col-12 col-md-6">
+                                <ActivityLoader height="170" />
+                            </div>
+                            <div class="col col-12 col-md-6">
+                                <ActivityLoader height="170" />
+                            </div>
+                        </div>
+                    </div>
                 {/if}
                 {#if machineStats && machineStats.categories.length > 0}
                     <div class="bg-white ss b-r p-3 w100 mb-4">
