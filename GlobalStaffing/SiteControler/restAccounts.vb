@@ -32,7 +32,7 @@ Public Class restAccounts
         Dim prevOrder As Integer = 0
 
         With SessionBasket.CurrentVisitor.ActiveCustomer
-            Dim list As List(Of Account) = .Accounts.ToList
+            Dim list As List(Of Account) = .Accounts.Where(Function(x) x.subAccount = False).ToList
             For counter As Integer = 0 To req.IDs.Count - 1
                 Dim W As Account = list(counter)
                 If W.ID <> req.IDs(counter) Then
