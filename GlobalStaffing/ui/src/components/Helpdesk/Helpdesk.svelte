@@ -54,6 +54,7 @@
 					<ActivityLoader />
 				{:else if $HelpdeskInterface.objects.tickets && $HelpdeskInterface.objects.tickets.length > 0}
 					<div class="tickets d-flex flex-column gap-4">
+						<h6 class="mb-3">My Tickets</h6>
 						{#each $HelpdeskInterface.objects.tickets as ticket}
 							<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-2" data-ticket={ticket.id}>
 								<div class="d-flex flex-column flex-1">
@@ -70,8 +71,8 @@
 								</div>
 								<SvgIcon icon="arrow-right" />
 							</div>
-							<TextArea label="Write a response" />
-							<Button text="Submit" onClick={()=>core.submitTicket(ticket.id)} />
+							<!-- <TextArea label="Write a response" />
+							<Button text="Submit" onClick={()=>core.submitTicket(ticket.id)} /> -->
 						{/each}
 					</div>
 				{:else if $HelpdeskInterface.objects.tickets.length == 0}

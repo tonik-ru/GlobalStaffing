@@ -16,6 +16,7 @@
   export let shortenMobile = true;
   export let tiny = false;
   
+  let ref;
   let copied = false;
   let walletAddress = address;
   if (shorten || (shortenMobile && $device.mobile)) {
@@ -43,6 +44,7 @@ const showEnd = el => {
 } 
 
 const handleCopy = () => {
+    let minW = ref.
     copied = true;
     setTimeout(()=>{
         copied = false;
@@ -50,13 +52,13 @@ const handleCopy = () => {
 }
 </script>
 
-<div class="bbWA c-p {className}" class:active={copied} on:click|preventDefault|stopPropagation={handleCopy}>
+<div bind:this={ref} class="bbWA c-p {className}" class:active={copied} on:click|preventDefault|stopPropagation={handleCopy}>
   <div class="d-flex flex-row justify-content-start align-items-center gap-2">
     <div class="fs90">
         {#if !copied}
             {walletAddress}
         {:else}
-        <span class="width:100%; text-align:center;">Copied to Clipboard</span>
+        <span class="width:100%; text-align:center;">Address Copied</span>
         {/if}
     </div>
     <!-- {#if !showFull} 

@@ -163,18 +163,18 @@ Public Class restTickets
                                         .BoardID = ticket.boardID,
                                         .TaskID = ticket.taskID,
                                         .StatusID = 1,
-                                        .PriorityID = ticket.prioirtyID,
+                                        .PriorityID = ticket.prioirtyID, ' 3 medium 1-5 (1 is critical)
                                         .ProjectID = sceProjectID,
                                         .SourceID = 1,
                                         .Attachments = ticket.attachments.Select(Function(x) New sceAttachment With {.id = x.id,
                                                                                                                          .filename = x.filename,
                                                                                                                          .name = x.name,
                                                                                                                          .notes = x.notes,
-                                                                                                                         .data = x.data}).ToArray,
+                                                                                                                         .data = x.data}).ToArray, ' send a blob
                                         .Notes = ticket.notes.Select(Function(x) New sceTicketNote With {.id = x.id,
                                                                                                              .note = x.note,
                                                                                                              .subject = x.subject,
-                                                                                                             .type = 3,
+                                                                                                             .type = 3, ' type 2 = private note '1 = private, 3 = conversation message (note)
                                                                                                              .TaskID = 0}).ToArray
                                         }
 

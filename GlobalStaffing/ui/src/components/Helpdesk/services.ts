@@ -11,8 +11,14 @@ const HelpdeskMethods = {
 		summary: "",
 		BoardID: 1,
 		TaskID: 1,
-		PriorityID: 1,
-		notes: [],
+		PriorityID: 3,
+		notes: [
+			{
+				note: "",
+				subject: "",
+				type: 3 // message type
+			}
+		],
 		addonData: {
 			uid: 0,
 			cid: 0,
@@ -70,11 +76,15 @@ export class Helpdesk {
 		addonDataString = addonDataString.replace(/[{}]/g, '');
 		addonDataString = addonDataString.replace(/\s\s+/g, ' ');
 
-		 _HelpdeskInterface.ticket.summary += "\n\n" + addonDataString.trim()
-		console.log();
+		_HelpdeskInterface.ticket.notes[0].note = addonDataString.trim();
+		_HelpdeskInterface.ticket.notes[0].subject = "Customer Information";
+		_HelpdeskInterface.ticket.notes[0].type = 2 // private note only admin sees
+		
 		
 
-      	const response = await fetch.POSTJSON("addTicket", _HelpdeskInterface.ticket);
+		const response = await fetch.POSTJSON("addTicket", _HelpdeskInterface.ticket);
+		
+		//returns ticketID
     }
 
 	handleFilesSelect = async (event) => {
@@ -137,7 +147,8 @@ export class Helpdesk {
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		const _HelpdeskMethods = clone(HelpdeskMethods);
 		updateStore.store = HelpdeskInterface;
-		updateStore.value = _HelpdeskMethods;
+		updateStore.object = "ticket";
+		updateStore.value = _HelpdeskMethods.ticket;
 		updateStore.update();
 	}
 }

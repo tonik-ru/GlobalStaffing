@@ -10,10 +10,13 @@
 	import { quintOut } from 'svelte/easing';
 	import {device, mobilesearch, src} from '../../services/utilities/general'
 	import Notifications from './Notifications.svelte'
+	import Wizard from '../Payments/Wizard.svelte'
 	
 	let menus;
 	let data = new Data();
 	let hamburgerActive = false;
+
+	let openWizard = false;
 
 	const headerInit = async () => {
 		menus = await data.get("bbMenus");
@@ -107,6 +110,11 @@
 								<div class="bbMenu d-flex gap-4 p-r align-items-center">
 									<!-- MENUS-->
 									<a href="/wallets">Dashboard</a>
+
+									{#if $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37}
+										<a href="javascript:void(0)" on:click={()=> openWizard = true}>Wizard</a>
+									{/if}
+
 									{#if menus["Pay Bills"] || menus["Transfer Funds"] || menus["Invoices"] || menus["Withdraw To Bank"] || menus["Send Wire Transfer"]}
 										<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
 									{/if}
@@ -203,6 +211,10 @@
 		</header>
 	{/if}
 </div>
+
+{#if openWizard}
+    <Wizard bind:open={openWizard}/>
+{/if}
 
 <svelte:window bind:scrollY={scrollY} />
 
