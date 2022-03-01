@@ -52,7 +52,7 @@ Public Class NftFeeHandler
                         Dim feeAmount As Decimal = Math.Round(amountCoin * serviceFee / 100, coin.Decimals)
                         Dim feeAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coinCode, fiatCode, feeAmount).ConfigureAwait(False)
 
-                        Profile = Await GetProfileAsync(customerID, "Service Fee", coinCode, network).ConfigureAwait(False)
+                        Profile = Await GetProfileAsync(customerID, "System Fee", coinCode, network, "Cochain OU", "", "", "", "", "", "EE").ConfigureAwait(False)
 
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", -1))
@@ -85,7 +85,7 @@ Public Class NftFeeHandler
                         Dim PrivateInvoice = New GlobalStaffing.Invoice With {.items = New List(Of GlobalStaffing.InvoiceItem)}
                         PrivateInvoice.addressID = Profile.addressID
                         Dim newItem As New GlobalStaffing.InvoiceItem
-                        newItem.Item = "service fee"
+                        newItem.Item = "System fee"
                         newItem.Price = feeAmountFiat
                         newItem.Qty = 1
                         newItem.Description = ""
@@ -102,9 +102,7 @@ Public Class NftFeeHandler
                             Dim feesDetails As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
 
                             If feesDetails.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
-                                If Profile Is Nothing Then
-                                    Profile = Await GetProfileAsync(customerID, "Service Fee", coinCode, network).ConfigureAwait(False)
-                                End If
+                                Profile = Await GetProfileAsync(customerID, "Service Fee", coinCode, network, "Wattum Management Inc.", "200 S Biscayne Blvd", "20th Floor", "Miami", "FL", 33131, "US").ConfigureAwait(False)
 
                                 Dim previousDistribution = GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate"))
                                 previousDistribution = New DateTime(previousDistribution.Year, previousDistribution.Month, previousDistribution.Day)
@@ -244,7 +242,7 @@ Public Class NftFeeHandler
         End Try
     End Function
 
-    Private Async Function GetProfileAsync(CustomerID As Integer, Name As String, coinCode As String, network As String) As Task(Of DestinationProfile)
+    Private Async Function GetProfileAsync(CustomerID As Integer, Name As String, coinCode As String, network As String, company As String, address1 As String, address2 As String, city As String, state As String, zip As String, country As String) As Task(Of DestinationProfile)
         Dim DT As DataTable = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)).Tables(0)
         Dim rows As DataRow() = DT.Select("name = '" & Name & "'")
 
@@ -263,13 +261,13 @@ Public Class NftFeeHandler
                 params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", CustomerID))
-                params.Add(New SqlParameter("@company", Name))
-                params.Add(New SqlParameter("@address1", ""))
-                params.Add(New SqlParameter("@address2", ""))
-                params.Add(New SqlParameter("@city", ""))
-                params.Add(New SqlParameter("@state", ""))
-                params.Add(New SqlParameter("@zip", ""))
-                params.Add(New SqlParameter("@country", ""))
+                params.Add(New SqlParameter("@company", company))
+                params.Add(New SqlParameter("@address1", address1))
+                params.Add(New SqlParameter("@address2", address2))
+                params.Add(New SqlParameter("@city", city))
+                params.Add(New SqlParameter("@state", state))
+                params.Add(New SqlParameter("@zip", zip))
+                params.Add(New SqlParameter("@country", country))
                 params.Add(New SqlParameter("@name", Name))
                 params.Add(New SqlParameter("@emailAddress", ""))
                 params.Add(New SqlParameter("@phone", ""))
