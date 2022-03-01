@@ -80,7 +80,7 @@
 			{:else}
 				<!-- new ticket -->
 				<Dropdown 
-					bind:selectedValue={$HelpdeskInterface.ticket.category}
+					bind:selectedValue={$HelpdeskInterface.ticket.TaskID}
 				  label={"Issue category"} 
 				  items={$HelpdeskInterface.objects.boards[0].tasks}
 				  itemsConstructor="text:Value,value:ID"

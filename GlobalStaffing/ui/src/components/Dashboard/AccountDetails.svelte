@@ -294,7 +294,7 @@
                                 {/if}
 
                                 {#each activities.recent as activity, i}
-                                    <RecentTransaction data={activity} className="{i > 10 && !showingMore ? "dn-i" : ""}" />
+                                    <RecentTransaction data={activity} core={core} className="{i > 10 && !showingMore ? "dn-i" : ""}" />
                                 {/each}
                                     
                                 {#if activities.recent.length > 10 && !showingMore}

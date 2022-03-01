@@ -251,6 +251,15 @@ export class Transactions {
             updateAccounts.objects("", _AccountsInterface.objects);
         }
     }
+
+    getReceipt = async (id) => {
+        const request = await fetch.POSTJSONSILENT("GetReciept", {invoiceID:id });
+        if (request.ok) {
+            let invoice = await request.json();
+            console.log(invoice);
+            
+        }
+    }
 }
 
 let gasObject = {

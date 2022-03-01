@@ -9,7 +9,10 @@ const HelpdeskMethods = {
 	ticket: {
 		id: -1,
 		summary: "",
-		category: 1,
+		BoardID: 1,
+		TaskID: 1,
+		PriorityID: 1,
+		notes: [],
 		addonData: {
 			uid: 0,
 			cid: 0,

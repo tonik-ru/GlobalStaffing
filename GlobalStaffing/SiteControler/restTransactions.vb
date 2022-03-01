@@ -1043,7 +1043,7 @@ Public Class restTransactions
                 Dim network As String = "ETH"
                 If Profile.PreferredNetwork <> "" Then
                     network = Profile.PreferredNetwork
-                ElseIf Profile.toCoinCode.tolower = "btc" Then
+                ElseIf Profile.toCoinCode.ToLower = "btc" Then
                     network = "btc"
                 Else
                     network = "ETH"
@@ -1236,7 +1236,7 @@ Public Class restTransactions
                 output.toAmountFiat = 0
                 output.toAmount = 0
                 output.toAmountFiatTotal = 0
-            ElseIf req.transaction.Direction = eTransferDirection.Sending Then
+            ElseIf req.transaction.direction = eTransferDirection.Sending Then
                 output.fromAmountFiat = fiatAmount
                 If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
                     output.fromAmount = req.transaction.amount

@@ -13,7 +13,7 @@ const AccountsMethods = {
         apiConnectors: [
             {text: "Binance", value: 1},
             {text: "Coinbase", value: 2},
-            {text: "SendWyre", value: 3},
+            {text: "Wyre", value: 3},
             {text: "Bitpay Card", value: 99, disabled: true}
         ]
         //allowCreate : false
@@ -269,6 +269,10 @@ export class Accounts {
         updateStore.store = AccountsInterface;
         updateStore.value = _AccountsMethods;
         updateStore.update();
+
+        if (type && type > 0) { // tab switch only
+            this.init();
+        }
     }
 
     
