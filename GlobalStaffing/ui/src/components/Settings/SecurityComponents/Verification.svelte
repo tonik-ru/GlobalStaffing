@@ -16,10 +16,10 @@
   <div class="col-6 col-sm-12">
     {#if $SettingsInterface.data.loggedUser}
       <div class="mb-3">
-        <Input type="text" label={_.GetLabel("First Name")} disabled={$SettingsInterface.data.loggedUser.firstName} bind:value={$SettingsInterface.data.loggedUser.firstName} />
+        <Input type="text" label={_.GetLabel("First Name")} disabled bind:value={$SettingsInterface.data.loggedUser.firstName} />
       </div>
       <div class="mb-3">
-        <Input type="text" label={_.GetLabel("Last Name")} disabled={$SettingsInterface.data.loggedUser.lastName} bind:value={$SettingsInterface.data.loggedUser.lastName} />
+        <Input type="text" label={_.GetLabel("Last Name")} disabled bind:value={$SettingsInterface.data.loggedUser.lastName} />
       </div>
       <div class="mb-3 input-group">
         <Input type="email" label={_.GetLabel("Email Address")} bind:value={$SettingsInterface.data.loggedUser.emailAddress} disabled />
