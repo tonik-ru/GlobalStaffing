@@ -87,6 +87,13 @@ Public Class restTickets
             Try
                 Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/GetTickets", Newtonsoft.Json.JsonConvert.SerializeObject(req))
                 DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
+                If DS.Tables("Notes").Columns.Count > 0 Then
+                    DS.Relations.Add(New DataRelation("Notes", DS.Tables("Ticket").Columns("id"), DS.Tables("Notes").Columns("ticketID")))
+                End If
+                If DS.Tables("Attachments").Columns.Count > 0 Then
+                    DS.Relations.Add(New DataRelation("Attachments", DS.Tables("Ticket").Columns("id"), DS.Tables("Attachments").Columns("ticketID")))
+                End If
+
             Catch ex As WebException
                 Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
                 Throw New Exception(errText)
@@ -174,7 +181,7 @@ Public Class restTickets
                                         .Notes = ticket.notes.Select(Function(x) New sceTicketNote With {.id = x.id,
                                                                                                              .note = x.note,
                                                                                                              .subject = x.subject,
-                                                                                                             .type = 3, ' type 2 = private note '1 = private, 3 = conversation message (note)
+                                                                                                             .type = If(x.type = 0, 3, x.type),
                                                                                                              .TaskID = 0}).ToArray
                                         }
 
