@@ -1647,6 +1647,7 @@
     <Content Include="ui\src\components\Settings\Gateway\GatewayFeeSettings.svelte" />
     <Content Include="ui\src\components\Settings\Gateway\GatewaySettings.svelte" />
     <Content Include="ui\src\components\Payments\Wizard.svelte" />
+    <Content Include="ui\src\components\elements\ColorCircle.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

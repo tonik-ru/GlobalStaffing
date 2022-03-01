@@ -2,6 +2,7 @@ import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore } from '../../services/utilities/stores'
+import {accountInformation} from '../../services/utilities/stores'
 
 const updateStore = new UpdateStore;
 
@@ -16,6 +17,7 @@ const HelpdeskMethods = {
 			{
 				note: "",
 				subject: "",
+				createBy: "",
 				type: 3 // message type
 			}
 		],
@@ -69,23 +71,34 @@ export class Helpdesk {
 		}
     }
 
-    submitTicket = async (id?) => {
+    submitTicket = async (ticketObj?) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
-		let addonData = _HelpdeskInterface.ticket.addonData;
-		let addonDataString = JSON.stringify(addonData, null, '\t');
-		addonDataString = addonDataString.replace(/[{}]/g, '');
-		addonDataString = addonDataString.replace(/\s\s+/g, ' ');
 
-		_HelpdeskInterface.ticket.notes[0].note = addonDataString.trim();
-		_HelpdeskInterface.ticket.notes[0].subject = "Customer Information";
-		_HelpdeskInterface.ticket.notes[0].type = 2 // private note only admin sees
-		
-		
+		let passObj;
+		if (!ticketObj) {
+			let addonData = _HelpdeskInterface.ticket.addonData;
+			let addonDataString = JSON.stringify(addonData, null, '\t');
+			addonDataString = addonDataString.replace(/[{}]/g, '');
+			addonDataString = addonDataString.replace(/\s\s+/g, ' ');
+	
+			_HelpdeskInterface.ticket.notes[0].note = addonDataString.trim();
+			_HelpdeskInterface.ticket.notes[0].subject = "Customer Information";
+			_HelpdeskInterface.ticket.notes[0].type = 2 // private note only admin sees
 
-		const response = await fetch.POSTJSON("addTicket", _HelpdeskInterface.ticket);
+			passObj = _HelpdeskInterface.ticket;
+		} else {
+			let _account = get(accountInformation);
+			_HelpdeskInterface.ticket.notes[0].createBy = _account.customerName + " " + _account.firstName;
+			passObj = ticketObj;
+			passObj.notes.push(_HelpdeskInterface.ticket.notes[0]); // binded to textarea on edit
+			passObj.status = 3;
+
+		}
+		const response = await fetch.POSTJSON("addTicket", passObj);
 		
 		//returns ticketID
-    }
+	}
+
 
 	handleFilesSelect = async (event) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);

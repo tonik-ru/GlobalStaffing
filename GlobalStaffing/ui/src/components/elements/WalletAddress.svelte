@@ -7,7 +7,7 @@
 
 <script lang="ts">
 
-  import { Button} from '../../services/elements';
+  import { SvgIcon} from '../../services/elements';
   import {device} from '../../services/utilities/general';
   import {truncate} from '../../services/utilities/format'
   export let address = "";
@@ -43,22 +43,29 @@ const showEnd = el => {
     el.setSelectionRange(length, length);
 } 
 
+let minW = undefined;
+let minH = undefined;
 const handleCopy = () => {
-    let minW = ref.
-    copied = true;
-    setTimeout(()=>{
-        copied = false;
-    },2000 )
+    navigator.clipboard.writeText(address).then(function() {
+        minW = ref.clientWidth;
+        minH = ref.clientHeight;
+        copied = true;
+        setTimeout(()=>{
+            copied = false;
+            minW = undefined;
+            minH = undefined;
+        },1500 )
+    });
 }
 </script>
 
-<div bind:this={ref} class="bbWA c-p {className}" class:active={copied} on:click|preventDefault|stopPropagation={handleCopy}>
-  <div class="d-flex flex-row justify-content-start align-items-center gap-2">
+<div bind:this={ref} class="bbWA c-p {className}" class:active={copied} on:click|preventDefault|stopPropagation={handleCopy} style="{minW ? `min-width:${minW}px;` : ""} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ""}">
+  <div class="d-flex flex-row justify-content-center align-items-center">
     <div class="fs90">
         {#if !copied}
             {walletAddress}
         {:else}
-        <span class="width:100%; text-align:center;">Address Copied</span>
+          <span class="fs80 t-6 d-flex flex-row gap-2 align-items-center justify-content-center"><SvgIcon icon="clipboard" size={10} /> Address Copied</span>
         {/if}
     </div>
     <!-- {#if !showFull} 
@@ -83,7 +90,8 @@ const handleCopy = () => {
 
   /* DESKTOP */
     @media (min-width: 992px) {
-        .bbWA {transition: all 0.2s ease; line-height: 1; padding:1px 0;}
-        .bbWA:hover, .bbWA.active {background: var(--bg-primary); color:var(--bg-primary-text); border-radius: 25px; padding: 3px 6px; line-height: 0.8;}
+        .bbWA {position:relative;}
+        .bbWA > div {transition: all 0.2s ease; line-height: 1; padding: 3px 6px; position:relative; width:100%; top:0; left:-6px; border-radius: 25px;}
+        .bbWA:hover > div, .bbWA.active > div { background: var(--bg-default); color:var(--text-color); box-shadow: var(--shadow-ticket);}
     }
 </style>

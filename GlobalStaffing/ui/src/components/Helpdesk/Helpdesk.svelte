@@ -5,9 +5,10 @@
 	import {HelpdeskInterface, Helpdesk} from './services'
 	import ActivityLoader from '../loaders/ActivityLoader.svelte'
 	import {FormatString} from '../../services/utilities/format'
-	import {SvgIcon, Button, TextArea, Dropdown, Checkbox} from '../../services/elements'
+	import {SvgIcon, Button, TextArea, Dropdown, ColorCircle} from '../../services/elements'
 	import PageTitle from '../PageTitle.svelte'
 	import MissingData from '../MissingData.svelte'
+	import {accountInformation} from '../../services/utilities/stores'
 
 	const core = new Helpdesk
 	let loadingTickets = false;
@@ -19,6 +20,7 @@
 	});
 
 	let newTicket = false;
+	let viewTicket = undefined;
 
 	// const categoryItems = [
 	// 	{text: "Transaction Issue", value: "Data", selected: true},
@@ -26,11 +28,18 @@
 	// 	{text: "Test category 2", value: "Test Category 2"}
 	// ];
 
-	const switchNewTicket = () => newTicket = !newTicket;
+	const switchNewTicket = () => {
+		newTicket = !newTicket;
+		viewTicket = undefined;
+	}
 
 	const handleClose = () => {
 		core.cancelCreate();
 		newTicket = false;
+	}
+
+	const handleViewTicket = (i)=> {
+		viewTicket = $HelpdeskInterface.objects.tickets[i];
 	}
 
 </script>
@@ -47,16 +56,21 @@
 
 <div class="container mainContainer">
 	<div class="row g-3 g-lg-4 g-xl-5 pb-5">
-		<div id="sup_ticket" class="col col-12">
 
-			{#if !newTicket}
+		<div class="col col-12 col-md-3">
+			
+		</div>
+
+		<div id="sup_ticket" class="col col-12 col-md-9">
+
+			{#if !newTicket && !viewTicket}
 				{#if loadingTickets}
 					<ActivityLoader />
 				{:else if $HelpdeskInterface.objects.tickets && $HelpdeskInterface.objects.tickets.length > 0}
 					<div class="tickets d-flex flex-column gap-4">
 						<h6 class="mb-3">My Tickets</h6>
-						{#each $HelpdeskInterface.objects.tickets as ticket}
-							<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-2" data-ticket={ticket.id}>
+						{#each $HelpdeskInterface.objects.tickets as ticket,i}
+							<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-3" data-ticket={ticket.id} on:click={()=>handleViewTicket(i)}>
 								<div class="d-flex flex-column flex-1">
 									<div class="summary">
 										<span>{ticket.summary}</span>
@@ -78,6 +92,51 @@
 				{:else if $HelpdeskInterface.objects.tickets.length == 0}
 				<MissingData title="You have no tickets" buttonText="Open New Ticket" onClick={switchNewTicket} />
 				{/if}
+			{:else if viewTicket && !newTicket}
+				<h6 class="mb-3">Ticket ID: {viewTicket.id}</h6>
+
+				<div class="d-flex flex-column gap-4">
+
+					<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
+						<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
+							<div class="d-flex flex-row gap-2 align-items-center">
+								<ColorCircle text={$accountInformation.customerName} size={50}  />
+								<span class="t-6 fs110">{$accountInformation.customerName}</span>
+							</div>
+							<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+								<span class="fs70">Post date</span>
+								{FormatString.Date(viewTicket.createDate)}
+							</div>
+						</div>
+						{viewTicket.summary}
+					</div>
+	
+					{#each viewTicket.notes as note}
+						<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
+							<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
+								<div class="d-flex flex-row gap-2 align-items-center">
+									{#if note.createBy}
+										<ColorCircle text={note.createBy} size={50}  />
+									{/if}
+									<span class="t-6 fs110">{note.createBy}</span>
+								</div>
+								<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+									<span class="fs70">Post date</span>
+									{FormatString.Date(note.createDate)}
+								</div>
+							</div>
+							{note.note}
+						</div>
+					{/each}
+	
+					<div class="mt-3">
+						<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} label="Write your reply" className={"mb-3"} />
+						<Button size="lg" kind="primary" className="btn-w2" text="{_.GetLabel("Send")}" onClick={()=>core.submitTicket(viewTicket)}  />
+						<Button size="lg" kind="default" text="{_.GetLabel("close")}" onClick={()=>viewTicket = undefined} />
+					</div>
+
+				</div>
+
 			{:else}
 				<!-- new ticket -->
 				<Dropdown 

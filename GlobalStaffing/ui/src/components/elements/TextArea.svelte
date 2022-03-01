@@ -62,3 +62,7 @@
     {...$$restProps}
     />
 </div>
+
+<style>
+    .bbTextArea textarea {min-height:135px;}
+</style>

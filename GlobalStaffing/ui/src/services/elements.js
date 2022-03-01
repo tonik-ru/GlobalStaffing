@@ -32,6 +32,7 @@ import CustomValidator from './../components/elements/CustomValidator.svelte';
 import Alert from './../components/elements/Alert.svelte';
 import Tip from './../components/elements/Tip.svelte';
 import SectionReveal from './../components/elements/SectionReveal.svelte';
+import ColorCircle from './../components/elements/ColorCircle.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -80,5 +81,6 @@ export {
     Tip,
     SectionReveal,
     Charts,
-    ChartsMinimal
+    ChartsMinimal,
+    ColorCircle
 };
