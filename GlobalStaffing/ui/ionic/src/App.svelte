@@ -9,8 +9,6 @@
 
 </script>
 
-<Router {routes} />
-
 <style @global>
 	@import '../../src/ContentTheme/1/webapp-theme.css';
 	@import '../../src/ContentTheme/1/webapp_low-theme.css';
@@ -22,3 +20,5 @@
 	@import '../../src/css/webapp_low.css';
 	@import './assets/css/global.css';
 </style>
+
+<Router {routes} />
