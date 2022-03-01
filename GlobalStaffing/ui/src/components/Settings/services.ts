@@ -61,8 +61,6 @@ const SettingsMethods = {
   
 }
 
-export const rulesData = writable(null);
-
 export const SettingsInterface = writable(clone(SettingsMethods));
 
 const _updateStore = (value) => {
@@ -616,16 +614,12 @@ export class Approvals {
   getRulesData = async () => {
 	const _SettingsInterface = get(SettingsInterface);
 
-    const response = await fetch.POSTJSON("usersTransactionApprovalRules", {})
-    // const response = await fetch.POST("getApprovalRules", {})
+    // const response = await fetch.POSTJSON("usersTransactionApprovalRules", {})
+    const response = await fetch.POST("getApprovalRules", {})
     if(response.ok) {
 		let res = await response.json();
 		_SettingsInterface.data.approvalRules = res;
 		_updateStore(_SettingsInterface);
-
-		updateStore.store = rulesData;
-		updateStore.value = res;
-		updateStore.update();
     }
 
   }

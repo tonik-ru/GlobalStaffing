@@ -3,18 +3,15 @@
 	import _ from '../../services/utilities/languages';
 	import { scale } from 'svelte/transition';
 	import ApprovalsLoader from '../loaders/ApprovalsLoader.svelte';
-	import {Button, Input, Dropdown, DropdownGroup, Context, Modal, ModalHandler} from '../../services/elements';
+	import {Button, Input, Dropdown, DropdownGroup, Context, ModalHandler} from '../../services/elements';
 	import { Approvals, SettingsInterface } from './services';
 	import { onMount } from 'svelte';
 	import {FormatString} from '../../services/utilities/format';
 
 	let coreApprovals = new Approvals;
 
-	/* Form Values */	
 	let ID = "-1";
-	let AnyType = [{text: "Any", value: "0", selected: true}];
 	let itemConst = "text:name,value:id";
-	let fdef = null;
 
 	let selectableUsers = null;
 	let toAccountsList = [{name: "Any", id: "0", selected: true}];
@@ -27,7 +24,7 @@
 		} else {
 			toAccountsList = [{name: "Any", id: "0", selected: true}];
 		}
-		fdef = $SettingsInterface.objects.approval.ToType == 2 || $SettingsInterface.objects.approval.ToType == 3 ? [{name: "Any", id: "0"}] : [];
+
 	}
 	
 	onMount(async() => {
@@ -38,10 +35,6 @@
 	/* Remove App */
 	let AskRemoveRule=false;
 	let cVisRules;
-	const hideApp = (id) => {
-		document.querySelector(".appRule[data-id='"+id+"']").classList.add("dn-i");
-		cVisRules = document.querySelectorAll(".appRule:not(.dn-i)").length;
-	}
 
 </script>
 
@@ -65,7 +58,7 @@
 					{text: "Account", value: "2"},
 					{text: "Profile", value: "3" }
 				]} />
-				<Dropdown  id="ToID" label="To Account" disabled={$SettingsInterface.states.approvalEdit} items={toAccountsList} bind:selectedValue={$SettingsInterface.objects.approval.ToID} itemsConstructor="{itemConst}"/>
+				<Dropdown  id="ToID" label="To Account" disabled={$SettingsInterface.states.approvalEdit} items={toAccountsList} bind:selectedValue={$SettingsInterface.objects.approval.ToID} forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="{itemConst}"/>
 				<div class="flex-break mb-2"></div>
 				<Dropdown search id="FromAccountID" label="From Account" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.FromAccountID} itemsConstructor="text:name,value:id"/>
 				<Dropdown  id="TriggerBy" label="Trigger By" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["users"]} forceDefault={[{firstName: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy} itemsConstructor="text:firstName,value:id"/>
@@ -155,7 +148,7 @@
 	{#if AskRemoveRule}
 	<ModalHandler
 		bind:open={AskRemoveRule}
-		on:submit={()=> coreApprovals.getRulesData() }
+		on:submit={()=> {coreApprovals.getRulesData(); cVisRules = document.querySelectorAll(".appRule:not(.dn-i)").length } }
 		keepOpen={false}
 		type="Modal"
 		title="Are you sure?"

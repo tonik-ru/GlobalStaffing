@@ -3,191 +3,118 @@
 	import _ from '../../services/utilities/languages';
 	import { scale } from 'svelte/transition';
 	import ApprovalsLoader from '../loaders/ApprovalsLoader.svelte';
-	import {Button, Input, Dropdown, DropdownGroup, Context, Modal} from '../../services/elements';
-	import { Approvals, rulesData } from './services';
+	import {Button, Input, Dropdown, DropdownGroup, Context, ModalHandler} from '../../services/elements';
+	import { Approvals, SettingsInterface } from './services';
 	import { onMount } from 'svelte';
-	
+	import {FormatString} from '../../services/utilities/format';
+
 	let coreApprovals = new Approvals;
 
-	let NewRule = false;
-	let isEdit = false;
-	/* Form Values */	
-
-	let appID = "-1";
-	let toID ="";
-	let fromID = "";
-	let triggerBy = "";
-	let amountFiat = 0;
-	let dayInterval = 1;
-	let AnyType = [{text: "Any", value: "0", selected: true}];
+	let ID = "-1";
 	let itemConst = "text:name,value:id";
-	$: app1a = null;
-	$: app2a = null;
-	$: app3 = null;
-	$: app4 = null;
-	$: app5 = null;
 
-	$: toType = "";
-	$: toAccountsList = AnyType;
-	$: fdef = toType == "2" || toType == "3" ? [{name: "Any", id: "0"}] : [];
-    let getDataRes = null;
-    let selectableUsers = null;
+	let selectableUsers = null;
+	let toAccountsList = [{name: "Any", id: "0", selected: true}];
 
-	//$: selectableUsers = getDataRes ? getDataRes["users"] : null;
-	$: {
-		if (toType == "2") {
-			toAccountsList = getDataRes != null ? getDataRes["accounts"] : null;
-		} else if (toType == "3") {
-			toAccountsList = getDataRes != null ? getDataRes["payees"] : null;
+	const selectAccount = () => {
+		if ($SettingsInterface.objects.approval.ToType == 2) { // type accounts
+			toAccountsList = $SettingsInterface.data.approvalRules != null ? $SettingsInterface.data.approvalRules["accounts"] : null;
+		} else if ($SettingsInterface.objects.approval.ToType == 3) { // type profiles
+			toAccountsList = $SettingsInterface.data.approvalRules != null ? $SettingsInterface.data.approvalRules["profiles"] : null;
 		} else {
-			toAccountsList = AnyType;
+			toAccountsList = [{name: "Any", id: "0", selected: true}];
 		}
 
-		
-		if (app1a == "" || app1a == "" || app1a == null) {
-			app2a = 0;app3 = 0;app4 = 0;app5 = 0;
-		} else if (app2a == "0") {
-			app3 = 0;app4 = 0;app5 = 0;
-		} else if (app3 == "0") {
-			app4 = 0;app5 = 0;
-		} else if (app4 == "0") {
-			app5 = 0;
-		}
 	}
-
-	async function addRule(){
-        toType = "0";
-		appID = "-1";
-		toID ="";
-		fromID = "";
-		triggerBy = "";
-		amountFiat = 0;
-		dayInterval = 1;
-        selectableUsers = getDataRes["users"]
-		app1a = null,app2a = 0,app3 = 0,app4 = 0,app5 = 0;
-		NewRule = true;
-		isEdit = false;
-		cVisRules += 1;
-	}
-
-	const load = async () => {
-		await coreApprovals.getRulesData();
-		getDataRes = $rulesData;
-        selectableUsers = getDataRes ? getDataRes["users"] : null;
-	}
-
+	
 	onMount(async() => {
-		load();
+		await coreApprovals.getRulesData();
+		selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules["users"] : null;
 	})
 
-	/* Edit App */
-	async function editApp(id) {
-		if (getDataRes && getDataRes.rules[id]) {
-			let d = getDataRes.rules[id];
-			toType = d.To.typeID;
-			amountFiat = d.amountFiat;
-			appID = d.id;
-			toID = d.To.id;
-			fromID = d.fromAccountID.id;
-			triggerBy = d.TriggerBy.id;
-			dayInterval = d.dayInterval;
-			app1a = d.approveBy1.id,app2a = d.approveBy2.id,app3 = d.approveBy3.id,app4 = d.approveBy4.id,app5 = d.approveBy5.id;
-			NewRule = true;	
-			isEdit = true;
-		}
-		
-	}
-
 	/* Remove App */
-	let OBAppROpen=false;
+	let AskRemoveRule=false;
 	let cVisRules;
-	const hideApp = (id) => {
-		document.querySelector(".appRule[data-id='"+id+"']").classList.add("dn-i");
-		cVisRules = document.querySelectorAll(".appRule:not(.dn-i)").length;
-	}
 
 </script>
 
-{#if !$rulesData}
+{#if !$SettingsInterface.data.approvalRules}
 	<ApprovalsLoader width="900" height="120" />
 	<ApprovalsLoader width="900" height="120" />
 {:else}
 	<h5>Custom Outgoin Rules</h5>
 	<p>All outgoing payments will require Admin to confirm via SMS</p>
 	{#if $accountInformation.isMasterUser}
-		<Button kind="primary" size="lg" icon="add-plus" text="Add New Rule" onClick="{() => addRule()}"/>
+		<Button kind="primary" size="lg" icon="add-plus" text="Add New Rule" onClick="{() => coreApprovals.editApproval() }"/>
 	{/if}
-	{#if NewRule}
+	{#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm }
 	<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
-				<input hidden id="appID" name="id" value={appID}>
+				<input hidden id="ID" name="id" value={ID}>
 				<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
-				<Dropdown  id="toType" label="To Account Type" disabled={isEdit} hideSelectedFromList bind:selectedValue={toType} items={[
+				<Dropdown id="toType" label="To Account Type" disabled={$SettingsInterface.states.approvalEdit} hideSelectedFromList on:select={() => selectAccount() } bind:selectedValue={$SettingsInterface.objects.approval.ToType} items={[
 					{text: "Any", value: "0"},
 					{text: "Gift Cards", value: "1"},
 					{text: "Account", value: "2"},
 					{text: "Profile", value: "3" }
 				]} />
-				<Dropdown  id="toID" label="To Account" disabled={isEdit} items={toAccountsList} forceDefault={fdef} bind:selectedValue={toID} itemsConstructor="{itemConst}"/>
+				<Dropdown  id="ToID" label="To Account" disabled={$SettingsInterface.states.approvalEdit} items={toAccountsList} bind:selectedValue={$SettingsInterface.objects.approval.ToID} forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="{itemConst}"/>
 				<div class="flex-break mb-2"></div>
-				<Dropdown search  id="fromID" label="From Account" disabled={isEdit} items={$rulesData["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
-				<Dropdown  id="triggerBy" label="Trigger By" disabled={isEdit} items={$rulesData["users"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:name,value:id"/>
+				<Dropdown search id="FromAccountID" label="From Account" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.FromAccountID} itemsConstructor="text:name,value:id"/>
+				<Dropdown  id="TriggerBy" label="Trigger By" disabled={$SettingsInterface.states.approvalEdit} items={$SettingsInterface.data.approvalRules["users"]} forceDefault={[{firstName: "Any", id: "0"}]} bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy} itemsConstructor="text:firstName,value:id"/>
 				<div class="flex-break mb-2"></div>
-				<Input id="amountFiat" type="text" bind:value={amountFiat} label="Minimum Trigger Amount" format="currency" />
-				<Input id="dayInterval" name="dayInterval" type="number" bind:value={dayInterval} label="Day Interval" />
+				<Input id="AmountFiat" type="text" bind:value={$SettingsInterface.objects.approval.AmountFiat} label="Minimum Trigger Amount" format="currency" />
+				<Input id="DayInterval" name="DayInterval" type="number" bind:value={$SettingsInterface.objects.approval.DayInterval} label="Day Interval" />
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 				
-				<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:name,value:id">
-					<Dropdown allowInitialRun  id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={app1a} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
-					<Dropdown allowInitialRun  id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={app1a==0 || app1a==null} bind:selectedValue={app2a} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
-					<Dropdown allowInitialRun  id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={app2a==0} bind:selectedValue={app3} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
-					<Dropdown allowInitialRun  id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={app3==0} bind:selectedValue={app4} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
-					<Dropdown allowInitialRun  id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={app4==0} bind:selectedValue={app5} hideSelectedFromList forceDefault={[{name: "User", id: "-1"}]}/>
+				<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:firstName,value:id">
+					<Dropdown id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy1a==0 || $SettingsInterface.objects.approval.ApproveBy1a==null} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy2a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy2a==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy3} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy3==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy4} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy4==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy5} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
 				</DropdownGroup>
 			</div>
 			<Button
 				text="Save Rule"
 				size="lg"
-				postURL="usersSaveCustomerApprovalRule"
-				postForm='appRuleCont_i'
-				successMessage="Approval rule created successfully."
-				on:submit={()=>{NewRule = false; load();}}
+				onClick ={()=> coreApprovals.saveRulesData() }
 			/>
-			<Button size="lg" text="{_.GetLabel("cancel")}" kind="default" onClick={() => NewRule = false}/>
+			<Button size="lg" text="{_.GetLabel("cancel")}" kind="default" onClick={() => {$SettingsInterface.states.approvalForm = false; $SettingsInterface.states.approvalEdit = false }} />
 	</div>
 	{/if}
 
 	<!-- Check for exisint approvals rules and show them on screen -->
-	{#if Object.values($rulesData["rules"]).length > 0 && !NewRule}
+	{#if Object.values($SettingsInterface.data.approvalRules["rules"]).length > 0 && !$SettingsInterface.states.approvalForm}
 		<h6 class="t-6 mt-4" class:dn-i={cVisRules == 0}>Approval Rules</h6>
-		{#each Object.values($rulesData["rules"]) as rule,index }
+		{#each Object.values($SettingsInterface.data.approvalRules["rules"]) as rule,index }
 			<div in:scale="{{duration:150 + (index > 10 ? 400 : index*100) , start: 0.95}}" class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m" data-id="{rule['id']}">
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
-					<span class="fs90">{rule['TriggerBy']['name']}</span>
+					<span class="fs90">{rule['TriggerByName'] || 'Any'}</span>
 				</div>
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">From:</label>
-					<span class="fs90">{rule['fromAccountID']['name']}</span>
+					<span class="fs90">{rule['FromAccountName'] || 'Any'}</span>
 				</div>
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">To:</label>
-					<span class="fs90">{rule['To']['name']}</span>
+					<span class="fs90">{rule['ToName'] || 'Any'}</span>
 				</div>
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Amount:</label>
-					<span class="fs90">{rule['amountFiat']}</span>
+					<span class="fs90">{FormatString.Currency(rule['AmountFiat']) }</span>
 				</div>
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Day Interval::</label>
-					<span class="fs90">{rule['dayInterval']}</span>
+					<span class="fs90">{rule['DayInterval']}</span>
 				</div>
 
 				{#if $accountInformation.isMasterUser}
 					<div class="wa">
 						<Context  items={[
-							{text: "Edit", value: rule["id"], onClick:()=>{editApp(rule["id"])} },
-							{text: "Remove", value: rule["id"], onClick: ()=>{OBAppROpen=true; appID=rule["id"]} }
+							{text: "Edit", value: rule["ID"], onClick:()=>{ coreApprovals.editApproval(rule)} },
+							{text: "Remove", value: rule["ID"], onClick: ()=>{AskRemoveRule=true; ID=rule["ID"]} }
 						]}/>
 					</div>
 				{/if}
@@ -196,20 +123,20 @@
 				<div class="flex-1 df w100 mt-1">
 					<span class="flex-1 w100">
 						<span class="apprule-prei"><svg class="icon-payees"><use xlink:href="/ui/src/content/icons/icons.svg#icon-payees"></use></svg></span>
-						{#if typeof rule['approveBy1'] != "undefined" && rule['approveBy1']['name'] != ""}
-							<span class="apprule-usern">{ rule['approveBy1']['name']}</span>
+						{#if typeof rule['ApproveBy1a'] != "undefined" && rule['ApproveBy1aName'] != ""}
+							<span class="apprule-usern">{ rule['ApproveBy1aName']}</span>
 						{/if}
-						{#if typeof rule['approveBy2'] != "undefined" && rule['approveBy2']['name'] != ""}
-							<span class="apprule-usern">{ rule['approveBy2']['name']}</span>
+						{#if typeof rule['ApproveBy2a'] != "undefined" && rule['ApproveBy2aName'] != ""}
+							<span class="apprule-usern">{ rule['ApproveBy2aName']}</span>
 						{/if}
-						{#if typeof rule['approveBy3'] != "undefined" && rule['approveBy3']['name'] != ""}
-							<span class="apprule-usern">{ rule['approveBy3']['name']}</span>
+						{#if typeof rule['ApproveBy3'] != "undefined" && rule['ApproveBy3Name'] != ""}
+							<span class="apprule-usern">{ rule['ApproveBy3Name']}</span>
 						{/if}
-						{#if typeof rule['approveBy4'] != "undefined" && rule['approveBy4']['name'] != ""}
-							<span class="apprule-usern">{ rule['approveBy4']['name']}</span>
+						{#if typeof rule['ApproveBy4'] != "undefined" && rule['ApproveBy4Name'] != ""}
+							<span class="apprule-usern">{ rule['ApproveBy4Name']}</span>
 						{/if}
-						{#if typeof rule['approveBy5'] != "undefined" && rule['approveBy5']['name'] != ""}
-							<span class="apprule-usern">{ rule['approveBy5']['name']}</span>
+						{#if typeof rule['ApproveBy5'] != "undefined" && rule['ApproveBy5Name'] != ""}
+							<span class="apprule-usern">{ rule['ApproveBy5Name']}</span>
 						{/if}
 					</span>
 				</div>
@@ -218,20 +145,31 @@
 		{/each}
 	{/if}
 
-	{#if OBAppROpen}
-	<Modal
-		bind:open={OBAppROpen}
-		on:submit={()=> hideApp(appID)}
-		keepOpen = {false}
+	{#if AskRemoveRule}
+	<ModalHandler
+		bind:open={AskRemoveRule}
+		on:submit={()=> {coreApprovals.getRulesData(); cVisRules = document.querySelectorAll(".appRule:not(.dn-i)").length } }
+		keepOpen={false}
+		type="Modal"
 		title="Are you sure?"
 		text="You are about to remove the approval rule."
-		kind="danger"
-		icon=""
-		widget
+		kind=""
+		actionKind="danger"
 		actionText="Remove"
-		postURL="usersSaveCustomerApprovalRule"
-		postData="{{id:appID}}"
+		componentClass="text-center"
+		widget		
+		postURL="saveApprovalRules"
+		postData="{{ID, status: 4}}"
 	/>
 	{/if}
 {/if}
 
+{#if $SettingsInterface.states.approvalSaved }
+	<ModalHandler 
+	bind:open={$SettingsInterface.states.approvalSaved}
+	on:close={()=>{$SettingsInterface.states.approvalForm = false; $SettingsInterface.states.approvalEdit = false  }}
+	type='modal' 
+	kind="success" 
+	text="Approval rule saved." />
+
+{/if}
