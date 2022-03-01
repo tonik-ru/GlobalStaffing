@@ -4,6 +4,12 @@
     **> 'title' and 'name' key is MANDATORY for tabs objects
     **> for ACCORDION style, component must be place inside tabs component slot
 
+	Tabs Object details: 
+	title -> Which will be displayed as tab title on UI
+	name -> Name of the Tab without spaces, which will be matching for that tab
+	icon -> Icon of the tab
+	visibility -> If you want to hide the tab, set it to false
+	
     Example of use:
         let activeComponent = null; 
         <Tabs 

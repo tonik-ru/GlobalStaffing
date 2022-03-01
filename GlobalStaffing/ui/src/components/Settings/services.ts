@@ -57,6 +57,7 @@ const SettingsMethods = {
 		text: "",
 		type: "",
 		ask: false,
+		onSubmit: null,
     },
   
 }
@@ -337,9 +338,9 @@ export class UserSettings {
 		if(modalName == 'Reset2FA'){
 			this.reset2FA(_SettingsInterface.data.userData);
 		}
-		if(modalName == 'RemoveInvite'){
-			this.removeInvite();
-		}
+		// if(modalName == 'RemoveInvite'){
+		// 	this.removeInvite();
+		// }
 		if(modalName == 'RestrictPayeesModal'){
 			let ids;
 			ids = _SettingsInterface.data.profiles.filter(item => item.selected == true );
@@ -441,6 +442,18 @@ export class UserSettings {
 			_user = user;
 		}else{
 			_user = _SettingsInterface.data.userData;
+		}
+
+		if(!_SettingsInterface.modal.ask){
+			_SettingsInterface.modal.ask = true;
+			_SettingsInterface.modal.title = 'Remove User';
+			_SettingsInterface.modal.text = 'Are you sure you want to remove this user?';
+			_SettingsInterface.modal.onSubmit = () => this.removeInvite();
+			_updateStore(_SettingsInterface);
+			return;
+		}else{
+			// make hide of ask modal
+			_SettingsInterface.modal.ask = false;
 		}
 
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
