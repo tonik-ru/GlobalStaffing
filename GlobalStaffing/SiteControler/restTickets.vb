@@ -3,7 +3,7 @@ Imports System.Net.Http
 Imports Soss.Client
 
 Public Class restTickets
-    Private Shared sceProjectID As Integer = 2615
+    Private Shared sceProjectID As Integer = 1  'support
 
     Private Shared Function client() As WebClient
         'shoppingcartelite - import/update customers
