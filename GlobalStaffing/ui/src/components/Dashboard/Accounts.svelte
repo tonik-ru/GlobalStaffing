@@ -402,10 +402,12 @@
             <Device type="mobile">
                 <span class="flex-break w100"></span>
                 <Button className="w100 mt-3" kind="default" size="md" onClick={showRecentTransactions}>
-                    <div class="d-flex flex-row w100 gap-3 align-items-center justify-content-start">
-                        <SvgIcon icon="time-left" />
-                        <span>Recent Transactions</span>
-                        <SvgIcon icon="arrow-right" className="ms-auto" size="xxxxs" />
+                    <div class="d-flex flex-row w100 gap-3 align-items-center justify-content-between">
+                        <div>
+                            <SvgIcon icon="time-left" />
+                            <span>Recent Transactions</span>
+                        </div>
+                        <SvgIcon icon="arrow-right" size="xxxxs" />
                     </div>
                 </Button>
             </Device>
