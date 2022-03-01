@@ -378,6 +378,7 @@ Public Class ReplenishmentHandler
 
                 PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
 
+                Await Task.Delay(2000).ConfigureAwait(False)
                 exchangeReplenishTime = Now
             End If
 

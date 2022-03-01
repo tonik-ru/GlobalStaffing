@@ -184,7 +184,7 @@ Public Class restTickets
             Dim r = New With {
                     .Ticket = newT
                 }
-            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/SaveTicket", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/AddTicket", Newtonsoft.Json.JsonConvert.SerializeObject(r))
             sceT = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceTicket))
         Catch ex As WebException
             Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
