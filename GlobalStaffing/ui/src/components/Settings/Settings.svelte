@@ -6,10 +6,12 @@
   import QuickBooks from './QuickBooks.svelte';
   import Users from './Users.svelte';
   import Billing from './Billing.svelte';
+  import Gateway from './Gateway.svelte';
   import { device } from '../../services/utilities/general';
   import { onMount } from 'svelte';
   import {Settings} from './services';
   import { accountInformation } from '../../services/utilities/stores'
+  
 
   const coreSettings = new Settings;
 
@@ -35,7 +37,7 @@
               // {name: 'Gas Account', icon: 'invest', url: '/Billing'},
               {title: 'Gas Account', name: 'Billing', icon: 'invest' },
               {title: 'QuickBooks', name: 'QuickBooks', icon: 'table'},
-			  {title: 'Gateway', name: 'Processing Gateway', icon: 'cart', visibility: $accountInformation.isMasterUser },
+			  {title: 'Processing Gateway', name: 'Gateway', icon: 'cart' },
             ]} 
       bind:activeComponent
     >
@@ -56,6 +58,9 @@
       </div>
       <div class="{activeComponent == 'QuickBooks' ? '' : 'dn'}">
         <QuickBooks />
+      </div>
+	  <div class="{activeComponent == 'Gateway' ? '' : 'dn'}">
+        <Gateway/>
       </div>
     </Tabs>
 
@@ -80,6 +85,9 @@
       {/if}
       {#if activeComponent == 'QuickBooks'}
         <QuickBooks />
+      {/if}
+	  {#if activeComponent == 'Gateway'}
+        <Gateway />
       {/if}
       
     </div>

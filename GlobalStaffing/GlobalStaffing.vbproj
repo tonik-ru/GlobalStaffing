@@ -1642,6 +1642,10 @@
     <Content Include="ui\src\components\Settings\ApprovalsNew.svelte" />
     <Content Include="ui\src\components\elements\Charts.svelte" />
     <Content Include="ui\src\components\elements\ChartsMinimal.svelte" />
+    <Content Include="ui\src\components\Settings\Gateway.svelte" />
+    <Content Include="ui\src\components\Settings\Gateway\GatewayActivity.svelte" />
+    <Content Include="ui\src\components\Settings\Gateway\GatewayFeeSettings.svelte" />
+    <Content Include="ui\src\components\Settings\Gateway\GatewaySettings.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
