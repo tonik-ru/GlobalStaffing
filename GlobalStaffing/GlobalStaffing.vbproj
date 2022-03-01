@@ -1588,12 +1588,12 @@
     <Content Include="ui\src\components\Settings\Notification.svelte" />
     <Content Include="ui\src\components\Settings\Security.svelte" />
     <Content Include="ui\src\components\Settings\Settings.svelte" />
-    <Content Include="ui\src\components\Settings\SecurityComponents\Access.svelte" />
-    <Content Include="ui\src\components\Settings\SecurityComponents\Activity.svelte" />
-    <Content Include="ui\src\components\Settings\SecurityComponents\Devices.svelte" />
-    <Content Include="ui\src\components\Settings\SecurityComponents\Verification.svelte" />
+    <Content Include="ui\src\components\Settings\Security\Access.svelte" />
+    <Content Include="ui\src\components\Settings\Security\Activity.svelte" />
+    <Content Include="ui\src\components\Settings\Security\Devices.svelte" />
+    <Content Include="ui\src\components\Settings\Security\Verification.svelte" />
     <Content Include="ui\src\components\Settings\QuickBooks.svelte" />
-    <Content Include="ui\src\components\Settings\SecurityComponents\History.svelte" />
+    <Content Include="ui\src\components\Settings\Security\History.svelte" />
     <Content Include="ui\src\components\Settings\Billing.svelte" />
     <Content Include="ui\src\components\Settings\Users.svelte" />
     <Content Include="ui\src\components\Settings\UserModals\EditUserModal.svelte" />

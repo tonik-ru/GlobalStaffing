@@ -1,10 +1,11 @@
 <script lang="ts">
   import {Button, Tabs} from '../../services/elements';
-  import Access from './SecurityComponents/Access.svelte';
-  import Activity from './SecurityComponents/Activity.svelte';
-  import Devices from './SecurityComponents/Devices.svelte';
-  import Verification from './SecurityComponents/Verification.svelte';
-  import History from './SecurityComponents/History.svelte';
+  import Access from './Security/Access.svelte';
+  import Activity from './Security/Activity.svelte';
+  import Devices from './Security/Devices.svelte';
+  import Verification from './Security/Verification.svelte';
+  import History from './Security/History.svelte';
+  import Approval from './Approvals.svelte';
 
   let activeComponent = 'Access'; 
   
@@ -48,7 +49,7 @@
     {/if}
       
     {#if activeComponent == 'Approval'}
-      <!-- <Approval /> -->
+      <Approval />
     {/if}
 
   </div>
