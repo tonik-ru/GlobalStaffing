@@ -136,7 +136,8 @@ Public Class restTickets
                                         .AccountPhone1 = newC.Phone1,
                                         .AccountPhone1Country = newC.Phone1Country,
                                         .Company = newC.Email,
-                                        .Contacts = New sceContact() {newC}
+                                        .Contacts = New sceContact() {newC},
+                                        .PrimaryContactID = newC.ID
                                         }
 
 
