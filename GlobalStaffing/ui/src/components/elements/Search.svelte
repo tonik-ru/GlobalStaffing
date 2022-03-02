@@ -8,7 +8,7 @@
 <script lang="ts">
   import { SvgIcon, Input } from '../../services/elements';
   import { mobilesearch } from '../../services/utilities/general';
-  import { createEventDispatcher } from 'svelte'; 
+  import { createEventDispatcher, onMount } from 'svelte'; 
 
   export let className = "";
   export let componentClass = "";
@@ -69,6 +69,19 @@
 
   }
 
+  onMount(() => {
+	  if($mobilesearch.search){
+		var elemSearch = <HTMLElement>getElement('bbSearch'),
+			elem = <HTMLElement>getElement(element),
+			topBar = elem.offsetTop - elemSearch.offsetHeight;
+
+		window.scroll({
+			top: topBar - 15,
+			behavior: 'smooth'
+		});
+	  }
+  })
+
   $: {
     //will false only for SearchExpand component
     if(!isExpanded && hasResult.length == 0 && searchString){
@@ -98,7 +111,7 @@
     {/if}
 
     {#if searchString == '' && $mobilesearch.search }
-      <span class="p-a z3 top-50 translate-middle-y " style="top:28%; right: 0px; cursor: pointer;" on:click={closeMobileSearch}>
+      <span class="p-a z3 top-50 translate-middle-y " style="top:28%; right: 5px; cursor: pointer;" on:click={closeMobileSearch}>
         <span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
           <SvgIcon icon="close" className="svg-13 p0 m0" />
         </span>
