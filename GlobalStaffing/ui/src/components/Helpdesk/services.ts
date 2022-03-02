@@ -225,7 +225,7 @@ export class Helpdesk {
 
 			reader.onerror = reject;
 
-			reader.readAsText(file,);
+			reader.readAsText(file);
 		})
 	}
 }
