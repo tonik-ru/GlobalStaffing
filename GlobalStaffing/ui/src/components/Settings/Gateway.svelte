@@ -1,10 +1,19 @@
 <script>
+    import { onMount } from 'svelte';
+
 	import {Button, Tabs} from '../../services/elements';
 	import GatewayActivity from './Gateway/GatewayActivity.svelte';
 	import GatewayFeeSettings from './Gateway/GatewayFeeSettings.svelte';
 	import GatewaySettings from './Gateway/GatewaySettings.svelte';
-
+	import {Billing, SettingsInterface} from './services';
+	
+	const coreSettings = new Billing; 
 	let activeComponent = 'Activity'; 
+	
+	onMount(async () => {
+		await coreSettings.getMerchantSettings();
+		console.log($SettingsInterface.data.gateway);
+	})
 
 </script>
 	<div class="bg-white shadow-ticket">

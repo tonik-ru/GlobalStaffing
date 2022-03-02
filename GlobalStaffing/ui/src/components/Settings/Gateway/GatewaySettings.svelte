@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import { getCountries, getStates } from '../../../../src/services/misc/getCountriesStates';
 	import {Button, Input, Dropdown, Label, ModalHandler} from '../../../services/elements';
-	
 	let clipboard = true;
 	let openModal = false;
 	let countries;

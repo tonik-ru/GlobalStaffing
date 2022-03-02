@@ -747,4 +747,15 @@ export class Billing {
 
   }
 
+  getMerchantSettings = async () => {
+	const _SettingsInterface = get(SettingsInterface);
+	const response = await fetch.POST("getMerchantSettings");
+
+	if(response.ok) {
+	  let res = await response.json();
+	  console.log(res);
+	  _SettingsInterface.data.gateway = res.Settings;
+	  _updateStore(_SettingsInterface);
+	}
+  }
 }
