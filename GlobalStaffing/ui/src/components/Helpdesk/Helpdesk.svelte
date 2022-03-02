@@ -119,7 +119,7 @@
 							<span class="status t-6 fs110 {viewTicket.status.toString().toLowerCase()}">{viewTicket.status}</span>
 							<div>
 								{#if viewTicket.status.toString().toLowerCase() != "resolved"}
-									<Button kind="success" size="xs" className="" text="Mark Resolved" />
+									<Button kind="success" size="xs" className="" text="Mark Resolved" onClick={()=>core.resolveTicket(viewTicket)} />
 								{/if}
 							</div>
 						</div>
@@ -130,7 +130,7 @@
 						<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
 							<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
 								<div class="d-flex flex-row gap-2 align-items-center">
-									<ColorCircle text={$accountInformation.customerName} size={50}  />
+									<ColorCircle text={$accountInformation.customerName} size={40}  />
 									<span class="t-6 fs110">{$accountInformation.customerName}</span>
 								</div>
 								<div class="text-muted d-flex flex-column justify-content-end align-items-end">
@@ -142,19 +142,21 @@
 						</div>
 		
 						{#each viewTicket.notes as note}
-							<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
-								<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
-									<div class="d-flex flex-row gap-2 align-items-center">
-										<ColorCircle text={note.createBy ? note.createBy : note.subject ? note.subject : "User"} size={50}  />
-										<span class="t-6 fs110">{note.createBy ? note.createBy : note.subject ? note.subject : "User"}</span>
+							{#if note.subject != "Customer Information"}
+								<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
+									<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
+										<div class="d-flex flex-row gap-2 align-items-center">
+											<ColorCircle text={note.createBy ? note.createBy : note.subject ? note.subject : "User"} size={40}  />
+											<span class="t-6 fs110">{note.createBy ? note.createBy : note.subject ? note.subject : "User"}</span>
+										</div>
+										<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+											<span class="fs70">Post date</span>
+											{FormatString.Date(note.createDate)}
+										</div>
 									</div>
-									<div class="text-muted d-flex flex-column justify-content-end align-items-end">
-										<span class="fs70">Post date</span>
-										{FormatString.Date(note.createDate)}
-									</div>
+									{note.note}
 								</div>
-								{note.note}
-							</div>
+							{/if}
 						{/each}
 		
 						<div class="d-flex flex-row gap-2 flex-wrap mt-3">
@@ -173,7 +175,7 @@
 							<Button size="lg" kind="default" text="{_.GetLabel("close")}" onClick={()=>viewTicket = undefined} />
 							<div class="ms-auto">
 								{#if viewTicket.status.toString().toLowerCase() != "resolved"}
-									<Button kind="success" size="xs" className="" text="Mark Resolved" />
+									<Button kind="success" size="xs" className="" text="Mark Resolved" onClick={()=>core.resolveTicket(viewTicket)} />
 								{/if}
 							</div>
 						</div>

@@ -13,6 +13,7 @@ const HelpdeskMethods = {
 		BoardID: 1,
 		TaskID: 1,
 		PriorityID: 3,
+		isClosed: false, // pass true when resolving a ticket
 		notes: [
 			{
 				note: "",
@@ -54,22 +55,26 @@ export class Helpdesk {
         const boards = await fetch.POSTJSONSILENT("getTicketBoards", {});
         if (response.ok) {
 			let tickets = await response.json();
-			tickets = tickets.sort().reverse();
-			console.log(tickets);
-			updateStore.store = HelpdeskInterface;
-			updateStore.object = "objects";
-			updateStore.key = "tickets";
-			updateStore.value = tickets == null ? [] : tickets;
-			updateStore.update();
+			if (tickets) {
+				tickets = tickets.sort().reverse();
+				console.log(tickets);
+				updateStore.store = HelpdeskInterface;
+				updateStore.object = "objects";
+				updateStore.key = "tickets";
+				updateStore.value = tickets == null ? [] : tickets;
+				updateStore.update();
+			}
         }
 		if (boards.ok) {
 			let _boards = await boards.json();
 			console.log(_boards)
-			updateStore.store = HelpdeskInterface;
-			updateStore.object = "objects";
-			updateStore.key = "boards";
-			updateStore.value = _boards;
-			updateStore.update();
+			if (_boards) {
+				updateStore.store = HelpdeskInterface;
+				updateStore.object = "objects";
+				updateStore.key = "boards";
+				updateStore.value = _boards;
+				updateStore.update();
+			}
 		}
     }
 
@@ -100,19 +105,20 @@ export class Helpdesk {
 		if (_HelpdeskInterface.objects.ticketAttachment  && _HelpdeskInterface.objects.ticketAttachment.accepted.FILES) {
 			for (let f in _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles) {
 				let file = _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles[f];
-				let reader = new FileReader();
-				debugger
+				let fileBuffer:any = await this.readFileAsync(file);
 				passObj.Attachments.push({
 					id: f,
 					filename: file.name,
 					name: "",
 					notes: "",
-					data: reader.readAsText(file) //blob
+					data: fileBuffer //blob
 				})
 			}
 			
 		}
 
+		console.log(passObj);
+		
 // 		var reader = new FileReader();
 //   reader.addEventListener('load', readFile);
 //   reader.readAsText(file);
@@ -127,11 +133,22 @@ export class Helpdesk {
 		// 		}
 		// 	}
 
-		//const response = await fetch.POSTJSON("addTicket", passObj);
+		const response = await fetch.POSTJSON("addTicket", passObj);
 		
 		//returns ticketID
 	}
 
+	resolveTicket = async (ticketObj) => {
+		let passObj = clone(ticketObj);
+		if (passObj) {
+			passObj.isClosed = true;
+			passObj.status = 3;
+			const response = await fetch.POSTJSON("addTicket", passObj);
+			if (response.ok) {
+
+			}
+		}
+	}
 
 	handleFilesSelect = async (event) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
@@ -196,5 +213,19 @@ export class Helpdesk {
 		updateStore.object = "ticket";
 		updateStore.value = _HelpdeskMethods.ticket;
 		updateStore.update();
+	}
+
+ 	readFileAsync = async (file) => {
+		return new Promise((resolve, reject) => {
+			let reader = new FileReader();
+
+			reader.onload = () => {
+			resolve(reader.result);
+			};
+
+			reader.onerror = reject;
+
+			reader.readAsText(file,);
+		})
 	}
 }
