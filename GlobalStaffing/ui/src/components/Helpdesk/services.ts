@@ -21,6 +21,7 @@ const HelpdeskMethods = {
 				type: 3 // message type
 			}
 		],
+		Attachments: [],
 		addonData: {
 			uid: 0,
 			cid: 0,
@@ -95,7 +96,38 @@ export class Helpdesk {
 			passObj.status = 3;
 
 		}
-		const response = await fetch.POSTJSON("addTicket", passObj);
+
+		if (_HelpdeskInterface.objects.ticketAttachment  && _HelpdeskInterface.objects.ticketAttachment.accepted.FILES) {
+			for (let f in _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles) {
+				let file = _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles[f];
+				let reader = new FileReader();
+				debugger
+				passObj.Attachments.push({
+					id: f,
+					filename: file.name,
+					name: "",
+					notes: "",
+					data: reader.readAsText(file) //blob
+				})
+			}
+			
+		}
+
+// 		var reader = new FileReader();
+//   reader.addEventListener('load', readFile);
+//   reader.readAsText(file);
+
+		// if (_KYCInterface.objects.EINDocument && _KYCInterface.objects.EINDocument.accepted && _KYCInterface.objects.EINDocument.accepted.FILES) {
+		// 		for (let i = 0; i < _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files.length; i++) {
+		// 			let data = await new FormData();
+		// 			data.append('file', _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files[i]);
+		// 			data.append('type', "4");
+		// 			const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+
+		// 		}
+		// 	}
+
+		//const response = await fetch.POSTJSON("addTicket", passObj);
 		
 		//returns ticketID
 	}

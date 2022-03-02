@@ -174,7 +174,7 @@
             <div class="nftCollection mt-4 p-4 p-md-0 mb-4">
                 <h6 class="mb-3">Mining Machines</h6>
 
-                <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
+                <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf gap-2">
                     <Device type="desktop,tablet">
                         <div class="grid-header">
                             <div class="grid-column w15 nowrap">Type</div>
@@ -216,11 +216,11 @@
                                         <div class="row g-3">
                                             <div class="col col-12 col-md-6">
                                                 <Label text="Active Machines"/>
-                                                <Charts categories={machineStats.categories} series={machineStats.activeMinerData} height={nfts[i].expand ? 250 : 210 } title="Active Machines" />
+                                                <Charts categories={machineStats.categories} series={machineStats.activeMinerData} height={210} title="Active Machines" />
                                             </div>
                                             <div class="col col-12 col-md-6">
                                                 <Label text="Hash Rate"/>
-                                                <Charts categories={machineStats.categories} series={machineStats.hashrateData} height={nfts[i].expand ? 250 : 210 } title="Hash Rate" />
+                                                <Charts categories={machineStats.categories} series={machineStats.hashrateData} height={210} title="Hash Rate" />
                                             </div>
                                         </div>
                                     </div>

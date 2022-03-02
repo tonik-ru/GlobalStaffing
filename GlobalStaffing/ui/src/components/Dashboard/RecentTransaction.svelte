@@ -53,10 +53,10 @@
 
         <div class="d-flex justify-content-between align-items-center transactionExtras">
 
-            <div class="d-flex flex-column">
+            <!-- <div class="d-flex flex-column">
                 <span class="fs80 text-muted">From Wallet: <WalletAddress shorten address={data.fromAddress}/> </span>
                 <span class="fs80 text-muted">To Wallet: <WalletAddress shorten address={data.toAddress}/> </span>
-            </div>
+            </div> -->
 
             <div class="d-flex flex-row gap-1">
                 {#if data.externalPrivateInvoiceID}

@@ -111,9 +111,9 @@
 									<!-- MENUS-->
 									<a href="/wallets">Dashboard</a>
 
-									{#if $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37}
+									<!-- {#if $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37}
 										<a href="javascript:void(0)" on:click={()=> openWizard = true}>Wizard</a>
-									{/if}
+									{/if} -->
 
 									{#if menus["Pay Bills"] || menus["Transfer Funds"] || menus["Invoices"] || menus["Withdraw To Bank"] || menus["Send Wire Transfer"]}
 										<a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
