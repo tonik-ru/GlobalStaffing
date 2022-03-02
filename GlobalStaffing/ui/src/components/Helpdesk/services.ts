@@ -1,10 +1,11 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore } from '../../services/utilities/stores'
+import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores'
 import {accountInformation} from '../../services/utilities/stores'
 
 const updateStore = new UpdateStore;
+const multiUpdateStore = new MultiUpdateStore;
 
 const HelpdeskMethods = {
 	ticket: {
@@ -22,7 +23,7 @@ const HelpdeskMethods = {
 				type: 3 // message type
 			}
 		],
-		Attachments: [],
+		attachments: [],
 		addonData: {
 			uid: 0,
 			cid: 0,
@@ -96,7 +97,7 @@ export class Helpdesk {
 		} else {
 			let _account = get(accountInformation);
 			_HelpdeskInterface.ticket.notes[0].subject = _account.customerName + " " + _account.firstName; // use subject key for createby user (for now)
-			passObj = ticketObj;
+			passObj = clone(ticketObj); // clone because status key is binded as data bind required by api, will cause issues with status key as update parameter
 			passObj.notes.push(_HelpdeskInterface.ticket.notes[0]); // binded to textarea on edit
 			passObj.status = 3;
 
@@ -106,10 +107,10 @@ export class Helpdesk {
 			for (let f in _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles) {
 				let file = _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles[f];
 				let fileBuffer:any = await this.readFileAsync(file);
-				passObj.Attachments.push({
-					id: f,
+				passObj.attachments.push({
+					id: -1,
 					filename: file.name,
-					name: "",
+					name: file.name,
 					notes: "",
 					data: fileBuffer //blob
 				})
@@ -134,7 +135,19 @@ export class Helpdesk {
 		// 	}
 
 		const response = await fetch.POSTJSON("addTicket", passObj);
-		
+		if (response.ok) {
+			let modalData = {
+				id: 1,
+				open: true,
+				type: "success",
+				title: "Ticket Submitted Successfully"
+			}
+			updateStore.store = HelpdeskInterface;
+			updateStore.object = "objects";
+			updateStore.key = "modal";
+			updateStore.value = modalData;
+			updateStore.update();
+		}
 		//returns ticketID
 	}
 
@@ -145,7 +158,17 @@ export class Helpdesk {
 			passObj.status = 3;
 			const response = await fetch.POSTJSON("addTicket", passObj);
 			if (response.ok) {
-
+				let modalData = {
+					id: 1,
+					open: true,
+					type: "success",
+					title: "Ticket is now resolved"
+				}
+				updateStore.store = HelpdeskInterface;
+				updateStore.object = "objects";
+				updateStore.key = "modal";
+				updateStore.value = modalData;
+				updateStore.update();
 			}
 		}
 	}
@@ -199,20 +222,19 @@ export class Helpdesk {
 		files.accepted.splice(index, 1);
 		files.accepted = [...files.accepted];
 
-
 		_HelpdeskInterface.objects.ticketAttachment = files;
-
-
 		HelpdeskInterface.update(value => value = _HelpdeskInterface);
 	}
 	
-	cancelCreate = () => {
-		const _HelpdeskInterface = get(HelpdeskInterface);
+	exitTicket = () => {
 		const _HelpdeskMethods = clone(HelpdeskMethods);
-		updateStore.store = HelpdeskInterface;
-		updateStore.object = "ticket";
-		updateStore.value = _HelpdeskMethods.ticket;
-		updateStore.update();
+
+		multiUpdateStore.store = HelpdeskInterface;
+		multiUpdateStore.set = [
+			{object: "ticket", value:_HelpdeskMethods.ticket},
+			{object: "objects", key:"modal", value:_HelpdeskMethods.objects.modal}
+		]
+		multiUpdateStore.update();
 	}
 
  	readFileAsync = async (file) => {

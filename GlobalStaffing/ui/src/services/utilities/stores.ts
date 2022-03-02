@@ -62,11 +62,17 @@ export const publicTokens = derived(sessionSettings, $sessionSettings => {
 
 // export const notifications = writable(undefined);
 
-class StoreObject {
-    store: any; // select existing writable store
+class StoreObjectData {
     object?: string; // content/object of a store
     key?: string; // optional key if object of objects
     value: any; // value for selected object/key OR whole object
+}
+class StoreObject extends StoreObjectData {
+    store: any; // select existing writable store
+}
+class MultiStoreObject {
+    store: any; // select existing writable store
+    set: Array<StoreObjectData> = []
 }
 export class UpdateStore extends StoreObject {
     update = () => {
@@ -85,6 +91,29 @@ export class UpdateStore extends StoreObject {
                 this.object = undefined;
                 this.key = undefined;
                 this.value = undefined;
+                return value;
+			});
+		}
+	}
+}
+
+export class MultiUpdateStore extends MultiStoreObject {
+    update = () => {
+		if (this.store != undefined) {
+            this.store.update(value => {
+                for (let set of this.set) {
+                    if (set.object) {
+                        if (set.key) {
+                            value[set.object][set.key] = set.value;
+                        } else {
+                            value[set.object] = set.value;
+                        }
+                    } else {
+                        value = set.value;
+                    }
+                }
+                this.store = undefined;
+                this.set = undefined;
                 return value;
 			});
 		}

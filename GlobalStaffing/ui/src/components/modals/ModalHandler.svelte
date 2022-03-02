@@ -15,6 +15,7 @@
     export let data:any = undefined;
     export let title : string ="";
     export let text: string = "";
+    
     let component = undefined;
 
     $: isInsert = open;

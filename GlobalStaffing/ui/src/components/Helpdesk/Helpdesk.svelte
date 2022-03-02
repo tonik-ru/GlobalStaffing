@@ -5,7 +5,7 @@
 	import {HelpdeskInterface, Helpdesk} from './services'
 	import ActivityLoader from '../loaders/ActivityLoader.svelte'
 	import {FormatString} from '../../services/utilities/format'
-	import {SvgIcon, Button, TextArea, Dropdown, ColorCircle} from '../../services/elements'
+	import {SvgIcon, Button, TextArea, Dropdown, ColorCircle, ModalHandler} from '../../services/elements'
 	import PageTitle from '../PageTitle.svelte'
 	import MissingData from '../MissingData.svelte'
 	import {accountInformation} from '../../services/utilities/stores'
@@ -35,8 +35,9 @@
 	}
 
 	const handleClose = () => {
-		core.cancelCreate();
+		core.exitTicket();
 		newTicket = false;
+		viewTicket = false;
 	}
 
 	const handleViewTicket = (i)=> {
@@ -172,7 +173,7 @@
 									onClick={()=>core.submitTicket(viewTicket)} 
 								/>
 							{/if}
-							<Button size="lg" kind="default" text="{_.GetLabel("close")}" onClick={()=>viewTicket = undefined} />
+							<Button size="lg" kind="default" text="{_.GetLabel("close")}" onClick={handleClose} />
 							<div class="ms-auto">
 								{#if viewTicket.status.toString().toLowerCase() != "resolved"}
 									<Button kind="success" size="xs" className="" text="Mark Resolved" onClick={()=>core.resolveTicket(viewTicket)} />
@@ -232,6 +233,16 @@
 		</div>
 	</div>
 </div>
+
+{#if $HelpdeskInterface.objects.modal && $HelpdeskInterface.objects.modal.open}
+<ModalHandler
+    open={$HelpdeskInterface.objects.modal.open}
+    type={$HelpdeskInterface.objects.modal.type ? $HelpdeskInterface.objects.modal.type : "success" }
+    title={$HelpdeskInterface.objects.modal.title}
+    text={$HelpdeskInterface.objects.modal.text}
+    on:close={handleClose}
+    />
+{/if}
 
 <style>
 	.status.resolved {color:var(--color-success);}
