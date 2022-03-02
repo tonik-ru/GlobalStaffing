@@ -16,6 +16,7 @@
     Public Property boardID As Integer
     Public Property taskID As Integer
     Public Property prioirtyID As Integer
+    Public Property isClosed As Boolean
 
     Public Property loadTimeStamp As DateTime
 

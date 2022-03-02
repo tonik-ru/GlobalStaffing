@@ -169,7 +169,7 @@ Public Class restTickets
                                         .ContactID = sceC.ID,
                                         .BoardID = ticket.boardID,
                                         .TaskID = ticket.taskID,
-                                        .StatusID = 1,
+                                        .StatusID = If(ticket.isClosed, 4, 1),
                                         .PriorityID = ticket.prioirtyID, ' 3 medium 1-5 (1 is critical)
                                         .ProjectID = sceProjectID,
                                         .SourceID = 1,
