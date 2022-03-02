@@ -48,6 +48,7 @@ const SettingsMethods = {
 			authentication: {},
 		},
 		approvalRules: undefined,
+		gateway: undefined,
     },
     modal: {
         open: false,
