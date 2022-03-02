@@ -374,22 +374,33 @@ export class UserSettings {
 		}
 	}
 
-	removeUser = async (user, removeAll = false) => {
+	removeUser = async (user?, removeAll = false) => {
 		const _SettingsInterface = get(SettingsInterface);
 		let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
+		let _user;
 
-		// if(!_SettingsInterface.modal.ask){
-		// 	_SettingsInterface.modal.ask = true;
-		// 	_SettingsInterface.modal.title = 'Remove User';
-		// 	_SettingsInterface.modal.text = 'Are you sure you want to remove this user?';
-		// 	_updateStore(_SettingsInterface);
-		// 	return;
-		// }
-		
-		user.status = 4;
-		if(removeAll) user.deleteAll = true;
+		if(user){
+			_user = user;
+			_SettingsInterface.data.userData = user;
+		}else{
+			_user = _SettingsInterface.data.userData;
+		}
+		_user.status = 4;
+		if(removeAll) _user.deleteAll = true;
 
-		const response = await fetch.POSTJSON("saveUser", {user, authentication: userAuth});
+		if(!_SettingsInterface.modal.ask){
+			_SettingsInterface.modal.ask = true;
+			_SettingsInterface.modal.title = 'Remove User';
+			_SettingsInterface.modal.text = 'Are you sure you want to remove your account?';
+			_SettingsInterface.modal.onSubmit = () => this.removeUser();
+			_updateStore(_SettingsInterface);
+			return;
+		}else{
+			// make hide of ask modal
+			_SettingsInterface.modal.ask = false;
+		}
+
+		const response = await fetch.POSTJSON("saveUser", {user: _user, authentication: userAuth});
 		if(response.ok){
 			let res = await response.json();
 			
