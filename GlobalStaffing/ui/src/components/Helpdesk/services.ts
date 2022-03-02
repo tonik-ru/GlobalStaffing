@@ -90,7 +90,7 @@ export class Helpdesk {
 			passObj = _HelpdeskInterface.ticket;
 		} else {
 			let _account = get(accountInformation);
-			_HelpdeskInterface.ticket.notes[0].createBy = _account.customerName + " " + _account.firstName;
+			_HelpdeskInterface.ticket.notes[0].subject = _account.customerName + " " + _account.firstName; // use subject key for createby user (for now)
 			passObj = ticketObj;
 			passObj.notes.push(_HelpdeskInterface.ticket.notes[0]); // binded to textarea on edit
 			passObj.status = 3;
