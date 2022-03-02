@@ -1,3 +1,3 @@
 ﻿Public Class GenerateMerchantAPIInput
-    Public Property Authontication As UserAuthonticationInput
+    Public Property Authentication As UserAuthonticationInput
 End Class

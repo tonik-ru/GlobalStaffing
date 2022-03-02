@@ -47,6 +47,18 @@ Public Class restAccounts
                     params.Add(New SqlParameter("@customerID", .ID))
                     params.Add(New SqlParameter("@displayOrder", W.DisplayOrder))
                     DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+                    If W.nftStorage Then
+                        For Each y In .Accounts.Where(Function(x) x.subAccount AndAlso x.parentAccountID = W.ID)
+                            y.DisplayOrder = W.DisplayOrder
+
+                            params = New List(Of SqlParameter)
+                            params.Add(New SqlParameter("@id", y.ID))
+                            params.Add(New SqlParameter("@customerID", .ID))
+                            params.Add(New SqlParameter("@displayOrder", y.DisplayOrder))
+                            DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+                        Next
+                    End If
                 End If
                 prevOrder = W.DisplayOrder
             Next

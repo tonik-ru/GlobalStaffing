@@ -605,10 +605,10 @@ Public Class restSettings
     End Function
 
     Public Shared Function GenerateMerchantAPI(Request As HttpRequestMessage, req As GenerateMerchantAPIInput) As HttpResponseMessage
-        Dim output As New SaveNotificationsResult
+        Dim output As New GenerateMerchantAPIResult
         Dim errors As New List(Of DataItem)
 
-        Dim auth = restUsers.AuthenticationNeeded(Request, req.Authontication, "merchantAPI", 0, "Authentication Needed")
+        Dim auth = restUsers.AuthenticationNeeded(Request, req.Authentication, "merchantAPI", 0, "Authentication Needed")
         output.authentication = auth
 
         If output.authentication.success Then
