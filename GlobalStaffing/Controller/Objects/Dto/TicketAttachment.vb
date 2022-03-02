@@ -4,7 +4,7 @@
     Public Property name As String
     Public Property notes As String
 
-    Public data As Byte()
+    Public data As String  'base64 encoded
 
     Public Sub New()
     End Sub

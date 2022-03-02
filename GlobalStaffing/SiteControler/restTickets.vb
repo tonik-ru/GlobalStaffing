@@ -4,6 +4,7 @@ Imports Soss.Client
 
 Public Class restTickets
     Private Shared sceProjectID As Integer = 1  'support
+    Private Shared url As String = "https://api.shoppingcartelite.com/master/api/sceapi/"
 
     Private Shared Function client() As WebClient
         'shoppingcartelite - import/update customers
@@ -15,6 +16,11 @@ Public Class restTickets
         Dim apiKey As String = "braioy13roneyrqof4ia0e"
         Dim apiSecret As String = "ixi4ccqaxjptj3px35dhew"
         Dim apiAccess As String = "nDTl2TBReoZkgLLbwctMbQ=="
+
+        'local cart
+        'Dim apiKey As String = "2white5av1udyejpu3b1ro"
+        'Dim apiSecret As String = "epffpfnk15hfjsak1fqz43"
+        'Dim apiAccess As String = "AkEyTozRJ8D7SQ+HXNoWpg=="
 
         Dim wc As New WebClient()
         wc.Headers.Add("sce-auth", apiKey & ":" & apiAccess & ":" & apiSecret & ":")
@@ -32,7 +38,7 @@ Public Class restTickets
 
         If DS Is Nothing Then
             Try
-                Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/GetTicketServiceBoards", "")
+                Dim r2 = client.UploadString(url & "GetTicketServiceBoards", "")
                 DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
 
                 'relationships were lost :(
@@ -64,7 +70,7 @@ Public Class restTickets
                 .EmailAddress = ActiveUser.Email,
                 .IncludeCustomFields = False
             }
-            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+            Dim r2 = client.UploadString(url & "AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
             sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
             If sceList.Count > 0 Then
                 sceA = sceList.First
@@ -85,7 +91,7 @@ Public Class restTickets
 
             Dim DS As DataSet
             Try
-                Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/GetTickets", Newtonsoft.Json.JsonConvert.SerializeObject(req))
+                Dim r2 = client.UploadString(url & "GetTickets", Newtonsoft.Json.JsonConvert.SerializeObject(req))
                 DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
                 If DS.Tables("Notes").Columns.Count > 0 Then
                     DS.Relations.Add(New DataRelation("Notes", DS.Tables("Ticket").Columns("id"), DS.Tables("Notes").Columns("ticketID")))
@@ -118,7 +124,7 @@ Public Class restTickets
                 .EmailAddress = ActiveUser.Email,
                 .IncludeCustomFields = False
             }
-            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+            Dim r2 = client.UploadString(url & "AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
             sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
         Catch ex As WebException
             Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
@@ -152,7 +158,7 @@ Public Class restTickets
                 Dim r = New With {
                     .Account = newA
                 }
-                Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/SaveAccount", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+                Dim r2 = client.UploadString(url & "SaveAccount", Newtonsoft.Json.JsonConvert.SerializeObject(r))
                 sceA = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount))
             Catch ex As WebException
                 Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
@@ -177,7 +183,7 @@ Public Class restTickets
                                                                                                                          .filename = x.filename,
                                                                                                                          .name = x.name,
                                                                                                                          .notes = x.notes,
-                                                                                                                         .data = x.data}).ToArray, ' send a blob
+                                                                                                                         .data = Convert.FromBase64String(x.data)}).ToArray, ' send a blob
                                         .Notes = ticket.notes.Select(Function(x) New sceTicketNote With {.id = x.id,
                                                                                                              .note = x.note,
                                                                                                              .subject = x.subject,
@@ -191,7 +197,7 @@ Public Class restTickets
             Dim r = New With {
                     .Ticket = newT
                 }
-            Dim r2 = client.UploadString("https://api.shoppingcartelite.com/master/api/sceapi/AddTicket", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+            Dim r2 = client.UploadString(url & "AddTicket", Newtonsoft.Json.JsonConvert.SerializeObject(r))
             sceT = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceTicket))
         Catch ex As WebException
             Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
