@@ -116,6 +116,10 @@ Public Class restTickets
     Public Shared Function AddTicket(Request As HttpRequestMessage, ticket As Ticket) As HttpResponseMessage
         Dim ActiveUser = SessionBasket.CurrentVisitor.User
 
+        If ticket.status <> eStatus.Existing AndAlso ticket.status <> eStatus.Updated AndAlso ticket.status <> eStatus.NewAdded Then
+            Throw New Exception("Status is not supported")
+        End If
+
         Dim sceList As sceAccount()
         Dim sceA As sceAccount
         Dim sceC As sceContact
@@ -169,7 +173,7 @@ Public Class restTickets
         End If
 
         Dim newT As New sceTicket With {.ID = ticket.id,
-                                        .status = If(ticket.id <= 0, 1, 4),
+                                        .status = ticket.status,
                                         .Summary = ticket.summary,
                                         .AccountID = sceA.ID,
                                         .ContactID = sceC.ID,

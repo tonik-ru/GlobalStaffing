@@ -2,9 +2,9 @@
     Public Property closeBy As String
     Public Property closeDate As DateTime
     Public Property createDate As DateTime
-    Public Property status As String
+    Public Property statusName As String
     Public Property id As Integer
-    Public Property impact As String
+    Public Property impactName As String
     Public Property lastUpdateDate As DateTime
     Public Property customValue1 As String
     Public Property customValue2 As String
@@ -23,6 +23,8 @@
     Public Property notes As New List(Of TicketNote)
     Public Property attachments As New List(Of TicketAttachment)
 
+    Public Property status As eStatus
+
     Public Sub New()
     End Sub
 
@@ -33,8 +35,8 @@
             Me.closeDate = Common.ConvertDate(R.Item("closeDate")) 'dataset automatically adjust to local time ConvertToLocal(ConvertToUtcFromServer(ConvertDate(R.Item("closeDate"))))
         End If
         Me.createDate = Common.ConvertDate(R.Item("createDate"))
-        Me.status = R.Item("statusName").ToString
-        Me.impact = R.Item("impactName").ToString
+        Me.statusName = R.Item("statusName").ToString
+        Me.impactName = R.Item("impactName").ToString
         Me.prioirtyID = Common.ConvertInteger(R.Item("priorityID"))
         Me.lastUpdateDate = Common.ConvertDate(R.Item("lastUpdateDate"))
         Me.Summary = R.Item("summary").ToString()
