@@ -990,6 +990,13 @@ Public Class SiteController
         restUsers.SaveNFT(req)
         Return Nothing
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetCustomersByEmail(<FromBody> emailAddress As String) As HttpResponseMessage
+        'Throw New Exception("not available through json")
+        restUsers.GetCustomersByEmail(emailAddress)
+        Return Nothing
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
