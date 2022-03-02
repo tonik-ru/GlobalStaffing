@@ -186,7 +186,7 @@ export class Settings {
   * like this saveCustomer(true)
   * and for passing customer object saveCustomer(false, customer)
   */
-  saveCustomer = async (store_data = false, customer?) => {
+  saveCustomer = async (store_data = false, customer?, history?) => {
     const _SettingsInterface = get(SettingsInterface);
     if(store_data){
       customer = _SettingsInterface.data.customer;
@@ -201,7 +201,8 @@ export class Settings {
         "qbPrivateURL": null
       }
       */
-      _SettingsInterface.states.saveSuccess = true;
+
+      _SettingsInterface.states.saveSuccess = true && !history;
       // updateStore.store = SettingsInterface;
       // updateStore.value = _SettingsInterface;
       // updateStore.update();

@@ -17,7 +17,7 @@
             <Dropdown
                 bind:selectedValue={$SettingsInterface.data.customer["historyDays"]}
                 size="lg"
-                on:select={() => coreSettings.saveCustomer(true)}
+                on:select={() => coreSettings.saveCustomer(true, null, true)}
                 items={[
                 { text: "Keep All History", value: 0 },
                 { text: "1 Week", value: 7 },
