@@ -505,11 +505,11 @@
                                 <!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
                                 <div class="d-flex acc_tr flex-row gap-{!dashSettings ? "3" : "2"} align-self-stretch align-items-center">
                                     
-                                    {#if a.nftStore && $AccountsInterface.objects.miners.machineDailyStats && !dashSettings && $device.desktop}
+                                    <!-- {#if a.nftStore && $AccountsInterface.objects.miners.machineDailyStats && !dashSettings && $device.desktop}
                                         <div class="me-2" in:fly="{{duration:250, y: 20}}">
                                             <ChartsMinimal categories={$AccountsInterface.objects.miners.machineDailyStats.categories} series={$AccountsInterface.objects.miners.machineDailyStats.activeMinerData} height={40} />
                                         </div>
-                                    {/if}
+                                    {/if} -->
 
                                     <div class="d-flex flex-column align-items-end flex-wrap acc_balance gap-1 ms-auto nowrap text-end">
                                         <span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={dashSettings} class:fs110={$AccountsInterface.objects.largeList && !dashSettings}>{FormatString.Currency(a.balanceFiat)}</span>
@@ -545,6 +545,9 @@
                                                 a.typeAccount != "bankconnector" && a.typeAccount != "apiconnector" && a.blockchainExternalURL ? {text: a.isBB ? "External Blockchain" : "View Blockchain", value: "6", onClick: () => window.open(a.blockchainExternalURL,'_blank')} : null,
                                                 {text: "Edit Account", value: a.id, onClick: () => editAccount(a)}
                                             ]}/>
+                                        {/if}
+                                        {#if a.nftStore && !dashSettings}
+                                            <Button kind="default" className="nftStatsBtn gsContextMenu" icon="invest" iconSize={45} onClick={()=>core.details(a)} />
                                         {/if}
                                         <!-- {#if a.subAccounts && a.subAccounts.length > 0 && !dashSettings}
                                             <div class="b">
@@ -711,11 +714,13 @@
 
     /* multi wallets */
     .mw_wrp {width:98%; background:var(--bg-default); border-bottom-left-radius: var(--border-radius); border-bottom-right-radius: var(--border-radius); padding:1px 15px 1px; transition:all 0.3s ease;}
-    .mw_wrp.active { padding:20px 20px 10px;}
+    .mw_wrp.active { padding:20px 15px 10px;}
 
     .mw_wrp .mw_exp {position: relative; padding-top:5px; padding-bottom: 5px;}
     .mw_wrp.active .mw_exp {position: relative;}
     .mw_wrp.active .mw_exp:after {content:""; display:block; width:80px; height:3px; border-radius:10px; background: #d2d6e3; position:absolute; bottom:-2px; left:calc(50% - 40px);}
+
+    :global(.nftStatsBtn svg) {height:18px !important;}
 
     /* DESKTOP AND TABLET */
     @media (min-width: 768px) {

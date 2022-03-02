@@ -52,7 +52,8 @@ export class Helpdesk {
         const response = await fetch.POSTJSONSILENT("gettickets", {});
         const boards = await fetch.POSTJSONSILENT("getTicketBoards", {});
         if (response.ok) {
-            let tickets = await response.json();
+			let tickets = await response.json();
+			tickets = tickets.sort().reverse();
 			console.log(tickets);
 			updateStore.store = HelpdeskInterface;
 			updateStore.object = "objects";

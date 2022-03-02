@@ -75,9 +75,9 @@
 
 <style>
 
-    .trans_rec {transition:border-radius 0.19s ease, padding 0.2s ease;}
-    :global(.trans_rec.hover) {border-radius: 23px !important; padding:15px !important;}
-    .transactionExtras {visibility:hidden; position:relative; height:0px; overflow:hidden; transition:height 0.3s ease;} 
+    .trans_rec {transition: padding 0.1s ease;}
+    :global(.trans_rec.hover) {border-radius: 23px !important; padding:15px !important; }
+    .transactionExtras {visibility:hidden; position:relative; height:0px; overflow:hidden; transition:height 0.15s ease;} 
     :global(.trans_rec.hover .transactionExtras) {visibility:visible; height:40px; margin-top:5px;}
 
     :global(.trans_p_prog) { margin-top: 2px;top: 2px;}

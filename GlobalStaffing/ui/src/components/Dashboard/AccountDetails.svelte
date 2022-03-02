@@ -75,19 +75,20 @@
 
     // }
 
-    const expandAsset = (node,i) => {
-        if ( node.target && node.target.nodeName == "BUTTON" || node.target.closest("button") || node.target.classList.contains("gsContextMenu") || node.target.closest(".gsContextMenu")) return;
-
-        if (node.target.classList.contains("grid-column") || node.target.closest(".grid-column")) {
-            let nft = nfts[i];
-            if (!nft) return;
-            if (nft.expand) {
-                nft.expand = false;
-            } else {
-                nft.expand = true;
-            }
-            nfts = nfts;
+    const expandAsset = (i) => {
+        let nft = nfts[i];
+        if (!nft) return;
+        if (nft.expand) {
+            nft.expand = false;
+        } else {
+            nft.expand = true;
         }
+        nfts = nfts;
+        // if ( node.target && node.target.nodeName == "BUTTON" || node.target.closest("button") || node.target.classList.contains("gsContextMenu") || node.target.closest(".gsContextMenu")) return;
+
+        // if (node.target.classList.contains("grid-column") || node.target.closest(".grid-column")) {
+            
+        // }
     }
 
 </script>
@@ -171,34 +172,7 @@
         <!-- NFT COLLECTION -->
         {#if data && data.nfts && data.nfts.length > 0}
             <div class="nftCollection mt-4 p-4 p-md-0 mb-4">
-                <h6 class="mb-4">Mining Machines</h6>
-
-                {#if machineStatsProcessing}
-                    <div class="bg-white ss b-r p-3 w100 mb-4">
-                        <div class="row g-3">
-                            <div class="col col-12 col-md-6">
-                                <ActivityLoader height="170" />
-                            </div>
-                            <div class="col col-12 col-md-6">
-                                <ActivityLoader height="170" />
-                            </div>
-                        </div>
-                    </div>
-                {/if}
-                {#if machineStats && machineStats.categories.length > 0}
-                    <div class="bg-white ss b-r p-3 w100 mb-4">
-                        <div class="row g-3">
-                            <div class="col col-12 col-md-6">
-                                <Label text="Active Machines"/>
-                                <Charts categories={machineStats.categories} series={machineStats.activeMinerData} height={250} title="Active Machines" />
-                            </div>
-                            <div class="col col-12 col-md-6">
-                                <Label text="Hash Rate"/>
-                                <Charts categories={machineStats.categories} series={machineStats.hashrateData} height={250} title="Hash Rate" />
-                            </div>
-                        </div>
-                    </div>
-                {/if}
+                <h6 class="mb-3">Mining Machines</h6>
 
                 <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
                     <Device type="desktop,tablet">
@@ -209,11 +183,10 @@
                             <div class="grid-column text-center align-items-center justify-content-center">QTY</div>
                             <div class="grid-column text-center align-items-center justify-content-center">Active Miners</div>
                             <div class="grid-column text-center"></div>
-                            <div class="grid-column action"></div>
                         </div>
                     </Device>
                     {#each data.nfts as nft,i}
-                        <div class="grid-row flex-wrap" class:c-p={$device.desktop} on:click={(el)=>expandAsset(el,i)}>
+                        <div class="grid-row flex-wrap">
                             <div class="grid-column align-items-center"><NFTType type={nft.nftType} /></div>
                             <div class="grid-column flex-2 align-items-center justify-content-center fs90">{nft.name}</div>
                             <div class="grid-column align-items-center justify-content-center">{nft.ownershipPercent}%</div>
@@ -222,33 +195,60 @@
                             <div class="grid-column align-items-center">
                                 <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => window.open(nft.legalAgreementPDF, "_blank")} />
                             </div>
-                            <div class="grid-column action justify-content-end">
-                                <SvgIcon icon="arrow-down" size={14} className={nfts && nfts[i] && nfts[i].expand ? "r180" : ""} />
-                                <!-- <Context className="ms-auto" items={[
-                                    {text: "Open Contract", value: "1", onClick: () => window.open(nft.legalAgreementPDF, "_blank") }
-                                ]}/> -->
-                            </div>
 
                             <div class="flex-break"></div>
                             
-                            {#if nfts && nfts[i] && nfts[i].expand}
-                                <div in:fly={{y:-50, duration:200}} class="nft_asset_w bg-default w100 b-r-b-r b-r-b-l bt-lightgrey p-3 d-flex flex-column w100 gap-2">
-
-                                    {#each nft.assets as asset}
-                                        <div class="nft_asset bg-white ss b-r d-flex flex-row gap-4 p-3 align-items-center">
-                                            <Image src="{src}/content/icons/app/miner.png" />
-                                            <div class="d-flex flex-column">
-                                                <span class="t-6 fs100 lh-1">{asset.name}</span>
-                                                <span class="fs90 lh-1 mt-1">{asset.description}</span>
+                            <div class="nft_asset_w bg-default w100 b-r-b-r b-r-b-l bt-lightgrey p-3 d-flex flex-column w100 gap-2">
+                                {#if machineStatsProcessing}
+                                    <div class="bg-white ss b-r p-3 w100 mb-2">
+                                        <div class="row g-3">
+                                            <div class="col col-12 col-md-6">
+                                                <ActivityLoader height="170" />
                                             </div>
-                                            <div class="d-flex flex-column ms-3">
-                                                <Label text="Serial Number" className="mb-0" />
-                                                <span class="fs100 lh-1">{asset.serialNumber}</span>
+                                            <div class="col col-12 col-md-6">
+                                                <ActivityLoader height="170" />
                                             </div>
                                         </div>
-                                    {/each}
-                                </div>
-                            {/if}
+                                    </div>
+                                {/if}
+                                {#if machineStats && machineStats.categories.length > 0}
+                                    <div class="bg-white ss b-r p-3 w100 mb-2">
+                                        <div class="row g-3">
+                                            <div class="col col-12 col-md-6">
+                                                <Label text="Active Machines"/>
+                                                <Charts categories={machineStats.categories} series={machineStats.activeMinerData} height={nfts[i].expand ? 250 : 210 } title="Active Machines" />
+                                            </div>
+                                            <div class="col col-12 col-md-6">
+                                                <Label text="Hash Rate"/>
+                                                <Charts categories={machineStats.categories} series={machineStats.hashrateData} height={nfts[i].expand ? 250 : 210 } title="Hash Rate" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                {/if}
+
+                                {#if nfts && nfts[i] && nfts[i].expand}
+                                    <div in:fly={{y:-50, duration:200}} class="d-flex flex-column w100 gap-2">
+    
+                                        {#each nft.assets as asset}
+                                            <div class="nft_asset bg-white ss b-r d-flex flex-row gap-4 p-3 align-items-center">
+                                                <Image src="{src}/content/icons/app/miner.png" />
+                                                <div class="d-flex flex-column">
+                                                    <span class="t-6 fs100 lh-1">{asset.name}</span>
+                                                    <span class="fs90 lh-1 mt-1">{asset.description}</span>
+                                                </div>
+                                                <div class="d-flex flex-column ms-3">
+                                                    <Label text="Serial Number" className="mb-0" />
+                                                    <span class="fs100 lh-1">{asset.serialNumber}</span>
+                                                </div>
+                                            </div>
+                                        {/each}
+                                    </div>
+                                {/if}
+
+                                <Button kind="default" size="sm" iconAlign="right" icon="{nfts[i].expand ? "arrow-up" : "arrow-down" }" text="{nfts[i].expand ? "Hide Mining Machines" : "Show Mining Machines"}" onClick={()=>expandAsset(i)} />
+
+                            </div>
+
                         </div>
                            
 

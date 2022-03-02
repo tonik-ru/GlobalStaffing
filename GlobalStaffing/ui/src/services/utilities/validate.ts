@@ -102,11 +102,17 @@ export function Validate(parent) {
                         }
                     }
 
-                }
+                }          
             }
+
         }
         if (!valid) {
-            parentWrap.scrollIntoView({behavior: 'smooth'});
+            let firstElement:any = parentWrap.querySelectorAll(".error");
+            if (firstElement[0]) {
+                firstElement[0].scrollIntoView({behavior: 'smooth'});
+            } else {
+                parentWrap.scrollIntoView({behavior: 'smooth'});
+            }
         }
     }
     return valid;

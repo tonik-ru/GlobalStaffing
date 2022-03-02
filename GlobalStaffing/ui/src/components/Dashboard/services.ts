@@ -69,10 +69,10 @@ export class Accounts {
         updateStore.update();
         console.log(d.accounts); 
 
-        if (d.miners.machinesAppID) {
-            let transactions = new Transactions;
-            await transactions.machineStatsDashboard(d.miners.machinesAppID);
-        }
+        // if (d.miners.machinesAppID) {
+        //     let transactions = new Transactions;
+        //     await transactions.machineStatsDashboard(d.miners.machinesAppID);
+        // }
     }
 
     processAccounts = (accounts) => {

@@ -123,7 +123,7 @@
     :global(.kind-minimal) {background: none; border:none; }
     :global(.kind-minimal .dataGrid) {border-collapse: separate; border-spacing: 0 5px;}
     :global(.kind-minimal .grid-header) {background: none; border:none; font-weight:600; height:30px; color:var(--text-muted-light); font-size:11px;}
-    :global(.kind-minimal .grid-row) {border:none; background: none !important; box-shadow: var(--shadow-ticket); padding-bottom: 10px; margin-bottom:0.5em;}
+    :global(.kind-minimal .grid-row) {border:none; background: none !important; box-shadow: var(--shadow-ticket); padding-bottom: 10px; margin-bottom:0.5em; border-radius: var(--border-radius);}
     :global(.kind-minimal .grid-row .grid-column) {border:none; background: var(--bg-white);}
     :global(.kind-minimal .grid-row .grid-column:first-of-type) {border-top-left-radius: var(--border-radius); border-bottom-left-radius: var(--border-radius);}
     :global(.kind-minimal .grid-row .grid-column:last-of-type) {border-top-right-radius: var(--border-radius); border-bottom-right-radius: var(--border-radius);}

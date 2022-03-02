@@ -68,9 +68,9 @@
 
 <style>
 
-    .trans_p {transition:border-radius 0.19s ease, padding 0.2s ease;}
+    .trans_p {transition: padding 0.1s ease;}
     :global(.trans_p.hover) {border-radius: 23px !important; padding:15px !important;}
-    .transactionExtras {visibility:hidden; position:relative; height:0px; overflow:hidden; transition:height 0.3s ease;} 
+    .transactionExtras {visibility:hidden; position:relative; height:0px; overflow:hidden; transition:height 0.15s ease;} 
     :global(.trans_p.hover .transactionExtras) {visibility:visible; height:32px; margin-top:5px;}
 
     :global(.trans_p_prog) { margin-top: 2px;top: 2px;}

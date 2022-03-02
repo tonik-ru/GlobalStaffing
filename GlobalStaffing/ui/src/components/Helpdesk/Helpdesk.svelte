@@ -57,18 +57,20 @@
 <div class="container mainContainer">
 	<div class="row g-3 g-lg-4 g-xl-5 pb-5">
 
-		<div class="col col-12 col-md-3">
-			
-		</div>
+		<!-- {#if !viewTicket && !newTicket}
+			<div class="col col-12 col-md-3">
+				
+			</div>
+		{/if} -->
 
-		<div id="sup_ticket" class="col col-12 col-md-9">
+		<div id="sup_ticket" class="col col-12">
 
 			{#if !newTicket && !viewTicket}
 				{#if loadingTickets}
 					<ActivityLoader />
 				{:else if $HelpdeskInterface.objects.tickets && $HelpdeskInterface.objects.tickets.length > 0}
 					<div class="tickets d-flex flex-column gap-4">
-						<h6 class="mb-3">My Tickets</h6>
+						<h5 class="mb-3">My Tickets</h5>
 						{#each $HelpdeskInterface.objects.tickets as ticket,i}
 							<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-3" data-ticket={ticket.id} on:click={()=>handleViewTicket(i)}>
 								<div class="d-flex flex-column flex-1">
@@ -93,48 +95,82 @@
 				<MissingData title="You have no tickets" buttonText="Open New Ticket" onClick={switchNewTicket} />
 				{/if}
 			{:else if viewTicket && !newTicket}
-				<h6 class="mb-3">Ticket ID: {viewTicket.id}</h6>
-
-				<div class="d-flex flex-column gap-4">
-
-					<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
-						<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
-							<div class="d-flex flex-row gap-2 align-items-center">
-								<ColorCircle text={$accountInformation.customerName} size={50}  />
-								<span class="t-6 fs110">{$accountInformation.customerName}</span>
-							</div>
-							<div class="text-muted d-flex flex-column justify-content-end align-items-end">
-								<span class="fs70">Post date</span>
-								{FormatString.Date(viewTicket.createDate)}
+				<div id="viewTicket">
+					
+					<div class="d-flex flex-row justify-content-between align-items-center w100 mb-4">
+						<div class="d-flex flex-column gap-1">
+							<h5 class="mb-1">Ticket ID: {viewTicket.id}</h5>
+							<div class="d-flex flex-row gap-2">
+								<span class="date text-muted">Ticket Date: <span class="t-6">{FormatString.Date(viewTicket.createDate)}</span></span>
+								<span class="text-muted">|</span>
+								<span class="date text-muted">Last Updated: <span class="t-6">{FormatString.Date(viewTicket.lastUpdateDate)}</span></span>
 							</div>
 						</div>
-						{viewTicket.summary}
+						
+						<div class="d-flex flex-column gap-1 align-items-end">
+							<span class="status t-6 fs110 {viewTicket.status.toString().toLowerCase()}">{viewTicket.status}</span>
+							<div>
+								{#if viewTicket.status.toString().toLowerCase() != "resolved"}
+									<Button kind="success" size="xs" className="" text="Mark Resolved" />
+								{/if}
+							</div>
+						</div>
 					</div>
 	
-					{#each viewTicket.notes as note}
+					<div class="d-flex flex-column gap-4">
+	
 						<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
 							<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
 								<div class="d-flex flex-row gap-2 align-items-center">
-									{#if note.createBy}
-										<ColorCircle text={note.createBy} size={50}  />
-									{/if}
-									<span class="t-6 fs110">{note.createBy}</span>
+									<ColorCircle text={$accountInformation.customerName} size={50}  />
+									<span class="t-6 fs110">{$accountInformation.customerName}</span>
 								</div>
 								<div class="text-muted d-flex flex-column justify-content-end align-items-end">
 									<span class="fs70">Post date</span>
-									{FormatString.Date(note.createDate)}
+									{FormatString.Date(viewTicket.createDate)}
 								</div>
 							</div>
-							{note.note}
+							{viewTicket.summary}
 						</div>
-					{/each}
+		
+						{#each viewTicket.notes as note}
+							<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
+								<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
+									<div class="d-flex flex-row gap-2 align-items-center">
+										<ColorCircle text={note.createBy ? note.createBy : "Unknown Sender"} size={50}  />
+										<span class="t-6 fs110">{note.createBy ? note.createBy : "Unknown Sender"}</span>
+									</div>
+									<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+										<span class="fs70">Post date</span>
+										{FormatString.Date(note.createDate)}
+									</div>
+								</div>
+								{note.note}
+							</div>
+						{/each}
+		
+						<div class="d-flex flex-row gap-2 flex-wrap mt-3">
+							{#if viewTicket.status.toString().toLowerCase() != "resolved"}
+								<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="mb-2 w100" />
+								<span class="flex-break"></span>
+								<Button
+									size="lg"
+									kind="primary"
+									className="btn-w2"
+									text="{_.GetLabel("Send")}"
+									validate="viewTicket"
+									onClick={()=>core.submitTicket(viewTicket)} 
+								/>
+							{/if}
+							<Button size="lg" kind="default" text="{_.GetLabel("close")}" onClick={()=>viewTicket = undefined} />
+							<div class="ms-auto">
+								{#if viewTicket.status.toString().toLowerCase() != "resolved"}
+									<Button kind="success" size="xs" className="" text="Mark Resolved" />
+								{/if}
+							</div>
+						</div>
 	
-					<div class="mt-3">
-						<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} label="Write your reply" className={"mb-3"} />
-						<Button size="lg" kind="primary" className="btn-w2" text="{_.GetLabel("Send")}" onClick={()=>core.submitTicket(viewTicket)}  />
-						<Button size="lg" kind="default" text="{_.GetLabel("close")}" onClick={()=>viewTicket = undefined} />
 					</div>
-
 				</div>
 
 			{:else}

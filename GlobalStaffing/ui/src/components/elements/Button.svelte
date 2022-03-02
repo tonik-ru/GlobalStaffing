@@ -224,3 +224,9 @@
     on:close={()=> responseOK ? dispatch("submit") : undefined}
 />
 {/if}
+
+<style>
+    button.gsContextMenu {padding:5px !important;}
+    button.gsContextMenu:before, button.gsContextMenu:after {content:none; display:none !important;}
+    :global(button.gsContextMenu > svg) {max-width: 100%; max-height: 90%;}
+</style>

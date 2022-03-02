@@ -24,7 +24,7 @@
     let init = "";
     if (text.split(" ").length > 1) {
       init = text.split(" ")[0].substring(0,1);
-      init += text.split(" ")[0].substring(1,1);
+      init += text.split(" ")[1].substring(0,1);
     } else {
       init = text.substring(0,1)
       init += text.substring(1,2)
