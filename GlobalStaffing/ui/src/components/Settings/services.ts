@@ -20,6 +20,7 @@ const SettingsMethods = {
 		approvalForm: false,
 		approvalEdit: false,
 		saveMerchantSettings: false,
+		removeQB: false,
   },
   objects: {
       	qburl: null,
@@ -269,6 +270,18 @@ export class Settings {
       // updateStore.value = _SettingsInterface;
       console.log(res);
     }
+  }
+
+  remvoveQB = async () => {
+	const _SettingsInterface = get(SettingsInterface);
+	const response = await fetch.POST("delinkQB");
+
+	if(response.ok){
+		// let res =  await response.json();
+		_SettingsInterface.states.removeQB = true;
+		_updateStore(_SettingsInterface); 
+	}
+
   }
 
 	modalClose = () => {

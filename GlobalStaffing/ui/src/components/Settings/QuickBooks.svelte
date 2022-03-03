@@ -1,5 +1,5 @@
 <script lang="ts">
-  import {Button, Tabs, Input, Dropdown, ModalHandler, Link} from '../../services/elements';
+  import {Button, Tabs, Input, Dropdown, ModalHandler} from '../../services/elements';
   import {Settings, SettingsInterface} from './services';
   import { onMount } from "svelte";
   import { device } from '../../services/utilities/general';
@@ -16,12 +16,7 @@
     proxyZones.push(...$SettingsInterface.data.lookup.proxyZones);
   });
 
-  const addCategory = async () => {
-    if(categoryName){
-      await coreSettings.addQBCategory(categoryName);
-    }  
-  }
-  
+
 </script>
 
 <div class="bg-white shadow-ticket">
@@ -82,14 +77,22 @@
 
       {#if $SettingsInterface.data.customer}
         <div class="d-flex">
-          <Input placeholder="{$SettingsInterface.data.customer.accountingCompanyPrivate}" disabled className="me-1" style='height:44px'/>
+			{#if $SettingsInterface.data.customer.accountingCompanyPrivate == ''}
+				<Input bind:value={$SettingsInterface.data.customer.accountingCompanyPrivate} className="me-1" style='height:44px'/>
+			{:else}
+				<Input placeholder="{$SettingsInterface.data.customer.accountingCompanyPrivate}" disabled className="me-1" style='height:44px'/>
+			{/if}
           {#if $SettingsInterface.data.lookup}
             <Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" />
           {/if}
         </div>
         <div class="d-flex mt-2">
-          <Button className='me-2' kind="secondary" text='Refreash Token' onClick={() => window.open($SettingsInterface.objects.qburl.qbPublicURL, '_blank') } />
-          <Button kind="secondary" text='New Income Category' onClick={() => addCategoryModal = true} />
+			{#if $SettingsInterface.data.customer.accountingCompanyPrivate == ''}
+				<Button className='me-2' kind="secondary" text='Get Token' />
+			{:else}
+				<Button className='me-2' kind="secondary" text='Refreash Token' onClick={() => window.open($SettingsInterface.objects.qburl.qbPublicURL, '_blank') } />
+          		<Button kind="secondary" text='New Income Category' onClick={() => addCategoryModal = true} />
+			{/if}
         </div>
         <hr>
 
@@ -101,7 +104,7 @@
             <Button kind="default" text='Reset Quickbooks Cache' className='mb-1' onClick={() => coreSettings.resetQBCache()} />
             <br>
             <div class="d-flex justify-content-end">
-              <Button kind="default" text='Remove' />
+              <Button kind="default" text='Remove' onClick={() => coreSettings.remvoveQB() } />
             </div>
             
           </div>
@@ -114,7 +117,7 @@
 
   </div>
   {#if addCategoryModal }
-    <ModalHandler title="New Income Category" type="Modal" on:submit={addCategory} bind:open={addCategoryModal} >
+    <ModalHandler title="New Income Category" type="Modal" on:submit={() => coreSettings.addQBCategory(categoryName) } bind:open={addCategoryModal} >
       <div class="px-4">
         <Input type="text" label="Category Name" bind:value={categoryName} />
       </div>
@@ -125,11 +128,10 @@
 
   {#if $SettingsInterface.states.resetQbCache }
     <ModalHandler title="Cache was cleared" type="Modal" kind="success" bind:open={$SettingsInterface.states.resetQbCache} />
-      
   {/if}
+
   {#if $SettingsInterface.states.saveSuccess}
-    <ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
-      
+    <ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />      
   {/if}
 
 </div>
