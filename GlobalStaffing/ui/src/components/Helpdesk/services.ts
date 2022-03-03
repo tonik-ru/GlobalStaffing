@@ -34,7 +34,8 @@ const HelpdeskMethods = {
 			isMasterUser: false,
 			transactionID: 0,
 			walletID:0
-		}
+		},
+		status: 2
 	},
     states: {
         loadingTickets: false
@@ -53,9 +54,11 @@ export class Helpdesk {
     loadTickets = async () => {
         const _HelpdeskInterface = get(HelpdeskInterface);
         const response = await fetch.POSTJSONSILENT("gettickets", {});
-        const boards = await fetch.POSTJSONSILENT("getTicketBoards", {});
+		const boards = await fetch.POSTJSONSILENT("getTicketBoards", {});
+		let tickets;
+		let _boards
         if (response.ok) {
-			let tickets = await response.json();
+			tickets = await response.json();
 			if (tickets) {
 				tickets = tickets.sort().reverse();
 				console.log(tickets);
@@ -67,7 +70,7 @@ export class Helpdesk {
 			}
         }
 		if (boards.ok) {
-			let _boards = await boards.json();
+			_boards = await boards.json();
 			console.log(_boards)
 			if (_boards) {
 				updateStore.store = HelpdeskInterface;
@@ -77,6 +80,8 @@ export class Helpdesk {
 				updateStore.update();
 			}
 		}
+
+		return {boards: _boards, tickets: tickets}
     }
 
     submitTicket = async (ticketObj?) => {
@@ -92,6 +97,8 @@ export class Helpdesk {
 			_HelpdeskInterface.ticket.notes[0].note = addonDataString.trim();
 			_HelpdeskInterface.ticket.notes[0].subject = "Customer Information";
 			_HelpdeskInterface.ticket.notes[0].type = 2 // private note only admin sees
+
+			_HelpdeskInterface.ticket.status = 2;
 
 			passObj = _HelpdeskInterface.ticket;
 		} else {
@@ -121,20 +128,6 @@ export class Helpdesk {
 
 		console.log(passObj);
 		
-// 		var reader = new FileReader();
-//   reader.addEventListener('load', readFile);
-//   reader.readAsText(file);
-
-		// if (_KYCInterface.objects.EINDocument && _KYCInterface.objects.EINDocument.accepted && _KYCInterface.objects.EINDocument.accepted.FILES) {
-		// 		for (let i = 0; i < _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files.length; i++) {
-		// 			let data = await new FormData();
-		// 			data.append('file', _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files[i]);
-		// 			data.append('type', "4");
-		// 			const upload = await fetch.POSTFILE("SaveKYCdoc",data);
-
-		// 		}
-		// 	}
-
 		const response = await fetch.POSTJSON("addTicket", passObj);
 		if (response.ok) {
 			let modalData = {
@@ -234,7 +227,8 @@ export class Helpdesk {
 
 		multiUpdateStore.store = HelpdeskInterface;
 		multiUpdateStore.set = [
-			{object: "ticket", value:_HelpdeskMethods.ticket},
+			{ object: "ticket", value: _HelpdeskMethods.ticket },
+			{object: "objects", key:"ticketAttachment", value:_HelpdeskMethods.objects.ticketAttachment},
 			{object: "objects", key:"modal", value:_HelpdeskMethods.objects.modal}
 		]
 		multiUpdateStore.update();

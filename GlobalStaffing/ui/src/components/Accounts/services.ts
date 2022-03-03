@@ -96,12 +96,11 @@ export class Accounts {
                 let getWallet = await fetch.POSTJSON("getWallet", { key: passObj.secretKey });
                 if (getWallet.ok) {
                     let gwRes = await getWallet.json();
+                    passObj.bankID = gwRes;
                     console.log(gwRes);
-                    
                 } else {
                     return;
                 }
-                debugger
             }
                 //getWallet
         }

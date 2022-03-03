@@ -25,34 +25,36 @@
     const importModule = async (type) => {
         console.log("run type select");
         component = undefined;
+        type = type.toLowerCase();
         switch (type) {
-            case "Modal":
             case "modal":
                 await import('../elements/Modal.svelte').then(res => {
                     component = res.default;
                 });
                 break; 
-            case "Empty":
+            case "empty":
             case "":
                 await import('../modals/Empty.svelte').then(res => {
                     component = res.default;
                 });
                 break; 
-            case "Error":
             case "error":
                 await import('../modals/Error.svelte').then(res => {
                     component = res.default;
                 });
                 break; 
-            case "Success":
             case "success":
                 await import('../modals/Success.svelte').then(res => {
                     component = res.default;
                 });
                 break; 
-            case "PageEmpty":
             case "pageempty":
                 await import('../modals/PageEmpty.svelte').then(res => {
+                    component = res.default;
+                });
+                break;
+            case "helpdesk":
+                await import('../modals/HelpdeskModal.svelte').then(res => {
                     component = res.default;
                 });
                 break;

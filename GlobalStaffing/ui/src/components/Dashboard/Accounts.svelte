@@ -459,7 +459,7 @@
                             
                             <!-- on:click={()=> a.subAccounts && a.subAccounts.length > 0 && !dashSettings ? !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false : undefined} -->
                             <div
-                                class="d-flex flex-row align-items-center w100 gap-2 account_i w100 px-3 justify-content-between c-p"
+                                class="account_i d-flex flex-row align-items-center w100 gap-2 w100 px-3 justify-content-between c-p"
                                 on:click={(el)=>accountClick(el,a)}
                                 >
 
@@ -733,8 +733,8 @@
         .dash_hdr_w {min-height:50px;}
         .acc_name {margin-top: 2px;}
 
-        .account_w:hover, .mw_i:hover {background: #F9F9FB !important;}
-        :global(.account_w:hover .bbChartsMin:before) {    background: linear-gradient(0deg, #F9F9FB 10%, rgba(255,255,255,0)) !important;}
+        .account_i:hover, .mw_i:hover {background: #F9F9FB !important;}
+        /* :global(.account_w:hover .bbChartsMin:before) {    background: linear-gradient(0deg, #F9F9FB 10%, rgba(255,255,255,0)) !important;} */
     }
 
     /* MOBILE ONLY */

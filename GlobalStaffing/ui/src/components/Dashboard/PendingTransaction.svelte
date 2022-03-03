@@ -1,12 +1,14 @@
 <script lang="ts">
     import {hover} from '../../services/utilities/general';
     import {FormatString} from '../../services/utilities/format';
-    import { Progress, Button, SvgIcon } from '../../services/elements';
+    import { Progress, Button, SvgIcon, ModalHandler } from '../../services/elements';
 
     export let data = undefined;
     export let core = undefined;
     export let className = "";
     export let expand = false;
+
+    let modalOpen = false;
 
 </script>
 
@@ -65,6 +67,10 @@
 
     </div>
 {/if}
+
+<Button text="open support" onClick={()=>modalOpen = true}></Button>
+
+<ModalHandler type="helpdesk" taskID={2} open={modalOpen} />
 
 <style>
 
