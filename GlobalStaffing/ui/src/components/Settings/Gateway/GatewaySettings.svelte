@@ -63,13 +63,13 @@
 	
 	<div class="col-6" class:col-12={$device.mobile}>
 		<div class="mb-3 d-flex">
-			<Input type="text" label={'API Key:'} disabled value='xxxxxxxxxxxxxxx' className='col-10'/>
+			<Input type="text" label='API Key:' disabled value='xxxxxxxxxxxxxxx' className='col-10'/>
 			<div class='mt-4 px-1'>
 				<Button icon="clipboard" size="lg" iconSize='s' clipboard='xxxxxxxxxxxxxxx'   kind="default" className={clipboard ? "opacity-1" : "opacity-0"} />
 			</div>
 		</div>
 		<div class="mb-3 d-flex">
-		  <Input type="text" label={"Secret Key:"} disabled value='xxxxxxxxxxxxxxxx' className='col-10'/>
+		  <Input type="text" label="Secret Key:" disabled value='xxxxxxxxxxxxxxxx' className='col-10'/>
 		  <div class='mt-4 px-1'>
 				<Button icon="clipboard" size="lg" iconSize='s' clipboard='xxxxxxxxxxxxxxx' kind="default" className={clipboard ? "opacity-1" : "opacity-0"} />
 		  </div>
@@ -109,13 +109,13 @@
 </div>
 
 {#if openModal}
-	<ModalHandler title="Add New Card" type="Modal" actionText={'Confirm'} bind:open={openModal} >
+	<ModalHandler title="Add New Card" type="Modal" on:submit={() => console.log($SettingsInterface.data.gateway)} bind:open={openModal} actionText="Confirm" >
 		<div class="row mb-3">
 			<div class="col-3 mt-2">
 			<Label text="Credit Card:" className="align-middle" />
 			</div>
 			<div class="col">
-			<Input type="text" bindL:value={$SettingsInterface.data.gateway.ccID} placeholder='Card Number'/>
+			<Input type="text" bind:value={$SettingsInterface.data.gateway.ccID} placeholder='Card Number'/>
 			</div>
 		</div>
 		<div class="row mb-3">
@@ -189,7 +189,7 @@
 			<Label text="Address 2:" className="align-middle" />
 			</div>
 			<div class="col">
-			<Input type="text" value={$SettingsInterface.data.gateway.Address2}/>
+			<Input type="text" bind:value={$SettingsInterface.data.gateway.Address2}/>
 			</div>
 		</div>
 		<div class="row mb-4">
