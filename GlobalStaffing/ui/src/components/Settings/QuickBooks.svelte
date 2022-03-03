@@ -77,19 +77,20 @@
     {#if activeComponent == 'QuickBooks'}
       <h5 class="my-4">Quickbooks Information</h5>
       <p>Accounting Company ID:</p>
+
       {#if $SettingsInterface.data.customer}
         <div class="d-flex">
-          <Input placeholder="{$SettingsInterface.data.customer.accountingCompanyPrivate}" disabled={true} className="me-1" style='height:44px'/>
+          <Input placeholder="{$SettingsInterface.data.customer.accountingCompanyPrivate}" disabled className="me-1" style='height:44px'/>
           {#if $SettingsInterface.data.lookup}
             <Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" />
           {/if}
         </div>
         <div class="d-flex mt-2">
-          <a href={$SettingsInterface.objects.qburl.qbPublicURL || '/#'} target="_blank" class="btn btn-secondary stretched-link me-1">Refreash Token</a>
-          <!-- <Link href={$SettingsInterface.objects.qburl.qbPublicURL} target='_blank' className='btn btn-secondary stretched-link me-1' text="Refreash Token" /> -->
+          <Button className='me-2' kind="secondary" text='Refreash Token' onClick={() => window.open($SettingsInterface.objects.qburl.qbPublicURL, '_blank') } />
           <Button kind="secondary" text='New Income Category' onClick={() => addCategoryModal = true} />
         </div>
         <hr>
+
         <div class="d-flex justify-content-between">
           <div>    
             <Button text='Save' className="px-5"/>

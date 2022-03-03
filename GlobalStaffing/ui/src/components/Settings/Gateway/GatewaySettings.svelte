@@ -2,11 +2,20 @@
 	import { onMount } from 'svelte';
 	import { getCountries, getStates } from '../../../../src/services/misc/getCountriesStates';
 	import {Button, Input, Dropdown, Label, ModalHandler} from '../../../services/elements';
+	import {Billing, SettingsInterface} from '../services';
+
 	let clipboard = true;
 	let openModal = false;
 	let countries;
 	let country='';
 	let states;
+	let billingInfoList = [
+			{text: "None", value: "0", },
+			{text: "Available->Primary", value: "1", },
+			{text: "Available->Debit->Primary", value: "2",},
+			{text: "Debit->Primary", value: "3",},
+			{text: "Debit", value: "4",}
+	];
 	let years =[
 		{text:'Year', value:'null'},
 		{text:'2022', value:'2022'},
@@ -36,9 +45,10 @@
 				{text: "12", value: "12",}
 			];
 	
-	onMount(async() => {
+			onMount(async() => {
 		countries = await getCountries();		
 	});
+	
 	const requestStates = async (country) => {
 		states = await getStates(country);
 	}
@@ -71,29 +81,17 @@
 		<Dropdown
 		label="Refunds:"
 		className="mb-3"
-		items={[
-					{text: "Active", value: "1", },
-			{text: "Locked", value: "2", },
-			{text: "View Only", value: "3",}
-		]}
+		items={billingInfoList}
 		/>
 		<Dropdown
 		label="Transaction Fees:"
 		className="mb-3"
-		items={[
-					{text: "Active", value: "1", },
-			{text: "Locked", value: "2", },
-			{text: "View Only", value: "3",}
-		]}
+		items={billingInfoList}
 		/>
 		<Dropdown
 		label="Chargeback:"
 		className="mb-4"
-		items={[
-					{text: "Active", value: "1", },
-			{text: "Locked", value: "2", },
-			{text: "View Only", value: "3",}
-		]}
+		items={billingInfoList}
 		/>
 		<h5 class="my-4">Payment Method</h5>
 		<Label text="Credit Card"/>
@@ -101,126 +99,128 @@
 		<Button onClick={()=>openModal=true}>Add New Card</Button>
 	</div>
 </div>
+
 {#if openModal}
-<ModalHandler title="Add New Card" type="Modal" actionText={'Confirm'} bind:open={openModal} >
-	<div class="row mb-3">
-		<div class="col-3 mt-2">
-		  <Label text="Credit Card:" className="align-middle" />
+	<ModalHandler title="Add New Card" type="Modal" actionText={'Confirm'} bind:open={openModal} >
+		<div class="row mb-3">
+			<div class="col-3 mt-2">
+			<Label text="Credit Card:" className="align-middle" />
+			</div>
+			<div class="col">
+			<Input type="text" bindL:value={$SettingsInterface.data.Gateway.ccID} placeholder='Card Number'/>
+			</div>
 		</div>
-		<div class="col">
-		  <Input type="text" value='' placeholder='Card Number'/>
+		<div class="row mb-3">
+			<div class="col-3 mt-2">
+			<Label text="Expiration Date:" className="align-middle" />
+			</div>
+			<div class="col d-flex">
+				<Dropdown
+				items={months}
+				/>
+				<Dropdown
+				items={years}
+				/>
+			</div>
 		</div>
-	</div>
-	<div class="row mb-3">
-		<div class="col-3 mt-2">
-		  <Label text="Expiration Date:" className="align-middle" />
+		<div class="row mb-4">
+			<div class="col-3 mt-2">
+			<Label text="CVV:" className="align-middle" />
+			</div>
+			<div class="col">
+			<Input type="text" bind:value={$SettingsInterface.data.gateway.ccLast4} placeholder='cvv'/>
+			</div>
 		</div>
-		<div class="col d-flex">
-			<Dropdown
-			items={months}
-			/>
-			<Dropdown
-			items={years}
-			/>
+		<div class="d-flex justify-content-center">
+			<hr class="flex-grow-1">
+			<h6 class="mt-2">Cardholder Information</h6>
+			<hr class='flex-grow-1'>
 		</div>
-	</div>
-	<div class="row mb-4">
-		<div class="col-3 mt-2">
-		  <Label text="CVV:" className="align-middle" />
+		<div class="row mb-3">
+			<div class="col-3 mt-2">
+			<Label text="Country:" className="align-middle" />
+			</div>
+			<div class="col">
+				<Dropdown
+				search
+				items={countries}
+				flags 
+				placeholder="Choose Country" 
+				itemsConstructor="text:name,value:code"
+				bind:selectedValue={$SettingsInterface.data.Gateway.CountryCode}
+				on:select={()=>requestStates(country)}
+				/>			
+			</div>
 		</div>
-		<div class="col">
-		  <Input type="text" value='' placeholder='cvv'/>
+		<div class="row mb-4">
+			<div class="col-3 mt-2">
+			<Label text="First Name:" className="align-middle" />
+			</div>
+			<div class="col">
+			<Input type="text" bind:value={$SettingsInterface.data.gateway.FirstName}/>
+			</div>
 		</div>
-	</div>
-	<div class="d-flex justify-content-center">
-		<hr class="flex-grow-1">
-		<h6 class="mt-2">Cardholder Information</h6>
-		<hr class='flex-grow-1'>
-	</div>
-	<div class="row mb-3">
-		<div class="col-3 mt-2">
-		  <Label text="Country:" className="align-middle" />
+		<div class="row mb-4">
+			<div class="col-3 mt-2">
+			<Label text="Last Name:" className="align-middle" />
+			</div>
+			<div class="col">
+			<Input type="text" bind:value={$SettingsInterface.data.Gateway.LastName}/>
+			</div>
 		</div>
-		<div class="col">
-			<Dropdown
-			search
-			items={countries}
-			flags 
-			placeholder="Choose Country" 
-			itemsConstructor="text:name,value:code"
-			bind:selectedValue={country}
-			on:select={()=>requestStates(country)}
-			/>			
+		<div class="row mb-4">
+			<div class="col-3 mt-2">
+			<Label text="Address 1:" className="align-middle" />
+			</div>
+			<div class="col">
+			<Input type="text" bind:value={$SettingsInterface.data.Gateway.Address1}/>
+			</div>
 		</div>
-	</div>
-	<div class="row mb-4">
-		<div class="col-3 mt-2">
-		  <Label text="First Name:" className="align-middle" />
+		<div class="row mb-4">
+			<div class="col-3 mt-2">
+			<Label text="Address 2:" className="align-middle" />
+			</div>
+			<div class="col">
+			<Input type="text" value={$SettingsInterface.data.Gateway.Address2}/>
+			</div>
 		</div>
-		<div class="col">
-		  <Input type="text" value=''/>
+		<div class="row mb-4">
+			<div class="col-3 mt-2">
+			<Label text="City:" className="align-middle" />
+			</div>
+			<div class="col">
+			<Input type="text" bind:value={$SettingsInterface.data.Gateway.City}/>
+			</div>
 		</div>
-	</div>
-	<div class="row mb-4">
-		<div class="col-3 mt-2">
-		  <Label text="Last Name:" className="align-middle" />
+		<div class="row mb-4">
+			<div class="col-3 mt-2">
+			<Label text="State:" className="align-middle" />
+			</div>
+			<div class="col">
+				<Dropdown
+				itemsConstructor="text:Value,value:ID"
+				items={states}
+				bind:selectedValue={$SettingsInterface.data.Gateway.state}
+				/>			
+			</div>
 		</div>
-		<div class="col">
-		  <Input type="text" value=''/>
+		<div class="row mb-4">
+			<div class="col-3 mt-2">
+			<Label text="Postal Code:" className="align-middle" />
+			</div>
+			<div class="col">
+			<Input type="text" bind:value={$SettingsInterface.data.Gateway.PostalCode}/>
+			</div>
 		</div>
-	</div>
-	<div class="row mb-4">
-		<div class="col-3 mt-2">
-		  <Label text="Address 1:" className="align-middle" />
+		<div class="row mb-4">
+			<div class="col-3 mt-2">
+			<Label text="Phone:" className="align-middle" />
+			</div>
+			<div class="col">
+			<Input type="text" bind:value={$SettingsInterface.data.Gateway.Phone}/>
+			</div>
 		</div>
-		<div class="col">
-		  <Input type="text" value=''/>
-		</div>
-	</div>
-	<div class="row mb-4">
-		<div class="col-3 mt-2">
-		  <Label text="Address 2:" className="align-middle" />
-		</div>
-		<div class="col">
-		  <Input type="text" value=''/>
-		</div>
-	</div>
-	<div class="row mb-4">
-		<div class="col-3 mt-2">
-		  <Label text="City:" className="align-middle" />
-		</div>
-		<div class="col">
-		  <Input type="text" value=''/>
-		</div>
-	</div>
-	<div class="row mb-4">
-		<div class="col-3 mt-2">
-		  <Label text="State:" className="align-middle" />
-		</div>
-		<div class="col">
-			<Dropdown
-			itemsConstructor="text:Value,value:ID"
-			items={states}
-			/>			
-		</div>
-	</div>
-	<div class="row mb-4">
-		<div class="col-3 mt-2">
-		  <Label text="Postal Code:" className="align-middle" />
-		</div>
-		<div class="col">
-		  <Input type="text" value=''/>
-		</div>
-	</div>
-	<div class="row mb-4">
-		<div class="col-3 mt-2">
-		  <Label text="Phone:" className="align-middle" />
-		</div>
-		<div class="col">
-		  <Input type="text" value=''/>
-		</div>
-	</div>
-</ModalHandler>
+	</ModalHandler>
 {/if}
 
 

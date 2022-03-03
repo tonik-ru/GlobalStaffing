@@ -17,7 +17,7 @@
       label="Status:"
       bind:selectedValue={customer.activeStatus}
       items={[
-				{text: "Active", value: "1", },
+		{text: "Active", value: "1", },
         {text: "Locked", value: "2", },
         {text: "View Only", value: "3",}
       ]}
@@ -32,11 +32,12 @@
   </div>
 
   <div class="mb-3">
-    <Input type="text" label= 'Max ETH Transaction Cost $:' placeholder='none'/>
+    <Input type="text" label= 'Max ETH Transaction Cost $:' bind:value={customer.maxEthGasPrice} />
   </div>
   
   <div class="mb-3">
     <Dropdown
+	  bind:value={customer.defaultLanguage}
       label="Language:"
       items={[{text: "English", value: "en", selected: true},]}
     />
@@ -44,10 +45,10 @@
 
   <h5 class='my-4'>Backup Wallets</h5>
     <div class="mb-3">
-      <Input type="text" label= 'Eth / Erc20:' bind:value={customer.backupWalletETH}/>
+      <Input type="text" label='Eth / Erc20:' bind:value={customer.backupWalletETH}/>
     </div>
     <div class="mb-3">
-      <Input type="text" label= 'BTC:' bind:value={customer.backupWalletBTC}/>
+      <Input type="text" label='BTC:' bind:value={customer.backupWalletBTC}/>
     </div>
 	{#if $accountInformation.isSuperUser}
 		<div class="mb-3">
@@ -82,7 +83,7 @@
 			<Dropdown
 			label="Language:"
 			items={[
-						{text: "English", value: "en", selected: true},]}
+				{text: "English", value: "en", selected: true},]}
 			/>
 		</div>
 
@@ -111,10 +112,10 @@
 
 		<h5 class='my-4'>Signer Settings</h5>
 		<div class="mb-3">
-		<Input type="text" label= 'Signer Name:' bind:value={customer.signerName}/>
+		<Input type="text" label='Signer Name:' bind:value={customer.signerName}/>
 		</div>
 		<div class="mb-3">
-		<Input type="text" label= 'Signer Email:' bind:value={customer.signerEmail}/>
+		<Input type="text" label='Signer Email:' bind:value={customer.signerEmail}/>
 		</div>
 		<div class="mb-3">
 		<Checkbox text="Outgoing Agreements" bind:value={customer.outgoingAgreements}/>

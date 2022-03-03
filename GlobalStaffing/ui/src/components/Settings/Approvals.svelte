@@ -42,7 +42,7 @@
 	<ApprovalsLoader width="900" height="120" />
 	<ApprovalsLoader width="900" height="120" />
 {:else}
-	<h5>Custom Outgoin Rules</h5>
+	<h5>Custom Outgoing Rules</h5>
 	<p>All outgoing payments will require Admin to confirm via SMS</p>
 	{#if $accountInformation.isMasterUser}
 		<Button kind="primary" size="lg" icon="add-plus" text="Add New Rule" onClick="{() => coreApprovals.editApproval() }"/>

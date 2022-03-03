@@ -19,6 +19,7 @@ const SettingsMethods = {
 		approvalSaved: false,
 		approvalForm: false,
 		approvalEdit: false,
+		saveMerchantSettings: false,
   },
   objects: {
       	qburl: null,
@@ -81,6 +82,8 @@ export class Settings {
       let res =  await response.json();
       _SettingsInterface.data.customer = res.customer;
 	  _SettingsInterface.data.loggedUser = res.user;
+
+	  console.log(res.customer)
       _updateStore(_SettingsInterface);
 	  
     }
@@ -755,6 +758,16 @@ export class Billing {
 	  let res = await response.json();
 	  console.log(res);
 	  _SettingsInterface.data.gateway = res.Settings;
+	  _updateStore(_SettingsInterface);
+	}
+  }
+
+  saveMerchantSettings = async () => {
+	const _SettingsInterface = get(SettingsInterface);
+	const response = await fetch.POSTJSON("saveMerchantSettings", _SettingsInterface.data.gateway);
+
+	if(response.ok) {
+	  _SettingsInterface.states.saveMerchantSettings = true;
 	  _updateStore(_SettingsInterface);
 	}
   }
