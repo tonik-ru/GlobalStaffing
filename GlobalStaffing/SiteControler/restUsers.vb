@@ -1555,7 +1555,7 @@ Public Class restUsers
         Dim output As New ResetPinResult
 
         Dim ActiveUser = SessionBasket.CurrentVisitor.User
-        Dim ids As String = Join(req.ids.Cast(Of String).ToArray, ",")
+        Dim ids As String = String.Join(",", req.ids)
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         DB.ExecuteDT(CN, "spSaveUserDestinationProfile", New SqlParameter() {New SqlParameter("@createBy", ActiveUser.ID), New SqlParameter("@userID", req.userID), New SqlParameter("@profileIDs", ids)})

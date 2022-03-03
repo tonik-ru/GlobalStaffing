@@ -79,7 +79,7 @@
 							</div>
 						</div>
 						{#each $HelpdeskInterface.objects.tickets as ticket,i}
-							{#if filterTickets == 1 || (filterTickets == 2 && ticket.status.toLowerCase() != "resolved") || (filterTickets == 3 && ticket.status.toLowerCase() == "resolved")}
+							{#if filterTickets == 1 || (filterTickets == 2 && ticket.statusName.toLowerCase() != "resolved") || (filterTickets == 3 && ticket.statusName.toLowerCase() == "resolved")}
 								<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-3" data-ticket={ticket.id} on:click={()=>handleViewTicket(i)}>
 									<div class="d-flex flex-column flex-1">
 										<div class="summary">
@@ -90,7 +90,7 @@
 											<span class="date text-muted">Ticket Date: {FormatString.Date(ticket.createDate)}</span>
 											<span class="date text-muted">Last Updated: {FormatString.Date(ticket.lastUpdateDate)}</span>
 											<span class="id text-muted">ID: {ticket.id}</span>
-											<span class="status t-6 {ticket.status.toString().toLowerCase()}">{ticket.status}</span>
+											<span class="status t-6 {ticket.statusName.toString().toLowerCase()}">{ticket.statusName}</span>
 										</div>
 									</div>
 									<SvgIcon icon="arrow-right" />
@@ -117,9 +117,9 @@
 						</div>
 						
 						<div class="d-flex flex-column gap-1 align-items-end">
-							<span class="status t-6 fs110 {viewTicket.status.toString().toLowerCase()}">{viewTicket.status}</span>
+							<span class="status t-6 fs110 {viewTicket.statusName.toString().toLowerCase()}">{viewTicket.statusName}</span>
 							<div>
-								{#if viewTicket.status.toString().toLowerCase() != "resolved"}
+								{#if viewTicket.statusName.toString().toLowerCase() != "resolved"}
 									<Button kind="success" size="xs" className="" text="Mark Resolved" onClick={()=>core.resolveTicket(viewTicket)} />
 								{/if}
 							</div>
@@ -161,7 +161,7 @@
 						{/each}
 		
 						<div class="d-flex flex-row gap-2 flex-wrap mt-3">
-							{#if viewTicket.status.toString().toLowerCase() != "resolved"}
+							{#if viewTicket.statusName.toString().toLowerCase() != "resolved"}
 								<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="mb-2 w100" />
 								<span class="flex-break"></span>
 								<Button
@@ -175,7 +175,7 @@
 							{/if}
 							<Button size="lg" kind="default" text="{_.GetLabel("close")}" onClick={handleClose} />
 							<div class="ms-auto">
-								{#if viewTicket.status.toString().toLowerCase() != "resolved"}
+								{#if viewTicket.statusName.toString().toLowerCase() != "resolved"}
 									<Button kind="success" size="xs" className="" text="Mark Resolved" onClick={()=>core.resolveTicket(viewTicket)} />
 								{/if}
 							</div>

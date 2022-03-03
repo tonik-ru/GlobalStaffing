@@ -187,7 +187,7 @@ Public Class restTickets
                                                                                                                          .filename = x.filename,
                                                                                                                          .name = x.name,
                                                                                                                          .notes = x.notes,
-                                                                                                                         .data = Convert.FromBase64String(x.data)}).ToArray, ' send a blob
+                                                                                                                         .data = Convert.FromBase64String(HttpUtility.UrlDecode(x.data))}).ToArray, ' send a blob
                                         .Notes = ticket.notes.Select(Function(x) New sceTicketNote With {.id = x.id,
                                                                                                              .note = x.note,
                                                                                                              .subject = x.subject,

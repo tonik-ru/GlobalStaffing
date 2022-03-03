@@ -106,13 +106,14 @@ export class Helpdesk {
 		if (_HelpdeskInterface.objects.ticketAttachment  && _HelpdeskInterface.objects.ticketAttachment.accepted.FILES) {
 			for (let f in _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles) {
 				let file = _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles[f];
-				let fileBuffer:any = await this.readFileAsync(file);
+				let fileBuffer: any = await this.readFileAsync(file);
+				let cleanfileBuffer = fileBuffer.split(",")[1];
 				passObj.attachments.push({
 					id: -1,
 					filename: file.name,
 					name: file.name,
 					notes: "",
-					data: fileBuffer //blob
+					data: encodeURIComponent(cleanfileBuffer) //blob
 				})
 			}
 			
@@ -156,6 +157,8 @@ export class Helpdesk {
 		if (passObj) {
 			passObj.isClosed = true;
 			passObj.status = 3;
+			passObj.attachments = [];
+			passObj.notes = [];
 			const response = await fetch.POSTJSON("addTicket", passObj);
 			if (response.ok) {
 				let modalData = {
@@ -247,7 +250,7 @@ export class Helpdesk {
 
 			reader.onerror = reject;
 
-			reader.readAsText(file);
+			reader.readAsDataURL(file);
 		})
 	}
 }

@@ -346,7 +346,7 @@ export class UserSettings {
 		if(modalName == 'RestrictPayeesModal'){
 			let ids;
 			ids = _SettingsInterface.data.profiles.filter(item => item.selected == true );
-			ids = ids.map(item => item.id).toString();
+			ids = ids.map(item => item.id)
 			this.saveUserProfiles(ids);
 		}
 		if(modalName == 'PasswordChangeModal'){
@@ -625,7 +625,7 @@ export class UserSettings {
         const _SettingsInterface = get(SettingsInterface);
 		let userID = _SettingsInterface.data.userData.id;
 
-        const response = await fetch.POST("saveUserProfiles", {userID, ids})
+        const response = await fetch.POSTJSON("saveUserProfiles", {userID, ids})
         if(response.ok) {
 			_SettingsInterface.states.payeesRestrict = true;
 			_updateStore(_SettingsInterface);
