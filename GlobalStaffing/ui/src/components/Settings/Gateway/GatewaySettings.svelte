@@ -63,15 +63,15 @@
 	
 	<div class="col-6" class:col-12={$device.mobile}>
 		<div class="mb-3 d-flex">
-			<Input type="text" label={'API Key:'} disabled value='' className='col-10'/>
-			<div class='btn bg-light bg-gradient mt-4 mb-1 px-1'>
-				<Button icon="clipboard" size="xs" kind="default" className={clipboard ? "opacity-1" : "opacity-0"} />
+			<Input type="text" label={'API Key:'} disabled value='xxxxxxxxxxxxxxx' className='col-10'/>
+			<div class='mt-4 px-1'>
+				<Button icon="clipboard" size="lg" iconSize='s' clipboard='xxxxxxxxxxxxxxx'   kind="default" className={clipboard ? "opacity-1" : "opacity-0"} />
 			</div>
 		</div>
 		<div class="mb-3 d-flex">
-		  <Input type="text" label={"Secret Key:"} disabled value='' className='col-10'/>
-		  <div class='btn bg-light bg-gradient mt-4 mb-1 px-1'>
-				<Button icon="clipboard" size="xs" kind="default" className={clipboard ? "opacity-1" : "opacity-0"} />
+		  <Input type="text" label={"Secret Key:"} disabled value='xxxxxxxxxxxxxxxx' className='col-10'/>
+		  <div class='mt-4 px-1'>
+				<Button icon="clipboard" size="lg" iconSize='s' clipboard='xxxxxxxxxxxxxxx' kind="default" className={clipboard ? "opacity-1" : "opacity-0"} />
 		  </div>
 		</div>
 		<Button onClick={() => coreSettings.generateMerchantAPI() } >Generate New</Button>
