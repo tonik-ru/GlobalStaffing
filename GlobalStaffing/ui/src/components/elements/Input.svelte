@@ -25,7 +25,7 @@
     export let value :any = null;
     export let valueUnmasked :any = null;
     export let label = "";
-    export let size : string = "md"; //lg
+    export let size : string = "lg"; //lg
     export let className : string = "";
     export let componentClass : string = "";
     export let placeholder : string = "";

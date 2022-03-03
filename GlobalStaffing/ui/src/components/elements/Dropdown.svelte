@@ -173,6 +173,10 @@
             if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
                 items.unshift(forceDefault[0]);
                 if (selectedValue == undefined && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
+            } else if (items.length > 0 && items[0][itemValueKey] != 0 && forceDefault[0][itemValueKey] == 0) {
+                //prevents value 0 problem if one of items carries value 0 and is not in first place (assuming that's a bug for now)
+                items.unshift(forceDefault[0]);
+                if (selectedValue == undefined && placeholder == "") selectedValue = forceDefault[0][itemValueKey];    
             }
             
         } else if (forceDefault.length > 1) {

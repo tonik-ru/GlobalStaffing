@@ -29,6 +29,7 @@
   kind="crystal"
   actionText="Complete"
   centerAlign={false}
+  validate="nw_wiz"
   on:submit={()=>accounts.create()}
   on:open={()=>accounts.init()}
 >
@@ -43,7 +44,7 @@
     </div>
   </div>
 
-  <div class="row g-3">
+  <div id="nw_wiz" class="row g-3">
     <div class="col-12">
       <ToggleButton spread bind:selectedValue={$AccountsInterface.account.type} on:select={()=>{accounts.resetWizard(1); accounts.handleType();}} items={[
           { text: "Wallet", value: 1 },
@@ -58,21 +59,24 @@
 		<div class="col-12">
             <ToggleButton bind:selectedValue={$AccountsInterface.ui.createType} className="mt-3" on:select={()=>{accounts.handleType();revealAdvanced = false}} items={[
 				{text: "Create Wallet", value:1},
-				{text: "Import Wallet", value:2}
+				{text: "Import Wallet", value:2},
+				{text: "Monitor Wallet", value:3}
 			]}/>
 		</div>
-	
 
-        <!-- ATTACH EXISTING WALLET -->
+        <!-- IMPORT WALLET -->
         {#if $AccountsInterface.ui.createType == 2 }
             <div class="col-12">
-                <Input required label="Wallet Address" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
-            </div>
-            <div class="col-12">
-                <Input label="Private Key (optional)" placeholder="Private Key" bind:value={$AccountsInterface.account.secretKey} />
+                <Input label="Private Key" required placeholder="Private Key" bind:value={$AccountsInterface.account.secretKey} />
             </div>
         {/if}
 
+        <!-- MONITOR WALLET -->
+        {#if $AccountsInterface.ui.createType == 3 }
+            <div class="col-12">
+                <Input required label="Wallet Address" placeholder="Wallet Address" bind:value={$AccountsInterface.account.bankID} />
+            </div>
+        {/if}
 
         <!-- ONLY IF NEW WALLET -->
         {#if $AccountsInterface.ui.createType == 1 }

@@ -88,10 +88,22 @@ export class Accounts {
         const _AccountsInterface = get(AccountsInterface);
         let passObj = { ..._AccountsInterface.account };
         
-
         // WALLET
-        if (passObj.type == 1 && _AccountsInterface.ui.createType == 1) {
-            passObj.bankID = "< NEW >";
+        if (passObj.type == 1) {
+            if (_AccountsInterface.ui.createType == 1) {
+                passObj.bankID = "< NEW >";
+            } else if (_AccountsInterface.ui.createType == 2) {
+                let getWallet = await fetch.POSTJSON("getWallet", { key: passObj.secretKey });
+                if (getWallet.ok) {
+                    let gwRes = await getWallet.json();
+                    console.log(gwRes);
+                    
+                } else {
+                    return;
+                }
+                debugger
+            }
+                //getWallet
         }
 
         // BANK
@@ -183,9 +195,13 @@ export class Accounts {
                 if (_AccountsInterface.account.name == "" || (_AccountsInterface.account.name.startsWith("My") && _AccountsInterface.account.name.endsWith("Wallet"))) {
                     _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
                 }
-            } else {
+            } else if (_AccountsInterface.ui.createType == 2) {
                 _AccountsInterface.account.name = "";
                 _AccountsInterface.ui.wizardTitle = "Import Wallet";
+            }
+            else {
+                _AccountsInterface.account.name = "";
+                _AccountsInterface.ui.wizardTitle = "Monitor Wallet";
             }
         } else if (_AccountsInterface.account.type == 5) { // IF API CONNECTOR
             _AccountsInterface.ui.wizardTitle = "New API Connector";

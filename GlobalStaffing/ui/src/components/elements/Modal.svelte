@@ -46,6 +46,7 @@
     export let actionText : string = message ? "Close": "Save";
     export let closeButtonText : string = "Cancel";
     export let differentiateCloseClick = undefined; // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
+    export let validate : string = ""; // ID or Class or parent to validate elements in
 
     export let keepOpen = true;
     export let className : string = "";
@@ -286,6 +287,7 @@
                             onClick={postURL == "" ? message || singleAction ? ()=>close(false) : submit : undefined}
                             postURL={postURL || undefined}
                             postData={postData || undefined}
+                            validate={validate || undefined}
                             on:submit={submit}
                         />
                     {/if}
