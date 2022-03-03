@@ -10,7 +10,7 @@ let data = new Data;
 const storage = new Storage();
 const updateStore = new UpdateStore;
 const accInfo = get(accountInformation);
-const filterKey = accInfo['firstName'] + (accInfo['customerName'] ? accInfo['customerName'] : '');
+const filterKey = (accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo['customerName'] ? accInfo['customerName'] : '');
 
 const AccountsMethods = {
     objects: {
