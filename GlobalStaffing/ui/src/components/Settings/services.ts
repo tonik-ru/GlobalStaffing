@@ -625,7 +625,7 @@ export class UserSettings {
         const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.data.userData = user;
 
-        const response = await fetch.POST("getUserProfiles", user.id )
+		const response = await fetch.POSTJSON("getUserProfiles", user.id )
         if(response.ok) {
 			let res = await response.json();
 			_SettingsInterface.modal.open = true;

@@ -70,7 +70,7 @@
 
 <Button text="open support" onClick={()=>modalOpen = true}></Button>
 
-<ModalHandler type="helpdesk" taskID={2} open={modalOpen} />
+<ModalHandler type="helpdesk" taskID={2} bind:open={modalOpen} />
 
 <style>
 
