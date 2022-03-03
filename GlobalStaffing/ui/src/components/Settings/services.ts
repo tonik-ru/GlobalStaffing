@@ -771,4 +771,16 @@ export class Billing {
 	  _updateStore(_SettingsInterface);
 	}
   }
+
+  generateMerchantAPI = async () => {
+	const _SettingsInterface = get(SettingsInterface);
+	const response = await fetch.POSTJSON("generateMerchantAPI", {Authentication: {}});
+
+	if(response.ok) {
+	  let res = await response.json();
+
+	//   _updateStore(_SettingsInterface);
+	}
+  }
+
 }
