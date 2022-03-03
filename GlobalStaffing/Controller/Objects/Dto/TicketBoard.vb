@@ -10,6 +10,6 @@
         ID = R.Item("id")
         name = R.Item("name").ToString
         departmentName = R.Item("deptName").ToString
-        tasks = R.GetChildRows("Tasks").OrderBy(Function(x) Common.ConvertInteger(x.Item("displayOrder"))).Select(Function(x) New LookupItem With {.ID = x("id"), .Value = x("name").ToString}).ToList
+        tasks = R.GetChildRows("Tasks").Where(Function(x) x("id") > 0).OrderBy(Function(x) Common.ConvertInteger(x.Item("displayOrder"))).Select(Function(x) New LookupItem With {.ID = x("id"), .Value = x("name").ToString}).ToList
     End Sub
 End Class

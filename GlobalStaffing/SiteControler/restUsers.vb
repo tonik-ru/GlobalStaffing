@@ -1560,6 +1560,7 @@ Public Class restUsers
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         DB.ExecuteDT(CN, "spSaveUserDestinationProfile", New SqlParameter() {New SqlParameter("@createBy", ActiveUser.ID), New SqlParameter("@userID", req.userID), New SqlParameter("@profileIDs", ids)})
 
+        SessionBasket.Users = Nothing
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function

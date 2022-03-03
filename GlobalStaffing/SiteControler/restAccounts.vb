@@ -824,6 +824,10 @@ Public Class restAccounts
 
             Dim R As DataRow = SessionBasket.Apps.Select("id = " & req.id)(0)
 
+            If R("bbWallet").ToString <> "" Then
+                Throw New gsException("Sidechain wallets are not exportable")
+            End If
+
             output.address = R("bankID").ToString
             output.key = vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID")))
 

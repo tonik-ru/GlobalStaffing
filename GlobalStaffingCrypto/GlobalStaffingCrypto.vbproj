@@ -387,16 +387,16 @@
     <None Include="Connected Services\NftService\GlobalStaffingCrypto.NftService.TokenDistributionDto.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\NftService\item3.xsd">
+    <None Include="Connected Services\NftService\item.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\NftService\item31.xsd">
+    <None Include="Connected Services\NftService\item1.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\NftService\item32.xsd">
+    <None Include="Connected Services\NftService\item2.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\NftService\NftService1.wsdl" />
+    <None Include="Connected Services\NftService\NftService.wsdl" />
     <None Include="My Project\Application.myapp">
       <Generator>MyApplicationCodeGenerator</Generator>
       <LastGenOutput>Application.Designer.vb</LastGenOutput>
@@ -455,7 +455,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Connected Services\NftService\item1.disco" />
+    <None Include="Connected Services\NftService\item.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>
