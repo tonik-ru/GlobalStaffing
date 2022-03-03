@@ -4,12 +4,12 @@
   import {getSessionSettings} from '../../../src/main-shared';
   // import Dashboard from '../components/Dashboard/Dashboard.svelte';
   
-  onMount(async ()=> {
-    const settings = await getSessionSettings();
-    if (!settings || !settings.isLoggedIn) {
-      $goto('/login');
-    }
-  });
+  // onMount(async ()=> {
+  //   const settings = await getSessionSettings();
+  //   if (!settings || !settings.isLoggedIn) {
+  //     $goto('/login');
+  //   }
+  // });
 </script>
 <!-- <Dashboard /> -->
 <style>
