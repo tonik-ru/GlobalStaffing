@@ -139,6 +139,7 @@ Public Class restAccounts
                     W.Address = rows(0)("bankID").ToString
                     W.AutoInvest = req.data.autoInvest
                     W.AppID = req.data.appID
+                    W.GroupID = rows(0)("groupID")
                     W.PrivateKeyID = rows(0)("secretKeyID").ToString
                     W.bbWallet = rows(0)("bbWallet").ToString
                     W.PlaidID = req.data.plaidID
@@ -149,7 +150,6 @@ Public Class restAccounts
                             W.Coins.Add(New AccountCoin With {.bbCoinCode = rows(0)("bbCoinCode").ToString.ToUpper, .coinCode = rows(0)("bankName").ToString.ToUpper, .network = rows(0)("network").ToString.ToUpper})
                         End If
                     End If
-
                 End If
                 W.ID = req.data.id
                 W.Name = req.data.name

@@ -59,6 +59,8 @@
                 msg = "incoming transaction skipped"
             ElseIf e.ToString.Contains("(500) Internal Server Error") Then
                 msg = "(500) Internal Server Error"
+            ElseIf e.ToString.Contains("Unable to open a handle to the local StateServer service") Then
+                msg = "SOSS Connetion error"
             End If
 
             SyncLock lock
