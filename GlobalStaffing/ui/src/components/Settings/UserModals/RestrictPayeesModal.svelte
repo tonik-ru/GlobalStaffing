@@ -38,7 +38,7 @@
         {#if profiles.length}
           {#each profiles as profile}
             <tr>
-              <td><Checkbox on:checked={() => profile.selected = !profile.selected} /></td>
+              <td><Checkbox checked={profile.selected} on:checked={() => profile.selected = !profile.selected} /></td>
               <td>{profile.name}</td>
               <td>{profile.type}</td>
             </tr>
