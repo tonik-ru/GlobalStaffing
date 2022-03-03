@@ -115,7 +115,7 @@
 			<Label text="Credit Card:" className="align-middle" />
 			</div>
 			<div class="col">
-			<Input type="text" bindL:value={$SettingsInterface.data.Gateway.ccID} placeholder='Card Number'/>
+			<Input type="text" bindL:value={$SettingsInterface.data.gateway.ccID} placeholder='Card Number'/>
 			</div>
 		</div>
 		<div class="row mb-3">
@@ -141,7 +141,7 @@
 		</div>
 		<div class="d-flex justify-content-center">
 			<hr class="flex-grow-1">
-			<h6 class="mt-2">Cardholder Information</h6>
+			<h6 class="mt-2 mx-2">Cardholder Information</h6>
 			<hr class='flex-grow-1'>
 		</div>
 		<div class="row mb-3">
@@ -155,7 +155,7 @@
 				flags 
 				placeholder="Choose Country" 
 				itemsConstructor="text:name,value:code"
-				bind:selectedValue={$SettingsInterface.data.Gateway.CountryCode}
+				bind:selectedValue={$SettingsInterface.data.gateway.CountryCode}
 				on:select={()=>requestStates(country)}
 				/>			
 			</div>
@@ -173,7 +173,7 @@
 			<Label text="Last Name:" className="align-middle" />
 			</div>
 			<div class="col">
-			<Input type="text" bind:value={$SettingsInterface.data.Gateway.LastName}/>
+			<Input type="text" bind:value={$SettingsInterface.data.gateway.LastName}/>
 			</div>
 		</div>
 		<div class="row mb-4">
@@ -181,7 +181,7 @@
 			<Label text="Address 1:" className="align-middle" />
 			</div>
 			<div class="col">
-			<Input type="text" bind:value={$SettingsInterface.data.Gateway.Address1}/>
+			<Input type="text" bind:value={$SettingsInterface.data.gateway.Address1}/>
 			</div>
 		</div>
 		<div class="row mb-4">
@@ -189,7 +189,7 @@
 			<Label text="Address 2:" className="align-middle" />
 			</div>
 			<div class="col">
-			<Input type="text" value={$SettingsInterface.data.Gateway.Address2}/>
+			<Input type="text" value={$SettingsInterface.data.gateway.Address2}/>
 			</div>
 		</div>
 		<div class="row mb-4">
@@ -197,7 +197,7 @@
 			<Label text="City:" className="align-middle" />
 			</div>
 			<div class="col">
-			<Input type="text" bind:value={$SettingsInterface.data.Gateway.City}/>
+			<Input type="text" bind:value={$SettingsInterface.data.gateway.City}/>
 			</div>
 		</div>
 		<div class="row mb-4">
@@ -208,7 +208,7 @@
 				<Dropdown
 				itemsConstructor="text:Value,value:ID"
 				items={states}
-				bind:selectedValue={$SettingsInterface.data.Gateway.state}
+				bind:selectedValue={$SettingsInterface.data.gateway.state}
 				/>			
 			</div>
 		</div>
@@ -217,7 +217,7 @@
 			<Label text="Postal Code:" className="align-middle" />
 			</div>
 			<div class="col">
-			<Input type="text" bind:value={$SettingsInterface.data.Gateway.PostalCode}/>
+			<Input type="text" bind:value={$SettingsInterface.data.gateway.PostalCode}/>
 			</div>
 		</div>
 		<div class="row mb-4">
@@ -225,7 +225,7 @@
 			<Label text="Phone:" className="align-middle" />
 			</div>
 			<div class="col">
-			<Input type="text" bind:value={$SettingsInterface.data.Gateway.Phone}/>
+			<Input type="text" bind:value={$SettingsInterface.data.gateway.Phone}/>
 			</div>
 		</div>
 	</ModalHandler>
