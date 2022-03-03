@@ -26,7 +26,7 @@
 </script>
 
   <div class="scroll-content maxH_4 overflow-hidden" id='my-scrollbar'>
-    <Table tiny mobileColumnsIndex="0,1">
+    <Table tiny>
       <thead>
         <tr>
           <th>Restriced</th>

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { getCountries, getStates } from '../../../../src/services/misc/getCountriesStates';
 	import {Button, Input, Dropdown, Label, ModalHandler} from '../../../services/elements';
+	import { device } from '../../../services/utilities/general';
 	import {Billing, SettingsInterface} from '../services';
 
 	const coreSettings = new Billing;
@@ -60,7 +61,7 @@
 <div class="bg-white">
 	<h5 class='my-4'>API Information</h5>
 	
-	<div class="col-6">
+	<div class="col-6" class:col-12={$device.mobile}>
 		<div class="mb-3 d-flex">
 			<Input type="text" label={'API Key:'} disabled value='' className='col-10'/>
 			<div class='btn bg-light bg-gradient mt-4 mb-1 px-1'>
@@ -77,7 +78,7 @@
 	</div>
 
 	<h5 class='my-4'>Billing  Information</h5>
-	<div class="col-6 col-md-10">
+	<div class="col-md-10">
 		<Dropdown
 		label="Refunds:"
 		className="mb-3"
@@ -99,7 +100,7 @@
 		items={billingInfoList}
 		bind:selectedValue={$SettingsInterface.data.gateway.ChargeBackPaySteps}
 		/>
-		
+
 		<h5 class="my-4">Payment Method</h5>
 		<Label text="Credit Card"/>
 		<Label text="Not Setup" className='mb-4'/>

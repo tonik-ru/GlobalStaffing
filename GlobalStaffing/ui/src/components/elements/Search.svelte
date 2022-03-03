@@ -76,7 +76,7 @@
 			topBar = elem.offsetTop - elemSearch.offsetHeight;
 
 		window.scroll({
-			top: topBar - 15,
+			top: topBar - 30,
 			behavior: 'smooth'
 		});
 	  }

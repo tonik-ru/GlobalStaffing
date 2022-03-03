@@ -2,6 +2,7 @@
   import {Button, Tabs, Input, Dropdown, ModalHandler, Link} from '../../services/elements';
   import {Settings, SettingsInterface} from './services';
   import { onMount } from "svelte";
+  import { device } from '../../services/utilities/general';
 
   const coreSettings = new Settings;
 
@@ -37,7 +38,7 @@
   
   <div class="px-4 pb-4">
     {#if activeComponent == 'Billing'}
-    <div class='bg-white'>
+    <div class='bg-white col-10'>
       <h5 class='my-4'>Billing Information</h5>
       <p>Invoice bill to block (Name / Address):</p>
 
@@ -75,6 +76,7 @@
     {/if}
 
     {#if activeComponent == 'QuickBooks'}
+	<div class="bg-white col-10">
       <h5 class="my-4">Quickbooks Information</h5>
       <p>Accounting Company ID:</p>
 
@@ -93,7 +95,7 @@
 
         <div class="d-flex justify-content-between">
           <div>    
-            <Button text='Save' className="px-5"/>
+            <Button text='Save' className="{$device.mobile ? '': 'px-5'}"/>
           </div>
           <div>
             <Button kind="default" text='Reset Quickbooks Cache' className='mb-1' onClick={() => coreSettings.resetQBCache()} />
@@ -104,7 +106,9 @@
             
           </div>
         </div>
+
       {/if}
+	</div>
     {/if}
     
 
