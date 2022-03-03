@@ -191,6 +191,16 @@ onMount(async ()=> {
                 {/if}
             </div>
 
+            <Label text="Help" className="w100" />
+            
+            <div class="hamMenuGrid">
+                <div in:fly={{y:15, delay:100, duration:200, easing:quadInOut}} class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center" on:click={()=>location.replace("/helpdesk")}>
+                    <SvgIcon icon="/app/multicolor/mc-users" className="mb-3" size="sm" />
+                    <span class="t-6 fs90">Help Desk</span>
+                </div>
+
+            </div>
+
             {#if menus["Exchanges"] || menus["Proxies"] || menus["Compliance"] || menus["Blocked IPs"] || menus["Reserves"] || menus["Cashflow"] || menus["Reports"]}
                 <Label text="Admin" className="w100 mt-4 dti" />
 

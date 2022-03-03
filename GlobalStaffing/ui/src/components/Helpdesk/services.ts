@@ -24,17 +24,7 @@ const HelpdeskMethods = {
 			}
 		],
 		attachments: [],
-		addonData: {
-			uid: 0,
-			cid: 0,
-			username: "",
-			customerName: "",
-			kycApproved: true,
-			escrow: 0,
-			isMasterUser: false,
-			transactionID: 0,
-			walletID:0
-		},
+		addonData: undefined,
 		status: 2
 	},
     states: {
@@ -86,17 +76,32 @@ export class Helpdesk {
 
     submitTicket = async (ticketObj?) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
-
+		
 		let passObj;
 		if (!ticketObj) {
-			let addonData = _HelpdeskInterface.ticket.addonData;
-			let addonDataString = JSON.stringify(addonData, null, '\t');
-			addonDataString = addonDataString.replace(/[{}]/g, '');
-			addonDataString = addonDataString.replace(/\s\s+/g, ' ');
-	
-			_HelpdeskInterface.ticket.notes[0].note = addonDataString.trim();
-			_HelpdeskInterface.ticket.notes[0].subject = "Customer Information";
-			_HelpdeskInterface.ticket.notes[0].type = 2 // private note only admin sees
+			let addonData;
+			let _account = get(accountInformation);
+
+			addonData = {
+				uid: _account.uid,
+				cid: _account.cid,
+				customerName: _account.customerName,
+				firstName: _account.firstName,
+				escrow: _account.escrow,
+				kycApproved: _account.kycApproved,
+				availableFunds: _account.availableFunds,
+			}
+			let mergedAddonData = Object.assign(addonData, _HelpdeskInterface.ticket.addonData);
+
+			if (mergedAddonData) {
+				let addonDataString = JSON.stringify(mergedAddonData, null, '\t');
+				addonDataString = addonDataString.replace(/[{}]/g, '');
+				addonDataString = addonDataString.replace(/\s\s+/g, ' ');
+		
+				_HelpdeskInterface.ticket.notes[0].note = addonDataString.trim();
+				_HelpdeskInterface.ticket.notes[0].subject = "Customer Information";
+				_HelpdeskInterface.ticket.notes[0].type = 2 // private note only admin sees
+			}
 
 			_HelpdeskInterface.ticket.status = 2;
 

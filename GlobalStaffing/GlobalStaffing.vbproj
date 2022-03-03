@@ -610,6 +610,7 @@
     <Content Include="ui\src\content\icons\heart.svg" />
     <Content Include="ui\src\content\icons\help-circled.svg" />
     <Content Include="ui\src\content\icons\help.svg" />
+    <Content Include="ui\src\content\icons\helpdesk.svg" />
     <Content Include="ui\src\content\icons\invest.svg" />
     <Content Include="ui\src\content\icons\ios-circle-filled.svg" />
     <Content Include="ui\src\content\icons\ios-circle-outline.svg" />

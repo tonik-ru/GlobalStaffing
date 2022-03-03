@@ -44,6 +44,11 @@
 
     });
 
+    const handleClose = () => {
+        core.exitTicket();
+        open = false
+    }
+
 </script>
 
 {#if open}
@@ -56,11 +61,12 @@
         validate="sup_ticket"
         text={text} {...$$restProps}
         on:submit={()=> {core.submitTicket(); dispatch("submit")}}
+        on:close={handleClose}
         on:close={()=> {dispatch("close")}}
         on:clickclose={()=> dispatch("clickclose")}
     >
     {#if loaded}
-        <Helpdesk taskID={taskID} isModal addonData={addonData} on:close={()=>open = false} />
+        <Helpdesk taskID={taskID} isModal addonData={addonData} on:close={handleClose} />
     {:else}
         <ActivityLoader/>
     {/if}

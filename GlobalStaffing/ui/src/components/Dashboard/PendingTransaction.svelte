@@ -62,15 +62,18 @@
                 {#if data.allowExpedite}
                     <Button text="Expedite" data-tip="Push this transaction through immediately (higer rates may apply)" kind="primary round" size="xs" onClick={()=>core.expediteTransaction(data.ID)} />
                 {/if}
+                {#if data.lastError && data.confirmStatus != 2 }
+                    <Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={()=>modalOpen = true}/>
+                {/if}
             </div>
         </div>
 
     </div>
 {/if}
 
-<Button text="open support" onClick={()=>modalOpen = true}></Button>
-
-<ModalHandler type="helpdesk" taskID={2} bind:open={modalOpen} />
+{#if modalOpen && data}
+    <ModalHandler type="helpdesk" taskID={2} bind:open={modalOpen} addonData={{transactionID:data.ID, lastError: data.lastError}} />
+{/if}
 
 <style>
 
