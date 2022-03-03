@@ -27,6 +27,26 @@
 
 	}
 	
+	$: {
+		if($SettingsInterface.objects.approval){
+			if ($SettingsInterface.objects.approval.ApproveBy1a == "" || $SettingsInterface.objects.approval.ApproveBy1a == 0) {
+				$SettingsInterface.objects.approval.ApproveBy2a = 0; 
+				$SettingsInterface.objects.approval.ApproveBy3 = 0; 
+				$SettingsInterface.objects.approval.ApproveBy4 = 0;
+				$SettingsInterface.objects.approval.ApproveBy5 = 0;
+			} else if ($SettingsInterface.objects.approval.ApproveBy2a == 0) {
+				$SettingsInterface.objects.approval.ApproveBy3 = 0; 
+				$SettingsInterface.objects.approval.ApproveBy4 = 0;
+				$SettingsInterface.objects.approval.ApproveBy5 = 0;
+			} else if ($SettingsInterface.objects.approval.ApproveBy3 == 0) {
+				$SettingsInterface.objects.approval.ApproveBy4 = 0;
+				$SettingsInterface.objects.approval.ApproveBy5 = 0;
+			} else if ($SettingsInterface.objects.approval.ApproveBy4 == 0) {
+				$SettingsInterface.objects.approval.ApproveBy5 = 0;
+			}
+		}
+	}
+
 	onMount(async() => {
 		await coreApprovals.getRulesData();
 		selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules["users"] : null;
