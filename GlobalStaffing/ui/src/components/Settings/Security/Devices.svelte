@@ -4,6 +4,7 @@
 	import _ from '../../../services/utilities/languages';
 	import {Settings, SettingsInterface} from '../services';
 	import {FormatString} from '../../../services/utilities/format';
+	import { device } from '../../../services/utilities/general';
 
   	let coerSettings = new Settings;
 
@@ -32,36 +33,36 @@
   <h5 class='my-4'>{_.GetLabel('Devices')}</h5>
   <p>Review devices where you have signed in.</p>
 
-  <div class="d-flex flex-row flex-wrap" style="">
-    <!-- <div class="col-6"> -->
+  <div class="row justify-content-center">
+    <!-- <div class="col-12"> -->
       {#if $SettingsInterface.data.devices}
-        {#each $SettingsInterface.data.devices as device}
-          <div class="bg-white shadow-ticket m-1 col-sm-12" style="width: 49%;" >
-          
+        {#each $SettingsInterface.data.devices as deviceInfo}
+          <div class="bg-white shadow-ticket m-2 {$device.desktop ? 'col-5-5' : ''} col-11" >
+			<!-- style="width: 49% -->
             <div class="d-flex justify-content-between p-4 pb-2">
               <div>
-                <SvgIcon className="md" icon="app/devices/{device.deviceIcon}" />
-                <span class="ms-2">{device.deviceName}</span>
+                <SvgIcon className="md" icon="app/devices/{deviceInfo.deviceIcon}" />
+                <span class="ms-2">{deviceInfo.deviceName}</span>
               </div>
               <Context items={[
-                {text: "Rename", onClick: () => handleRename(device)  },
-                {text: "Invalidate", onClick: () => coerSettings.invalidateDevice(device)  },
+                {text: "Rename", onClick: () => handleRename(deviceInfo)  },
+                {text: "Invalidate", onClick: () => coerSettings.invalidateDevice(deviceInfo)  },
               ]} />
         
             </div>
             <div class="row px-4">
               <div class="col-6 ">
                 <p class='mb-0 fs11'>Recent Sign in</p>
-                <p class="mb-2">{device.lastLogin}</p>
+                <p class="mb-2">{deviceInfo.lastLogin}</p>
                 <p class='mb-0 fs11'>Browser</p>
-                <p class="mb-2">{device.browser}</p>
+                <p class="mb-2">{deviceInfo.browser}</p>
                 <p class="fs11">Location</p>
               </div>
               <div class="col-6">
                 <p class='mb-0 fs11'>First Sign in</p>
-                <p class="mb-2">{FormatString.Date(device.createDate)}</p>
+                <p class="mb-2">{FormatString.Date(deviceInfo.createDate)}</p>
                 <p class='mb-0 fs11'>IP Address</p>
-                <p class="mb-2">{device.ipAddress}</p>
+                <p class="mb-2">{deviceInfo.ipAddress}</p>
               </div>
             </div>
           </div>
@@ -98,5 +99,9 @@
 <style>
   .fs11{
     font-size: 11px;
+  }
+
+  .col-5-5{
+	width: 48%;
   }
 </style>
