@@ -7,7 +7,6 @@
     Public Property toProfileID As Integer
     Public Property toAddress As String
     Public Property toNetwork As String
-    Public Property toCoin As CryptoCoinView1
 
     Public Property coinCurrency As CryptoCoinView1
     Public Property direction As eTransferDirection

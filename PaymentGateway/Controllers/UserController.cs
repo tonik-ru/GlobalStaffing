@@ -24,6 +24,27 @@ namespace PaymentGateway.Controllers
             return claim?.Value;
         }
 
+        [Route("api/test")]
+        [HttpGet]
+        public GetCustomersByEmailResponse test()
+        {
+            try
+            {
+                var res = GS.restUsers.GetCustomersByEmail("scezakharov@gmail.com");
+                return new GetCustomersByEmailResponse { IsSuccessful = true, LookupData = res };
+            }
+            catch (GS.gsException e)
+            {
+                return new GetCustomersByEmailResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "GetCustomersByEmail", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
+
         [Route("api/User/CreateNewCustomer")]
         [HMACAuthentication]
         [HttpPost]
