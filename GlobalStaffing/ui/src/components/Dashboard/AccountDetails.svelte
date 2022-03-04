@@ -34,19 +34,25 @@
     let showingMore = false;
     let activeMachines:any = "--";
 
-    let machineStats;
-    let machineStatsProcessing = false;
-    onMount(async ()=> {
+    onMount(async()=> {
         if (nfts.length > 0) {
-            machineStatsProcessing = true;
-            machineStats = await core.machineStats(data.appID);
-            if (machineStats) {
-                activeMachines = machineStats.LatestActiveMiners;
-                console.log(machineStats);
-            }
-            machineStatsProcessing = false;
+            await core.loadMachineStats(data)
         }
-    })
+    });
+
+    // let machineStats;
+    // let machineStatsProcessing = false;
+    // onMount(async ()=> {
+    //     if (nfts.length > 0) {
+    //         machineStatsProcessing = true;
+    //         machineStats = await core.machineStats(data.appID);
+    //         if (machineStats) {
+    //             activeMachines = machineStats.LatestActiveMiners;
+    //             console.log(machineStats);
+    //         }
+    //         machineStatsProcessing = false;
+    //     }
+    // })
 
     console.log(data)
 
@@ -199,7 +205,7 @@
                             <div class="flex-break"></div>
                             
                             <div class="nft_asset_w bg-default w100 b-r-b-r b-r-b-l bt-lightgrey p-3 d-flex flex-column w100 gap-2">
-                                {#if machineStatsProcessing}
+                                <!-- {#if machineStatsProcessing}
                                     <div class="bg-white ss b-r p-3 w100 mb-2">
                                         <div class="row g-3">
                                             <div class="col col-12 col-md-6">
@@ -213,6 +219,7 @@
                                 {/if}
                                 {#if machineStats && machineStats.categories.length > 0}
                                     <div class="bg-white ss b-r p-3 w100 mb-2">
+                                        <Dropdown items={[{text:"Hourly", value: 1},{text:"Daily", value: 2}]} />
                                         <div class="row g-3">
                                             <div class="col col-12 col-md-6">
                                                 <Label text="Active Machines"/>
@@ -224,7 +231,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                {/if}
+                                {/if} -->
 
                                 {#if nfts && nfts[i] && nfts[i].expand}
                                     <div in:fly={{y:-50, duration:200}} class="d-flex flex-column w100 gap-2">

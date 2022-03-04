@@ -2,7 +2,7 @@
     BBA Image
     Developer: Kawsar
     Example of use:
-        	<Image src="/ui/src/ContentTheme/1/altStyle-1.jpg" height="200px" width="400px" alt="image alt"/>
+        	<Image src="/ui/public/contentTheme/1/altStyle-1.jpg" height="200px" width="400px" alt="image alt"/>
 
 -->
 

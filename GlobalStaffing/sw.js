@@ -5,7 +5,7 @@ workbox.setConfig({ debug: false })
 /* skip waiting and install new worker instantly. Testing this, if problems with lazy loading or similar appear, remove this function */
 workbox.core.skipWaiting();
 
-var cacheVersion = '121146';
+var cacheVersion = '121147';
 var cache_styles = 'v' + cacheVersion + ':css-cache';
 var cache_scripts = 'v' + cacheVersion + ':scripts-cache';
 var cache_images = 'v9.10:image-cache';
@@ -104,14 +104,14 @@ workbox.routing.registerRoute(
 
 /* PRECACHE */
 workbox.precaching.precacheAndRoute([
-    { url: '/ui/src/content/icons/arrow-down.svg', revision: cacheVersion },
-    { url: '/ui/src/content/icons/arrow-down-white.svg', revision: cacheVersion },
-    { url: '/ui/src/content/icons/search-find.svg', revision: cacheVersion },
-    { url: '/ui/src/content/icons/settings.svg', revision: cacheVersion },
-    { url: '/ui/src/content/icons/add-plus.svg', revision: cacheVersion },
-    { url: '/ui/src/content/icons/animated-fixed-loader.svg', revision: cacheVersion },
-    { url: '/ui/src/content/icons/animated-success.svg', revision: cacheVersion },
-    { url: '/ui/src/content/icons/icons.svg', revision: cacheVersion },
-    { url: '/ui/src/content/icons/close.svg', revision: cacheVersion },
-    { url: '/ui/src/content/icons/close-white.svg', revision: cacheVersion }
+    { url: '/ui/public/content/icons/arrow-down.svg', revision: cacheVersion },
+    { url: '/ui/public/content/icons/arrow-down-white.svg', revision: cacheVersion },
+    { url: '/ui/public/content/icons/search-find.svg', revision: cacheVersion },
+    { url: '/ui/public/content/icons/settings.svg', revision: cacheVersion },
+    { url: '/ui/public/content/icons/add-plus.svg', revision: cacheVersion },
+    { url: '/ui/public/content/icons/animated-fixed-loader.svg', revision: cacheVersion },
+    { url: '/ui/public/content/icons/animated-success.svg', revision: cacheVersion },
+    { url: '/ui/public/content/icons/icons.svg', revision: cacheVersion },
+    { url: '/ui/public/content/icons/close.svg', revision: cacheVersion },
+    { url: '/ui/public/content/icons/close-white.svg', revision: cacheVersion }
 ]);

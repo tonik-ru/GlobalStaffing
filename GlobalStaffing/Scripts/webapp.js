@@ -978,9 +978,9 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal, s
     box.append("<div id='innerPopupErrorBox' class='innerPopupErrorBox'></div>");
 
     if (hideClose == undefined || hideClose == false) {
-        let closeBtn = "<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg> " + langdict.gl_Close + "</a>";
+        let closeBtn = "<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg> " + langdict.gl_Close + "</a>";
         if (style == "bottom") {
-            closeBtn = "<a href='javascript:void(0)' class='gc-info-close " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><img class='db img-18' src='/ui/src/content/icons/close.svg' /></a>";
+            closeBtn = "<a href='javascript:void(0)' class='gc-info-close " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><img class='db img-18' src='/ui/public/content/icons/close.svg' /></a>";
         }
         box.prepend(closeBtn);
     }
@@ -1830,8 +1830,8 @@ function gsContextMenu(element, event, option) {
                                                 ${companyTitle ? `<span class="subTitle">${ companyTitle }</span>`: ''}
                                             </div>
                                             <div class='df flex-hc'>
-                                                <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='` + langdict.gl_Settings +`'><svg class='icon-settings'><use xlink:href='/ui/src/content/icons/icons.svg#icon-settings'></use></svg></a>
-                                                <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='` + langdict.gl_Signout + `'><svg class='icon-power-off'><use xlink:href='/ui/src/content/icons/icons.svg#icon-power-off'></use></svg></a>
+                                                <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='` + langdict.gl_Settings +`'><svg class='icon-settings'><use xlink:href='/ui/public/content/icons/icons.svg#icon-settings'></use></svg></a>
+                                                <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='` + langdict.gl_Signout + `'><svg class='icon-power-off'><use xlink:href='/ui/public/content/icons/icons.svg#icon-power-off'></use></svg></a>
                                             </div>    
                                         </div>`;
 
@@ -1939,14 +1939,14 @@ function gsContextMenu(element, event, option) {
                                                 context.prepend('<div class="p-a df p15 w100 bg-blur z2 shadow_m recSearchBlock">' +
                                                 '<div class="recGroupWrp w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
-                                                '<span><svg class=\'icon-filter\'><use xlink:href=\'/ui/src/content/icons/icons.svg#icon-filter\'></use></svg></span>' +
+                                                '<span><svg class=\'icon-filter\'><use xlink:href=\'/ui/public/content/icons/icons.svg#icon-filter\'></use></svg></span>' +
                                                 '</div>'+
                                                 '</div>'+
                                                 
                                                 '<div class="recSearchWrp p-r w80">' +
-                                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/ui/src/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/src/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/ui/public/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                                     '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search + ' ' + langdict.gl_Accounts +'..." autocomplete="off">' +
-                                                    "<a href='/?switchcompany=1' title='" + langdict.gl_Leaveaccount +"' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/ui/src/content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
+                                                    "<a href='/?switchcompany=1' title='" + langdict.gl_Leaveaccount +"' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/ui/public/content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
                                                 '</div>' +
                                                 '</div>');
 
@@ -1968,7 +1968,7 @@ function gsContextMenu(element, event, option) {
                                                 });
                                             } else {
                                                 context.prepend('<div class="p-a p15 df w100 bg-blur z2 shadow_m recSearchBlock"><div class="recSearchWrp w100 p-r p0">' +
-                                                    '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/ui/src/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/src/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                                    '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/ui/public/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                                     '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search +'..." autocomplete="off">' +
                                                     '</div></div>');
                                             }
@@ -1997,7 +1997,7 @@ function gsContextMenu(element, event, option) {
                     } else {
                         if (search) {
                             context.prepend('<div id="hdrAccSrch" class="recSearchWrp shadow-popup">' +
-                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/ui/src/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/src/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/ui/public/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                 '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search +'..." autocomplete="off">' +
                                 '</div>');
                         }
@@ -2609,7 +2609,7 @@ function redirectStorage(url, key, val) {
 //                            position: 'top-right',
 //                            closeTimeout: 4500,
 //                        });
-//                        let src = '/ui/src/content/money.mp3';
+//                        let src = '/ui/public/content/money.mp3';
 //                        let audio = new Audio(src);
 //                        audio.volume = 0.5;
 //                        audio.play();
@@ -3270,7 +3270,7 @@ function tableCollapseRow(element, command) {
 //            //    }
 //            //    let node = document.createElement("DIV");
 //            //    node.className = "hdr_dynamic";
-//            //    node.innerHTML = '<svg class="icon-angle-down hdr_dynamic_back r90"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg>' + element.innerHTML;
+//            //    node.innerHTML = '<svg class="icon-angle-down hdr_dynamic_back r90"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg>' + element.innerHTML;
 //            //    hdr.appendChild(node);
 //            //    node.addEventListener('click', mobileHeaderDynamicClose);
 //            //}
@@ -3764,7 +3764,7 @@ function switchTabsClick(a, parent, scroll) {
 
 function openSettingsPanel() {
     let c = "<div class='editModuleBody transfers_ob widget ns no-edge'> <div class='app_pop_wrap'>" +
-        "<div class='app_pop_hdr d-none mdb p-r'><a href='javascript:void(0)' class='p-a' onClick='overlayBoxClose(true)'><svg class='icon-angle-down r90 svg-30'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg></a><h2 class='mSleek_title'>Settings</h2></div>" +
+        "<div class='app_pop_hdr d-none mdb p-r'><a href='javascript:void(0)' class='p-a' onClick='overlayBoxClose(true)'><svg class='icon-angle-down r90 svg-30'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg></a><h2 class='mSleek_title'>Settings</h2></div>" +
         "<div class='app_pop_content p-3'></div>" +
         "</div>" +
         "</div>";
@@ -3813,9 +3813,9 @@ function showAddressQR(address, url, displayname) {
         '            <span class="qrDepoInst d-none">' + langdict.gh_hScanDepositToFund +'</span>' +
         '            <span class="qrDepoAddressTtl">' +
         '               <b id="pAddLbl" data-text="Wallet Address">' + langdict.gl_pWalletAddress +'</b>' +
-        '               <a href="' + url + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/ui/src/content/icons/icons.svg#icon-wallet-money"></use></svg>' + langdict.gl_ViewBlockchain +'</a>' +
+        '               <a href="' + url + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/ui/public/content/icons/icons.svg#icon-wallet-money"></use></svg>' + langdict.gl_ViewBlockchain +'</a>' +
         '            </span>' +
-        '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/ui/src/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
+        '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/ui/public/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
         '</div></div>' +
         '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address + '" class="btn btn-primary minw40">' + langdict.gl_AccountActivity + '</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">' + langdict.gl_Cancel +'</a> </div>';
@@ -3874,7 +3874,7 @@ function feeValidateV2(data) {
                 localStorage.setItem("confirmMessage", JSON.stringify(cStore));
 
                 popIt("form", "single", 420, langdict.gl_RecipientConfirmation, {
-                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                     text: "<span class='db text-center'>" + d1.confirmMessage + "</span>",
                     footlink: [{ name: langdict.gl_Confirm, onclick: "feeValidateV2(\"confirmedMessage\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
@@ -3905,7 +3905,7 @@ function feeValidateV2(data) {
                 popIt("message", "danger", 430, langdict.gl_TransferFailed, langdict.ge_transferReqFailed + ". " + langdict.ge_NotEnoughFunds + ".");
         } else if (result == "confirm") {
             popIt("form", "single", 440, langdict.gl_feeChargeConfirm, {
-                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                 text: "<span class='db text-center'>" + langdict.gh_hConfirmChargePT1 + " <b>" + formatter(needed) + "</b> " + langdict.gh_hConfirmChargePT2 +"</span>",
                 footlink: [{ name: langdict.gl_Confirm, onclick: "pa(\"" + pass + "\", true)" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
             }, "", true);
@@ -3943,7 +3943,7 @@ function feeValidate(a) {
                 localStorage.setItem("confirmMessage", JSON.stringify(cStore));
 
                 popIt("form", "single", 440, langdict.gl_RecipientConfirmation, {
-                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                     text: "<span class='db text-center'>" + a.confirmMessage + "</span>",
                     footlink: [{ name: langdict.gl_Confirm, onclick: "feeValidate(\"confirmedMessage\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
@@ -3971,7 +3971,7 @@ function feeValidate(a) {
                 popIt("message", "danger", 430, langdict.gl_TransferFailed, langdict.ge_transferReqFailed + ". " + langdict.ge_NotEnoughFunds);
         } else if (result == "confirm") {
             popIt("form", "single", 440, langdict.gl_feeChargeConfirm, {
-                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                 text: "<span class='db text-center'>" + hConfirmChargePT1 + " <b>" + formatter(needed) + "</b> " + hConfirmChargePT2 + "</span>",
                 footlink: [{ name: langdict.gl_Confirm, onclick: "show2fa(\"popItPassObject\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }],
                 passObject: btnDataset
@@ -5498,14 +5498,14 @@ function tcPopulate(data) {
 
     }
     if (typeof networks == "object" && networks.length > 1 && ncPnl && ncPnl.children.length > 0) {
-        // el_transfers_summary.append("<a href='' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network'><use xlink:href='/ui/src/content/icons/icons.svg#icon-network'></use></svg> Get Lower Fees</a>");
+        // el_transfers_summary.append("<a href='' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network'><use xlink:href='/ui/public/content/icons/icons.svg#icon-network'></use></svg> Get Lower Fees</a>");
         let netHTML = "<p>" + langdict.gh_feesTipText + "<br><br> <b class='muted'>" + langdict.gh_feesTipText2 +"</b></p>";
         netHTML += "<table class='styled mt-4'><thead><tr><th class='fs90 nowrap'>" + langdict.gl_Network + "</th><th class='fs90 nowrap'>" + langdict.gl_Discount + "</th><th class='fs90 nowrap'>" + langdict.gl_YourFee + "</th><th class='fs90 nowrap'>" + langdict.gl_RecipientFee +"</th></tr><tbody>";
         networks.forEach(function (net) {
             netHTML += "<tr><td>" + net.ID + "</td><td><span class='text-success t-6'>" + net.Value + "% off</span></td><td>" + formatter(net.Value2) + "</td><td>" + formatter(net.Value3) + "</td></tr>";
         });
         netHTML += "</tbody></table>";
-        ncPnl.insertAdjacentHTML('afterbegin', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 me-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
+        ncPnl.insertAdjacentHTML('afterbegin', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 me-1'><use xlink:href='/ui/public/content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
     }
 
     /* populate from estimate */
@@ -5540,7 +5540,7 @@ function tcPopulate(data) {
     if (el_hPrefill && el_hPrefill.value == "100") {
         el_transfers_summary.classList.add("dn-i");
         let dustWarning = `<div class="dustWarning b-r">
-            <svg class="icon-exclamation-triangle text-warning AlignCenter dt-i"><use xlink:href="/ui/src/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>
+            <svg class="icon-exclamation-triangle text-warning AlignCenter dt-i"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>
             <h5 class="AlignCenter dt-i">Wallet Dust</h5>
             <p class="text-center fs90 mb0">Please note that by dusting there is no reserved fees and your transaction might need some time to complete.</p>
         </div>`;
@@ -5799,14 +5799,14 @@ function profTestProxy(obj, boxID) {
                     obj.find(".inlineLoader-small").remove();
                     obj.children("span").css({ "opacity": 1 });
                     if (data == 'True') {
-                        obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/ui/src/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
+                        obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/ui/public/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
                     } else {
-                        obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/src/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                        obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
                     }
                 }, error: function (data) {
                     obj.find(".inlineLoader-small").remove();
                     obj.children("span").css({ "opacity": 1 });
-                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/src/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
                 }
             });
         }
@@ -5829,14 +5829,14 @@ function profTestAppApi(obj, id, formID) {
                 obj.find(".inlineLoader-small").remove();
                 obj.children("span").css({ "opacity": 1 });
                 if (data == 'True') {
-                    obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/ui/src/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
+                    obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/ui/public/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
                 } else {
-                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/src/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
                 }
             }, error: function (data) {
                 obj.find(".inlineLoader-small").remove();
                 obj.children("span").css({ "opacity": 1 });
-                obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/src/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/ui/public/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
             }
         });  
     });
@@ -5918,9 +5918,9 @@ function popIt(type, style, size, title, content, extra, inner) {
     if (style == "success") {
         icon = "<div class='dt AlignCenter mb-3 mt-4'>"+ iconset.checkanim +"</div>";
     } else if (style == "warning") {
-        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
+        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
     } else if (style == "danger") {
-        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-danger'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
+        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-danger'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
     } else if (style == "widget-form") {
         cc += " widget-form"
     } else {
@@ -6430,7 +6430,7 @@ function activeLoad() {
                     cb = clip.getAttribute("data-cb");
                 }
                 wrap(clip, "span", "", "g-cb");
-                clip.insertAdjacentHTML('afterend', '<a href="javascript:void(0)" onclick="clipBoard(\'' + cb +'\')"><svg class="icon-clone svg-14"><use xlink:href="/ui/src/content/icons/icons.svg#icon-clone"></use></svg></a>');
+                clip.insertAdjacentHTML('afterend', '<a href="javascript:void(0)" onclick="clipBoard(\'' + cb +'\')"><svg class="icon-clone svg-14"><use xlink:href="/ui/public/content/icons/icons.svg#icon-clone"></use></svg></a>');
             }
         });
     }
@@ -7416,7 +7416,7 @@ var show2faPopup = {
 
                 var text = set2fa.header;
                 var form = set2fa.fields;
-                //var icon = "<img src='/ui/src/content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
+                //var icon = "<img src='/ui/public/content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
                 $(".s2fa_bg").remove();
                 $(".s2fa_box").remove();

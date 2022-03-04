@@ -229,6 +229,13 @@ export class Transactions {
         return transactions;
     }
     
+    loadMachineStats = async (data) => {
+        let nfts = data.nfts;
+        if (nfts.length > 0) {
+            
+        }
+    }
+
     machineStats = async (appID: number, type: number = 2) => {
         //type  None = 0 Hourly = 1 Daily = 2
         const request = await fetch.POSTJSONSILENT("getNFTStats", {appID:appID, type:type });
@@ -240,17 +247,17 @@ export class Transactions {
         }
     }
 
-    machineStatsDashboard = async (appID: number) => {
-        const _AccountsInterface = get(AccountsInterface);
+    // machineStatsDashboard = async (appID: number) => {
+    //     const _AccountsInterface = get(AccountsInterface);
 
-        let machineStats = undefined;
-        if (!_AccountsInterface.objects.miners.MDSCheckDate) {
-            machineStats = await this.machineStats(appID, 2);
-            _AccountsInterface.objects.miners.machineDailyStats = machineStats;
-            _AccountsInterface.objects.miners.MDSCheckDate = new Date().toUTCString();
-            updateAccounts.objects("", _AccountsInterface.objects);
-        }
-    }
+    //     let machineStats = undefined;
+    //     if (!_AccountsInterface.objects.miners.MDSCheckDate) {
+    //         machineStats = await this.machineStats(appID, 2);
+    //         _AccountsInterface.objects.miners.machineDailyStats = machineStats;
+    //         _AccountsInterface.objects.miners.MDSCheckDate = new Date().toUTCString();
+    //         updateAccounts.objects("", _AccountsInterface.objects);
+    //     }
+    // }
 
     getReceipt = async (id) => {
         const request = await fetch.POSTJSONSILENT("GetReciept", {invoiceID:id });

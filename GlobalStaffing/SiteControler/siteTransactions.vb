@@ -631,26 +631,26 @@ Public Class siteTransactions
                         status = SessionBasket.ProcessingState(R, True, cancelAllowed AndAlso Not inputNeeded AndAlso Not inputResetNeeded)
 
                         If inputNeeded OrElse inputResetNeeded Then
-                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Invoice") & " <svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Invoice") & " <svg class='icon-files'><use xlink:href='/ui/public/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
                         End If
                         If inputResetNeeded Then
-                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusReset(" & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Reset Invoice") & " <svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-ccw'></use></svg></a></div>"
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusReset(" & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Reset Invoice") & " <svg class='icon-files'><use xlink:href='/ui/public/content/icons/icons.svg#icon-ccw'></use></svg></a></div>"
                         End If
                         If R("lastError").ToString <> "" Then
-                            status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                            status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                         ElseIf R("detailError").ToString <> "" Then
-                            status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("detailError").ToString, 200) & "'><svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                            status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("detailError").ToString, 200) & "'><svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                         End If
 
 
                         If confirmStatus = eTransactionStatus.Complete Then 'complete
                             If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
-                                status &= "<span class='gridErrorSymb' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "QBO Sync Error") & "'><svg class='icon-exclamation-triangle'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                                status &= "<span class='gridErrorSymb' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "QBO Sync Error") & "'><svg class='icon-exclamation-triangle'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                             ElseIf R("withdrawBankName").ToString <> "" AndAlso R("type") <> 8 Then
-                                status &= "<span class='btn btn-default btn-xxxs round' data-tooltip='" & R("withdrawBankName").ToString & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Details") & " <span class='icon-exclamation-triangle' style='height: 13px;width: 13px;top: 1px;position: relative;'><svg class='icon-exclamation-triangle' style='height:13px;width: 13px;' ><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg></span> </span>"
+                                status &= "<span class='btn btn-default btn-xxxs round' data-tooltip='" & R("withdrawBankName").ToString & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Details") & " <span class='icon-exclamation-triangle' style='height: 13px;width: 13px;top: 1px;position: relative;'><svg class='icon-exclamation-triangle' style='height:13px;width: 13px;' ><use xlink:href='/ui/public/content/icons/icons.svg#icon-checkmark-round'></use></svg></span> </span>"
                             ElseIf R("profileType") = 4 Then 'wallet / bitpay
                                 If R("exchangeData").ToString <> "" Then
-                                    status &= "<a href='javascript:void(0)' class='copyClipSmall mb-1 btn btn-default btn-xxxs round' style='display: inline-block;' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-files'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "Card To Clipoard") & "</a>"
+                                    status &= "<a href='javascript:void(0)' class='copyClipSmall mb-1 btn btn-default btn-xxxs round' style='display: inline-block;' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/ui/public/content/icons/icons.svg#icon-files'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "Card To Clipoard") & "</a>"
                                 End If
                             End If
                         End If

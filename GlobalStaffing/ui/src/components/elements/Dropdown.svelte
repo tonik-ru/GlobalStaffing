@@ -707,6 +707,6 @@
 
 <svelte:head>
 	{#if flags}
-        <link rel="stylesheet" href="/ui/src/content/flags/flags.css">
+        <link rel="stylesheet" href="/ui/public/content/flags/flags.css">
     {/if}
 </svelte:head>

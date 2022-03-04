@@ -36,7 +36,7 @@ Public Class GiftCards
                 'html.Append("</a>")
                 html.Append("</div>") 'end gcBox
                 'html.Append("<div class='gcInstructions' data-id=""spanC" & Card.name & """>")
-                'html.Append("   <a href='javascript:void(0)' class='gc-info-close' onclick='gcInfoClose()'><svg class='icon-angle-down r90'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
+                'html.Append("   <a href='javascript:void(0)' class='gc-info-close' onclick='gcInfoClose()'><svg class='icon-angle-down r90'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
                 'html.Append("   <a class='gcLnkToIss' target='_blank' href='http://" & Card.website & "'>" & Card.name & "</a>")
                 'html.Append("   <div class='switch_tabs_component'>")
                 'html.Append("       <div class='switch_tabs'>")

@@ -142,7 +142,7 @@
 				<div class="flex-break"></div>
 				<div class="flex-1 df w100 mt-1">
 					<span class="flex-1 w100">
-						<span class="apprule-prei"><svg class="icon-payees"><use xlink:href="/ui/src/content/icons/icons.svg#icon-payees"></use></svg></span>
+						<span class="apprule-prei"><svg class="icon-payees"><use xlink:href="/ui/public/content/icons/icons.svg#icon-payees"></use></svg></span>
 						{#if typeof rule['ApproveBy1a'] != "undefined" && rule['ApproveBy1aName'] != ""}
 							<span class="apprule-usern">{ rule['ApproveBy1aName']}</span>
 						{/if}

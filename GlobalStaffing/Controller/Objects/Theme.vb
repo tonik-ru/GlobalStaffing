@@ -55,9 +55,9 @@ Public Class Theme
 
         Dim themePath As String
         If Web.HttpContext.Current IsNot Nothing Then
-            themePath = HttpContext.Current.Server.MapPath("/ui/src/ContentTheme/" & Me.ID)
+            themePath = HttpContext.Current.Server.MapPath("/ui/public/contentTheme/" & Me.ID)
         Else
-            themePath = ConfigurationManager.AppSettings.Item("websitePath") & "/ui/src/ContentTheme/" & Me.ID
+            themePath = ConfigurationManager.AppSettings.Item("websitePath") & "/ui/public/contentTheme/" & Me.ID
         End If
 
         Dim settingsFile = themePath & "/header.txt"
@@ -174,7 +174,7 @@ Public Class Theme
 
         Try
             Dim parts As String() = Split(fileName, "~")
-            Using reader As IO.StreamReader = New IO.StreamReader(HttpContext.Current.Server.MapPath("/ui/src/ContentTheme/" & Me.ID & "/" & fileName.Replace("~", "/")))
+            Using reader As IO.StreamReader = New IO.StreamReader(HttpContext.Current.Server.MapPath("/ui/public/contentTheme/" & Me.ID & "/" & fileName.Replace("~", "/")))
                 If type = ContentTypes.Css Then ' AndAlso fileName.Contains("_min") = False Then
                     output.Append(StripWhitespace(reader.ReadToEnd, parts(0), If(fileName.Contains("~"), parts(1), "")) & vbCrLf)
                 ElseIf type = ContentTypes.Js Then

@@ -185,7 +185,7 @@
                             </div>
                         </div>
                         <% if isMobile Then%>
-                        <a href="javascript:void(0)" class="btn round btn-sm btn-default AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" onclick="toggleActive(this, 'trans_advtfilters1')"> <svg class='icon-plus svg-20'><use xlink:href='/ui/src/content/icons/icons.svg#icon-plus'></use></svg> Advanced Filters</a>
+                        <a href="javascript:void(0)" class="btn round btn-sm btn-default AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" onclick="toggleActive(this, 'trans_advtfilters1')"> <svg class='icon-plus svg-20'><use xlink:href='/ui/public/content/icons/icons.svg#icon-plus'></use></svg> Advanced Filters</a>
                         <%End if %>
 
                         <button type="button" value="Search" onclick="search(2);" class="btn btn-primary btn-w2 btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
@@ -749,7 +749,7 @@
             });
         }
 
-        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/src/css/tiny-date-picker.min.css" }, function () {
+        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/public/css/tiny-date-picker.min.css" }, function () {
             assignDateFields();
         });
 

@@ -17,7 +17,7 @@ export let onClick: any = [];
 </script>
 
 <div class="missingDataMessage" class:card={card}>
-    <img src="/ui/src/content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees">
+    <img src="/ui/public/content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees">
     {#if title != ""}
         <span class="messageTitle">{title}</span>
     {/if}

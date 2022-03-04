@@ -40,7 +40,7 @@
                     <div class="w100">
                         <label for="" class="dn ddbform-label ">&nbsp;</label>
                         <span class="df flex-vm mdt tdt w100">
-                            <button type="button" value="Search" onclick="searchAdvanced(this);" data-advtrig="kycsearch" class="src_Adv_Trig nowrap svg btn btn-default s__3 mdt tdt dme-2 mmb-3 tmb-3 AlignCenter" data-tooltip="Additional Filters" data-ttdevice="desktop"><svg class="icon-angle-down svg-24 a_all_f_e ml--2px p-r"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg><span class="dn mdib tdib"> Advanced</span></button>
+                            <button type="button" value="Search" onclick="searchAdvanced(this);" data-advtrig="kycsearch" class="src_Adv_Trig nowrap svg btn btn-default s__3 mdt tdt dme-2 mmb-3 tmb-3 AlignCenter" data-tooltip="Additional Filters" data-ttdevice="desktop"><svg class="icon-angle-down svg-24 a_all_f_e ml--2px p-r"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg><span class="dn mdib tdib"> Advanced</span></button>
                             <button type="button" value="Search" onclick="search(1);" class="btn btn-primary btn-block mdt tdt mround tround mbtn-lg tbtn-lg mAlignCenter">Search</button>
                         </span>
                     </div>
@@ -545,7 +545,7 @@
             });
         }
 
-        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/src/css/tiny-date-picker.min.css" }, function () {
+        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/public/css/tiny-date-picker.min.css" }, function () {
             assignDateFields();
         });
 

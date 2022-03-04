@@ -7,7 +7,7 @@
     <div class="page_top_wTabs">
         <div class="accver_top">
             <a id="gsLogo" runat="server" href="/" class="gs-logo-login db fl cl"><img src="<%=ThemePath %>logo-alt.png" /></a>
-            <a href="/" class="accver_close fr cr btn btn-primary wire black btn-xxs"><svg class="icon-cross-mark"><use xlink:href="/ui/src/content/icons/icons.svg#icon-cross-mark"></use></svg>Close</a>
+            <a href="/" class="accver_close fr cr btn btn-primary wire black btn-xxs"><svg class="icon-cross-mark"><use xlink:href="/ui/public/content/icons/icons.svg#icon-cross-mark"></use></svg>Close</a>
         </div>
         <div class="accver_tabs text-center">
             <h2 class="mb-4"><%: Title %></h2>
@@ -167,7 +167,7 @@
                                 <asp:DropDownList ID="cboState" runat="server" CssClass="form-select" ClientIDMode="Static"></asp:DropDownList>
                             </div>
                             
-                            <a href="javascript:void(0)" onclick="accverNextStep(2)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg></a>
+                            <a href="javascript:void(0)" onclick="accverNextStep(2)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg></a>
                         </div>    
                     </div>
                 </div>
@@ -190,7 +190,7 @@
                         </div>
                         <asp:PlaceHolder ID="phDoc" runat="server" ClientIDMode="Static"></asp:PlaceHolder>
                         
-                        <a href="javascript:void(0)" onclick="accverNextStep(3)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg></a>
+                        <a href="javascript:void(0)" onclick="accverNextStep(3)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg></a>
                     </div>
                 </div>
 
@@ -202,11 +202,11 @@
                             <div class="fg mb-3 connectAcc">
                                 <h5 class="db mt-0 mb-1">Connect your bank account (US only)</h5>
                                 <small class="db mt-1 mb-4">You can use Plaid to easily connect your bank account (US only), otherwise please enter them manually below.</small>
-                                <a href="javascript:void(0)" onclick="newPlaidAccount()" class="btn btn-default round"><svg class="icon-add-plus p-r me-2 svg-14"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect Account</span></a>
+                                <a href="javascript:void(0)" onclick="newPlaidAccount()" class="btn btn-default round"><svg class="icon-add-plus p-r me-2 svg-14"><use xlink:href="/ui/public/content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect Account</span></a>
                             </div>
                             <div class="fg mb-3 connectedAcc d-none">
                                 <label class="db" class="form-label">Connected bank account</label>
-                                <p class="text-success t-6"><svg class="icon-checkmark-round svg-20"><use xlink:href="/ui/src/content/icons/icons.svg#icon-checkmark-round"></use></svg> Successfully connected bank account.</p>
+                                <p class="text-success t-6"><svg class="icon-checkmark-round svg-20"><use xlink:href="/ui/public/content/icons/icons.svg#icon-checkmark-round"></use></svg> Successfully connected bank account.</p>
                             </div>
                             <hr class="mt-4 mb-4">
                         </div>
@@ -235,7 +235,7 @@
                             </div>
                         </div>
                         
-                        <a href="javascript:void(0)" id="bankNextBtn" onclick="accverNextStep(4)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg></a>
+                        <a href="javascript:void(0)" id="bankNextBtn" onclick="accverNextStep(4)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/ui/public/content/icons/icons.svg#icon-angle-down"></use></svg></a>
                     </div>
                 </div>
 
@@ -267,7 +267,7 @@
 
             <div id="kyc_form_success" runat="server">
                 <div class="w70 mw100 borderRadius shadow-normal dt AlignCenter p30">
-                    <svg class="icon-checkmark-round svg-40 text-success mb-3"><use xlink:href="/ui/src/content/icons/icons.svg#icon-checkmark-round"></use></svg>
+                    <svg class="icon-checkmark-round svg-40 text-success mb-3"><use xlink:href="/ui/public/content/icons/icons.svg#icon-checkmark-round"></use></svg>
                     <h5>Verfication Submitted Successfully</h5>
                     <p>Our team will contact you if any additional information is needed.</p>
                     <br>
@@ -311,7 +311,7 @@
             }
             postAjax('/api/Site/kycVerify', {id: <%=kyc.id%>, flag: flag}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='s2fa_content text-center'><img src='/ui/src/content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>"+ text +" Please enter the code in the field below to complete the verification.</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='s2fa_content text-center'><img src='/ui/public/content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>"+ text +" Please enter the code in the field below to complete the verification.</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
                 show2faPopup.setup({
                     content: content,
                     customclass: "editModule popIt text-center ",
@@ -329,10 +329,10 @@
             postAjax('/api/Site/kycValidate', {id: <%=kyc.id%>, flag: flag, code: document.getElementById("txtCode").value}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 if (validate == "phone") {
-                    x0(".valbox_phone .verify_check").innerHTML = "<span class='verify_check db'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                    x0(".valbox_phone .verify_check").innerHTML = "<span class='verify_check db'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/public/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
                     highlightArea(true, x0(".phoneVerify"));
                 } else if (validate == "email") {
-                    x0(".valbox_email").innerHTML = "<span class='verify_check db'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                    x0(".valbox_email").innerHTML = "<span class='verify_check db'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/public/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
                     highlightArea(true, x0(".emailVerify"));
                 }
                 close2fa(false);
@@ -481,7 +481,7 @@
             });
          }
 
-        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/src/css/tiny-date-picker.min.css" }, function () {
+        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/public/css/tiny-date-picker.min.css" }, function () {
             assignDateFields();
         });  
 
@@ -547,8 +547,8 @@
             var itemc = item.element.value.toLowerCase();
 
             if (badcode.includes(item.id.toLowerCase())) {
-                countryUrl = "/ui/src/content/icons/";
-                stateUrl = "/ui/src/content/icons/";
+                countryUrl = "/ui/public/content/icons/";
+                stateUrl = "/ui/public/content/icons/";
                 itemc = "badflag";
             }
 

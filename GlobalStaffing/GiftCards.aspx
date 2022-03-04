@@ -40,7 +40,7 @@
                             <select id="gcCategory" class="gcCategory form-select fl cn me-3 w20" onchange="getCategory(this)"></select>--%>
 
                             <div class="recSearchWrp gCards w100">
-                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/src/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/public/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Cards..." autocomplete="off">
                             </div>
                         </div>                        

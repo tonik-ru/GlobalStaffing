@@ -251,6 +251,6 @@
   .bbTabBox.active > .bbTabMobTitle { color: var(--link-color) !important; margin-bottom: 0; border-bottom: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
    
   .bbTabMobTitle { color:var(--text-color) !important; display: block; clear: both; padding: 15px; font-size: 15px; line-height: 16px; font-weight: 600; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); margin-bottom: 5px; position: relative; text-decoration: none !important; }
-  .bbTabMobTitle:after { content: ""; display: block; width: 18px; height: 16px; background: url(/ui/src/content/icons/arrow-down.svg) center center no-repeat; background-size: 14px; position: absolute; top: calc(50% - 7px); right: 15px; transform: none; -webkit-transform: none; transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
+  .bbTabMobTitle:after { content: ""; display: block; width: 18px; height: 16px; background: url(/ui/public/content/icons/arrow-down.svg) center center no-repeat; background-size: 14px; position: absolute; top: calc(50% - 7px); right: 15px; transform: none; -webkit-transform: none; transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
  
 </style>

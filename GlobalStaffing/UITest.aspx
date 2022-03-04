@@ -7,7 +7,7 @@
     <link href="/ui/public/build/bba-bundle-top.css" rel="stylesheet" />
     <link href="/ui/public/build/bba-bundle.css" rel="stylesheet" />
     <link href="/ui/public/index.css" rel="stylesheet" />
-    <link href="/ui/src/ContentTheme/1/webapp-theme.css" rel="stylesheet" />
+    <link href="/ui/public/contentTheme/1/webapp-theme.css" rel="stylesheet" />
     <script type='module' src='/ui/public/build/main.js<%=cacheVersion%>'></script>
 </head>
 
@@ -22,4 +22,4 @@
 
 </div>
 <link href="/ui/public/build/bba-bundle-bottom.css" rel="stylesheet" />
-<link href="/ui/src/ContentTheme/1/webapp_low-theme.css" rel="stylesheet" />
+<link href="/ui/public/contentTheme/1/webapp_low-theme.css" rel="stylesheet" />

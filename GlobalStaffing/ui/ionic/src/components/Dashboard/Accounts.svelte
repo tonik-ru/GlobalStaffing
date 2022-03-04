@@ -683,8 +683,8 @@
 
     .dashScope { background: var(--bg-white); border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
     :global(.dashScope .gs_cm_item) { position: relative; padding-left: 42px; }
-    :global(.dashScope .gs_cm_item:before) { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/src/content/icons/checkbox-empty.svg") center center no-repeat; background-size: 16px; opacity:0.4; }
-    :global(.dashScope .gs_cm_item.active:before) { background: url("/ui/src/content/icons/checkbox-full.svg") center center no-repeat; opacity:0.8; }
+    :global(.dashScope .gs_cm_item:before) { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/public/content/icons/checkbox-empty.svg") center center no-repeat; background-size: 16px; opacity:0.4; }
+    :global(.dashScope .gs_cm_item.active:before) { background: url("/ui/public/content/icons/checkbox-full.svg") center center no-repeat; opacity:0.8; }
 
     :global(.dash_setBtn) {width:40px; min-width:40px !important;}
 

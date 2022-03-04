@@ -56,7 +56,7 @@ Public Class siteDepositSchedule
             html.AppendLine("</div>")
 
             html.Append("<div class='recSearchWrp partofTblStyl'>")
-            html.Append("<span data-icon='<svg class=""icon-search-find""><use xlink:href=""/ui/src/content/icons/icons.svg#icon-search-find""></use></svg>'><svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg></span>")
+            html.Append("<span data-icon='<svg class=""icon-search-find""><use xlink:href=""/ui/public/content/icons/icons.svg#icon-search-find""></use></svg>'><svg class='icon-search-find'><use xlink:href='/ui/public/content/icons/icons.svg#icon-search-find'></use></svg></span>")
             html.Append("<input type='text' id='recSearch' class='recSearch form-control' onkeyup=""searchTable('scheduleDepositTable')"" onpaste=""searchTable('scheduleDepositTable')"" placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pSearch") & "' autocomplete='off'/>")
             html.Append("</div>")
 
@@ -106,7 +106,7 @@ Public Class siteDepositSchedule
         If Val(R("transferAmount").ToString) = 0 Then
             lastRun = LabelMgr.GetText(LabelMgr.eType.Label, "Not Active - Amount needed") & "<br/><a href='javascript:void(0)' onclick='showSingleTransfer(" & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "One time Transfer") & "</a>"
         ElseIf R("lastError").ToString <> "" Then
-            lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+            lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
         End If
 
         If Common.ConvertInteger(R("fromExchange")) > 0 Then

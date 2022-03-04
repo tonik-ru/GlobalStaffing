@@ -20,7 +20,7 @@ Namespace Biz
                     Continue For
                 End If
 
-                Dim localPath = HttpContext.Current.Server.MapPath("~\ui\src\content\images\giftcards\")
+                Dim localPath = HttpContext.Current.Server.MapPath("~\ui\src\content\giftcards\")
                 'Dim localPath = "c:\sce\giftCards\"
 
                 Dim sourceURL = $"https://www.bitrefill.com/content/cn/b_rgb%3Affffff%2Cc_pad%2Ch_212%2Cw_350/v{p.iconVersion}/{p.iconImage}.jpg"
@@ -28,13 +28,13 @@ Namespace Biz
                 Dim sourceLogoURL = $"https://www.bitrefill.com/content/cn/b_rgb%3Affffff%2Cc_pad%2Ch_212%2Cw_350/v{p.logoVersion}/{p.logoImage}.jpg"
 
                 Dim imageFile = $"{p.iconImage}.jpg"
-                Dim imageURL = "\ui\src\content\images\giftcards\" & imageFile
+                Dim imageURL = "\ui\src\content\giftcards\" & imageFile
 
                 Dim iconFile = $"{p.iconImage}.jpg"
-                Dim iconURL As String = "\ui\src\content\images\giftcards\" & iconFile
+                Dim iconURL As String = "\ui\src\content\giftcards\" & iconFile
 
                 Dim logoFile = $"{p.logoImage}.jpg"
-                Dim logoURL As String = "\ui\src\content\images\giftcards\" & logoFile
+                Dim logoURL As String = "\ui\src\content\giftcards\" & logoFile
 
                 If IO.File.Exists(localPath & imageFile) = False Then
                     DownloadFile(sourceURL, localPath & imageFile)

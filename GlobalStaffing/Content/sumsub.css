@@ -11,7 +11,7 @@ section.content:last-of-type { margin-bottom:0 !important;}
    MOBILE ONLY
    ========================================================================== */
 @media (max-width: 400px) { .iframe2 { position: relative !important; }
-    .iframe2:before { content: ""; display: block; width: 180px; height: 50px; background: url(/ui/src/ContentTheme/1/logo-color.png) center center no-repeat; background-size: contain; position: absolute; top: 20px; left: calc(50% - 90px); image-rendering: -webkit-optimize-contrast; }
+    .iframe2:before { content: ""; display: block; width: 180px; height: 50px; background: url(/ui/public/contentTheme/1/logo-color.png) center center no-repeat; background-size: contain; position: absolute; top: 20px; left: calc(50% - 90px); image-rendering: -webkit-optimize-contrast; }
     section { padding-top: 80px !important; }
 
 }

@@ -51,7 +51,7 @@ Public Class siteDeposits
             End Select
 
             If R("lastError").ToString <> "" Then
-                status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
             End If
 
             html.Append("<tr Class="" gridRow"" onclick="" gridToggleRow(this)"">" &
@@ -127,9 +127,9 @@ Public Class siteDeposits
             "    <div class='qrDepoInfo'>" &
             "        <span class='qrDepoAddressTtl'>" &
             "            <b id='pAddLbl' data-text='Wallet Address'>Wallet Address</b>" &
-            "            <a href='https://etherscan.io/address/" & tempWallet & "' class='link-icon' target='_blank'><svg class='icon-wallet-money'><use xlink:href='/ui/src/content/icons/icons.svg#icon-wallet-money'></use></svg>View Blockchain</a>" &
+            "            <a href='https://etherscan.io/address/" & tempWallet & "' class='link-icon' target='_blank'><svg class='icon-wallet-money'><use xlink:href='/ui/public/content/icons/icons.svg#icon-wallet-money'></use></svg>View Blockchain</a>" &
             "        </span>" &
-            "           <div class='qrinput_clip_wrp'><input id='divAddress' class='qrDepoAddress' value='" & tempWallet & "' onclick='selectAll()' readonly /><a href='javascript:void(0)' onclick=""copyTextToClipboard(this,'" & tempWallet & "')""><svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-files'></use></svg></a></div>" &
+            "           <div class='qrinput_clip_wrp'><input id='divAddress' class='qrDepoAddress' value='" & tempWallet & "' onclick='selectAll()' readonly /><a href='javascript:void(0)' onclick=""copyTextToClipboard(this,'" & tempWallet & "')""><svg class='icon-files'><use xlink:href='/ui/public/content/icons/icons.svg#icon-files'></use></svg></a></div>" &
             "    </div>"
 
         If walletPendingCoin <> "" Then

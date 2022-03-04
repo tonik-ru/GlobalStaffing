@@ -140,7 +140,7 @@ export default [{
             clearScreen: false
         }
     }, {
-        input: 'src/css/topCSS.js',
+        input: 'public/css/topCSS.js',
         output: {
             file: 'public/build/bba-bundle-top.css',
             format: 'esm',
@@ -166,7 +166,7 @@ export default [{
         ]
     },
     {
-        input: 'src/css/bottomCSS.js',
+        input: 'public/css/bottomCSS.js',
         output: {
             file: 'public/build/bba-bundle-bottom.css',
             format: 'esm'

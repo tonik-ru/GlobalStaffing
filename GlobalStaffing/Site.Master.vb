@@ -69,7 +69,7 @@ Public Class SiteMaster
 
             Dim U As User = SessionBasket.CurrentVisitor.User
 
-            ThemePath = "/ui/src/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
+            ThemePath = "/ui/public/contentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
             lnkFavIcon.Href = ThemePath & "/favicon/favicon.ico"
             hTheme.Value = CType(Web.HttpContext.Current.Items("themes"), Theme).ID
 
@@ -129,12 +129,12 @@ Public Class SiteMaster
                 "<a href='/kyc'>Compliance</a>" &
                 If(IsSuperUser, "</div>", "")
                 Dim userAction As String = "<a href='javascript:void(0)' id='hdrCompanySwitch' class='userHdr_switch dif flex-hc' data-customers-count='" & customersCount & "' data-hover='gsContextMenu' data-disable-click data-open-pos='right' data-hover-search data-url='/api/Site/usersAvailableCompanies' data-width='300' >" &
-                                                "<span class='df'><span class='userHdr_icon'><svg class='icon-user-mini svg-15'><use xlink:href='/ui/src/content/icons/icons.svg#icon-user-mini'></use></svg></span>" &
+                                                "<span class='df'><span class='userHdr_icon'><svg class='icon-user-mini svg-15'><use xlink:href='/ui/public/content/icons/icons.svg#icon-user-mini'></use></svg></span>" &
                                                 "<span class='companySwitchTitle df flex-vm flex-dc'>" &
                                                     "<span>" & WelcomeText & "</span>" &
                                                     If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") &
                                                 "</span></span>" &
-                                                "<span class='companySwitchArrow'><svg class='icon-angle-down svg-22'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg></span>" &
+                                                "<span class='companySwitchArrow'><svg class='icon-angle-down svg-22'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg></span>" &
                                            "</a>"
                 WelcomeTextHam = "<div id='WelcomeName'> <span>" & WelcomeText & "</span>" & If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") & "</div>"
                 WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
@@ -206,7 +206,7 @@ Public Class SiteMaster
                 '    If pnlExtra.Visible = True Then
                 '        pnlExtra.InnerHtml = "<header class='main_hdr light dynamic' onclick='goToSlide(1)'>
                 '                                    <div class='hdr_dynamic'>
-                '                                        <svg class='icon-angle-down hdr_dynamic_back r90'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg>
+                '                                        <svg class='icon-angle-down hdr_dynamic_back r90'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg>
                 '                                        <span>" & pnlExtraTitle & "</span>
                 '                                    </div>
                 '                                </header>
@@ -256,7 +256,7 @@ Public Class SiteMaster
             '                        </span>")
             'If showAvFunds Then
             '    headerHTML.Append("                 <span id='divAvailableFunds' Class='divAvailableFunds'><span class='span_hdr_avLbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & ": </span><span class='span_hdr_funds'><a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a></span>" &
-            '                                        "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-plus'></use></svg></a></span>")
+            '                                        "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/ui/public/content/icons/icons.svg#icon-plus'></use></svg></a></span>")
             'End If
             'headerHTML.Append("             </div>")
             'headerHTML.Append("")
@@ -274,7 +274,7 @@ Public Class SiteMaster
             '        End If
             '        If AllowTransfer OrElse AllowInvoices Then
             '            headerHTML.Append("<div Class='nav_item'>")
-            '            headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay & Transfer") & " <svg class='icon-caret-down svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+            '            headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay & Transfer") & " <svg class='icon-caret-down svg-14'><use xlink:href='/ui/public/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
             '            headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
             '            If AllowTransfer Then
             '                headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Bill'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bills") & "</a>")
@@ -290,7 +290,7 @@ Public Class SiteMaster
             '        End If
             '        If AllowTransfer OrElse AllowDepositSchedule Then
             '            headerHTML.Append("<div Class='nav_item'>")
-            '            headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & " <svg class='icon-caret-down svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+            '            headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & " <svg class='icon-caret-down svg-14'><use xlink:href='/ui/public/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
             '            headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
             '            If AllowTransfer Then
             '                headerHTML.Append("<a class= 'dropdown-item' href='/Deposits'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Onetime Deposit") & "</a>")
@@ -312,7 +312,7 @@ Public Class SiteMaster
             '        End If
             '        If IsMaster Then
             '            headerHTML.Append(" <div Class='nav_item'>")
-            '            headerHTML.Append("         <a href='javascript:void(0)'>Backoffice <svg Class='icon-caret-down svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+            '            headerHTML.Append("         <a href='javascript:void(0)'>Backoffice <svg Class='icon-caret-down svg-14'><use xlink:href='/ui/public/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
             '            headerHTML.Append("         <div Class='nav_itemMega borderRadius animated animated-fast fadeIn col-2'>")
             '            headerHTML.Append("             <div Class='dt w100'>")
             '            headerHTML.Append("                 <div Class='fl cl w50'>")
@@ -366,20 +366,20 @@ Public Class SiteMaster
             If SessionBasket.IsLocalAccess Then
                 cacheVersion = "?v=" & rndNum
             Else
-                cacheVersion = "?v=121146"
+                cacheVersion = "?v=121147"
             End If
 
             'top
-            'phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/css/bootstrap.css'/>")) ' only used for ASP.NET, not Svelte
+            'phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/css/bootstrap.css'/>")) ' only used for ASP.NET, not Svelte
 
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-top.css" & cacheVersion & "'/>"))
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle.css" & cacheVersion & "'/>"))
-            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/ContentTheme/" & Theme.ID & "/webapp-theme.css" & cacheVersion & "'/>"))
+            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/contentTheme/" & Theme.ID & "/webapp-theme.css" & cacheVersion & "'/>"))
             'bottom
-            'phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/css/bootstrap_low.css'/>")) ' only used for ASP.NET, not Svelte
-            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/css/animate.css'/>")) ' only used for ASP.NET, not Svelte
+            'phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/css/bootstrap_low.css'/>")) ' only used for ASP.NET, not Svelte
+            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/css/animate.css'/>")) ' only used for ASP.NET, not Svelte
             phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-bottom.css" & cacheVersion & "'/>"))
-            phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/ContentTheme/" & Theme.ID & "/webapp_low-theme.css" & cacheVersion & "'/>"))
+            phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/contentTheme/" & Theme.ID & "/webapp_low-theme.css" & cacheVersion & "'/>"))
 
             phCSSTop.Controls.Add(New LiteralControl("<script type='module' src='/ui/public/build/main.js" & cacheVersion & "'></script>"))
 
@@ -403,11 +403,11 @@ Public Class SiteMaster
             '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap.css'/>"))
             '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/Site.css'/>"))
             '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp.css'/>"))
-            '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/ContentTheme/" & Theme.ID & "/webapp-theme.css'/>"))
+            '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/contentTheme/" & Theme.ID & "/webapp-theme.css'/>"))
 
             '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap_low.css'/>"))
             '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp_low.css'/>"))
-            '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/ContentTheme/" & Theme.ID & "/webapp_low-theme.css'/>"))
+            '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/contentTheme/" & Theme.ID & "/webapp_low-theme.css'/>"))
 
             '    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js'></script>"))
             '    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js'></script>"))

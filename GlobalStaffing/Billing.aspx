@@ -37,7 +37,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pending") %>:&nbsp;&nbsp;</td>
-                                                        <td class="text-right"><b><asp:Label ID="lblPendingBalance" runat="server"></asp:Label></b><span data-tooltip='<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "billingPendingInfo") %>'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></span></td>
+                                                        <td class="text-right"><b><asp:Label ID="lblPendingBalance" runat="server"></asp:Label></b><span data-tooltip='<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "billingPendingInfo") %>'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/ui/public/content/icons/icons.svg#icon-help-circled'></use></svg></span></td>
                                                     </tr>
                                                 </table>
                                                 </asp:PlaceHolder> 
@@ -126,7 +126,7 @@
                 }
             }
             function loadCal() {
-                head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/src/css/tiny-date-picker.min.css" }, function () {
+                head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/ui/public/css/tiny-date-picker.min.css" }, function () {
                     var dateFields = document.querySelectorAll(".dlhistfld");
                     dateFields.forEach(function (field) {
                         let mode = 'dp-below';

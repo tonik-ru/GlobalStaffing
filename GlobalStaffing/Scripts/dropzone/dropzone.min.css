@@ -65,7 +65,7 @@
 .file-dz .dz-preview.dz-file-preview .dz-image { border-radius: 20px; background: #999; background: linear-gradient(to bottom, #eee, #ddd) }
 .file-dz .dz-preview.dz-file-preview .dz-details { opacity: 1 }
 .file-dz .dz-preview.dz-image-preview { background: white }
-.file-dz .dz-preview.dz-image-preview:before { content: ""; width: 30px; height: 30px; background: url(/ui/src/content/icons/check-white.svg) center center no-repeat #0ebf3c; background-size: 16px; display: block; position: absolute; top: -9px; right: -9px; border-radius: 50%; z-index: 100; }
+.file-dz .dz-preview.dz-image-preview:before { content: ""; width: 30px; height: 30px; background: url(/ui/public/content/icons/check-white.svg) center center no-repeat #0ebf3c; background-size: 16px; display: block; position: absolute; top: -9px; right: -9px; border-radius: 50%; z-index: 100; }
 .file-dz .dz-preview.dz-image-preview .dz-details { -webkit-transition: opacity 0.2s linear; -moz-transition: opacity 0.2s linear; -ms-transition: opacity 0.2s linear; -o-transition: opacity 0.2s linear; transition: opacity 0.2s linear }
 .file-dz .dz-preview .dz-remove { font-size: 14px; text-align: center; display: block; cursor: pointer; border: none }
 .file-dz .dz-preview .dz-remove:hover { text-decoration: underline }

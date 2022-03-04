@@ -38,7 +38,7 @@
 	.bbSteps > span::before { content: ""; display: block; width: 16px; height: 16px; z-index: 2; background: #ececec; border-radius: 50%; position: absolute; top: -20px; left: calc(50% - 8px); }
 	.bbSteps > span::after { content: ""; display: block; width: 100%; height: 2px; position: absolute; top: -13px; left: 50%; background: #eaeaea; }
 	.bbSteps > span.done { color: #51af2b; }
-	.bbSteps > span.done::before { width: 24px; height: 24px; top: -24px; left: calc(50% - 12px); background: url(/ui/src/content/icons/check-white.svg) center center no-repeat #77d351; background-size: 13px 13px; }
+	.bbSteps > span.done::before { width: 24px; height: 24px; top: -24px; left: calc(50% - 12px); background: url(/ui/public/content/icons/check-white.svg) center center no-repeat #77d351; background-size: 13px 13px; }
 	.bbSteps > span.done::after { background: #77d351; }
 	.bbSteps > span.active { color: #13171E; }
 	.bbSteps > span.active::before {transform: scale(1);border: 3px solid white;background: linear-gradient(10deg, #f79533, #f37055, #ef4e7b, #a166ab, #5073b8, #1098ad, #07b39b, #6fba82); border-radius: 50%; z-index: 3; animation: animatedgradient 3.5s ease alternate infinite; -webkit-animation: animatedgradient 3.5s ease alternate infinite; background-size: 300% 300%;}

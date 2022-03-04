@@ -372,7 +372,7 @@ Public Class siteCommon
                 Title = "<h2>" & Title & "</h2><p>" & LabelMgr.GetText(LabelMgr.eType.Label, "Please enter") & " " & requested & "</p>"
             End If
 
-            Dim icon = "<img src='/ui/src/content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />"
+            Dim icon = "<img src='/ui/public/content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />"
 
             If Questions = eAuthenticateRequest.Force AndAlso (SMS = eAuthenticateRequest.Force OrElse Email = eAuthenticateRequest.Force) Then
                 icon = ""

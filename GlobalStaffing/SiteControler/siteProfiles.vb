@@ -128,7 +128,7 @@ Public Class siteProfiles
             walletButton = ""
         ElseIf Len(Profile.toAddress) > 10 Then
             wallet = Left(Profile.toAddress, 5) & " ... " & Right(Profile.toAddress, 5)
-            walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & Profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-files'></use></svg></button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & Profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/ui/public/content/icons/icons.svg#icon-files'></use></svg></button>"
 
             If newRow = False Then
                 walletPlaceholder = "< " & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletDynamic") & " >"
@@ -164,7 +164,7 @@ Public Class siteProfiles
             <select id='cboCoin' name='cboCoin' class='form-select d-none' onchange='profilesEditXtra(this); profileNetworkGet(this)'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
         For Each coin As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Where(Function(x) x.isTronBlockchain = False)
             html.Append("<option value='" & coin.CoinCode & "' " & If(Profile.toCoinCode = coin.CoinCode, " selected='selected' ", "") & ">" & coin.CoinCode & "</Option>")
-            coins &= "<span class='gs_cm_item " & If(Profile.toCoinCode = coin.CoinCode, "active", "") & "' value='" & coin.CoinCode & "' " & If(Profile.toCoinCode = coin.CoinCode, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/ui/src/content/icons/crypto/" & coin.CoinCode.ToLower & ".svg' /><span class='p-r ms-1' style='top:2px;'>" & coin.CoinCode & "</span></span> </span>"
+            coins &= "<span class='gs_cm_item " & If(Profile.toCoinCode = coin.CoinCode, "active", "") & "' value='" & coin.CoinCode & "' " & If(Profile.toCoinCode = coin.CoinCode, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/ui/public/content/icons/crypto/" & coin.CoinCode.ToLower & ".svg' /><span class='p-r ms-1' style='top:2px;'>" & coin.CoinCode & "</span></span> </span>"
             If Profile.toCoinCode = coin.CoinCode Then
                 aCoin = coin.CoinCode
             End If
@@ -216,7 +216,7 @@ Public Class siteProfiles
             html.Append("       <div class='input_extrabtn'>")
         End If
 
-        html.Append("       " & If(walletButton.Trim <> "", "<a href='" & If(Profile.toCoinCode.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & Profile.toAddress & "' target='_blank'><svg class='icon-eye'><use xlink:href='/ui/src/content/icons/icons.svg#icon-eye'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "View") & "</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='" & walletPlaceholder & "' class='form-control" & If(walletButton <> "", " me-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & " data-lpignore='true'/>")
+        html.Append("       " & If(walletButton.Trim <> "", "<a href='" & If(Profile.toCoinCode.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & Profile.toAddress & "' target='_blank'><svg class='icon-eye'><use xlink:href='/ui/public/content/icons/icons.svg#icon-eye'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "View") & "</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='" & walletPlaceholder & "' class='form-control" & If(walletButton <> "", " me-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & " data-lpignore='true'/>")
         If walletButton <> "" Then
             html.Append("       </div>") 'end input_extrabtn
         End If
@@ -300,7 +300,7 @@ Public Class siteProfiles
         html.Append("<div class='fg mb-3 row rowSeparatorTitle autpRepRow d-none'><span>" & LabelMgr.GetText(LabelMgr.eType.Label, "Settings") & "</span></div>")
         html.Append("<div class='fg mb-3 row rowSeparatorTitle'><span>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Privacy") & "</span></div>")
         html.Append("<div class='fg mb-3 row privacyTransfer'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & ": 
-            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "profilePrivacyInfo") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "profilePrivacyInfo") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/public/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
             <div class='col-sm-9'> 
                 <select class='form-select' id='cboAnonymous' name='cboAnonymous' onchange='profilesEditXtra()'>
                     <option value='0' " & If(Profile.Anonymous = eAnonymousType.None, " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>
@@ -370,7 +370,7 @@ Public Class siteProfiles
             End If
         ElseIf Len(R("destinationWallet").ToString) > 10 Then
             wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
-            walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-files'></use></svg></button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/ui/public/content/icons/icons.svg#icon-files'></use></svg></button>"
         End If
 
         Dim catHTML As New StringBuilder
@@ -404,7 +404,7 @@ Public Class siteProfiles
 
         html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet") & ":</label><div class='col-sm-9'>")
         html.Append("<div class='walletAddressField'>")
-        html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/ui/src/content/icons/icons.svg#icon-eye'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "View") & "</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress") & "' class='form-control" & If(walletButton <> "", " me-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
+        html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/ui/public/content/icons/icons.svg#icon-eye'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "View") & "</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress") & "' class='form-control" & If(walletButton <> "", " me-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
         html.Append("</div>") 'end walletAddressField
         html.Append("</div></div>")
         html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Category") & ":</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-select' onChange='checkNewCat(this)'>" & catHTML.ToString & "</select></div></div>")
@@ -473,7 +473,7 @@ Public Class siteProfiles
             End If
         ElseIf Len(Profile.toAddress) > 10 Then
             wallet = Left(Profile.toAddress, 5) & " ... " & Right(Profile.toAddress, 5)
-            walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & Profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-files'></use></svg></button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & Profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/ui/public/content/icons/icons.svg#icon-files'></use></svg></button>"
         End If
 
         If errors = "" Then
@@ -544,7 +544,7 @@ Public Class siteProfiles
 
         html.Append("<div class='fg mb-3 row rowSeparatorTitle'><span>" & LabelMgr.GetText(LabelMgr.eType.Label, "Settings") & "</span></div>")
         html.Append("<div class='fg mb-3 row privacyTransfer'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & ": 
-            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "profilePrivacyInfo") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "profilePrivacyInfo") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/public/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
             <div class='col-sm-9'> 
                 <select class='form-select' id='cboAnonymous' name='cboAnonymous'>
                     <option value='0' " & If(Profile.Anonymous = eAnonymousType.None, " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>
@@ -571,7 +571,7 @@ Public Class siteProfiles
 
             html.Append("<div class='fg mb-3 row rowSeparatorTitle'><span>" & LabelMgr.GetText(LabelMgr.eType.Label, "QuickBooks") & "</span></div>")
             html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Sales Company") & ":</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control me-1' value='" & Profile.accountingCompanySale & "' " & If(Profile.accountingCompanySale <> "", " readonly='readonly' ", "") & " data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "qbCompanyInfo") & "'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & ReqParams("id") & ")' class='btn btn-primary'>" & If(Profile.accountingCompanySale <> "", LabelMgr.GetText(LabelMgr.eType.Label, "Refresh Token"), LabelMgr.GetText(LabelMgr.eType.Label, "Get Token")) & "</button></div>     </div></div>")
-            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Sales Proxy") & ":</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' class='me-4' onclick='profTestProxy(this,""cboProxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exchange'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "Test") & "</span></a> " & proxyDD.ToString & "</div> </div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Sales Proxy") & ":</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' class='me-4' onclick='profTestProxy(this,""cboProxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exchange'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "Test") & "</span></a> " & proxyDD.ToString & "</div> </div></div>")
         End If
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -669,9 +669,9 @@ Public Class siteProfiles
         Dim anonymous As String = ""
         Select Case Common.ConvertInteger(R("AnonymousType"))
             Case eAnonymousType.Exchange
-                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 me-2' style='-webkit-text-stroke-width: 30px;-webkit-text-stroke-color: black;stroke: black;stroke-width: 30px; fill:white;-webkit-text-fill-color: white;' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous Transfer (Semi)") & "'><use xlink:href='/ui/src/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 me-2' style='-webkit-text-stroke-width: 30px;-webkit-text-stroke-color: black;stroke: black;stroke-width: 30px; fill:white;-webkit-text-fill-color: white;' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous Transfer (Semi)") & "'><use xlink:href='/ui/public/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
             Case eAnonymousType.Monero
-                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 me-2' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous Transfer (Full)") & "'><use xlink:href='/ui/src/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 me-2' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous Transfer (Full)") & "'><use xlink:href='/ui/public/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
         End Select
 
         Return _

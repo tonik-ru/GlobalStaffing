@@ -163,14 +163,14 @@
 								<Label text="Step 1" className="mb-1" />
 								<h6 class="db w100 mb-3">Get the Authenticator App</h6>
 								
-								<img class="w75 mb-4" src="/ui/src/content/images/google-auth.png" alt="Google Authenticator Logo" />
+								<img class="w75 mb-4" src="/ui/public/content/images/google-auth.png" alt="Google Authenticator Logo" />
 
 								<div class="dt wa AlignCenter">
 									<Link className="fl cl me-1" href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_new">
-										<img width="80" src="/ui/src/content/images/apple-store.svg" alt="Google Authenticator App - Apple Store" />
+										<img width="80" src="/ui/public/content/images/apple-store.svg" alt="Google Authenticator App - Apple Store" />
 									</Link>
 									<Link className="fl cr" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=sl&gl=US" target="_new">
-										<img width="90" src="/ui/src/content/images/googe-play.svg" alt="Google Authenticator App - Google Play" />
+										<img width="90" src="/ui/public/content/images/googe-play.svg" alt="Google Authenticator App - Google Play" />
 									</Link>
 								</div>
 							</div>

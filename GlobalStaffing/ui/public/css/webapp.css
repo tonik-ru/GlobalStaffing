@@ -574,14 +574,14 @@ body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !impor
 
 /* icons */
 .svg-success-circle { position:relative;}
-.svg-success-circle:before {content:""; position: absolute; background: url(/ui/src/content/icons/check-circle-green.svg) center center no-repeat; background-size: contain; width:24px; height:24px; }
+.svg-success-circle:before {content:""; position: absolute; background: url(/ui/public/content/icons/check-circle-green.svg) center center no-repeat; background-size: contain; width:24px; height:24px; }
 .svg-success-circle.l { padding-left:35px;}
 .svg-success-circle.l:before { left:0;}
 .svg-success-circle.m:before { top:calc(50% - 12px);}
 
 /* misc general */
 *[data-ta-arrow] { position: relative; padding-right: 45px !important; }
-*[data-ta-arrow]:after { content: ""; display: block; background: url(/ui/src/content/icons/arrow-down.svg) center center no-repeat; background-size: 16px 16px; position: absolute; top: calc(50% - 8px); right: 15px; width: 16px; height: 16px; transition: transform 0.2s ease; -webkit-transition: transform 0.2s ease; }
+*[data-ta-arrow]:after { content: ""; display: block; background: url(/ui/public/content/icons/arrow-down.svg) center center no-repeat; background-size: 16px 16px; position: absolute; top: calc(50% - 8px); right: 15px; width: 16px; height: 16px; transition: transform 0.2s ease; -webkit-transition: transform 0.2s ease; }
 html.no-touch *[data-ta-arrow]:hover:after { transform: translateY(2px); -webkit-transform: translateY(2px); }
 *[data-ta-arrow].active:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); }
 *[data-ta-arrow*='right']:after, *[data-ta-arrow*='right']:hover:after, *[data-ta-arrow*='right'].active:after { transform: rotate(-90deg); -webkit-transform: rotate(-90deg); }
@@ -864,7 +864,7 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 
 /* context menu */
 .gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: var(--menu-button-bg); z-index: 4; }
-.gsContextMenu:before { content: ""; width: 40px; height: 40px; background: url("/ui/src/content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); -webkit-transform: rotate(0); display: block; }
+.gsContextMenu:before { content: ""; width: 40px; height: 40px; background: url("/ui/public/content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); -webkit-transform: rotate(0); display: block; }
 .mBarContextMenuBtn .gsContextMenu:before { content: none;  }
 .mBarContextMenuBtn .gsContextMenu {background-color: #FFF; box-shadow: 0 0 10px rgba(18, 61, 136, 0.09) }
 .gsContextMenu[data-customicon]:before {background:none;}
@@ -941,7 +941,7 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 /* .grid_regular table > thead th:last-of-type, table.styled > thead th:last-of-type { padding-right: 20px; width: 60px; } */
 .grid_regular table.noAction th:last-of-type, table.styled.noAction th:last-of-type { width: auto; }
 .grid_regular table thead th a, table.styled thead th a { display: block; position: relative; text-decoration: none !important; padding-right:20px; }
-.grid_regular table thead th a:after, table.styled thead th a:after { width: 16px; height: 16px; background: url(/ui/src/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
+.grid_regular table thead th a:after, table.styled thead th a:after { width: 16px; height: 16px; background: url(/ui/public/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
 .grid_regular table th a:hover:after, table.styled th a:hover:after { opacity: 1; }
 .grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 9px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 16px; }
 .grid_regular table:not(.nostrip) tr:not(.tempTR):nth-child(2n) td, table.styled:not(.nostrip) tr:not(.tempTR):nth-child(2n) td { background: #fcfcfc; }
@@ -971,7 +971,7 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 table.modv2 > tbody > tr > td { padding: 17px 10px; border-bottom: 1px solid #eaecef; }
 table.modv2 > tbody > tr:not([onclick]) { display:none;}
 table.modv2.collapsible > tbody > tr[onclick] > td:last-of-type { position: relative; padding-right: 50px; }
-table.modv2.collapsible > tbody > tr[onclick] > td:last-of-type:after { content: ""; display: block; width: 16px; height: 16px; background: url("/ui/src/content/icons/arrow-down.svg"); opacity: 0.4; background-size: 16px; position: absolute; top: calc(50% - 8px); right: 20px; z-index: 100; transition: all 0.2s ease; }
+table.modv2.collapsible > tbody > tr[onclick] > td:last-of-type:after { content: ""; display: block; width: 16px; height: 16px; background: url("/ui/public/content/icons/arrow-down.svg"); opacity: 0.4; background-size: 16px; position: absolute; top: calc(50% - 8px); right: 20px; z-index: 100; transition: all 0.2s ease; }
 table.modv2 > tbody > tr[onclick].active > td {font-weight:600;}
 table.modv2.collapsible > tbody > tr[onclick].active > td:last-of-type:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); opacity: 1; }
 table.modv2.collapsible > tbody > tr[onclick]:hover > td:last-of-type:after { opacity: 1; }
@@ -1128,7 +1128,7 @@ body .alert-dismissible { padding-right:15px;}
 .payStepLnk.step2:before { content: "2"; }
 .payStepLnk.disabled:before { background:gray;}
 .payStepLnk.done { color: var(--color-success);}
-.payStepLnk.done:before { content: ""; background: url("/ui/src/content/icons/check-white.svg") center center no-repeat var(--color-success); background-size: 20px; }
+.payStepLnk.done:before { content: ""; background: url("/ui/public/content/icons/check-white.svg") center center no-repeat var(--color-success); background-size: 20px; }
 .tb_payBill .btn { margin-left:30px; }
 
 .divPayees .h5, .divPayeesAZ .h5 { font-size:16px; line-height:18px; font-weight:600; margin:0 0 20px 0; display:block; }
@@ -1420,7 +1420,7 @@ input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-w
 
 .OverlayBox .qrDepoInst { margin-bottom:5px; display:inline;}
 .OverlayBox .divQRCode { margin: 10px 0 10px 0; }
-.OverlayBox .divQRCode img { width: 205px; background: url('/ui/src/content/images/loading.gif') center center no-repeat; }
+.OverlayBox .divQRCode img { width: 205px; background: url('/ui/public/content/images/loading.gif') center center no-repeat; }
 .quickDeposit h2 { font-size: 29px; line-height: 25px; margin-bottom: 30px; }
 .OverlayBox .dep_wallet_pending { margin-bottom:0;}
 
@@ -1719,7 +1719,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 .trans_fin tbody tr[onclick].active td { font-weight:600;}
 .trans_fin tbody tr[onclick].active td { opacity:0;}
 .trans_fin tbody tr:not([data-parentid]).active th { border-color: transparent; }
-.trans_fin tbody tr[onclick] th:before { content: ""; display: block; width: 10px; height: 10px; background: url("/ui/src/content/icons/arrow-down.svg"); background-size: 10px; position: absolute; top: calc(50% - 5px); left: 11px; z-index: 100; transition: all 0.2s ease; transform: rotate( 270deg ); }
+.trans_fin tbody tr[onclick] th:before { content: ""; display: block; width: 10px; height: 10px; background: url("/ui/public/content/icons/arrow-down.svg"); background-size: 10px; position: absolute; top: calc(50% - 5px); left: 11px; z-index: 100; transition: all 0.2s ease; transform: rotate( 270deg ); }
 .trans_fin tbody tr[onclick].active th:before { transform: rotate( 0deg) ; }
 .trans_fin tbody tr > td { vertical-align:middle; font-size:12px; text-align:right;}
 .trans_fin tbody tr[onclick] th { padding-left: 25px; }
@@ -2035,9 +2035,9 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mcolumns-count2 { column-count: 2; -webkit-column-count: 2; }
     .mcolumns-count3 { column-count: 3; -webkit-column-count: 3; }
 
-    .gsContextMenu:after { background: url("/ui/src/content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
+    .gsContextMenu:after { background: url("/ui/public/content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
     .mBarContextMenuBtn .gsContextMenu:after { background: none; }
-    .OverlayBox .gsContextMenu:after { background: url("/ui/src/content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }
+    .OverlayBox .gsContextMenu:after { background: url("/ui/public/content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }
 
     /* shadows */
     .mshadow_n { box-shadow: none; }
@@ -2063,11 +2063,11 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .pageWrap .switch_tabs { position: relative; height: 50px; width: inherit; overflow: hidden; float: left; clear: none; display: block; background: var(--bg-white); border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); }
     .pageWrap .switch_tabs a { width: 100%; position: absolute; top: 0; left: 0; display: none; border-bottom: none; padding: 15px; }
     .pageWrap .switch_tabs a.active { display: block; }
-    .pageWrap .switch_tabs:not(.side) > a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/ui/src/content/icons/arrow-down.svg") center center no-repeat; background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; }
+    .pageWrap .switch_tabs:not(.side) > a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/ui/public/content/icons/arrow-down.svg") center center no-repeat; background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; }
 
     .pageWrap .switch_tabs.mobDDActive { overflow: visible; }
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab svg { display:none; }
-    #mobTabsDDClose { width: 50px; height: 50px; position: fixed; top: 20px; right: 20px; z-index: 201; background: url(/ui/src/content/icons/close.svg) center center no-repeat; background-size: 20px 20px; }
+    #mobTabsDDClose { width: 50px; height: 50px; position: fixed; top: 20px; right: 20px; z-index: 201; background: url(/ui/public/content/icons/close.svg) center center no-repeat; background-size: 20px 20px; }
 
     /*body.m_tabsSide_open .pageWrap, body.m_tabsSide_closing .pageWrap { overflow: visible !important; }
     body.m_tabsSide_closing .switch_tab { user-select:none; pointer-events:none; touch-action:none;}*/
@@ -2123,7 +2123,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .popIt_form .gs_cmw:not([data-type="search"]) { border-top-left-radius: 10px !important; border-top-right-radius: 10px !important; }
     html.landscape .gs_cmw, html.landscape .gs_cmw:not([data-type="search"]) { max-height: 66vh !important; }
     .gs_cmw:before { display: none; }
-    #gs_mob_close { width: 50px; height: 30px; position: fixed; top: -40px; right: 10px; z-index:201; background: url("/ui/src/content/icons/close-white.svg") center center no-repeat; background-size: 20px 20px; }
+    #gs_mob_close { width: 50px; height: 30px; position: fixed; top: -40px; right: 10px; z-index:201; background: url("/ui/public/content/icons/close-white.svg") center center no-repeat; background-size: 20px 20px; }
     .gs_cm_item { padding: 15px; }
     .gs_cm_ni {padding:15px;}
     .gs_cm_title_cmnd { position:absolute; right:15px;}
@@ -2248,7 +2248,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .OverlayBoxWrapper.gridEdit .fg.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary, .OverlayBoxWrapper .fg.row .btn-default { font-size: 13px; height: 36px; line-height: 21px; }
     .OverlayBoxWrapper.gridEdit .fg.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: var(--bg-white); border-color: #DCE1E8; }
 
-    .gsContextMenu:after {background: url("/ui/src/content/icons/close.svg") center center no-repeat; background-size:12px 12px;}
+    .gsContextMenu:after {background: url("/ui/public/content/icons/close.svg") center center no-repeat; background-size:12px 12px;}
 
     /* DATA GRIDS */
     .grid_regular table.tiny, table.styled.tiny { font-size: 13px; }
@@ -2357,7 +2357,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
    /* sub menus on mobile display as collapisables not tabs*/
    body.rd-m.mobile .switch_tab_sub_mobTitle { display: block; clear: both; padding: 15px; font-size: 16px; line-height: 16px; font-weight: 600; background: var(--bg-white); border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); margin-bottom: 5px; position: relative; text-decoration: none !important; }
-   body.rd-m.mobile .switch_tab_sub_mobTitle:after { content: ""; display: block; width: 18px; height: 16px; background: url(/ui/src/content/icons/arrow-down.svg) center center no-repeat; background-size: 14px; position: absolute; top: calc(50% - 7px); right: 15px; transform: none; -webkit-transform: none; transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
+   body.rd-m.mobile .switch_tab_sub_mobTitle:after { content: ""; display: block; width: 18px; height: 16px; background: url(/ui/public/content/icons/arrow-down.svg) center center no-repeat; background-size: 14px; position: absolute; top: calc(50% - 7px); right: 15px; transform: none; -webkit-transform: none; transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
    body.rd-m.mobile .switch_tab_box.active > .switch_tab_sub_mobTitle.switch_tab_sub_mobTitle:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); }
    body.rd-m.mobile .switch_tab_box_inr { display: none; }
    body.rd-m.mobile .switch_tab_box.active > .switch_tab_box_inr { display: table; width: 100%; border: 1px solid #ececec; padding: 30px 15px; background: var(--bg-white); margin-bottom: 15px; }
@@ -2383,7 +2383,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    /* SWITCH TABS */
    html.no-touch body.rd-m.mobile .switch_tabs > a.h-primary:hover, .switch_tabs > a.h-primary.active { color: inherit !important; background: white !important; }
    body.rd-m.mobile .switch_tab_s_title { display:none; }
-   body.rd-m.mobile .pageWrap .switch_tabs.side a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/ui/src/content/icons/arrow-down.svg") center center no-repeat; transform: rotate(-90deg); -webkit-transform: rotate(-90deg); background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; border-width: 0px; margin-top: 0; left: auto; }
+   body.rd-m.mobile .pageWrap .switch_tabs.side a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/ui/public/content/icons/arrow-down.svg") center center no-repeat; transform: rotate(-90deg); -webkit-transform: rotate(-90deg); background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; border-width: 0px; margin-top: 0; left: auto; }
 
    body.rd-m.mobile .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab { display: block; position: relative; text-align: center; font-size: 18px; font-weight: 600;}
 
