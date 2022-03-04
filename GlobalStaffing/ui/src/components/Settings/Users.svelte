@@ -173,9 +173,9 @@
     	<ModalHandler title="Restrict Payees" type="Modal" kind="success" on:close={() => {singleModalMessage = null}} bind:open={$SettingsInterface.states.payeesRestrict} text={singleModalMessage}/>      
   	{/if} -->
 
-	{#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error' }
+	<!-- {#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error' }
 		<ModalHandler text={$SettingsInterface.modal.text} type="Modal" kind="error" bind:open={$SettingsInterface.modal.error} />
-	{/if}
+	{/if} -->
 
 
 </div>

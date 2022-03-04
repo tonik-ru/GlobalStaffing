@@ -51,6 +51,7 @@ const SettingsMethods = {
 		},
 		approvalRules: undefined,
 		gateway: undefined,
+		singleTransaction: undefined,
     },
     modal: {
         open: false,
@@ -726,6 +727,18 @@ export class Billing {
 	  _updateStore(_SettingsInterface);
     }
     
+  }
+
+  getTransactionFeeDetails = async (id) => {
+	const _SettingsInterface = get(SettingsInterface);
+    const response = await fetch.POST("getTransactionFees", id);
+
+    if(response.ok) {
+      let res = await response.json();
+      _SettingsInterface.data.singleTransaction = res;
+	  _updateStore(_SettingsInterface);
+    }
+	  	
   }
 
   openModal = (modalName) => {
