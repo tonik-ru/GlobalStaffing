@@ -42,10 +42,9 @@ export const HelpdeskInterface = writable(clone(HelpdeskMethods));
 
 export class Helpdesk {
 
-    loadTickets = async () => {
+    loadTickets = async (getBoards:boolean = true) => {
         const _HelpdeskInterface = get(HelpdeskInterface);
-        const response = await fetch.POSTJSONSILENT("gettickets", {});
-		const boards = await fetch.POSTJSONSILENT("getTicketBoards", {});
+		const response = await fetch.POSTJSONSILENT("gettickets", {});
 		let tickets;
 		let _boards
         if (response.ok) {
@@ -60,16 +59,20 @@ export class Helpdesk {
 				updateStore.update();
 			}
         }
-		if (boards.ok) {
-			_boards = await boards.json();
-			if (_boards) {
-				updateStore.store = HelpdeskInterface;
-				updateStore.object = "objects";
-				updateStore.key = "boards";
-				updateStore.value = _boards;
-				updateStore.update();
+		if (getBoards) {
+			const boards = await fetch.POSTJSONSILENT("getTicketBoards", {});
+			if (boards.ok) {
+				_boards = await boards.json();
+				if (_boards) {
+					updateStore.store = HelpdeskInterface;
+					updateStore.object = "objects";
+					updateStore.key = "boards";
+					updateStore.value = _boards;
+					updateStore.update();
+				}
 			}
 		}
+		
 
 		return {boards: _boards, tickets: tickets}
     }
@@ -227,8 +230,10 @@ export class Helpdesk {
 		HelpdeskInterface.update(value => value = _HelpdeskInterface);
 	}
 	
-	exitTicket = () => {
+	exitTicket = async () => {
 		const _HelpdeskMethods = clone(HelpdeskMethods);
+
+		await this.loadTickets(false);
 
 		multiUpdateStore.store = HelpdeskInterface;
 		multiUpdateStore.set = [

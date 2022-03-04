@@ -664,7 +664,7 @@
 
                                 <span
                                     class="wfc text-break"
-                                    class:nowrap={flags || codes}
+                                    class:nowrap={!$device.mobile}
                                     >
                                     {item[itemTextKey]}
                                 </span>
