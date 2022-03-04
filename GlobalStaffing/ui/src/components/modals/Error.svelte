@@ -11,7 +11,7 @@
     let systemError = false;
     let securityError = false;
     //let multiSEData = undefined;
-    
+
     if (data && data.length > 0 && data[0].ID) {
         if (data[0].ID == "info") {
             // info error type doesn't show a error box to user, instead it's used by code to handle it uniquely
@@ -35,8 +35,6 @@
         title = "Error Occurred";
         text = data["Message"];
     }
-
-
     const dispatch = createEventDispatcher();
 </script>
 

@@ -136,7 +136,7 @@
 				<Input className="w100 mb-3" size="lg" type="password" label={_.GetLabel("pConfirmPass")} required bind:value={core.passConfirm} />
 			{/if}
 
-			<Button text="Continue" size="lg" className="round btn-w4 AlignCenter" validate="reg_1" onClick={()=>core.registerWizardStep(3)} />
+			<Button text="Continue" size="lg" className="round btn-w4 AlignCenter mt-3" validate="reg_1" onClick={()=>core.registerWizardStep(3)} />
 
 		</div>
 

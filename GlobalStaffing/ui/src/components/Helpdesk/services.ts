@@ -37,6 +37,7 @@ const HelpdeskMethods = {
         ticketAttachment: undefined
     }
 }
+
 export const HelpdeskInterface = writable(clone(HelpdeskMethods));
 
 export class Helpdesk {
@@ -51,7 +52,7 @@ export class Helpdesk {
 			tickets = await response.json();
 			if (tickets) {
 				tickets = tickets.sort().reverse();
-				console.log(tickets);
+				//console.log(tickets);
 				updateStore.store = HelpdeskInterface;
 				updateStore.object = "objects";
 				updateStore.key = "tickets";
@@ -61,7 +62,6 @@ export class Helpdesk {
         }
 		if (boards.ok) {
 			_boards = await boards.json();
-			console.log(_boards)
 			if (_boards) {
 				updateStore.store = HelpdeskInterface;
 				updateStore.object = "objects";
@@ -131,7 +131,7 @@ export class Helpdesk {
 			
 		}
 
-		console.log(passObj);
+		// console.log(passObj);
 		
 		const response = await fetch.POSTJSON("addTicket", passObj);
 		if (response.ok) {
@@ -211,7 +211,7 @@ export class Helpdesk {
 		
 		_HelpdeskInterface.objects.ticketAttachment = files;
 
-		console.log(_HelpdeskInterface);
+		//console.log(_HelpdeskInterface);
 		HelpdeskInterface.update(value => value = _HelpdeskInterface);
 		
 	}

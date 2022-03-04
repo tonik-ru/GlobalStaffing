@@ -26,8 +26,7 @@
             if (
                 (taskID == 1 && taskName == "account issue") ||
                 (taskID == 2 && taskName == "transaction issue") ||
-                (taskID == 3 && taskName == "general issue") ||
-                (taskID == 0 && taskName == "non-assigned")
+                (taskID == 3 && taskName == "general issue")
             ) {
                 taskID = task.ID; break;
             }
@@ -35,12 +34,11 @@
  
         loaded = true;
         console.log(data);
-        
+
         // * handle TASK ID
         // 1 = Account Issue
         // 2 = Transaction Issue
         // 3 = General Issue
-        // 0 = Non-Assigned
 
     });
 

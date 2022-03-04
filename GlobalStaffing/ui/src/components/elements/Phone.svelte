@@ -28,7 +28,9 @@
         if (phoneCode && !selectedValue) selectedValue = phoneCode;
     });
 
-    const focusInput = () => {
+    const focusInput = (selectedValue) => {
+        if (!selectedValue) return;
+
         let ddIn = document.querySelector<HTMLInputElement>(".phDDIn");
         if (ddIn) ddIn.focus()
     }
@@ -37,7 +39,6 @@
     const handleInput = () => {
         clearTimeout(tmr)
         setTimeout(()=> {
-            debugger
             if (phoneNumber.indexOf(phoneCode) > -1) {
                 phoneNumber = phoneNumber.replace(phoneCode,"");
             }
@@ -51,7 +52,23 @@
     <Label text="{label}"/>
     {/if}
     <div class="d-flex gap-0">
-        <Dropdown {disabled} search items={countries} size={size} required placeholder={_.GetLabel("choose")} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:name,value:code" bind:selectedValue={selectedValue} bind:selectedValue2={phoneCode} on:select={()=>focusInput()} />
+        <Dropdown
+            {disabled}
+            search
+            items={countries}
+            size={size}
+            required
+            placeholder={_.GetLabel("choose")}
+            elementClass="br-h btr0 bbr0"
+            className="codesDD"
+            flags
+            codes
+            minimal
+            itemsConstructor="text:name,value:code"
+            bind:selectedValue={selectedValue}
+            bind:selectedValue2={phoneCode}
+            on:select={()=>focusInput(selectedValue)}
+        />
         <Input {disabled} ID="codeDDIn" type="tel" className="flex-1" required={required} onInput={()=>handleInput()} componentClass="phDDIn bl-h btl0 bbl0" size={size} bind:value={phoneNumber} />
     </div>
 </div>

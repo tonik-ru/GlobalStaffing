@@ -77,7 +77,13 @@ const src = process.env.DEVICE === "mobile" ? LOCAL_DOMAIN + '/../../../../ui/sr
 export { src };
 export const isProduction:boolean = process.env.PRODUCTION ? true : false; // rollup replaces on compile
 
-
+export const scrollTo = (top?)=> {
+    window.scrollTo({
+        top: top ? top : 0,
+        left: 0,
+        behavior: 'smooth'
+    });
+}
 
 export function arraysEqual(a, b) {
   if (a === b) return true;

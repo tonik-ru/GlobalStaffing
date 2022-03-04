@@ -248,7 +248,7 @@ const sessionErrorsHandler = (error) => {
             redirectToLogin();
         }
     } else {
-        if (error.errors && error.errors) {
+        if (error.errors && error.errors.length > 0) {
             modal.modalType = "Error";
             modal.modalOpen = true;
             modal.modalData = error;

@@ -3,22 +3,33 @@
     Developer: Nejc Fleimisch Bezlaj
     *This component has two different approaches to usage. It can be used to easily trigger a modal box from services/js/ts files.
     ** One instance is added on App.svelte which serves as a universal modal box component, it is accessed using stores, class to use it is ModalCreate
-        -> This method supports all features, except dispatching into parent component. If you need dispatch, using second approach (described next)
+        -> This method supports all features, except dispatching into parent component. If you need dispatch, use second approach
     *** Second way of using it is by adding it as component into your component <ModalHandler/> and accessing normally using props. Dispatch will work normally.
 -->
 <script type="ts">
     import {modalHandler, modalReset} from './modalHandler';
-    import { createEventDispatcher } from 'svelte';
+    import { createEventDispatcher, onMount } from 'svelte';
 
     export let type:string = "";
     export let open: boolean = false;
     export let data:any = undefined;
     export let title : string ="";
     export let text: string = "";
+    export let uniqueID = 0;
     
     let component = undefined;
 
-    $: isInsert = open;
+    let isInsert = false;
+    let beforeMount = true;
+
+    let uniqueIDMount;
+    onMount(async ()=> {
+        isInsert = true;
+        await importModule(type)
+        console.log("modalhandler mount")
+        uniqueIDMount = uniqueID;
+        beforeMount = false;
+    });
 
     const dispatch = createEventDispatcher();
 
@@ -26,6 +37,7 @@
         console.log("run type select");
         component = undefined;
         type = type.toLowerCase();
+        
         switch (type) {
             case "modal":
                 await import('../elements/Modal.svelte').then(res => {
@@ -66,9 +78,14 @@
         }
     }
 
-    $: if ((open) || ($modalHandler && $modalHandler.modalOpen)) { 
-        importModule(isInsert ? type : $modalHandler.modalType);
+    $: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {
+        console.log("modalhandler create");
+        importModule($modalHandler.modalType);
     }
+
+    // $: if ((open) || ($modalHandler && $modalHandler.modalOpen)) { 
+    //     importModule(isInsert ? type : $modalHandler.modalType);
+    // }
 
     const handleClose = () => {
         modalReset();
@@ -76,7 +93,7 @@
 
 </script>
 <!-- MODAL INSERT VERSION -->
-{#if component && open}
+{#if component && open && !uniqueID}
     <svelte:component
         bind:open={open}
         this={component}
@@ -93,7 +110,7 @@
 {/if}
 
 <!-- MODAL CREATE VERSION -->
-{#if component && $modalHandler.modalOpen}
+{#if component && $modalHandler.modalOpen && uniqueID && uniqueIDMount == uniqueID}
     <svelte:component
         bind:open={$modalHandler.modalOpen}
         this={component}

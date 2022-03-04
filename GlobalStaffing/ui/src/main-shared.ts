@@ -88,13 +88,13 @@ export const handleInit = async () => {
 	// HANDLE LANGUAGES
 	let storeddictDt = storage.get("dictDt") && storage.get("dictDt") != null && storage.get("dictDt") != "undefined" ? storage.get("dictDt") : undefined;
 	if (settings && settings.dictDt && storeddictDt && settings.dictDt == storeddictDt) {
-		console.log("dates match")
+		// console.log("dates match")
 		await _.LoadLanguage(false);
 	} else {
 		if (settings && settings.dictDt) {
 			storage.set("dictDt", settings.dictDt);
 		}
-		console.log("downloading dictionary");
+		// console.log("downloading dictionary");
  		await _.LoadLanguage(true);
 	}
 

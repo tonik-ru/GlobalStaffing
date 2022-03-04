@@ -9,12 +9,35 @@ const updateStore = new UpdateStore;
 const PaymentsMethods = {
     ui: {
     },
+    transactionInput: {
+        toAccountID     : 0,
+        toProfileID     : 0,
+        toAddress       : "",
+        toNetwork       : "",
+        coinCurrency    : "",
+        direction       : 0,
+        gurantee        : false,
+        amount          : 0,
+        prefill         : undefined,
+        speed           : 3,
+        fees            : 0,
+        feeType         : undefined,
+        receipt         : undefined,
+        wireNote        : "",
+        frequency       : undefined,
+        executeDate     : undefined,
+        invoiceNumber   : ""
+    },
     objects: {
+        estimate: {
+            includeETA      : false,
+            includeNetworks : false
+        },
         modal: {
-            open: false,
-            title: "",
-            text: "",
-            type: "success"
+            open    : false,
+            title   : "",
+            text    : "",
+            type    : "success"
         }
     }
 }

@@ -21,7 +21,7 @@
 </script>
 
 {#if firstLoad}
-    <ModalHandler />
+    <ModalHandler uniqueID={1} />
 {/if}
 <svelte:component this={LoadComponent} {...passProps}></svelte:component>
 

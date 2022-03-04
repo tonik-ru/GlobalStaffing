@@ -82,11 +82,11 @@
 
 
 <main class="d-flex justify-content-center i-vc z2 {$device.desktop ? "p-3" : $LoginInterface.screens.login ? "p-2" : "p-1"} p-r flex-column {$LoginInterface.screens.register ? "register" : $LoginInterface.screens.kyc ? "kyc" : "login"}">
-	<div class="logo_w z2 d-flex flex-column align-items-center justify-content-center {$device.desktop ? "" : "p-3"}">
-		<img class="logo my-4" src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "logo-white.png" : "logo.png"}" alt="Logo">
+	<div class="logo_w z2 maxw100 d-flex flex-column align-items-center justify-content-center {$device.desktop ? "" : "p-3"}">
+		<img class="logo {$device.mobile ? "my-2" : "my-4"}" src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? "logo-white.png" : "logo.png"}" alt="Logo">
 	</div>
 	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
-	<div class="loginPage_i z2 w100 d-flex flex-column align-items-center justify-content-center">
+		<div class="loginPage_i maxw100 z2 w100 d-flex flex-column align-items-center justify-content-center">
 		
 			<!-- INVITE ENTRY -->
 			{#if $LoginInterface.screens.invite && $accountInformation.loginStatus == 0}
@@ -331,8 +331,8 @@
 		</div>		
 	{/if}
 	{#if $LoginInterface.screens.register || $LoginInterface.screens.kyc}
-		<div class="_fullpage align-items-center justify-content-center b-r d-flex z2">
-			<div class="_fullpage_r b-r shadow-menu bg-white {$device.desktop ? "p-5": "p-4 px-0"} d-flex flex-1 flex-column align-items-center justify-content-center">
+		<div class="_fullpage maxw100 align-items-center justify-content-center b-r d-flex z2">
+			<div class="_fullpage_r maxw100 b-r shadow-menu bg-white {$device.desktop ? "p-5": "p-4"} d-flex flex-1 flex-column align-items-center justify-content-center">
 				{#if $LoginInterface.screens.register}
 					<Register query={registerQuery} on:reject={()=>forceuserLogoff()} on:success={()=>{loginState("login"); loginScreen("login")}} />
 				{/if}

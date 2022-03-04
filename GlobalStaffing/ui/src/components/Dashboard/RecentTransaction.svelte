@@ -1,13 +1,15 @@
 <script lang="ts">
     import {hover} from '../../services/utilities/general';
     import {FormatString} from '../../services/utilities/format';
-    import {SvgIcon, Button, WalletAddress } from '../../services/elements';
+    import {SvgIcon, Button, ModalHandler } from '../../services/elements';
 
     export let data = undefined;
     export let core = undefined;
     export let className = "";
     export let expand = false;
     // const core = new Transactions;
+
+    let modalOpen = false;
 
 </script>
 
@@ -62,15 +64,16 @@
                 {#if data.externalPrivateInvoiceID}
                     <Button text="Receipt" kind="primary round" size="xs" onClick={()=>core.getReceipt(data.externalPrivateInvoiceID)} />
                 {/if}
-                {#if data.allowCancel}
-                    <Button text="Cancel" kind="danger round" size="xs" onClick={()=>core.cancelTransaction(data.ID)} />
-                {/if}
-                {#if data.allowExpedite}
-                    <Button text="Expedite" data-tip="Push this transaction through immediately (higer rates may apply)" kind="primary round" size="xs" onClick={()=>core.expediteTransaction(data.ID)} />
+                 {#if data.lastError && data.confirmStatus != 2 }
+                    <Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={()=>modalOpen = true}/>
                 {/if}
             </div>
         </div>
     </div>
+{/if}
+
+{#if modalOpen && data}
+    <ModalHandler type="helpdesk" taskID={2} bind:open={modalOpen} addonData={{transactionID:data.ID, lastError: data.lastError}} />
 {/if}
 
 <style>

@@ -10,6 +10,7 @@ import { getSessionSettings } from '../../main-shared'
 import { load } from 'recaptcha-v3'
 import { ModalCreate } from '../modals/modalHandler'
 import { accountInformation } from '../../services/utilities/stores'
+import { scrollTo} from '../../services/utilities/general'
 
 let invitationKey = "";
 
@@ -352,7 +353,10 @@ export class Register {
 			this.userRegister(this.passObj);
         }
         
-        RegisterInterface.update(value => value = _RegisterInterface);
+		RegisterInterface.update(value => value = _RegisterInterface);
+
+		scrollTo();
+		
     }
 
 
@@ -366,7 +370,9 @@ export class Register {
 			_RegisterInterface.states.activeStep = "user";
 			this.passObj["wizardStep"] = 2;
             RegisterInterface.update(value => value = _RegisterInterface);
-        }
+		}
+		
+		scrollTo();
 	}
 
 

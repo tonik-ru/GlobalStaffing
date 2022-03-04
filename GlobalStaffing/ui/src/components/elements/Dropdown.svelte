@@ -661,7 +661,14 @@
                                 {#if coins}
                                     <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
                                 {/if}
-                                <span class="wfc nowrap text-break">{item[itemTextKey]}</span>
+
+                                <span
+                                    class="wfc text-break"
+                                    class:nowrap={flags || codes}
+                                    >
+                                    {item[itemTextKey]}
+                                </span>
+
                                 {#if flags && codes && item["phoneCode"]}
                                     <span class="muted-light ms-2">+{item["phoneCode"]}</span>
                                 {/if}

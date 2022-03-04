@@ -12,7 +12,7 @@
 		notifications = await core_notify.getNotifications();
 		if (!notifications) return;
 		
-		console.log(notifications)
+		// console.log(notifications)
 
 	});
 
