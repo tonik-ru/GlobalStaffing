@@ -359,25 +359,25 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.WithdrawFundsResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\ExchangeService\item61.xsd">
+    <None Include="Connected Services\ExchangeService\item.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item62.xsd">
+    <None Include="Connected Services\ExchangeService\item1.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item63.xsd">
+    <None Include="Connected Services\ExchangeService\item2.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item64.xsd">
+    <None Include="Connected Services\ExchangeService\item3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item65.xsd">
+    <None Include="Connected Services\ExchangeService\item4.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item66.xsd">
+    <None Include="Connected Services\ExchangeService\item5.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\TokensExchangeService11.wsdl" />
+    <None Include="Connected Services\ExchangeService\TokensExchangeService.wsdl" />
     <None Include="Connected Services\NftService\GlobalStaffingCrypto.NftService.MintTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
@@ -430,9 +430,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Connected Services\ExchangeService\item11.disco" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\BitcoreClient\BitcoreClient.csproj">
       <Project>{4b88f87e-5730-48b9-bce2-c08027ec80a4}</Project>
       <Name>BitcoreClient</Name>
@@ -456,6 +453,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Connected Services\NftService\item.disco" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\ExchangeService\item.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

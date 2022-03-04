@@ -19,17 +19,17 @@
     <ServiceContractMappings />
   </ClientOptions>
   <MetadataSources>
-    <MetadataSource Address="https://144.168.49.225:23505/TokensExchangeService/" Protocol="http" SourceId="1" />
+    <MetadataSource Address="https://172.20.100.202:23505/TokensExchangeService/" Protocol="http" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="item63.xsd" MetadataType="Schema" ID="8406ab8a-aab5-4bba-bc39-8af7c4d5ac7f" SourceId="1" SourceUrl="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd0" />
-    <MetadataFile FileName="item62.xsd" MetadataType="Schema" ID="79218768-eb35-4ff3-9748-8ef49472688d" SourceId="1" SourceUrl="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd5" />
-    <MetadataFile FileName="item65.xsd" MetadataType="Schema" ID="c350d858-81a7-4739-87e6-dc8906daaa26" SourceId="1" SourceUrl="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd3" />
-    <MetadataFile FileName="TokensExchangeService11.wsdl" MetadataType="Wsdl" ID="cea8e277-28cb-4ef0-af51-c854c06be641" SourceId="1" SourceUrl="https://144.168.49.225:23505/TokensExchangeService/?wsdl" />
-    <MetadataFile FileName="item61.xsd" MetadataType="Schema" ID="d89c2409-299b-4f8b-b93d-a833e06efa20" SourceId="1" SourceUrl="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd2" />
-    <MetadataFile FileName="item66.xsd" MetadataType="Schema" ID="afa97cda-b527-450e-9858-3f68ad4ba0a3" SourceId="1" SourceUrl="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" />
-    <MetadataFile FileName="item64.xsd" MetadataType="Schema" ID="85763338-7cf7-4a4d-bca3-46a547849f9a" SourceId="1" SourceUrl="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd4" />
-    <MetadataFile FileName="item11.disco" MetadataType="Disco" ID="a75cb3ea-50ef-40a4-8893-687c4890f7c7" SourceId="1" SourceUrl="https://144.168.49.225:23505/TokensExchangeService/?disco" />
+    <MetadataFile FileName="item.xsd" MetadataType="Schema" ID="ee38fad7-d9da-4a1f-b1b9-b77601dac182" SourceId="1" SourceUrl="https://172.20.100.202:23505/TokensExchangeService/?xsd=xsd1" />
+    <MetadataFile FileName="TokensExchangeService.wsdl" MetadataType="Wsdl" ID="f6bbd4a6-47c2-4c4c-8e4d-0db59e829ab3" SourceId="1" SourceUrl="https://172.20.100.202:23505/TokensExchangeService/?wsdl" />
+    <MetadataFile FileName="item1.xsd" MetadataType="Schema" ID="43b3c96b-f566-4ea0-a5c2-40e53f24f649" SourceId="1" SourceUrl="https://172.20.100.202:23505/TokensExchangeService/?xsd=xsd0" />
+    <MetadataFile FileName="item2.xsd" MetadataType="Schema" ID="fed83d31-ff1a-4e59-bd4c-df0130227deb" SourceId="1" SourceUrl="https://172.20.100.202:23505/TokensExchangeService/?xsd=xsd2" />
+    <MetadataFile FileName="item3.xsd" MetadataType="Schema" ID="9715ff90-3444-4d39-b578-eddc001fd08a" SourceId="1" SourceUrl="https://172.20.100.202:23505/TokensExchangeService/?xsd=xsd5" />
+    <MetadataFile FileName="item.disco" MetadataType="Disco" ID="8838440e-7917-46c4-a833-c502e200146e" SourceId="1" SourceUrl="https://172.20.100.202:23505/TokensExchangeService/?disco" />
+    <MetadataFile FileName="item4.xsd" MetadataType="Schema" ID="a92bd135-f603-4290-ab31-e4945ccce4d1" SourceId="1" SourceUrl="https://172.20.100.202:23505/TokensExchangeService/?xsd=xsd3" />
+    <MetadataFile FileName="item5.xsd" MetadataType="Schema" ID="185d3976-3ab6-4c1e-9eae-197b58ae884d" SourceId="1" SourceUrl="https://172.20.100.202:23505/TokensExchangeService/?xsd=xsd4" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
