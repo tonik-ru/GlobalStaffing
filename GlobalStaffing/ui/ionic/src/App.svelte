@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Router } from "@roxi/routify";
-	import {themeID} from '../../src/services/utilities/stores';
 	import { routes } from "../.routify/routes";
 
 	// import "@ionic/core/dist/ionic/index.esm.js";
