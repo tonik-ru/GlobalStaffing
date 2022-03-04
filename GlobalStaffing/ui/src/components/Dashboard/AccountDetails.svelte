@@ -1,12 +1,12 @@
 <script lang="ts">
 
     import PageEmpty from '../modals/PageEmpty.svelte'
-    import {SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ChartsMinimal, Charts} from '../../services/elements'
+    import {SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ToggleButton, Charts} from '../../services/elements'
     import {device,src} from '../../services/utilities/general'
     import {FormatString} from '../../services/utilities/format'
     import { createEventDispatcher, onMount } from 'svelte'; 
     import QR from '../Invoices/QR.svelte'
-    import {Transactions, accountActivity} from './services'
+    import {Transactions, accountActivity, MachinesData} from './services'
     import NFTType from './NFTType.svelte'
     import ActivityLoader from '../loaders/ActivityLoader.svelte'
     import PendingTransaction from './PendingTransaction.svelte'
@@ -32,7 +32,7 @@
     let walletAddress = data.address;
     let activityDays = 3;
     let showingMore = false;
-    let activeMachines:any = "--";
+    //let activeMachines:any = "--";
 
     onMount(async()=> {
         if (nfts.length > 0) {
@@ -197,7 +197,7 @@
                             <div class="grid-column flex-2 align-items-center justify-content-center fs90">{nft.name}</div>
                             <div class="grid-column align-items-center justify-content-center">{nft.ownershipPercent}%</div>
                             <div class="grid-column align-items-center justify-content-center">{nft.assets.length}</div>
-                            <div class="grid-column align-items-center justify-content-center">{activeMachines}</div>
+                            <div class="grid-column align-items-center justify-content-center">{$MachinesData.length > 0 ? $MachinesData[i].LatestActiveMiners : "--"}</div>
                             <div class="grid-column align-items-center">
                                 <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => window.open(nft.legalAgreementPDF, "_blank")} />
                             </div>
@@ -216,22 +216,24 @@
                                             </div>
                                         </div>
                                     </div>
-                                {/if}
-                                {#if machineStats && machineStats.categories.length > 0}
-                                    <div class="bg-white ss b-r p-3 w100 mb-2">
-                                        <Dropdown items={[{text:"Hourly", value: 1},{text:"Daily", value: 2}]} />
-                                        <div class="row g-3">
-                                            <div class="col col-12 col-md-6">
-                                                <Label text="Active Machines"/>
-                                                <Charts categories={machineStats.categories} series={machineStats.activeMinerData} height={210} title="Active Machines" />
-                                            </div>
-                                            <div class="col col-12 col-md-6">
-                                                <Label text="Hash Rate"/>
-                                                <Charts categories={machineStats.categories} series={machineStats.hashrateData} height={210} title="Hash Rate" />
-                                            </div>
-                                        </div>
-                                    </div>
                                 {/if} -->
+                                {#if $MachinesData.length > 0}
+                                    <div class="bg-white ss b-r p-3 w100 mb-2">
+                                        <ToggleButton size="sm" pill className="AlignRight" items={[{text:"Hourly", value: 1},{text:"Daily", value: 2}]} bind:selectedValue={$MachinesData[i].type} on:select={()=>core.machineResolution(nft.id,$MachinesData[i].type,i)} />
+                                        {#key $MachinesData[i]}
+                                            <div class="row g-3">
+                                                <div class="col col-12 col-md-6">
+                                                    <Label text="Active Machines"/>
+                                                    <Charts categories={$MachinesData[i].categories} series={$MachinesData[i].activeMinerData} height={210} title="Active Machines" />
+                                                </div>
+                                                <div class="col col-12 col-md-6">
+                                                    <Label text="Hash Rate"/>
+                                                    <Charts categories={$MachinesData[i].categories} series={$MachinesData[i].hashrateData} height={210} title="Hash Rate" />
+                                                </div>
+                                            </div>
+                                        {/key}
+                                    </div>
+                                {/if}
 
                                 {#if nfts && nfts[i] && nfts[i].expand}
                                     <div in:fly={{y:-50, duration:200}} class="d-flex flex-column w100 gap-2">

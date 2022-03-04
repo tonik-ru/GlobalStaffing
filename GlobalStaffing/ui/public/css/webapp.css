@@ -923,11 +923,11 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 .gsContextMenu.small .gs_cmw, .gsContextMenu.small .gs_sub_cmw { width:auto; min-width:130px; right:30px;}
 
 /* context in data table */
-.grid_regular .gsContextMenu, td.action .gsContextMenu { width: 40px; height: 30px; background: none; border-radius: 5px; margin-left: 5px; }
-.grid_regular .gsContextMenu:hover, td.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, td.action .gsContextMenu.active { background: var(--menu-button-bg); }
-.grid_regular .gsContextMenu:before, td.action .gsContextMenu:before { width: 40px; height: 30px; }
-.grid_regular .gsContextMenu:after, td.action .gsContextMenu:after { width: 40px; height: 30px; }
-.grid_regular .gs_cmw { text-align:left; width:180px;}
+.grid_regular td .gsContextMenu, td.action .gsContextMenu { width: 40px; height: 30px; background: none; border-radius: 5px; margin-left: 5px; }
+.grid_regular td .gsContextMenu:hover, td.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, td.action .gsContextMenu.active { background: var(--menu-button-bg); }
+.grid_regular td .gsContextMenu:before, td.action .gsContextMenu:before { width: 40px; height: 30px; }
+.grid_regular td .gsContextMenu:after, td.action .gsContextMenu:after { width: 40px; height: 30px; }
+.grid_regular td .gs_cmw { text-align:left; width:180px;}
 
 *[data-acm] { display:none;}
 

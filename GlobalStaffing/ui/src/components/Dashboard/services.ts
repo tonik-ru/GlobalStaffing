@@ -21,11 +21,7 @@ const AccountsMethods = {
         accountsTotal: 0,
         details: false,
         detailsData: undefined,
-        miners: {
-            machinesAppID : 0,
-            machineDailyStats : undefined,
-            MDSCheckDate : "",
-        },
+        minersData: [],
         transactions: {
             processed : false,
             recent: [],
@@ -36,6 +32,9 @@ const AccountsMethods = {
     }
 }
 export const AccountsInterface = writable(clone(AccountsMethods));
+
+export const MachinesData = writable([]);
+
 export const updateAccounts = {
     objects: (key: string = "", object) => {
         AccountsInterface.update(value => {
@@ -69,10 +68,6 @@ export class Accounts {
         updateStore.update();
         console.log(d.accounts); 
 
-        // if (d.miners.machinesAppID) {
-        //     let transactions = new Transactions;
-        //     await transactions.machineStatsDashboard(d.miners.machinesAppID);
-        // }
     }
 
     processAccounts = (accounts) => {
@@ -93,7 +88,6 @@ export class Accounts {
                 }
                 if (a.nftStore) {
                     a.typeName = "Mining Machines";
-                    _AccountsInterface.objects.miners.machinesAppID = a.appID;
                 }
                 if (a["typeAccount"] != "apiconnector"  && a.coins && a.coins.length > 0) {
                     for (let c of a.coins) {
@@ -229,35 +223,50 @@ export class Transactions {
         return transactions;
     }
     
-    loadMachineStats = async (data) => {
-        let nfts = data.nfts;
+    loadMachineStats = async (data, type = 2) => {
+        let _MachinesData = get(MachinesData);
+
+        let nfts = data["nfts"];
         if (nfts.length > 0) {
+            _MachinesData = [];
+            for (let nft of nfts) {
+                let minerData = await this.machineStats(nft.id, type);
+                if (minerData) {
+                    minerData["type"] = type
+                    _MachinesData.push(minerData)
+                }
+            }
+            console.log(_MachinesData);
             
+            updateStore.store = MachinesData;
+            updateStore.value = _MachinesData;
+            updateStore.update();
+
+            // updateAccounts.objects("minersData", _AccountsInterface.objects.minersData);
         }
     }
 
-    machineStats = async (appID: number, type: number = 2) => {
+    machineResolution = async (nftID, type, index) => {
+        let _MachinesData = get(MachinesData);
+        let minerData = await this.machineStats(nftID, type);
+        minerData["type"] = type
+        _MachinesData[index] = minerData;
+
+        updateStore.store = MachinesData;
+        updateStore.value = _MachinesData;
+        updateStore.update();
+    }
+
+    machineStats = async (nftID: number, type: number = 2) => {
         //type  None = 0 Hourly = 1 Daily = 2
-        const request = await fetch.POSTJSONSILENT("getNFTStats", {appID:appID, type:type });
+        const request = await fetch.POSTJSONSILENT("getNFTStats", {nftID:nftID, type:type });
         if (request.ok) {
             let machineStats = await request.json();
             return machineStats
         } else {
-            return false;
+            return undefined;
         }
     }
-
-    // machineStatsDashboard = async (appID: number) => {
-    //     const _AccountsInterface = get(AccountsInterface);
-
-    //     let machineStats = undefined;
-    //     if (!_AccountsInterface.objects.miners.MDSCheckDate) {
-    //         machineStats = await this.machineStats(appID, 2);
-    //         _AccountsInterface.objects.miners.machineDailyStats = machineStats;
-    //         _AccountsInterface.objects.miners.MDSCheckDate = new Date().toUTCString();
-    //         updateAccounts.objects("", _AccountsInterface.objects);
-    //     }
-    // }
 
     getReceipt = async (id) => {
         const request = await fetch.POSTJSONSILENT("GetReciept", {invoiceID:id });
