@@ -15,7 +15,7 @@
 
 </script>
 
-<div class='bg-white'>
+<div class='bg-white col-6 col-sm-12-mob'>
   <div id='changePassword'>
 	<h5 class='my-4'>{_.GetLabel('Password')}</h5>
 	<div class="mb-3">

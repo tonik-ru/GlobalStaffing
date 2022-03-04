@@ -13,7 +13,7 @@
   <h5 class='my-4'>{_.GetLabel('Verification')}</h5>
   <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
   
-  <div class="col-6 col-sm-12">
+  <div class="col-6 col-sm-12-mob">
     {#if $SettingsInterface.data.loggedUser}
       <div class="mb-3">
         <Input type="text" label={_.GetLabel("First Name")} disabled bind:value={$SettingsInterface.data.loggedUser.firstName} />

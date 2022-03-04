@@ -86,7 +86,7 @@
         <h3 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h3>
     </div>
 
-    <Table id='detailsTable' clickAble >
+    <Table id='transactionHistory' clickAble mobileColumnsIndex="0,1,2,3">
       <thead>
         <tr>
           <th>Date</th>          
