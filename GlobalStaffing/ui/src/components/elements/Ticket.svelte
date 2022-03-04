@@ -33,7 +33,8 @@
                 active = false;
                 sharedSelectedValue = "";
                  elements.forEach(el => {
-                    if (el["ariaLabel"] == group) {
+                    let e:any = el;
+                    if (e.getAttribute("aria-label") == group) {
                        el["dataset"].group = "";
                     }
                 });
@@ -43,11 +44,12 @@
             sharedSelectedValue = value;
             active = false;
             elements.forEach(el => {
-                if (el["ariaLabel"] == group) {
-                    el["ariaSelected"] = ""
-                    el["dataset"].group = sharedSelectedValue;
-                    el["classList"].remove("active");
-                    if (el["ariaValueText"] == sharedSelectedValue) {
+                let e:any = el;
+                if (e.getAttribute("aria-label") == group) {
+                    e.setAttribute("aria-selected", "")
+                    e["dataset"].group = sharedSelectedValue;
+                    e["classList"].remove("active");
+                    if (e.setAttribute("aria-valuetext", sharedSelectedValue)) {
                         active = true;
                         dispatch("select", {selectedValue:sharedSelectedValue});
                     }

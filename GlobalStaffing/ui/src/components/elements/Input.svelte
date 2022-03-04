@@ -77,7 +77,7 @@
     let isDate = false;
     const checkFormatDate = (importing) => {
         /* DATE TYPE - IMPORT CALENDAR */
-        if (type == "date" || (ref && ref.ariaCurrent == "date") || isDate) {
+        if (type == "date" || (ref && ref.getAttribute("aria-current") == "date") || isDate) {
             isDate = true;
             type = "text"; // resets to text because if date type, browser will force its own calendar component
             if (value && !value.startsWith("000")) {
@@ -124,7 +124,7 @@
                     });
                 });
             }
-        } else if (type == "daterange" || (ref && ref.ariaCurrent == "date") || isDate ) {
+        } else if (type == "daterange" || (ref && ref.getAttribute("aria-current") == "date") || isDate ) {
             isDate = true;
             type = "text";
             if (value && !value.startsWith("000")) {
@@ -179,7 +179,7 @@
     let errorOnBlur = undefined;
     if (required && required != "silent") {
         errorOnBlur = () => {
-            if (type =="data" || (ref != null && ref.ariaCurrent == "date")) {
+            if (type =="data" || (ref != null && ref.getAttribute("aria-current") == "date")) {
                 time = 300;
             }
             clearTimeout(fixTmr);
@@ -201,7 +201,7 @@
             if (error) {
                 errorMessage = _.GetError("strongPassword");
             }
-        } else if (value && (max || min) && (type == "date" || (ref && ref.ariaCurrent == "date") || isDate)) {
+        } else if (value && (max || min) && (type == "date" || (ref && ref.getAttribute("aria-current") == "date") || isDate)) {
             // console.log(value)
             let vDate = new Date(value).getTime();
             let mDate = max ? new Date(max).getTime() : new Date(min).getTime();

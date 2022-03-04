@@ -12,14 +12,14 @@ export function Validate(parent) {
         for (let element of sObj) {
             let elements = parentWrap.querySelectorAll(element);
             for (let el of elements) {
-                if (!el["ariaRequired"]) continue;
+                if (!el.getAttribute("aria-required")) continue;
                 let elParent = el.parentElement;
                 let elParentClass;
                 
                 if (elParent) {
                     elParentClass = elParent.classList;
                     
-                    if (elParentClass.contains("bbInput") && !el["ariaDisabled"]) { // INPUT
+                    if (elParentClass.contains("bbInput") && !el.getAttribute("aria-disabled")) { // INPUT
                         if (el["value"] == "") {
                             el.classList.add("error");
                             valid = false;
@@ -31,7 +31,7 @@ export function Validate(parent) {
                                 valid = false;
                                 continue;
                             }
-                        } else if (el["value"] != "" && el["type"] == "password" && el["ariaRequired"] != "silent") { // PASSWORD
+                        } else if (el["value"] != "" && el["type"] == "password" && el.getAttribute("aria-required") != "silent") { // PASSWORD
                             if (!Regex.Password().test(el["value"])) {
                                 el.classList.add("error");
                                 valid = false;
@@ -45,10 +45,10 @@ export function Validate(parent) {
                                     continue;
                                 }
                             }
-                        } else if (el["value"] != "" && (el["ariaValueMax"] || el["ariaValueMin"]) && el["ariaCurrent"] == "date") { // DATE
+                        } else if (el["value"] != "" && (el.getAttribute("aria-valuemax") || el.getAttribute("aria-valuemin")) && el.getAttribute("aria-current") == "date") { // DATE
                             let valueDate = Unformat.Date(el["value"]);
-                            let mDate = Unformat.Date(el["ariaValueMax"]);
-                            if (el["ariaValueMax"]) {
+                            let mDate = Unformat.Date(el.getAttribute("aria-valuemax"));
+                            if (el.getAttribute("aria-valuemax")) {
                                 if (valueDate > mDate) {
                                     el.classList.add("error");
                                     valid = false;
@@ -62,39 +62,39 @@ export function Validate(parent) {
                                 }
                             }
                         }
-                    } else if (elParentClass.contains("bbTextArea") && !el["ariaDisabled"]) { // TEXTAREA
+                    } else if (elParentClass.contains("bbTextArea") && !el.getAttribute("aria-disabled")) { // TEXTAREA
                         if (!el["value"]) {
                             el.classList.add("error");
                             valid = false;
                             continue;
                         }
-                    } else if (elParentClass.contains("bbDD") && !el["ariaDisabled"]) { // DROPDOWN
-                        if (!el["ariaSelected"] || el["ariaSelected"] == "false") {
+                    } else if (elParentClass.contains("bbDD") && !el.getAttribute("aria-disabled")) { // DROPDOWN
+                        if (!el.getAttribute("aria-selected") || el.getAttribute("aria-selected") == "false") {
                             el.classList.add("error");
                             valid = false;
                             continue;
                         }
-                    } else if (el.classList.contains("bbToggle") && !el["ariaDisabled"]) { // TOGGLE
-                        if (!el["ariaChecked"] || el["ariaChecked"] == "false") {
+                    } else if (el.classList.contains("bbToggle") && !el.getAttribute("aria-disabled")) { // TOGGLE
+                        if (!el.getAttribute("aria-checked") || el.getAttribute("aria-checked") == "false") {
                             el.classList.add("error");
                             valid = false;
                             continue;
                         }
-                    } else if (el.classList.contains("bbToggleGroup") && !el["ariaDisabled"]) { // TOGGLE GROUP
-                         if (!el["ariaChecked"] || el["ariaChecked"] == "false") {
+                    } else if (el.classList.contains("bbToggleGroup") && !el.getAttribute("aria-disabled")) { // TOGGLE GROUP
+                         if (!el.getAttribute("aria-checked") || el.getAttribute("aria-checked") == "false") {
                             el.classList.add("error");
                             valid = false;
                             continue;
                         }
                         
-                    } else if (el.classList.contains("bbCB") && !el["ariaDisabled"]) { // CHECKBOX
-                        if (!el["ariaChecked"] || el["ariaChecked"] == "false") {
+                    } else if (el.classList.contains("bbCB") && !el.getAttribute("aria-disabled")) { // CHECKBOX
+                        if (!el.getAttribute("aria-checked") || el.getAttribute("aria-checked") == "false") {
                             el.classList.add("error");
                             valid = false;
                             continue;
                         }
-                    } else if (el.classList.contains("bbCustomValidator") && (!el["ariaDisabled"] || el["ariaDisabled"] == "false")) { // CUSTOM VALIDATOR
-                        if (!el["ariaSelected"] || el["ariaSelected"] == "false") {
+                    } else if (el.classList.contains("bbCustomValidator") && (!el.getAttribute("aria-disabled") || el.getAttribute("aria-disabled") == "false")) { // CUSTOM VALIDATOR
+                        if (!el.getAttribute("aria-selected") || el.getAttribute("aria-selected") == "false") {
                             el.classList.add("error");
                             el.nextElementSibling.classList.add("error");
                             valid = false;

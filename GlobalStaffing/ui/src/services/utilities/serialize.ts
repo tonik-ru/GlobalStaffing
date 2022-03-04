@@ -39,7 +39,7 @@ export function Serialize(form) {
             if (ele.nodeName == "INPUT") addNameValue(ele.name, ele.value);
             if (ele.nodeName == "DIV" && ele.classList.contains("gsContextMenu")) addNameValue(ele.id,ele.dataset.selected == undefined ? "" : ele.dataset.selected);
 
-            if (ele.ariaRequired && ele.ariaSelected == "false" && !ele.ariaDisabled) {
+            if (ele.getAttribute("aria-required") && ele.getAttribute("aria-selected") == "false" && !ele.getAttribute("aria-disabled")) {
                 ele.classList.add("error");
                 valid = false;
             }
