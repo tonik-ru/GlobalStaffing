@@ -71,6 +71,7 @@
 
   onMount(() => {
 	  if($mobilesearch.search){
+		  // auto scroll to the search elements functionality
 		var elemSearch = <HTMLElement>getElement('bbSearch'),
 			elem = <HTMLElement>getElement(element),
 			topBar = elem.offsetTop - elemSearch.offsetHeight;

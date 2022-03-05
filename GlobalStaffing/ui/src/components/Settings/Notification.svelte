@@ -108,7 +108,7 @@ onMount(async() => {
 				</div>
 			</div>
 
-			{#if $accountInformation.isMasterUser}
+			{#if $accountInformation.isMasterUser || $accountInformation.isSuperUser }
 				<div class="row py-2">
 					<div class="col-4">
 					<label for="">User Sign-in:</label>
