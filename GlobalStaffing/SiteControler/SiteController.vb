@@ -181,20 +181,20 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getTransactionFeeDetails(<FromBody> id As Integer) As HttpResponseMessage
-        Return restBilling.GetTransactionFeeDetails(Request, id)
+    Public Function getTransactionFeeDetails(<FromBody> id As Object) As HttpResponseMessage
+        Return restBilling.GetTransactionFeeDetails(Request, Convert.ToInt32(id))
     End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function saveReplenishAmount(<FromBody> newAmount As Decimal) As HttpResponseMessage
-        Return restBilling.SaveReplenishAmount(Request, newAmount)
+    Public Function saveReplenishAmount(<FromBody> newAmount As Object) As HttpResponseMessage
+        Return restBilling.SaveReplenishAmount(Request, Convert.ToDecimal(newAmount))
     End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function replenishFeeAccount(<FromBody> replenishAmount As Decimal) As HttpResponseMessage
-        Return restBilling.ReplenishFeeAccount(Request, replenishAmount)
+    Public Function replenishFeeAccount(<FromBody> replenishAmount As Object) As HttpResponseMessage
+        Return restBilling.ReplenishFeeAccount(Request, Convert.ToDecimal(replenishAmount))
     End Function
 
 
