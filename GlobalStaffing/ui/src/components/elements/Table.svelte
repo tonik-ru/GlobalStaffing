@@ -38,6 +38,7 @@
   export let className : string = '';
   export let mobileColumnsIndex = undefined;
   export let clickAble : boolean = false;
+  export let onClickWeb = undefined;
   //mobileColumnsIndex is those column index show on mobile view
   
   if (mobileColumnsIndex && mobileColumnsIndex.indexOf(",") > -1) {
@@ -157,7 +158,9 @@
   }
 
   const handleTableClickWeb = event => {
-	if(!clickAble) return; // not processing if clickAble is false
+	if(!clickAble || typeof onClickWeb != 'function') return; // not processing if clickAble is false
+	// here will send transaction id to onClickWeb
+	onClickWeb();
 	let target = event.target;
     let tHeads = ref.querySelectorAll("thead th");
     let colCount = tHeads.length;

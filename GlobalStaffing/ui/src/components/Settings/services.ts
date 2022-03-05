@@ -52,6 +52,7 @@ const SettingsMethods = {
 		approvalRules: undefined,
 		gateway: undefined,
 		singleTransaction: undefined,
+		transactionID: undefined,
     },
     modal: {
         open: false,
@@ -122,7 +123,7 @@ export class Settings {
     const response = await fetch.POST("saveDevices", {ids: device.id, name: device.deviceName });
     if(response.ok){
       let res =  await response;
-      return res;
+    // it has no response
     }
 
   }
@@ -720,8 +721,7 @@ export class Billing {
     const response = await fetch.POST("getTransactionFees")
 
     if(response.ok) {
-    //   let res = await response.json();
-	let res = {"transactions":[{"amount":-12.6100,"type":"Transfer","name":"To","description":"Savings","transAmount":500000.0,"createDate":"2022-02-08T08:48:32.79"},{"amount":79.6200,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2022-02-07T18:43:41.39"},{"amount":-18.3300,"type":"Transfer","name":"To","description":"Primary","transAmount":451000.0,"createDate":"2022-02-07T18:47:30.24"},{"amount":-10.7800,"type":"Transfer","name":"To","description":"Savings","transAmount":100000.0,"createDate":"2022-02-05T12:46:39.793"},{"amount":-14.4000,"type":"Transfer","name":"To","description":"Savings","transAmount":71000.0,"createDate":"2022-02-05T12:46:39.5"},{"amount":-21.2400,"type":"Transfer","name":"To","description":"Savings","transAmount":280000.0,"createDate":"2022-02-04T11:39:56.467"},{"amount":91.2700,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2022-01-23T23:09:25.283"},{"amount":-27.5800,"type":"Vendor","name":"BitPay Debit MasterCard (1474)","description":"","transAmount":5000.0,"createDate":"2022-01-23T23:14:47.823"},{"amount":-48.0900,"type":"Vendor","name":"BitPay Debit Zlata MC 2 (6722)","description":"","transAmount":3000.0,"createDate":"2022-01-09T10:32:27.78"},{"amount":84.2200,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2022-01-08T17:49:00.47"},{"amount":-47.9800,"type":"Vendor","name":"BitPay Debit MasterCard (1474)","description":"","transAmount":5000.0,"createDate":"2022-01-09T10:12:15.18"},{"amount":-57.3300,"type":"Vendor","name":"BitPay Debit MasterCard (1474)","description":"","transAmount":5000.0,"createDate":"2021-11-26T11:36:17.15"},{"amount":119.1700,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2021-11-26T09:52:24.607"},{"amount":-57.3200,"type":"Vendor","name":"BitPay Debit Zlata MC 2 (6722)","description":"","transAmount":3000.0,"createDate":"2021-11-26T11:36:16.307"},{"amount":-81.5000,"type":"Vendor","name":"BitPay Debit MasterCard (1474)","description":"","transAmount":5000.0,"createDate":"2021-11-10T21:30:33.49"},{"amount":113.0700,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2021-11-08T11:25:07.663"},{"amount":-98.5900,"type":"Vendor ( jeu0 )","name":"Brighton","description":"","transAmount":60290.0,"createDate":"2021-11-08T12:08:19.41"},{"amount":130.9800,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2021-10-31T19:43:23.873"},{"amount":-59.3000,"type":"Vendor ( ac94 )","name":"edsosh","description":"","transAmount":770.0,"createDate":"2021-10-31T19:52:51.747"},{"amount":-31.1800,"type":"Vendor","name":"BitPay Debit Zlata MC 2 (6722)","description":"","transAmount":2500.0,"createDate":"2021-10-18T21:44:08.25"},{"amount":-46.5500,"type":"Vendor","name":"Marek","description":"","transAmount":5005.0,"createDate":"2021-10-19T14:14:41.28"},{"amount":116.1500,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2021-10-15T02:09:48.667"},{"amount":-55.7000,"type":"Vendor","name":"Gimi Construction LLC","description":"","transAmount":12305.0,"createDate":"2021-10-18T10:33:44.49"},{"amount":-43.4500,"type":"Vendor","name":"BitPay Debit Zlata MC 2 (6722)","description":"","transAmount":2000.0,"createDate":"2021-09-15T11:14:27.983"},{"amount":107.7300,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2021-09-02T01:10:10.33"},{"amount":-36.2000,"type":"Vendor","name":"BitPay Debit Zlata MC 2 (6722)","description":"","transAmount":1000.0,"createDate":"2021-09-02T01:13:40.93"},{"amount":-79.4700,"type":"Vendor","name":"BitPay Debit MasterCard (1474)","description":"","transAmount":6000.0,"createDate":"2021-09-02T01:06:35.223"},{"amount":46.0200,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2021-08-21T23:42:11.493"},{"amount":-46.1000,"type":"Vendor","name":"BitPay Debit MasterCard (1474)","description":"","transAmount":5000.0,"createDate":"2021-08-20T12:44:48.94"},{"amount":27.9066,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2021-07-13T23:09:17.67"},{"amount":-12.4000,"type":"Vendor","name":"BitPay Debit Zlata MC 2 (6722)","description":"","transAmount":2000.0,"createDate":"2021-07-12T23:07:46.36"},{"amount":-13.5200,"type":"Vendor","name":"BitPay Debit MasterCard (1474)","description":"","transAmount":7000.0,"createDate":"2021-07-12T23:07:45.18"},{"amount":109.6500,"type":"Credit","name":"Fee Replenishment","description":null,"transAmount":0.0,"createDate":"2021-06-15T11:23:45.71"},{"amount":-14.8600,"type":"Vendor","name":"Gift Card Amazon.com","description":"","transAmount":2000.0,"createDate":"2021-06-15T11:28:13.38"},{"amount":-9.9200,"type":"Vendor","name":"BitPay Debit Zlata MC 2 (6722)","description":"","transAmount":4000.0,"createDate":"2021-06-13T16:33:43.33"},{"amount":-5.3800,"type":"Vendor ( ec7A )","name":"CB","description":"","transAmount":6000.0,"createDate":"2021-06-01T12:24:10.19"},{"amount":-10.8700,"type":"Vendor","name":"Gift Card Amazon.com","description":"","transAmount":2000.0,"createDate":"2021-05-27T00:40:25.2"},{"amount":-30.0800,"type":"Vendor","name":"BitPay Debit MasterCard (1474)","description":"","transAmount":6000.0,"createDate":"2021-05-21T15:18:07.353"},{"amount":-33.3700,"type":"Vendor","name":"BitPay Debit Zlata MC 2 (6722)","description":"","transAmount":3000.0,"createDate":"2021-05-21T15:17:33.23"},{"amount":-42.3800,"type":"Vendor","name":"Gift Card Amazon.com","description":"","transAmount":2000.0,"createDate":"2021-05-14T07:08:53.923"}],"terms":[{"ID":"Base Transaction Fee","Value":"0%","Selected":false},{"ID":"Wallet To Wallet in same currency","Value":"Blockchain cost with cap of $0.50","Selected":false},{"ID":"Other Exchange Operations","Value":"Blockchain cost with cap of $0.50","Selected":false},{"ID":"Anonymous","Value":"Blockchain cost with minimum of $3.00 and capped at $10.00","Selected":false},{"ID":"Debit / Gift Cards","Value":"Blockchain cost","Selected":false},{"ID":"FIAT Withdrawal Coinbase","Value":"$1.00 per transaction","Selected":false},{"ID":"FIAT Withdrawal SendWyre (USD)","Value":"0.3% from transaction amount with minimum of $2.00 and capped at $30.00","Selected":false},{"ID":"FIAT Withdrawal SendWyre (USD)","Value":"1% from transaction amount with minimum of $2.00","Selected":false}],"feeReplenishAmount":50.0};
+      let res = await response.json();
 	  _SettingsInterface.data.transactionFees = res.terms;
       _SettingsInterface.data.transactions = res.transactions;
 	  _updateStore(_SettingsInterface);
@@ -729,15 +729,19 @@ export class Billing {
     
   }
 
-  getTransactionFeeDetails = async (id) => {
+  getTransactionFeeDetails = async (id?) => {
 	const _SettingsInterface = get(SettingsInterface);
-    const response = await fetch.POST("getTransactionFees", id);
+	let _id = id ? id : _SettingsInterface.data.transactionID ? _SettingsInterface.data.transactionID : 2;
 
-    if(response.ok) {
-      let res = await response.json();
-      _SettingsInterface.data.singleTransaction = res;
-	  _updateStore(_SettingsInterface);
-    }
+	if(id) {
+		const response = await fetch.POSTJSON("getTransactionFeeDetails", _id);
+
+		if(response.ok) {
+		let res = await response.json();
+		_SettingsInterface.data.singleTransaction = res;
+		_updateStore(_SettingsInterface);
+		}
+	}
 	  	
   }
 
