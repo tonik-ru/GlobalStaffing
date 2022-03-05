@@ -5,12 +5,14 @@
     Public Property description As String
     Public Property transAmount As Decimal
     Public Property createDate As DateTime
+    Public Property transactionID As Integer
 
     Public Sub New()
     End Sub
 
     Public Sub New(R As DataRow)
         type = CType(R("type"), eTransactionType).ToString
+        transactionID = Common.ConvertInteger(R("transactionID"))
         amount = R("amount")
         createDate = CDate(R("createDate"))
         If R("amount") > 0 Then
