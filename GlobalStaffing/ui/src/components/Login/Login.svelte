@@ -350,7 +350,7 @@
 	</div>
 </main>
 
-<ModalHandler />
+<ModalHandler uniqueID={1} />
 
 <style>
 	main {width:100vw; overflow:hidden; min-height:100vh;}
