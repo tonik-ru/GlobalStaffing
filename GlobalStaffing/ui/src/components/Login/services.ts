@@ -753,6 +753,7 @@ export class KYC {
 			_KYCInterface.states.activeStep = "identity";
 			setTimeout(()=> {
 				this.launchWebSdk(_KYCInterface.objects.kycData.sumSubFlow);
+				// this.launchWebSdk("dev-test");
 			},200)
 		}
 	}
