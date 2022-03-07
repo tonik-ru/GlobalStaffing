@@ -135,28 +135,24 @@
                     let c_kyci_country = targetTR.querySelector(".kyci_country") ? targetTR.querySelector(".kyci_country").innerHTML : void "";
                     let c_kyci_status = targetTR.querySelector(".kyci_status") ? targetTR.querySelector(".kyci_status").innerHTML : void "";
                     let el_kycDetailBottom = x0(".kycDetailBottom");
-                    el_kycDetailBottom.innerHTML = "<div class='p25'><div class='dt fs90'>" +
-                        "<div class='dtc pr-5'>" +
-                        "   <div class='fg mb-3 mb-1'>" +
+                    el_kycDetailBottom.innerHTML = "<div class='p25'><div class='d-flex flex-row gap-2'>" +
+                        "<div class=''>" +
+                        "   <div class=''>" +
                         "       <span class='nowrap'>"+ c_kyci_user +"</span>" +
-                        "   </div>" +
-                        "   <div class='fg mb-3 mb-1'>" +
                         "       <span class='nowrap'>"+ c_kyci_company +"</span>" +
-                        "   </div>" +
-                        "   <div class='fg mb-3 mb-1'>" +
                         "       <span class='nowrap'>"+ c_kyci_country +"</span>" +
                         "   </div>" +
                         "</div>" +
-                        "<div class='dtc pr-5'>" +
-                        "   <div class='fg mb-3>" +
+                        "<div class=''>" +
+                        "   <div class='>" +
                         "       <span class='nowrap'>"+ c_kyci_act +"</span>" +
                         "   </div>" +
                         "</div>" +
-                        "<div class='dtc'>" +
-                        "   <div class='fg mb-3 mb-1'>" +
+                        "<div class=''>" +
+                        "   <div class=''>" +
                         "       <span class='nowrap'>Date: "+ c_kyci_date +"</span>" +
                         "   </div>" +
-                        "   <div class='fg mb-3 mb-1'>" +
+                        "   <div class=''>" +
                         "       <span class=' nowrap'>Created: "+ c_kyci_created +"</span>" +
                         "   </div>" +
                         "</div>" +

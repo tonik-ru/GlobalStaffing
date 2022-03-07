@@ -99,7 +99,7 @@
       </thead>
       {#if $SettingsInterface.data.transactions}
       <tbody>
-        {#each $SettingsInterface.data.transactions as item}
+        {#each $SettingsInterface.data.transactions as item,i}
           <tr class="gridRow">
             <td>{FormatString.Date(item.createDate) }</td>
             <td>{item.transactionID}</td>

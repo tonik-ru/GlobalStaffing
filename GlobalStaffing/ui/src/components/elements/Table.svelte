@@ -38,7 +38,7 @@
   export let className : string = '';
   export let mobileColumnsIndex = undefined;
   export let clickAble : boolean = false;
-  export let onClickWeb = undefined;
+  export let onClickWeb:any = undefined;
   //mobileColumnsIndex is those column index show on mobile view
   
   if (mobileColumnsIndex && mobileColumnsIndex.indexOf(",") > -1) {
@@ -160,15 +160,27 @@
   const handleTableClickWeb = event => {
 	if(!clickAble || typeof onClickWeb != 'function') return; // not processing if clickAble is false
 	// here will send transaction id to onClickWeb
-	onClickWeb();
 	let target = event.target;
     let tHeads = ref.querySelectorAll("thead th");
     let colCount = tHeads.length;
-
+    
     if (target) {
-      let parentTR = target.closest("tr");
-      let mTable = target.closest("table");
-      let tData = parentTR.querySelectorAll('td');
+        let mTable = target.closest("table");
+        let parentTR = target.closest("tr");
+        let parentTRIndex = undefined;
+        let allTR = mTable.querySelectorAll("tbody > tr");
+        let tData = parentTR.querySelectorAll('td');
+
+        for (let tr in allTR ) {
+            if (allTR[tr] == parentTR) {
+                parentTRIndex = tr;
+                break;
+            }
+        }
+
+        if (!parentTRIndex) return;
+        debugger
+        onClickWeb();
 
       // removing .toggled from untracked element
       mTable.querySelectorAll('tbody tr').forEach(element => {
