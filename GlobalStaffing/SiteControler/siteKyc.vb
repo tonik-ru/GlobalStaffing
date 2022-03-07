@@ -629,6 +629,7 @@ Public Class siteKyc
         html.Append("       <a class=""switch_tab"" " & If(ReqParams("trans") <> "", " active ", "") & " data-id=""kyc-transactions"" data-switchrun=""kycDetailsTransSearch(" & customerID & ")"">Transactions</a>")
         html.Append("   </div>") 'end switch_tabs
         html.Append("   <div class='fr cr kycDetActionSelectBtns'>")
+        html.Append("       <a href='javascript:void(0)' onclick='kycReset(" & customerID & ", " & kyc.ID & ")' class='btn btn-default round'>Reset</a>")
         html.Append("       <a href='javascript:void(0)' onclick='kycApprove(" & customerID & ", " & kyc.ID & ")' class='btn btn-success round'>Approve</a>")
         html.Append("       <a href='javascript:void(0)' onclick='kycDetailReject(this)' class='btn btn-danger round'>Reject</a>")
         html.Append("       <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary black round wire'>Cancel</a>")

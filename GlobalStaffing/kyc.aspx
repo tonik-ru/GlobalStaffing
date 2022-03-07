@@ -534,6 +534,18 @@
                 });
         }
 
+        function kycReset(customerID, id) {
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax('/api/Site/kycSaveKYCStatus', {customerID: customerID, id: id, flag: 3}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                overlayBoxClose();
+                popIt("message", "success", 400, "KYC Reset", "KYC has been reset.");
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+                });
+        }
+
         function assignDateFields() {
             var dateFields = document.querySelectorAll(".tinydatepicker-init");
             dateFields.forEach(function (field) {
