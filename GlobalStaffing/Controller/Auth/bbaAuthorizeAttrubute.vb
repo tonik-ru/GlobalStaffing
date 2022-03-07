@@ -21,9 +21,9 @@ Namespace Controller.Auth
             If String.IsNullOrEmpty(errText) Then
                 methodName = DirectCast(actionContext.ActionDescriptor, System.Web.Http.Controllers.ReflectedHttpActionDescriptor).ActionName
                 Select Case methodName.ToLower
-                    Case "gettransactions", "getaccounts"
-                        'allow readonly
-                        If (p.IsInRole("customer") OrElse p.IsInRole("viewCustomer")) AndAlso p.IsInRole("kycCustomer") Then
+                    Case "estimatetransaction", "createtransaction", "saveaccount", "saveapp", "saveapprovalrules", "savetransaction"
+                        'strict access
+                        If p.IsInRole("customer") AndAlso p.IsInRole("kycCustomer") Then
                             goodToGo = True
                         End If
                     Case "savekyc", "savekycdoc"
@@ -32,10 +32,7 @@ Namespace Controller.Auth
                             goodToGo = True
                         End If
                     Case Else
-                        'strict access
-                        If p.IsInRole("customer") AndAlso p.IsInRole("kycCustomer") Then
-                            goodToGo = True
-                        End If
+                        goodToGo = True
                 End Select
             End If
 

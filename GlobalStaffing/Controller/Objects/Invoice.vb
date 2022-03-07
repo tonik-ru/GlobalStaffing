@@ -111,6 +111,11 @@ Public Class Invoice
             "<br/>" & profileAddR("country").ToString &
             "<br/>" & profileAddR("emailAddress").ToString
 
+        Dim billTo As String = customerR("billToHTML").ToString
+        If billTo.Trim <> "" Then
+            billTo = "<span style='font-size: 18px; line-height: 18px; font-weight: 500; display: block; padding-bottom: 15px;'>Bill To:</span>" & billTo
+        End If
+
 
         Dim fields As String = ""
         For itemCount As Integer = 1 To Me.Items.Count
@@ -124,16 +129,17 @@ Public Class Invoice
         Next
 
 
+
         html = InvoiceRaw.Replace("~billerName~", profileAddR("company").ToString) _
             .Replace("~billerAddress~", billerAddress) _
             .Replace("~invoiceNum~", R("id").ToString) _
             .Replace("~invoiceDate~", CDate(R("invoiceDate")).ToShortDateString) _
             .Replace("~dueDate~", CDate(R("invoiceDate")).ToShortDateString) _
             .Replace("~paidDate~", CDate(R("invoiceDate")).ToShortDateString) _
-            .Replace("~billTo~", customerR("billToHTML").ToString) _
+            .Replace("~billTo~", billTo) _
             .Replace("~total~", FormatCurrency(Me.Total)) _
             .Replace("~subtotal~", FormatCurrency(Me.SubTotal)) _
-            .Replace("~tax~", FormatCurrency(Me.Tax)) _
+            .Replace("~tax~", FormatCurrency(Me.tax)) _
             .Replace("~fee~", FormatCurrency(Me.TotalFees)) _
             .Replace("~items~", fields) _
             .Replace("~disclaimer~", "")

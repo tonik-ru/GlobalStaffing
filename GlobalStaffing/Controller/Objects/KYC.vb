@@ -431,7 +431,7 @@ Public Class kycView1
         Me.applicantID = kyc.ApplicantID
         Me.createDate = kyc.CreateDate
         Me.rejectDate = kyc.RejectDate
-        Me.approveDate = kyc.RejectDate
+        Me.approveDate = kyc.ApproveDate
         Me.rejectMessage = kyc.RejectMessage
         Me.rejectRequest = kyc.RejectRequest
         Me.dob = kyc.Dob
@@ -486,7 +486,7 @@ Public Class kycView1
         out.applicantID = Me.applicantID
         out.createDate = Me.createDate
         out.rejectDate = Me.rejectDate
-        out.approveDate = Me.rejectDate
+        out.ApproveDate = Me.approveDate
         out.rejectMessage = Me.rejectMessage
         out.rejectRequest = Me.rejectRequest
         out.dob = Me.dob

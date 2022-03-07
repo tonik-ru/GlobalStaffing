@@ -330,7 +330,7 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If U.KYCBlockLevel > 0 Then
+                        If U.KYCBlockLevel > 1 Then
                             Web.HttpContext.Current.Items("sessionExpire") = 1
                             Web.HttpContext.Current.Items("sessionerror") = U.KYCBlockReason
                             Response.Redirect("~/Login", True)

@@ -1781,11 +1781,11 @@ Public Class restUsers
             V.IsDirty = True
             SessionBasket.Visitor = V
             Throw New gsException("This account is blocked. Contact support for further assistance.")
-        ElseIf C IsNot Nothing AndAlso C.MasterUserBlock = 1 Then
-            V.ActiveCustomer = Nothing
-            V.IsDirty = True
-            SessionBasket.Visitor = V
-            Throw New gsException("This account is On-Hold. Contact support for further assistance.")
+            'ElseIf C IsNot Nothing AndAlso C.MasterUserBlock = 1 Then
+            '    V.ActiveCustomer = Nothing
+            '    V.IsDirty = True
+            '    SessionBasket.Visitor = V
+            '    Throw New gsException("This account is On-Hold. Contact support for further assistance.")
         ElseIf C IsNot Nothing AndAlso C.MasterUserID <> U.ID AndAlso (C.KYCMasterUserBlock = 1 OrElse C.kycBlockLevel = 1) Then
             V.ActiveCustomer = Nothing
             V.IsDirty = True
@@ -1793,7 +1793,7 @@ Public Class restUsers
             Throw New gsException("This account is On-Hold. Additional verification is required.")
         End If
 
-        If (U.KYCBlockLevel > 0 OrElse ForceUserKYC) OrElse (C IsNot Nothing AndAlso C.kycBlockLevel > 0) Then
+        If (U.KYCBlockLevel > 1 OrElse ForceUserKYC) OrElse (C IsNot Nothing AndAlso C.kycBlockLevel > 1) Then
             Dim KYC As KYC = Nothing
             Dim kycMode As eKYCMode
             Dim kycReason As String
