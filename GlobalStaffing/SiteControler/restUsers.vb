@@ -528,7 +528,7 @@ Public Class restUsers
                                 params.Add(New SqlParameter("@emailAddressVerified", 1))
                                 params.Add(New SqlParameter("@phoneMobileVerified", 1))
                                 If req.phoneCountry <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", req.phoneCountry))
-                                params.Add(New SqlParameter("@phoneMobileCarrier", req.phoneDetails.CarrierName))
+                                params.Add(New SqlParameter("@phoneMobileCarrier", Left(req.phoneDetails.CarrierName, 50)))
                                 params.Add(New SqlParameter("@phoneMobile", req.phone.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
 
                                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
@@ -605,7 +605,7 @@ Public Class restUsers
             If phoneInfo.ErrorText <> "" Then
                 Throw New gsException(phoneInfo.ErrorText)
             Else
-                PhoneCarrierName = phoneInfo.CarrierName
+                PhoneCarrierName = Left(phoneInfo.CarrierName, 50)
             End If
         End If
 

@@ -136,7 +136,7 @@ Public Class restAccounts
                 Dim exchangeID As eExchangeType = eExchangeType.None
                 If req.data.appID > 0 Then
                     Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & req.data.appID)
-                    W.Address = rows(0)("bankID").ToString
+
                     W.AutoInvest = req.data.autoInvest
                     W.AppID = req.data.appID
                     W.GroupID = rows(0)("groupID")
@@ -144,6 +144,13 @@ Public Class restAccounts
                     W.bbWallet = rows(0)("bbWallet").ToString
                     W.PlaidID = req.data.plaidID
                     exchangeID = Common.ConvertInteger(rows(0)("exchangeID"))
+                    If rows(0)("bankID").ToString = "" AndAlso W.PlaidID > 0 Then
+                        W.Address = "plaid" & W.PlaidID
+                    ElseIf exchangeID > 0 Then 'andalso rr("Address").ToString = ""
+                        W.Address = "exchange" & W.AppID
+                    Else
+                        W.Address = rows(0)("bankID").ToString
+                    End If
                     If req.data.status = eStatus.NewAdded Then
                         Dim c = W.Coins.FirstOrDefault(Function(x) x.coinCode.ToUpper = rows(0)("bankName").ToString.ToUpper AndAlso x.network.ToUpper = rows(0)("network").ToString.ToUpper)
                         If c Is Nothing Then

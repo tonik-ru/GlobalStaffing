@@ -201,14 +201,6 @@ Public Class siteKyc
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
 
-        If String.IsNullOrEmpty(rejectReasons) Then
-            Dim errors As New List(Of DataItem)
-            errors.Add(New DataItem With {.ID = "chkReject", .Value = "Reject Reason required"})
-
-            res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
-            Return res
-        End If
 
         Dim kyc As KYC = SessionBasket.KYC(id)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -217,6 +209,15 @@ Public Class siteKyc
             kyc.ApproveDate = Now
             lockUser = 0
         ElseIf flag = 2 Then
+            If String.IsNullOrEmpty(rejectReasons) Then
+                Dim errors As New List(Of DataItem)
+                errors.Add(New DataItem With {.ID = "chkReject", .Value = "Reject Reason required"})
+
+                res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+                Return res
+            End If
+
             kyc.RejectDate = Now
             kyc.ApproveDate = #1/1/2000#
 
@@ -243,7 +244,13 @@ Public Class siteKyc
                     Doc.Save(CN, kyc.ID, True)
                 Next
             End If
-
+        ElseIf flag = 3 Then
+            kyc.ApproveDate = #1/1/2000#
+            kyc.RejectDate = #1/1/2000#
+            kyc.SubmitDate = #1/1/2000#
+            kyc.RejectMessage = ""
+            kyc.RejectRequest = ""
+            lockUser = 0
         End If
 
         kyc.Save(CN, lockUser, lockCustomer)
@@ -667,12 +674,17 @@ Public Class siteKyc
         html.Append("       </div>")
         html.Append("       <div class='col col-12 col-md-6 col-lg-6'>")
 
-        If applicant IsNot Nothing AndAlso applicant.ApplicantRiskLevel IsNot Nothing Then
+        If applicant IsNot Nothing AndAlso applicant.Review IsNot Nothing Then
             html.Append("       <div class='kyc_catbox kyc_usr_rs borderRadius shadow_s p25 bg-white mb-4'>")
             html.Append("       <h5 class='fs100 t-6 db w100 mb-4''>Summary</h5>")
             html.Append("       <table class='styled tiny pl0 pr0 no-h'>")
             html.Append("       <tr>")
-            Dim statusLight As String = applicant.Review.ReviewResult.ReviewAnswer.ToLower
+            Dim statusLight As String
+            Try
+                statusLight = applicant.Review.ReviewResult.ReviewAnswer.ToLower
+            Catch ex As Exception
+                statusLight = "unknown"
+            End Try
             html.Append("           <td class='w10 nowrap'>Review Status:</td><td> " & If(statusLight = "red", "<svg class='icon-exclamation-triangle svg-16 text-danger'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>", If(statusLight = "yellow", "<svg class='icon-exclamation-triangle svg-16 text-warning'><use xlink:href='/ui/public/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>", "<svg class='icon-check svg-16 text-success'><use xlink:href='/ui/public/content/icons/icons.svg#icon-check'></use></svg>")) & " </td>")
             html.Append("       </tr>")
             html.Append("       <tr>")
