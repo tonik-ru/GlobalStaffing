@@ -61,9 +61,9 @@
             </div> -->
 
             <div class="d-flex flex-row gap-1">
-                {#if data.externalPrivateInvoiceID}
+                <!-- {#if data.externalPrivateInvoiceID}
                     <Button text="Receipt" kind="primary round" size="xs" onClick={()=>core.getReceipt(data.externalPrivateInvoiceID)} />
-                {/if}
+                {/if} -->
                  {#if data.lastError && data.confirmStatus != 2 }
                     <Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={()=>modalOpen = true}/>
                 {/if}

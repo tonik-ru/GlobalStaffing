@@ -179,8 +179,8 @@
         }
 
         if (!parentTRIndex) return;
-        debugger
-        onClickWeb();
+        event.TRIndex = parentTRIndex
+        onClickWeb(event);
 
       // removing .toggled from untracked element
       mTable.querySelectorAll('tbody tr').forEach(element => {

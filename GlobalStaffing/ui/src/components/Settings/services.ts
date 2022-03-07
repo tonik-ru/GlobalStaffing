@@ -729,19 +729,25 @@ export class Billing {
     
   }
 
-  getTransactionFeeDetails = async (id?) => {
-	const _SettingsInterface = get(SettingsInterface);
-	let _id = id ? id : _SettingsInterface.data.transactionID ? _SettingsInterface.data.transactionID : 2;
+	getTransactionFeeDetails = async (event) => {
+		if (!event) return
+		const _SettingsInterface = get(SettingsInterface);
 
-	if(_id) {
-		const response = await fetch.POSTJSON("getTransactionFeeDetails", _id);
-
-		if(response.ok) {
-		let res = await response.json();
-		_SettingsInterface.data.singleTransaction = res;
-		_updateStore(_SettingsInterface);
+		const trIndex = event.TRIndex;
+		if (trIndex) {
+			let id = _SettingsInterface.data.transactions[trIndex].transactionID;
+	
+			if(id) {
+				const response = await fetch.POSTJSON("getTransactionFeeDetails", id);
+	
+				if(response.ok) {
+				let res = await response.json();
+				_SettingsInterface.data.singleTransaction = res;
+				_updateStore(_SettingsInterface);
+				}
+			}
 		}
-	}
+
 	  	
   }
 
