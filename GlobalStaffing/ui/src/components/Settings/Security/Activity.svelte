@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import _ from '../../../services/utilities/languages';
-  import {Table} from "../../../services/elements";
+  import {Table, SvgIcon} from "../../../services/elements";
   import {Settings, SettingsInterface} from '../services';
   import {FormatString} from '../../../services/utilities/format';
 
@@ -15,7 +15,7 @@
   
 <div class="bg-white">
   <h5 class='my-4'>{_.GetLabel('Recent Activity')}</h5>
-  <Table tiny id="activityTable" mobileColumnsIndex="0,1">
+  <Table tiny id="activityTable" mobileColumnsIndex="0,1,2">
     <thead>
       <tr>
         <th>Date</th>          
@@ -35,7 +35,9 @@
           <td>{item.createBy}</td>
           <td>{item.type}</td>
           <td>{item.detail}</td>
-          <td>{item.score}</td>
+          <td>{item.score}
+			<SvgIcon data-tip={item.reasons.join('\n\r') } icon="help-circled" className="text-muted-light" size={16} />
+		</td>
           
         </tr>
       {/each}
