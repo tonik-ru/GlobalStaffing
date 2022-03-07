@@ -102,7 +102,7 @@
         {#each $SettingsInterface.data.transactions as item}
           <tr class="gridRow">
             <td>{FormatString.Date(item.createDate) }</td>
-            <td></td>
+            <td>{item.transactionID}</td>
             <td>{item.type}</td>
             <td>{@html item.description ? `To <span class="badge bg-default">${item.description}</span>` : item.name}</td>
             <td>{item.transAmount ? FormatString.Currency(item.transAmount) : '' }</td>

@@ -733,7 +733,7 @@ export class Billing {
 	const _SettingsInterface = get(SettingsInterface);
 	let _id = id ? id : _SettingsInterface.data.transactionID ? _SettingsInterface.data.transactionID : 2;
 
-	if(id) {
+	if(_id) {
 		const response = await fetch.POSTJSON("getTransactionFeeDetails", _id);
 
 		if(response.ok) {

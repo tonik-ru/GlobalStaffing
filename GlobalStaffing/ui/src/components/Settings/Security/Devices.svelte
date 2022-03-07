@@ -33,7 +33,7 @@
   <h5 class='my-4'>{_.GetLabel('Devices')}</h5>
   <p>Review devices where you have signed in.</p>
 
-  <div class="row justify-content-center">
+  <div class="row ">
     <!-- <div class="col-12"> -->
       {#if $SettingsInterface.data.devices}
         {#each $SettingsInterface.data.devices as deviceInfo}
