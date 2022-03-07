@@ -757,7 +757,7 @@ export class Billing {
   saveReplenishAmount = async () => {
     const _SettingsInterface = get(SettingsInterface);
 	let replenishAmount = _SettingsInterface.data.customer.feeReplenishAmount;
-    const response = await fetch.POST("saveReplenishAmount", {newAmount: replenishAmount})
+    const response = await fetch.POSTJSON("saveReplenishAmount", replenishAmount)
 
     if(response.ok) {
       let res = await response;
