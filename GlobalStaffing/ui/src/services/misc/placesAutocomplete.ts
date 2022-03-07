@@ -1,10 +1,8 @@
-import { loadScript, asyncLoadScript  } from "../utilities/general";
+import { asyncLoadScript  } from "../utilities/general";
 
 let apiKey = "AIzaSyCu_USguL-__Ab3ZhjVuqw1xuCPSc3ydhg";
 
-
 const loadPlacesLibrary = async () => {
-    //loadScript(`https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`)
     await asyncLoadScript(`https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`);
 }
 
@@ -12,6 +10,9 @@ var autocomplete;
 const runPlacesAPI = async (element: HTMLElement, options = {}) => {
     if (!element) return autocomplete;
     if (window["google"]) {
+        options = {
+            fields:['address_component']
+        }
         autocomplete = await new window["google"].maps.places.Autocomplete(element, options);
         let randomN = Math.floor(Math.random() * 10000);
         window["google"].maps.event.addDomListener(element, 'focus', e => e.target.setAttribute('autocomplete', 'new-password'+randomN));
@@ -57,6 +58,7 @@ const fillInAddress = (country) => {
 	// which are documented at http://goo.gle/3l5i5Mr
 	
     let locality = false;
+    let sublocality = false;
 	for (const component of place.address_components) {
 		const componentType = component.types[0];
 
@@ -91,18 +93,26 @@ const fillInAddress = (country) => {
 			// 	address.postcode = `${address.postcode}-${component.long_name}`;
 			// 	break;
 			// }
-			case "locality":
+            case "locality":
 				address.city = component.long_name;
                 address.state = component.short_name;
                 locality = true;
                 break;
             
+            case "sublocality_level_1":
+				address.city = component.long_name;
+                sublocality = true;
+                break;
+            
+            
             case "administrative_area_level_1": {
                 if (country == "us") {
                     address.state = component.short_name.toUpperCase();
-                    address.city = component.long_name;
+                     if (!locality && !sublocality) {
+                        address.city = component.long_name;
+                    }
                 } else {
-                    if (!locality) {
+                    if (!locality && !sublocality) {
                         address.city = component.long_name;
                     }
                     address.state = component.short_name;

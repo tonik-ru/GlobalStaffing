@@ -271,10 +271,10 @@
 							<Input label="Additional Information" size="lg" bind:value={$KYCInterface.objects.kycDataNew.bankNotes}/>
 						</div>
 					</div> -->
-
-					<hr class="my-5">
-
+					
+					
 					{#if $KYCInterface.objects.kycData.kycMode != "user"}
+						<hr class="my-5">
 						<h6 class="mb-1 mt-5">Company Formation Documentation</h6>
 						<p class="mb-2">We are looking for the document you were issues when your company was formed in the US.</p>
 						
@@ -353,14 +353,15 @@
 						
 					{/if}
 
-					<div class="row g-3">
-						<!-- <div class="col-12">
-							<Input required label={_.GetLabel("Full Name")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.electronicSignature1} />
-						</div> -->
-						<div class="col-12">
-							<Checkbox className="t-6 mb-4 mt-1" required bind:checked={$KYCInterface.objects.kycDataNew.electronicSignature2} text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
-						</div>
+					<div class="db w100 my-3">
+						<span class="fs80 text-center w100 db">By proceeding, I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</span>
 					</div>
+
+					<!-- <div class="row g-3">
+						<div class="col-12">
+							<Checkbox className="t-6 mb-4 mt-1" bind:checked={$KYCInterface.objects.kycDataNew.electronicSignature2} text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
+						</div>
+					</div> -->
 					
 					<Button text="Continue" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={()=>core.saveKYC()} />
 					<!-- <Button text="Force Upload" kind="warning round" size="lg" className="AlignCenter" onClick={()=>core.saveKYC()} /> -->
