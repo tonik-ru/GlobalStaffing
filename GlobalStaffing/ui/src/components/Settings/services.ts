@@ -741,42 +741,42 @@ export class Billing {
 			// let id = _SettingsInterface.data.transactions[trIndex].transactionID;
 
 			// if(id) {
-				// const response = await fetch.POSTJSON("getTransactionFeeDetails", transactionID);
-				let res = { "fromAmount": 7551.2000, "toAmount": 7772.3142, "fee": 0.4900, "withdrawLoss": -221.1142,
-					"fees": [
-						{
-							"Type": "Service Fee",
-							"Cost": 0.4900,
-							"From": null,
-							"To": null
-						},
-						{
-							"Type": "Network Transfer",
-							"Cost": 3.66,
-							"From": "1HGg...NH2U",
-							"To": "1DsD...ZHr4"
-						},
-						{
-							"Type": "Transaction Cost",
-							"Cost": 3.671,
-							"From": null,
-							"To": null
-						},
-						{
-							"Type": "Exchange",
-							"Cost": 5.8605,
-							"From": null,
-							"To": null
-						}
-					],
-					"transactions": null
-				};
-				// if(response.ok) {
-				// let res = await response.json();
-				_SettingsInterface.data.transactionID = transactionID;
-				_SettingsInterface.data.singleTransaction = res;
-				_updateStore(_SettingsInterface);
-				// }
+				const response = await fetch.POSTJSON("getTransactionFeeDetails", transactionID);
+				// let res = { "fromAmount": 7551.2000, "toAmount": 7772.3142, "fee": 0.4900, "withdrawLoss": -221.1142,
+				// 	"fees": [
+				// 		{
+				// 			"Type": "Service Fee",
+				// 			"Cost": 0.4900,
+				// 			"From": null,
+				// 			"To": null
+				// 		},
+				// 		{
+				// 			"Type": "Network Transfer",
+				// 			"Cost": 3.66,
+				// 			"From": "1HGg...NH2U",
+				// 			"To": "1DsD...ZHr4"
+				// 		},
+				// 		{
+				// 			"Type": "Transaction Cost",
+				// 			"Cost": 3.671,
+				// 			"From": null,
+				// 			"To": null
+				// 		},
+				// 		{
+				// 			"Type": "Exchange",
+				// 			"Cost": 5.8605,
+				// 			"From": null,
+				// 			"To": null
+				// 		}
+				// 	],
+				// 	"transactions": null
+				// };
+				if(response.ok) {
+					let res = await response.json();
+					_SettingsInterface.data.transactionID = transactionID;
+					_SettingsInterface.data.singleTransaction = res;
+					_updateStore(_SettingsInterface);
+				}
 			// }
 		}
 
