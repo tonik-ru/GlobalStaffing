@@ -340,7 +340,7 @@
 					<KYC data={$LoginInterface.objects.loginObj} on:logout={()=>forceuserLogoff()} on:complete={()=>loginState("kyc_complete")} />
 				{/if}
 				{#if !$LoginInterface.states.kyc_complete}
-					<Button text="Cancel" kind="default round btn-w1" className="mt-3" onClick={()=>window.location.replace("/login")} />
+					<Button text="{$LoginInterface.screens.kyc ? "Skip KYC" : "Cancel"}" kind="default round btn-w1" className="mt-3" onClick={()=>window.location.replace("/login")} />
 				{/if}
 			</div>
 		</div>

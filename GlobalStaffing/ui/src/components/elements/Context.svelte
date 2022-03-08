@@ -167,6 +167,7 @@
 <style>
     .gsContextMenu {display:flex; align-items: center; justify-content: center; min-width: 40px;}
     .gsContextMenu.btn-primary {background: var(--bg-primary) !important; } /* old code has background set and is confilcting with this case // example dashboard filter context button gets btn-primary if filters exists*/
+    .gsContextMenu.btn-primary:hover {background: var(--bg-primary-hover) !important; color:var(--bg-primary-hover-text) !important; } /* old code has background set and is confilcting with this case // example dashboard filter context button gets btn-primary if filters exists*/
     .gsContextMenu.btn-primary * {color:var(--text-color);}
 
     .gsContextMenu.kind-white {background-color: var(--bg-white);}

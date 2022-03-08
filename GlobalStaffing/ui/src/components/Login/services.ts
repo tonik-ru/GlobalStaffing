@@ -745,12 +745,34 @@ export class KYC {
 
 	wizardStep = async (step) => {
 		const _KYCInterface = get(KYCInterface);
+
+		// skip step 1 if all data filled
+		if (step == 1) {
+			let storedKYCData = _KYCInterface.objects.kycData
+			if (storedKYCData.kycMode == "user" &&
+				storedKYCData.firstName &&
+				storedKYCData.lastName &&
+				storedKYCData.mobile &&
+				storedKYCData.emailAddress &&
+				storedKYCData.dob && !storedKYCData.dob.startsWith("000") &&
+				storedKYCData.countryCode &&
+				storedKYCData.address1 &&
+				storedKYCData.city &&
+				storedKYCData.state &&
+				storedKYCData.postalCode
+			) {
+				step = 2
+			}
+		}
+
 		if (step == 1) {
 			_KYCInterface.states.activeStep = "information";
+			KYCInterface.update(value => value = _KYCInterface);
 			await this.checkDocuments(_KYCInterface);
 
 		} else if (step == 2) {
 			_KYCInterface.states.activeStep = "identity";
+			KYCInterface.update(value => value = _KYCInterface);
 			setTimeout(()=> {
 				this.launchWebSdk(_KYCInterface.objects.kycData.sumSubFlow);
 				// this.launchWebSdk("dev-test");

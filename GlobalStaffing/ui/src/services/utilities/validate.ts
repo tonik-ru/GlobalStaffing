@@ -109,9 +109,12 @@ export function Validate(parent) {
         if (!valid) {
             let firstElement:any = parentWrap.querySelectorAll(".error");
             if (firstElement[0]) {
-                firstElement[0].scrollIntoView({behavior: 'smooth'});
+                const y = firstElement[0].getBoundingClientRect().top + window.pageYOffset - 100;
+                window.scrollTo({top: y, behavior: 'smooth'});
             } else {
-                parentWrap.scrollIntoView({behavior: 'smooth'});
+                const y = parentWrap.getBoundingClientRect().top + window.pageYOffset - 100;
+                window.scrollTo({top: y, behavior: 'smooth'});
+                //parentWrap.scrollIntoView({behavior: 'smooth'});
             }
         }
     }

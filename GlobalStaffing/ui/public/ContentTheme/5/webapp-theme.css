@@ -67,6 +67,9 @@
     --border-color-dark-hover :#5d6773;
     --border-radius: 5px;
     --btn-glow: 0 4px 14px rgb(228 202 94 / 48%);
+    --hb-bg:#ffd527;
+    --hb-msg-bg:#fff5cc;
+    --hb-msg-text:black;
 } 
 
 [data-theme="dark"] {

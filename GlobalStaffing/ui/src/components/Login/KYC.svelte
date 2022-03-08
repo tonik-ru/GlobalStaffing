@@ -27,9 +27,9 @@
 	
 	onMount(async()=> {
 		countries = await getCountries();
+		await core.wizardStep(1);
 	});
 	
-	core.wizardStep(1);
 	
 	const requestStates = async (country) => {
 		states = await getStates(country);

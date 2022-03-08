@@ -46,8 +46,9 @@
 <style>
 	:global(body > form > .topNotice) {display: none;}  /* hides asp.net topnotice, remove once moved fully into svelte */
 
-	.topNotice { background: #5130ca; padding:4px 0;}
-	:global(.tn_msg) {background: #2F1493; padding:12px 15px;}
+	.topNotice { background: var(--hb-bg); padding:4px 0;}
+	:global(.tn_msg) {background: var(--hb-msg-bg); padding:12px 15px; color:var(--hb-msg-text);}
+	:global(.tn_msg * ) {color:var(--hb-msg-text);}
 	:global(.tn_msg:not(:first-of-type)) {margin-top:3px;}
 	:global(.tn_msg:hover) {opacity: 0.9;}
 </style>
