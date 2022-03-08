@@ -165,25 +165,25 @@
 
 <style>
 
-  .bbTabs {display:flex;}
-  .bbTab_w {display:flex; width:100%;}
-  .bbTab {
-    color:var(--text-color) !important;
-    padding: 15px 20px;
-    border-bottom: 3px solid transparent;
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 16px;
-    text-decoration: none !important; 
-    font-weight: 600;}
-  .bbTab.active, .bbTab:hover {color:var(--bg-primary-text) !important;}
+    .bbTabs {display:flex;}
+    .bbTab_w {display:flex; width:100%;}
+    .bbTab {
+        color:var(--text-color) !important;
+        padding: 15px 20px;
+        border-bottom: 3px solid transparent;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 16px;
+        text-decoration: none !important; 
+        font-weight: 600;}
+    .bbTab.active, .bbTab:hover {color:var(--bg-primary-text) !important;}
 
-  .bbTabs.full {width:100%;}
-  .bbTabs.full .bbTab {width:100%; padding: 18px 20px; text-align: center; border:none!important; position:relative;}
-    .bbTabs.full .bbTab.active, .bbTabs.full .bbTab:hover {color:var(--text-color) !important;}
-  .bbTabs.full .bbTab:after {content:""; width:100%; height:1px; background: var(--border-color); bottom:0px; left:0; z-index: 2; display:block; position:absolute;}
-  .bbTabs.full .bbTab:hover:after {height:3px; background: var(--bg-primary); bottom:-1px;}
-  .bbTabs.full .bbTab.active:after {height:3px; background: var(--bg-primary); bottom:-1px; }
+    .bbTabs.full {width:100%;}
+    .bbTabs.full .bbTab, .bbTabs.sub .bbTab {width:100%; padding: 18px 20px; text-align: center; border:none!important; position:relative;}
+    .bbTabs.full .bbTab.active, .bbTabs.full .bbTab:hover, .bbTabs.sub .bbTab.active, .bbTabs.sub .bbTab:hover {color:var(--text-color) !important;}
+    .bbTabs.full .bbTab:after, .bbTabs.sub .bbTab:after {content:""; width:100%; height:1px; background: var(--border-color-light); bottom:0px; left:0; z-index: 2; display:block; position:absolute;}
+    .bbTabs.full .bbTab:hover:after, .bbTabs.sub .bbTab:hover:after {height:3px; background: var(--bg-primary); bottom:-1px;}
+    .bbTabs.full .bbTab.active:after, .bbTabs.sub .bbTab.active:after {height:3px; background: var(--bg-primary); bottom:-1px; }
 
   :global(.bbTab[disabled]) { opacity: 0.5; pointer-events: none; filter:grayscale(1)}
   
@@ -210,7 +210,7 @@
   }
 
   .slider > a.active {
-    border-color: #1c60d6;
+    border-color: var(--bg-primary);
   }
 
   .wd100{
@@ -224,9 +224,9 @@
   .bbTabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color:none; border-width: 8px; margin-top: -8px; }
   .bbTabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: none; border-width: 8px; margin-top: -8px; }
 
-  .bbTabs.sub { background: #F4F4F7; }
+  /* .bbTabs.sub { background: #F4F4F7; }
   .bbTabs.sub .bbTab { color:var(--text-color) !important; }
-  .bbTabs.sub .bbTab.active { color:var(--link-color) !important; }
+  .bbTabs.sub .bbTab.active { color:var(--text-color) !important; } */
 
   /* .h-primary:hover, .h-primary.active {
     background: #1c60d6 !important;
