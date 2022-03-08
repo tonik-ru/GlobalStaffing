@@ -37,7 +37,7 @@
   export let id : string = '';
   export let className : string = '';
   export let mobileColumnsIndex = undefined;
-  export let clickAble : boolean = false;
+  export let clickable : boolean = false;
   export let onClickWeb:any = undefined;
   export let clearStoreWeb:any = undefined;
 
@@ -160,7 +160,7 @@
   }
 
   const handleTableClickWeb = event => {
-	if(!clickAble || typeof onClickWeb != 'function') return; // not processing if clickAble is false
+	if(!clickable || typeof onClickWeb != 'function') return; // not processing if clickable is false
 
 	let target = event.target;
 
@@ -297,5 +297,8 @@
     height: 14px;
     margin-left: 10px;
   }
+
+  :global(tr.clickable) {cursor: pointer;}
+
 </style>
 
