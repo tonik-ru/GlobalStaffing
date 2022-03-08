@@ -23,7 +23,7 @@
   
 </script>
 
-<div class="row">
+<div class="row g-1">
   <div class="{$device.desktop ? 'col-3' : '' }">
     <Tabs 
       side

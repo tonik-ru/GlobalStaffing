@@ -681,7 +681,7 @@ export class Approvals {
 				AmountFiat: 0
 			};
 		}
-
+		
         _SettingsInterface.states.approvalForm = true;
 
 		_updateStore(_SettingsInterface);
