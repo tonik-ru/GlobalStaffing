@@ -100,6 +100,7 @@
         data={data ? data : undefined}
         title={title ? title : undefined}
         text={text ? text : undefined}
+        caller="mh-i"
         {...$$restProps}
         on:submit={()=> dispatch("submit")}
         on:clickclose={()=> dispatch("clickclose")}
@@ -119,6 +120,7 @@
         title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
         text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
         actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
+        caller="mh-c"
         {...$$restProps}
         on:close={handleClose}
         on:submit={()=> dispatch("submit")}

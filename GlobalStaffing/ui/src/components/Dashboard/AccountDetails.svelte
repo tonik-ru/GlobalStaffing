@@ -178,7 +178,7 @@
         <!-- NFT COLLECTION -->
         {#if data && data.nfts && data.nfts.length > 0}
             <div class="nftCollection mt-4 {$device.mobile ? "" : "p-4"} p-md-0 mb-4">
-                <h6 class="mb-3">Mining Machines</h6>
+                <h6 class="mb-3 px-sm-3">Mining Machines</h6>
 
                 <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf gap-2">
                     <Device type="desktop,tablet">
@@ -193,39 +193,56 @@
                     </Device>
                     {#each data.nfts as nft,i}
                         <div class="grid-row flex-wrap mp0 nft_machine_row">
-                            <div class="grid-column align-items-center"><NFTType type={nft.nftType} /></div>
+                            {#if !$device.mobile}
+                                <div class="grid-column align-items-center"><NFTType type={nft.nftType} /></div>
+                            {/if}
+                            <div class="grid-column flex-2 align-items-center justify-content-center fs90 ps-sm-3 pt-sm-3 mor1 mfs110 mt-6">{nft.name}</div>
                             {#if $device.mobile}
                                 <div class="flex-break"></div>
                             {/if}
-                            <div class="grid-column flex-2 align-items-center justify-content-center fs90">{nft.name}</div>
+                            <div class="grid-column align-items-center justify-content-center ps-sm-3 mfs80 pe-sm-1">
+                                {#if $device.mobile}
+                                    <span class="text-muted">Ownership: </span>
+                                {/if}
+                                {nft.ownershipPercent}%
+                            </div>
+                            <div class="grid-column align-items-center justify-content-center mfs80 pe-sm-1">
+                                 {#if $device.mobile}
+                                    <span class="text-muted">QTY: </span>
+                                {/if}
+                                {nft.assets.length}
+                            </div>
+                            <div class="grid-column align-items-center justify-content-center mfs80">
+                                {#if $device.mobile}
+                                    <span class="text-muted">Active Miners: </span>
+                                {/if}
+                                {$MachinesData.length > 0 ? $MachinesData[i].LatestActiveMiners : "--"}
+                            </div>
                             {#if $device.mobile}
                                 <div class="flex-break"></div>
                             {/if}
-                            <div class="grid-column align-items-center justify-content-center">{nft.ownershipPercent}%</div>
-                            <div class="grid-column align-items-center justify-content-center">{nft.assets.length}</div>
-                            <div class="grid-column align-items-center justify-content-center">{$MachinesData.length > 0 ? $MachinesData[i].LatestActiveMiners : "--"}</div>
-                            <div class="grid-column align-items-center nft_contract_btn">
+                            <div class="grid-column align-items-center nft_contract_btn ps-sm-3 pt-sm-3 p-r z3">
                                 <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => window.open(nft.legalAgreementPDF, "_blank")} />
                             </div>
 
                             <div class="flex-break"></div>
                                 
-                            <div class="nft_asset_w {$device.mobile ? "" : "bg-default b-r-b-r b-r-b-l bt-lightgrey p-3"}  d-flex flex-column w100 gap-2">
-                                <!-- {#if machineStatsProcessing}
+                            <div class="nft_asset_w {$device.mobile ? "mmt--3" : "bg-default b-r-b-r b-r-b-l bt-lightgrey p-3"}  d-flex flex-column w100 gap-2">
+                                {#if $MachinesData[i] == undefined}
                                     <div class="bg-white ss b-r p-3 w100 mb-2">
                                         <div class="row g-3">
-                                            <div class="col col-12 col-md-6">
+                                            <div class="col col-6 col-md-6">
                                                 <ActivityLoader height="170" />
                                             </div>
-                                            <div class="col col-12 col-md-6">
+                                            <div class="col col-6 col-md-6">
                                                 <ActivityLoader height="170" />
                                             </div>
                                         </div>
                                     </div>
-                                {/if} -->
+                                {/if}
                                 {#if $MachinesData.length > 0}
-                                    <div class="bg-white ss b-r p-3 w100 mb-2">
-                                        <ToggleButton size="sm" pill className="AlignRight" items={[{text:"Hourly", value: 1},{text:"Daily", value: 2}]} bind:selectedValue={$MachinesData[i].type} on:select={()=>core.machineResolution(nft.id,$MachinesData[i].type,i)} />
+                                    <div class="ss b-r p-3 w100 mb-2 {$device.mobile ? "" : "bg-white"}">
+                                        <ToggleButton size="sm" pill className="AlignRight p-r mmt--4 mmb-4" items={[{text:"Hourly", value: 1},{text:"Daily", value: 2}]} bind:selectedValue={$MachinesData[i].type} on:select={()=>core.machineResolution(nft.id,$MachinesData[i].type,i)} />
                                         {#key $MachinesData[i]}
                                             <div class="row {$device.mobile ? "g-1": "g-3"}" style="{$device.mobile ? "zoom:0.65": ""}">
                                                 <div class="col col-6 col-md-6">
@@ -347,7 +364,7 @@
     :global(.nft_asset img) {height:40px;}
 
     /* MOBILE ONLY */
-    @media (max-width: 767px) {
-        .nft_contract_btn {position:absolute; top:15px; right:15px;}
-    }
+    /* @media (max-width: 767px) {
+        .nft_contract_btn {position:absolute; top:0; right:0;}
+    } */
 </style>

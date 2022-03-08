@@ -63,6 +63,8 @@
 
     export let hideContent = undefined;
     export let centerAlign = true;
+    
+    export let caller = undefined;
 
     let modalBox = null;
     let sizeSet = false;
@@ -217,7 +219,7 @@
 </script>
 
 {#if open}
-    <div class="bbModal {fullSize ? "full" : ""}" bind:this="{ref}" data-count={modals}>
+    <div class="bbModal {fullSize ? "full" : ""}" bind:this="{ref}" data-count={modals} data-caller={caller || undefined}>
         <div class="OBBG" class:full={fullSize} class:bg-blur={look == "crystal"} in:fade="{{duration:150, easing:quartInOut}}"></div>
         <div
         in:fade="{{duration:100}}"

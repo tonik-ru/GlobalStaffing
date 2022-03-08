@@ -2727,20 +2727,20 @@ function approveRules() {
     });    
 }
 
-function checkWaitingApprovals() {
-    if (hLoggedIn != "") {
-        let el_topNotice = x0(".topNotice");
-        if (el_topNotice.innerHTML.trim() == "") {
-            setTimeout(() => {
-                postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
-                    if (JSON.parse(data).length > 0) {
-                        appRulesNotice();
-                    }
-                });
-            }, 1000)
-        }
-    }
-}
+//function checkWaitingApprovals() {
+//    if (hLoggedIn != "") {
+//        let el_topNotice = x0(".topNotice");
+//        if (el_topNotice.innerHTML.trim() == "") {
+//            setTimeout(() => {
+//                postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
+//                    if (JSON.parse(data).length > 0) {
+//                        appRulesNotice();
+//                    }
+//                });
+//            }, 1000)
+//        }
+//    }
+//}
 
 function approveRule(id, arg) {
     loading ? loading.classList.add("visible") : void 0;
@@ -6674,9 +6674,9 @@ head.ready(["jquery"], function () {
         formatCurrency();
         activeLoad();
 
-        if (!location.pathname.toLowerCase().startsWith("/login")) {
-            checkWaitingApprovals();
-        }
+        //if (!location.pathname.toLowerCase().startsWith("/login")) {
+        //    checkWaitingApprovals();
+        //}
 
         $(document).on("wheel", "input[type=number]", function (e) {
             $(this).blur();
