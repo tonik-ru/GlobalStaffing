@@ -178,7 +178,7 @@
         <!-- NFT COLLECTION -->
         {#if data && data.nfts && data.nfts.length > 0}
             <div class="nftCollection mt-4 {$device.mobile ? "" : "p-4"} p-md-0 mb-4">
-                <h6 class="mb-3 px-sm-3">Mining Machines</h6>
+                <h6 class="mb-3 mpx-3">Mining Machines</h6>
 
                 <DataGrid kind="minimal" flex={true} className="mb-0" componentClass="tlf gap-2">
                     <Device type="desktop,tablet">
@@ -192,21 +192,21 @@
                         </div>
                     </Device>
                     {#each data.nfts as nft,i}
-                        <div class="grid-row flex-wrap mp0 nft_machine_row">
+                        <div class="grid-row flex-wrap mp0 nft_machine_row mmb-4">
                             {#if !$device.mobile}
                                 <div class="grid-column align-items-center"><NFTType type={nft.nftType} /></div>
                             {/if}
-                            <div class="grid-column flex-2 align-items-center justify-content-center fs90 ps-sm-3 pt-sm-3 mor1 mfs110 mt-6">{nft.name}</div>
+                            <div class="grid-column flex-2 align-items-center justify-content-center fs90 mps-3 mpt-3 mor1 mfs110 mt-6">{nft.name}</div>
                             {#if $device.mobile}
                                 <div class="flex-break"></div>
                             {/if}
-                            <div class="grid-column align-items-center justify-content-center ps-sm-3 mfs80 pe-sm-1">
+                            <div class="grid-column align-items-center justify-content-center mps-3 mfs80 mpe-1">
                                 {#if $device.mobile}
                                     <span class="text-muted">Ownership: </span>
                                 {/if}
                                 {nft.ownershipPercent}%
                             </div>
-                            <div class="grid-column align-items-center justify-content-center mfs80 pe-sm-1">
+                            <div class="grid-column align-items-center justify-content-center mfs80 mpe-1">
                                  {#if $device.mobile}
                                     <span class="text-muted">QTY: </span>
                                 {/if}
@@ -221,7 +221,7 @@
                             {#if $device.mobile}
                                 <div class="flex-break"></div>
                             {/if}
-                            <div class="grid-column align-items-center nft_contract_btn ps-sm-3 pt-sm-3 p-r z3">
+                            <div class="grid-column align-items-center nft_contract_btn mps-3 mpt-3 p-r z3">
                                 <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => window.open(nft.legalAgreementPDF, "_blank")} />
                             </div>
 
@@ -277,7 +277,9 @@
                                     </div>
                                 {/if}
 
-                                <Button kind="default" size="sm" iconAlign="right" icon="{nfts[i].expand ? "arrow-up" : "arrow-down" }" text="{nfts[i].expand ? "Hide Mining Machines" : "Show Mining Machines"}" onClick={()=>expandAsset(i)} />
+                                <div class="mpx-3 mmb-3 w100">
+                                    <Button kind="default" size="sm" className="w100" iconAlign="right" icon="{nfts[i].expand ? "arrow-up" : "arrow-down" }" text="{nfts[i].expand ? "Hide Mining Machines" : "Show Mining Machines"}" onClick={()=>expandAsset(i)} />
+                                </div>
 
                             </div>
 
