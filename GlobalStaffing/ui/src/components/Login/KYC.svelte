@@ -219,6 +219,7 @@
 								on:select={()=>requestStates($KYCInterface.objects.kycDataNew.countryCode)} />
 						</div>
 						<div class="col-12">
+							{$KYCInterface.objects.kycDataNew.address1}
 							<Input id="kyc_address1" required label={_.GetLabel("Address 1")} size="lg" bind:value={$KYCInterface.objects.kycDataNew.address1} />
 						</div>
 

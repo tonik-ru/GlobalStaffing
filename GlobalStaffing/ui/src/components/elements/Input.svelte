@@ -67,6 +67,7 @@
         }
     });
     afterUpdate(()=> {
+        // if (value && value != ref.value) value = ref.value;
         if (hadErrorState) {
             hadErrorState = errorHandler();
         }
@@ -256,6 +257,10 @@
                 errorMessage = "Pin should be min 4 and max 6 digits of Numbers Only";
             }
         },300);
+    }
+
+    const handlePlacesUpdate = () => {
+        alert("asdsa")
     }
 
 </script>

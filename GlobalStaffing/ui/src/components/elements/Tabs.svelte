@@ -228,13 +228,13 @@
   /* .bbTabs.side > a > svg { position: absolute; top: 50%; left: 15px; transform: translate(0,-50%); -webkit-transform: translate(0,-50%); } */
   .bbTabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: none; border-width: 8px; margin-top: -8px; }
 
-  .h-primary:hover, .h-primary.active {
+  /* .h-primary:hover, .h-primary.active {
     background: #1c60d6 !important;
     color: white !important;
-  }
+  } */
 
   .bbTabs.side > a.active:after {
-    border-left-color: #1c60d6;
+    border-left-color: var(--bg-primary);
   }
 
   /* ACCORDION style */

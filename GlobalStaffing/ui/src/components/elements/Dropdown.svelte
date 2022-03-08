@@ -155,6 +155,7 @@
             placesData.address.city = ""
         };
         
+        let change = new Event('input');
         if (address_input) address_input.value = placesData.address.address1;
         if (postcodeInputID) postcodeInputID.value = placesData.address.postcode;
         if (stateSelectID) stateSelectID.dataset.selected = placesData.address.state;
@@ -163,6 +164,18 @@
         }
         
         if (cityInputID) cityInputID.value = placesData.address.city;
+
+        address_input.dispatchEvent(change);
+        setTimeout(() => {
+            let pc:any = document.querySelector(".pac-container")
+            address_input.blur();
+            pc.classList.add("dn-i");
+        },10)
+        postcodeInputID.dispatchEvent(change);
+        cityInputID.dispatchEvent(change);
+        
+        
+        
 
         console.log(placesData);
         

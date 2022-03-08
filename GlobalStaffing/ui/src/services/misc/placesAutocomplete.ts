@@ -15,7 +15,11 @@ const runPlacesAPI = async (element: HTMLElement, options = {}) => {
         }
         autocomplete = await new window["google"].maps.places.Autocomplete(element, options);
         let randomN = Math.floor(Math.random() * 10000);
-        window["google"].maps.event.addDomListener(element, 'focus', e => e.target.setAttribute('autocomplete', 'new-password'+randomN));
+        window["google"].maps.event.addDomListener(element, 'focus', e => {
+            e.target.setAttribute('autocomplete', 'new-password' + randomN);
+            let pc:any = document.querySelector(".pac-container")
+            pc.classList.remove("dn-i");
+        });
     }
     return autocomplete;
 }
@@ -78,9 +82,9 @@ const fillInAddress = (country) => {
 
             case "route": {
                 if (country == "us") {
-                    address.address1 = address.address1 + " " + component.short_name;
+                    address.address1 = address.address1 + " " + component.long_name;
                 } else {
-                    address.address1 = component.short_name + " " + address.address1;
+                    address.address1 = component.long_name + " " + address.address1;
                 }
 				break;
 			}
