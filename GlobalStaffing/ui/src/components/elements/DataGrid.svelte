@@ -135,7 +135,7 @@
     :global(.grid-row) {background: white; border-radius: var(--border-radius); padding:20px; box-shadow: var(--shadow-m); position:relative; display:flex;}
     :global(.grid-row:not(:last-of-type)) {margin-bottom: 10px;}
     :global(.grid-column.title) {order:1;}
-    :global(.grid-column:not(.title)) {order:2;}
+    :global(.grid-row >div:not(.title)) {order:2;}
     :global(.grid-column.action) {position:absolute; top:10px; right:10px;}
   }
 

@@ -176,14 +176,14 @@
     line-height: 16px;
     text-decoration: none !important; 
     font-weight: 600;}
-  .bbTab.active {border-color: var(--link-color);}
-  .bbTab:hover {border-color: var(--link-color);}
+  .bbTab.active, .bbTab:hover {color:var(--bg-primary-text) !important;}
 
   .bbTabs.full {width:100%;}
   .bbTabs.full .bbTab {width:100%; padding: 18px 20px; text-align: center; border:none!important; position:relative;}
+    .bbTabs.full .bbTab.active, .bbTabs.full .bbTab:hover {color:var(--text-color) !important;}
   .bbTabs.full .bbTab:after {content:""; width:100%; height:1px; background: var(--border-color); bottom:0px; left:0; z-index: 2; display:block; position:absolute;}
-  .bbTabs.full .bbTab:hover:after {height:3px; background: var(--link-hover-color); bottom:-1px;}
-  .bbTabs.full .bbTab.active:after {height:3px; background: var(--link-color); bottom:-1px;}
+  .bbTabs.full .bbTab:hover:after {height:3px; background: var(--bg-primary); bottom:-1px;}
+  .bbTabs.full .bbTab.active:after {height:3px; background: var(--bg-primary); bottom:-1px; }
 
   :global(.bbTab[disabled]) { opacity: 0.5; pointer-events: none; filter:grayscale(1)}
   

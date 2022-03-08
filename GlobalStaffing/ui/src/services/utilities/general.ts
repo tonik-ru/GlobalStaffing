@@ -36,7 +36,7 @@ export const debounce = (func, time = 100) => {
 
 const checkDevice = () => {
     let _DeviceMethods = get(device)
-    if (window.matchMedia("only screen and (max-width: 760px)").matches) {
+    if (window.matchMedia("only screen and (max-width: 767px)").matches) {
         if (!_DeviceMethods.mobile) {
             _DeviceMethods.change = true;
         } else {
