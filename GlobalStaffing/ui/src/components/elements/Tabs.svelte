@@ -222,11 +222,11 @@
   .bbTabs.side { padding-right:25px; display: table !important;}
   .bbTabs.side > a { display: block; position: relative; width: 100%; float: none; padding-left:38px; clear: both; border: none; font-size: 14px; border-radius: 5px; background: white; margin-bottom: 10px; box-shadow: 0px 3px 7px -3px rgb(8 21 64 / 12%); }
   .bbTabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color:none; border-width: 8px; margin-top: -8px; }
-  /* .bbTabs.side > a > svg { position: absolute; top: 50%; left: 10px; transform: translate(0,-50%); -webkit-transform: translate(0,-50%); } */
-  .bbTabs.sub { background: #F4F4F7; }
-
-  /* .bbTabs.side > a > svg { position: absolute; top: 50%; left: 15px; transform: translate(0,-50%); -webkit-transform: translate(0,-50%); } */
   .bbTabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: none; border-width: 8px; margin-top: -8px; }
+
+  .bbTabs.sub { background: #F4F4F7; }
+  .bbTabs.sub .bbTab { color:var(--text-color) !important; }
+  .bbTabs.sub .bbTab.active { color:var(--link-color) !important; }
 
   /* .h-primary:hover, .h-primary.active {
     background: #1c60d6 !important;
