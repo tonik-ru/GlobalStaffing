@@ -5,8 +5,10 @@ import { userLogoff } from '../../components/Login/services'
 import { isProduction } from './general'
 import { ModalCreate } from '../../components/modals/modalHandler'
 
+
 const storage = new Storage()
 const modal = new ModalCreate();
+
 
 function handleURL(actionName = '') {
     actionName =

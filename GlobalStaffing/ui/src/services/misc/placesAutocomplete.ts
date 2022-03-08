@@ -7,18 +7,21 @@ const loadPlacesLibrary = async () => {
 }
 
 var autocomplete;
-const runPlacesAPI = async (element: HTMLElement, options = {}) => {
+const runPlacesAPI = async (element: any, options = {}) => {
     if (!element) return autocomplete;
     if (window["google"]) {
         options = {
             fields:['address_component']
         }
-        autocomplete = await new window["google"].maps.places.Autocomplete(element, options);
+        if (!element.dataset.gac) {
+            autocomplete = await new window["google"].maps.places.Autocomplete(element, options);
+            element.dataset.gac = true;
+        }
         let randomN = Math.floor(Math.random() * 10000);
         window["google"].maps.event.addDomListener(element, 'focus', e => {
             e.target.setAttribute('autocomplete', 'new-password' + randomN);
-            let pc:any = document.querySelector(".pac-container")
-            pc.classList.remove("dn-i");
+            let pc: any = document.querySelector(".pac-container")
+            if (pc) pc.classList.remove("dn-i");
         });
     }
     return autocomplete;

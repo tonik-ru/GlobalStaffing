@@ -86,8 +86,6 @@
     };
     let initPlaces = undefined;
 
-
-
     if (disabled) required = false;
 
     /* variables used in items/options loop */
@@ -167,9 +165,9 @@
 
         address_input.dispatchEvent(change);
         setTimeout(() => {
-            let pc:any = document.querySelector(".pac-container")
+            let pc:any = document.querySelector(".pac-container");
             address_input.blur();
-            pc.classList.add("dn-i");
+            if (pc) pc.classList.add("dn-i");
         },10)
         postcodeInputID.dispatchEvent(change);
         cityInputID.dispatchEvent(change);
