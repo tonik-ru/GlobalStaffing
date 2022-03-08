@@ -1,11 +1,7 @@
 <script lang="ts">
 	import Accounts from './Accounts.svelte';
 	import Activity from './Activity.svelte';
-	import fetch from 'node-fetch-cache';
 
-	fetch('http://google.com')
-  .then(response => response.text())
-  .then(text => console.log(text));
 </script>
 
 
