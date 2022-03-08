@@ -944,7 +944,7 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 .grid_regular table thead th a:after, table.styled thead th a:after { width: 16px; height: 16px; background: url(/ui/public/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
 .grid_regular table th a:hover:after, table.styled th a:hover:after { opacity: 1; }
 .grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 9px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 16px; }
-.grid_regular table:not(.nostrip) tr:not(.tempTR):nth-child(2n) td, table.styled:not(.nostrip) tr:not(.tempTR):nth-child(2n) td { background: #fcfcfc; }
+/* .grid_regular table:not(.nostrip) tr:not(.tempTR):nth-child(2n) td, table.styled:not(.nostrip) tr:not(.tempTR):nth-child(2n) td { background: #fcfcfc; } */
 .grid_regular table tr:not(.tempTR):nth-child(2n) td table tr td, table.styled tr:not(.tempTR):nth-child(2n) td table tr td { background: none; }
 .grid_regular table tr td:first-of-type, table.styled tr td:first-of-type { padding-left: 20px; }
 .grid_regular table tr td:last-of-type, table.styled tr td:last-of-type, .grid_regular table tr td.action.noContext, table.styled tr td.action.noContext { padding-right: 20px; }

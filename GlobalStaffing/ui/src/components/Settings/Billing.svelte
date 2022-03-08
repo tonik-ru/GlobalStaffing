@@ -86,7 +86,7 @@
         <h3 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h3>
     </div>
 
-    <Table id='transactionHistory' clickAble onClickWeb={(e) => coreSettings.getTransactionFeeDetails(e) } mobileColumnsIndex="0,1,2,3">
+    <Table id='transactionHistory' clickAble onClickWeb={(e) => coreSettings.getTransactionFeeDetails(e) } clearStoreWeb={() => coreSettings.clearTransactionID() } mobileColumnsIndex="0,1,2,3">
       <thead>
         <tr>
           <th>Date</th>          
@@ -100,7 +100,7 @@
       {#if $SettingsInterface.data.transactions}
       <tbody>
         {#each $SettingsInterface.data.transactions as item,i}
-          <tr class="gridRow">
+          <tr class="gridRow clickable">
             <td>{FormatString.Date(item.createDate) }</td>
             <td id="transactionID">{item.transactionID}</td>
             <td>{item.type}</td>
@@ -108,6 +108,51 @@
             <td>{item.transAmount ? FormatString.Currency(item.transAmount) : '' }</td>
             <td>{formatFee(item.amount)}</td>
           </tr>
+		  <!-- {#if $SettingsInterface.data.singleTransaction && $SettingsInterface.data.transactionID == item.transactionID} -->
+			<tr class="tempWeb" class:dn={$SettingsInterface.data.transactionID != item.transactionID} >
+
+				<td colspan="6" class="bg-light">
+					<p class="fw-bold">Transaction Details </p>
+		
+					<table class='bg-white'>
+						<tr>
+							<td>Type</td>
+							<td>Cost</td>
+							<td>From</td>
+							<td>To</td>
+						</tr>
+						{#if $SettingsInterface.data.singleTransaction}
+							{#each $SettingsInterface.data.singleTransaction.fees as singleItem}
+								{#if ['Service Fee', 'Network Transfer'].includes(singleItem.Type)}
+									<tr class='grid_extra_line'>
+										<td>{singleItem.Type}</td>
+										<td>{singleItem.Cost}</td>
+										<td>{singleItem.From || '--'}</td>
+										<td>{singleItem.To || '--'}</td>
+									</tr>																																					
+								{/if}								
+							{/each}
+							<tr>
+								<!-- <td>{$SettingsInterface.data.transactionID}</td> -->
+							</tr>
+						{/if}
+					</table>
+			
+					<div class="row mt-2">
+					{#if $SettingsInterface.data.singleTransaction}
+						{#each $SettingsInterface.data.singleTransaction.fees as singleItem}
+							{#if !['Service Fee', 'Network Transfer'].includes(singleItem.Type)}
+							<div class="col-3">
+								<span>{singleItem.Type}</span> <br>
+								<span class="fw-bold">{singleItem.Cost}</span>
+							</div>
+							{/if}
+						{/each}
+					{/if}
+					</div>
+				</td>
+			</tr>
+			<!-- {/if} -->
 
         {/each}
       </tbody>

@@ -39,6 +39,8 @@
   export let mobileColumnsIndex = undefined;
   export let clickAble : boolean = false;
   export let onClickWeb:any = undefined;
+  export let clearStoreWeb:any = undefined;
+
   //mobileColumnsIndex is those column index show on mobile view
   
   if (mobileColumnsIndex && mobileColumnsIndex.indexOf(",") > -1) {
@@ -161,9 +163,7 @@
 	if(!clickAble || typeof onClickWeb != 'function') return; // not processing if clickAble is false
 
 	let target = event.target;
-    let tHeads = ref.querySelectorAll("thead th");
-    let colCount = tHeads.length;
-    
+
     if (target) {
         let mTable = target.closest("table");
         let parentTR = target.closest("tr");
@@ -183,6 +183,8 @@
 			// event.TRIndex = parentTRIndex
 			event.fullTR = parentTR;
 	        onClickWeb(event);
+		}else{
+			clearStoreWeb();
 		}
       // removing .toggled from untracked element
       mTable.querySelectorAll('tbody tr').forEach(element => {
@@ -194,13 +196,10 @@
       if (parentTR.classList.contains("gridRowToggled")) {
         parentTR.classList.remove("gridRowToggled");
         mTable.classList.remove('tbl_row_focused');
-        ref.querySelector(".tempWeb").remove();
       } else {
         if (parentTR.classList.contains("tempWeb")) return;
         
         if (ref.querySelector(".tempWeb")) {
-          ref.querySelector(".tempWeb").remove();
-
           if (ref.querySelector("tr.gridRowToggled")) {
             ref.querySelector("tr.gridRowToggled").classList.remove("gridRowToggled");
           }
@@ -208,13 +207,6 @@
         mTable.classList.add('tbl_row_focused');
         parentTR.classList.add("gridRowToggled");
         parentTR.classList.add("toggled"); // for change icon
-
-        let _table = "<table  class='collapsedFieldData'>"
-			_table += "<tr class='grid_extra_line'>";
-			_table += "<td><b>Transaction Details </b></td>";
-			_table += "</table>"
-			parentTR.insertAdjacentHTML("afterEnd", "<tr class='tempWeb'><td colspan='"+ colCount +"'>"+ _table +"</td></tr>")
-
       }
       
     }
@@ -286,5 +278,24 @@
   :global(table.mobileTable.mc-9 > thead > tr > th:nth-child(10), table.mobileTable.mc-9 > tbody > tr > td:nth-child(10)) {display:table-cell;}
   :global(table.mobileTable.mc-10 > thead > tr > th:nth-child(11), table.mobileTable.mc-10 > tbody > tr > td:nth-child(11)) {display:table-cell;}
   :global(table.mobileTable.mc-11 > thead > tr > th:nth-child(12), table.mobileTable.mc-11 > tbody > tr > td:nth-child(12)) {display:table-cell;}
+
+  :global(table> tbody > tr.clickable > td:last-child::after) { 
+    content: '';
+    display: inline-block;
+    background: url('/ui/public/content/icons/arrow-down.svg') no-repeat;
+    background-position: 0px 3px;
+    width: 13px;
+    height: 14px;
+    margin-left: 10px;
+  }
+  :global(table> tbody > tr.toggled.clickable > td:last-child::after) { 
+    content: '';
+    display: inline-block;
+    background: url('/ui/public/content/icons/arrow-up.svg') no-repeat;
+    background-position: 0px 3px;
+    width: 13px;
+    height: 14px;
+    margin-left: 10px;
+  }
 </style>
 
