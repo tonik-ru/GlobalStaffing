@@ -159,7 +159,7 @@
 
   const handleTableClickWeb = event => {
 	if(!clickAble || typeof onClickWeb != 'function') return; // not processing if clickAble is false
-	// here will send transaction id to onClickWeb
+
 	let target = event.target;
     let tHeads = ref.querySelectorAll("thead th");
     let colCount = tHeads.length;
@@ -167,21 +167,23 @@
     if (target) {
         let mTable = target.closest("table");
         let parentTR = target.closest("tr");
-        let parentTRIndex = undefined;
-        let allTR = mTable.querySelectorAll("tbody > tr");
-        let tData = parentTR.querySelectorAll('td');
+        // let parentTRIndex = undefined;
+        // let allTR = mTable.querySelectorAll("tbody > tr");
+        // let tData = parentTR.querySelectorAll('td');
 
-        for (let tr in allTR ) {
-            if (allTR[tr] == parentTR) {
-                parentTRIndex = tr;
-                break;
-            }
-        }
-
-        if (!parentTRIndex) return;
-        event.TRIndex = parentTRIndex
-        onClickWeb(event);
-
+        // for (let tr in allTR ) {
+        //     if (allTR[tr] == parentTR) {
+        //         parentTRIndex = tr;
+        //         break;
+        //     }
+        // }
+		// if (!parentTRIndex) return;
+		
+		if(!parentTR.classList.contains('toggled')){ // so its dont call api on closing the toggle
+			// event.TRIndex = parentTRIndex
+			event.fullTR = parentTR;
+	        onClickWeb(event);
+		}
       // removing .toggled from untracked element
       mTable.querySelectorAll('tbody tr').forEach(element => {
         if(element.classList.contains('toggled')){
