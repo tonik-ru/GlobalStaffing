@@ -173,11 +173,11 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftHarvestStatsHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftHarvestStatsHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.AdjustTransactionHandler))
@@ -340,7 +340,7 @@ Public Class Form1
         Dim X As New GlobalStaffing.Invoice
         X.items = New List(Of GlobalStaffing.InvoiceItem)
         X.items.Add(New GlobalStaffing.InvoiceItem With {.Item = "test item", .Description = "some desc", .Price = "10", .Qty = 1})
-        Dim filename As String = X.RenderPDF(R, "D:\Projects\GlobalStaffing\GlobalStaffing", True)
+        Dim filename As String = X.RenderPDF(R, "D:\Projects\GlobalStaffing\GlobalStaffing", Invoice.eRender.File)
     End Sub
 
     Private Async Sub Button3_Click(sender As Object, e As EventArgs) Handles Button3.Click

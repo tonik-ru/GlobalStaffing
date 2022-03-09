@@ -1304,13 +1304,9 @@ Public Class restTransactions
         If DS IsNot Nothing Then
             Dim inv As New Invoice
             If req.renderHTML Then
-                res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, False))
+                res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, Invoice.eRender.HTML))
             Else
-                Dim filename = inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, True)
-
-                Dim bytes = IO.File.ReadAllBytes(filename)
-                Dim output = Convert.ToBase64String(bytes)
-                res.Content = New StringContent(output)
+                res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, Invoice.eRender.Base64))
             End If
         Else
             res.Content = New StringContent("Recipt was not found.  ID: " & req.invoiceID)

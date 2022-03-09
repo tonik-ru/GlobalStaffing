@@ -137,10 +137,10 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
                             Return True
                         End If
-                    Case "transactionsgetinvoices", "requestinvoicepayment", "saveselectedinvoicepayment"
+                    Case "transactionsgetinvoices", "requestinvoicepayment", "saveselectedinvoicepayment", "gettransactions"
                         'transactions new - open permissions
                         Return True
-                    Case "transactionssaveinvoicev2", "gettransactions", "savetransaction", "getreciept", "savereceipt",
+                    Case "transactionssaveinvoicev2", "savetransaction", "getreciept", "savereceipt",
                          "tasktransferstatus", "saveqbostatus"
                         'transactions new
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then

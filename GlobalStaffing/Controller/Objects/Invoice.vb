@@ -72,7 +72,7 @@ Public Class Invoice
 
     End Function
 
-    Public Function RenderPDF(R As DataRow, WebFolder As String, RenderFile As Boolean) As String
+    Public Function RenderPDF(R As DataRow, WebFolder As String, Output As eRender) As Object
 
         Dim InvoiceRaw As String
         Dim ItemRaw As String
@@ -83,12 +83,12 @@ Public Class Invoice
         Dim customerR As DataRow = R.GetParentRow("Customers")
 
 
-        Me.ExchangeFee = R("exchangeFee")
-        Me.NetworkFee = R("networkFee")
-        Me.Discount = R("discount")
-        Me.Shipping = R("shipping")
-        Me.Tax = R("tax")
-        Me.Items = New List(Of InvoiceItem)
+        Me.exchangeFee = R("exchangeFee")
+        Me.networkFee = R("networkFee")
+        Me.discount = R("discount")
+        Me.shipping = R("shipping")
+        Me.tax = R("tax")
+        Me.items = New List(Of InvoiceItem)
 
         For Each rItem As DataRow In R.GetChildRows("Items")
             Dim item As New InvoiceItem
@@ -98,7 +98,7 @@ Public Class Invoice
             'item.Description = rItem("note")
             item.Price = rItem("amountFiat")
 
-            Me.Items.Add(item)
+            Me.items.Add(item)
         Next
 
 
@@ -118,8 +118,8 @@ Public Class Invoice
 
 
         Dim fields As String = ""
-        For itemCount As Integer = 1 To Me.Items.Count
-            Dim item As InvoiceItem = Me.Items(itemCount - 1)
+        For itemCount As Integer = 1 To Me.items.Count
+            Dim item As InvoiceItem = Me.items(itemCount - 1)
             Dim field As String = ItemRaw.Replace("~itemName~", item.Item) _
                 .Replace("~itemPrice~", If(item.Price > 0, Math.Floor(item.Price * 100) / 100, "")) _
                 .Replace("~itemQty~", If(item.Qty > 0, item.Qty, "1")) _
@@ -144,23 +144,43 @@ Public Class Invoice
             .Replace("~items~", fields) _
             .Replace("~disclaimer~", "")
 
-
-        If RenderFile Then
-            If IO.Directory.Exists(WebFolder & "\Temp\") = False Then
-                IO.Directory.CreateDirectory(WebFolder & "\Temp\")
-            End If
-            Dim OutputFilename As String = WebFolder & "\Temp\" & Guid.NewGuid.ToString & ".pdf"
-
-            Dim obj As ExpertPdf.HtmlToPdf.PdfConverter = New ExpertPdf.HtmlToPdf.PdfConverter
-            obj.AvoidTextBreak = True
-            obj.NavigationTimeout = 120
-            obj.SavePdfFromHtmlStringToFile(html, OutputFilename)
-            'obj.SavePdfFromUrlToFile(GlobalSettings.GeneralSettings.TempPath & filename, GlobalSettings.GeneralSettings.TempPath & pdfFile)
-            Return OutputFilename
-        Else
+        If Output = eRender.HTML Then
             Return html
-        End If
+        ElseIf Output = eRender.None Then
+            Throw New gsException("Output not supported")
+        Else
+            Dim theme = SessionBasket.CurrentTheme("")
+            Dim themePath = theme.ThemePath
 
+            Dim headerHTML As String = ""
+            Dim footerHTML As String = ""
+            If IO.File.Exists(themePath & "\pdf\header.htm") Then
+                headerHTML = IO.File.ReadAllText(themePath & "\pdf\header.htm").Replace("~path~", "file:///" & themePath.Replace("\", "/") & "/pdf/")
+            End If
+            If IO.File.Exists(themePath & "\pdf\footer.htm") Then
+                footerHTML = IO.File.ReadAllText(themePath & "\pdf\footer.htm").Replace("~path~", "file:///" & themePath.Replace("\", "/") & "/pdf/")
+            End If
+
+            Dim raw = PDFGenerator.Generate(html, headerHTML, footerHTML, False)
+
+            Select Case Output
+                Case eRender.Bytes
+                    Return raw
+                Case eRender.Base64
+                    Return Convert.ToBase64String(raw)
+                Case eRender.File
+                    Dim fileName = System.IO.Path.GetTempPath() + Guid.NewGuid().ToString() + ".pdf"
+                    IO.File.WriteAllBytes(fileName, raw)
+                    Return fileName
+            End Select
+        End If
     End Function
 
+    Public Enum eRender
+        None = 0
+        HTML = 1
+        File = 2
+        Bytes = 3
+        Base64 = 4
+    End Enum
 End Class

@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -61,6 +58,9 @@
     </Reference>
     <Reference Include="ephtmltopdf">
       <HintPath>..\dependancy\ephtmltopdf.dll</HintPath>
+    </Reference>
+    <Reference Include="evohtmltopdf">
+      <HintPath>..\dependancy\evohtmltopdf.dll</HintPath>
     </Reference>
     <Reference Include="Google.Authenticator, Version=1.2.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\GoogleAuthenticator.1.2.1\lib\net45\Google.Authenticator.dll</HintPath>
@@ -266,6 +266,10 @@
     <Content Include="ui\ionic\src\assets\imgs\lock.png" />
     <Content Include="ui\ionic\src\assets\imgs\svelte_ionic_cap.png" />
     <Content Include="ui\ionic\src\assets\svelte_ionic_cap.png" />
+    <Content Include="ui\public\ContentTheme\1\pdf\header.htm" />
+    <Content Include="ui\public\ContentTheme\1\pdf\header.png" />
+    <Content Include="ui\public\ContentTheme\5\pdf\header.htm" />
+    <Content Include="ui\public\ContentTheme\5\pdf\header.png" />
     <Content Include="ui\public\index.html" />
     <Content Include="ui\public\tippy.js" />
     <Content Include="ui\public\ContentTheme\1\altStyle-1.jpg" />
@@ -1182,6 +1186,7 @@
     <Compile Include="Controller\Notifications.vb" />
     <Compile Include="Controller\Objects\Address.vb" />
     <Compile Include="Controller\Objects\NFTMapping.vb" />
+    <Compile Include="Controller\Objects\PDFGenerator.vb" />
     <Compile Include="Controller\Objects\ReCaptchaClassGS.vb" />
     <Compile Include="Controller\Objects\ReserveConversionAmount.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />

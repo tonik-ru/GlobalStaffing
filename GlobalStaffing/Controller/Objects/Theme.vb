@@ -53,12 +53,8 @@ Public Class Theme
             Privacy = "not available"
         End If
 
-        Dim themePath As String
-        If Web.HttpContext.Current IsNot Nothing Then
-            themePath = HttpContext.Current.Server.MapPath("/ui/public/contentTheme/" & Me.ID)
-        Else
-            themePath = ConfigurationManager.AppSettings.Item("websitePath") & "/ui/public/contentTheme/" & Me.ID
-        End If
+        Dim themePath = Me.ThemePath
+
 
         Dim settingsFile = themePath & "/header.txt"
         If IO.File.Exists(settingsFile) Then
@@ -87,6 +83,13 @@ Public Class Theme
         End If
     End Function
 
+    Public Function ThemePath() As String
+        If Web.HttpContext.Current IsNot Nothing Then
+            ThemePath = HttpContext.Current.Server.MapPath("/ui/public/contentTheme/" & Me.ID)
+        Else
+            ThemePath = ConfigurationManager.AppSettings.Item("websitePath") & "/ui/public/contentTheme/" & Me.ID
+        End If
+    End Function
 
     Public Function SendSMS(MobileNumber As String, Text As String) As String
         Try

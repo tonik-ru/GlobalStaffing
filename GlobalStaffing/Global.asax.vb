@@ -232,7 +232,7 @@ Public Class Global_asax
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
-                                        SessionBasket.WaitingURL = Request.Url.AbsolutePath
+                                        SessionBasket.WaitingURL = ""
                                         Response.Redirect("~/Login?permission=0", True)
                                     End If
                                     Exit Sub
@@ -245,7 +245,7 @@ Public Class Global_asax
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
-                                        SessionBasket.WaitingURL = Request.Url.AbsolutePath
+                                        SessionBasket.WaitingURL = ""
                                         Response.Redirect("~/Login?permission=0", True)
                                     End If
                                     Exit Sub
@@ -258,7 +258,7 @@ Public Class Global_asax
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
-                                        SessionBasket.WaitingURL = Request.Url.AbsolutePath
+                                        SessionBasket.WaitingURL = ""
                                         Response.Redirect("~/Login?permission=0", True)
                                     End If
                                     Exit Sub
@@ -271,7 +271,7 @@ Public Class Global_asax
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
-                                        SessionBasket.WaitingURL = Request.Url.AbsolutePath
+                                        SessionBasket.WaitingURL = ""
                                         Response.Redirect("~/Login?permission=0", True)
                                     End If
                                     Exit Sub
@@ -284,7 +284,7 @@ Public Class Global_asax
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
-                                        SessionBasket.WaitingURL = Request.Url.AbsolutePath
+                                        SessionBasket.WaitingURL = ""
                                         Response.Redirect("~/Login?permission=0", True)
                                     End If
                                     Exit Sub
@@ -297,7 +297,7 @@ Public Class Global_asax
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
-                                        SessionBasket.WaitingURL = Request.Url.AbsolutePath
+                                        SessionBasket.WaitingURL = ""
                                         Response.Redirect("~/Login?permission=0", True)
                                     End If
                                     Exit Sub
@@ -310,7 +310,7 @@ Public Class Global_asax
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
-                                        SessionBasket.WaitingURL = Request.Url.AbsolutePath
+                                        SessionBasket.WaitingURL = ""
                                         Response.Redirect("~/Login?permission=0", True)
                                     End If
                                     Exit Sub
@@ -323,7 +323,7 @@ Public Class Global_asax
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
-                                        SessionBasket.WaitingURL = Request.Url.AbsolutePath
+                                        SessionBasket.WaitingURL = ""
                                         Response.Redirect("~/Login?permission=0", True)
                                     End If
                                     Exit Sub
