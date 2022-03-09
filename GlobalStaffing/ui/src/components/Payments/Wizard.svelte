@@ -67,7 +67,7 @@
 				<Wallets accounts={$PaymentsInterface.objects.accounts} hideZeroAccounts label="From"/>
 			</div>
 			<div class="col-12">
-				<Wallets accounts={$PaymentsInterface.objects.accounts} label="To"/>
+				<Wallets placeholder="Select Destination Wallet" accounts={$PaymentsInterface.objects.accounts} label="To"/>
 			</div>
 		{/if}
 

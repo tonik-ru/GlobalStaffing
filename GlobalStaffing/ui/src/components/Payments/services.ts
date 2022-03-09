@@ -67,7 +67,7 @@ export class Payments {
     let pAccounts = [];
 
     for (let a of _accounts.accounts) {
-      if (a.isTransferAllowed && !a.nftStore) {
+      if (a.isTransferAllowed && !a.nftStore && a.typeAccount != "apiconnector") {
         pAccounts.push(a);
       }
     }
