@@ -660,7 +660,7 @@
         <span class="muted-light">+{selectedItem["phoneCode"]}</span>
       {/if}
 
-      {#if accounts.length > 0 && selectedIndex != undefined &&  accounts[selectedIndex].coins[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}}
+      {#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex].coins[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
         <div class="d-flex flex-column ms-auto align-items-end justify-content-center">
           <span class="text-muted fs90 t-6 lh-1">
             {FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
