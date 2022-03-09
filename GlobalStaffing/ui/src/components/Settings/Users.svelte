@@ -21,7 +21,7 @@
     'Transactions',
     'Users',
     'Deposits',
-    'Invoices'
+    // 'Invoices'
   ];
   
   onMount(async() => {

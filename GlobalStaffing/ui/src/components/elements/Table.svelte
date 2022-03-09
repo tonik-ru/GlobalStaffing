@@ -161,26 +161,13 @@
 
   const handleTableClickWeb = event => {
 	if(!clickable || typeof onClickWeb != 'function') return; // not processing if clickable is false
-
 	let target = event.target;
 
     if (target) {
         let mTable = target.closest("table");
         let parentTR = target.closest("tr");
-        // let parentTRIndex = undefined;
-        // let allTR = mTable.querySelectorAll("tbody > tr");
-        // let tData = parentTR.querySelectorAll('td');
-
-        // for (let tr in allTR ) {
-        //     if (allTR[tr] == parentTR) {
-        //         parentTRIndex = tr;
-        //         break;
-        //     }
-        // }
-		// if (!parentTRIndex) return;
 		
 		if(!parentTR.classList.contains('toggled')){ // so its dont call api on closing the toggle
-			// event.TRIndex = parentTRIndex
 			event.fullTR = parentTR;
 	        onClickWeb(event);
 		}else{
