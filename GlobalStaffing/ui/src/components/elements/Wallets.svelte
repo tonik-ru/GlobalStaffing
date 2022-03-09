@@ -35,7 +35,7 @@
 </script>
 
 {#if $accounts && $availableAssets}
-  <Dropdown search accounts={$accounts.accounts} availableAssets={$availableAssets} {...$$restProps} />
+  <Dropdown size="lg" search accounts={$accounts.accounts} availableAssets={$availableAssets} {...$$restProps} />
 {/if}
 
 <style>

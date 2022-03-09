@@ -274,10 +274,11 @@ export class Transactions {
     }
 
     getReceipt = async (id) => {
-        const request = await fetch.POSTJSONSILENT("GetReciept", {invoiceID:id });
+        const request = await fetch.POSTJSONSILENT("GetReciept", {invoiceID:id, renderHTML: false });
         if (request.ok) {
             let invoice = await request.json();
             console.log(invoice);
+            window.open("data:application/pdf;base64," + invoice);
             
         }
     }
