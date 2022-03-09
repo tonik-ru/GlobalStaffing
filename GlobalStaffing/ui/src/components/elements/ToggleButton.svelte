@@ -52,13 +52,13 @@
       let navBG = ref.querySelector(".nav_active_bg");
       let tab_active = ref.querySelector(".bbTB_b.active");
       if (!navBG && !tab_active) return;
-      let ta_w = tab_active.clientWidth;
-      let ta_h = tab_active.clientHeight;
+      let ta_w = tab_active.offsetWidth;
+      let ta_h = tab_active.offsetHeight;
       let ta_pos_t = tab_active.offsetTop;
       let ta_pos_l = tab_active.offsetLeft;
       
       navBG.style.width = ta_w + "px";
-      navBG.style.height = ta_h + "px";
+      navBG.style.height = ta_h  + "px";
       navBG.style.top = ta_pos_t + "px";
       navBG.style.left = ta_pos_l + "px";
     }, 50);
