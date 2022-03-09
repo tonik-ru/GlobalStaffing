@@ -643,7 +643,7 @@
     {#if selectedItem}
     <span class="d-flex gap-2 flex-row justify-content-start align-items-center {elementClass}" on:click="{({ target }) => {ddClickOpen(target)}}">
 
-      {#if accounts.length > 0 && selectedIndex && selectedIndex > -1}
+      {#if accounts.length > 0 && selectedIndex != undefined}
         <SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
       {/if}
 
@@ -660,7 +660,7 @@
         <span class="muted-light">+{selectedItem["phoneCode"]}</span>
       {/if}
 
-      {#if accounts.length > 0 && selectedIndex && selectedIndex > -1}
+      {#if accounts.length > 0 && selectedIndex != undefined}
         <div class="d-flex flex-column ms-auto align-items-end justify-content-center">
           <span class="text-muted fs90 t-6 lh-1">
             {FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
@@ -718,11 +718,11 @@
               {/if}
             </span>
             <div class="d-flex flex-row gap-2 align-items-center">
-              <span class="text-muted fs80 t-6">
+              <span class="text-muted fs90 t-6">
               {FormatString.Currency(accounts[i].coins[0].balanceFiat)}
               </span>
-              <span class="text-muted fs80">
-              <SvgIcon fiatAmountHide size={14} coinCode={accounts[i].coins[0].coinCode} coinAmount={accounts[i].coins[0].balanceCoin} />
+              <span class="text-muted fs100">
+              <SvgIcon fiatAmountHide size={16} coinCode={accounts[i].coins[0].coinCode} coinAmount={accounts[i].coins[0].balanceCoin} />
               </span>
             </div>
           </span>
@@ -756,6 +756,7 @@
   .gs_cmw.search {padding-top:0px;}
   .bbDD {width:100%;}
   .gsContextMenu[data-dropdown] .gs_cmw {min-width:100% !important;}
+  .gsContextMenu[data-dropdown].bordered .gs_cmw {padding:0;}
   .gsContextMenu[data-dropdown].bordered .gs_cm_item {border-bottom: 1px solid var(--border-color);}
   .gsContextMenu[data-dropdown].bordered .gs_cm_item:first-of-type {border-top: 1px solid var(--border-color);}
   .gsContextMenu[data-dropdown].bordered .gs_cm_item:last-of-type {border-bottom: none;}

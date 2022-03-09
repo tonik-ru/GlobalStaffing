@@ -64,7 +64,15 @@ export class Payments {
 
   getAccounts = () => {
     const _accounts = get(accounts);
-    return _accounts;
+    let pAccounts = [];
+
+    for (let a of _accounts.accounts) {
+      if (a.isTransferAllowed && !a.nftStore) {
+        pAccounts.push(a);
+      }
+    }
+
+    return pAccounts;
   }
 
   handleType = () => {

@@ -28,7 +28,7 @@
 	title=""
 	width="600"
 	kind="crystal"
-	actionText="Pay"
+	actionText="{$PaymentsInterface.ui.wizardType == 0 ? "Tranfer" : "Pay"}"
 	disabledAction
 	centerAlign={false}
 	on:submit={()=>payments.pay()}
@@ -64,8 +64,10 @@
 
 		{#if $PaymentsInterface.ui.wizardType == 0}
 			<div class="col-12">
-				<!-- <Dropdown coins items={$PaymentsInterface.objects.availableAssets} /> -->
-				<Wallets label="From"/>
+				<Wallets accounts={$PaymentsInterface.objects.accounts} hideZeroAccounts label="From"/>
+			</div>
+			<div class="col-12">
+				<Wallets accounts={$PaymentsInterface.objects.accounts} label="To"/>
 			</div>
 		{/if}
 
