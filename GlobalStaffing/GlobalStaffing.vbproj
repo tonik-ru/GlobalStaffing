@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -335,76 +338,76 @@
     <Content Include="ui\public\ContentTheme\2\terms.htm" />
     <Content Include="ui\public\ContentTheme\2\webapp-theme.css" />
     <Content Include="ui\public\ContentTheme\2\webapp_low-theme.css" />
-    <Content Include="ui\public\ContentTheme\3\altStyle-1.jpg" />
-    <Content Include="ui\public\ContentTheme\3\favicon\android-icon-144x144.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\android-icon-192x192.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\android-icon-36x36.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\android-icon-48x48.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\android-icon-72x72.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\android-icon-96x96.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-114x114.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-120x120.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-144x144.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-152x152.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-180x180.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-57x57.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-60x60.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-72x72.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-76x76.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon-precomposed.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\apple-icon.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\browserconfig.xml" />
-    <Content Include="ui\public\ContentTheme\3\favicon\favicon-16x16.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\favicon-32x32.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\favicon-96x96.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\favicon.ico" />
-    <Content Include="ui\public\ContentTheme\3\favicon\ms-icon-144x144.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\ms-icon-150x150.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\ms-icon-310x310.png" />
-    <Content Include="ui\public\ContentTheme\3\favicon\ms-icon-70x70.png" />
-    <Content Include="ui\public\ContentTheme\3\header.txt" />
-    <Content Include="ui\public\ContentTheme\3\logo-icon.svg" />
-    <Content Include="ui\public\ContentTheme\3\logo-white.png" />
-    <Content Include="ui\public\ContentTheme\3\logo.png" />
-    <Content Include="ui\public\ContentTheme\3\privacy.htm" />
-    <Content Include="ui\public\ContentTheme\3\terms.htm" />
-    <Content Include="ui\public\ContentTheme\3\webapp-theme.css" />
-    <Content Include="ui\public\ContentTheme\3\webapp_low-theme.css" />
-    <Content Include="ui\public\ContentTheme\4\altStyle-1.jpg" />
-    <Content Include="ui\public\ContentTheme\4\favicon\android-icon-144x144.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\android-icon-192x192.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\android-icon-36x36.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\android-icon-48x48.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\android-icon-72x72.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\android-icon-96x96.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-114x114.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-120x120.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-144x144.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-152x152.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-180x180.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-57x57.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-60x60.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-72x72.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-76x76.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon-precomposed.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\apple-icon.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\browserconfig.xml" />
-    <Content Include="ui\public\ContentTheme\4\favicon\favicon-16x16.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\favicon-32x32.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\favicon-96x96.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\favicon.ico" />
-    <Content Include="ui\public\ContentTheme\4\favicon\ms-icon-144x144.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\ms-icon-150x150.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\ms-icon-310x310.png" />
-    <Content Include="ui\public\ContentTheme\4\favicon\ms-icon-70x70.png" />
-    <Content Include="ui\public\ContentTheme\4\header.txt" />
-    <Content Include="ui\public\ContentTheme\4\logo-icon.svg" />
-    <Content Include="ui\public\ContentTheme\4\logo-white.png" />
-    <Content Include="ui\public\ContentTheme\4\logo.png" />
-    <Content Include="ui\public\ContentTheme\4\privacy.htm" />
-    <Content Include="ui\public\ContentTheme\4\terms.htm" />
-    <Content Include="ui\public\ContentTheme\4\webapp-theme.css" />
-    <Content Include="ui\public\ContentTheme\4\webapp_low-theme.css" />
+    <Content Include="ui\public\ContentTheme\Archive\3\altStyle-1.jpg" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\android-icon-144x144.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\android-icon-192x192.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\android-icon-36x36.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\android-icon-48x48.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\android-icon-72x72.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\android-icon-96x96.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-114x114.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-120x120.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-144x144.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-152x152.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-180x180.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-57x57.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-60x60.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-72x72.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-76x76.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon-precomposed.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\apple-icon.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\browserconfig.xml" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\favicon-16x16.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\favicon-32x32.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\favicon-96x96.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\favicon.ico" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\ms-icon-144x144.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\ms-icon-150x150.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\ms-icon-310x310.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\ms-icon-70x70.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\header.txt" />
+    <Content Include="ui\public\ContentTheme\Archive\3\logo-icon.svg" />
+    <Content Include="ui\public\ContentTheme\Archive\3\logo-white.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\logo.png" />
+    <Content Include="ui\public\ContentTheme\Archive\3\privacy.htm" />
+    <Content Include="ui\public\ContentTheme\Archive\3\terms.htm" />
+    <Content Include="ui\public\ContentTheme\Archive\3\webapp-theme.css" />
+    <Content Include="ui\public\ContentTheme\Archive\3\webapp_low-theme.css" />
+    <Content Include="ui\public\ContentTheme\Archive\4\altStyle-1.jpg" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\android-icon-144x144.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\android-icon-192x192.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\android-icon-36x36.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\android-icon-48x48.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\android-icon-72x72.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\android-icon-96x96.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-114x114.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-120x120.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-144x144.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-152x152.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-180x180.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-57x57.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-60x60.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-72x72.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-76x76.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon-precomposed.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\apple-icon.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\browserconfig.xml" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\favicon-16x16.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\favicon-32x32.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\favicon-96x96.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\favicon.ico" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\ms-icon-144x144.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\ms-icon-150x150.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\ms-icon-310x310.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\ms-icon-70x70.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\header.txt" />
+    <Content Include="ui\public\ContentTheme\Archive\4\logo-icon.svg" />
+    <Content Include="ui\public\ContentTheme\Archive\4\logo-white.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\logo.png" />
+    <Content Include="ui\public\ContentTheme\Archive\4\privacy.htm" />
+    <Content Include="ui\public\ContentTheme\Archive\4\terms.htm" />
+    <Content Include="ui\public\ContentTheme\Archive\4\webapp-theme.css" />
+    <Content Include="ui\public\ContentTheme\Archive\4\webapp_low-theme.css" />
     <Content Include="ui\public\ContentTheme\5\altStyle-1.jpg" />
     <Content Include="ui\public\ContentTheme\5\favicon\android-icon-144x144.png" />
     <Content Include="ui\public\ContentTheme\5\favicon\android-icon-192x192.png" />
@@ -878,8 +881,8 @@
     <Content Include="Scripts\growl\img\warning.png" />
     <Content Include="ui\public\ContentTheme\2\favicon\manifest.json" />
     <Content Include="ui\public\ContentTheme\1\favicon\manifest.json" />
-    <Content Include="ui\public\ContentTheme\3\favicon\manifest.json" />
-    <Content Include="ui\public\ContentTheme\4\favicon\manifest.json" />
+    <Content Include="ui\public\ContentTheme\Archive\3\favicon\manifest.json" />
+    <Content Include="ui\public\ContentTheme\Archive\4\favicon\manifest.json" />
     <Content Include="ui\public\ContentTheme\5\favicon\manifest.json" />
     <Content Include="mergeResource.ashx" />
     <Content Include="ui\public\ContentTheme\Archive\circle\favicon\manifest.json" />
