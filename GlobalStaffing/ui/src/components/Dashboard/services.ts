@@ -274,7 +274,7 @@ export class Transactions {
     }
 
     getReceipt = async (id) => {
-        const request = await fetch.POSTJSONSILENT("GetReciept", {invoiceID:id, renderHTML: false });
+        const request = await fetch.POSTJSON("GetReciept", {invoiceID:id, renderHTML: false });
         if (request.ok) {
             let invoice = await request.text();
             var byteCharacters = atob(invoice);
