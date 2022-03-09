@@ -1653,6 +1653,7 @@
     <Content Include="ui\ionic\src\pages\accounts.svelte" />
     <Content Include="ui\ionic\src\pages\invoices.svelte" />
     <Content Include="ui\ionic\src\pages\users.svelte" />
+    <Content Include="ui\src\components\elements\Wallets.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

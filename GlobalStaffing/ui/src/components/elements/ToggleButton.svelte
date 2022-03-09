@@ -21,6 +21,8 @@
   export let pill = undefined;
   export let nav = undefined;
   export let coins = false;
+  export let iconPosition: string = "" //left
+  export let iconSize: number = 22
   let itemTextKey = "text"
   let itemValueKey = "value";
 
@@ -46,10 +48,20 @@
   let currentItems:any = [];
 
   const navBGSet = () => {
-    let navBG = ref.querySelector(".nav_active_bg");
-    let tab_active = ref.querySelector(".bbTB_b.active");
-    
-    debugger
+    setTimeout(()=> {
+      let navBG = ref.querySelector(".nav_active_bg");
+      let tab_active = ref.querySelector(".bbTB_b.active");
+      if (!navBG && !tab_active) return;
+      let ta_w = tab_active.clientWidth;
+      let ta_h = tab_active.clientHeight;
+      let ta_pos_t = tab_active.offsetTop;
+      let ta_pos_l = tab_active.offsetLeft;
+      
+      navBG.style.width = ta_w + "px";
+      navBG.style.height = ta_h + "px";
+      navBG.style.top = ta_pos_t + "px";
+      navBG.style.left = ta_pos_l + "px";
+    }, 50);
   }
 
   const fastCompare = (a,b) => {
@@ -91,7 +103,10 @@
   }
 
   const initSelect = () => {
-    if ((selectedValue || selectedValue == 0) && prevValue == selectedValue) return;
+    if ((selectedValue || selectedValue == 0) && prevValue == selectedValue) {
+      navBGSet();
+      return;
+    }
 
     for (let item of items) {
       if (item.selected) {
@@ -110,8 +125,8 @@
     if (selectedValue || selectedValue == 0) {
       prevValue = selectedValue;
       dispatch("select");
-      navBGSet();
     }
+    navBGSet();
   }
 
   const runItemsConstructor = () => {
@@ -151,22 +166,23 @@
       <Label text={label}/>
     {/if}
     <div
-      class="bbTB_w d-flex flex-row gap-1 ns {nav ? "p-2 br-100" : ""} {componentClass}"
+      class="bbTB_w d-flex flex-row gap-1 ns {nav ? "br-100" : ""} {componentClass}"
       aria-required={required || undefined}
       aria-checked={ checked }
       {...$$restProps}>
         {#each items as item,i}
           {#if item[itemValueKey] || item[itemValueKey] == 0}
             <span
-              class="bbTB_b c-p d-flex flex-column align-items-center justify-content-center lh-1 {spread ? "flex-grow-1 basis-0" : ""} {size} {buttonClass}"
-              class:active={selectedValue == item[itemValueKey]} class:icon={item.icon}
+              class="bbTB_b c-p d-flex {iconPosition == "left" ? "flex-row gap-2" : "flex-column"} align-items-center justify-content-center lh-1 {spread ? "flex-grow-1 basis-0" : ""} {size} {buttonClass}"
+              class:active={selectedValue == item[itemValueKey]}
+              class:icon={item.icon}
               class:pill={pill}
               class:disabled={item.disabled}
               class:ni={item.disabled}
               on:click={()=>handleSelect(item[itemValueKey])}
               >
                 {#if item.icon && !coins}
-                  <SvgIcon icon={item.icon} size={item.size ? item.size : 22} className="mb-2" />
+                  <SvgIcon icon={item.icon} size={item.size ? item.size : iconSize} className="{iconPosition == "left" ? "" : "mb-2"}" />
                 {/if}
                 {#if coins}
                   <SvgIcon coinCode={item[itemValueKey]} size={14} />
@@ -183,6 +199,10 @@
   </div>
 {/if}
 
+<svelte:window
+    on:resize={nav ? ()=>navBGSet() : undefined}
+/>
+
 <style>
 
   .bbTB_b {padding:12px; font-size:13px; font-weight: 600; border-radius: var(--border-radius); background: var(--bg-white); border:1px solid var(--bg-primary); color:var(--text-color);}
@@ -193,8 +213,12 @@
   .bbTB_b.active { background: var(--bg-primary); border:1px solid var(--bg-primary); color:var(--bg-primary-text);}
 
   .bbToggleButton.nav {display:table; width:auto; position:relative;}
-  .bbToggleButton.nav .bbTB_w {background: var(--bg-default);}
-  .bbToggleButton.nav .bbTB_b {background: transparent !important; color:var(--text-color); border-color:transparent; padding-left:20px; padding-right: 20px; z-index:2;}
-  .nav_active_bg {background: var(--bg-white); display:block; width:100px; height:20px; border-radius: 25px; position:absolute; top:0; left:0; z-index:1;}
+  .bbToggleButton.nav .bbTB_w {background: var(--bg-default); padding:6px; overflow:hidden;}
+  .bbToggleButton.nav .bbTB_b {background: transparent !important; color:var(--text-muted); border-color:transparent; padding-left:20px; padding-right: 20px; z-index:2; white-space: nowrap;}
+  .bbToggleButton.nav .bbTB_b:not(.active):hover {color:var(--text-color);}
+  .bbToggleButton.nav .bbTB_b.active {color:var(--text-color);}
+  :global(.bbToggleButton.nav .bbTB_b svg) {transition:all 0.15s ease;}
+  :global(.bbToggleButton.nav .bbTB_b.active svg) {fill:var(--bg-primary);}
+  .nav_active_bg {background: var(--bg-white); box-shadow: var(--shadow-menu); display:block; width:100px; height:20px; border-radius: 25px; position:absolute; top:0; left:0; z-index:1; transition:left 0.2s ease, width 0.15s ease;}
 
 </style>

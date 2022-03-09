@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { onDestroy } from "svelte";
-	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip, Button, ModalHandler} from "../../services/elements";
+	import { onDestroy, onMount } from "svelte";
+	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip, Button, ModalHandler, Wallets} from "../../services/elements";
 	import {accountInformation, publicTokens} from '../../services/utilities/stores';
 	import {Payments,PaymentsInterface} from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte'
@@ -11,6 +11,10 @@
 	const payments = new Payments;
 
 	let revealAdvanced = false;
+
+	onMount(async ()=> {
+		payments.init();
+	});
 
 	onDestroy(async ()=> {
 		payments.resetWizard();
@@ -46,12 +50,24 @@
 			<ToggleButton
 				pill
 				nav
-				items={[{text:"Transfer Between Wallets", value:0},{text:"Pay Someone", value:1}]}
+				className="AlignCenter"
+				iconPosition="left"
+				iconSize={18}
+				items={[
+					{text:"Transfer Between Wallets", value:0, icon: "exchange"},
+					{text:"Pay Someone", value:1, icon:"bolt"}
+					]}
 				bind:selectedValue={$PaymentsInterface.ui.wizardType}
-				on:select={()=>payments.handleTitle()}
+				on:select={()=>payments.handleType()}
 				/>
 		</div>
 
+		{#if $PaymentsInterface.ui.wizardType == 0}
+			<div class="col-12">
+				<!-- <Dropdown coins items={$PaymentsInterface.objects.availableAssets} /> -->
+				<Wallets label="From"/>
+			</div>
+		{/if}
 
 	</div>
 </svelte:component>

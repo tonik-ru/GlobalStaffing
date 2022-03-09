@@ -120,3 +120,7 @@
     {/if}
   </div>
 </div>
+
+<style>
+  :global(.gs_cmw #recSearchA.form-control) {background:var(--bg-default); border-radius: 25px;}
+</style>

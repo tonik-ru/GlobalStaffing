@@ -20,11 +20,15 @@ export let showCoinCode = coinCode != "" ? true : false // will show coin code t
 export let text : string = "";
 export let fill : string = "";
 export let fiatAmountHide = undefined // hide fiat amount and stablecoins
+export let fiatHide = undefined // hide element instance completely if fiat
 
-if (fiatAmountHide && coinAmount != undefined) {
+
+let isFiat = false;
+if (fiatAmountHide && coinAmount != undefined || fiatHide) {
   let c = coinCode.toLowerCase();
   if (c == "usdc" || c == "usdt" || c == "usd" || c == "eur") {
     coinAmount = "";
+    isFiat = true;
   }
 }
 
@@ -36,7 +40,7 @@ let _source = coinCode == "" ? `${src}/content/icons/` : `${src}/content/icons/c
 
 </script>
 
-{#if icon || coinCode}
+{#if (icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
   {#if showCoinCode || text != "" || coinAmount != undefined}
     <span class="d-flex i-vc nowrap">
       {#key icon}

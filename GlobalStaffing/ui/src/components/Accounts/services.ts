@@ -274,6 +274,11 @@ export class Accounts {
             _AccountsMethods.account.type = currentType;
         }
 
+        if (window["linkHandler"]) {
+            window["linkHandler"].destory();
+            delete window["linkHandler"];
+        }
+
         // if (_AccountsMethods.account.type == 1) { // IF WALLET
         //     _AccountsMethods.ui.createType = 1
         // } else if (_AccountsMethods.account.type == 5) { // API CONNECTOR
@@ -379,12 +384,14 @@ export class Accounts {
                 updateStore.update();
             },
             onExit: async function (err, metadata) {
-                    linkHandler.destroy();
+                if (!window["linkHandler"]) return
+                window["linkHandler"].destroy();
+                delete window["linkHandler"];
             },
         };
 
-        let linkHandler = window["Plaid"].create(configs);
-        linkHandler.open();
+        window["linkHandler"] = window["Plaid"].create(configs);
+        window["linkHandler"].open();
     }
 
 }

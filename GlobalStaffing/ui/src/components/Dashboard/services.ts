@@ -4,7 +4,7 @@ import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex'
 import Storage from '../../services/utilities/storage';
-import { accountInformation, accounts, UpdateStore } from '../../services/utilities/stores';
+import { accountInformation, accounts, UpdateStore, availableAssets } from '../../services/utilities/stores';
 
 let data = new Data;
 const storage = new Storage();
@@ -95,6 +95,11 @@ export class Accounts {
                             _AccountsInterface.objects.availableAssets.push(c["coinCode"])
                         }
                     }
+
+                    // update global availableassets store
+                    updateStore.store = availableAssets;
+                    updateStore.value = _AccountsInterface.objects.availableAssets;
+                    updateStore.update();
                 }
                 // if (a["typeAccount"] != "apiconnector" && !_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
                 //     _AccountsInterface.objects.availableAssets.push(a["coinCode"])

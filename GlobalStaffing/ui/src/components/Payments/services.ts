@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accounts, accountInformation } from '../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accounts, accountInformation, availableAssets } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general'
 
 const updateStore = new UpdateStore;
@@ -36,6 +36,8 @@ const PaymentsMethods = {
       includeETA      : false,
       includeNetworks : false
     },
+    accounts: [],
+    availableAssets: [],
     modal: {
       open    : false,
       title   : "",
@@ -49,7 +51,7 @@ export const PaymentsInterface = writable(clone(PaymentsMethods));
 export class Payments {
 
   init = async () => {
-
+    this.handleType();
   } 
 
   pay = async () => {
@@ -60,18 +62,34 @@ export class Payments {
     
   }
 
-  handleTitle = () => {
-    const _PaymentsInterface = get(PaymentsInterface);
+  getAccounts = () => {
+    const _accounts = get(accounts);
+    return _accounts;
+  }
 
-    if (_PaymentsInterface.ui.wizardType == 0) {
+  handleType = () => {
+    const _PaymentsInterface = get(PaymentsInterface);
+    const _availableAssets = get(availableAssets);
+    const type = _PaymentsInterface.ui.wizardType;
+
+    // HANDLE TYPE REQUIREMENTS
+    if (type == 0) {
+      _PaymentsInterface.objects.accounts = this.getAccounts();
+      _PaymentsInterface.objects.availableAssets = _availableAssets;
+    }
+
+    // HANDLE WIZARD TITLE
+    if (type == 0) {
       _PaymentsInterface.ui.wizardTitle = "Transfer Between Wallets";
-    } else if (_PaymentsInterface.ui.wizardType == 1) {
+    } else if (type == 1) {
       _PaymentsInterface.ui.wizardTitle = "Pay Someone";
     }
 
+    // UPDATE STORES
     multiUpdateStore.store = PaymentsInterface;
     multiUpdateStore.set = [
       { object: "ui", value: _PaymentsInterface.ui },
+      { object: "objects", value: _PaymentsInterface.objects }
     ];
     multiUpdateStore.update();
   }

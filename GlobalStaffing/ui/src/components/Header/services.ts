@@ -5,52 +5,52 @@ import { accountInformation } from '../../services/utilities/stores';
 import {approvals} from '../../services/utilities/stores';
 
 const storage = new Storage();
-    
+  
 let storedRecents = storage.get("switchCRecent");
 export const switchCustomer = async (id) => {
-    let obj = [];
-    if (storedRecents) {
-        obj = JSON.parse(storedRecents);
-    }
-    obj.push(id)
-    clearSession();
-    storage.set("switchCRecent", JSON.stringify(obj))
-    location.replace("/");
+  let obj = [];
+  if (storedRecents) {
+    obj = JSON.parse(storedRecents);
+  }
+  obj.push(id)
+  clearSession();
+  storage.set("switchCRecent", JSON.stringify(obj))
+  location.replace("/");
 }
 
 export const userInformation = async () => {
-    let userInfo = get(accountInformation);
-    return userInfo.firstName + " " + userInfo.customerName + " KYCLevel: " + userInfo.kycLevel;
+  let userInfo = get(accountInformation);
+  return userInfo.firstName + " " + userInfo.customerName + " KYCLevel: " + userInfo.kycLevel;
 }
 
 export class Notifications {
-    getNotifications = async () => {
-       let userInfo = get(accountInformation);
-       let getApprovals = get(approvals);
-        if (location.pathname.toLowerCase().startsWith("/login")) {
-            return undefined;
-        }
-
-        let nObj = {};
-        nObj["showNotifications"] = false; // default turn off notifications // added below
-
-        if (userInfo.kycApproved || userInfo.kycSubmitted) {
-            nObj["kycNeeded"] = false;
-        } else {
-            nObj["kycNeeded"] = true;
-            nObj["showNotifications"] = true;
-        }
-
-        if (getApprovals && getApprovals.length > 0) {
-            nObj["approvals"] = getApprovals;
-            nObj["showNotifications"] = true;
-        }
-
-
-        return nObj;
-        // updateStore.store = notifications;
-        // updateStore.value = nObj;
-        // updateStore.update();
-
+  getNotifications = async () => {
+     let userInfo = get(accountInformation);
+     let getApprovals = get(approvals);
+    if (location.pathname.toLowerCase().startsWith("/login")) {
+      return undefined;
     }
+
+    let nObj = {};
+    nObj["showNotifications"] = false; // default turn off notifications // added below
+
+    if (userInfo.kycApproved || userInfo.kycSubmitted) {
+      nObj["kycNeeded"] = false;
+    } else {
+      nObj["kycNeeded"] = true;
+      nObj["showNotifications"] = true;
+    }
+
+    if (getApprovals && getApprovals.length > 0) {
+      nObj["approvals"] = getApprovals;
+      nObj["showNotifications"] = true;
+    }
+
+
+    return nObj;
+    // updateStore.store = notifications;
+    // updateStore.value = nObj;
+    // updateStore.update();
+
+  }
 }

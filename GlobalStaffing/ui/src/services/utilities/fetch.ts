@@ -182,23 +182,30 @@ export const refreshToken = async () => {
 
 let expireTmr;
 export const startSessionExpireCountdown = () => {
-	let wait = ms => new Promise(r => setTimeout(r, ms));
-	let repeat = 
-		(ms, func) => new Promise(
-			r => (
-				expireTmr = setInterval(func, ms), 
-				wait(ms).then(r)
-			)
-        );
+    clearTimeout(expireTmr);
+    expireTmr = setTimeout(() => {
+        userLogoff(true);
+    }, 1140000);
     //19 minutes // 1140000
-	repeat(1140000, () => {
-		Promise.all([userLogoff(true)]);
-	});
+
+
+	// let wait = ms => new Promise(r => setTimeout(r, ms));
+	// let repeat = 
+	// 	(ms, func) => new Promise(
+	// 		r => (
+	// 			expireTmr = setInterval(func, ms), 
+	// 			wait(ms).then(r)
+	// 		)
+    //     );
+    // //19 minutes // 1140000
+	// repeat(1140000, () => {
+	// 	Promise.all([userLogoff(true)]);
+	// });
 }
 
 const runFetch = async (actionName, config, silent: boolean = false) => {
     if (!isProduction || (!actionName.toLowerCase().endsWith("sessionsettings") && !actionName.toLowerCase().endsWith("refreshtoken") && !actionName.toLowerCase().endsWith("gettoken") && !location.pathname.toLowerCase().startsWith("/login"))) {
-        clearInterval(expireTmr);
+        // clearInterval(expireTmr);
         startSessionExpireCountdown();
     }
 

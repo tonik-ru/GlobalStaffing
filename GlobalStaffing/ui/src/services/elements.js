@@ -22,6 +22,7 @@ import Search from './../components/elements/Search.svelte';
 import SearchExpand from './../components/elements/SearchExpand.svelte';
 import Steps from './../components/elements/Steps.svelte';
 import Phone from './../components/elements/Phone.svelte';
+import Wallets from './../components/elements/Wallets.svelte';
 import Image from './../components/elements/Image.svelte';
 import Progress from './../components/elements/Progress.svelte';
 import Daterange from './../components/elements/Daterange.svelte';
@@ -70,6 +71,7 @@ export {
     SearchExpand,
     Steps,
     Phone,
+    Wallets,
     Image,
     Progress,
     Daterange,
