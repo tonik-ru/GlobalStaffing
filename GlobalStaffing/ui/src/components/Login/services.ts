@@ -733,6 +733,7 @@ export class KYC {
 			
 			// if Business - skip sumsub (for now) and show thank you
 			if (_KYCInterface.objects.kycData && _KYCInterface.objects.kycData.kycMode != "user") {
+				storage.setCookie("kycSubmitted", "1", 0.01);
 				_KYCInterface.states.kycComplete = true;
 			}
 
@@ -843,11 +844,12 @@ export class KYC {
 
 						let status = "";
 						if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
-                            status = payload.reviewStatus;
+							status = payload.reviewStatus;
 						}
                         
 						if (status == "pending" ||status == "completed") {
 							/* show thank you */
+							storage.setCookie("kycSubmitted", "1", 0.01);
 							_KYCInterface.states.kycComplete = true;
 							KYCInterface.update(value => value = _KYCInterface);
 						}

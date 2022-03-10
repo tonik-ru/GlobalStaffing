@@ -25,8 +25,8 @@ export const userInformation = async () => {
 
 export class Notifications {
   getNotifications = async () => {
-     let userInfo = get(accountInformation);
-     let getApprovals = get(approvals);
+    let userInfo = get(accountInformation);
+    let getApprovals = get(approvals);
     if (location.pathname.toLowerCase().startsWith("/login")) {
       return undefined;
     }
@@ -34,7 +34,7 @@ export class Notifications {
     let nObj = {};
     nObj["showNotifications"] = false; // default turn off notifications // added below
 
-    if (userInfo.kycApproved || userInfo.kycSubmitted) {
+    if (userInfo.kycApproved || userInfo.kycSubmitted || storage.getCookie("kycSubmitted")) {
       nObj["kycNeeded"] = false;
     } else {
       nObj["kycNeeded"] = true;
