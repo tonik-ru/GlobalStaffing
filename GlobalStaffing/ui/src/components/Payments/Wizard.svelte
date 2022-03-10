@@ -13,7 +13,7 @@
 	let revealAdvanced = false;
 
 	onMount(async ()=> {
-		payments.init();
+		//payments.init();
 	});
 
 	onDestroy(async ()=> {
