@@ -524,5 +524,9 @@ Namespace BlockchainAccess.Stellar
         Public Function GetGasMultiplier(coinCode As String) As Decimal Implements IBlockchainAccess.GetGasMultiplier
             Return 1
         End Function
+
+        Function FindStartBlock(dt As Date, zero As BigInteger) As Task(Of BigInteger) Implements IBlockchainAccess.FindStartBlock
+            Return FindBlockByDate(dt)
+        End Function
     End Class
 End Namespace

@@ -17,6 +17,8 @@ Namespace BlockchainAccess
         Private blockLock As SemaphoreSlim = New SemaphoreSlim(1, 1)
         Private apiClient As ApiClient
         Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
+        Private consensusPeriodSeconds As Integer = 5
+
 
         Public Sub New(apiUrl As String, apiSecret As String)
             Init(apiUrl, apiSecret)
@@ -265,6 +267,23 @@ Namespace BlockchainAccess
                 ' so for GasPrice we get 280 * (1/280)*268*1000=268000 = 0.268 TRX
                 Return 1 / _recommendedFeeRate("recommended") * 268 * 1000
             End If
+        End Function
+
+        Public Async Function FindStartBlock(dt As Date, zero As BigInteger) As Task(Of BigInteger) Implements IBlockchainAccess.FindStartBlock
+            Dim result As BigInteger = Await GetLastBlockAsync()
+
+            Dim diff = Date.UtcNow - dt
+            While Math.Abs(diff.TotalSeconds) > consensusPeriodSeconds
+                Dim blocksInPeriod = CInt(diff.TotalSeconds / consensusPeriodSeconds)
+                result = result - blocksInPeriod
+                Dim currentBlockDate = Await GetBlockTimestamp(result)
+                diff = currentBlockDate - dt
+                If Math.Abs(diff.TotalSeconds) <= consensusPeriodSeconds AndAlso currentBlockDate < dt Then
+                    result += 1
+                End If
+            End While
+
+            Return result
         End Function
     End Class
 End Namespace
