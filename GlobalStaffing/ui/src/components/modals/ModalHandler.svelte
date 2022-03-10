@@ -9,6 +9,12 @@
 <script type="ts">
     import {modalHandler, modalReset} from './modalHandler';
     import { createEventDispatcher, onMount } from 'svelte';
+    import Empty from './Empty.svelte';
+    import Error from './Error.svelte';
+    import HelpdeskModal from './HelpdeskModal.svelte';
+    import Modal from '../elements/Modal.svelte';
+    import PageEmpty from './PageEmpty.svelte';
+    import Success from './Success.svelte';
 
     export let type:string = "";
     export let open: boolean = false;
@@ -40,40 +46,26 @@
         
         switch (type) {
             case "modal":
-                await import('../elements/Modal.svelte').then(res => {
-                    component = res.default;
-                });
+                component = Modal;
                 break; 
             case "empty":
             case "":
-                await import('../modals/Empty.svelte').then(res => {
-                    component = res.default;
-                });
+                component = Empty;
                 break; 
             case "error":
-                await import('../modals/Error.svelte').then(res => {
-                    component = res.default;
-                });
+                component = Error;
                 break; 
             case "success":
-                await import('../modals/Success.svelte').then(res => {
-                    component = res.default;
-                });
+                component = Success;
                 break; 
             case "pageempty":
-                await import('../modals/PageEmpty.svelte').then(res => {
-                    component = res.default;
-                });
+                component = PageEmpty;
                 break;
             case "helpdesk":
-                await import('../modals/HelpdeskModal.svelte').then(res => {
-                    component = res.default;
-                });
+                component = HelpdeskModal;
                 break;
             default:
-                await import('../elements/Modal.svelte').then(res => {
-                    component = res.default;
-                });
+                component = Modal;
                 break; 
         }
     }
