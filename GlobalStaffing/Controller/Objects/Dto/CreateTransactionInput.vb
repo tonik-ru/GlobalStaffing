@@ -1,5 +1,5 @@
 ﻿Public Class CreateTransactionInput
-    Public Property authentication As UserAuthonticationInput
+    Public Property authentication As UserAuthenticationInput
 
     Public Property fromAccountID As Integer
 

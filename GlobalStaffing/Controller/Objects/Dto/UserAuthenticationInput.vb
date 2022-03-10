@@ -1,4 +1,4 @@
-﻿Public Class UserAuthonticationInput
+﻿Public Class UserAuthenticationInput
     Public Property eventID As Integer
 
     Public Property twoFA As String

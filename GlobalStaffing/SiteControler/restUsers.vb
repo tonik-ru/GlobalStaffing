@@ -679,8 +679,11 @@ Public Class restUsers
         params.Add(New SqlParameter("@id", req.id))
         params.Add(New SqlParameter("@harvestData", xml))
 
+        Dim output As New SaveNFTResult
         Dim DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
-        Dim nftID As Integer = DT.Rows(0).Item("id")
+        output.id = DT.Rows(0).Item("id")
+
+        Return output
     End Function
 
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
@@ -1590,8 +1593,152 @@ Public Class restUsers
         End If
     End Function
 
-    '---------------------------------------
 
+    Public Shared Function VerifyPhoneEmail(Request As HttpRequestMessage, req As VerifyPhoneEmailInput) As HttpResponseMessage
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+        Dim KYC = SessionBasket.KYC(ActiveUser.KYCid)
+
+        Dim output As New VerifyPhoneEmailResult
+        Dim errors As New List(Of DataItem)
+
+        Dim email = req.emailAddress
+        Dim phone = req.phone.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim
+        Dim verifyFlag As String = ""
+
+
+        If phone = "" AndAlso email = "" Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Verificatrion Data missing"})
+        ElseIf phone <> "" AndAlso req.phoneCountry = "" Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Phone Country missing"})
+        Else
+            If phone <> "" AndAlso phone <> ActiveUser.Mobile AndAlso ActiveUser.MobileVerified Then
+                If email <> "" Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Changed Phone and Email at the same time is not allowed"})
+                Else
+                    Dim check = CheckUser("", phone, "")
+                    If check <> "" Then
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = check})
+                    Else
+                        Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetPhone", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Force, SMS:=siteCommon.eAuthenticateRequest.Skip, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                        output.authentication = auth
+                        verifyFlag = "phone"
+                    End If
+                End If
+            ElseIf email <> "" AndAlso email.ToLower <> ActiveUser.Email.ToLower AndAlso ActiveUser.EmailVerified Then
+                If phone <> "" Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Changed Phone and Email at the same time is not allowed"})
+                Else
+                    Dim check = CheckUser("", "", email)
+                    If check <> "" Then
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = check})
+                    Else
+                        Dim emailCheck As String = CheckEmail(req.emailAddress)
+                        If emailCheck <> "" Then
+                            output.errors.Add(New DataItem() With {.ID = "critical", .Value = emailCheck})
+                        Else
+                            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetEmail", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Force, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Skip, Questions:=siteCommon.eAuthenticateRequest.Force)
+                            output.authentication = auth
+                            verifyFlag = "email"
+                        End If
+                    End If
+                End If
+            Else
+                If phone <> "" AndAlso email <> "" Then
+                    verifyFlag = "emailphone"
+                ElseIf phone <> "" Then
+                    verifyFlag = "phone"
+                ElseIf email <> "" Then
+                    verifyFlag = "email"
+                End If
+            End If
+        End If
+
+        If errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
+            If phone <> "" AndAlso phone <> ActiveUser.Mobile Then
+                Dim phoneInfo = siteKyc.GetPhoneNumberDetails(req.phoneCountry, req.phone, "")
+                If phoneInfo.ErrorText <> "" Then
+                    output.errors.Add(New DataItem() With {.ID = "critical", .Value = phoneInfo.ErrorText})
+                Else
+                    SessionBasket.SessionData("kycVerification-" & KYC.ID) = phoneInfo
+                    KYC.MobileCountryCode = req.phoneCountry
+                    KYC.Mobile = phone
+                    SessionBasket.KYC(KYC.ID) = KYC
+                End If
+            End If
+
+            If email <> "" AndAlso email.ToLower <> ActiveUser.Email.ToLower Then
+                KYC.EmailAddress = req.emailAddress
+                SessionBasket.KYC(KYC.ID) = KYC
+            End If
+        End If
+
+        If errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
+            Dim sendCodes As Boolean = False
+            If (verifyFlag = "emailphone" OrElse verifyFlag = "phone") AndAlso req.phoneCode = "" Then
+                sendCodes = True
+            End If
+            If (verifyFlag = "emailphone" OrElse verifyFlag = "email") AndAlso req.emailCode = "" Then
+                sendCodes = True
+            End If
+
+            If sendCodes Then
+                If siteKyc.VerifyStart(ActiveUser.KYCid, verifyFlag) = False Then
+                    output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Error sending security code"})
+                End If
+            Else
+                If (verifyFlag = "emailphone" OrElse verifyFlag = "email") Then
+                    If KYC.EmailVerificationCode = req.emailCode AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+                        'passed
+                    Else
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Email Verification code is incorrect"})
+                    End If
+                End If
+
+                If (verifyFlag = "emailphone" OrElse verifyFlag = "phone") Then
+                    If KYC.MobileVerificationCode = req.phoneCode AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+                        'passed
+                    Else
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Mobile Verification code is incorrect"})
+                    End If
+                End If
+
+
+                If output.errors.Count = 0 Then
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", ActiveUser.ID))
+                    params.Add(New SqlParameter("@operatorUserID", ActiveUser.ID))
+                    params.Add(New SqlParameter("@customerID", 0))
+                    params.Add(New SqlParameter("@username", ActiveUser.Username))
+
+                    If (verifyFlag = "emailphone" OrElse verifyFlag = "email") Then
+                        params.Add(New SqlParameter("@emailAddress", KYC.EmailAddress))
+                        params.Add(New SqlParameter("@emailAddressVerified", 1))
+                    End If
+
+                    If (verifyFlag = "emailphone" OrElse verifyFlag = "phone") Then
+                        Dim phoneInfo As siteKyc.PhoneDetail = SessionBasket.SessionData("kycVerification-" & KYC.ID)
+
+                        params.Add(New SqlParameter("@phoneMobile", KYC.Mobile))
+                        params.Add(New SqlParameter("@phoneMobileCarrier", Left(phoneInfo.CarrierName, 50)))
+                        params.Add(New SqlParameter("@phoneMobileCountryCode", KYC.MobileCountryCode))
+                        params.Add(New SqlParameter("@phoneMobileVerified", 1))
+                    End If
+
+                    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+                    output.success = True
+                End If
+            End If
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    '---------------------------------------
+#Region "Private"
     Private Shared Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As String
         Dim blockMessage As String = ""
         Dim blockReason As String = ""
@@ -2049,11 +2196,11 @@ Public Class restUsers
         Skip = 2
     End Enum
 
-    Friend Shared Function AuthenticationNeeded(Request As HttpRequestMessage, req As UserAuthonticationInput, EventName As String, fiatAmount As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As UserAuthonticationResult
+    Friend Shared Function AuthenticationNeeded(Request As HttpRequestMessage, req As UserAuthenticationInput, EventName As String, fiatAmount As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As UserAuthenticationResult
         Dim ActiveUser = SessionBasket.CurrentVisitor.User
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
-        Dim output As New UserAuthonticationResult With {.success = False, .errors = New List(Of DataItem)}
+        Dim output As New UserAuthenticationResult With {.success = False, .errors = New List(Of DataItem)}
 
         If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
             output.errors.Add(New DataItem() With {.ID = "critical", .Value = "System is paused"})
@@ -2227,4 +2374,10 @@ Public Class restUsers
 
         Return output
     End Function
+
+
+#End Region
+
+
+
 End Class

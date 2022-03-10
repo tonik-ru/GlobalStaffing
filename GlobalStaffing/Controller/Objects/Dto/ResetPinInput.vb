@@ -1,5 +1,5 @@
 ﻿Public Class ResetPinInput
-    Public Property authentication As UserAuthonticationInput
+    Public Property authentication As UserAuthenticationInput
     Public Property pinOld As String
     Public Property pinNew As String
     Public Property pinConfirm As String

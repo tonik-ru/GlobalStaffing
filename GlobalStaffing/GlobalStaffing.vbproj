@@ -1155,9 +1155,12 @@
     <Compile Include="Controller\Objects\Dto\TransactionViewBank.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewQBO.vb" />
     <Compile Include="Controller\Objects\Dto\twoFA.vb" />
-    <Compile Include="Controller\Objects\Dto\UserAuthonticationInput.vb" />
-    <Compile Include="Controller\Objects\Dto\UserAuthonticationResult.vb" />
+    <Compile Include="Controller\Objects\Dto\UserAuthenticationInput.vb" />
+    <Compile Include="Controller\Objects\Dto\UserAuthenticationResult.vb" />
     <Compile Include="Controller\Objects\Dto\UserProfile.vb" />
+    <Compile Include="Controller\Objects\Dto\VerifyPhoneEmailInput.vb" />
+    <Compile Include="Controller\Objects\Dto\VerificationStartResult.vb" />
+    <Compile Include="Controller\Objects\Dto\VerifyPhoneEmailResult.vb" />
     <Compile Include="Controller\Objects\Dto\WalletExportInput.vb" />
     <Compile Include="Controller\Objects\Dto\WalletExportResult.vb" />
     <Compile Include="Controller\Objects\Dto\WyreBankPaymentMethodInput.vb" />

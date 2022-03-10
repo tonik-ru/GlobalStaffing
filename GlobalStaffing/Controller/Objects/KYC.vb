@@ -150,6 +150,10 @@ Public Class KYC
     End Sub
 
     Public Sub Save(CN As SqlConnection, Optional lockUser As Integer = -1, Optional lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None)
+        If Dob < #1/1/1911# Then
+            Throw New Exception("DOB is required")
+        End If
+
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", ID))
         params.Add(New SqlParameter("@userID", UserID))
@@ -166,7 +170,7 @@ Public Class KYC
         If CountryCode <> "" Then params.Add(New SqlParameter("@countryCode", CountryCode))
         If Address1 <> "" Then params.Add(New SqlParameter("@address1", Address1))
         If Address2 <> "" Then params.Add(New SqlParameter("@address2", Address2))
-        If City <> "" Then   params.Add(New SqlParameter("@city", City))
+        If City <> "" Then params.Add(New SqlParameter("@city", City))
         If State <> "" Then params.Add(New SqlParameter("@state", State))
         If PostalCode <> "" Then params.Add(New SqlParameter("@postalCode", PostalCode))
         If Occupation <> "" Then params.Add(New SqlParameter("@occupation", Occupation))

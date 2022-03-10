@@ -1003,6 +1003,13 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function verifyPhoneEmail(<FromBody> req As VerifyPhoneEmailInput) As HttpResponseMessage
+        Return restUsers.VerifyPhoneEmail(Request, req)
+    End Function
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function usersEdit() As HttpResponseMessage
         Return siteUsers.Edit(Request)
     End Function

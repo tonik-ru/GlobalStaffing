@@ -1,4 +1,4 @@
 ﻿Public Class SaveUserInput
-    Public Property authentication As UserAuthonticationInput
+    Public Property authentication As UserAuthenticationInput
     Public Property user As User.UserViewPermissions
 End Class

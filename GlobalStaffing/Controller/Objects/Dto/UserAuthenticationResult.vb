@@ -1,4 +1,4 @@
-﻿Public Class UserAuthonticationResult
+﻿Public Class UserAuthenticationResult
     'below are instructions to show  if eventID = 0
     'when eventID > 0 below are response of which part validated or failed
     Public Property twoFA As Boolean
