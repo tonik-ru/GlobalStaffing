@@ -39,6 +39,8 @@ const PaymentsMethods = {
       includeNetworks : false
     },
     accounts: [],
+    fromAccounts: [],
+    toAccounts: [],
     availableAssets: [],
     modal: {
       open    : false,
@@ -64,18 +66,54 @@ export class Payments {
     
   }
 
-  wizardAccounts = async () => {
+  wizardAccounts = async (type?) => {
+    console.log("wizard accounts");
+    
+    const _PaymentsInterface = get(PaymentsInterface);
     let _accounts = get(accounts);
+
     if (!_accounts || _accounts.length == 0) {
       _accounts = await getAccounts();
     }
     let pAccounts = [];
 
+    if (type != 1) {
+      _PaymentsInterface.objects.fromAccounts = [];
+    }
+    _PaymentsInterface.objects.toAccounts = [];
+
     for (let a of _accounts.accounts) {
+      let isPush = false;
       if (a.isTransferAllowed && !a.nftStore && a.typeAccount != "apiconnector") {
         pAccounts.push(a);
+        isPush = true;
+      }
+
+      if (type != 1 && isPush && a.balanceFiat > 1) {
+        _PaymentsInterface.objects.fromAccounts.push(a);
+      }
+
+      if (isPush) {
+        if (_PaymentsInterface.transactionInput.fromAccountID) {
+          if (a.id != _PaymentsInterface.transactionInput.fromAccountID) {
+            _PaymentsInterface.objects.toAccounts.push(a);
+          }
+        } else {
+          _PaymentsInterface.objects.toAccounts.push(a);
+        }
       }
     }
+    console.log(_PaymentsInterface.objects.toAccounts);
+    
+    _PaymentsInterface.objects.accounts = pAccounts;
+
+    multiUpdateStore.store = PaymentsInterface;
+    multiUpdateStore.set = [
+      { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
+      type != 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
+      { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts }
+    ];
+    multiUpdateStore.update();
 
     return pAccounts;
   }
@@ -87,7 +125,7 @@ export class Payments {
 
     // HANDLE TYPE REQUIREMENTS
     if (type == 0) {
-      _PaymentsInterface.objects.accounts = await this.wizardAccounts();
+      await this.wizardAccounts();
       _PaymentsInterface.objects.availableAssets = _availableAssets;
     }
 

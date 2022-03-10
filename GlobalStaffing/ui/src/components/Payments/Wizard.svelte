@@ -64,10 +64,10 @@
 
 		{#if $PaymentsInterface.ui.wizardType == 0}
 			<div class="col-12">
-				<Wallets accounts={$PaymentsInterface.objects.accounts} hideZeroAccounts label="From" bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID}/>
+				<Dropdown size="lg" search accounts={$PaymentsInterface.objects.fromAccounts} label="From" bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID} on:select={()=>payments.wizardAccounts(1)}/>
 			</div>
 			<div class="col-12">
-				<Wallets placeholder="Select Destination Wallet" accounts={$PaymentsInterface.objects.accounts} hideAccountById={[$PaymentsInterface.transactionInput.fromAccountID]} label="To" bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID}/>
+				<Dropdown size="lg" search placeholder="Select Destination Wallet" accounts={$PaymentsInterface.objects.toAccounts} label="To" bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID}/>
 			</div>
 		{/if}
 

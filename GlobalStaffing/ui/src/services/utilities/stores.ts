@@ -103,6 +103,7 @@ export class MultiUpdateStore extends MultiStoreObject {
 		if (this.store != undefined) {
             this.store.update(value => {
                 for (let set of this.set) {
+                    if (!set) continue;
                     if (set.object) {
                         if (set.key) {
                             value[set.object][set.key] = set.value;

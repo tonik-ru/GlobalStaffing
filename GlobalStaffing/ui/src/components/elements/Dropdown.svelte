@@ -68,7 +68,7 @@
   export let minimal = false;
 
   export let coins = undefined; // will render asset type (coins) icon
-  export let availableAssets = [];
+  // export let availableAssets = [];
   export let accounts = [];
 
   export const value : string|number = "";
@@ -139,11 +139,6 @@
       });
     }
 
-    if (accounts.length > 0) {
-      items = accounts;
-      itemTextKey = "name";
-      itemValueKey = "id";
-    }
   });
 
   const handleAutocomplete = async(placesData) => {
@@ -211,6 +206,13 @@
     selectedValue = ref.dataset.selected;
     }
   }
+
+  if ((items.length == 0 && accounts.length > 0) || (items.length > 0 && accounts.length > 0 && items.length != accounts.length)) {
+    items = accounts;
+    itemTextKey = "name";
+    itemValueKey = "id";
+  }
+
   //console.log("dd run");
   let process = true;
   let dispatchSelect = true;
@@ -218,7 +220,7 @@
   if (currentValue != undefined && currentValue == selectedValue && selectedItem) {
     process = false;
   }
- 
+
   // if (!currentValue && !selectedValue && !selectedItem) {
   //     process = false;
   // }
@@ -702,14 +704,14 @@
           <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
         {/if}
 
-        {#if accounts.length > 0}
+        {#if accounts.length > 0 && accounts[i]}
           <span class="d-flex flex-column gap-1">
             <span class="d-flex flex-row gap-2 align-items-center">
               {item[itemTextKey]}
               {#if accounts[i].isBB}
-              <span class="d-flex flex-row gap-0 fs70 align-items-center">
-                <SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB
-              </span>
+                <span class="d-flex flex-row gap-0 fs70 align-items-center">
+                  <SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB
+                </span>
               {/if}
             </span>
             {#if accounts[i].coins[0] && accounts[i].coins[0].balanceFiat != undefined}
