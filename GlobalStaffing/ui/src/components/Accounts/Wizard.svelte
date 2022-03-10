@@ -36,7 +36,7 @@
   <div slot="subtitle" class="mt-2 d-flex w100 flex-column">
   <div class="d-flex i-vc justify-content-center gap-1">
     <div class="d-flex i-vc justify-content-center gap-3">
-    <SvgIcon icon="/app/accounts" size={80} />
+    <SvgIcon icon="/app/bill-animated" size={80} />
     <div>
       <h5>{$AccountsInterface.ui.wizardTitle}</h5>
     </div>

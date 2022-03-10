@@ -8,6 +8,7 @@
   
   import {createEventDispatcher, onMount } from 'svelte';
   import {SvgIcon, Label} from '../../services/elements'
+import { device } from '../../services/utilities/general';
   export let items:any = []; // text, value, onClick
   export let required = false;
   export let selectedValue = undefined;
@@ -182,12 +183,12 @@
               on:click={()=>handleSelect(item[itemValueKey])}
               >
                 {#if item.icon && !coins}
-                  <SvgIcon icon={item.icon} size={item.size ? item.size : iconSize} className="{iconPosition == "left" ? "" : "mb-2"}" />
+                  <SvgIcon icon={item.icon} size={item.size ? $device.mobile ? item.size - 4 : item.size : $device.mobile ? iconSize - 4 : iconSize } className="{iconPosition == "left" ? "" : "mb-2"}" />
                 {/if}
                 {#if coins}
                   <SvgIcon coinCode={item[itemValueKey]} size={14} />
                 {:else}
-                  <span class="lh-1">{item[itemTextKey]}</span>
+                  <span class="lh-1 mfs80">{item[itemTextKey]}</span>
                 {/if}
             </span>
           {/if}
@@ -220,5 +221,12 @@
   :global(.bbToggleButton.nav .bbTB_b svg) {transition:all 0.15s ease;}
   :global(.bbToggleButton.nav .bbTB_b.active svg) {fill:var(--bg-primary);}
   .nav_active_bg {background: var(--bg-white); box-shadow: var(--shadow-menu); display:block; width:100px; height:20px; border-radius: 25px; position:absolute; top:0; left:0; z-index:1; transition:left 0.2s ease, width 0.15s ease;}
+
+  /* mobile only */
+  @media only screen and (max-width: 767px) {
+    .bbToggleButton.nav .bbTB_w {padding: 4px;}
+    .bbToggleButton.nav .bbTB_b.icon {padding-top:9px; padding-bottom: 9px;}
+    .bbToggleButton.nav .bbTB_b {padding-left:7px; padding-right:7px;flex: 1;}
+  }
 
 </style>
