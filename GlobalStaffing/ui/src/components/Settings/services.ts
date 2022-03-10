@@ -289,6 +289,9 @@ export class Settings {
 	modalClose = () => {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.modal = clone(SettingsMethods.modal);
+		_SettingsInterface.states.authenticate = false;	
+		_SettingsInterface.data.authentication = clone(SettingsMethods.data.authentication);
+		
 		_updateStore(_SettingsInterface);
 	}
 }
@@ -439,7 +442,7 @@ export class UserSettings {
 
     modalClose = (auth) => {
 		const _SettingsInterface = get(SettingsInterface);
-		if(auth){			
+		if(auth){
 			_SettingsInterface.states.authenticate = false;	
 			_SettingsInterface.data.authentication = clone(SettingsMethods.data.authentication);
 			

@@ -7,6 +7,7 @@
 	import { Approvals, Settings, SettingsInterface } from './services';
 	import { onMount } from 'svelte';
 	import {FormatString} from '../../services/utilities/format';
+	import AuthCheckModal from '../modals/AuthCheck.svelte';
 
 	let coreApprovals = new Approvals;
 	let coreSettings = new Settings;
@@ -172,6 +173,10 @@
 		postData="{{ID, status: 4}}"
 	/>
 	{/if}
+{/if}
+
+{#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication }
+	<AuthCheckModal on:close={() => coreSettings.modalClose() } bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:submit={()=> coreSettings.saveNotifications()} />
 {/if}
 
 {#if $SettingsInterface.states.approvalSaved }
