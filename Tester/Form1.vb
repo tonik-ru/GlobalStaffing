@@ -44,6 +44,8 @@ Public Class Form1
 
     Private Async Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click
         Dim ass = System.Reflection.Assembly.GetExecutingAssembly()
+        'System.Threading.Thread.CurrentThread.CurrentCulture = Globalization.CultureInfo.GetCultureInfo("en-US")
+        'System.Threading.Thread.CurrentThread.CurrentUICulture = Globalization.CultureInfo.GetCultureInfo("en-US")
         Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
         System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
                                                                                  If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
@@ -188,10 +190,26 @@ Public Class Form1
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 165).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckTransaction(6, 49837).ConfigureAwait(False)
-        Await DebugConsistency().ConfigureAwait(False)
+        'Await DebugConsistency().ConfigureAwait(False)
         'Await CheckFees().ConfigureAwait(False)
         'Await CheckFeesIntermediate().ConfigureAwait(False)
+        'Await CheckSendwyre().ConfigureAwait(False)
     End Sub
+
+    Private Async Function CheckSendwyre() As Task
+        Dim accKey = "AK-RZVAU8H9-JPHT3ZAB-TGWTLQLC-YBGUL6BT"
+        Dim secretKeyID = "rcB6Tvv8HJ3w0wOsKOVeo1llqgFLVpXnf9gCSnRcCSzDLmwZ3e0EX/9ypPgDD4R+NOyEdH/AFd3HG2CMEyxNqgaD03c5o8wrXyDfJiqege4hKPFsE5mRG7WxzeATqbWaOyNS/EIEQWfo3zPj3Z5ExQ=="
+        Dim secretKey = Await Common.GetVaultStringAsync(secretKeyID).ConfigureAwait(False)
+        Dim client As New WyreApi.ApiClient(accKey, secretKey)
+        Dim info = Await client.GetMasterAccount().ConfigureAwait(False)
+        Dim trList = Await client.ListTransfers().ConfigureAwait(False)
+        Dim data = String.Join(vbCrLf, trList.data.Select(Function(x) String.Join(",", """" & x.Id & """", """" & x.Type & """", """" & x.CreatedAt.ToString() & """", """" & x.ClosedAt.ToString() & """", """" & x.BlockchainTxId & """", """" & x.CustomId & """", """" & x.Dest & """", """" & x.DestAmount.ToString & """", """" & x.DestCurrency & """", """" & x.DestName & """", """" & x.Source & """", """" & x.SourceAmount.ToString & """", """" & x.SourceCurrency & """", """" & x.SourceName & """", """" & x.Status & """")))
+        IO.File.WriteAllText("d:\trList.csv", data)
+        Dim data1 = Await client.ListTransfersForAccount(info.Id).ConfigureAwait(False)
+        Dim wallets = Await client.ListWallets().ConfigureAwait(False)
+
+        info.ToString()
+    End Function
 
     Private Async Function DebugConsistency() As Task
         Dim i As Integer

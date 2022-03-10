@@ -86,7 +86,7 @@ Public Class WalletPoolMgr
                     pList.Add(New SqlParameter("@wKey1", Common.Encrypt(basket.Wallet.privateKey)))
                     pList.Add(New SqlParameter("@wID1", basket.EncodedKey))
                     If basket.Wallet.signerKey <> "" Then
-                        Dim key2 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
+                        Dim key2 As IStorageKey = vault.AddString(basket.Wallet.signerKey)
                         basket.EncodedSignKey = key2.EncodedKey
                         pList.Add(New SqlParameter("@wKey2", Common.Encrypt(basket.Wallet.signerKey)))
                         pList.Add(New SqlParameter("@wID2", basket.EncodedSignKey))

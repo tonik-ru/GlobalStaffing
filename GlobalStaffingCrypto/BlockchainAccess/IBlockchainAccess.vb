@@ -23,5 +23,6 @@ Namespace BlockchainAccess
         Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger))
         Function GetRecommendedFeeRates() As IDictionary(Of String, Decimal)
         Function GetGasMultiplier(coinCode As String) As Decimal
+        Function FindStartBlock(dt As Date, zero As BigInteger) As Task(Of BigInteger)
     End Interface
 End Namespace

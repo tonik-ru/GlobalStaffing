@@ -281,7 +281,7 @@ Public Class Bitcoin
     Public Shared Function FindStartBlock(startDate As Date) As Task(Of UInteger)
         Return FindStartBlock(startDate, 0)
     End Function
-    Private Shared Async Function FindStartBlock(startDate As Date, StartBlock As UInteger) As Task(Of UInteger)
+    Public Shared Async Function FindStartBlock(startDate As Date, StartBlock As UInteger) As Task(Of UInteger)
         Dim latest As Integer = Await GetBlockCount().ConfigureAwait(False)
         Dim lo As UInteger = StartBlock
         Dim hi As UInteger = latest - 1

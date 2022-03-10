@@ -131,6 +131,20 @@ Public Class Crypto
         Return teList
     End Function
 
+    Public Shared Async Function GetBlockByDate(coin As CryptoCoin, dt As Date) As Task(Of BigInteger)
+        Dim accessor = ResolveChainAccessor(coin)
+        If accessor IsNot Nothing Then
+            Return Await accessor.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
+        ElseIf coin.isBtcBlockchain Then
+            Return Await Bitcoin.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
+        ElseIf coin.isbbEthBlockchain Then
+            Return Await bbEth.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
+        Else
+            Return Await Eth.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
+        End If
+
+    End Function
+
     Public Shared Async Function GetMintTokensTaskResult(task As Integer) As Task(Of MintTokensResult)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Return Await client.GetMintTokensTaskResultAsync(task).ConfigureAwait(False)

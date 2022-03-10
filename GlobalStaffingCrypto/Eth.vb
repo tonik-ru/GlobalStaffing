@@ -400,7 +400,7 @@ Public Class EthBase
     Private Function FindStartBlock(startDate As Date) As Task(Of BigInteger)
         Return FindStartBlock(startDate, BigInteger.Zero)
     End Function
-    Private Async Function FindStartBlock(startDate As Date, StartBlock As BigInteger) As Task(Of BigInteger)
+    Public Async Function FindStartBlock(startDate As Date, StartBlock As BigInteger) As Task(Of BigInteger)
         Dim latest As BigInteger
         'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Await Log("FindStartBlock").ConfigureAwait(False)
