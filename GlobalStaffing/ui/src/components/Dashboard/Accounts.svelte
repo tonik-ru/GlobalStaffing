@@ -5,7 +5,7 @@
     import {AccountsInterface} from './services'
 	import WalletLoader from '../loaders/WalletLoader.svelte';
     import { scale, fly } from 'svelte/transition';
-    import {Accounts, accountActivity} from './services'
+    import {Accounts, accountActivity, getAccounts} from './services'
     import { onMount } from 'svelte';
     import AccountDetails from './AccountDetails.svelte';
     import Wizard from '../Accounts/Wizard.svelte'
@@ -15,8 +15,7 @@
 
     onMount(async ()=> {
 
-        await core.getAccounts();
-
+        await getAccounts();
         let hasFilter = core.getFilters();
         if(hasFilter){
             rememberFilter = true;

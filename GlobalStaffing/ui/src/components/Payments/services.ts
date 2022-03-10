@@ -2,7 +2,8 @@ import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accounts, accountInformation, availableAssets } from '../../services/utilities/stores';
-import { loadScript } from '../../services/utilities/general'
+import { loadScript } from '../../services/utilities/general';
+import { getAccounts} from '../Dashboard/services'
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -13,12 +14,13 @@ const PaymentsMethods = {
     wizardTitle:"Transfer Between Wallets",
   },
   transactionInput: {
-    toAccountID     : 0,
-    toProfileID     : 0,
+    fromAccountID   : undefined,
+    toAccountID     : undefined,
+    toProfileID     : undefined,
     toAddress       : "",
     toNetwork       : "",
     coinCurrency    : "",
-    direction       : 0,
+    direction       : undefined,
     gurantee        : false,
     amount          : 0,
     prefill         : undefined,
@@ -62,8 +64,11 @@ export class Payments {
     
   }
 
-  getAccounts = () => {
-    const _accounts = get(accounts);
+  wizardAccounts = async () => {
+    let _accounts = get(accounts);
+    if (!_accounts || _accounts.length == 0) {
+      _accounts = await getAccounts();
+    }
     let pAccounts = [];
 
     for (let a of _accounts.accounts) {
@@ -75,14 +80,14 @@ export class Payments {
     return pAccounts;
   }
 
-  handleType = () => {
+  handleType = async () => {
     const _PaymentsInterface = get(PaymentsInterface);
     const _availableAssets = get(availableAssets);
     const type = _PaymentsInterface.ui.wizardType;
 
     // HANDLE TYPE REQUIREMENTS
     if (type == 0) {
-      _PaymentsInterface.objects.accounts = this.getAccounts();
+      _PaymentsInterface.objects.accounts = await this.wizardAccounts();
       _PaymentsInterface.objects.availableAssets = _availableAssets;
     }
 

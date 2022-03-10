@@ -3,7 +3,7 @@
   import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip, Button, ModalHandler} from "../../services/elements";
   import {accountInformation, publicTokens} from '../../services/utilities/stores';
   import {Accounts,AccountsInterface} from './services';
-  import {Accounts as GlobalAccounts} from '../Dashboard/services';
+  import {Accounts as GlobalAccounts, getAccounts} from '../Dashboard/services';
   import ActivityLoader from '../loaders/ActivityLoader.svelte'
 
   export let open = false;
@@ -16,7 +16,7 @@
   onDestroy(async ()=> {
     accounts.resetWizard();
     const globalAccounts = new GlobalAccounts;
-    await globalAccounts.getAccounts();
+    await getAccounts();
   });
 
 </script>

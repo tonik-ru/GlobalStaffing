@@ -130,81 +130,77 @@
 
   let mountRun = true;
   onMount(async ()=> {
-  mountRun = false;
+    mountRun = false;
 
-  if (addressAutocomplete.addressInputID) {
-    await import('../../services/misc/placesAutocomplete').then(res => {
-    initPlaces = res.default;
-    initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
-    });
-  }
+    if (addressAutocomplete.addressInputID) {
+      await import('../../services/misc/placesAutocomplete').then(res => {
+      initPlaces = res.default;
+      initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
+      });
+    }
 
-  if (accounts.length > 0) {
-    items = accounts;
-    itemTextKey = "name";
-    itemValueKey = "id";
-  }
+    if (accounts.length > 0) {
+      items = accounts;
+      itemTextKey = "name";
+      itemValueKey = "id";
+    }
   });
 
   const handleAutocomplete = async(placesData) => {
-  let address_input = window["address_input"] ? window["address_input"] : document.getElementById(addressAutocomplete.addressInputID);
-  let postcodeInputID = window["postcodeInputID"] ? window["postcodeInputID"] : document.getElementById(addressAutocomplete.postcodeInputID);
-  let stateSelectID = window["stateSelectID"] ? window["stateSelectID"] : document.getElementById(addressAutocomplete.stateSelectID);
-  let cityInputID = window["cityInputID"] ? window["cityInputID"] : document.getElementById(addressAutocomplete.cityInputID);
+    let address_input = window["address_input"] ? window["address_input"] : document.getElementById(addressAutocomplete.addressInputID);
+    let postcodeInputID = window["postcodeInputID"] ? window["postcodeInputID"] : document.getElementById(addressAutocomplete.postcodeInputID);
+    let stateSelectID = window["stateSelectID"] ? window["stateSelectID"] : document.getElementById(addressAutocomplete.stateSelectID);
+    let cityInputID = window["cityInputID"] ? window["cityInputID"] : document.getElementById(addressAutocomplete.cityInputID);
 
-  if (!placesData) {
-    placesData = {address:{}}
-    placesData.address.address1 = ""
-    placesData.address.postcode = ""
-    placesData.address.state = ""
-    placesData.address.city = ""
-  };
-  
-  let change = new Event('input');
-  if (address_input) address_input.value = placesData.address.address1;
-  if (postcodeInputID) postcodeInputID.value = placesData.address.postcode;
-  if (stateSelectID) stateSelectID.dataset.selected = placesData.address.state;
-  if (stateSelectID.refreshValue) {
-    stateSelectID.refreshValue();
-  }
-  
-  if (cityInputID) cityInputID.value = placesData.address.city;
+    if (!placesData) {
+      placesData = {address:{}}
+      placesData.address.address1 = ""
+      placesData.address.postcode = ""
+      placesData.address.state = ""
+      placesData.address.city = ""
+    };
+    
+    let change = new Event('input');
+    if (address_input) address_input.value = placesData.address.address1;
+    if (postcodeInputID) postcodeInputID.value = placesData.address.postcode;
+    if (stateSelectID) stateSelectID.dataset.selected = placesData.address.state;
+    if (stateSelectID.refreshValue) {
+      stateSelectID.refreshValue();
+    }
+    
+    if (cityInputID) cityInputID.value = placesData.address.city;
 
-  address_input.dispatchEvent(change);
-  setTimeout(() => {
-    let pc:any = document.querySelector(".pac-container");
-    address_input.blur();
-    if (pc) pc.classList.add("dn-i");
-  },10)
-  postcodeInputID.dispatchEvent(change);
-  cityInputID.dispatchEvent(change);
-  
-  
-  
+    address_input.dispatchEvent(change);
+    setTimeout(() => {
+      let pc:any = document.querySelector(".pac-container");
+      address_input.blur();
+      if (pc) pc.classList.add("dn-i");
+    },10)
+    postcodeInputID.dispatchEvent(change);
+    cityInputID.dispatchEvent(change);
 
-  console.log(placesData);
-  
+    console.log(placesData);
+    
   }
 
   const processForceDefault = () => {
-  if (forceDefault.length == 1) {
-    if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
-    items.unshift(forceDefault[0]);
-    if (selectedValue == undefined && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
-    } else if (items.length > 0 && items[0][itemValueKey] != 0 && forceDefault[0][itemValueKey] == 0) {
-    //prevents value 0 problem if one of items carries value 0 and is not in first place (assuming that's a bug for now)
-    items.unshift(forceDefault[0]);
-    if (selectedValue == undefined && placeholder == "") selectedValue = forceDefault[0][itemValueKey];    
+    if (forceDefault.length == 1) {
+      if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
+        items.unshift(forceDefault[0]);
+        if (selectedValue == undefined && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
+        } else if (items.length > 0 && items[0][itemValueKey] != 0 && forceDefault[0][itemValueKey] == 0) {
+        //prevents value 0 problem if one of items carries value 0 and is not in first place (assuming that's a bug for now)
+        items.unshift(forceDefault[0]);
+        if (selectedValue == undefined && placeholder == "") selectedValue = forceDefault[0][itemValueKey];    
+      }
+    } else if (forceDefault.length > 1) {
+      for (let f of forceDefault) {
+        if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
+          items.unshift(f);
+          if (selectedValue == undefined && placeholder == "") selectedValue = f[itemValueKey];
+        }
+      }
     }
-    
-  } else if (forceDefault.length > 1) {
-    for (let f of forceDefault) {
-    if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
-      items.unshift(f);
-      if (selectedValue == undefined && placeholder == "") selectedValue = f[itemValueKey];
-    }
-    }
-  }
   }
 
   $: {
@@ -320,7 +316,7 @@
       }
     });
 
-    selectedIndex = sItem;
+    selectedIndex = sItem
     
     findItemInList = sItem;
 
@@ -412,7 +408,6 @@
     if (flags && selectedItem && selectedItem["phoneCode"]) {
     selectedValue2 = "+" + selectedItem["phoneCode"];
     }
-  
     /* Save previous items to compare if different to reset selected value */ 
     prevItems = items;
   }
@@ -641,42 +636,42 @@
   {...$$restProps}
   >
     {#if selectedItem}
-    <span class="d-flex gap-2 flex-row justify-content-start align-items-center {elementClass}" on:click="{({ target }) => {ddClickOpen(target)}}">
+      <span class="d-flex gap-2 flex-row justify-content-start align-items-center {elementClass}" on:click="{({ target }) => {ddClickOpen(target)}}">
 
-      {#if accounts.length > 0 && selectedIndex != undefined}
-        <SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
-      {/if}
+        {#if accounts.length > 0 && selectedIndex != undefined}
+          <SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
+        {/if}
 
-      {#if coins}
-        <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
-      {/if}
-      {#if flags}
-        <div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db"></div>
-      {/if}
-      {#if !minimal}
-        {selectedItem[itemTextKey]}
-      {/if}
-      {#if flags && codes && selectedItem["phoneCode"]}
-        <span class="muted-light">+{selectedItem["phoneCode"]}</span>
-      {/if}
+        {#if coins}
+          <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
+        {/if}
+        {#if flags}
+          <div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db"></div>
+        {/if}
+        {#if !minimal}
+          {selectedItem[itemTextKey]}
+        {/if}
+        {#if flags && codes && selectedItem["phoneCode"]}
+          <span class="muted-light">+{selectedItem["phoneCode"]}</span>
+        {/if}
 
-      {#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex].coins[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
-        <div class="d-flex flex-column ms-auto align-items-end justify-content-center">
-          <span class="text-muted fs90 t-6 lh-1">
-            {FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
-          </span>
-          <span class="text-muted fs80 lh-1 mt-1">
-            <span>{accounts[selectedIndex].coins[0].balanceCoin} {accounts[selectedIndex].coins[0].coinCode}</span>
-          </span>
-        </div>
-      {/if}
-    </span>
+        {#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex].coins[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
+          <div class="d-flex flex-column ms-auto align-items-end justify-content-center">
+            <span class="text-muted fs90 t-6 lh-1">
+              {FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
+            </span>
+            <span class="text-muted fs80 lh-1 mt-1">
+              <span>{accounts[selectedIndex].coins[0].balanceCoin} {accounts[selectedIndex].coins[0].coinCode}</span>
+            </span>
+          </div>
+        {/if}
+      </span>
     {:else}
     <span
       class="{elementClass}"
       class:t-i={placeholder != ""}
       on:click|self="{({ target }) => {ddClickOpen(target)}}">
-      {items.length > 0 ? placeholder != "" ? placeholder : items[0][itemTextKey] : placeholder != "" ? placeholder : ""}
+        {items.length > 0 ? placeholder != "" ? placeholder : "" : placeholder != "" ? placeholder : ""}
     </span>
     {/if}
     {#if open}

@@ -13,6 +13,7 @@
 
   export let accounts = [];
   export let hideZeroAccounts = false;
+  export let hideAccountById = [];
 
   onMount(async ()=> {
 
@@ -21,13 +22,21 @@
   $: {
     console.log("wallets process");
     
-    if (accounts.length > 0 && hideZeroAccounts) {
+    if (accounts.length > 0 && (hideZeroAccounts || hideAccountById.length > 0) ) {
       let pAccounts = [];
 
       for (let a of accounts) {
-        if (a.balanceFiat > 1) {
-          pAccounts.push(a);
+        let a_p = a;
+
+        if (hideZeroAccounts && a.balanceFiat < 1) {
+          a_p = undefined;
         }
+        if (a_p && hideAccountById.length > 0 ) {
+          let matchID = hideAccountById.filter(aid => a_p.id == aid);
+          if (matchID) a_p = undefined;
+        }
+
+        if (a_p) pAccounts.push(a);
       }
 
       accounts = pAccounts;

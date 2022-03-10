@@ -49,74 +49,78 @@ export const updateAccounts = {
     }
 }
 
+export const getAccounts = async () => {
+    let oldData = data.get("getAccounts");
+    if (oldData) {
+        let d = await processAccounts(oldData);
+        updateAccounts.objects("accounts", d.accounts);
+    }
+
+    // const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
+    const request = await data.download("getAccounts", { dashboard: true });
+    let d = await processAccounts(request);
+
+    updateAccounts.objects("", d);
+    updateStore.store = accounts;
+    updateStore.value = d;
+    updateStore.update();
+    console.log(d.accounts); 
+    return d;
+}
+    
+export const processAccounts = async (accounts) => {
+    const _AccountsInterface = get(AccountsInterface);
+    _AccountsInterface.objects.accounts = accounts;
+    _AccountsInterface.objects.accountsTotal = 0;
+
+    let countDashboardList = 0;
+    for (let a of _AccountsInterface.objects.accounts) {
+        a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
+
+        if (a.favorite) countDashboardList += 1;
+
+        if (a.typeName) {
+            a["typeAccount"] = a.typeName.toLowerCase().replace(Regex.Space(),'').trim();
+            if (!_AccountsInterface.objects.availableAccTypes.includes(a["typeAccount"])) {
+                _AccountsInterface.objects.availableAccTypes.push(a["typeAccount"])
+            }
+            if (a.nftStore) {
+                a.typeName = "Mining Machines";
+            }
+            if (a["typeAccount"] != "apiconnector"  && a.coins && a.coins.length > 0) {
+                for (let c of a.coins) {
+                    if (!_AccountsInterface.objects.availableAssets.includes(c["coinCode"])) {
+                        _AccountsInterface.objects.availableAssets.push(c["coinCode"])
+                    }
+                }
+
+                // update global availableassets store
+                updateStore.store = availableAssets;
+                updateStore.value = _AccountsInterface.objects.availableAssets;
+                updateStore.update();
+            }
+            // if (a["typeAccount"] != "apiconnector" && !_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
+            //     _AccountsInterface.objects.availableAssets.push(a["coinCode"])
+            // }
+        }
+        if (a.balanceFiat) {
+            _AccountsInterface.objects.accountsTotal += a.balanceFiat
+        }
+
+        if (countDashboardList > 10) {
+            _AccountsInterface.objects.largeList = true;
+        } else {
+            _AccountsInterface.objects.largeList = false;
+        }
+    }
+    return _AccountsInterface.objects;
+}
+
 export class Accounts {
 
-    getAccounts = async () => {
-        let oldData = data.get("getAccounts");
-        if (oldData) {
-            let d = this.processAccounts(oldData);
-            updateAccounts.objects("accounts", d.accounts);
-        }
+    
 
-		// const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
-        const request = await data.download("getAccounts", { dashboard: true });
-        let d = this.processAccounts(request);
-
-        updateAccounts.objects("", d);
-        updateStore.store = accounts;
-        updateStore.value = d;
-        updateStore.update();
-        console.log(d.accounts); 
-
-    }
-
-    processAccounts = (accounts) => {
-        const _AccountsInterface = get(AccountsInterface);
-        _AccountsInterface.objects.accounts = accounts;
-        _AccountsInterface.objects.accountsTotal = 0;
-
-        let countDashboardList = 0;
-        for (let a of _AccountsInterface.objects.accounts) {
-            a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
-
-            if (a.favorite) countDashboardList += 1;
-
-            if (a.typeName) {
-                a["typeAccount"] = a.typeName.toLowerCase().replace(Regex.Space(),'').trim();
-                if (!_AccountsInterface.objects.availableAccTypes.includes(a["typeAccount"])) {
-                    _AccountsInterface.objects.availableAccTypes.push(a["typeAccount"])
-                }
-                if (a.nftStore) {
-                    a.typeName = "Mining Machines";
-                }
-                if (a["typeAccount"] != "apiconnector"  && a.coins && a.coins.length > 0) {
-                    for (let c of a.coins) {
-                        if (!_AccountsInterface.objects.availableAssets.includes(c["coinCode"])) {
-                            _AccountsInterface.objects.availableAssets.push(c["coinCode"])
-                        }
-                    }
-
-                    // update global availableassets store
-                    updateStore.store = availableAssets;
-                    updateStore.value = _AccountsInterface.objects.availableAssets;
-                    updateStore.update();
-                }
-                // if (a["typeAccount"] != "apiconnector" && !_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
-                //     _AccountsInterface.objects.availableAssets.push(a["coinCode"])
-                // }
-            }
-            if (a.balanceFiat) {
-                _AccountsInterface.objects.accountsTotal += a.balanceFiat
-            }
-
-            if (countDashboardList > 10) {
-                _AccountsInterface.objects.largeList = true;
-            } else {
-                _AccountsInterface.objects.largeList = false;
-            }
-        }
-        return _AccountsInterface.objects;
-    }
+    
 
     favoriteAccount = async (account) => {
         const _AccountsInterface = get(AccountsInterface);
