@@ -24,7 +24,7 @@
 
 <div class="bbToggleSwitch checkbox switcher {className}" class:c-p={!disabled}>
   <label for="switch{randomN}" class:c-p={!disabled} class:disabled={disabled} >
-    <input type="checkbox" id="switch{randomN}" bind:checked={checked} {disabled} >
+    <input type="checkbox" id="switch{randomN}" on:change bind:checked={checked} {disabled} >
     <span><small></small></span>
 	{#if label}
 	    <span>{label}</span>

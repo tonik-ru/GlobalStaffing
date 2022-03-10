@@ -48,7 +48,7 @@
 	<h5 class="mt-2">Admin SMS Verifications</h5>
 	<p>All outgoing payments will require selected admins to confirm via SMS</p>
 		{#if $SettingsInterface.data.notifications}
-			<span class="fl me-2 fw-bold">SMS Verifications: </span><ToggleSwitch bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing} />
+			<span class="fl me-2 fw-bold">SMS Verifications: </span><ToggleSwitch on:change={() => coreSettings.saveNotifications() } bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing} />
 		{/if}
 	<hr>
 
@@ -78,7 +78,7 @@
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 				
 				<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:firstName,value:id">
-					<Dropdown id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" on:select={() => coreApprovals.resetUsers()} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
 					<Dropdown id="approveBy2a" label="Approval #2" className="flex-1 mx5" on:select={() => coreApprovals.resetUsers()} disabled={$SettingsInterface.objects.approval.ApproveBy1a==0 || $SettingsInterface.objects.approval.ApproveBy1a==null} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy2a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
 					<Dropdown id="approveBy3" label="Approval #3" className="flex-1 mx5" on:select={() => coreApprovals.resetUsers()} disabled={$SettingsInterface.objects.approval.ApproveBy2a==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy3} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
 					<Dropdown id="approveBy4" label="Approval #4" className="flex-1 mx5" on:select={() => coreApprovals.resetUsers()} disabled={$SettingsInterface.objects.approval.ApproveBy3==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy4} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
