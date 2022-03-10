@@ -3,12 +3,13 @@
 	import _ from '../../services/utilities/languages';
 	import { scale } from 'svelte/transition';
 	import ApprovalsLoader from '../loaders/ApprovalsLoader.svelte';
-	import {Button, Input, Dropdown, DropdownGroup, Context, ModalHandler} from '../../services/elements';
-	import { Approvals, SettingsInterface } from './services';
+	import {Button, Input, Dropdown, DropdownGroup, Context, ModalHandler, ToggleSwitch} from '../../services/elements';
+	import { Approvals, Settings, SettingsInterface } from './services';
 	import { onMount } from 'svelte';
 	import {FormatString} from '../../services/utilities/format';
 
 	let coreApprovals = new Approvals;
+	let coreSettings = new Settings;
 
 	let ID = "-1";
 	let itemConst = "text:name,value:id";
@@ -27,28 +28,29 @@
 
 	}
 	
-	$: {
-		if($SettingsInterface.objects.approval){
-			if ($SettingsInterface.objects.approval.ApproveBy1a == "" || $SettingsInterface.objects.approval.ApproveBy1a == 0) {
-				$SettingsInterface.objects.approval.ApproveBy2a = 0; 
-				$SettingsInterface.objects.approval.ApproveBy3 = 0; 
-				$SettingsInterface.objects.approval.ApproveBy4 = 0;
-				$SettingsInterface.objects.approval.ApproveBy5 = 0;
-			} else if ($SettingsInterface.objects.approval.ApproveBy2a == 0) {
-				$SettingsInterface.objects.approval.ApproveBy3 = 0; 
-				$SettingsInterface.objects.approval.ApproveBy4 = 0;
-				$SettingsInterface.objects.approval.ApproveBy5 = 0;
-			} else if ($SettingsInterface.objects.approval.ApproveBy3 == 0) {
-				$SettingsInterface.objects.approval.ApproveBy4 = 0;
-				$SettingsInterface.objects.approval.ApproveBy5 = 0;
-			} else if ($SettingsInterface.objects.approval.ApproveBy4 == 0) {
-				$SettingsInterface.objects.approval.ApproveBy5 = 0;
-			}
-		}
-	}
+	// $: {
+	// 	if($SettingsInterface.objects.approval){
+	// 		if ($SettingsInterface.objects.approval.ApproveBy1a == "" || $SettingsInterface.objects.approval.ApproveBy1a == 0) {
+	// 			$SettingsInterface.objects.approval.ApproveBy2a = 0; 
+	// 			$SettingsInterface.objects.approval.ApproveBy3 = 0; 
+	// 			$SettingsInterface.objects.approval.ApproveBy4 = 0;
+	// 			$SettingsInterface.objects.approval.ApproveBy5 = 0;
+	// 		} else if ($SettingsInterface.objects.approval.ApproveBy2a == 0) {
+	// 			$SettingsInterface.objects.approval.ApproveBy3 = 0; 
+	// 			$SettingsInterface.objects.approval.ApproveBy4 = 0;
+	// 			$SettingsInterface.objects.approval.ApproveBy5 = 0;
+	// 		} else if ($SettingsInterface.objects.approval.ApproveBy3 == 0) {
+	// 			$SettingsInterface.objects.approval.ApproveBy4 = 0;
+	// 			$SettingsInterface.objects.approval.ApproveBy5 = 0;
+	// 		} else if ($SettingsInterface.objects.approval.ApproveBy4 == 0) {
+	// 			$SettingsInterface.objects.approval.ApproveBy5 = 0;
+	// 		}
+	// 	}
+	// }
 
 	onMount(async() => {
 		await coreApprovals.getRulesData();
+		await coreSettings.getNotifications(); // for ConfirmOutgoing
 		selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules["users"] : null;
 	})
 
@@ -62,6 +64,14 @@
 	<ApprovalsLoader width="900" height="120" />
 	<ApprovalsLoader width="900" height="120" />
 {:else}
+
+	<h5 class="mt-2">Admin SMS Verifications</h5>
+	<p>All outgoing payments will require selected admins to confirm via SMS</p>
+		{#if $SettingsInterface.data.notifications}
+			<span class="fl me-2 fw-bold">SMS Verifications: </span><ToggleSwitch bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing} />
+		{/if}
+	<hr>
+
 	<h5>Custom Outgoing Rules</h5>
 	<p>All outgoing payments will require Admin to confirm via SMS</p>
 	{#if $accountInformation.isMasterUser}
@@ -89,10 +99,10 @@
 				
 				<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:firstName,value:id">
 					<Dropdown id="approveBy1a" label="Approval #1" required placeholder="User" className="flex-1 mx5" bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
-					<Dropdown id="approveBy2a" label="Approval #2" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy1a==0 || $SettingsInterface.objects.approval.ApproveBy1a==null} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy2a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
-					<Dropdown id="approveBy3" label="Approval #3" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy2a==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy3} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
-					<Dropdown id="approveBy4" label="Approval #4" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy3==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy4} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
-					<Dropdown id="approveBy5" label="Approval #5" className="flex-1 mx5" disabled={$SettingsInterface.objects.approval.ApproveBy4==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy5} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy2a" label="Approval #2" className="flex-1 mx5" on:select={() => coreApprovals.resetUsers()} disabled={$SettingsInterface.objects.approval.ApproveBy1a==0 || $SettingsInterface.objects.approval.ApproveBy1a==null} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy2a} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy3" label="Approval #3" className="flex-1 mx5" on:select={() => coreApprovals.resetUsers()} disabled={$SettingsInterface.objects.approval.ApproveBy2a==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy3} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy4" label="Approval #4" className="flex-1 mx5" on:select={() => coreApprovals.resetUsers()} disabled={$SettingsInterface.objects.approval.ApproveBy3==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy4} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
+					<Dropdown id="approveBy5" label="Approval #5" className="flex-1 mx5" on:select={() => coreApprovals.resetUsers()} disabled={$SettingsInterface.objects.approval.ApproveBy4==0} bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy5} hideSelectedFromList forceDefault={[{firstName: "User", id: "0"}]}/>
 				</DropdownGroup>
 			</div>
 			<Button

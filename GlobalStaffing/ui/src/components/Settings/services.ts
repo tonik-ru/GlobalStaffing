@@ -687,6 +687,12 @@ export class Approvals {
 		_updateStore(_SettingsInterface);
 	}
 
+	resetUsers = () => {
+		const _SettingsInterface = get(SettingsInterface);
+
+		_updateStore(_SettingsInterface);
+	}
+
 	saveRulesData = async () => {
 
 		const _SettingsInterface = get(SettingsInterface);
