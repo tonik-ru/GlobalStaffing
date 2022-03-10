@@ -6,6 +6,7 @@
   import Verification from './Security/Verification.svelte';
   import History from './Security/History.svelte';
   import Approval from './Approvals.svelte';
+  import {accountInformation} from '../../services/utilities/stores'
 
   let activeComponent = 'Access'; 
   
@@ -22,7 +23,7 @@
             {name: 'History', title: 'History', icon: 'commenting-o' }, 
             {name: 'Devices', title: 'Devices', icon: 'invest'},
             {name: 'Activity', title: 'Activity', icon: 'table'},
-            {name: 'Approval', title: 'Approval', icon: 'table'},
+            $accountInformation.isMasterUser ? {name: 'Approval', title: 'Approval', icon: 'table'} : undefined,
           ]} 
     bind:activeComponent={activeComponent}
   />

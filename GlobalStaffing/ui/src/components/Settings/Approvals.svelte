@@ -46,18 +46,19 @@
 	<ApprovalsLoader width="900" height="120" />
 {:else}
 
-	<h5 class="mt-2">Admin SMS Verifications</h5>
-	<p>All outgoing payments will require selected admins to confirm via SMS</p>
-		{#if $SettingsInterface.data.notifications}
-			<span class="fl me-2 fw-bold">SMS Verifications: </span><ToggleSwitch on:change={() => coreSettings.saveNotifications() } bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing} />
-		{/if}
-	<hr>
-
-	<h5>Custom Outgoing Rules</h5>
-	<p>All outgoing payments will require Admin to confirm via SMS</p>
 	{#if $accountInformation.isMasterUser}
+		<h5 class="mt-2">Admin SMS Verifications</h5>
+		<p>All outgoing payments will require selected admins to confirm via SMS</p>
+			{#if $SettingsInterface.data.notifications}
+				<span class="fl me-2 fw-bold">SMS Verifications: </span><ToggleSwitch on:change={() => coreSettings.saveNotifications() } bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing} />
+			{/if}
+		<hr>
+
+		<h5>Custom Outgoing Rules</h5>
+		<p>All outgoing payments will require Admin to confirm via SMS</p>
 		<Button kind="primary" size="lg" icon="add-plus" text="Add New Rule" onClick="{() => coreApprovals.editApproval() }"/>
 	{/if}
+	
 	{#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm }
 	<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">

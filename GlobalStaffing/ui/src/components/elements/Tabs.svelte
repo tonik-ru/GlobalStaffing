@@ -83,20 +83,22 @@
     <div class="bbTabs w100 {className}" class:side class:sub class:full>
       {#if tabs.length}
         {#each tabs as tab }
-			{#if tab.visibility == undefined || tab.visibility == true}
-			<!-- <div class="bbTabs"> -->
-			<a 
-				class="bbTab {activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
-				on:click|preventDefault={() => handleActiveTab(tab)} 
-				href="{side && tab.url ? tab.url : '#'}" 
-			>
-				{#if side && tab.icon}
-				<SvgIcon icon={tab.icon} className="svg-20 me-1" />
-				{/if}
-				{tab.title}
-			</a>
-			<!-- </div> -->
-			{/if}
+          {#if tab}
+            {#if tab.visibility == undefined || tab.visibility == true}
+            <!-- <div class="bbTabs"> -->
+            <a 
+              class="bbTab {activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
+              on:click|preventDefault={() => handleActiveTab(tab)} 
+              href="{side && tab.url ? tab.url : '#'}" 
+            >
+              {#if side && tab.icon}
+              <SvgIcon icon={tab.icon} className="svg-20 me-1" />
+              {/if}
+              {tab.title}
+            </a>
+            <!-- </div> -->
+            {/if}
+          {/if}
         {/each}
       {/if}
     </div>
@@ -109,28 +111,30 @@
       <div class="bbTabComponent w100 sub {className}" class:full>
         {#if tabs.length}
           {#each tabs as tab }
-			{#if tab.visibility == undefined || tab.visibility == true}
+            {#if tab}
+              {#if tab.visibility == undefined || tab.visibility == true}
 
-				<div class="bbTabBox {activeComponent == tab.name ? 'active' : ''}">
-				<a 
-					class="bbTabMobTitle" 
-					on:click|preventDefault={() => toggleAccordionActive(tab)} 
-					href="{ tab.url ? tab.url : '#'}" 
-				>
-					{#if tab.icon}
-					<SvgIcon icon={tab.icon} className="svg-20" />
-					{/if}
-					{tab.title}
-				</a>
-				
-				<div class="switch_tab_box_inr">
-					{#if activeComponent == tab.name}
-					<slot></slot>
-					{/if}
-				</div>
+                <div class="bbTabBox {activeComponent == tab.name ? 'active' : ''}">
+                <a 
+                  class="bbTabMobTitle" 
+                  on:click|preventDefault={() => toggleAccordionActive(tab)} 
+                  href="{ tab.url ? tab.url : '#'}" 
+                >
+                  {#if tab.icon}
+                  <SvgIcon icon={tab.icon} className="svg-20" />
+                  {/if}
+                  {tab.title}
+                </a>
+                
+                <div class="switch_tab_box_inr">
+                  {#if activeComponent == tab.name}
+                  <slot></slot>
+                  {/if}
+                </div>
 
-				</div>
-			{/if}
+                </div>
+              {/if}
+            {/if}
           {/each}
         {/if}
       </div>
@@ -140,21 +144,23 @@
       <div class="bbTabs wd100 slider {className}" class:sub >
         {#if tabs.length}
           {#each tabs as tab }
-			  {#if tab.visibility == undefined || tab.visibility == true}
+            {#if tab}
+              {#if tab.visibility == undefined || tab.visibility == true}
 
-            <!-- <div class="bbTab_w"> -->
-              <a 
-                class="bbTab {activeComponent == tab.name ? 'active' : ''}" 
-                on:click|preventDefault={() => handleActiveTab(tab)} 
-                href="{tab.url ? tab.url : '#'}" 
-              >
-                {#if tab.icon}
-                  <SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
-                {/if}
-                {tab.title}
-              </a>
-            <!-- </div> -->
-			{/if}
+                <!-- <div class="bbTab_w"> -->
+                  <a 
+                    class="bbTab {activeComponent == tab.name ? 'active' : ''}" 
+                    on:click|preventDefault={() => handleActiveTab(tab)} 
+                    href="{tab.url ? tab.url : '#'}" 
+                  >
+                    {#if tab.icon}
+                      <SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
+                    {/if}
+                    {tab.title}
+                  </a>
+                <!-- </div> -->
+            {/if}
+          {/if}
           {/each}
         {/if}
       </div>
