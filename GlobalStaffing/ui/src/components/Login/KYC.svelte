@@ -201,6 +201,7 @@
 					<div class="row g-3">
 						<div class="col-12">
 							<Dropdown
+								allowInitialRun
 								id="kyc_country"
 								addressAutocomplete={{
 									addressInputID	: "kyc_address1",

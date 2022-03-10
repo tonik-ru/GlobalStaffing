@@ -4,9 +4,9 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="container mt-4">
+   <%-- <div class="container mt-4">
         <div id="bbaSvelte-Settings"></div>
-    </div>
+    </div>--%>
 
     <script>
         /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
