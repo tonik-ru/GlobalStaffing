@@ -53,22 +53,24 @@
 
         </div>
 
-        <div class="d-flex justify-content-between align-items-center transactionExtras">
+        {#if data.externalPrivateInvoiceID || (data.lastError && data.confirmStatus != 2)}
+            <div class="d-flex justify-content-between align-items-center transactionExtras">
 
-            <!-- <div class="d-flex flex-column">
-                <span class="fs80 text-muted">From Wallet: <WalletAddress shorten address={data.fromAddress}/> </span>
-                <span class="fs80 text-muted">To Wallet: <WalletAddress shorten address={data.toAddress}/> </span>
-            </div> -->
+                <!-- <div class="d-flex flex-column">
+                    <span class="fs80 text-muted">From Wallet: <WalletAddress shorten address={data.fromAddress}/> </span>
+                    <span class="fs80 text-muted">To Wallet: <WalletAddress shorten address={data.toAddress}/> </span>
+                </div> -->
 
-            <div class="d-flex flex-row gap-1">
-                {#if data.externalPrivateInvoiceID}
-                    <Button text="Receipt" kind="primary round" size="xs" onClick={()=>core.getReceipt(data.externalPrivateInvoiceID)} />
-                {/if}
-                {#if data.lastError && data.confirmStatus != 2 }
-                    <Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={()=>modalOpen = true}/>
-                {/if}
+                <div class="d-flex flex-row gap-1">
+                    {#if data.externalPrivateInvoiceID}
+                        <Button text="Receipt" kind="primary round" size="xs" onClick={()=>core.getReceipt(data.externalPrivateInvoiceID)} />
+                    {/if}
+                    {#if data.lastError && data.confirmStatus != 2 }
+                        <Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={()=>modalOpen = true}/>
+                    {/if}
+                </div>
             </div>
-        </div>
+        {/if}
     </div>
 {/if}
 

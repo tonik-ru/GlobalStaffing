@@ -36,9 +36,10 @@
           <td>{item.type}</td>
           <td>{item.detail}</td>
           <td>{item.score}
-			<SvgIcon data-tip={item.reasons.join('\n\r') } icon="help-circled" className="text-muted-light" size={16} />
-		</td>
-          
+            {#if item.reasons}
+              <SvgIcon data-tip={item.reasons.join('\n\r') } icon="help-circled" className="text-muted-light" size={16} />
+            {/if}
+		      </td>   
         </tr>
       {/each}
     </tbody>

@@ -8,17 +8,21 @@
   import Billing from './Billing.svelte';
   import Gateway from './Gateway.svelte';
   import { device } from '../../services/utilities/general';
+  import Data from '../../services/utilities/data'
   import { onMount } from 'svelte';
   import {Settings} from './services';
   import { accountInformation } from '../../services/utilities/stores'
   
 
   const coreSettings = new Settings;
+  const data = new Data;
 
   let activeComponent = 'Security'; 
-  
+  let menus = undefined;
+
   onMount(async() => {
     await coreSettings.getSettingsData();
+    menus = await data.get("bbMenus");
   })
   
 </script>
@@ -32,7 +36,7 @@
               {title: 'Security', name: 'Security', icon: 'shield' }, 
               // {name: 'Users', icon: 'payees', url: '/Users'},
             //   {title: 'Customer Information', name: 'CustomerInfo', icon: 'customer', visibility: $accountInformation.isSuperUser }, 
-              {title: 'Users', name: 'Users', icon: 'payees' },
+              menus && menus.Users ? {title: 'Users', name: 'Users', icon: 'payees' } : undefined,
               {title: 'Notifications', name: 'Notifications', icon: 'commenting-o' }, 
               // {name: 'Gas Account', icon: 'invest', url: '/Billing'},
               {title: 'Gas Account', name: 'Billing', icon: 'invest' },
@@ -54,7 +58,7 @@
         <Notification />
       </div>
       <div class="{activeComponent == 'Billing' ? '' : 'dn'}">
-        <Billing />
+        <Billing permissions={menus} />
       </div>
       <div class="{activeComponent == 'QuickBooks' ? '' : 'dn'}">
         <QuickBooks />
@@ -81,7 +85,7 @@
         <Notification />
       {/if}
       {#if activeComponent == 'Billing'}
-        <Billing />
+        <Billing permissions={menus} />
       {/if}
       {#if activeComponent == 'QuickBooks'}
         <QuickBooks />
