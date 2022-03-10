@@ -690,7 +690,7 @@ export class Approvals {
 	resetUsers = () => {
 		const _SettingsInterface = get(SettingsInterface);
 		if(_SettingsInterface.objects.approval){
-			if (_SettingsInterface.objects.approval.ApproveBy1a == "" || _SettingsInterface.objects.approval.ApproveBy1a == 0) {
+			if (_SettingsInterface.objects.approval.ApproveBy1a == undefined || _SettingsInterface.objects.approval.ApproveBy1a == 0) {
 				_SettingsInterface.objects.approval.ApproveBy2a = 0; 
 				_SettingsInterface.objects.approval.ApproveBy3 = 0; 
 				_SettingsInterface.objects.approval.ApproveBy4 = 0;
