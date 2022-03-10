@@ -133,7 +133,7 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Property SessionData(Key As String) As Object
+    Public Shared Property SessionData(Key As String, Optional Timeout As Integer = 30) As Object
         Get
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Dim id As String = "session" & CurrentSessionID & "-" & Key
@@ -147,7 +147,7 @@ Public Class SessionBasket
             If value Is Nothing Then
                 cache.Remove(id)
             Else
-                cache.Insert(id, value, New CreatePolicy(30, True), True, False)
+                cache.Insert(id, value, New CreatePolicy(Timeout, True), True, False)
             End If
         End Set
     End Property

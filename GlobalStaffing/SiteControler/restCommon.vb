@@ -333,6 +333,7 @@ Public Class restCommon
         output.Add("Recipients", If(superUser OrElse UP.AllowRecipient, "/Recipient", ""))
         output.Add("Accounts", If(superUser OrElse UP.AllowTransfer, "/Accounts", ""))
         output.Add("Gift Cards", If(superUser OrElse UP.AllowTransfer AndAlso UP.AllowProfiles, "/GiftCards", ""))
+        output.Add("Users", If(superUser OrElse UP.AllowUsers, "/Users", ""))
 
         output.Add("New Customer", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowUsers), "/NewCustomer", ""))
         output.Add("Compliance", If(ActiveCustomer.IsMasterCustomer, "/KYC", ""))

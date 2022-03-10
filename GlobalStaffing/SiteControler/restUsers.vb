@@ -1619,9 +1619,16 @@ Public Class restUsers
                     If check <> "" Then
                         output.errors.Add(New DataItem() With {.ID = "critical", .Value = check})
                     Else
-                        Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetPhone", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Force, SMS:=siteCommon.eAuthenticateRequest.Skip, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
-                        output.authentication = auth
-                        verifyFlag = "phone"
+                        Dim dt As DateTime
+                        If DateTime.TryParse(SessionBasket.SessionData("kycVerificationAuth-" & KYC.ID), dt) = False Then
+                            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetPhone", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Force, SMS:=siteCommon.eAuthenticateRequest.Skip, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                            output.authentication = auth
+                            verifyFlag = "phone"
+
+                            If auth.success Then
+                                SessionBasket.SessionData("kycVerificationAuth-" & KYC.ID, 5) = Now
+                            End If
+                        End If
                     End If
                 End If
             ElseIf email <> "" AndAlso email.ToLower <> ActiveUser.Email.ToLower AndAlso ActiveUser.EmailVerified Then
@@ -1636,9 +1643,16 @@ Public Class restUsers
                         If emailCheck <> "" Then
                             output.errors.Add(New DataItem() With {.ID = "critical", .Value = emailCheck})
                         Else
-                            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetEmail", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Force, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Skip, Questions:=siteCommon.eAuthenticateRequest.Force)
-                            output.authentication = auth
-                            verifyFlag = "email"
+                            Dim dt As DateTime
+                            If DateTime.TryParse(SessionBasket.SessionData("kycVerificationAuth-" & KYC.ID), dt) = False Then
+                                Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "ResetEmail", 0, "Authentication Needed", twoFA:=eAuthenticateRequest.Force, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Skip, Questions:=siteCommon.eAuthenticateRequest.Force)
+                                output.authentication = auth
+                                verifyFlag = "email"
+
+                                If auth.success Then
+                                    SessionBasket.SessionData("kycVerificationAuth-" & KYC.ID, 5) = Now
+                                End If
+                            End If
                         End If
                     End If
                 End If
@@ -1659,7 +1673,7 @@ Public Class restUsers
                 If phoneInfo.ErrorText <> "" Then
                     output.errors.Add(New DataItem() With {.ID = "critical", .Value = phoneInfo.ErrorText})
                 Else
-                    SessionBasket.SessionData("kycVerification-" & KYC.ID) = phoneInfo
+                    SessionBasket.SessionData("kycVerificationPhone-" & KYC.ID) = phoneInfo
                     KYC.MobileCountryCode = req.phoneCountry
                     KYC.Mobile = phone
                     SessionBasket.KYC(KYC.ID) = KYC
@@ -1716,7 +1730,7 @@ Public Class restUsers
                     End If
 
                     If (verifyFlag = "emailphone" OrElse verifyFlag = "phone") Then
-                        Dim phoneInfo As siteKyc.PhoneDetail = SessionBasket.SessionData("kycVerification-" & KYC.ID)
+                        Dim phoneInfo As siteKyc.PhoneDetail = SessionBasket.SessionData("kycVerificationPhone-" & KYC.ID)
 
                         params.Add(New SqlParameter("@phoneMobile", KYC.Mobile))
                         params.Add(New SqlParameter("@phoneMobileCarrier", Left(phoneInfo.CarrierName, 50)))
@@ -1728,6 +1742,9 @@ Public Class restUsers
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
                     output.success = True
+
+                    SessionBasket.SessionData("kycVerificationAuth-" & KYC.ID) = Nothing
+                    SessionBasket.SessionData("kycVerificationPhone-" & KYC.ID) = Nothing
                 End If
             End If
         End If
@@ -1736,6 +1753,7 @@ Public Class restUsers
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
 
     '---------------------------------------
 #Region "Private"

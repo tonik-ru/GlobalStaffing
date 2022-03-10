@@ -106,10 +106,27 @@ Public Class Invoice
         InvoiceRaw = IO.File.ReadAllText(WebFolder & "\invoicePDFtemplate.html")
         ItemRaw = IO.File.ReadAllText(WebFolder & "\invoicePDFitemtemplate.html")
 
-        Dim billerAddress As String = profileAddR("address1").ToString & " " & profileAddR("address2").ToString &
-            "<br/>" & profileAddR("city").ToString & ", " & profileAddR("state").ToString & " " & profileAddR("zip").ToString &
-            "<br/>" & profileAddR("country").ToString &
-            "<br/>" & profileAddR("emailAddress").ToString
+        Dim billerAddress As String = ""
+        If profileAddR("address1").ToString <> "" Then
+            billerAddress = profileAddR("address1").ToString & " " & profileAddR("address2").ToString
+            If profileAddR("city").ToString <> "" Then
+                billerAddress &= "<br/>" & profileAddR("city").ToString
+                If profileAddR("state").ToString <> "" OrElse profileAddR("zip").ToString <> "" Then
+                    billerAddress &= ", " & profileAddR("state").ToString & " " & profileAddR("zip").ToString
+                End If
+            End If
+            If profileAddR("country").ToString Then
+                billerAddress &= "<br/>" & profileAddR("country").ToString
+            End If
+        End If
+        If profileAddR("emailAddress").ToString <> "" Then
+            If billerAddress <> "" Then
+                billerAddress &= "<br/>" & profileAddR("emailAddress").ToString
+            Else
+                billerAddress &= profileAddR("emailAddress").ToString
+            End If
+        End If
+
 
         Dim billTo As String = customerR("billToHTML").ToString
         If billTo.Trim <> "" Then
