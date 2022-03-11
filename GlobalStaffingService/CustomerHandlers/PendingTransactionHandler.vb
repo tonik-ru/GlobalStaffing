@@ -1432,8 +1432,19 @@ Public Class PendingTransactionHandler
             If toCoin Is Nothing Then
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network) 'in case of BB and customer don't have BB activated
             End If
-
-            Dim detail = T.Details.LastOrDefault(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.fromCoinCode.ToLower = toCoin.CoinCode.ToLower)
+            Dim completedLst = T.Details.Where(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.fromCoinCode.ToLower = toCoin.CoinCode.ToLower).ToList
+            If completedLst.Count > 1 Then
+                completedLst.ForEach(Async Sub(x)
+                                         Dim teTest = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(toCoin, x.txID).ConfigureAwait(False)
+                                         If teTest.BlockNumber > 0 Then
+                                             x.Status = 2
+                                         Else
+                                             x.Status = 1
+                                             Await SaveTransactionDetailStatus(CN, eTransactionStatus.Cancelled, x).ConfigureAwait(False)
+                                         End If
+                                     End Sub)
+            End If
+            Dim detail = completedLst.LastOrDefault(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.fromCoinCode.ToLower = toCoin.CoinCode.ToLower)
             Dim TE As New TransferEvent(toCoin, If(detail IsNot Nothing, detail.txID, If(toCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx}
             Dim feeAmount As Decimal = 0
 
@@ -2827,7 +2838,19 @@ Public Class PendingTransactionHandler
                     End If
                 End If
 
-                Dim details = T.Details.LastOrDefault(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True))
+                Dim completedLst = T.Details.Where(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True)).ToList
+                If completedLst.Count > 1 Then
+                    completedLst.ForEach(Async Sub(x)
+                                             Dim teTest = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, x.txID).ConfigureAwait(False)
+                                             If teTest.BlockNumber > 0 Then
+                                                 x.Status = 2
+                                             Else
+                                                 x.Status = 1
+                                                 Await SaveTransactionDetailStatus(CN, eTransactionStatus.Cancelled, x).ConfigureAwait(False)
+                                             End If
+                                         End Sub)
+                End If
+                Dim details = completedLst.LastOrDefault(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True))
                 Dim TE As New TransferEvent(coin, If(details IsNot Nothing, details.txID, T.txID)) With {.RawTx = details?.rawTx}
                 Dim pk As String = Nothing
                 If Not String.IsNullOrEmpty(details?.privateKeyID) Then

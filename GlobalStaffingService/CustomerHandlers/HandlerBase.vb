@@ -744,7 +744,7 @@ Public MustInherit Class HandlerBase
             If CN IsNot Nothing AndAlso CN.State = ConnectionState.Open Then
                 CN.Close()
             End If
-            CN.Dispose()
+            CN?.Dispose()
         End If
         disposedValue = True
     End Sub
