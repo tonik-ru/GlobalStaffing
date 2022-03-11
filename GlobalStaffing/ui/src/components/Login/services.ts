@@ -851,6 +851,19 @@ export class KYC {
                             reviewResult = payload.reviewResult;
 						}
 
+                        if (payload) {
+                            console.log(JSON.stringify(payload))
+                        }
+
+                        if (reviewResult) {
+                            console.log(JSON.stringify(reviewResult));
+                        }
+                        if (status) {
+                            console.log(status);
+                        }
+                        
+                        
+
 						if (status == "pending" || status == "completed") {
                             /* show thank you */
                             if (status == "pending" && reviewResult && reviewResult.reviewRejectType == "RETRY") return false;
