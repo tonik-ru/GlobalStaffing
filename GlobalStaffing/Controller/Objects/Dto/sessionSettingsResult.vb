@@ -31,6 +31,7 @@
     Public Property cid As Integer
     Public Property kycApproved As Boolean
     Public Property kycSubmitted As Boolean
+    Public Property kycRejectReasons As List(Of String)
     Public Property loginStatus As eLoginStatus
     Public Property captchaNeeded As Boolean
 End Class

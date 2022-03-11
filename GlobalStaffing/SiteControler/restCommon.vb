@@ -172,6 +172,12 @@ Public Class restCommon
                 If Not U.KYCApproved Then
                     Dim kyc = SessionBasket.KYC(U.KYCid)
                     output.kycSubmitted = kyc.SubmittedOn > kyc.ApproveDate AndAlso kyc.SubmittedOn > kyc.RejectDate
+
+                    If output.kycSubmitted = False Then
+                        If kyc.RejectRequest <> "" Then
+                            output.kycRejectReasons = SessionBasket.KYCRejectReasons.Select("id in (" & kyc.RejectRequest & ")").Select(Function(x) x("description").ToString).ToList
+                        End If
+                    End If
                 End If
             End If
             output.uKycId = U.KYCid
@@ -258,7 +264,7 @@ Public Class restCommon
                 If ex.InnerException IsNot Nothing Then
                     If ex.ToString.Contains("Invalid API key") Then
                         Throw New gsException("Bank can't be retrieved. Please re-enter the API key to your bank account.")
-                    Else
+                        Else
                         Throw New Exception("Bank can't be retrieved", ex)
                     End If
                 Else
