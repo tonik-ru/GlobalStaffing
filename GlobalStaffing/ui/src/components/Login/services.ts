@@ -866,7 +866,7 @@ export class KYC {
 
 						if (status == "pending" || status == "completed") {
                             /* show thank you */
-                            if (status == "pending" && reviewResult && reviewResult.reviewRejectType == "RETRY") return false;
+                            if (reviewResult && reviewResult.reviewRejectType == "RETRY") return false;
                                 
 							storage.setCookie("kycSubmitted", "1", 0.01);
 							_KYCInterface.states.kycComplete = true;
