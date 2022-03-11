@@ -7,7 +7,7 @@
 		export let open = false;
     export let title = `Invoice ${$InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`;
     export let text = "";
-    export let data=[];
+    // export let data=[];
 
     const dispatch = createEventDispatcher();
     

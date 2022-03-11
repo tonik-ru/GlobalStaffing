@@ -54,7 +54,7 @@
   export let disabled = undefined;
   export let hideSelectedFromList = false;
   export let sequential = "";
-  export let size : string = "";
+  export let size : string = ""; //lg, xl
   export let style : string = ""; // inline css style attribute applied to bbDD parent element
   /* End element options */
   export let selectedValue: string|number = undefined;
@@ -294,47 +294,47 @@
     }
     
     if (items.length > 0) {
-    processForceDefault();
+      processForceDefault();
     }
   
     // IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
     if (selectedValue == undefined && placeholder == "" && items.length > 0) {
-    selectedValue = items[0][itemValueKey];
+      selectedValue = items[0][itemValueKey];
     }
   
     // IF SELECTED IN ARRAY OF ITEMS
     let findItemInList;
     if (isArray) {
-    let sItem = items.findIndex(i => {
-      if (selectedValue != undefined) {
-        if (i[itemValueKey] == selectedValue) {
-          return true;
+      let sItem = items.findIndex(i => {
+        if (selectedValue != undefined && selectedValue != "-1" && selectedValue != "") {
+          if (i[itemValueKey] == selectedValue) {
+            return true;
+          }
+        } else {
+          if (i["selected"]) {
+            return true;
+          }
+          
         }
-      } else {
-        if (i["selected"]) {
-          return true;
+      });
+
+      selectedIndex = sItem
+      
+      findItemInList = sItem;
+
+      if (findItemInList > -1) {
+        if (selectedItem == undefined) {
+        if (hideSelectedFromList) {
+          delete items[findItemInList]["selected"];
         }
-        
+        let itmVal = items[findItemInList][itemValueKey];
+        selectedValue = itmVal;
+        }
       }
-    });
-
-    selectedIndex = sItem
-    
-    findItemInList = sItem;
-
-    if (findItemInList > -1) {
-      if (selectedItem == undefined) {
-      if (hideSelectedFromList) {
-        delete items[findItemInList]["selected"];
-      }
-      let itmVal = items[findItemInList][itemValueKey];
-      selectedValue = itmVal;
-      }
-    }
     }
     
     // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
-    if (items[0] && selectedValue != undefined && prevItems.length > 0 && prevItems.length != items.length) {
+    if (items[0] && (selectedValue != undefined && selectedValue != "-1" && selectedValue != "") && prevItems.length > 0 && prevItems.length != items.length) {
     selectedValue = items[0][itemValueKey];    
     }
   
@@ -389,10 +389,10 @@
     //     debugger
     // }
     if (selectedValue == undefined  && !selectedItem) dispatchSelect = false;
-    if (!dispatchSelect && selectedValue != undefined && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
-    if (selectedValue != undefined && mountRun && !allowInitialRun) dispatchSelect = false;
+    if (!dispatchSelect && (selectedValue != undefined && selectedValue != "-1" && selectedValue != "") && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
+    if ((selectedValue != undefined && selectedValue != "-1" && selectedValue != "") && mountRun && !allowInitialRun) dispatchSelect = false;
     
-    if (dispatchSelect && (selectedValue != undefined || currentValue != undefined || selectedItem )) {
+    if (dispatchSelect && ((selectedValue != undefined && selectedValue != "-1" && selectedValue != "") || ( currentValue != undefined && currentValue != "-1" && currentValue != "") || selectedItem )) {
     clearTimeout(dispatchTmr)
     dispatchTmr = setTimeout(() => {      
       // CONFIRM A SELECTION   
@@ -548,7 +548,7 @@
       module.default.attachStyle();
       scrollBar = new module.default(node, {alwaysShowTracks:true});
       if (items.length > 8) {
-      if (selectedValue != undefined) {
+      if (selectedValue != undefined && selectedValue != "-1" && selectedValue != "") {
         let scrollC = ref.querySelector(".scroll-content");
         let activeItem = scrollC.querySelector(".active");
         if (activeItem && !scrollC.querySelector(".gs_cm_item").classList.contains("active")) {
@@ -669,12 +669,12 @@
         {/if}
       </span>
     {:else}
-    <span
-      class="{elementClass}"
-      class:t-i={placeholder != ""}
-      on:click|self="{({ target }) => {ddClickOpen(target)}}">
-        {items.length > 0 ? placeholder != "" ? placeholder : "" : placeholder != "" ? placeholder : ""}
-    </span>
+      <span
+        class="{elementClass} d-flex flex-row align-items-center"
+        class:t-i={placeholder != ""}
+        on:click|self="{({ target }) => {ddClickOpen(target)}}">
+          {items.length > 0 ? placeholder != "" ? placeholder : "" : placeholder != "" ? placeholder : ""}
+      </span>
     {/if}
     {#if open}
     <div class="gs_cmw wfc" class:search={search && items.length > 10} bind:this={dd} in:ddAnimate use:createScrollBar>

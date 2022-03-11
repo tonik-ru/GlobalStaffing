@@ -14,7 +14,7 @@
   export let className = "";
   export let shorten = false;
   export let shortenMobile = true;
-  export let tiny = false;
+  // export let tiny = false;
   
   let ref;
   let copied = false;

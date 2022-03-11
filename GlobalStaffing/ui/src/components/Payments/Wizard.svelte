@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { onDestroy, onMount } from "svelte";
-	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, ToggleSwitch, Tip, Button, ModalHandler, Wallets} from "../../services/elements";
+	import {SvgIcon,Modal,ToggleButton,Input,Dropdown,SectionReveal, Steps,Step, Tip, Button, ModalHandler, Label} from "../../services/elements";
 	import {accountInformation, publicTokens} from '../../services/utilities/stores';
 	import {Payments,PaymentsInterface} from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte'
 
+	import Transfer from './Transfer.svelte'
+
 	export let open = false;
-	export let data: any = {};
+	// export let data: any = {};
 
 	const payments = new Payments;
 
@@ -45,33 +47,15 @@
 		</div>
 	</div>
 
-	<div class="row g-3">
-		<div class="col-12">
-			<ToggleButton
-				pill
-				nav
-				className="AlignCenter"
-				iconPosition="left"
-				iconSize={18}
-				items={[
-					{text:"Transfer Between Wallets", value:0, icon: "exchange"},
-					{text:"Pay Someone", value:1, icon:"bolt"}
-					]}
-				bind:selectedValue={$PaymentsInterface.ui.wizardType}
-				on:select={()=>payments.handleType()}
-				/>
-		</div>
-
+	<Transfer PaymentsInterface={PaymentsInterface} payments={payments} />
+	<!-- <Steps activeStep={$PaymentsInterface.ui.wizardStep}>
 		{#if $PaymentsInterface.ui.wizardType == 0}
-			<div class="col-12">
-				<Dropdown size="lg" search accounts={$PaymentsInterface.objects.fromAccounts} label="From" bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID} on:select={()=>payments.wizardAccounts(1)}/>
-			</div>
-			<div class="col-12">
-				<Dropdown size="lg" search placeholder="Select Destination Wallet" accounts={$PaymentsInterface.objects.toAccounts} label="To" bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID}/>
-			</div>
+			{#if $PaymentsInterface.ui.wizardStep == 1}
+			{/if}
 		{/if}
-
-	</div>
+	</Steps> -->
+	
+	
 </svelte:component>
 
 

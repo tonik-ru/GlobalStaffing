@@ -1,4 +1,4 @@
-import _ from '../../services/utilities/languages'
+// import _ from '../../services/utilities/languages'
 
 let fplTmr;
 export default function fullPageLoader(open=true){
@@ -6,7 +6,7 @@ export default function fullPageLoader(open=true){
     if (!loaderElement) {
         let le = document.createElement('div');
         le.className = "loadingAnimation";
-        le.setAttribute("data-text", _.GetHelp("hDontWorryMinute"))
+        le.setAttribute("data-text", window["dictHelp"].hdontworryminute ? window["dictHelp"].hdontworryminute : "Don't worry, this may take a minute.")
         document.body.appendChild(le);
         loaderElement = le;
     }

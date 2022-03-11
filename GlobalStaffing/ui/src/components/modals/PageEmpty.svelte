@@ -5,7 +5,7 @@
     export let open = false;
     export let title = "";
     export let text = "";
-    export let data = [];
+    // export let data = [];
     export let width = 900;
     export let actionText = "";
     export let kind = "full"

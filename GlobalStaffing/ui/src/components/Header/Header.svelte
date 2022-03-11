@@ -112,11 +112,11 @@
                   <a href="/wallets">Dashboard</a>
 
                   {#if $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37}
-                    <a href="javascript:void(0)" on:click={()=> openWizard = true}>Wizard</a>
+                    <span class="link" on:click={()=> openWizard = true}>Wizard</span>
                   {/if}
 
                   {#if menus["Pay Bills"] || menus["Transfer Funds"] || menus["Invoices"] || menus["Withdraw To Bank"] || menus["Send Wire Transfer"]}
-                    <a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</a>
+                    <span class="link" use:subMenu class:active={showSubMenu && subID == "payments"} data-id="payments">Payments</span>
                   {/if}
                   <!-- {#if menus["Onetime Deposit"]}
                     <a href="{menus["Onetime Deposit"]}">Deposit</a>
@@ -131,7 +131,7 @@
                     <a href="{menus["Gift Cards"]}">Gift Cards</a>
                   {/if} -->
                   {#if menus["New Customer"] || menus["Compliance"] || menus["Reserves"] || menus["Exchanges"] || menus["Blocked IPs"] || menus["Reports"] || menus["Cashflow"]}
-                    <a use:subMenu href="javascript:void(0)" class:active={showSubMenu && subID == "backoffice"} data-id="backoffice">Backoffice</a>
+                    <span class="link" use:subMenu class:active={showSubMenu && subID == "backoffice"} data-id="backoffice">Backoffice</span>
                   {/if}
 
                   <!-- SUB MENUS-->
@@ -228,16 +228,16 @@
 
   :global(body.ham .topNotice) {display:none !important;}
 
-  .bbMenu a { font-weight: 600; color:var(--text-color); text-decoration: none !important; white-space: nowrap; word-break:keep-all;}
-  .bbMenu > a {font-size:14px;position:relative;}
-  .bbMenu > a[data-id] {margin-right:25px;}
-  .bbMenu > a[data-id]:after {content:""; position:absolute; top:calc(50% - 6px); right:-22px; display:block; width:12px; height:12px; transition:all 0.2s ease; background-color: var(--text-color); -webkit-mask-image: var(--mask-image);mask-image: var(--mask-image);}
-  .bbMenu > a[data-id]:hover:after, .bbMenu > a[data-id].active:after {background-color: var(--link-color); transform:rotate(180deg);}
-  #bbHeader header.sticky .bbMenu > a {font-size: 14px;}
-  .bbMenu a:hover, .bbMenu a.active {color:var(--link-color);}
+  .bbMenu a, .bbMenu span.link { font-weight: 600; color:var(--text-color); text-decoration: none !important; white-space: nowrap; word-break:keep-all;}
+  .bbMenu > a, .bbMenu > span.link {font-size:14px;position:relative;}
+  .bbMenu > a[data-id], .bbMenu > span.link[data-id] {margin-right:25px;}
+  .bbMenu > a[data-id]:after, .bbMenu > span.link[data-id]:after {content:""; position:absolute; top:calc(50% - 6px); right:-22px; display:block; width:12px; height:12px; transition:all 0.2s ease; background-color: var(--text-color); -webkit-mask-image: var(--mask-image);mask-image: var(--mask-image);}
+  .bbMenu > a[data-id]:hover:after, .bbMenu > a[data-id].active:after, .bbMenu > span.link[data-id]:hover:after, .bbMenu > span.link[data-id].active:after {background-color: var(--link-color); transform:rotate(180deg);}
+  #bbHeader header.sticky .bbMenu > a, #bbHeader header.sticky .bbMenu > span.link {font-size: 14px;}
+  .bbMenu a:hover, .bbMenu a.active, .bbMenu span.link:hover, .bbMenu span.link.active {color:var(--link-color);}
 
   .bbSubMenu {margin-top:40px; transition:left 0.15s ease; min-width:150px;}
-  .bbSubMenu a {display:block; padding:5px; white-space: nowrap; word-break:keep-all;}
+  .bbSubMenu a, .bbSubMenu span.link {display:block; padding:5px; white-space: nowrap; word-break:keep-all;}
 
   @media only screen and (max-width: 991px) {
     #bbHeader header {min-height:65px;}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {Button, Input, Dropdown, Checkbox, Steps, SvgIcon, ModalHandler, CustomValidator, Link} from './../../services/elements'
+	import {Button, Input, Dropdown, Checkbox, StepsBar, SvgIcon, ModalHandler, CustomValidator, Link} from './../../services/elements'
 	import {getCountries, getStates} from '../../services/misc/getCountriesStates'
 	import { createEventDispatcher, onMount } from 'svelte';
 	import Dropzone from "svelte-file-dropzone";
@@ -90,8 +90,8 @@
 		{/if}
 
 		{#if activeStep != "identity" && $KYCInterface.objects.kycData.kycMode == "user"}
-			<Steps
-				className="mb-4 mt-5 bbStepsKYC"
+			<StepsBar
+				className="mb-4 mt-5 bbStepsBarKYC"
 				completed={$KYCInterface.states.kycComplete}
 				steps={[
 					{step: 'information', name: _.GetLabel("Information")}, 
@@ -288,7 +288,7 @@
 								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,5)}>
 									<div class="p-2 d-flex gap-2 align-items-center ns ni">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
-										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
+										<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (PDF/JPG/PNG)</span>
 									</div>
 								</Dropzone>
 								{#if $KYCInterface.objects.businessDocuments}
@@ -325,7 +325,7 @@
 								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={e=>core.handleFilesSelect(e,4)}>
 									<div class="p-2 d-flex gap-2 align-items-center ns ni">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
-										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (PDF/JPG/PNG)</span>
+										<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (PDF/JPG/PNG)</span>
 									</div>
 								</Dropzone>
 								{#if $KYCInterface.objects.EINDocument}
@@ -425,7 +425,7 @@
 	ol {margin:10px 0; padding:0;}
 	ol li {margin:0; padding:0; font-size:12px; line-height:14px;}
 	ol li:not(:last-child) {margin-bottom: 5px;}
-	:global(.bbStepsKYC) {max-width:600px !important;}
+	:global(.bbStepsBarKYC) {max-width:600px !important;}
 
 	:global(#sumSubPanel) {height:450px !important; overflow:hidden !important; transition: all 0.3s ease;}
 	:global(#sumSubPanel.initialized) {height:auto !important; overflow:visible !important;}

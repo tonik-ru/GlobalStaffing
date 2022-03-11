@@ -13,7 +13,7 @@
     $: preventClose = false;
     $: subTmr = undefined;
     export const preventCompClose = preventClose
-    export let compTimer = subTmr;
+    // export let compTimer = subTmr;
 
     let renderCustomers = false;
 

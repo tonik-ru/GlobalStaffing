@@ -11,7 +11,7 @@
 	import {accountInformation} from '../../services/utilities/stores'
 
 	export let isModal = false;
-	export let data = undefined;
+	//export let data = undefined;
 	export let taskID = 0;
 	export let addonData = undefined;
 
@@ -177,7 +177,7 @@
 								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100" accept={['image/png', 'image/jpeg']} on:drop={e=>core.handleFilesSelect(e)}>
 									<div class="p-2 d-flex gap-2 align-items-center ns ni">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
-										<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (JPG/PNG)</span>
+										<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
 									</div>
 								</Dropzone>
 								<span class="flex-break"></span>
@@ -214,7 +214,7 @@
 				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={e=>core.handleFilesSelect(e)}>
 					<div class="p-2 d-flex gap-2 align-items-center ns ni">
 						<SvgIcon icon="upload" className="text-default" size="sm" />
-						<span class="db text-start t-6 text-default">Drag & drop here or <a href='javascript:void(0)'>click</a> to upload (JPG/PNG)</span>
+						<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
 					</div>
 				</Dropzone>
 

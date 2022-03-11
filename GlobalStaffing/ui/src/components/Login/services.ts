@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
-import {UpdateStore} from '../../services/utilities/stores';
+import { UpdateStore } from '../../services/utilities/stores';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
@@ -10,7 +10,7 @@ import { getSessionSettings } from '../../main-shared'
 import { load } from 'recaptcha-v3'
 import { ModalCreate } from '../modals/modalHandler'
 import { accountInformation } from '../../services/utilities/stores'
-import { scrollTo} from '../../services/utilities/general'
+import { scrollTo } from '../../services/utilities/general'
 
 let invitationKey = "";
 
@@ -24,14 +24,14 @@ export const clearSession = (auto = false) => {
 	if (auto == false) {
 		storage.deleteCookie("lauc");
 	}
-    storage.remove("bbMenus");
-    storage.remove("bbHdr");
-    storage.remove("sessionSettings");
-    storage.remove("getAccounts");
+	storage.remove("bbMenus");
+	storage.remove("bbHdr");
+	storage.remove("sessionSettings");
+	storage.remove("getAccounts");
 }
 
 export const forceuserLogoff = async () => {
-	userLogoff(false,true,true);
+	userLogoff(false, true, true);
 }
 
 export const userLogoff = async (auto = false, refresh = true, force = false) => {
@@ -40,14 +40,14 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 
 	fullPageLoader();
 	let passObj = {};
-    passObj["lauc"] = storage.getCookie("lauc");
-    passObj["lld"] = storage.getCookie("lld");
-    passObj["switch"] = false;
-    const response = await fetch.POSTJSON("usersLogoff", passObj);
+	passObj["lauc"] = storage.getCookie("lauc");
+	passObj["lld"] = storage.getCookie("lld");
+	passObj["switch"] = false;
+	const response = await fetch.POSTJSON("usersLogoff", passObj);
 	clearSession(auto);
-    
+
 	fullPageLoader(false);
-	
+
 	if (refresh) {
 		if (auto) {
 			location.replace("/login?sessionexpired=1");
@@ -62,15 +62,15 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
 export const switchUser = async () => {
 	fullPageLoader();
 	let passObj = {};
-    passObj["lauc"] = storage.getCookie("lauc");
-    passObj["lld"] = storage.getCookie("lld");
-    passObj["switch"] = true
-    const response = await fetch.POSTJSON("usersLogoff", passObj);
+	passObj["lauc"] = storage.getCookie("lauc");
+	passObj["lld"] = storage.getCookie("lld");
+	passObj["switch"] = true
+	const response = await fetch.POSTJSON("usersLogoff", passObj);
 	clearSession();
 	fullPageLoader(false);
-    if (!location.pathname.toLowerCase().startsWith("/login")) {
-        location.replace("/login");
-    }
+	if (!location.pathname.toLowerCase().startsWith("/login")) {
+		location.replace("/login");
+	}
 }
 
 
@@ -93,12 +93,12 @@ export const runCaptcha = async () => {
 
 
 const handlePlaceAutocomplete = (place) => {
-	let address1:any = document.getElementById("kyc_address1");
-	let postcode:any =  document.getElementById("kyc_zip");
-	let state:any = document.getElementById("kyc_state");
-	let locality:any = document.getElementById("kyc_city");
+	let address1: any = document.getElementById("kyc_address1");
+	let postcode: any = document.getElementById("kyc_zip");
+	let state: any = document.getElementById("kyc_state");
+	let locality: any = document.getElementById("kyc_city");
 	console.log(place);
-	
+
 	address1.value = place.address.address1;
 	postcode.value = place.address.postcode;
 	state.value = place.address.state;
@@ -148,51 +148,51 @@ export const loadState = async (query) => {
 /* /////// REGISTRATION SERVICES /////// */
 
 const RegisterMethods = {
-    states: {
-        terms: false,
-        //register: false,
-        registerForm: false,
-        activeStep : "",
-        regCompleted: false
-    },
-    objects: {
-        registerObj: undefined,
-        error: undefined,
-        modal: undefined,
-    }
+	states: {
+		terms: false,
+		//register: false,
+		registerForm: false,
+		activeStep: "",
+		regCompleted: false
+	},
+	objects: {
+		registerObj: undefined,
+		error: undefined,
+		modal: undefined,
+	}
 }
 export const RegisterInterface = writable(clone(RegisterMethods));
 export const registerState = (state) => {
-    RegisterInterface.update(value => {
-        value.states = {...RegisterMethods.states}
-        value.states[state] = true;
-        return value;
-    });
+	RegisterInterface.update(value => {
+		value.states = { ...RegisterMethods.states }
+		value.states[state] = true;
+		return value;
+	});
 }
 
 export class Register {
 
-    inviteKey: string;
-    registerKey: string;
-    passObj: object = {};
+	inviteKey: string;
+	registerKey: string;
+	passObj: object = {};
 	tempID: string;
 	email: string;
 	fName: string;
 	lName: string;
 	phoneN: string;
 	phoneC: string;
-	phoneDetails :any;
+	phoneDetails: any;
 	countryCode: string;
 	userName: string;
 	pass: string;
 	passConfirm: string;
-	q1: string;q2: string;q3: string;a1: string;a2: string;a3: string;
+	q1: string; q2: string; q3: string; a1: string; a2: string; a3: string;
 	emailCode: string;
 	smsCode: string;
 
-    userRegister = async (object?) => {
+	userRegister = async (object?) => {
 
-        const _RegisterInterface = get(RegisterInterface);
+		const _RegisterInterface = get(RegisterInterface);
 
 		if (object) {
 			this.passObj = object;
@@ -202,10 +202,10 @@ export class Register {
 		} else if (this.registerKey) {
 			this.passObj["registerKey"] = this.registerKey;
 		}
-		if(this.tempID) {
+		if (this.tempID) {
 			this.passObj["tempID"] = this.tempID;
 		}
-		if(this.phoneDetails) {
+		if (this.phoneDetails) {
 			this.passObj["phoneDetails"] = this.phoneDetails;
 		}
 
@@ -217,7 +217,7 @@ export class Register {
 		const response = await fetch.POSTJSON("usersRegister", this.passObj);
 		if (response.ok) {
 			_RegisterInterface.objects.registerObj = await response.json();
-            RegisterInterface.update(value => value = _RegisterInterface);
+			RegisterInterface.update(value => value = _RegisterInterface);
 
 			if (_RegisterInterface.objects.registerObj.tempID) {
 				this.tempID = _RegisterInterface.objects.registerObj.tempID;
@@ -229,32 +229,32 @@ export class Register {
 
 			// REGISTER STEP 1 - TERMS
 			if (this.passObj["wizardStep"] == 1) {
-                registerState("terms")
+				registerState("terms")
 			}
 
 			// REGISTER STEP 2 - REGISTER FORM
-            if (this.passObj["wizardStep"] == 2) {
-                registerState("registerForm")
-                _RegisterInterface.states.activeStep = "user";
+			if (this.passObj["wizardStep"] == 2) {
+				registerState("registerForm")
+				_RegisterInterface.states.activeStep = "user";
 
 				/* prefill fields if available (invite) */
 				if (_RegisterInterface.objects.registerObj["emailAddress"]) this.email = _RegisterInterface.objects.registerObj["emailAddress"];
 				if (_RegisterInterface.objects.registerObj["firstName"]) this.fName = _RegisterInterface.objects.registerObj["firstName"];
 				if (_RegisterInterface.objects.registerObj["lastName"]) this.lName = _RegisterInterface.objects.registerObj["lastName"];
 			}
-            
+
 			// VERIFIED REGISTER FORM
-            if (this.passObj["wizardStep"] == 3) {
-                _RegisterInterface.states.activeStep = "verification";
+			if (this.passObj["wizardStep"] == 3) {
+				_RegisterInterface.states.activeStep = "verification";
 			}
 
 			// REGISTRATION COMPLETED // SUCCESS
-            if (this.passObj["wizardStep"] == 4) {
-                _RegisterInterface.states.registerForm = false;
-                _RegisterInterface.states.regCompleted = true;				
-            }
-            
-            RegisterInterface.update(value => value = _RegisterInterface);
+			if (this.passObj["wizardStep"] == 4) {
+				_RegisterInterface.states.registerForm = false;
+				_RegisterInterface.states.regCompleted = true;
+			}
+
+			RegisterInterface.update(value => value = _RegisterInterface);
 			console.log(_RegisterInterface.objects.registerObj);
 		} else {
 			_RegisterInterface.objects.error = await response.json();
@@ -281,33 +281,36 @@ export class Register {
 
 			// if error is on first step (terms) // usually invalid invitation key or no register key
 			if (this.passObj["wizardStep"] == 1) {
-				_RegisterInterface.objects.modal = {..._RegisterInterface.objects.modal,
-                    dispatch: "reject"
-                }
+				_RegisterInterface.objects.modal = {
+					..._RegisterInterface.objects.modal,
+					dispatch: "reject"
+				}
 			}
-			
-			if (!this.inviteKey && !this.registerKey) {
-                _RegisterInterface.objects.modal = {..._RegisterInterface.objects.modal,
-                    dispatch: "reject"
-                }
-                setTimeout(() => {
-                    _RegisterInterface.objects.modal = {..._RegisterInterface.objects.modal,
-                        modalOpen : false,
-                        modalComponent: undefined,
-                    }
-                    RegisterInterface.update(value => value = _RegisterInterface);
-				}, 5000);
-            }
-            
-            RegisterInterface.update(value => value = _RegisterInterface);
-		}
-    }
-    
 
-    registerWizardStep = async (step) => {
+			if (!this.inviteKey && !this.registerKey) {
+				_RegisterInterface.objects.modal = {
+					..._RegisterInterface.objects.modal,
+					dispatch: "reject"
+				}
+				setTimeout(() => {
+					_RegisterInterface.objects.modal = {
+						..._RegisterInterface.objects.modal,
+						modalOpen: false,
+						modalComponent: undefined,
+					}
+					RegisterInterface.update(value => value = _RegisterInterface);
+				}, 5000);
+			}
+
+			RegisterInterface.update(value => value = _RegisterInterface);
+		}
+	}
+
+
+	registerWizardStep = async (step) => {
 		let regParent = document.getElementById("registerFields");
-		if (regParent) regParent.scrollIntoView({behavior: 'smooth'});
-        const _RegisterInterface = get(RegisterInterface);
+		if (regParent) regParent.scrollIntoView({ behavior: 'smooth' });
+		const _RegisterInterface = get(RegisterInterface);
 
 		if (step == 1) {
 			this.passObj["wizardStep"] = 1;
@@ -324,8 +327,8 @@ export class Register {
 		}
 		if (step == 3) {
 			// SECURITY QUESTIONS
-            registerState("registerForm");
-            _RegisterInterface.states.activeStep = "security";
+			registerState("registerForm");
+			_RegisterInterface.states.activeStep = "security";
 		}
 		if (step == 4) {
 			// REGISTER SEND
@@ -351,27 +354,26 @@ export class Register {
 			this.passObj["emailCode"] = this.emailCode;
 			this.passObj["smsCode"] = this.smsCode;
 			this.userRegister(this.passObj);
-        }
-        
+		}
+
 		RegisterInterface.update(value => value = _RegisterInterface);
 
 		scrollTo();
-		
-    }
+
+	}
 
 
-    stepBack = (step) => {
-        let regParent = document.getElementById("registerFields");
-		if (regParent) regParent.scrollIntoView({behavior: 'smooth'});
-        
+	stepBack = (step) => {
+		let regParent = document.getElementById("registerFields");
+		if (regParent) regParent.scrollIntoView({ behavior: 'smooth' });
+
 		if (step == 1) {
-            const _RegisterInterface = get(RegisterInterface);
-            registerState("registerForm")
+			const _RegisterInterface = get(RegisterInterface);
+			registerState("registerForm")
 			_RegisterInterface.states.activeStep = "user";
 			this.passObj["wizardStep"] = 2;
-            RegisterInterface.update(value => value = _RegisterInterface);
+			RegisterInterface.update(value => value = _RegisterInterface);
 		}
-		
 		scrollTo();
 	}
 
@@ -382,67 +384,67 @@ export class Register {
 /* /////// LOGIN SERVICES /////// */
 
 const LoginMethods = {
-    screens: {
-        login: false,
-        register: false,
+	screens: {
+		login: false,
+		register: false,
 		kyc: false,
 		invite: false
-    },
+	},
 	states: {
 		waiting: false,
-        login: false,
-        reset: false,
-        recover: false,
-        enter2fa: false,
-        create2fa: false,
-        customers: false,
-        questions: false,
+		login: false,
+		reset: false,
+		recover: false,
+		enter2fa: false,
+		create2fa: false,
+		customers: false,
+		questions: false,
 		kyc_complete: false,
-		passResetCode : "",
-		inviteKey : ""
-    },
-    objects: {
-        loginObj: undefined,
-        companyList: undefined,
-        error: undefined,
-        modal: undefined,
-    }
+		passResetCode: "",
+		inviteKey: ""
+	},
+	objects: {
+		loginObj: undefined,
+		companyList: undefined,
+		error: undefined,
+		modal: undefined,
+	}
 }
 export const LoginInterface = writable(clone(LoginMethods));
 export const loginScreen = async (screen) => {
-    await LoginInterface.update(value => {
-        value.screens = {...LoginMethods.screens}
+	await LoginInterface.update(value => {
+		value.screens = { ...LoginMethods.screens }
 		value.screens[screen] = true;
-        return value;
-    });
+		return value;
+	});
 }
 export const loginState = (state) => {
-    LoginInterface.update(value => {
-        value.states = {...LoginMethods.states}
+	LoginInterface.update(value => {
+		value.states = { ...LoginMethods.states }
 		value.states[state] = true;
-        return value;
-    });
+		return value;
+	});
 }
 
 export class Login {
 
-    user: string;
-    pass: string;
-    fp: string;
-    lad: string;
+	user: string;
+	pass: string;
+	fp: string;
+	lad: string;
 	lld: string;
 	lauc: string;
-    passObj: object = {};
-    q1: string; q2: string; q3: string; a1: string; a2: string; a3: string;
-    rememberDevice : boolean;
-    resetPassEmail: string;
-    passResetCode: string;
+	passObj: object = {};
+	q1: string; q2: string; q3: string; a1: string; a2: string; a3: string;
+	rememberDevice: boolean;
+	resetPassEmail: string;
+	passResetCode: string;
 	user2FACode: string;
 
-    userLogin = async (object?) => {
+	userLogin = async (object?) => {
 
-        const _LoginInterface = get(LoginInterface);
-        const _account = get(accountInformation);
+		const _LoginInterface = get(LoginInterface);
+		const _account = get(accountInformation);
 
 		if (object) {
 			this.passObj = object;
@@ -461,7 +463,7 @@ export class Login {
 		}
 
 		// pass lad if exists in storage and is login process
-		if ( _LoginInterface.screens.login  && (storage.getCookie("lad") || this.lad)) {
+		if (_LoginInterface.screens.login && (storage.getCookie("lad") || this.lad)) {
 			this.passObj["lad"] = this.lad ? this.lad : storage.getCookie("lad");
 		}
 		if (_LoginInterface.screens.login && (storage.getCookie("lld") || this.lld)) {
@@ -470,7 +472,7 @@ export class Login {
 		if (_LoginInterface.screens.login && (storage.getCookie("lauc") || this.lauc)) {
 			this.passObj["lauc"] = this.lauc ? this.lauc : storage.getCookie("lauc");
 		}
-		
+
 		if ((_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) || _account.captchaNeeded) {
 			const captcha = await runCaptcha();
 			this.passObj["captcha"] = captcha;
@@ -545,19 +547,19 @@ export class Login {
 				if (this.rememberDevice && _LoginInterface.objects.loginObj["lad"]) {
 					storage.setCookie("lad", _LoginInterface.objects.loginObj["lad"], 30);
 				}
-                if (window.location.pathname.toLowerCase().startsWith("/login")) {
-                    LoginInterface.update(value => value = _LoginInterface);
+				if (window.location.pathname.toLowerCase().startsWith("/login")) {
+					LoginInterface.update(value => value = _LoginInterface);
 					fullPageLoader();
 					setTimeout(() => {
 						window.location.href = _LoginInterface.objects.loginObj.waitingURL;
 					}, 200);
 				}
-            }
-            
-            LoginInterface.update(value => value = _LoginInterface);
+			}
 
-        } else {
-            _LoginInterface.objects.error = await res.json();
+			LoginInterface.update(value => value = _LoginInterface);
+
+		} else {
+			_LoginInterface.objects.error = await res.json();
 
 			// handle password reset code sent to user // else show error normally
 			if (_LoginInterface.states.reset) {
@@ -568,10 +570,10 @@ export class Login {
 				modal.create();
 			}
 
-            LoginInterface.update(value => value = _LoginInterface);
+			LoginInterface.update(value => value = _LoginInterface);
 		}
 	}
-	
+
 	waitingUI = () => {
 		const _LoginInterface = get(LoginInterface);
 		loginState("waiting");
@@ -588,31 +590,31 @@ export class Login {
 		this.userLogin(this.passObj);
 	}
 
-	companyPin = async (pin,item,id) => {
+	companyPin = async (pin, item, id) => {
 		event.preventDefault();
-        event.stopPropagation();
-        const _LoginInterface = get(LoginInterface);
-        let cList = _LoginInterface.objects.companyList;
+		event.stopPropagation();
+		const _LoginInterface = get(LoginInterface);
+		let cList = _LoginInterface.objects.companyList;
 		if (pin) {
 			cList["pinned"].push(cList["notpinned"][item]);
 			cList["notpinned"].splice(item, 1);
-			cList["pinned"].sort(function(a, b){
-				if(a.name < b.name) { return -1; }
-				if(a.name > b.name) { return 1; }
+			cList["pinned"].sort(function (a, b) {
+				if (a.name < b.name) { return -1; }
+				if (a.name > b.name) { return 1; }
 				return 0;
 			});
 		} else {
 			cList["notpinned"].push(cList["pinned"][item]);
 			cList["pinned"].splice(item, 1);
-			cList["notpinned"].sort(function(a, b){
-				if(a.name < b.name) { return -1; }
-				if(a.name > b.name) { return 1; }
+			cList["notpinned"].sort(function (a, b) {
+				if (a.name < b.name) { return -1; }
+				if (a.name > b.name) { return 1; }
 				return 0;
 			});
 		}
-		await fetch.POSTJSON("saveCustomerPin", {id:id, pinned:pin}); 
-        _LoginInterface.objects.companyList = cList;
-        LoginInterface.update(value => value = _LoginInterface);
+		await fetch.POSTJSON("saveCustomerPin", { id: id, pinned: pin });
+		_LoginInterface.objects.companyList = cList;
+		LoginInterface.update(value => value = _LoginInterface);
 	}
 
 	submitSecQ = async () => {
@@ -632,7 +634,7 @@ export class Login {
 		this.passObj["captcha"] = captcha;
 		this.userLogin(this.passObj);
 	}
-	
+
 	submitNewPassword = () => {
 		const _LoginInterface = get(LoginInterface);
 		this.passObj["passr"] = _LoginInterface.states.passResetCode;
@@ -645,23 +647,23 @@ export class Login {
 /* /////// KYC SERVICES /////// */
 
 export const KYCMethods = {
-    states: {
-        information: false,
-        identity: false,
-        kycComplete : false,
+	states: {
+		information: false,
+		identity: false,
+		kycComplete: false,
 		activeStep: "",
-    },
-    objects: {
-        kycData: undefined,
-        kycDataNew: undefined,
+	},
+	objects: {
+		kycData: undefined,
+		kycDataNew: undefined,
 		kycLookup: undefined,
-        error: undefined,
+		error: undefined,
 		modal: undefined,
 		businessDocuments: undefined,
 		EINDocument: undefined,
-        files: undefined,
-        sumsubLoaded : false
-    }
+		files: undefined,
+		sumsubLoaded: false
+	}
 }
 export const KYCInterface = writable(clone(KYCMethods));
 
@@ -669,8 +671,8 @@ export class KYC {
 
 	passObj: object = {};
 	kycObj: object = {};
-	
-	getKYC = async () => { 
+
+	getKYC = async () => {
 		const res = await fetch.POSTJSON("usersGetKYC", {});
 		if (res.ok) {
 			const _LoginInterface = get(LoginInterface);
@@ -682,25 +684,25 @@ export class KYC {
 			console.log(await res.json())
 			return false;
 		}
-		
+
 	}
 
 	saveKYC = async (object?) => {
 		const _KYCInterface = get(KYCInterface);
-		
+
 		if (_KYCInterface.objects.kycDataNew) {
 			this.passObj = _KYCInterface.objects.kycDataNew;
 		}
-		
+
 		// upload business documents before submitting kyc form if business kyc
 		if (_KYCInterface.objects.businessDocuments || _KYCInterface.objects.EINDocument) {
-			
-			if (_KYCInterface.objects.businessDocuments && _KYCInterface.objects.businessDocuments.accepted &&  _KYCInterface.objects.businessDocuments.accepted.FILES) {
+
+			if (_KYCInterface.objects.businessDocuments && _KYCInterface.objects.businessDocuments.accepted && _KYCInterface.objects.businessDocuments.accepted.FILES) {
 				for (let i = 0; i < _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files.length; i++) {
 					let data = await new FormData();
 					data.append('file', _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files[i]);
 					data.append('type', "5");
-					const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+					const upload = await fetch.POSTFILE("SaveKYCdoc", data);
 				}
 			}
 
@@ -709,7 +711,7 @@ export class KYC {
 					let data = await new FormData();
 					data.append('file', _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files[i]);
 					data.append('type', "4");
-					const upload = await fetch.POSTFILE("SaveKYCdoc",data);
+					const upload = await fetch.POSTFILE("SaveKYCdoc", data);
 
 				}
 			}
@@ -719,7 +721,7 @@ export class KYC {
 		if (response.ok) {
 			this.kycObj = await response.json();
 			_KYCInterface.objects.kycDataNew = this.kycObj;
-            //KYCInterface.update(value => value = _KYCInterface);
+			//KYCInterface.update(value => value = _KYCInterface);
 
 			if (this.kycObj["data"]) {
 				_KYCInterface.objects.kycDataNew = this.kycObj["data"];
@@ -730,7 +732,7 @@ export class KYC {
 			if (_KYCInterface.objects.kycData && _KYCInterface.objects.kycData.sumSubToken && _KYCInterface.objects.kycData.kycMode == "user") {
 				this.wizardStep(2);
 			}
-			
+
 			// if Business - skip sumsub (for now) and show thank you
 			if (_KYCInterface.objects.kycData && _KYCInterface.objects.kycData.kycMode != "user") {
 				storage.setCookie("kycSubmitted", "1", 0.01);
@@ -774,10 +776,10 @@ export class KYC {
 		} else if (step == 2) {
 			_KYCInterface.states.activeStep = "identity";
 			KYCInterface.update(value => value = _KYCInterface);
-			setTimeout(()=> {
+			setTimeout(() => {
 				this.launchWebSdk(_KYCInterface.objects.kycData.sumSubFlow);
 				// this.launchWebSdk("dev-test");
-			},200)
+			}, 200)
 		}
 	}
 
@@ -787,7 +789,7 @@ export class KYC {
 
 			let businessDocs = [];
 			let einDocs = [];
-			for ( let doc of kycData.documents) {
+			for (let doc of kycData.documents) {
 				if (doc.Value == "5") {
 					businessDocs.push(doc);
 				} else if (doc.Value == "4") {
@@ -796,10 +798,10 @@ export class KYC {
 			}
 
 			if (businessDocs.length > 0) {
-				data.objects.businessDocuments = {accepted: businessDocs}
+				data.objects.businessDocuments = { accepted: businessDocs }
 			}
 			if (einDocs.length > 0) {
-				data.objects.EINDocument = {accepted: einDocs}
+				data.objects.EINDocument = { accepted: einDocs }
 			}
 			console.log(businessDocs)
 			console.log(einDocs)
@@ -811,7 +813,7 @@ export class KYC {
 
 	launchWebSdk = (name) => {
 		const _KYCInterface = get(KYCInterface);
-		
+
 		let accessToken = _KYCInterface.objects.kycData.sumSubToken;
 		if (accessToken != "" && accessToken != "ERROR") {
 			// let applicantEmail = "";
@@ -826,29 +828,33 @@ export class KYC {
 					lang: "en",
 					uiConf: {
 						customCss: LOCATION_ORIGIN + "/Content/sumsub.css"
-                    },
+					},
 					onMessage: (type, payload) => {
 						console.log('WebSDK onMessage', type, payload)
-						
-                        if (type == "idCheck.onReady") {
-                            let panel = document.querySelector("#sumSubPanel");
-                            if (panel) panel.classList.remove("loadingBlock");
-                        }
-                        if (type == "idCheck.onInitialized") {
-                            _KYCInterface.objects.sumsubLoaded = true;
-                            KYCInterface.update(value => value = _KYCInterface);
-                            let panel = document.querySelector("#sumSubPanel");
-                            if (panel) panel.classList.add("initialized");
-                           //this.handleIframeScroll();
-                        }
 
-						let status = "";
+						if (type == "idCheck.onReady") {
+							let panel = document.querySelector("#sumSubPanel");
+							if (panel) panel.classList.remove("loadingBlock");
+						}
+						if (type == "idCheck.onInitialized") {
+							_KYCInterface.objects.sumsubLoaded = true;
+							KYCInterface.update(value => value = _KYCInterface);
+							let panel = document.querySelector("#sumSubPanel");
+							if (panel) panel.classList.add("initialized");
+							//this.handleIframeScroll();
+						}
+
+                        let status = "";
+                        let reviewResult = undefined
 						if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
 							status = payload.reviewStatus;
+                            reviewResult = payload.reviewResult;
 						}
-                        
-						if (status == "pending" ||status == "completed") {
-							/* show thank you */
+
+						if (status == "pending" || status == "completed") {
+                            /* show thank you */
+                            if (status == "pending" && reviewResult && reviewResult.reviewRejectType == "RETRY") return false;
+                                
 							storage.setCookie("kycSubmitted", "1", 0.01);
 							_KYCInterface.states.kycComplete = true;
 							KYCInterface.update(value => value = _KYCInterface);
@@ -857,11 +863,11 @@ export class KYC {
 					onError: (error) => {
 						console.log('WebSDK onError', error)
 					},
-                })
-                .withOptions({ addViewportTag: false, adaptIframeHeight: true})
-                .build()
-            snsWebSdkInstance.launch('#sumSubPanel');   
-            
+				})
+				.withOptions({ addViewportTag: false, adaptIframeHeight: true })
+				.build()
+			snsWebSdkInstance.launch('#sumSubPanel');
+
 		}
 	}
 
@@ -870,15 +876,15 @@ export class KYC {
 		const _KYCInterface = get(KYCInterface);
 		let ev = event.detail;
 		const { acceptedFiles, fileRejections } = event.detail;
-		
+
 		let files = {
 			accepted: undefined,
 			rejected: undefined
 		}
-	
-		if (type == 5 &&  _KYCInterface.objects.businessDocuments &&  _KYCInterface.objects.businessDocuments.accepted) {
+
+		if (type == 5 && _KYCInterface.objects.businessDocuments && _KYCInterface.objects.businessDocuments.accepted) {
 			files.accepted = _KYCInterface.objects.businessDocuments.accepted
-		} else if (type == 4 &&  _KYCInterface.objects.EINDocument &&  _KYCInterface.objects.EINDocument.accepted) {
+		} else if (type == 4 && _KYCInterface.objects.EINDocument && _KYCInterface.objects.EINDocument.accepted) {
 			files.accepted = _KYCInterface.objects.EINDocument.accepted
 		}
 
@@ -899,10 +905,10 @@ export class KYC {
 
 		if (files && files.rejected) {
 			files.rejected = [...files.rejected, ...fileRejections];
-		} else { 
+		} else {
 			files.rejected = [...fileRejections];
 		}
-		
+
 		if (type == 5) {
 			_KYCInterface.objects.businessDocuments = files;
 		} else {
@@ -911,7 +917,7 @@ export class KYC {
 
 		console.log(_KYCInterface);
 		KYCInterface.update(value => value = _KYCInterface);
-		
+
 	}
 
 	handleRemoveFile = (e, index, type) => {
@@ -936,31 +942,31 @@ export class KYC {
 
 
 
-	/*
-	Public Enum eLoginStatus As Integer
-		None = 0
-		Success = 200
-		needLAD = 1
-		need2fa = 20
-		passReset = 30
-		missingQuestions = 35
-		chooseCustomer = 38
-		needKYC = 42
-	End Enum
-	*/
+/*
+Public Enum eLoginStatus As Integer
+	None = 0
+	Success = 200
+	needLAD = 1
+	need2fa = 20
+	passReset = 30
+	missingQuestions = 35
+	chooseCustomer = 38
+	needKYC = 42
+End Enum
+*/
 	//there is /usersLogin and /usersLogoff
-	
-	/*
-	
-	Public Class LoginInput
-		Public Property userid As String
-		Public Property pass As String
-		Public Property captcha As String
-		Public Property inviteData As String
-		Public Property fingerprint As String
-		Public Property lad As String
-		Public Property lauc As String
-		Public Property lld As String
-	End Class
 
-	*/
+/*
+	
+Public Class LoginInput
+	Public Property userid As String
+	Public Property pass As String
+	Public Property captcha As String
+	Public Property inviteData As String
+	Public Property fingerprint As String
+	Public Property lad As String
+	Public Property lauc As String
+	Public Property lld As String
+End Class
+
+*/

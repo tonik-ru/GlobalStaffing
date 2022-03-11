@@ -13,9 +13,10 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 }
 
 /* basic elements */
-a {text-decoration: none; color: var(--link-color);}
-a:hover { color: var(--link-hover-color);}
-a.bbLink:hover {text-decoration: underline;}
+a, span.link {text-decoration: none; color: var(--link-color);}
+span.link {cursor: pointer;}
+a:hover, span.link:hover { color: var(--link-hover-color);}
+a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 
 .bba-primary {color:var(--bba-primary) !important;}
 .text-default { color: var(--text-color) !important; }
@@ -900,6 +901,7 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 /* context custom dropdown mode */
 .gsContextMenu[data-dropdown] { width: 100%; position: relative; height: auto; }
 .gsContextMenu[data-dropdown] > span { display: block; padding: 10px 30px 10px 15px; border: 1px solid #DCE1E8; width: 100%; background: var(--bg-white); border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
+.gsContextMenu[data-dropdown].xl > span {height:55px;}
 html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
 .gsContextMenu[data-dropdown] > span:after {background: #fff;content: "";display: block;height: 96%;position: absolute;right: 1px;top: 1px;width: 26px;z-index: 1; }
 .gsContextMenu[data-dropdown]:before {pointer-events: none; background: none; width: 0; height: 0; z-index: 10; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 3px); }

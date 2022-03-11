@@ -20,7 +20,9 @@ import Label from './../components/elements/Label.svelte';
 import Countdown from './../components/elements/Countdown.svelte';
 import Search from './../components/elements/Search.svelte';
 import SearchExpand from './../components/elements/SearchExpand.svelte';
-import Steps from './../components/elements/Steps.svelte';
+import Steps from '../components/elements/Steps.svelte';
+import Step from '../components/elements/Step.svelte';
+import StepsBar from '../components/elements/StepsBar.svelte';
 import Phone from './../components/elements/Phone.svelte';
 import Wallets from './../components/elements/Wallets.svelte';
 import Image from './../components/elements/Image.svelte';
@@ -70,6 +72,8 @@ export {
     Search,
     SearchExpand,
     Steps,
+    Step,
+    StepsBar,
     Phone,
     Wallets,
     Image,

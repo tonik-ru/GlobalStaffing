@@ -59,7 +59,7 @@
 
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
-    export let data = [];
+    // export let data = [];
 
     export let hideContent = undefined;
     export let centerAlign = true;

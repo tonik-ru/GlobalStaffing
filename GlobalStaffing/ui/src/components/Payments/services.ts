@@ -10,7 +10,8 @@ const multiUpdateStore = new MultiUpdateStore;
 
 const PaymentsMethods = {
   ui: {
-    wizardType:0,
+    wizardType: 0,
+    wizardStep : 1,
     wizardTitle:"Transfer Between Wallets",
   },
   transactionInput: {
@@ -105,6 +106,10 @@ export class Payments {
     }
     console.log(_PaymentsInterface.objects.toAccounts);
     
+    if (_PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == _PaymentsInterface.transactionInput.fromAccountID) {
+      _PaymentsInterface.transactionInput.toAccountID = undefined;
+    }
+
     _PaymentsInterface.objects.accounts = pAccounts;
 
     multiUpdateStore.store = PaymentsInterface;

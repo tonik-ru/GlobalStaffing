@@ -8,14 +8,14 @@
     export let title = "";
   export let size:string = ""; 
   export let className:string = ""; 
-  export let width:number = 600;
+  // export let width:number = 600;
   export let height:number = 300;
-  export let showPoint:boolean = false;
-  export let showLine:boolean = true;
-  export let showArea:boolean = true;
+  // export let showPoint:boolean = false;
+  // export let showLine:boolean = true;
+  // export let showArea:boolean = true;
   export let showLabel:boolean = true;
-  export let showGrid:boolean = false;
-  export let chartPadding:number = 3;
+  // export let showGrid:boolean = false;
+  // export let chartPadding:number = 3;
 
   let ref;
 

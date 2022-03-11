@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {Button, Link, Input, Dropdown, Checkbox, Steps, Phone, ModalHandler} from './../../services/elements'
+	import {Button, Link, Input, Dropdown, Checkbox, StepsBar, Phone, ModalHandler} from './../../services/elements'
 	import { createEventDispatcher } from 'svelte';
 	import {RegisterInterface, Register} from './services'
 	
@@ -112,7 +112,7 @@
         {/if}
     </h5>
 
-	<Steps
+	<StepsBar
 		className="mb-5 mt-4"
 		steps={[
 			{step: 'user', name: _.GetLabel("User")}, 

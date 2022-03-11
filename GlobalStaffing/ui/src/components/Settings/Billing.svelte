@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {ModalHandler, Dropdown, Table, Tabs, Label, Input, Ticket} from '../../services/elements';
+  import {ModalHandler, Dropdown, Table, Tabs, Label, Input, Ticket, Button} from '../../services/elements';
   import _ from '../../services/utilities/languages';
   import { Billing, SettingsInterface } from './services';
   import { FormatString } from '../../services/utilities/format';
@@ -77,7 +77,7 @@
       
       <div class="w100 dt AlignCenter text-center" style="max-width:340px;">
         <p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.</p>
-        <a href="javascript:void(0)" class="btn btn-primary btn-sm round btn-w1" on:click={() => { coreSettings.openModal('fundManual') }}>Fund Manually</a>
+        <Button text="Fund Manually" className="round btn-w1" size="sm" onClick={() => coreSettings.openModal('fundManual') }/>
       </div>
 
     {/if}

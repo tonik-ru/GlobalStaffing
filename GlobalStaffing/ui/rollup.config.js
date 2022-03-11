@@ -55,7 +55,14 @@ export default [{
                     // enable run-time checks when not in production
                     dev: !production,
                     customElement: false,
-                }
+                }, onwarn: (warning, handler) => {
+                    const { code, frame } = warning;
+                    if (code === "css-unused-selector")
+                        return;
+
+                    handler(warning);
+                },
+                
             }),
             postcss({
                 //autoModules: true,
