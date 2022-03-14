@@ -3,15 +3,7 @@
     import _ from '../../services/utilities/languages';
     import { scale } from 'svelte/transition';
     import ApprovalsLoader from '../loaders/ApprovalsLoader.svelte';
-    import {
-        Button,
-        Input,
-        Dropdown,
-        DropdownGroup,
-        Context,
-        ModalHandler,
-        ToggleSwitch,
-    } from '../../services/elements';
+    import { Button, Input, Dropdown, DropdownGroup, Context, ModalHandler, ToggleSwitch } from '../../services/elements';
     import { Approvals, Settings, SettingsInterface } from './services';
     import { onMount } from 'svelte';
     import { FormatString } from '../../services/utilities/format';
@@ -29,16 +21,10 @@
     const selectAccount = () => {
         if ($SettingsInterface.objects.approval.ToType == 2) {
             // type accounts
-            toAccountsList =
-                $SettingsInterface.data.approvalRules != null
-                    ? $SettingsInterface.data.approvalRules['accounts']
-                    : null;
+            toAccountsList = $SettingsInterface.data.approvalRules != null ? $SettingsInterface.data.approvalRules['accounts'] : null;
         } else if ($SettingsInterface.objects.approval.ToType == 3) {
             // type profiles
-            toAccountsList =
-                $SettingsInterface.data.approvalRules != null
-                    ? $SettingsInterface.data.approvalRules['profiles']
-                    : null;
+            toAccountsList = $SettingsInterface.data.approvalRules != null ? $SettingsInterface.data.approvalRules['profiles'] : null;
         } else {
             toAccountsList = [{ name: 'Any', id: '0', selected: true }];
         }
@@ -47,9 +33,7 @@
     onMount(async () => {
         await coreApprovals.getRulesData();
         await coreSettings.getNotifications(); // for ConfirmOutgoing
-        selectableUsers = $SettingsInterface.data.approvalRules
-            ? $SettingsInterface.data.approvalRules['users']
-            : null;
+        selectableUsers = $SettingsInterface.data.approvalRules ? $SettingsInterface.data.approvalRules['users'] : null;
     });
 
     /* Remove App */
@@ -68,20 +52,13 @@
             <span class="fl me-2 fw-bold">SMS Verifications: </span>
             <ToggleSwitch
                 on:change={() => setTimeout(() => coreSettings.saveNotifications(), 50)}
-                bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing}
-            />
+                bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing} />
         {/if}
         <hr />
 
         <h5>Custom Outgoing Rules</h5>
         <p>All outgoing payments will require Admin to confirm via SMS</p>
-        <Button
-            kind="primary"
-            size="lg"
-            icon="add-plus"
-            text="Add New Rule"
-            onClick={() => coreApprovals.editApproval()}
-        />
+        <Button kind="primary" size="lg" icon="add-plus" text="Add New Rule" onClick={() => coreApprovals.editApproval()} />
     {/if}
 
     {#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm}
@@ -101,8 +78,7 @@
                         { text: 'Gift Cards', value: '1' },
                         { text: 'Account', value: '2' },
                         { text: 'Profile', value: '3' },
-                    ]}
-                />
+                    ]} />
                 <Dropdown
                     id="ToID"
                     label="To Account"
@@ -110,8 +86,7 @@
                     items={toAccountsList}
                     bind:selectedValue={$SettingsInterface.objects.approval.ToID}
                     forceDefault={[{ name: 'Any', id: '0' }]}
-                    itemsConstructor={itemConst}
-                />
+                    itemsConstructor={itemConst} />
                 <div class="flex-break mb-2" />
                 <Dropdown
                     search
@@ -121,8 +96,7 @@
                     items={$SettingsInterface.data.approvalRules['accounts']}
                     forceDefault={[{ name: 'Any', id: '0' }]}
                     bind:selectedValue={$SettingsInterface.objects.approval.FromAccountID}
-                    itemsConstructor="text:name,value:id"
-                />
+                    itemsConstructor="text:name,value:id" />
                 <Dropdown
                     id="TriggerBy"
                     label="Trigger By"
@@ -130,33 +104,27 @@
                     items={$SettingsInterface.data.approvalRules['users']}
                     forceDefault={[{ firstName: 'Any', id: '0' }]}
                     bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy}
-                    itemsConstructor="text:firstName,value:id"
-                />
+                    itemsConstructor="text:firstName,value:id" />
                 <div class="flex-break mb-2" />
                 <Input
                     id="AmountFiat"
                     type="text"
                     bind:value={$SettingsInterface.objects.approval.AmountFiat}
                     label="Minimum Trigger Amount"
-                    format="currency"
-                />
+                    format="currency" />
                 <Input
                     id="DayInterval"
                     name="DayInterval"
                     type="number"
                     bind:value={$SettingsInterface.objects.approval.DayInterval}
-                    label="Day Interval"
-                />
-                <span class="flex-break mb-2 ha"
-                    ><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span
-                >
+                    label="Day Interval" />
+                <span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 
                 <DropdownGroup
                     className="df flex-wrap w100"
                     sequential="sidApps"
                     sharedItems={selectableUsers}
-                    itemsConstructor="text:firstName,value:id"
-                >
+                    itemsConstructor="text:firstName,value:id">
                     <Dropdown
                         id="approveBy1a"
                         label="Approval #1"
@@ -166,19 +134,16 @@
                         on:select={() => coreApprovals.resetUsers()}
                         bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1a}
                         hideSelectedFromList
-                        forceDefault={[{ firstName: 'User', id: '0' }]}
-                    />
+                        forceDefault={[{ firstName: 'User', id: '0' }]} />
                     <Dropdown
                         id="approveBy2a"
                         label="Approval #2"
                         className="flex-1 mx5"
                         on:select={() => coreApprovals.resetUsers()}
-                        disabled={$SettingsInterface.objects.approval.ApproveBy1a == 0 ||
-                            $SettingsInterface.objects.approval.ApproveBy1a == null}
+                        disabled={$SettingsInterface.objects.approval.ApproveBy1a == 0 || $SettingsInterface.objects.approval.ApproveBy1a == null}
                         bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy2a}
                         hideSelectedFromList
-                        forceDefault={[{ firstName: 'User', id: '0' }]}
-                    />
+                        forceDefault={[{ firstName: 'User', id: '0' }]} />
                     <Dropdown
                         id="approveBy3"
                         label="Approval #3"
@@ -187,8 +152,7 @@
                         disabled={$SettingsInterface.objects.approval.ApproveBy2a == 0}
                         bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy3}
                         hideSelectedFromList
-                        forceDefault={[{ firstName: 'User', id: '0' }]}
-                    />
+                        forceDefault={[{ firstName: 'User', id: '0' }]} />
                     <Dropdown
                         id="approveBy4"
                         label="Approval #4"
@@ -197,8 +161,7 @@
                         disabled={$SettingsInterface.objects.approval.ApproveBy3 == 0}
                         bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy4}
                         hideSelectedFromList
-                        forceDefault={[{ firstName: 'User', id: '0' }]}
-                    />
+                        forceDefault={[{ firstName: 'User', id: '0' }]} />
                     <Dropdown
                         id="approveBy5"
                         label="Approval #5"
@@ -207,8 +170,7 @@
                         disabled={$SettingsInterface.objects.approval.ApproveBy4 == 0}
                         bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy5}
                         hideSelectedFromList
-                        forceDefault={[{ firstName: 'User', id: '0' }]}
-                    />
+                        forceDefault={[{ firstName: 'User', id: '0' }]} />
                 </DropdownGroup>
             </div>
             <Button text="Save Rule" size="lg" onClick={() => coreApprovals.saveRulesData()} />
@@ -219,8 +181,7 @@
                 onClick={() => {
                     $SettingsInterface.states.approvalForm = false;
                     $SettingsInterface.states.approvalEdit = false;
-                }}
-            />
+                }} />
         </div>
     {/if}
 
@@ -234,8 +195,7 @@
                     start: 0.95,
                 }}
                 class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m"
-                data-id={rule['id']}
-            >
+                data-id={rule['id']}>
                 <div class="flex-1 w100">
                     <label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
                     <span class="fs90">{rule['TriggerByName'] || 'Any'}</span>
@@ -276,8 +236,7 @@
                                         ID = rule['ID'];
                                     },
                                 },
-                            ]}
-                        />
+                            ]} />
                     </div>
                 {/if}
 
@@ -285,12 +244,7 @@
                 <div class="flex-1 df w100 mt-1">
                     <span class="flex-1 w100">
                         <span class="apprule-prei"
-                            ><svg class="icon-payees"
-                                ><use
-                                    xlink:href="/ui/public/content/icons/icons.svg#icon-payees"
-                                /></svg
-                            ></span
-                        >
+                            ><svg class="icon-payees"><use xlink:href="/ui/public/content/icons/icons.svg#icon-payees" /></svg></span>
                         {#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
                             <span class="apprule-usern">{rule['ApproveBy1aName']}</span>
                         {/if}
@@ -329,8 +283,7 @@
             componentClass="text-center"
             widget
             postURL="saveApprovalRules"
-            postData={{ ID, status: 4 }}
-        />
+            postData={{ ID, status: 4 }} />
     {/if}
 {/if}
 
@@ -339,8 +292,7 @@
         on:close={() => coreSettings.modalClose()}
         bind:open={$SettingsInterface.states.authenticate}
         bind:data={$SettingsInterface.data.authentication}
-        on:submit={() => coreSettings.saveNotifications()}
-    />
+        on:submit={() => coreSettings.saveNotifications()} />
 {/if}
 
 {#if $SettingsInterface.states.approvalSaved}
@@ -352,6 +304,5 @@
         }}
         type="modal"
         kind="success"
-        text="Approval rule saved."
-    />
+        text="Approval rule saved." />
 {/if}

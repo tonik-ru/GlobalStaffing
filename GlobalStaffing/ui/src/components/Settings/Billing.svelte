@@ -1,15 +1,6 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import {
-        ModalHandler,
-        Dropdown,
-        Table,
-        Tabs,
-        Label,
-        Input,
-        Ticket,
-        Button,
-    } from '../../services/elements';
+    import { ModalHandler, Dropdown, Table, Tabs, Label, Input, Ticket, Button } from '../../services/elements';
     import _ from '../../services/utilities/languages';
     import { Billing, SettingsInterface } from './services';
     import { FormatString } from '../../services/utilities/format';
@@ -36,9 +27,7 @@
     };
 
     const formatFee = (value) => {
-        return value < 0
-            ? '(' + FormatString.Currency(Math.abs(value)) + ')'
-            : FormatString.Currency(Math.abs(value));
+        return value < 0 ? '(' + FormatString.Currency(Math.abs(value)) + ')' : FormatString.Currency(Math.abs(value));
     };
 </script>
 
@@ -50,15 +39,13 @@
             { name: 'History', title: 'History' },
             { name: 'Details', title: 'Details' },
         ]}
-        bind:activeComponent
-    />
+        bind:activeComponent />
 
     <div class={activeComponent == 'History' ? '' : 'dn'}>
         <div class="billing_acc_info p30 mp0 mb-4">
             <div
                 class="form_regular mb-0 borderRadius shadow-normal p-r pt-4 pb-4"
-                style="max-width: 400px; z-index: 2;"
-            >
+                style="max-width: 400px; z-index: 2;">
                 <span class="h2 t-6 db mb-0 text-center">
                     <span>{FormatString.Currency($accountInformation.escrow)}</span>
                 </span>
@@ -68,13 +55,10 @@
             {#if !permissions || (permissions && permissions.Users)}
                 <div
                     class="form_regular mt-0 borderRadius shadow-normal pt-3 pb-3 mb-4"
-                    style="max-width:400px; background:#F9FAFC;"
-                >
+                    style="max-width:400px; background:#F9FAFC;">
                     <div class="form-row align-items-center justify-content-center">
                         <div class="col-auto">
-                            <label class="form-check-label t-6" for="inlineFormInput"
-                                >Auto Replenish</label
-                            >
+                            <label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
                         </div>
                         <div class="col-auto">
                             {#if $SettingsInterface.data.customer}
@@ -88,9 +72,7 @@
                                         { text: '$100.00', value: '100' },
                                     ]}
                                     on:select={() => coreSettings.saveReplenishAmount()}
-                                    bind:selectedValue={$SettingsInterface.data.customer
-                                        .feeReplenishAmount}
-                                />
+                                    bind:selectedValue={$SettingsInterface.data.customer.feeReplenishAmount} />
                             {/if}
                         </div>
                     </div>
@@ -98,16 +80,14 @@
 
                 <div class="w100 dt AlignCenter text-center" style="max-width:340px;">
                     <p class="smaller">
-                        In order not to delay settlement of transactions, system needs to have
-                        available funds in Gas Account. Otherwise your transaction will take longer
-                        to complete.
+                        In order not to delay settlement of transactions, system needs to have available funds in Gas
+                        Account. Otherwise your transaction will take longer to complete.
                     </p>
                     <Button
                         text="Fund Manually"
                         className="round btn-w1"
                         size="sm"
-                        onClick={() => coreSettings.openModal('fundManual')}
-                    />
+                        onClick={() => coreSettings.openModal('fundManual')} />
                 </div>
             {/if}
         </div>
@@ -119,8 +99,7 @@
                     class="btn btn-default btn-xxs round mt-2 mmt-0"
                     on:click={() => {
                         coreSettings.openModal('download');
-                    }}>Download</button
-                >
+                    }}>Download</button>
             </div>
             <h3 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h3>
         </div>
@@ -130,8 +109,7 @@
             clickable
             onClickWeb={(e) => coreSettings.getTransactionFeeDetails(e)}
             clearStoreWeb={() => coreSettings.clearTransactionID()}
-            mobileColumnsIndex="0,1,2,3"
-        >
+            mobileColumnsIndex="0,1,2,3">
             <thead>
                 <tr>
                     <th>Date</th>
@@ -152,20 +130,12 @@
                             <td
                                 >{@html item.description
                                     ? `To <span class="badge bg-default">${item.description}</span>`
-                                    : item.name}</td
-                            >
-                            <td
-                                >{item.transAmount
-                                    ? FormatString.Currency(item.transAmount)
-                                    : ''}</td
-                            >
+                                    : item.name}</td>
+                            <td>{item.transAmount ? FormatString.Currency(item.transAmount) : ''}</td>
                             <td>{formatFee(item.amount)}</td>
                         </tr>
                         <!-- {#if $SettingsInterface.data.singleTransaction && $SettingsInterface.data.transactionID == item.transactionID} -->
-                        <tr
-                            class="tempWeb"
-                            class:dn={$SettingsInterface.data.transactionID != item.transactionID}
-                        >
+                        <tr class="tempWeb" class:dn={$SettingsInterface.data.transactionID != item.transactionID}>
                             <td colspan="6" class="bg-light">
                                 <p class="fw-bold">Transaction Details</p>
 
@@ -243,8 +213,7 @@
             type="Modal"
             on:submit={() => coreSettings.saveReplenishFeeAmount(amount)}
             bind:open={$SettingsInterface.modal.open}
-            actionText="Replenish"
-        >
+            actionText="Replenish">
             <span class="db mb-3 t-6">Available Replenish Packages:</span>
 
             <div class="d-flex justify-content-center gap-2">
@@ -254,16 +223,14 @@
                     value="100"
                     selectable
                     group="a1"
-                    on:select={() => (amount = 100)}
-                />
+                    on:select={() => (amount = 100)} />
                 <Ticket
                     title="$500"
                     className="mb-3"
                     value="500"
                     selectable
                     group="a1"
-                    on:select={() => (amount = 500)}
-                >
+                    on:select={() => (amount = 500)}>
                     <span>+$10 free</span>
                 </Ticket>
                 <Ticket
@@ -272,14 +239,13 @@
                     value="1000"
                     selectable
                     group="a1"
-                    on:select={() => (amount = 1000)}
-                >
+                    on:select={() => (amount = 1000)}>
                     <span>+$30 free</span>
                 </Ticket>
             </div>
             <p>
-                Above amount will be deducted from your account right away. It will appear in your
-                Gas Account within few min
+                Above amount will be deducted from your account right away. It will appear in your Gas Account within
+                few min
             </p>
             <p>Gas Account is used to pay for future transactions and doesn't expire</p>
         </ModalHandler>
@@ -290,8 +256,7 @@
             type="Modal"
             on:submit={downloadHistory}
             bind:open={$SettingsInterface.modal.open}
-            actionText="Download"
-        >
+            actionText="Download">
             <Label text="From Date:" className="mx-auto w-50 fs-6" />
             <Input type="date" className="mx-auto w-50 mb-4" bind:value={df} />
             <Label text="To Date:" className="mx-auto w-50 fs-6" />
@@ -307,8 +272,7 @@
             bind:open={$SettingsInterface.states.saveReplenish}
             message
             text="Account will be funded shortly."
-            on:close={() => ($SettingsInterface.modal.open = false)}
-        />
+            on:close={() => ($SettingsInterface.modal.open = false)} />
     {/if}
 </div>
 

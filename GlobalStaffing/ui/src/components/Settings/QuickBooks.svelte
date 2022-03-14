@@ -26,8 +26,7 @@
             { name: 'Billing', title: 'Billing' },
             { name: 'QuickBooks', title: 'QuickBooks', icon: 'payees' },
         ]}
-        bind:activeComponent
-    />
+        bind:activeComponent />
 
     <div class="px-4 pb-4">
         {#if activeComponent == 'Billing'}
@@ -37,68 +36,32 @@
 
                 {#if $SettingsInterface.data.customer}
                     <div class="mb-3">
-                        <Input
-                            type="text"
-                            label="Company"
-                            bind:value={$SettingsInterface.data.customer.company}
-                        />
+                        <Input type="text" label="Company" bind:value={$SettingsInterface.data.customer.company} />
                     </div>
                     <div class="mb-3">
-                        <Input
-                            type="text"
-                            label="Phone"
-                            bind:value={$SettingsInterface.data.customer.phone}
-                        />
+                        <Input type="text" label="Phone" bind:value={$SettingsInterface.data.customer.phone} />
                     </div>
                     <div class="mb-3">
-                        <Input
-                            type="text"
-                            label="Country"
-                            bind:value={$SettingsInterface.data.customer.country}
-                        />
+                        <Input type="text" label="Country" bind:value={$SettingsInterface.data.customer.country} />
                     </div>
 
                     <div class="mb-3">
-                        <Input
-                            type="text"
-                            label="Address 1"
-                            bind:value={$SettingsInterface.data.customer.address1}
-                        />
+                        <Input type="text" label="Address 1" bind:value={$SettingsInterface.data.customer.address1} />
                     </div>
                     <div class="mb-3">
-                        <Input
-                            type="text"
-                            label="Address 2"
-                            bind:value={$SettingsInterface.data.customer.address2}
-                        />
+                        <Input type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
                     </div>
                     <div class="mb-3">
-                        <Input
-                            type="text"
-                            label="City"
-                            bind:value={$SettingsInterface.data.customer.city}
-                        />
+                        <Input type="text" label="City" bind:value={$SettingsInterface.data.customer.city} />
                     </div>
                     <div class="mb-3">
-                        <Input
-                            type="text"
-                            label="State"
-                            bind:value={$SettingsInterface.data.customer.state}
-                        />
+                        <Input type="text" label="State" bind:value={$SettingsInterface.data.customer.state} />
                     </div>
                     <div class="mb-3">
-                        <Input
-                            type="text"
-                            label="Zip"
-                            bind:value={$SettingsInterface.data.customer.zip}
-                        />
+                        <Input type="text" label="Zip" bind:value={$SettingsInterface.data.customer.zip} />
                     </div>
 
-                    <Button
-                        text="Save"
-                        className="px-5 mt-3"
-                        onClick={() => coreSettings.saveCustomer(true)}
-                    />
+                    <Button text="Save" className="px-5 mt-3" onClick={() => coreSettings.saveCustomer(true)} />
                 {/if}
             </div>
         {/if}
@@ -111,20 +74,13 @@
                 {#if $SettingsInterface.data.customer}
                     <div class="d-flex">
                         {#if $SettingsInterface.data.customer.accountingCompanyPrivate == ''}
-                            <Input
-                                bind:value={$SettingsInterface.data.customer
-                                    .accountingCompanyPrivate}
-                                className="me-1"
-                                style="height:44px"
-                            />
+                            <Input bind:value={$SettingsInterface.data.customer.accountingCompanyPrivate} className="me-1" style="height:44px" />
                         {:else}
                             <Input
-                                placeholder={$SettingsInterface.data.customer
-                                    .accountingCompanyPrivate}
+                                placeholder={$SettingsInterface.data.customer.accountingCompanyPrivate}
                                 disabled
                                 className="me-1"
-                                style="height:44px"
-                            />
+                                style="height:44px" />
                         {/if}
                         {#if $SettingsInterface.data.lookup}
                             <Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" />
@@ -138,17 +94,8 @@
                                 className="me-2"
                                 kind="secondary"
                                 text="Refreash Token"
-                                onClick={() =>
-                                    window.open(
-                                        $SettingsInterface.objects.qburl.qbPublicURL,
-                                        '_blank'
-                                    )}
-                            />
-                            <Button
-                                kind="secondary"
-                                text="New Income Category"
-                                onClick={() => (addCategoryModal = true)}
-                            />
+                                onClick={() => window.open($SettingsInterface.objects.qburl.qbPublicURL, '_blank')} />
+                            <Button kind="secondary" text="New Income Category" onClick={() => (addCategoryModal = true)} />
                         {/if}
                     </div>
                     <hr />
@@ -158,19 +105,10 @@
                             <Button text="Save" className={$device.mobile ? '' : 'px-5'} />
                         </div>
                         <div>
-                            <Button
-                                kind="default"
-                                text="Reset Quickbooks Cache"
-                                className="mb-1"
-                                onClick={() => coreSettings.resetQBCache()}
-                            />
+                            <Button kind="default" text="Reset Quickbooks Cache" className="mb-1" onClick={() => coreSettings.resetQBCache()} />
                             <br />
                             <div class="d-flex justify-content-end">
-                                <Button
-                                    kind="default"
-                                    text="Remove"
-                                    onClick={() => coreSettings.remvoveQB()}
-                                />
+                                <Button kind="default" text="Remove" onClick={() => coreSettings.remvoveQB()} />
                             </div>
                         </div>
                     </div>
@@ -183,8 +121,7 @@
             title="New Income Category"
             type="Modal"
             on:submit={() => coreSettings.addQBCategory(categoryName)}
-            bind:open={addCategoryModal}
-        >
+            bind:open={addCategoryModal}>
             <div class="px-4">
                 <Input type="text" label="Category Name" bind:value={categoryName} />
             </div>
@@ -192,20 +129,10 @@
     {/if}
 
     {#if $SettingsInterface.states.resetQbCache}
-        <ModalHandler
-            title="Cache was cleared"
-            type="Modal"
-            kind="success"
-            bind:open={$SettingsInterface.states.resetQbCache}
-        />
+        <ModalHandler title="Cache was cleared" type="Modal" kind="success" bind:open={$SettingsInterface.states.resetQbCache} />
     {/if}
 
     {#if $SettingsInterface.states.saveSuccess}
-        <ModalHandler
-            title="Save Successful"
-            type="Modal"
-            kind="success"
-            bind:open={$SettingsInterface.states.saveSuccess}
-        />
+        <ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
     {/if}
 </div>

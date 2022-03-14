@@ -116,8 +116,7 @@
     class={className}
     on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
     on:click|preventDefault={postFunction || undefined}
-    {...$$restProps}
->
+    {...$$restProps}>
     <slot />
 </div>
 
@@ -128,6 +127,5 @@
         bind:open={modalOpen}
         data={responseData}
         {...modalProps}
-        on:close={() => (responseOK ? dispatch('submit') : undefined)}
-    />
+        on:close={() => (responseOK ? dispatch('submit') : undefined)} />
 {/if}

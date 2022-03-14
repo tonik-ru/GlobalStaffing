@@ -15,10 +15,7 @@
 <div class="bg-white p30 shadow-ticket">
     <h4 class="pb30">Notifications</h4>
     <div>
-        <p>
-            Below information will be used for security alerts and notifications regarding your
-            account.
-        </p>
+        <p>Below information will be used for security alerts and notifications regarding your account.</p>
         <hr />
         <div class="row mb-3">
             {#if $SettingsInterface.data.notifications}
@@ -30,20 +27,14 @@
                         <div class="mb-3 row">
                             <div class="col-sm-4 text-secondary">SMS</div>
                             <div class="col-sm-8">
-                                <ToggleSwitch
-                                    bind:checked={$SettingsInterface.data.notifications
-                                        .NotifyPaymentSMS}
-                                />
+                                <ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentSMS} />
                             </div>
                         </div>
 
                         <div class="mb-3 row">
                             <div class="col-sm-4 text-secondary">Email</div>
                             <div class="col-sm-8">
-                                <ToggleSwitch
-                                    bind:checked={$SettingsInterface.data.notifications
-                                        .NotifyPaymentEmail}
-                                />
+                                <ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentEmail} />
                             </div>
                         </div>
                     </div>
@@ -57,20 +48,14 @@
                         <div class="mb-3 row">
                             <div class="col-sm-4">SMS</div>
                             <div class="col-sm-8">
-                                <ToggleSwitch
-                                    bind:checked={$SettingsInterface.data.notifications
-                                        .NotifyPaymentCompleteSMS}
-                                />
+                                <ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentCompleteSMS} />
                             </div>
                         </div>
 
                         <div class="mb-3 row">
                             <div class="col-sm-4">Email</div>
                             <div class="col-sm-8">
-                                <ToggleSwitch
-                                    bind:checked={$SettingsInterface.data.notifications
-                                        .NotifyPaymentCompleteEmail}
-                                />
+                                <ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyPaymentCompleteEmail} />
                             </div>
                         </div>
                     </div>
@@ -84,20 +69,14 @@
                         <div class="mb-3 row">
                             <div class="col-sm-4">SMS</div>
                             <div class="col-sm-8">
-                                <ToggleSwitch
-                                    bind:checked={$SettingsInterface.data.notifications
-                                        .NotifyIncomeSMS}
-                                />
+                                <ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyIncomeSMS} />
                             </div>
                         </div>
 
                         <div class="mb-3 row">
                             <div class="col-sm-4">Email</div>
                             <div class="col-sm-8">
-                                <ToggleSwitch
-                                    bind:checked={$SettingsInterface.data.notifications
-                                        .NotifyIncomeEmail}
-                                />
+                                <ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyIncomeEmail} />
                             </div>
                         </div>
                     </div>
@@ -111,20 +90,14 @@
                         <div class="mb-3 row">
                             <div class="col-sm-4">SMS</div>
                             <div class="col-sm-8">
-                                <ToggleSwitch
-                                    bind:checked={$SettingsInterface.data.notifications
-                                        .NotifyNewPayeeSMS}
-                                />
+                                <ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyNewPayeeSMS} />
                             </div>
                         </div>
 
                         <div class="mb-3 row">
                             <div class="col-sm-4">Email</div>
                             <div class="col-sm-8">
-                                <ToggleSwitch
-                                    bind:checked={$SettingsInterface.data.notifications
-                                        .NotifyNewPayeeEmail}
-                                />
+                                <ToggleSwitch bind:checked={$SettingsInterface.data.notifications.NotifyNewPayeeEmail} />
                             </div>
                         </div>
                     </div>
@@ -139,10 +112,7 @@
                             <div class="mb-3 row">
                                 <div class="col-sm-4">SMS</div>
                                 <div class="col-sm-8">
-                                    <ToggleSwitch
-                                        bind:checked={$SettingsInterface.data.notifications
-                                            .SigninAlertSMS}
-                                    />
+                                    <ToggleSwitch bind:checked={$SettingsInterface.data.notifications.SigninAlertSMS} />
                                 </div>
                             </div>
                         </div>
@@ -161,8 +131,7 @@
         kind={$SettingsInterface.modal.type}
         text={$SettingsInterface.modal.text}
         bind:open={$SettingsInterface.modal.open}
-        on:close={() => coreSettings.modalClose()}
-    />
+        on:close={() => coreSettings.modalClose()} />
 {/if}
 
 {#if $SettingsInterface.data.authentication && $SettingsInterface.states.authenticate}
@@ -170,6 +139,5 @@
         bind:open={$SettingsInterface.states.authenticate}
         bind:data={$SettingsInterface.data.authentication}
         on:close
-        on:submit={() => coreSettings.saveNotifications()}
-    />
+        on:submit={() => coreSettings.saveNotifications()} />
 {/if}

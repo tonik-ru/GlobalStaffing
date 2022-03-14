@@ -26,32 +26,20 @@
                 { name: 'CustomerSettings', title: 'Customer Settings', icon: 'shield' },
                 { name: 'FeeSettings', title: 'Fee Settings', icon: 'payees' },
             ]}
-            bind:activeComponent
-        />
+            bind:activeComponent />
 
         <div class="pb-4">
             {#if activeComponent == 'CustomerSettings'}
-                <CustomerSettings
-                    bind:customer
-                    on:submit={() => coreSettings.saveCustomer(false, customer)}
-                />
+                <CustomerSettings bind:customer on:submit={() => coreSettings.saveCustomer(false, customer)} />
             {/if}
 
             {#if activeComponent == 'FeeSettings'}
-                <FeeSettings
-                    bind:customer
-                    on:submit={() => coreSettings.saveCustomer(false, customer)}
-                />
+                <FeeSettings bind:customer on:submit={() => coreSettings.saveCustomer(false, customer)} />
             {/if}
         </div>
 
         {#if $SettingsInterface.states.saveSuccess}
-            <ModalHandler
-                title="Save Successful"
-                type="Modal"
-                kind="success"
-                bind:open={$SettingsInterface.states.saveSuccess}
-            />
+            <ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
         {/if}
     {/if}
 </div>

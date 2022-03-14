@@ -34,9 +34,7 @@
                 { title: 'Security', name: 'Security', icon: 'shield' },
                 // {name: 'Users', icon: 'payees', url: '/Users'},
                 //   {title: 'Customer Information', name: 'CustomerInfo', icon: 'customer', visibility: $accountInformation.isSuperUser },
-                menus && menus.Users
-                    ? { title: 'Users', name: 'Users', icon: 'payees' }
-                    : undefined,
+                menus && menus.Users ? { title: 'Users', name: 'Users', icon: 'payees' } : undefined,
                 { title: 'Notifications', name: 'Notifications', icon: 'commenting-o' },
                 // {name: 'Gas Account', icon: 'invest', url: '/Billing'},
                 { title: 'Gas Account', name: 'Billing', icon: 'invest' },
@@ -48,8 +46,7 @@
                     visibility: $accountInformation.isSuperUser,
                 },
             ]}
-            bind:activeComponent
-        >
+            bind:activeComponent>
             <div class={activeComponent == 'Security' ? '' : 'dn'}>
                 <Security />
             </div>

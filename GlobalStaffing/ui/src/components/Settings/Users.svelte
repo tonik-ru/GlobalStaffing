@@ -58,9 +58,10 @@
             <tr>
                 {#each tableHeaders as header}
                     <th
-                        class="{['First Name', 'Last Name', 'Username'].includes(header)
-                            ? ''
-                            : 'fs80'} {header == 'Username' ? 'pl25' : ''}">{header}</th>
+                        class="{['First Name', 'Last Name', 'Username'].includes(header) ? '' : 'fs80'} {header ==
+                        'Username'
+                            ? 'pl25'
+                            : ''}">{header}</th>
                 {/each}
                 <th class="action" />
             </tr>
@@ -74,29 +75,16 @@
                         <td>{user.firstName}</td>
                         <td>{user.lastName}</td>
                         <td class="ps-4">
-                            <SvgIcon
-                                size="xxxxxs"
-                                icon={user.allowTransfer ? 'checkmark-round' : ''} /></td>
+                            <SvgIcon size="xxxxxs" icon={user.allowTransfer ? 'checkmark-round' : ''} /></td>
                         <td class="ps-4">
-                            <SvgIcon
-                                size="xxxxxs"
-                                icon={user.allowProfiles ? 'checkmark-round' : ''} /></td>
+                            <SvgIcon size="xxxxxs" icon={user.allowProfiles ? 'checkmark-round' : ''} /></td>
                         <td class="ps-4">
-                            <SvgIcon
-                                size="xxxxxs"
-                                icon={user.allowRecipient ? 'checkmark-round' : ''} /></td>
+                            <SvgIcon size="xxxxxs" icon={user.allowRecipient ? 'checkmark-round' : ''} /></td>
                         <td class="ps-4">
-                            <SvgIcon
-                                size="xxxxxs"
-                                icon={user.allowInvoices ? 'checkmark-round' : ''} /></td>
+                            <SvgIcon size="xxxxxs" icon={user.allowInvoices ? 'checkmark-round' : ''} /></td>
+                        <td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowUsers ? 'checkmark-round' : ''} /></td>
                         <td class="ps-4">
-                            <SvgIcon
-                                size="xxxxxs"
-                                icon={user.allowUsers ? 'checkmark-round' : ''} /></td>
-                        <td class="ps-4">
-                            <SvgIcon
-                                size="xxxxxs"
-                                icon={user.allowDepositSchedule ? 'checkmark-round' : ''} /></td>
+                            <SvgIcon size="xxxxxs" icon={user.allowDepositSchedule ? 'checkmark-round' : ''} /></td>
                         <!-- <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowInternalInvoices? 'checkmark-round' : ''}" /></td> -->
                         <td class="action">
                             <Context
