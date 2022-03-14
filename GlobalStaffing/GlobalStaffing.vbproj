@@ -833,7 +833,9 @@
     <Content Include="ui\README.md" />
     <Content Include="ui\tsconfig.json" />
     <Content Include="ui\.vscode\extensions.json" />
-    <Content Include="tsconfig.json" />
+    <Content Include="tsconfig.json" />  
+    <Content Include="ui\.prettierrc" />
+    <Content Include="ui\.vscode\settings.json" />
     <Content Include="Controls\SettingsSideMenu.ascx" />
     <Content Include="Deposits.aspx" />
     <Content Include="DepositSchedule.aspx" />
