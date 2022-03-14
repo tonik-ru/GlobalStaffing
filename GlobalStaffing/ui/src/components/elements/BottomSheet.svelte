@@ -10,52 +10,49 @@
         </BottomSheet>
       {/if}
 -->
-
 <script lang="ts">
-  import { CupertinoPane } from 'cupertino-pane';
-  import { onMount } from 'svelte';
-  
-  export let open:boolean = false;
-  export let className:string = '';
-  export let title:string = '';
-  export let componentClass:string = '';
+    import { CupertinoPane } from 'cupertino-pane';
+    import { onMount } from 'svelte';
 
-  let myPane;
+    export let open: boolean = false;
+    export let className: string = '';
+    export let title: string = '';
+    export let componentClass: string = '';
 
-  onMount(()=> {
-    myPane = new CupertinoPane('.cupertino-pane', {
-      backdrop: true,
-      buttonDestroy:true,
-      bottomClose:true,
-      onBackdropTap: () => destroyPane(),
-      onDidDismiss: () => destroyPane(),
+    let myPane;
+
+    onMount(() => {
+        myPane = new CupertinoPane('.cupertino-pane', {
+            backdrop: true,
+            buttonDestroy: true,
+            bottomClose: true,
+            onBackdropTap: () => destroyPane(),
+            onDidDismiss: () => destroyPane(),
+        });
     });
-  });
 
-  const showPane = () => {
-    myPane.present({animate: true});
-  }
+    const showPane = () => {
+        myPane.present({ animate: true });
+    };
 
-  $: if (open) {
-    showPane();
-  }
+    $: if (open) {
+        showPane();
+    }
 
-  const destroyPane = () => {
-    open = false; 
-    myPane.destroy();
-  }
-
+    const destroyPane = () => {
+        open = false;
+        myPane.destroy();
+    };
 </script>
 
 <div class="bbBottomSheet {className ? className : ''}">
-  <div class="cupertino-pane {componentClass ? componentClass : ''}">
-      <h2>{title ? title : ''}</h2>
-      <div class="content">      
-        <slot></slot>
-      </div>    
-  </div>
+    <div class="cupertino-pane {componentClass ? componentClass : ''}">
+        <h2>{title ? title : ''}</h2>
+        <div class="content">
+            <slot />
+        </div>
+    </div>
 </div>
-
 
 <style>
     .cupertino-pane {
@@ -65,8 +62,7 @@
         /* height: 100%;  */
     }
     :global(.cupertino-pane-wrapper .destroy-button) {
-      top: 20px !important;
-      right: 5px !important;
+        top: 20px !important;
+        right: 5px !important;
     }
-
 </style>

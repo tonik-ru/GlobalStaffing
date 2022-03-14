@@ -4,22 +4,21 @@
   Example of use:
   
 -->
-
 <script lang="ts">
-  import { onMount } from 'svelte';
+    import { Dropdown } from '../../services/elements';
+    import { availableAssets } from '../../services/utilities/stores';
+    //import { createEventDispatcher } from 'svelte';
 
-  import {Dropdown} from '../../services/elements';
-  import {availableAssets} from '../../services/utilities/stores'
-  //import { createEventDispatcher } from 'svelte';
-
-  export let accounts = [];
-
+    export let accounts = [];
 </script>
 
 {#if accounts.length > 0 && $availableAssets}
-  <Dropdown size="lg" search accounts={accounts} availableAssets={$availableAssets} {...$$restProps} on:select/>
+    <Dropdown
+        size="lg"
+        search
+        {accounts}
+        availableAssets={$availableAssets}
+        {...$$restProps}
+        on:select
+    />
 {/if}
-
-<style>
-  
-</style>
