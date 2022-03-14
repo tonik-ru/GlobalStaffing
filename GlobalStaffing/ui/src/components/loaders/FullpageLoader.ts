@@ -6,7 +6,7 @@ export default function fullPageLoader(open=true){
     if (!loaderElement) {
         let le = document.createElement('div');
         le.className = "loadingAnimation";
-        le.setAttribute("data-text", window["dictHelp"].hdontworryminute ? window["dictHelp"].hdontworryminute : "Don't worry, this may take a minute.")
+        le.setAttribute("data-text", (window["dictHelp"] && window["dictHelp"].hdontworryminute) ? window["dictHelp"].hdontworryminute : "Don't worry, this may take a minute.")
         document.body.appendChild(le);
         loaderElement = le;
     }
