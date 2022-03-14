@@ -2580,9 +2580,13 @@ Public Class PendingTransactionHandler
                                     Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, fromAmount)
                                     bp.SendReserves = False
                                     Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transactuion
-                                    If status = eTransactionStatus.Processing Then
-                                        status = Await bp.Process().ConfigureAwait(False) ' 2) wait completion bb transaction
-                                    End If
+                                    For i = 0 To 20 ' waiting up to 10 seconds
+                                        If status = eTransactionStatus.Processing Then
+                                            Await Task.Delay(500)
+                                            status = Await bp.Process().ConfigureAwait(False) ' 2) wait completion bb transaction
+                                        End If
+                                    Next
+
                                     If status <> eTransactionStatus.Complete Then
                                         Throw New Exception("Failed to start BB transaction")
                                     End If
