@@ -251,8 +251,14 @@ Public Class siteKyc
             kyc.RejectMessage = ""
             kyc.RejectRequest = ""
             lockUser = 0
-        End If
 
+            If kyc.ApplicantID <> "" Then
+                Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+                Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+                Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+                sumSubClient.ResetApplicant(kyc.ApplicantID)
+            End If
+        End If
         kyc.Save(CN, lockUser, lockCustomer)
         SessionBasket.KYC(kyc.ID) = kyc
 

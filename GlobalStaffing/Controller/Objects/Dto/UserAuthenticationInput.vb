@@ -9,4 +9,6 @@
     Public Property q2 As String
     Public Property q3 As String
     Public Property pass As String
+
+    Public Property agreement As Boolean
 End Class

@@ -1941,6 +1941,10 @@ Public Class restUsers
         Dim U As User = V.User
         Dim C As Customer = V.ActiveCustomer
 
+        'If ForceUserKYC = False AndAlso C.StartDate.AddMonths(1) < Today Then
+        '    ForceUserKYC = True
+        'End If
+
         If U.KYCBlockLevel = 2 OrElse (C IsNot Nothing AndAlso (C.kycBlockLevel = 2 OrElse C.MasterUserBlock = 2)) Then
             V.ActiveCustomer = Nothing
             V.IsDirty = True

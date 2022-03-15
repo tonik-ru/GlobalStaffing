@@ -243,6 +243,12 @@ namespace SumSub
             return AddingCustomApplicantTagsAsync(applicantId, tags).GetAwaiter().GetResult();
         }
 
+        public string ResetApplicant(string applicantId)
+        {
+            return ResetApplicantAsync(applicantId).GetAwaiter().GetResult();
+        }
+        
+
         #endregion
 
         #region Async
@@ -670,6 +676,15 @@ namespace SumSub
             });
         }
 
+        public Task<string> ResetApplicantAsync(string applicantId)
+        {
+            return Task.Run(async () =>
+            {
+                var requestBody = new HttpRequestMessage(HttpMethod.Post, _sumsubBaseUrl);
+                var response = await SendPost($"/resources/applicants/{applicantId}/reset", requestBody).ConfigureAwait(false);
+                return ContentToString(response.Content);
+            });
+        }
 
         #endregion
 

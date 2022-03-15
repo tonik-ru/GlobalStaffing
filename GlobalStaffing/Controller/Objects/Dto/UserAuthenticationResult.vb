@@ -9,6 +9,8 @@
     Public Property pass As Boolean
     Public Property questionList As List(Of String)
 
+    Public Property agreementContent As String
+
     Public Property eventID As Integer
     Public Property success As Boolean
     Public Property errors As List(Of DataItem)
