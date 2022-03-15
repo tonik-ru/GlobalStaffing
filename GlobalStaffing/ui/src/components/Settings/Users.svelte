@@ -43,12 +43,7 @@
                 <h4 class="">Users</h4>
             </div>
             <div>
-                <Button
-                    size="lg"
-                    text="Invite User"
-                    icon="add-plus"
-                    iconSize="xxxxs"
-                    onClick={() => userSettings.openUser(1)} />
+                <Button size="lg" text="Invite User" icon="add-plus" iconSize="xxxxs" onClick={() => userSettings.openUser(1)} />
             </div>
         </div>
     </div>
@@ -57,11 +52,8 @@
         <thead>
             <tr>
                 {#each tableHeaders as header}
-                    <th
-                        class="{['First Name', 'Last Name', 'Username'].includes(header) ? '' : 'fs80'} {header ==
-                        'Username'
-                            ? 'pl25'
-                            : ''}">{header}</th>
+                    <th class="{['First Name', 'Last Name', 'Username'].includes(header) ? '' : 'fs80'} {header == 'Username' ? 'pl25' : ''}"
+                        >{header}</th>
                 {/each}
                 <th class="action" />
             </tr>
@@ -74,17 +66,12 @@
                         <td class="pl25">{user.username}</td>
                         <td>{user.firstName}</td>
                         <td>{user.lastName}</td>
-                        <td class="ps-4">
-                            <SvgIcon size="xxxxxs" icon={user.allowTransfer ? 'checkmark-round' : ''} /></td>
-                        <td class="ps-4">
-                            <SvgIcon size="xxxxxs" icon={user.allowProfiles ? 'checkmark-round' : ''} /></td>
-                        <td class="ps-4">
-                            <SvgIcon size="xxxxxs" icon={user.allowRecipient ? 'checkmark-round' : ''} /></td>
-                        <td class="ps-4">
-                            <SvgIcon size="xxxxxs" icon={user.allowInvoices ? 'checkmark-round' : ''} /></td>
+                        <td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowTransfer ? 'checkmark-round' : ''} /></td>
+                        <td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowProfiles ? 'checkmark-round' : ''} /></td>
+                        <td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowRecipient ? 'checkmark-round' : ''} /></td>
+                        <td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowInvoices ? 'checkmark-round' : ''} /></td>
                         <td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowUsers ? 'checkmark-round' : ''} /></td>
-                        <td class="ps-4">
-                            <SvgIcon size="xxxxxs" icon={user.allowDepositSchedule ? 'checkmark-round' : ''} /></td>
+                        <td class="ps-4"> <SvgIcon size="xxxxxs" icon={user.allowDepositSchedule ? 'checkmark-round' : ''} /></td>
                         <!-- <td class="ps-4"><SvgIcon size='xxxxxs' icon="{user.allowInternalInvoices? 'checkmark-round' : ''}" /></td> -->
                         <td class="action">
                             <Context
@@ -141,11 +128,7 @@
                         <td>{user.lastName}</td>
                         <td>{FormatString.Date(user.createDate)}</td>
                         <td>
-                            <Input
-                                componentClass="form-control-sm"
-                                type="text"
-                                readonly
-                                value="{CUSTOM_DOMAIN}/login?invite={user.inviteData}" />
+                            <Input componentClass="form-control-sm" type="text" readonly value="{CUSTOM_DOMAIN}/login?invite={user.inviteData}" />
                         </td>
                         <td class="action">
                             <Context
@@ -197,11 +180,7 @@
 
     <!-- this modal only for showing success message -->
     {#if $SettingsInterface.states.saveSuccess}
-        <ModalHandler
-            title="Save Successful"
-            type="Modal"
-            kind="success"
-            bind:open={$SettingsInterface.states.saveSuccess} />
+        <ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
     {/if}
 
     {#if $SettingsInterface.states.emailInvite}

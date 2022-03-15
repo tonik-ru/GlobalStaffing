@@ -43,9 +43,7 @@
 
     <div class={activeComponent == 'History' ? '' : 'dn'}>
         <div class="billing_acc_info p30 mp0 mb-4">
-            <div
-                class="form_regular mb-0 borderRadius shadow-normal p-r pt-4 pb-4"
-                style="max-width: 400px; z-index: 2;">
+            <div class="form_regular mb-0 borderRadius shadow-normal p-r pt-4 pb-4" style="max-width: 400px; z-index: 2;">
                 <span class="h2 t-6 db mb-0 text-center">
                     <span>{FormatString.Currency($accountInformation.escrow)}</span>
                 </span>
@@ -53,9 +51,7 @@
             </div>
 
             {#if !permissions || (permissions && permissions.Users)}
-                <div
-                    class="form_regular mt-0 borderRadius shadow-normal pt-3 pb-3 mb-4"
-                    style="max-width:400px; background:#F9FAFC;">
+                <div class="form_regular mt-0 borderRadius shadow-normal pt-3 pb-3 mb-4" style="max-width:400px; background:#F9FAFC;">
                     <div class="form-row align-items-center justify-content-center">
                         <div class="col-auto">
                             <label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
@@ -80,14 +76,10 @@
 
                 <div class="w100 dt AlignCenter text-center" style="max-width:340px;">
                     <p class="smaller">
-                        In order not to delay settlement of transactions, system needs to have available funds in Gas
-                        Account. Otherwise your transaction will take longer to complete.
+                        In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your
+                        transaction will take longer to complete.
                     </p>
-                    <Button
-                        text="Fund Manually"
-                        className="round btn-w1"
-                        size="sm"
-                        onClick={() => coreSettings.openModal('fundManual')} />
+                    <Button text="Fund Manually" className="round btn-w1" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
                 </div>
             {/if}
         </div>
@@ -127,10 +119,7 @@
                             <td>{FormatString.Date(item.createDate)}</td>
                             <td id="transactionID">{item.transactionID}</td>
                             <td>{item.type}</td>
-                            <td
-                                >{@html item.description
-                                    ? `To <span class="badge bg-default">${item.description}</span>`
-                                    : item.name}</td>
+                            <td>{@html item.description ? `To <span class="badge bg-default">${item.description}</span>` : item.name}</td>
                             <td>{item.transAmount ? FormatString.Currency(item.transAmount) : ''}</td>
                             <td>{formatFee(item.amount)}</td>
                         </tr>
@@ -217,39 +206,19 @@
             <span class="db mb-3 t-6">Available Replenish Packages:</span>
 
             <div class="d-flex justify-content-center gap-2">
-                <Ticket
-                    title="$100"
-                    className="mb-3"
-                    value="100"
-                    selectable
-                    group="a1"
-                    on:select={() => (amount = 100)} />
-                <Ticket
-                    title="$500"
-                    className="mb-3"
-                    value="500"
-                    selectable
-                    group="a1"
-                    on:select={() => (amount = 500)}>
+                <Ticket title="$100" className="mb-3" value="100" selectable group="a1" on:select={() => (amount = 100)} />
+                <Ticket title="$500" className="mb-3" value="500" selectable group="a1" on:select={() => (amount = 500)}>
                     <span>+$10 free</span>
                 </Ticket>
-                <Ticket
-                    title="$1000"
-                    className="mb-3"
-                    value="1000"
-                    selectable
-                    group="a1"
-                    on:select={() => (amount = 1000)}>
+                <Ticket title="$1000" className="mb-3" value="1000" selectable group="a1" on:select={() => (amount = 1000)}>
                     <span>+$30 free</span>
                 </Ticket>
             </div>
-            <p>
-                Above amount will be deducted from your account right away. It will appear in your Gas Account within
-                few min
-            </p>
+            <p>Above amount will be deducted from your account right away. It will appear in your Gas Account within few min</p>
             <p>Gas Account is used to pay for future transactions and doesn't expire</p>
         </ModalHandler>
     {/if}
+
     {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'download'}
         <ModalHandler
             title="Download Your Transaction History"

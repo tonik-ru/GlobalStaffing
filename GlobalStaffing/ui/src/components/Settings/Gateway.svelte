@@ -1,6 +1,5 @@
 <script>
     import { onMount } from 'svelte';
-
     import { Button, Tabs } from '../../services/elements';
     import GatewayActivity from './Gateway/GatewayActivity.svelte';
     import GatewayFeeSettings from './Gateway/GatewayFeeSettings.svelte';
@@ -26,8 +25,7 @@
             { name: 'Settings', title: 'Settings' },
             { name: 'Fee Settings', title: 'FeeSettings' },
         ]}
-        bind:activeComponent
-    />
+        bind:activeComponent />
 
     <div class="px-4 pb-4">
         {#if activeComponent == 'Activity'}
