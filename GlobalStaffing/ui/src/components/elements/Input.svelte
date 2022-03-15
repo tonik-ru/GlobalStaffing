@@ -1,3 +1,5 @@
+<svelte:options accessors />
+
 <!--
     BBA Input
     Developer: Nejc Fleimisch Bezlaj
@@ -6,30 +8,27 @@
         <Input bind:value={propName} type="email" required label="Email Address" />
 
 -->
-
 <script lang="ts">
-
-    import {accountLocale} from '../../services/utilities/stores'
+    import { accountLocale } from '../../services/utilities/stores';
     import _ from '../../services/utilities/languages';
     import { afterUpdate, beforeUpdate, onDestroy, onMount } from 'svelte';
-    import { Regex } from "../../services/utilities/regex";
-    import { Label } from "../../services/elements";
+    import { Regex } from '../../services/utilities/regex';
+    import { Label } from '../../services/elements';
     import { FormatString } from '../../services/utilities/format';
-
 
     /* Element options */
     let randomN = Math.floor(Math.random() * 10000);
-    export let id = "bbInput-" + randomN;
-    export let name = "bbInput-" + randomN;
-    export let type : string = "text";
-    export let value :any = null;
-    export let valueUnmasked :any = null;
-    export let label = "";
-    export let size : string = "lg"; //lg
-    export let className : string = "";
-    export let componentClass : string = "";
-    export let placeholder : string = "";
-    export let format : string = ""; // supported: "currency"
+    export let id = 'bbInput-' + randomN;
+    export let name = 'bbInput-' + randomN;
+    export let type: string = 'text';
+    export let value: any = null;
+    export let valueUnmasked: any = null;
+    export let label = '';
+    export let size: string = 'lg'; //lg
+    export let className: string = '';
+    export let componentClass: string = '';
+    export let placeholder: string = '';
+    export let format: string = ''; // supported: "currency"
     export let selectAll = undefined;
     export let onInput = undefined;
     export let onKeyPress = undefined;
@@ -41,12 +40,12 @@
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
     export let autoFocus = false;
     export let disabled = false;
-	export let maxYear : number = 0;
+    export let maxYear: number = 0;
 
     export let rejectPattern = undefined;
     /* End element options */
 
-    let error= false;
+    let error = false;
     let errorMessage;
 
     if (disabled) required = false;
@@ -54,66 +53,69 @@
     /* SET TYPE */
     const setType = (node) => {
         node.type = type;
-		if(type == 'pin'){
-			node.type = 'password';
-		}
+        if (type == 'pin') {
+            node.type = 'password';
+        }
     };
 
     // checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
     let hadErrorState = false;
-    beforeUpdate(()=> {
-        if (ref && ref.classList.contains("error")) {
+    beforeUpdate(() => {
+        if (ref && ref.classList.contains('error')) {
             hadErrorState = true;
         }
     });
-    afterUpdate(()=> {
+    afterUpdate(() => {
         // if (value && value != ref.value) value = ref.value;
         if (hadErrorState) {
             hadErrorState = errorHandler();
         }
 
         checkFormatDate(false);
-    })
+    });
 
     let isDate = false;
     const checkFormatDate = (importing) => {
         /* DATE TYPE - IMPORT CALENDAR */
-        if (type == "date" || (ref && ref.getAttribute("aria-current") == "date") || isDate) {
+        if (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
             isDate = true;
-            type = "text"; // resets to text because if date type, browser will force its own calendar component
-            if (value && !value.startsWith("000")) {
+            type = 'text'; // resets to text because if date type, browser will force its own calendar component
+            if (value && !value.startsWith('000')) {
                 value = new Date(value).toLocaleDateString($accountLocale.locale);
-            } else if (value && value.startsWith("000")) {value = "";}
+            } else if (value && value.startsWith('000')) {
+                value = '';
+            }
             // import('tiny-date-picker/dist/tiny-date-picker').then(res => {
             //     let tiny = res.default;
             //     tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
             // });
-            
+
             if (importing) {
-                import('litepicker').then(res => {
+                import('litepicker').then((res) => {
                     import('litepicker/dist/plugins/mobilefriendly');
                     let litepicker = res.default;
 
-					let currentYear = new Date().getFullYear();
-					let _maxYear = currentYear, _minYear = currentYear;
-					if(maxYear > 0) {
-						_maxYear = currentYear + maxYear;
-					}else if(maxYear < 0) {
-						_minYear = currentYear + maxYear;
-					}else{
-						_minYear = currentYear - 100;
-						_maxYear = currentYear + 1;
-					}
+                    let currentYear = new Date().getFullYear();
+                    let _maxYear = currentYear,
+                        _minYear = currentYear;
+                    if (maxYear > 0) {
+                        _maxYear = currentYear + maxYear;
+                    } else if (maxYear < 0) {
+                        _minYear = currentYear + maxYear;
+                    } else {
+                        _minYear = currentYear - 100;
+                        _maxYear = currentYear + 1;
+                    }
 
                     new litepicker({
-                        element: document.querySelector("#"+id),
-                        format: "MM/DD/YYYY",
+                        element: document.querySelector('#' + id),
+                        format: 'MM/DD/YYYY',
                         plugins: ['mobilefriendly'],
                         dropdowns: {
-                            "minYear": _minYear,
-                            "maxYear": _maxYear,
-                            "years": true,
-                            "months": true,
+                            minYear: _minYear,
+                            maxYear: _maxYear,
+                            years: true,
+                            months: true,
                         },
                         lang: $accountLocale.locale,
                         setup: (picker) => {
@@ -125,41 +127,39 @@
                     });
                 });
             }
-        } else if (type == "daterange" || (ref && ref.getAttribute("aria-current") == "date") || isDate ) {
+        } else if (type == 'daterange' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
             isDate = true;
-            type = "text";
-            if (value && !value.startsWith("000")) {
+            type = 'text';
+            if (value && !value.startsWith('000')) {
                 value = new Date(value).toLocaleDateString($accountLocale.locale);
-            } else if (value && value.startsWith("000")) {value = "";}
+            } else if (value && value.startsWith('000')) {
+                value = '';
+            }
         }
-    }
+    };
     checkFormatDate(true);
-    
 
     let focusTmr;
-    onMount(()=> {
-        
-        if (format != "") {
-            import('../../services/utilities/format').then(res => {
-                if (format.toLowerCase() == "currency") {
+    onMount(() => {
+        if (format != '') {
+            import('../../services/utilities/format').then((res) => {
+                if (format.toLowerCase() == 'currency') {
                     new res.default().Currency(ref);
                     if (valueUnmasked && !value) {
                         value = FormatString.Currency(valueUnmasked);
                     }
-                } 
+                }
             });
         }
 
         if (autoFocus && ref) {
             clearTimeout(focusTmr);
-            focusTmr = setTimeout(()=>  {
+            focusTmr = setTimeout(() => {
                 if (ref) {
-                    ref.focus({preventScroll: true});
+                    ref.focus({ preventScroll: true });
                 }
-            },300);
+            }, 300);
         }
-
-        
     });
 
     onDestroy(() => {
@@ -169,7 +169,7 @@
 
     /* HIGHLIGHT ON INPUT FOCUS OPTION */
     let highlightOnFocus = undefined;
-    if (selectAll != undefined && value != "") {
+    if (selectAll != undefined && value != '') {
         highlightOnFocus = () => {
             ref.select();
         };
@@ -178,31 +178,31 @@
     let fixTmr;
     let time = 50;
     let errorOnBlur = undefined;
-    if (required && required != "silent") {
+    if (required && required != 'silent') {
         errorOnBlur = () => {
-            if (type =="data" || (ref != null && ref.getAttribute("aria-current") == "date")) {
+            if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
                 time = 300;
             }
             clearTimeout(fixTmr);
-            fixTmr = setTimeout(()=>  {
+            fixTmr = setTimeout(() => {
                 errorHandler();
-            },time);
-        }
+            }, time);
+        };
     }
-    
+
     const errorHandler = () => {
         if (!value) {
             error = true;
-        } else if (type == "email") {
+        } else if (type == 'email') {
             error = !Regex.Email().test(value);
-        } else if (type == "pin") {
+        } else if (type == 'pin') {
             error = !Regex.Pin().test(value);
-        } else if (type == "password") {
+        } else if (type == 'password') {
             error = !Regex.Password().test(value);
             if (error) {
-                errorMessage = _.GetError("strongPassword");
+                errorMessage = _.GetError('strongPassword');
             }
-        } else if (value && (max || min) && (type == "date" || (ref && ref.getAttribute("aria-current") == "date") || isDate)) {
+        } else if (value && (max || min) && (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate)) {
             // console.log(value)
             let vDate = new Date(value).getTime();
             let mDate = max ? new Date(max).getTime() : new Date(min).getTime();
@@ -217,97 +217,97 @@
         }
 
         return error;
-    }
+    };
 
     function formatFix() {
         clearTimeout(fixTmr);
-        fixTmr = setTimeout(()=>  {
+        fixTmr = setTimeout(() => {
             value = ref.value;
-        },300);
+        }, 300);
     }
 
     let unmaskTmr;
     const bindUnmasked = () => {
         clearTimeout(unmaskTmr);
-        unmaskTmr = setTimeout(()=>  {
-            valueUnmasked = ref.getAttribute("value-nomask");
-        },10);
-        
-    }
+        unmaskTmr = setTimeout(() => {
+            valueUnmasked = ref.getAttribute('value-nomask');
+        }, 10);
+    };
 
     const handleDateInputKeyPress = (node) => {
         node.stopPropagation();
         node.preventDefault();
-    }
+    };
 
     const handlePassTyping = () => {
         clearTimeout(fixTmr);
-        fixTmr = setTimeout(()=>  {
+        fixTmr = setTimeout(() => {
             error = !Regex.Password().test(value);
             if (error) {
-                errorMessage = _.GetError("strongPassword");
+                errorMessage = _.GetError('strongPassword');
             }
-        },300);
-    }
-	const handlePinTyping = () => {
+        }, 300);
+    };
+    const handlePinTyping = () => {
         clearTimeout(fixTmr);
-        fixTmr = setTimeout(()=>  {
+        fixTmr = setTimeout(() => {
             error = !Regex.Pin().test(value);
             if (error) {
-                errorMessage = "Pin should be min 4 and max 6 digits of Numbers Only";
+                errorMessage = 'Pin should be min 4 and max 6 digits of Numbers Only';
             }
-        },300);
-    }
+        }, 300);
+    };
 
     const handlePlacesUpdate = () => {
-        alert("asdsa")
-    }
-
+        alert('asdsa');
+    };
 </script>
 
-<div class="bbInput {className != "" ? " " + className : ""}">
-    {#if label != ""}
-    <Label text={label}/>
+<div class="bbInput {className != '' ? ' ' + className : ''}">
+    {#if label != ''}
+        <Label text={label} />
     {/if}
     <!-- bind:this="{ref}" -->
     <input
-    id="{id}"
-    name="{id != "" && !id.startsWith("bbInput") && name.startsWith("bbInput") ? id : name}"
-    use:setType
-    on:focus={highlightOnFocus || undefined}
-    on:blur={errorOnBlur || undefined}
-    class="form-control{componentClass != "" ? " " + componentClass : ""} {size}"
-    class:error={error}
-    bind:this={ref}
-    bind:value="{value}"
-    on:input={format != "" && ref != null ? formatFix : undefined }
-    on:input={format == "currency" && ref ? bindUnmasked : undefined}
-    on:input={type == "password" && required && required != "silent" ? handlePassTyping : undefined}
-	on:input={type == "pin" && required && required != "silent" ? handlePinTyping : undefined}
-    on:input={onInput || undefined}
-    on:keypress={isDate ? node=>handleDateInputKeyPress(node): undefined}
-    on:keypress={onKeyPress || undefined}
-    on:keyup={onKeyUp || undefined}
-    on:keydown={onKeyDown || undefined}
-    disabled={disabled || undefined}
-    placeholder="{placeholder}"
-    aria-disabled={disabled || undefined}
-    aria-current={isDate?"date": undefined}
-    aria-required={required}
-    aria-valuemax={max || undefined}
-    aria-valuemin={max || undefined}
-    {...$$restProps}
-    />
+        {id}
+        name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}
+        use:setType
+        on:focus={highlightOnFocus || undefined}
+        on:blur={errorOnBlur || undefined}
+        class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
+        class:error
+        bind:this={ref}
+        bind:value
+        on:input={format != '' && ref != null ? formatFix : undefined}
+        on:input={format == 'currency' && ref ? bindUnmasked : undefined}
+        on:input={type == 'password' && required && required != 'silent' ? handlePassTyping : undefined}
+        on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
+        on:input={onInput || undefined}
+        on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined}
+        on:keypress={onKeyPress || undefined}
+        on:keyup={onKeyUp || undefined}
+        on:keydown={onKeyDown || undefined}
+        disabled={disabled || undefined}
+        {placeholder}
+        aria-disabled={disabled || undefined}
+        aria-current={isDate ? 'date' : undefined}
+        aria-required={required}
+        aria-valuemax={max || undefined}
+        aria-valuemin={max || undefined}
+        {...$$restProps} />
     {#if errorMessage && error}
-    <span class="db w100 text-danger fs80">{errorMessage}</span>
+        <span class="db w100 text-danger fs80">{errorMessage}</span>
     {/if}
 </div>
 
-<svelte:options accessors/>
-
 <style>
-
-    :global(.month-item-header > div > select) {padding:7px 10px !important; border:1px solid var(--border-color); border-radius: var(--border-radius); cursor: pointer;}
-    :global(.month-item-header > div > select option) {font-size:13px !important;}
-
+    :global(.month-item-header > div > select) {
+        padding: 7px 10px !important;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        cursor: pointer;
+    }
+    :global(.month-item-header > div > select option) {
+        font-size: 13px !important;
+    }
 </style>
