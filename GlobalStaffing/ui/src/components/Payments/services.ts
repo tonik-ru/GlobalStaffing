@@ -12,7 +12,15 @@ const PaymentsMethods = {
   ui: {
     wizardType: 0,
     wizardStep : 1,
-    wizardTitle:"Transfer Between Wallets",
+    wizardTitle: "Transfer",
+    wizardActionText: "Continue",
+    wizardStepsBar: {
+        initial: [
+            {text:"Transfer", value:0, icon: "exchange"},
+            {text:"Pay Someone", value:1, icon:"bolt"}
+        ]
+    },
+    amountFormat: undefined
   },
   transactionInput: {
     fromAccountID   : undefined,
@@ -55,99 +63,128 @@ export const PaymentsInterface = writable(clone(PaymentsMethods));
 
 export class Payments {
 
-  init = async () => {
-    this.handleType();
-  } 
-
-  pay = async () => {
-    
-  }
-
-  resetWizard = async () => {
-    
-  }
-
-  wizardAccounts = async (type?) => {
-    console.log("wizard accounts");
-    
-    const _PaymentsInterface = get(PaymentsInterface);
-    let _accounts = get(accounts);
-
-    if (!_accounts || _accounts.length == 0) {
-      _accounts = await getAccounts();
+    init = async () => {
+        this.handleType();
     }
-    let pAccounts = [];
 
-    if (type != 1) {
-      _PaymentsInterface.objects.fromAccounts = [];
-    }
-    _PaymentsInterface.objects.toAccounts = [];
+    handleType = async () => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        const _availableAssets = get(availableAssets);
+        const type = _PaymentsInterface.ui.wizardType;
 
-    for (let a of _accounts.accounts) {
-      let isPush = false;
-      if (a.isTransferAllowed && !a.nftStore && a.typeAccount != "apiconnector") {
-        pAccounts.push(a);
-        isPush = true;
-      }
-
-      if (type != 1 && isPush && a.balanceFiat > 1) {
-        _PaymentsInterface.objects.fromAccounts.push(a);
-      }
-
-      if (isPush) {
-        if (_PaymentsInterface.transactionInput.fromAccountID) {
-          if (a.id != _PaymentsInterface.transactionInput.fromAccountID) {
-            _PaymentsInterface.objects.toAccounts.push(a);
-          }
-        } else {
-          _PaymentsInterface.objects.toAccounts.push(a);
+        // HANDLE TYPE REQUIREMENTS
+        if (type == 0) {
+            await this.wizardAccounts();
+            _PaymentsInterface.objects.availableAssets = _availableAssets;
+            _PaymentsInterface.ui.wizardTitle = "Transfer";
+        } else if (type == 1) {
+            _PaymentsInterface.ui.wizardTitle = "Pay Someone";
         }
-      }
-    }
-    console.log(_PaymentsInterface.objects.toAccounts);
-    
-    if (_PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == _PaymentsInterface.transactionInput.fromAccountID) {
-      _PaymentsInterface.transactionInput.toAccountID = undefined;
-    }
 
-    _PaymentsInterface.objects.accounts = pAccounts;
-
-    multiUpdateStore.store = PaymentsInterface;
-    multiUpdateStore.set = [
-      { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
-      type != 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
-      { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts }
-    ];
-    multiUpdateStore.update();
-
-    return pAccounts;
-  }
-
-  handleType = async () => {
-    const _PaymentsInterface = get(PaymentsInterface);
-    const _availableAssets = get(availableAssets);
-    const type = _PaymentsInterface.ui.wizardType;
-
-    // HANDLE TYPE REQUIREMENTS
-    if (type == 0) {
-      await this.wizardAccounts();
-      _PaymentsInterface.objects.availableAssets = _availableAssets;
+        // UPDATE STORES
+        multiUpdateStore.store = PaymentsInterface;
+        multiUpdateStore.set = [
+            { object: "ui", value: _PaymentsInterface.ui },
+            { object: "objects", value: _PaymentsInterface.objects }
+        ];
+        multiUpdateStore.update();
     }
 
-    // HANDLE WIZARD TITLE
-    if (type == 0) {
-      _PaymentsInterface.ui.wizardTitle = "Transfer Between Wallets";
-    } else if (type == 1) {
-      _PaymentsInterface.ui.wizardTitle = "Pay Someone";
+    navigate = async (next: boolean = true) => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        const wizardType = _PaymentsInterface.ui.wizardType;
+        const activeStep = _PaymentsInterface.ui.wizardStep;
+
+        if (next) {
+            _PaymentsInterface.ui.wizardStep += 1;
+        } else {
+            _PaymentsInterface.ui.wizardStep -= 1;
+            if (_PaymentsInterface.ui.wizardStep < 1) _PaymentsInterface.ui.wizardStep = 1;
+        }
+        
+        switch (wizardType) {
+            case 0:
+                if (activeStep == 1) {
+                    //_PaymentsInterface.ui.wizardStep = 2;
+                    let coin = _PaymentsInterface.transactionInput.coinCurrency;
+                    console.log(coin);
+                    _PaymentsInterface.ui.amountFormat = coin == "USDC" || coin == "USDT" || coin == "USD" ? "currency" : undefined
+                } else if (activeStep == 2) {
+                }
+                break;
+        }
+        
+        multiUpdateStore.store = PaymentsInterface;
+        multiUpdateStore.set = [
+            { object: "ui", value: _PaymentsInterface.ui },
+        ];
+        multiUpdateStore.update();
     }
 
-    // UPDATE STORES
-    multiUpdateStore.store = PaymentsInterface;
-    multiUpdateStore.set = [
-      { object: "ui", value: _PaymentsInterface.ui },
-      { object: "objects", value: _PaymentsInterface.objects }
-    ];
-    multiUpdateStore.update();
-  }
+    resetWizard = async () => {
+        
+    }
+
+    wizardAccounts = async (type?) => {
+        console.log("wizard accounts");
+        
+        const _PaymentsInterface = get(PaymentsInterface);
+        let _accounts = get(accounts);
+
+        if (!_accounts || _accounts.length == 0) {
+            _accounts = await getAccounts();
+        }
+        let pAccounts = [];
+
+        if (type != 1) {
+            _PaymentsInterface.objects.fromAccounts = [];
+        }
+        _PaymentsInterface.objects.toAccounts = [];
+
+        for (let a of _accounts.accounts) {
+            let isPush = false;
+            if (a.isTransferAllowed && !a.nftStore && a.typeAccount != "apiconnector") {
+                pAccounts.push(a);
+                isPush = true;
+            }
+
+            if (type != 1 && isPush && a.balanceFiat > 1) {
+                _PaymentsInterface.objects.fromAccounts.push(a);
+            }
+
+            if (isPush) {
+                if (_PaymentsInterface.transactionInput.fromAccountID) {
+                    if (a.id != _PaymentsInterface.transactionInput.fromAccountID) {
+                        _PaymentsInterface.objects.toAccounts.push(a);
+                    }
+                } else {
+                    _PaymentsInterface.objects.toAccounts.push(a);
+                }
+            }
+
+            // set coin currency
+            if (_PaymentsInterface.transactionInput.fromAccountID == a.id) {
+                _PaymentsInterface.transactionInput.coinCurrency = a.coins[0] ? a.coins[0].coinCode : undefined 
+            }
+        }
+        
+        // clear to wallet if from is the same
+        if (_PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == _PaymentsInterface.transactionInput.fromAccountID) {
+            _PaymentsInterface.transactionInput.toAccountID = undefined;
+        }
+
+
+        _PaymentsInterface.objects.accounts = pAccounts;
+
+        multiUpdateStore.store = PaymentsInterface;
+        multiUpdateStore.set = [
+            { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
+            type != 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
+            { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts },
+            { object: "transactionInput", key:"coinCurrency", value: _PaymentsInterface.transactionInput.coinCurrency }
+        ];
+        multiUpdateStore.update();
+        return pAccounts;
+    }
 
 }

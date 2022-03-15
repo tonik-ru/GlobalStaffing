@@ -662,9 +662,9 @@ html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color:
 .btn-info:hover, .btn-info:not(:disabled):not(.disabled):active, .btn-info:not(:disabled):not(.disabled).active, .show > .btn-info.dropdown-toggle { color: var(--bg-primary-text); background-color: var(--bg-primary); border-color: var(--bg-primary); }
 
 .btn-primary { color: var(--bg-primary-text); background-color: var(--bg-primary); border-color: var(--bg-primary); }
-.btn-primary:not(:disabled):not(.disabled):active, .btn-primary:not(:disabled):not(.disabled).active, .show > .btn-primary.dropdown-toggle { color: var(--bg-primary-text); background-color: var(--bg-primary); border-color: var(--bg-primary); }
+/* .btn-primary:not(:disabled):not(.disabled):active, .btn-primary:not(:disabled):not(.disabled).active, .show > .btn-primary.dropdown-toggle { color: var(--bg-primary-text); background-color: var(--bg-primary); border-color: var(--bg-primary); } */
 .btn-primary:hover { color: #fff; background-color: var(--bg-primary-hover); border-color: var(--bg-primary-hover); }
-.btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(38, 143, 255, 0.5); }
+/* .btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(38, 143, 255, 0.5); } */
 
 .muted { color: var(--text-muted); }
 .muted > a { color: var(--text-muted); }
@@ -677,6 +677,8 @@ html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color:
 .btn-default.s__3.active { border-color: transparent; box-shadow: none; background: var(--bg-primary-hover); color: var(--bg-primary-hover-text); }
 
 .btn-default.wire { background: none; border: 1px solid var(--default-wire-border); }
+
+.btn-link {text-decoration: none;}
 
 .btn-menubg { background: var(--menu-button-bg); color: var(--text-color); }
 .btn-white-default {background: var(--bg-white) !important; color: var(--text-color) !important;}

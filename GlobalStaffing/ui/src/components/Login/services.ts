@@ -651,7 +651,8 @@ export const KYCMethods = {
 		information: false,
 		identity: false,
 		kycComplete: false,
-		activeStep: "",
+        activeStep: "",
+        preStep:true
 	},
 	objects: {
 		kycData: undefined,
@@ -861,8 +862,6 @@ export class KYC {
                         if (status) {
                             console.log(status);
                         }
-                        
-                        
 
 						if (status == "pending" || status == "completed") {
                             /* show thank you */

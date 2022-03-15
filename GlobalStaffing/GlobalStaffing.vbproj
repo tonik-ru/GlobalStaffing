@@ -273,6 +273,9 @@
     <Content Include="ui\public\ContentTheme\1\pdf\header.png" />
     <Content Include="ui\public\ContentTheme\5\pdf\header.htm" />
     <Content Include="ui\public\ContentTheme\5\pdf\header.png" />
+    <Content Include="ui\public\content\icons\document.svg" />
+    <Content Include="ui\public\content\icons\location.svg" />
+    <Content Include="ui\public\content\icons\passport.svg" />
     <Content Include="ui\public\index.html" />
     <Content Include="ui\public\tippy.js" />
     <Content Include="ui\public\ContentTheme\1\altStyle-1.jpg" />
@@ -833,7 +836,7 @@
     <Content Include="ui\README.md" />
     <Content Include="ui\tsconfig.json" />
     <Content Include="ui\.vscode\extensions.json" />
-    <Content Include="tsconfig.json" />  
+    <Content Include="tsconfig.json" />
     <Content Include="ui\.prettierrc" />
     <Content Include="ui\.vscode\settings.json" />
     <Content Include="Controls\SettingsSideMenu.ascx" />

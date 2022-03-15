@@ -107,7 +107,10 @@ export function Validate(parent) {
 
         }
         if (!valid) {
-            let firstElement:any = parentWrap.querySelectorAll(".error");
+            let firstElement: any = parentWrap.querySelectorAll(".error");
+            let bodyHideScroll = document.body.classList.contains("hideScrollBar") ? true : false;
+            if (bodyHideScroll) return;
+            
             if (firstElement[0]) {
                 const y = firstElement[0].getBoundingClientRect().top + window.pageYOffset - 100;
                 window.scrollTo({top: y, behavior: 'smooth'});

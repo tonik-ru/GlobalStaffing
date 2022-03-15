@@ -24,7 +24,7 @@
     export let value: any = null;
     export let valueUnmasked: any = null;
     export let label = '';
-    export let size: string = 'lg'; //lg
+    export let size: string = 'lg'; //lg // xl // xxl will change the style to big borderless number input style
     export let className: string = '';
     export let componentClass: string = '';
     export let placeholder: string = '';
@@ -42,11 +42,12 @@
     export let disabled = false;
     export let maxYear: number = 0;
 
-    export let rejectPattern = undefined;
+    // export let rejectPattern = undefined;
     /* End element options */
 
     let error = false;
     let errorMessage;
+    let prevFormat = '';
 
     if (disabled) required = false;
 
@@ -121,13 +122,19 @@
                         setup: (picker) => {
                             picker.on('selected', (date) => {
                                 let { dateInstance } = date;
-                                value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
+                                value = new Date(dateInstance).toLocaleDateString(
+                                    $accountLocale.locale
+                                );
                             });
                         },
                     });
                 });
             }
-        } else if (type == 'daterange' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
+        } else if (
+            type == 'daterange' ||
+            (ref && ref.getAttribute('aria-current') == 'date') ||
+            isDate
+        ) {
             isDate = true;
             type = 'text';
             if (value && !value.startsWith('000')) {
@@ -140,17 +147,8 @@
     checkFormatDate(true);
 
     let focusTmr;
-    onMount(() => {
-        if (format != '') {
-            import('../../services/utilities/format').then((res) => {
-                if (format.toLowerCase() == 'currency') {
-                    new res.default().Currency(ref);
-                    if (valueUnmasked && !value) {
-                        value = FormatString.Currency(valueUnmasked);
-                    }
-                }
-            });
-        }
+    onMount(async () => {
+        handleFormat();
 
         if (autoFocus && ref) {
             clearTimeout(focusTmr);
@@ -161,6 +159,27 @@
             }, 300);
         }
     });
+
+    const handleFormat = async () => {
+        if (format != '') {
+            let t_format = format.toLowerCase();
+            if (prevFormat == t_format) return;
+            prevFormat = t_format;
+            await import('../../services/utilities/format').then((res) => {
+                if (t_format == 'currency') {
+                    console.log('handleformat run' + t_format);
+                    new res.default().Currency(ref);
+                    if (valueUnmasked && !value) {
+                        value = FormatString.Currency(valueUnmasked);
+                    }
+                }
+            });
+        }
+    };
+
+    $: if (format != '') {
+        handleFormat();
+    }
 
     onDestroy(() => {
         //value = "";
@@ -202,7 +221,11 @@
             if (error) {
                 errorMessage = _.GetError('strongPassword');
             }
-        } else if (value && (max || min) && (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate)) {
+        } else if (
+            value &&
+            (max || min) &&
+            (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate)
+        ) {
             // console.log(value)
             let vDate = new Date(value).getTime();
             let mDate = max ? new Date(max).getTime() : new Date(min).getTime();
@@ -257,10 +280,6 @@
             }
         }, 300);
     };
-
-    const handlePlacesUpdate = () => {
-        alert('asdsa');
-    };
 </script>
 
 <div class="bbInput {className != '' ? ' ' + className : ''}">
@@ -280,7 +299,9 @@
         bind:value
         on:input={format != '' && ref != null ? formatFix : undefined}
         on:input={format == 'currency' && ref ? bindUnmasked : undefined}
-        on:input={type == 'password' && required && required != 'silent' ? handlePassTyping : undefined}
+        on:input={type == 'password' && required && required != 'silent'
+            ? handlePassTyping
+            : undefined}
         on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
         on:input={onInput || undefined}
         on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined}
@@ -309,5 +330,19 @@
     }
     :global(.month-item-header > div > select option) {
         font-size: 13px !important;
+    }
+
+    :global(input.form-control.xxl) {
+        border: none !important;
+        border-bottom: 2px solid var(--border-color) !important;
+        font-size: 33px;
+        font-weight: 600;
+        text-align: center;
+        border-radius: 0 !important;
+    }
+
+    :global(input.form-control.xxl::placeholder) {
+        font-weight: 400 !important;
+        color: var(--text-muted-light);
     }
 </style>

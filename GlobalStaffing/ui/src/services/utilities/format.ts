@@ -21,6 +21,11 @@ export default class Format {
     Currency(inputElement) {
         const accLocale = get(accountLocale);
         let ref = inputElement;
+        let setNew = true;
+        if (ref.dataset.imask) {
+            setNew = false;
+        }
+        ref.dataset.imask = true;
         let format = accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
         let decimal = accLocale.decimals ? accLocale.decimals : ".";
         let thousandsSep = decimal == "." ? "," : ".";
@@ -32,7 +37,7 @@ export default class Format {
             blocks: {
                 x: {
                     mask: Number,
-                    scale: 2,  // digits after point, 0 for integers
+                    scale: 6,  // digits after point, 0 for integers
                     signed: false,  // disallow negative
                     thousandsSeparator: ',',  // any single char
                     padFractionalZeros: false,  // if true, then pads zeros at end to the length of scale
@@ -42,12 +47,19 @@ export default class Format {
                 }
             }
         };
-        let mask = IMask(ref, maskOptions);
-        mask.on("complete", function () {
-            if (ref) {
-                ref.setAttribute("value-nomask", mask.unmaskedValue);
-            }
-        });
+        
+        if (setNew) {
+            let mask = IMask(ref, maskOptions);
+            mask.on("complete", function () {
+                if (ref) {
+                    ref.setAttribute("value-nomask", mask.unmaskedValue);
+                }
+            });
+        } else {
+            console.log("format update handler ms-add");
+            
+        }
+
         ref.onfocus = function() {
             this.select();
         }
