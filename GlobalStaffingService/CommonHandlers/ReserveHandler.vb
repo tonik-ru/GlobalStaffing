@@ -619,7 +619,7 @@ Public Class ReserveHandler
 
         Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.Balance + x.PendingIncome) + collectedAmount
         Dim totalAmountRequired = bbMintedAmountRest + reserveRule.TargetBalanceCoin
-        Dim freeAmount = poolBalanceCoin - totalAmountRequired
+        Dim freeAmount = poolBalanceCoin - bbMintedAmountRest
         Dim amountToConvert = totalAmountRequired - poolBalanceCoin
         If amountToConvert <= 0 Then Return 0D
 
