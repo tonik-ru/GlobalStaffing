@@ -30,7 +30,7 @@
 
     <div class="px-4 pb-4">
         {#if activeComponent == 'Billing'}
-            <div class="bg-white col-10">
+            <div class="bg-white" class:col-8={!$device.mobile}>
                 <h5 class="my-4">Billing Information</h5>
                 <p>Invoice bill to block (Name / Address):</p>
 
@@ -67,7 +67,7 @@
         {/if}
 
         {#if activeComponent == 'QuickBooks'}
-            <div class="bg-white col-10">
+            <div class="bg-white" class:col-10={!$device.mobile}>
                 <h5 class="my-4">Quickbooks Information</h5>
                 <p>Accounting Company ID:</p>
 
@@ -88,14 +88,18 @@
                     </div>
                     <div class="d-flex mt-2">
                         {#if $SettingsInterface.data.customer.accountingCompanyPrivate == ''}
-                            <Button className="me-2" kind="secondary" text="Get Token" />
+                            <Button className="me-2 {$device.mobile ? 'p5' : ''}" kind="secondary" text="Get Token" />
                         {:else}
                             <Button
-                                className="me-2"
+                                className="me-2 {$device.mobile ? 'p5' : ''}"
                                 kind="secondary"
                                 text="Refreash Token"
                                 onClick={() => window.open($SettingsInterface.objects.qburl.qbPublicURL, '_blank')} />
-                            <Button kind="secondary" text="New Income Category" onClick={() => (addCategoryModal = true)} />
+                            <Button
+                                kind="secondary"
+                                text="New Income Category"
+                                onClick={() => (addCategoryModal = true)}
+                                className={$device.mobile ? 'p5' : ''} />
                         {/if}
                     </div>
                     <hr />
@@ -116,6 +120,7 @@
             </div>
         {/if}
     </div>
+
     {#if addCategoryModal}
         <ModalHandler
             title="New Income Category"
