@@ -34,7 +34,7 @@
                 { title: 'Security', name: 'Security', icon: 'shield' },
                 // {name: 'Users', icon: 'payees', url: '/Users'},
                 //   {title: 'Customer Information', name: 'CustomerInfo', icon: 'customer', visibility: $accountInformation.isSuperUser },
-                menus && menus.Users ? { title: 'Users', name: 'Users', icon: 'payees' } : undefined,
+                { title: 'Users', name: 'Users', icon: 'payees', visibility: menus && menus.Users != undefined },
                 { title: 'Notifications', name: 'Notifications', icon: 'commenting-o' },
                 // {name: 'Gas Account', icon: 'invest', url: '/Billing'},
                 { title: 'Gas Account', name: 'Billing', icon: 'invest' },
