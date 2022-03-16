@@ -253,7 +253,7 @@ Public Class IncomingTransactionHandler
                     '    Await ProcessNFTFees(newID, T.TxID, toWallet, CoinAmount, fromAmountFiat).ConfigureAwait(False)
                     'End If
 
-                    If oldID = -1 Then
+                    If oldID = -1 AndAlso Customer.ActiveStatus = Customer.eActiveStatus.Active Then
                         Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower)
                         If forwardWalletApp IsNot Nothing Then
                             Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)

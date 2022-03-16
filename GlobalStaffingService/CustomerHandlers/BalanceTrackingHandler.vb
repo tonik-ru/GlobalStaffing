@@ -458,6 +458,7 @@ Public Class BalanceTrackingHandler
     End Function
 
     Private Async Function AllowToProceed() As Task(Of Boolean)
+        If Customer.ActiveStatus <> Customer.eActiveStatus.Active Then Return False
         Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1)}).ConfigureAwait(False)
         If DS.Tables(0).Rows.Count > 0 Then
             If DS.Tables(0).Select("confirmStatus not in (0,2,3)").Count > 0 Then

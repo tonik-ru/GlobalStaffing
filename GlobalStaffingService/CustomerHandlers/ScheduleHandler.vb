@@ -12,6 +12,7 @@ Public Class ScheduleHandler
 
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
+        If Customer.ActiveStatus <> Customer.eActiveStatus.Active Then Return
         Try
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetSchedules", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
