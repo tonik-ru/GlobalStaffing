@@ -212,9 +212,7 @@
     /* End Modal Size Logic */
 
     const animate = (node, args) => {
-        return fullSize
-            ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 })
-            : scale(node, { start: 0.7, duration: 300, easing: expoOut });
+        return fullSize ? fly(node, { y: 100, duration: 500, easing: expoOut, opacity: 1 }) : scale(node, { start: 0.7, duration: 300, easing: expoOut });
     };
 </script>
 
@@ -235,9 +233,7 @@
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : 'top:0px'};">
             <div
                 in:animate
-                class="OBox df flex-wrap flex-row flex-dc {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal'
-                    ? 'bg-transparent'
-                    : ''} w100 {componentClass}"
+                class="OBox df flex-wrap flex-row flex-dc {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' ? 'bg-transparent' : ''} w100 {componentClass}"
                 class:justify-content-center={fullSize}
                 class:align-items-center={fullSize}
                 style={fullSize ? (!centerAlign ? 'padding-top:10vh;max-width:' + width + 'px;' : 'max-width:' + width + 'px;') : undefined}
@@ -252,7 +248,9 @@
                 {#if title != ''}
                     <div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:justify-content-center={fullSize}>
                         {#if widget}
-                            <h3 class="mSleek_title text-center wrap">{title}</h3>
+                            <h3 class="mSleek_title text-center wrap">
+                                {title}
+                            </h3>
                         {:else}
                             <h2 class="mSleek_title">{title}</h2>
                         {/if}
