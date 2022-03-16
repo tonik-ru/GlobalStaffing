@@ -1,6 +1,7 @@
 import { get } from 'svelte/store';
 import IMask from 'imask/esm/imask';
 import 'imask/esm/masked/number';
+import 'imask/esm/masked/dynamic'
 import { accountLocale } from './stores'
 
 export const truncate = (fullStr, strLen = 15, separator = "...") => {
@@ -17,23 +18,40 @@ export const truncate = (fullStr, strLen = 15, separator = "...") => {
 
 }
 
+const handleForceCurrency = (currency) => {
+    let c = currency.split("-")[1];
+    if (c && !c.startsWith("USD") && !c.startsWith("EUR")) {
+        return "x " + c; // x ETH, x BTC...
+    } else {
+        return undefined;
+    } 
+}
+
 export default class Format {
-    Currency(inputElement) {
+    Currency(inputElement, currency?) {
         const accLocale = get(accountLocale);
+        let forcedCurrency = "";
+        if (currency) {
+            forcedCurrency = handleForceCurrency(currency);
+        }
+        console.log(forcedCurrency);
+        
         let ref = inputElement;
         let setNew = true;
         if (ref.dataset.imask) {
             setNew = false;
         }
         ref.dataset.imask = true;
-        let format = accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
+        let format = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
         let decimal = accLocale.decimals ? accLocale.decimals : ".";
         let thousandsSep = decimal == "." ? "," : ".";
         if (ref != undefined && ref.value != undefined && ref.value.indexOf(format.split("x")[0]) > -1) {
             ref.value = ref.value.replace(format.split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
         }
-        let maskOptions = {
-            mask: format, 
+
+        let maskOptions = !format.startsWith("x") ? {
+            mask: format,
+            lazy: true,
             blocks: {
                 x: {
                     mask: Number,
@@ -46,7 +64,27 @@ export default class Format {
                     mapToRadix: [','],  // symbols to process as radix
                 }
             }
-        };
+        } : {
+            mask: [
+                { mask: '' },
+                {
+                    mask: format,
+                    lazy: false,
+                    blocks: {
+                    x: {
+                        mask: Number,
+                        scale: 8,  // digits after point, 0 for integers
+                        signed: false,  // disallow negative
+                        thousandsSeparator: ',',  // any single char
+                        padFractionalZeros: false,  // if true, then pads zeros at end to the length of scale
+                        normalizeZeros: true,  // appends or removes zeros at ends
+                        radix: '.',  // fractional delimiter
+                        mapToRadix: [','],  // symbols to process as radix
+                    }
+                    }
+                }
+            ]
+        }
         
         if (setNew) {
             let mask = IMask(ref, maskOptions);
@@ -67,9 +105,13 @@ export default class Format {
 }
 
 export class FormatString {
-    static Currency(string) {
+    static Currency(string, currency?) {
         const accLocale = get(accountLocale);
-        let format = accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
+        let forcedCurrency = "";
+        if (currency) {
+            forcedCurrency = handleForceCurrency(currency)
+        }
+        let format = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
         let locale = accLocale.locale ? accLocale.locale : "en-US";
         let decimal = accLocale.decimals ? accLocale.decimals : ".";
         string = string.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });

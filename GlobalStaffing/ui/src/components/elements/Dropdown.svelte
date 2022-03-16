@@ -48,6 +48,7 @@
     export let required = undefined;
     export let label = '';
     export let className: string = '';
+    export let height: number = undefined;
     export let componentClass: string = '';
     export let elementClass: string = '';
     export let disabled = undefined;
@@ -654,6 +655,7 @@
         {#if selectedItem}
             <span
                 class="d-flex gap-2 flex-row justify-content-start align-items-center {elementClass}"
+                style={height ? 'height:' + height + 'px' : undefined}
                 on:click={({ target }) => {
                     ddClickOpen(target);
                 }}>
@@ -691,6 +693,7 @@
             <span
                 class="{elementClass} d-flex flex-row align-items-center"
                 class:t-i={placeholder != ''}
+                style={height ? 'height:' + height + 'px' : undefined}
                 on:click|self={({ target }) => {
                     ddClickOpen(target);
                 }}>

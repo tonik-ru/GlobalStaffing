@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accounts, accountInformation, availableAssets } from '../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accounts, accountInformation, availableAssets, accountLocale } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
 import { getAccounts} from '../Dashboard/services'
 
@@ -35,6 +35,8 @@ const PaymentsMethods = {
     toAddress       : "",
     toNetwork       : "",
     coinCurrency    : "",
+    fromCoin    : "",
+    toCoin    : "",
     direction       : undefined,
     gurantee        : false,
     amount          : 0,
@@ -75,13 +77,11 @@ export class Payments {
 
     handleType = async () => {
         const _PaymentsInterface = get(PaymentsInterface);
-        const _availableAssets = get(availableAssets);
         const type = _PaymentsInterface.ui.wizardType;
 
         // HANDLE TYPE REQUIREMENTS
         if (type == 0) {
             await this.wizardAccounts();
-            _PaymentsInterface.objects.availableAssets = _availableAssets;
             _PaymentsInterface.ui.wizardTitle = "Transfer";
         } else if (type == 1) {
             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
@@ -116,6 +116,7 @@ export class Payments {
                     if (coin) {
                         _PaymentsInterface.ui.amountFormat = `currency-${coin}`
                     }
+                    _PaymentsInterface.objects.availableAssets = await this.extractAssets();
                 } else if (activeStep == 2) {
                 }
                 break;
@@ -155,23 +156,28 @@ export class Payments {
                 isPush = true;
             }
 
-            if (type != 1 && isPush && a.balanceFiat > 1) {
+            if (!isPush) continue;
+
+            if (type != 1 && a.balanceFiat > 1) {
                 _PaymentsInterface.objects.fromAccounts.push(a);
             }
 
-            if (isPush) {
-                if (_PaymentsInterface.transactionInput.fromAccountID) {
-                    if (a.id != _PaymentsInterface.transactionInput.fromAccountID) {
-                        _PaymentsInterface.objects.toAccounts.push(a);
-                    }
-                } else {
+            if (_PaymentsInterface.transactionInput.fromAccountID) {
+                if (a.id != _PaymentsInterface.transactionInput.fromAccountID) {
                     _PaymentsInterface.objects.toAccounts.push(a);
                 }
+            } else {
+                _PaymentsInterface.objects.toAccounts.push(a);
             }
 
             // set coin currency
             if (_PaymentsInterface.transactionInput.fromAccountID == a.id) {
-                _PaymentsInterface.transactionInput.coinCurrency = a.coins[0] ? a.coins[0].coinCode : undefined 
+                _PaymentsInterface.transactionInput.coinCurrency = a.coins[0] ? a.coins[0].coinCode : undefined;
+                 _PaymentsInterface.transactionInput.fromCoin = a.coins[0] ? a.coins[0].coinCode : "";
+            }
+
+            if (type == 2 && _PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == a.id) {
+                _PaymentsInterface.transactionInput.toCoin = a.coins[0] ? a.coins[0].coinCode : "";
             }
         }
         
@@ -192,6 +198,26 @@ export class Payments {
         ];
         multiUpdateStore.update();
         return pAccounts;
+    }
+
+    focusAmountInput = () => {
+        let el_wiz_amount = document.getElementById("wiz_amount");
+        if (el_wiz_amount) el_wiz_amount.focus();
+    }
+
+    extractAssets = async () => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        const _accountLocale = get(accountLocale);
+        let localCurrency = _accountLocale.currency;
+        if (localCurrency.split("-").length > 1) localCurrency = localCurrency.split("-")[0];
+        let assets = []
+        assets = [_PaymentsInterface.transactionInput.fromCoin, _PaymentsInterface.transactionInput.toCoin, localCurrency];
+        let uniqueAssets = [...new Set(assets)];
+        let assetItems = [];
+        for (let ua of uniqueAssets) {
+            assetItems.push({text:ua, value: ua})
+        }
+        return assetItems
     }
 
 }

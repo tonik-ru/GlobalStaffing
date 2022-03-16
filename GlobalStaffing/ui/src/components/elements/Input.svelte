@@ -163,15 +163,22 @@
 
     const handleFormat = async () => {
         if (format != '') {
-            let t_format = format.toLowerCase();
+            let t_format = format;
             if (prevFormat == t_format) return;
             prevFormat = t_format;
             await import('../../services/utilities/format').then((res) => {
-                if (t_format == 'currency') {
+                if (t_format == 'currency' || t_format.toLowerCase().startsWith('currency-')) {
                     console.log('handleformat run' + t_format);
-                    new res.default().Currency(ref);
-                    if (valueUnmasked && !value) {
-                        value = FormatString.Currency(valueUnmasked);
+                    if (t_format.toLowerCase() == 'currency') {
+                        new res.default().Currency(ref);
+                        if (valueUnmasked && !value) {
+                            value = FormatString.Currency(valueUnmasked);
+                        }
+                    } else if (t_format.toLowerCase().startsWith('currency-')) {
+                        new res.default().Currency(ref, t_format);
+                        if (valueUnmasked && !value) {
+                            value = FormatString.Currency(valueUnmasked, t_format);
+                        }
                     }
                 }
             });
@@ -342,6 +349,7 @@
         font-weight: 600;
         text-align: center;
         border-radius: 0 !important;
+        height: 60px;
     }
 
     :global(input.form-control.xxl::placeholder) {

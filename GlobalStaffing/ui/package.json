@@ -45,7 +45,7 @@
         "chartist": "^0.11.4",
         "cupertino-pane": "^1.2.7",
         "external-svg-loader": "^1.3.4",
-        "imask": "^6.1.0",
+        "imask": "^6.4.2",
         "just-clone": "^5.0.1",
         "recaptcha-v3": "^1.10.0",
         "sirv-cli": "^1.0.0",

@@ -43,24 +43,34 @@
                 placeholder="Select Destination"
                 accounts={$PaymentsInterface.objects.toAccounts}
                 label="To"
-                bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID} />
+                bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID}
+                on:select={() => payments.wizardAccounts(2)} />
         </div>
     {:else if $PaymentsInterface.ui.wizardStep == 2}
-        <div class="col-12 p-r">
-            <Input
-                size="xxl"
-                autofocus
-                placeholder="Amount"
-                disableAutocomplete
-                format={$PaymentsInterface.ui.amountFormat} />
+        <div class="col-12">
+            <div class="w100 p-r">
+                <Input
+                    id="wiz_amount"
+                    size="xxl"
+                    autofocus
+                    placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency}"
+                    disableAutocomplete
+                    format={$PaymentsInterface.ui.amountFormat} />
 
-            <Button
-                icon="transaction"
-                kind="default"
-                iconSize="xs"
-                iconClass="r90"
-                size="lg"
-                className="wiz_am_sw gsContextMenu p-a z3" />
+                <!-- <Button
+                    icon="transaction"
+                    kind="default"
+                    iconSize="xs"
+                    iconClass="r90"
+                    size="lg"
+                    className="wiz_am_sw gsContextMenu p-a z3"
+                    onClick={() => payments.swapCurrency()} /> -->
+                <Dropdown
+                    className="p-a wa wiz_cc_dd ghost"
+                    height={58}
+                    items={$PaymentsInterface.objects.availableAssets}
+                    bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency} />
+            </div>
         </div>
         {#if $PaymentsInterface.transactionInput.direction == 1}
             <div class="col-12">
@@ -90,6 +100,11 @@
     :global(.wiz_am_sw) {
         position: absolute;
         top: calc(50% - 25px);
+        right: 0;
+    }
+
+    :global(.wiz_cc_dd) {
+        top: 0;
         right: 0;
     }
 </style>
