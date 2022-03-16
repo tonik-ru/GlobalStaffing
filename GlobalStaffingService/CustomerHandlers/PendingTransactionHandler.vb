@@ -300,7 +300,8 @@ Public Class PendingTransactionHandler
             (Customer.ActiveStatus = Customer.eActiveStatus.ViewOnly AndAlso
                 (T.type = eTransactionType.ServiceReplenish OrElse
                  T.type = eTransactionType.ServiceFee OrElse
-                 T.type = eTransactionType.ServiceTax))
+                 T.type = eTransactionType.ServiceTax OrElse
+                 T.type = eTransactionType.VendorAutoPay))
     End Function
 
     Private Async Function AllowToProceed() As Task(Of Boolean)
