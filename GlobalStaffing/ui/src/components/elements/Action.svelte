@@ -11,12 +11,12 @@
     export let className: string = '';
     export let successMessage: string = '';
     export let validate: string = ''; // pass id or class of parent that wraps fields to validate before save
+    export let modalOpen = false;
 
     let valid = true; // default set to valid unless validate function returns false
     let postFunction: any = undefined;
     let validateFunction = undefined;
     let modalComponent;
-    export let modalOpen = false;
     let modalProps = {};
     let responseData = [];
 

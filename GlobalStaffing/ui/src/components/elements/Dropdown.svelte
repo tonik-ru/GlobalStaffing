@@ -134,28 +134,16 @@
         if (addressAutocomplete.addressInputID) {
             await import('../../services/misc/placesAutocomplete').then((res) => {
                 initPlaces = res.default;
-                initPlaces(
-                    addressAutocomplete.addressInputID,
-                    handleAutocomplete,
-                    selectedValue as string
-                );
+                initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
             });
         }
     });
 
     const handleAutocomplete = async (placesData) => {
-        let address_input = window['address_input']
-            ? window['address_input']
-            : document.getElementById(addressAutocomplete.addressInputID);
-        let postcodeInputID = window['postcodeInputID']
-            ? window['postcodeInputID']
-            : document.getElementById(addressAutocomplete.postcodeInputID);
-        let stateSelectID = window['stateSelectID']
-            ? window['stateSelectID']
-            : document.getElementById(addressAutocomplete.stateSelectID);
-        let cityInputID = window['cityInputID']
-            ? window['cityInputID']
-            : document.getElementById(addressAutocomplete.cityInputID);
+        let address_input = window['address_input'] ? window['address_input'] : document.getElementById(addressAutocomplete.addressInputID);
+        let postcodeInputID = window['postcodeInputID'] ? window['postcodeInputID'] : document.getElementById(addressAutocomplete.postcodeInputID);
+        let stateSelectID = window['stateSelectID'] ? window['stateSelectID'] : document.getElementById(addressAutocomplete.stateSelectID);
+        let cityInputID = window['cityInputID'] ? window['cityInputID'] : document.getElementById(addressAutocomplete.cityInputID);
 
         if (!placesData) {
             placesData = { address: {} };
@@ -189,28 +177,19 @@
 
     const processForceDefault = () => {
         if (forceDefault.length == 1) {
-            if (
-                !Object.values(items).find((r) => r[itemValueKey] == forceDefault[0][itemValueKey])
-            ) {
+            if (!Object.values(items).find((r) => r[itemValueKey] == forceDefault[0][itemValueKey])) {
                 items.unshift(forceDefault[0]);
-                if (selectedValue == undefined && placeholder == '')
-                    selectedValue = forceDefault[0][itemValueKey];
-            } else if (
-                items.length > 0 &&
-                items[0][itemValueKey] != 0 &&
-                forceDefault[0][itemValueKey] == 0
-            ) {
+                if (selectedValue == undefined && placeholder == '') selectedValue = forceDefault[0][itemValueKey];
+            } else if (items.length > 0 && items[0][itemValueKey] != 0 && forceDefault[0][itemValueKey] == 0) {
                 //prevents value 0 problem if one of items carries value 0 and is not in first place (assuming that's a bug for now)
                 items.unshift(forceDefault[0]);
-                if (selectedValue == undefined && placeholder == '')
-                    selectedValue = forceDefault[0][itemValueKey];
+                if (selectedValue == undefined && placeholder == '') selectedValue = forceDefault[0][itemValueKey];
             }
         } else if (forceDefault.length > 1) {
             for (let f of forceDefault) {
                 if (!Object.values(items).find((r) => r[itemValueKey] == f[itemValueKey])) {
                     items.unshift(f);
-                    if (selectedValue == undefined && placeholder == '')
-                        selectedValue = f[itemValueKey];
+                    if (selectedValue == undefined && placeholder == '') selectedValue = f[itemValueKey];
                 }
             }
         }
@@ -226,9 +205,7 @@
 
         if (
             (items.length == 0 && accounts.length > 0) ||
-            (items.length > 0 &&
-                accounts.length > 0 &&
-                (items.length != accounts.length || !arraysEqual(accounts, items)))
+            (items.length > 0 && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
         ) {
             items = accounts;
             itemTextKey = 'name';
@@ -334,11 +311,7 @@
             let findItemInList;
             if (isArray) {
                 let sItem = items.findIndex((i) => {
-                    if (
-                        selectedValue != undefined &&
-                        selectedValue != '-1' &&
-                        selectedValue != ''
-                    ) {
+                    if (selectedValue != undefined && selectedValue != '-1' && selectedValue != '') {
                         if (i[itemValueKey] == selectedValue) {
                             return true;
                         }
@@ -380,10 +353,7 @@
 
             if (placeholder != '' && forceDefault.length > 0) {
                 for (let i in items) {
-                    if (
-                        items[i][itemTextKey] == placeholder &&
-                        items[i][itemValueKey] != selectedValue
-                    ) {
+                    if (items[i][itemTextKey] == placeholder && items[i][itemValueKey] != selectedValue) {
                         if (selectedItem == null) {
                             items[i]['hidden'] = true;
                         } else {
@@ -398,13 +368,9 @@
                 }
             }
 
-            if (
-                required &&
-                (selectedValue == undefined || selectedValue == '-1' || selectedValue == '')
-            ) {
+            if (required && (selectedValue == undefined || selectedValue == '-1' || selectedValue == '')) {
                 if (forceDefault.length > 0) {
-                    let hasValueof0 =
-                        forceDefault[0][itemValueKey] == '0' && selectedValue == '0' ? true : false;
+                    let hasValueof0 = forceDefault[0][itemValueKey] == '0' && selectedValue == '0' ? true : false;
                     pass = hasValueof0;
                 } else {
                     pass = false;
@@ -418,24 +384,12 @@
                 }
             }
 
-            if (
-                deselectedItem != undefined &&
-                sharedItemsObj[deselectedItem[itemValueKey]] != undefined
-            ) {
+            if (deselectedItem != undefined && sharedItemsObj[deselectedItem[itemValueKey]] != undefined) {
                 delete sharedItemsObj[deselectedItem[itemValueKey]];
             }
 
-            if (
-                pass &&
-                sequential == sharedItemsGroup &&
-                sharedItemsObj[selectedValue] == undefined
-            ) {
-                if (
-                    sharedItems != undefined &&
-                    selectedValue != undefined &&
-                    selectedValue != '-1' &&
-                    selectedValue != ''
-                ) {
+            if (pass && sequential == sharedItemsGroup && sharedItemsObj[selectedValue] == undefined) {
+                if (sharedItems != undefined && selectedValue != undefined && selectedValue != '-1' && selectedValue != '') {
                     sharedItemsObj[selectedValue] = selectedValue;
                 }
             }
@@ -445,22 +399,9 @@
             //     debugger
             // }
             if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
-            if (
-                !dispatchSelect &&
-                selectedValue != undefined &&
-                selectedValue != '-1' &&
-                selectedValue != '' &&
-                (!mountRun || (mountRun && allowInitialRun))
-            )
+            if (!dispatchSelect && selectedValue != undefined && selectedValue != '-1' && selectedValue != '' && (!mountRun || (mountRun && allowInitialRun)))
                 dispatchSelect = true;
-            if (
-                selectedValue != undefined &&
-                selectedValue != '-1' &&
-                selectedValue != '' &&
-                mountRun &&
-                !allowInitialRun
-            )
-                dispatchSelect = false;
+            if (selectedValue != undefined && selectedValue != '-1' && selectedValue != '' && mountRun && !allowInitialRun) dispatchSelect = false;
 
             if (
                 dispatchSelect &&
@@ -476,11 +417,7 @@
                     // reinit google places logic
                     if (addressAutocomplete.addressInputID && initPlaces) {
                         handleAutocomplete(null);
-                        initPlaces(
-                            addressAutocomplete.addressInputID,
-                            handleAutocomplete,
-                            selectedValue as string
-                        );
+                        initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
                     }
                 }, 10);
             }
@@ -626,17 +563,10 @@
                     module.default.attachStyle();
                     scrollBar = new module.default(node, { alwaysShowTracks: true });
                     if (items.length > 8) {
-                        if (
-                            selectedValue != undefined &&
-                            selectedValue != '-1' &&
-                            selectedValue != ''
-                        ) {
+                        if (selectedValue != undefined && selectedValue != '-1' && selectedValue != '') {
                             let scrollC = ref.querySelector('.scroll-content');
                             let activeItem = scrollC.querySelector('.active');
-                            if (
-                                activeItem &&
-                                !scrollC.querySelector('.gs_cm_item').classList.contains('active')
-                            ) {
+                            if (activeItem && !scrollC.querySelector('.gs_cm_item').classList.contains('active')) {
                                 scrollBar.scrollTo(0, activeItem.offsetTop, 0);
                             }
                         }
@@ -681,13 +611,9 @@
     });
 
     const errorHandler = () => {
-        if (
-            required &&
-            (selectedValue == undefined || selectedValue == '-1' || selectedValue == '')
-        ) {
+        if (required && (selectedValue == undefined || selectedValue == '-1' || selectedValue == '')) {
             if (forceDefault.length > 0) {
-                let hasValueof0 =
-                    forceDefault[0][itemValueKey] == '0' && selectedValue == '0' ? false : true;
+                let hasValueof0 = forceDefault[0][itemValueKey] == '0' && selectedValue == '0' ? false : true;
                 error = hasValueof0;
             } else {
                 error = true;
@@ -698,9 +624,7 @@
     };
 
     function ddAnimate(node, params) {
-        let type = $device.mobile
-            ? fly(node, { y: 200, duration: 600, easing: expoOut, opacity: 1 })
-            : fade(node, { duration: 250, easing: expoOut });
+        let type = $device.mobile ? fly(node, { y: 200, duration: 600, easing: expoOut, opacity: 1 }) : fade(node, { duration: 250, easing: expoOut });
         return type;
     }
 </script>
@@ -713,9 +637,7 @@
         {id}
         data-dropdown
         bind:this={ref}
-        class="gsContextMenu{componentClass != '' ? ' ' + componentClass : ''} {size} {flags
-            ? 'flags'
-            : ''}"
+        class="gsContextMenu{componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
         class:disabled={disabled != undefined && disabled != false}
         class:active={open}
         class:bordered={accounts.length > 0}
@@ -736,16 +658,11 @@
                     ddClickOpen(target);
                 }}>
                 {#if accounts.length > 0 && selectedIndex != undefined}
-                    <SvgIcon
-                        coinCode={accounts[selectedIndex].coins[0].coinCode}
-                        showCoinCode={false} />
+                    <SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
                 {/if}
 
                 {#if coins}
-                    <span class="wfc nowrap"
-                        ><SvgIcon
-                            showCoinCode={false}
-                            coinCode={selectedItem[itemValueKey]} /></span>
+                    <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
                 {/if}
                 {#if flags}
                     <div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
@@ -777,22 +694,11 @@
                 on:click|self={({ target }) => {
                     ddClickOpen(target);
                 }}>
-                {items.length > 0
-                    ? placeholder != ''
-                        ? placeholder
-                        : ''
-                    : placeholder != ''
-                    ? placeholder
-                    : ''}
+                {items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
             </span>
         {/if}
         {#if open}
-            <div
-                class="gs_cmw wfc"
-                class:search={search && items.length > 10}
-                bind:this={dd}
-                in:ddAnimate
-                use:createScrollBar>
+            <div class="gs_cmw wfc" class:search={search && items.length > 10} bind:this={dd} in:ddAnimate use:createScrollBar>
                 <!-- {#if availableAssets.length > 0}
       coins
       {/if} -->
@@ -817,10 +723,7 @@
                             <div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
                         {/if}
                         {#if coins}
-                            <span class="wfc nowrap"
-                                ><SvgIcon
-                                    showCoinCode={false}
-                                    coinCode={item[itemValueKey]} /></span>
+                            <span class="wfc nowrap"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
                         {/if}
 
                         {#if accounts.length > 0 && accounts[i]}
@@ -829,19 +732,14 @@
                                     {item[itemTextKey]}
                                     {#if accounts[i].isBB}
                                         <span class="d-flex flex-row gap-0 fs70 align-items-center">
-                                            <SvgIcon
-                                                icon="bolt"
-                                                size={11}
-                                                className="bba-primary bbCoinBolt" />BB
+                                            <SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB
                                         </span>
                                     {/if}
                                 </span>
                                 {#if accounts[i].coins[0] && accounts[i].coins[0].balanceFiat != undefined}
                                     <div class="d-flex flex-row gap-2 align-items-center">
                                         <span class="text-muted fs90 t-6">
-                                            {FormatString.Currency(
-                                                accounts[i].coins[0].balanceFiat
-                                            )}
+                                            {FormatString.Currency(accounts[i].coins[0].balanceFiat)}
                                         </span>
                                         <span class="text-muted fs100">
                                             <SvgIcon

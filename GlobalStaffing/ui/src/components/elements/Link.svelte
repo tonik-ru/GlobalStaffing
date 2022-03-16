@@ -62,12 +62,7 @@
 </a>
 
 {#if modalOpen}
-    <svelte:component
-        this={modalComponent}
-        bind:open={modalOpen}
-        title={modalTitle}
-        text={modalText}
-        data={modalData}>
+    <svelte:component this={modalComponent} bind:open={modalOpen} title={modalTitle} text={modalText} data={modalData}>
         {@html modalContent}
     </svelte:component>
 {/if}
