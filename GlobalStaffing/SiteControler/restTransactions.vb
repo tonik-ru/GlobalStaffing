@@ -1126,24 +1126,26 @@ Public Class restTransactions
 
 
         If output.errors.Count = 0 Then
-            For Each F In allFees
-                If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
-                    F.FiatSendingFee = F.SendingFee
-                    F.FiatReceivingFee = F.ReceivingFee
-                Else
-                    F.FiatSendingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.SendingFee).GetAwaiter.GetResult())
-                    F.FiatReceivingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.ReceivingFee).GetAwaiter.GetResult())
-                End If
-
-                If allReceivingFee Then
-                    F.FiatReceivingFee += F.FiatSendingFee
-                    F.FiatSendingFee = 0
-                Else
-                    If F.FiatSendingFee < 5 Then
-                        F.FiatSendingFee = Math.Round(F.FiatSendingFee * 1.15 * 100) / 100
+            If allFees IsNot Nothing Then
+                For Each F In allFees
+                    If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
+                        F.FiatSendingFee = F.SendingFee
+                        F.FiatReceivingFee = F.ReceivingFee
+                    Else
+                        F.FiatSendingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.SendingFee).GetAwaiter.GetResult())
+                        F.FiatReceivingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.ReceivingFee).GetAwaiter.GetResult())
                     End If
-                End If
-            Next
+
+                    If allReceivingFee Then
+                        F.FiatReceivingFee += F.FiatSendingFee
+                        F.FiatSendingFee = 0
+                    Else
+                        If F.FiatSendingFee < 5 Then
+                            F.FiatSendingFee = Math.Round(F.FiatSendingFee * 1.15 * 100) / 100
+                        End If
+                    End If
+                Next
+            End If
 
             output.fromFees = fees.FiatSendingFee
             output.toFees = fees.FiatReceivingFee
@@ -1218,24 +1220,26 @@ Public Class restTransactions
                 End If
             End If
 
-            Dim networks As New List(Of DataItem)
-            For Each F In allFees
-                'If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
-                Dim d As New DataItem
-                d.ID = F.Network
-                If fees.FiatReceivingFee + fees.FiatSendingFee > 0 Then
-                    d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
-                Else
-                    d.Value = 0
-                End If
-                d.Value2 = F.FiatSendingFee
-                d.Value3 = F.FiatReceivingFee
-                d.Value4 = F.Choosen
+            If allFees IsNot Nothing Then
+                Dim networks As New List(Of DataItem)
+                For Each F In allFees
+                    'If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
+                    Dim d As New DataItem
+                    d.ID = F.Network
+                    If fees.FiatReceivingFee + fees.FiatSendingFee > 0 Then
+                        d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
+                    Else
+                        d.Value = 0
+                    End If
+                    d.Value2 = F.FiatSendingFee
+                    d.Value3 = F.FiatReceivingFee
+                    d.Value4 = F.Choosen
 
-                networks.Add(d)
-                'End If
-            Next
-            output.availableNetworks = networks
+                    networks.Add(d)
+                    'End If
+                Next
+                output.availableNetworks = networks
+            End If
 
             If req.transaction.amount <= 0 Then
                 output.fromAmountFiat = 0

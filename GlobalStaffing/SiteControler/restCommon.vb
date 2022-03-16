@@ -140,6 +140,7 @@ Public Class restCommon
             End If
 
             output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
+            output.startDate = ActiveCustomer.StartDate
         End If
 
         Try
@@ -166,7 +167,6 @@ Public Class restCommon
             End If
 
             output.firstName = U.Fname
-            output.startDate = ActiveCustomer.StartDate
             output.kycLevel = Math.Max(output.kycLevel, U.KYCBlockLevel)
             If output.kycLevel = 0 Then
                 output.kycApproved = U.KYCApproved

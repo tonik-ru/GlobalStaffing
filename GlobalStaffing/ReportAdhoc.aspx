@@ -11,6 +11,7 @@
                 <asp:ListItem Value="0">Choose Report</asp:ListItem>
                 <asp:ListItem Value="1">Ledger vs Blockchain</asp:ListItem>
                 <asp:ListItem Value="2">Gas Station Balance</asp:ListItem>
+                <asp:ListItem Value="3">NFT Distribution</asp:ListItem>
             </asp:DropDownList>
             </div>
 
@@ -21,6 +22,8 @@
                 <asp:View ID="vLedgerBlockchain" runat="server">
                 </asp:View>
                 <asp:View ID="vGasStation" runat="server">
+                </asp:View>
+                <asp:View ID="vNFTDistribution" runat="server">
                 </asp:View>
             </asp:MultiView>
 

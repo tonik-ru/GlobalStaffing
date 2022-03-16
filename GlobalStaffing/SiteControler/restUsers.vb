@@ -697,7 +697,7 @@ Public Class restUsers
 
             Dim DT As DataTable
             'validation
-            If req.assets.Count = 0 OrElse req.assets.FirstOrDefault(Function(x) x.SerialNumber = "" OrElse x.Name = "") IsNot Nothing Then
+            If req.assets.Count = 0 OrElse req.assets.FirstOrDefault(Function(x) x.SerialNumber = "" OrElse x.minerPower = 0 OrElse x.minerName = "" OrElse x.Name = "") IsNot Nothing Then
                 Throw New gsException("One or more assets is not valid")
             End If
             If String.IsNullOrWhiteSpace(req.name) OrElse req.name = "" Then
@@ -819,6 +819,8 @@ Public Class restUsers
                 params.Add(New SqlParameter("@bbWallet", bbWallet.Address))
                 params.Add(New SqlParameter("@coinCode", coinCode))
                 params.Add(New SqlParameter("@startDate", req.startDate))
+                params.Add(New SqlParameter("@locationName", req.locationName))
+                params.Add(New SqlParameter("@locationCost", req.locationCost))
                 DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
 
                 output.nftID = DT.Rows(0)("id")

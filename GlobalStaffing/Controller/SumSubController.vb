@@ -35,6 +35,17 @@ Public Class SumSubController
                 If String.IsNullOrEmpty(res.ReviewResult.moderationComment) = False Then
                     rejectLabels &= " " & res.ReviewResult.moderationComment
                 End If
+
+                Select Case reviewAnswer.ToLower
+                    Case "green"
+                        Notifications.SendUserKYCNotification("approve", res.ExternalUserId.Replace("uid", ""))
+                    Case "red"
+                        If rejectLabels <> "" AndAlso SessionBasket.KYCRejectReasons.Select("id in (" & rejectLabels & ") and lockAccount=1").Count > 0 Then
+                            Notifications.SendUserKYCNotification("block", res.ExternalUserId.Replace("uid", ""))
+                        Else
+                            Notifications.SendUserKYCNotification("reject", res.ExternalUserId.Replace("uid", ""))
+                        End If
+                End Select
             End If
 
             Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

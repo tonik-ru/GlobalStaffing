@@ -94,6 +94,8 @@ Public Class Notifications
                 End If
             End If
         End If
+
+        Return True
     End Function
     Public Shared Function SendPaymentCompleteNotification(ThemeURL As String, CustomerID As Integer, Destimation As String, Amount As String) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme(ThemeURL)
@@ -404,6 +406,72 @@ Public Class Notifications
 
             Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & U.MobileCountryCode & "'")(0)
             Theme.SendSMS("+" & countryR("countryPhoneCode") & U.Mobile, text)
+        End If
+
+        Return True
+    End Function
+
+    Public Shared Function SendUserKYCNotification(KycID As Integer, Type As String) As Boolean
+        Dim KYC = SessionBasket.KYC(KycID)
+
+        If KYC.themeURL = "" Then
+            Return False
+        End If
+
+        Dim Theme As Theme = SessionBasket.CurrentTheme(KYC.themeURL)
+        Dim accountName As String
+        If KYC.CustomerID > 0 Then
+            accountName = KYC.LegalName
+        Else
+            accountName = KYC.FirstName & " " & KYC.LastName
+        End If
+
+        If KYC.EmailVerified Then
+            Dim subject As String = ""
+            Dim body As String = ""
+
+            Select Case Type
+                Case "approve"
+                    subject = accountName & " verification complete for " & Theme.Name & " account"
+                    body = "<h4>" & accountName & " identity verification for " & Theme.Name & " has been completed </h4>"
+                Case "reject"
+                    subject = accountName & " verification was rejected"
+                    body = "<h4>" & accountName & " identity verification for " & Theme.Name & " has been rejected. Please resubmit needed documents </h4>"
+                Case "block"
+                    subject = accountName & " verification was rejected"
+                    body = "<h4>" & accountName & " identity verification for " & Theme.Name & " has been rejected. Your account has been blocked. </h4>"
+                Case "reset"
+                    subject = accountName & " verification process was reset"
+                    body = "<h4>" & accountName & " identity verification for " & Theme.Name & " was reset. Please retry verification process. </h4>"
+            End Select
+            body = body &
+                                    "<p>If you did not initiate this change, please contact our support team immediately.</p>
+                                    <br>
+                                    <p>
+                                    </p><center>
+                                        <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                        </center>
+                                    <p></p>"
+
+
+            Theme.SendEmail(KYC.EmailAddress, subject, body, "")
+        End If
+
+        If KYC.MobileVerified Then
+            Dim text As String = ""
+            Select Case Type
+                Case "approve"
+                    text = accountName & " verification complete"
+                Case "reject"
+                    text = accountName & " verification was rejected"
+                Case "block"
+                    text = accountName & " verification was rejected. Account has been blocked"
+                Case "reset"
+                    text = accountName & " verification process was reset. Please retry verification process"
+            End Select
+
+            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & KYC.MobileCountryCode & "'")(0)
+            Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, text)
         End If
 
         Return True

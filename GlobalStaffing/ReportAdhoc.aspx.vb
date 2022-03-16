@@ -18,6 +18,8 @@ Public Class ReportAdhoc
                     params.Add(New SqlParameter("@type", 1))
                 Case 2 'gas station balances
                     params.Add(New SqlParameter("@type", 2))
+                Case 3 'NFT Distribution
+                    params.Add(New SqlParameter("@type", 3))
             End Select
 
             If params.Count = 0 Then

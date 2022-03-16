@@ -6,6 +6,8 @@
     Public Property nftType As Models.eNftContractType
     Public Property vendorFee As List(Of NFTFeeDetail)
     Public Property startDate As DateTime
+    Public Property locationName As String
+    Public Property locationCost As Decimal
 End Class
 
 Public Class NFTOwner
@@ -17,6 +19,8 @@ Public Class NFTAsset
     Public Property SerialNumber As String
     Public Property Name As String
     Public Property Description As String
+    Public Property MinerName As String
+    Public Property MinerPower As Decimal
 End Class
 
 Public Class NFTFeeDetail

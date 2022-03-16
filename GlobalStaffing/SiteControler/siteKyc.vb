@@ -208,6 +208,7 @@ Public Class siteKyc
         If flag = 1 Then
             kyc.ApproveDate = Now
             lockUser = 0
+            Notifications.SendUserKYCNotification(kyc.ID, "approve")
         ElseIf flag = 2 Then
             If String.IsNullOrEmpty(rejectReasons) Then
                 Dim errors As New List(Of DataItem)
@@ -233,10 +234,14 @@ Public Class siteKyc
                 kyc.RejectMessage = "Application was rejected. Please contact us for further assistance"
                 kyc.RejectRequest = ""
                 lockUser = 2
+
+                Notifications.SendUserKYCNotification(kyc.ID, "block")
             Else
                 kyc.RejectMessage = "Application contains following error(s)"
                 kyc.RejectRequest = rejectReasons
                 lockUser = 1
+
+                Notifications.SendUserKYCNotification(kyc.ID, "reject")
             End If
 
             If removeAll Then
@@ -258,6 +263,8 @@ Public Class siteKyc
                 Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
                 sumSubClient.ResetApplicant(kyc.ApplicantID)
             End If
+
+            Notifications.SendUserKYCNotification(kyc.ID, "reset")
         End If
         kyc.Save(CN, lockUser, lockCustomer)
         SessionBasket.KYC(kyc.ID) = kyc

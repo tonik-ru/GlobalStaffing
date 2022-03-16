@@ -4041,6 +4041,8 @@ Public Class SessionBasket
                     Try
                         If ID < 0 Then
                             output = New KYC()
+                            output.themeURL = SessionBasket.CurrentTheme("").ID
+                            output.activeCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer?.ID
                             output.ID = ID
                             cache.Insert(key, output, New CreatePolicy(60, True), True, False)
                         Else
@@ -4059,6 +4061,10 @@ Public Class SessionBasket
                                     cache.Insert(key, output, New CreatePolicy(10, True), True, False)
                                 Else
                                     output = New KYC(DS.Tables(0).Rows(0))
+                                    If output.themeURL = "" Then
+                                        output.themeURL = SessionBasket.CurrentTheme("").ID
+                                        output.activeCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer?.ID
+                                    End If
                                     cache.Insert(key, output, New CreatePolicy(60, True), True, False)
                                 End If
                             End Using

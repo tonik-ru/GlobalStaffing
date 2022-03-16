@@ -12,7 +12,7 @@ Option Explicit On
 
 
 Partial Public Class ReportAdhoc
-    
+
     '''<summary>
     '''cboReport control.
     '''</summary>
@@ -21,7 +21,7 @@ Partial Public Class ReportAdhoc
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboReport As Global.System.Web.UI.WebControls.DropDownList
-    
+
     '''<summary>
     '''mvReport control.
     '''</summary>
@@ -30,7 +30,7 @@ Partial Public Class ReportAdhoc
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents mvReport As Global.System.Web.UI.WebControls.MultiView
-    
+
     '''<summary>
     '''vSplash control.
     '''</summary>
@@ -39,7 +39,7 @@ Partial Public Class ReportAdhoc
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents vSplash As Global.System.Web.UI.WebControls.View
-    
+
     '''<summary>
     '''vLedgerBlockchain control.
     '''</summary>
@@ -48,7 +48,7 @@ Partial Public Class ReportAdhoc
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents vLedgerBlockchain As Global.System.Web.UI.WebControls.View
-    
+
     '''<summary>
     '''vGasStation control.
     '''</summary>
@@ -57,7 +57,16 @@ Partial Public Class ReportAdhoc
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents vGasStation As Global.System.Web.UI.WebControls.View
-    
+
+    '''<summary>
+    '''vNFTDistribution control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents vNFTDistribution As Global.System.Web.UI.WebControls.View
+
     '''<summary>
     '''phResult control.
     '''</summary>

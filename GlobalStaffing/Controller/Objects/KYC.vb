@@ -69,6 +69,10 @@ Public Class KYC
     Public Property Total30 As Decimal
     Public Property RiskScore As Integer
 
+    Public Property themeURL As String
+    Public Property activeCustomerID As Integer
+    Public Property activeCustomerName As String
+
     Public Sub New()
     End Sub
 
@@ -147,6 +151,10 @@ Public Class KYC
             Me.Total30 = Common.ConvertDecimal(R("total30"))
             Me.Total30 = Common.ConvertInteger(R("riskScore"))
         End If
+
+        Me.themeURL = Common.ConvertString(R("themeURL"))
+        Me.activeCustomerID = Common.ConvertInteger(R("activeCustomerID"))
+        Me.activeCustomerName = Common.ConvertString(R("activeCustomerName"))
     End Sub
 
     Public Sub Save(CN As SqlConnection, Optional lockUser As Integer = -1, Optional lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None)
@@ -195,6 +203,9 @@ Public Class KYC
         If PublicBusiness <> 0 Then params.Add(New SqlParameter("@publicBusiness", PublicBusiness))
         If BeneficialOwners IsNot Nothing AndAlso BeneficialOwners.Count > 0 Then params.Add(New SqlParameter("@beneficialOwners", Join(BeneficialOwners.ToArray, ",")))
         If OperatingAddress <> "" Then params.Add(New SqlParameter("@OperatingAddress", OperatingAddress))
+
+        If Me.themeURL <> "" Then params.Add(New SqlParameter("@activeThemeID", themeURL))
+        If Me.activeCustomerID > 0 Then params.Add(New SqlParameter("@activeCustomerID", activeCustomerID))
 
         params.Add(New SqlParameter("@userLockFlag", lockUser))
         params.Add(New SqlParameter("@customerLockFlag", lockCustomer))
