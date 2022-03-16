@@ -73,9 +73,12 @@ if (window) {
     }, 100))
 }
 
-const src = process.env.DEVICE === "mobile" ? LOCAL_DOMAIN + '/../../../../ui/public' : '/ui/public';
-export { src };
 export const isProduction:boolean = process.env.PRODUCTION ? true : false; // rollup replaces on compile
+const src = process.env.DEVICE === "mobile"
+    ? LOCAL_DOMAIN + '/../../../../ui/public'
+    : isProduction ? '/ui/public'
+        : location.host.startsWith("localhost") ? '' : '/ui/public' ;
+export { src };
 
 export const scrollTo = (top?)=> {
     window.scrollTo({

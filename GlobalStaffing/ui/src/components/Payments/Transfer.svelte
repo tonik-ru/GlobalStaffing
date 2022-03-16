@@ -2,7 +2,8 @@
     import { onMount } from 'svelte';
     import {
         SvgIcon,
-        Modal,
+        Toggle,
+        ToggleSwitch,
         ToggleButton,
         Input,
         Dropdown,
@@ -45,13 +46,33 @@
                 bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID} />
         </div>
     {:else if $PaymentsInterface.ui.wizardStep == 2}
-        <div class="col-12">
+        <div class="col-12 p-r">
             <Input
                 size="xxl"
                 autofocus
                 placeholder="Amount"
+                disableAutocomplete
                 format={$PaymentsInterface.ui.amountFormat} />
+
+            <Button
+                icon="transaction"
+                kind="default"
+                iconSize="xs"
+                iconClass="r90"
+                size="lg"
+                className="wiz_am_sw gsContextMenu p-a z3" />
         </div>
+        {#if $PaymentsInterface.transactionInput.direction == 1}
+            <div class="col-12">
+                <div class="d-flex flex-row gap-1 align-items-center justify-content-center">
+                    <Toggle text="25%" size="xs" kind="pill" selectedValue={25} />
+                    <Toggle text="50%" size="xs" kind="pill" selectedValue={50} />
+                    <Toggle text="75%" size="xs" kind="pill" selectedValue={75} />
+                    <Toggle text="100%" size="xs" kind="pill" selectedValue={100} />
+                    <Toggle text="DUST" size="xs" kind="pill" selectedValue={-100} />
+                </div>
+            </div>
+        {/if}
         <SectionReveal bind:reveal={revealAdvanced}>
             <div class="row g-2">
                 <div class="col-6">
@@ -64,3 +85,11 @@
         </SectionReveal>
     {/if}
 </div>
+
+<style>
+    :global(.wiz_am_sw) {
+        position: absolute;
+        top: calc(50% - 25px);
+        right: 0;
+    }
+</style>

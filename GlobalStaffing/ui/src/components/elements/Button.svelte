@@ -19,6 +19,7 @@
     export let iconAlign: string = 'left';
     export let iconSize: string | number = 'sm';
     export let iconOnly = undefined;
+    export let iconClass: string = '';
     export let coinCode: string = '';
     export let showCoinCode = false;
     export let clipboard: string = '';
@@ -61,11 +62,7 @@
             if (postForm == '') {
                 if (target && target.closest('.OverlayBox').length > 0)
                     parentForm = document.querySelector('.OverlayBox');
-                else
-                    parentForm =
-                        target != undefined
-                            ? target.parentNode.parentNode
-                            : undefined;
+                else parentForm = target != undefined ? target.parentNode.parentNode : undefined;
             } else {
                 parentForm = postForm.startsWith('#')
                     ? document.querySelector(postForm)
@@ -88,9 +85,7 @@
                                 if (resp.ok) {
                                     dispatch('submit');
                                 } else {
-                                    alert(
-                                        'Problem submitting from Button component'
-                                    );
+                                    alert('Problem submitting from Button component');
                                 }
                             });
                             dispatch('submit');
@@ -123,18 +118,13 @@
             let processData;
             if (typeof postData == 'string') {
                 // Expected serialized string, example: ?id=1&value=100 // ? at the beginning is optional and will be added automatically if missing
-                processData = postData.startsWith('?')
-                    ? postData
-                    : '?' + postData;
+                processData = postData.startsWith('?') ? postData : '?' + postData;
             } else {
                 processData = postData;
             }
 
             let resp;
-            let a =
-                typeof processData == 'object'
-                    ? postURL
-                    : postURL + processData;
+            let a = typeof processData == 'object' ? postURL : postURL + processData;
             let b = typeof processData == 'object' ? processData : {};
             fetch.POST(a, b).then((res) => {
                 resp = res;
@@ -218,11 +208,8 @@
     class:disabled
     on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
     on:click|preventDefault={postFunction}
-    on:click|preventDefault={clipboard != ''
-        ? () => handleClipboard()
-        : undefined}
-    {...$$restProps}
->
+    on:click|preventDefault={clipboard != '' ? () => handleClipboard() : undefined}
+    {...$$restProps}>
     {#if (icon != '' || coinCode != '') && (iconAlign == 'left' || iconAlign == 'center' || iconOnly != undefined)}
         <SvgIcon
             {icon}
@@ -232,8 +219,7 @@
             {iconAlign}
             className="{iconSize != 'sm' ? '' : 'button-' + size}{text == ''
                 ? ' iconOnly'
-                : ''}"
-        />
+                : ''} {iconClass}" />
     {/if}
     {#if icon == '' || ((icon != '' || coinCode != '') && iconOnly == undefined)}{text}{/if}
     {#if (icon != '' || coinCode != '') && iconAlign == 'right'}
@@ -245,8 +231,7 @@
             {iconAlign}
             className="{iconSize != 'sm' ? '' : 'button-' + size}{text == ''
                 ? ' iconOnly'
-                : ''}"
-        />
+                : ''} {iconClass}" />
     {/if}
     <slot />
 </button>
@@ -258,8 +243,7 @@
         bind:open={modalOpen}
         data={responseData}
         {...modalProps}
-        on:close={() => (responseOK ? dispatch('submit') : undefined)}
-    />
+        on:close={() => (responseOK ? dispatch('submit') : undefined)} />
 {/if}
 
 <style>

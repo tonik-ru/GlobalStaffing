@@ -25,6 +25,7 @@
     export let iconSize: number = 22;
     let itemTextKey = 'text';
     let itemValueKey = 'value';
+    let itemSubKey = 'sub';
 
     let checked = false;
     let ref;
@@ -158,6 +159,12 @@
                             itemValueKey = 'value';
                         }
                         break;
+                    case 'sub':
+                        itemSubKey = cRepl;
+                        if (items.length > 0 && items[0][itemSubKey] == undefined) {
+                            itemSubKey = 'sub';
+                        }
+                        break;
                 }
             }
         }
@@ -196,6 +203,7 @@
                         class:pill
                         class:disabled={item.disabled}
                         class:ni={item.disabled}
+                        class:sub={item[itemSubKey]}
                         on:click={() => handleSelect(item[itemValueKey])}>
                         {#if item.icon && !coins}
                             <SvgIcon
@@ -212,7 +220,13 @@
                         {#if coins}
                             <SvgIcon coinCode={item[itemValueKey]} size={14} />
                         {:else}
-                            <span class="lh-1 mfs80">{item[itemTextKey]}</span>
+                            <span class="lh-1 mfs80">
+                                {item[itemTextKey]}
+                                {#if item[itemSubKey]}
+                                    <span class="db w100 clear fs75 text-muted-light"
+                                        >{item[itemSubKey]}</span>
+                                {/if}
+                            </span>
                         {/if}
                     </span>
                 {/if}
@@ -235,6 +249,7 @@
         background: var(--bg-white);
         border: 1px solid var(--bg-primary);
         color: var(--text-color);
+        height: 36px;
     }
     .bbTB_b.sm {
         padding: 6px 10px;
@@ -300,6 +315,16 @@
         left: 0;
         z-index: 1;
         transition: left 0.2s ease, width 0.15s ease;
+    }
+
+    .bbTB_b.sub {
+        padding: 4px;
+    }
+    .bbTB_b.sub > span {
+        text-align: left;
+    }
+    .bbTB_b.sub > span > span {
+        margin-top: 2px;
     }
 
     /* mobile only */

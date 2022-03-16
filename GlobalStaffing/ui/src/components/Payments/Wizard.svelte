@@ -84,8 +84,20 @@
                     items={$PaymentsInterface.ui.wizardStepsBar.initial}
                     bind:selectedValue={$PaymentsInterface.ui.wizardType}
                     on:select={() => payments.handleType()} />
-            {:else}
-                <h6 class="w100 text-center m0 p0">Transfer Amount</h6>
+            {:else if $PaymentsInterface.ui.wizardStep == 2}
+                <ToggleButton
+                    pill
+                    nav
+                    className="AlignCenter"
+                    iconPosition="left"
+                    iconSize={18}
+                    items={$PaymentsInterface.ui.wizardStepsBar.transfer}
+                    bind:selectedValue={$PaymentsInterface.transactionInput.direction}
+                    on:select={() => payments.handleType()} />
+                <!-- <div class="d-flex flex-column gap-1 align-items-center justify-content-center">
+                    <h6 class="w100 text-center m0 p0 lh-1">Transfer Amount</h6>
+                    <span class="t-6 text-muted lh-1">$x available</span>
+                </div> -->
             {/if}
         </div>
     </div>

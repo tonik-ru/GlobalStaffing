@@ -39,6 +39,7 @@
     export let min = undefined; // will be used for min number, min date (for expiration date fields)
     export let max = undefined; // will be used for max number, max date (for expiration date fields)
     export let autoFocus = false;
+    export let disableAutocomplete = false;
     export let disabled = false;
     export let maxYear: number = 0;
 
@@ -315,6 +316,7 @@
         aria-required={required}
         aria-valuemax={max || undefined}
         aria-valuemin={max || undefined}
+        autocomplete={disableAutocomplete ? 'off' : undefined}
         {...$$restProps} />
     {#if errorMessage && error}
         <span class="db w100 text-danger fs80">{errorMessage}</span>
@@ -336,6 +338,7 @@
         border: none !important;
         border-bottom: 2px solid var(--border-color) !important;
         font-size: 33px;
+        line-height: 1.5em;
         font-weight: 600;
         text-align: center;
         border-radius: 0 !important;

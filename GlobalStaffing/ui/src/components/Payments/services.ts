@@ -18,6 +18,12 @@ const PaymentsMethods = {
         initial: [
             {text:"Transfer", value:0, icon: "exchange"},
             {text:"Pay Someone", value:1, icon:"bolt"}
+        ],
+        transfer: [
+            {text:"Sending Amount", value:1},
+            {text:"Receiving Amount", value:2}
+            // {text:"Sending Amount", value:1, sub: "Approx. amount to destination"},
+            // {text:"Receiving Amount", value:2, sub: "Exact amount to destination"}
         ]
     },
     amountFormat: undefined
@@ -107,8 +113,9 @@ export class Payments {
                 if (activeStep == 1) {
                     //_PaymentsInterface.ui.wizardStep = 2;
                     let coin = _PaymentsInterface.transactionInput.coinCurrency;
-                    console.log(coin);
-                    _PaymentsInterface.ui.amountFormat = coin == "USDC" || coin == "USDT" || coin == "USD" ? "currency" : undefined
+                    if (coin) {
+                        _PaymentsInterface.ui.amountFormat = `currency-${coin}`
+                    }
                 } else if (activeStep == 2) {
                 }
                 break;
