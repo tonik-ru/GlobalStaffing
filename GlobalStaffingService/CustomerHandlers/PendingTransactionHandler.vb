@@ -1459,7 +1459,7 @@ Public Class PendingTransactionHandler
             If completedLst.Count > 1 Then
                 completedLst.ForEach(Async Sub(x)
                                          Dim teTest = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(toCoin, x.txID).ConfigureAwait(False)
-                                         If teTest.BlockNumber > 0 Then
+                                         If teTest IsNot Nothing AndAlso teTest.BlockNumber > 0 Then
                                              x.Status = 2
                                          Else
                                              x.Status = 1
