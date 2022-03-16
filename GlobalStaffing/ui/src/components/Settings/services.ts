@@ -506,10 +506,9 @@ export class UserSettings {
                 _SettingsInterface.states.authenticate = false;
                 _SettingsInterface.modal = clone(SettingsMethods.modal);
                 _SettingsInterface.states.saveSuccess = true;
+                // need to invalidate the login only if user is the current user. id = -1 means current user
             }
             _updateStore(_SettingsInterface);
-
-            // return res;
         }
     };
 
