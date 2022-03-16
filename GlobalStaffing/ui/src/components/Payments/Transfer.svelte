@@ -55,6 +55,7 @@
                     autofocus
                     placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency}"
                     disableAutocomplete
+                    bind:value={$PaymentsInterface.transactionInput.amount}
                     format={$PaymentsInterface.ui.amountFormat} />
 
                 <!-- <Button
@@ -65,21 +66,44 @@
                     size="lg"
                     className="wiz_am_sw gsContextMenu p-a z3"
                     onClick={() => payments.swapCurrency()} /> -->
-                <Dropdown
-                    className="p-a wa wiz_cc_dd ghost"
-                    height={58}
-                    items={$PaymentsInterface.objects.availableAssets}
-                    bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency} />
+                {#if $PaymentsInterface.objects.availableAssets.length > 1}
+                    <Dropdown
+                        className="p-a wa wiz_cc_dd ghost"
+                        height={58}
+                        items={$PaymentsInterface.objects.availableAssets}
+                        bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency}
+                        on:select={() => payments.changeCoinCurrency()} />
+                {/if}
             </div>
         </div>
         {#if $PaymentsInterface.transactionInput.direction == 1}
             <div class="col-12">
                 <div class="d-flex flex-row gap-1 align-items-center justify-content-center">
-                    <Toggle text="25%" size="xs" kind="pill" selectedValue={25} />
-                    <Toggle text="50%" size="xs" kind="pill" selectedValue={50} />
-                    <Toggle text="75%" size="xs" kind="pill" selectedValue={75} />
-                    <Toggle text="100%" size="xs" kind="pill" selectedValue={100} />
-                    <Toggle text="DUST" size="xs" kind="pill" selectedValue={-100} />
+                    <Toggle
+                        text="25%"
+                        size="xs"
+                        kind="pill"
+                        onClick={() => payments.prefillAmount(25)} />
+                    <Toggle
+                        text="50%"
+                        size="xs"
+                        kind="pill"
+                        onClick={() => payments.prefillAmount(50)} />
+                    <Toggle
+                        text="75%"
+                        size="xs"
+                        kind="pill"
+                        onClick={() => payments.prefillAmount(75)} />
+                    <Toggle
+                        text="100%"
+                        size="xs"
+                        kind="pill"
+                        onClick={() => payments.prefillAmount(100)} />
+                    <Toggle
+                        text="DUST"
+                        size="xs"
+                        kind="pill"
+                        onClick={() => payments.prefillAmount(-100)} />
                 </div>
             </div>
         {/if}

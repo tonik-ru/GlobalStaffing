@@ -28,80 +28,114 @@ const handleForceCurrency = (currency) => {
 }
 
 export default class Format {
-    Currency(inputElement, currency?) {
+    Currency(inputElement, currency?) { 
         const accLocale = get(accountLocale);
-        let forcedCurrency = "";
-        if (currency) {
-            forcedCurrency = handleForceCurrency(currency);
-        }
-        console.log(forcedCurrency);
-        
+        let decimal = accLocale.decimals ? accLocale.decimals : ".";
+        let thousandsSep = decimal == "." ? "," : ".";
         let ref = inputElement;
         let setNew = true;
         if (ref.dataset.imask) {
             setNew = false;
         }
         ref.dataset.imask = true;
-        let format = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
-        let decimal = accLocale.decimals ? accLocale.decimals : ".";
-        let thousandsSep = decimal == "." ? "," : ".";
-        if (ref != undefined && ref.value != undefined && ref.value.indexOf(format.split("x")[0]) > -1) {
-            ref.value = ref.value.replace(format.split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
-        }
 
-        let maskOptions = !format.startsWith("x") ? {
-            mask: format,
-            lazy: true,
-            blocks: {
-                x: {
-                    mask: Number,
-                    scale: 6,  // digits after point, 0 for integers
-                    signed: false,  // disallow negative
-                    thousandsSeparator: ',',  // any single char
-                    padFractionalZeros: false,  // if true, then pads zeros at end to the length of scale
-                    normalizeZeros: true,  // appends or removes zeros at ends
-                    radix: '.',  // fractional delimiter
-                    mapToRadix: [','],  // symbols to process as radix
-                }
-            }
-        } : {
-            mask: [
-                { mask: '' },
-                {
-                    mask: format,
-                    lazy: false,
-                    blocks: {
-                    x: {
-                        mask: Number,
-                        scale: 8,  // digits after point, 0 for integers
-                        signed: false,  // disallow negative
-                        thousandsSeparator: ',',  // any single char
-                        padFractionalZeros: false,  // if true, then pads zeros at end to the length of scale
-                        normalizeZeros: true,  // appends or removes zeros at ends
-                        radix: '.',  // fractional delimiter
-                        mapToRadix: [','],  // symbols to process as radix
-                    }
-                    }
-                }
-            ]
-        }
+        let maskOptions = imaskCurrencyFormat(ref, currency);
         
+        let mask;
         if (setNew) {
-            let mask = IMask(ref, maskOptions);
-            mask.on("complete", function () {
-                if (ref) {
-                    ref.setAttribute("value-nomask", mask.unmaskedValue);
-                }
+            mask = IMask(ref, maskOptions);
+            ref.addEventListener('IMASKDestroy', () => {
+                mask.destroy();
             });
         } else {
             console.log("format update handler ms-add");
-            
+            const event = new Event('IMASKDestroy');
+            ref.dispatchEvent(event);
+            mask = IMask(ref, maskOptions);
         }
+
+        mask.on("complete", function () {
+            if (ref) {
+                ref.setAttribute("value-nomask", mask.unmaskedValue);
+            }
+        });
+
+        ref.addEventListener('IMASKupdateValue', () => {
+            setTimeout(() => {
+                mask.updateValue()
+                ref.focus();
+                ref.blur();
+            },20)
+        });
 
         ref.onfocus = function() {
             this.select();
         }
+
+        // ref.oninput = function () {
+        //     debugger
+        //     let refVal = ref.value;
+        //     if (refVal.indexOf(thousandsSep) > -1) refVal = refVal.replace(thousandsSep, "");
+        //     ref.value = refVal;
+        // }
     }
+}
+
+const imaskCurrencyFormat = (ref,currency?) => {
+    const accLocale = get(accountLocale);
+    let forcedCurrency = "";
+    if (currency) {
+        forcedCurrency = handleForceCurrency(currency);
+    }
+
+    let format = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
+    let decimal = accLocale.decimals ? accLocale.decimals : ".";
+    let thousandsSep = decimal == "." ? "," : ".";
+    if (ref != undefined && ref.value != undefined && ref.value.indexOf(format.split("x")[0]) > -1) {
+        ref.value = ref.value.replace(format.split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
+    }
+
+    let maskOptions = !format.startsWith("x") ? {
+        mask: format,
+        lazy: true,
+        prepare: (val: string) => {
+            return val.replace(thousandsSep, '');
+        },
+        blocks: {
+            x: {
+                mask: Number,
+                scale: 6,  // digits after point, 0 for integers
+                signed: false,  // disallow negative
+                thousandsSeparator: thousandsSep,  // any single char
+                padFractionalZeros: false,  // if true, then pads zeros at end to the length of scale
+                normalizeZeros: true,  // appends or removes zeros at ends
+                radix: decimal == "." ? "." : ",",  // fractional delimiter
+                mapToRadix: [thousandsSep],  // symbols to process as radix
+            }
+        }
+    } : {
+        mask: [
+            { mask: '' },
+            {
+                mask: format,
+                lazy: false,
+                blocks: {
+                x: {
+                    mask: Number,
+                    scale: 8,  // digits after point, 0 for integers
+                    signed: false,  // disallow negative
+                    thousandsSeparator: thousandsSep,  // any single char
+                    padFractionalZeros: false,  // if true, then pads zeros at end to the length of scale
+                    normalizeZeros: true,  // appends or removes zeros at ends
+                    radix: decimal == "." ? "." : ",",  // fractional delimiter
+                    mapToRadix: [thousandsSep],  // symbols to process as radix
+                }
+                }
+            }
+        ]
+    }
+
+    return maskOptions;
 }
 
 export class FormatString {

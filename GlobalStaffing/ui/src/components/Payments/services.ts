@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import fetch from '../../services/utilities/fetch';
+import fetch, { refreshToken } from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accounts, accountInformation, availableAssets, accountLocale } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
@@ -39,7 +39,7 @@ const PaymentsMethods = {
     toCoin    : "",
     direction       : undefined,
     gurantee        : false,
-    amount          : 0,
+    amount          : undefined,
     prefill         : undefined,
     speed           : 3,
     fees            : 0,
@@ -73,6 +73,30 @@ export class Payments {
 
     init = async () => {
         this.handleType();
+    }
+
+    prefillAmount = async (prefill) => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        _PaymentsInterface.transactionInput.prefill = prefill;
+        _PaymentsInterface.transactionInput.amount = undefined;
+        const response = await fetch.POSTJSON("EstimateTransaction", { transaction: _PaymentsInterface.transactionInput });
+        if (response.ok) {
+            let res = await response.json();
+            let maxInWallet = res["maxCoinCurrency"];
+            let prefilled = Number((maxInWallet * prefill) / 100);
+            _PaymentsInterface.transactionInput.amount = prefilled;
+
+            
+            multiUpdateStore.store = PaymentsInterface;
+            multiUpdateStore.set = [
+                { object: "transactionInput", key: "amount", value: _PaymentsInterface.transactionInput.amount }
+            ];
+            multiUpdateStore.update();
+
+            const event = new Event('IMASKupdateValue');
+            let wiz_amount:any = document.getElementById("wiz_amount")
+            wiz_amount.dispatchEvent(event);
+        }
     }
 
     handleType = async () => {
@@ -194,7 +218,7 @@ export class Payments {
             { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
             type != 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
             { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts },
-            { object: "transactionInput", key:"coinCurrency", value: _PaymentsInterface.transactionInput.coinCurrency }
+            { object: "transactionInput", value: _PaymentsInterface.transactionInput }
         ];
         multiUpdateStore.update();
         return pAccounts;
@@ -212,12 +236,29 @@ export class Payments {
         if (localCurrency.split("-").length > 1) localCurrency = localCurrency.split("-")[0];
         let assets = []
         assets = [_PaymentsInterface.transactionInput.fromCoin, _PaymentsInterface.transactionInput.toCoin, localCurrency];
+        
         let uniqueAssets = [...new Set(assets)];
+
         let assetItems = [];
         for (let ua of uniqueAssets) {
+            if (ua == "USD") {
+                if (uniqueAssets.filter(c=> c == "USDC" || c == "USDT").length > 0) continue; // skip USD if USDC,USDT in array
+            }
             assetItems.push({text:ua, value: ua})
         }
         return assetItems
+    }
+
+    changeCoinCurrency = () => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        _PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency}`;
+        
+        multiUpdateStore.store = PaymentsInterface;
+        multiUpdateStore.set = [
+            { object: "ui", key: "amountFormat", value: _PaymentsInterface.ui.amountFormat }
+        ];
+        multiUpdateStore.update();
+
     }
 
 }

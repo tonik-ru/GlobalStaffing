@@ -168,7 +168,6 @@
             prevFormat = t_format;
             await import('../../services/utilities/format').then((res) => {
                 if (t_format == 'currency' || t_format.toLowerCase().startsWith('currency-')) {
-                    console.log('handleformat run' + t_format);
                     if (t_format.toLowerCase() == 'currency') {
                         new res.default().Currency(ref);
                         if (valueUnmasked && !value) {
