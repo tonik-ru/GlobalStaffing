@@ -3,6 +3,7 @@ import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
 import { UpdateStore } from '../../services/utilities/stores';
 import { Fullpageloader } from '../../services/loaders';
+import { userLogoff } from '../Login/services';
 
 const updateStore = new UpdateStore();
 const SettingsMethods = {
@@ -505,8 +506,12 @@ export class UserSettings {
                 _SettingsInterface.data.authentication = undefined;
                 _SettingsInterface.states.authenticate = false;
                 _SettingsInterface.modal = clone(SettingsMethods.modal);
-                _SettingsInterface.states.saveSuccess = true;
-                // need to invalidate the login only if user is the current user. id = -1 means current user
+                // _SettingsInterface.states.saveSuccess = true;
+
+                // INVALIDATE the login only if user is the current user. id = -1 means current user
+                if (id === '-1') {
+                    userLogoff(); // method from login services
+                }
             }
             _updateStore(_SettingsInterface);
         }
