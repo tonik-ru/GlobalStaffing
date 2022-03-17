@@ -75,7 +75,7 @@ if (window) {
 
 export const isProduction:boolean = process.env.PRODUCTION ? true : false; // rollup replaces on compile
 const src = process.env.DEVICE === "mobile"
-    ? LOCAL_DOMAIN + '/../../../../ui/public'
+    ? './src/assets'
     : isProduction ? '/ui/public'
         : location.host.startsWith("localhost") ? '' : '/ui/public' ;
 export { src };
