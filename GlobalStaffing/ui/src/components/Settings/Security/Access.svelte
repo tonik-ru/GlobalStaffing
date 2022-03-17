@@ -6,11 +6,11 @@
 
     let coerSettings = new UserSettings();
 
-    let pinObj = {
-        pinOld: null,
-        pinNew: null,
-        pinConfirm: null,
-    };
+    // let pinObj = {
+    //     pinOld: null,
+    //     pinNew: null,
+    //     pinConfirm: null,
+    // };
 </script>
 
 <div class="bg-white col-6 col-sm-12-mob">
@@ -32,15 +32,15 @@
     <div id="createPIN">
         <h5 class="my-4">{_.GetLabel('PIN code')}</h5>
         <div class="mb-3">
-            <Input type="pin" label={_.GetLabel('Old PIN')} bind:value={pinObj.pinOld} required />
+            <Input validate-type="pin" type="pin" label={_.GetLabel('Old PIN')} bind:value={$SettingsInterface.data.pinObj.pinOld} required />
         </div>
         <div class="mb-3">
-            <Input type="pin" label={_.GetLabel('New PIN')} bind:value={pinObj.pinNew} required />
+            <Input validate-type="pin" type="pin" label={_.GetLabel('New PIN')} bind:value={$SettingsInterface.data.pinObj.pinNew} required />
         </div>
         <div class="mb-3">
-            <Input type="pin" label={_.GetLabel('Confirm PIN')} bind:value={pinObj.pinConfirm} required />
+            <Input validate-type="pin" type="pin" label={_.GetLabel('Confirm PIN')} bind:value={$SettingsInterface.data.pinObj.pinConfirm} required />
         </div>
-        <Button text={_.GetLabel('Create PIN')} className="px-5 mt-3" validate="createPIN" onClick={() => coerSettings.changePin(pinObj)} />
+        <Button text={_.GetLabel('Create PIN')} className="px-5 mt-3" validate="createPIN" onClick={() => coerSettings.changePin()} />
     </div>
     <hr />
     <h5 class="my-4">{_.GetLabel('Two-Factor Authentication')}</h5>
@@ -54,6 +54,10 @@
         bind:open={$SettingsInterface.states.authenticate}
         on:close={() => coerSettings.modalClose(true)}
         on:submit={() => coerSettings.reset2FA()} />
+{/if}
+
+{#if $SettingsInterface.states.saveSuccess}
+    <ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
 {/if}
 
 {#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error'}

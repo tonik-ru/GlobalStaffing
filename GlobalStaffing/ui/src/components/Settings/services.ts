@@ -50,6 +50,12 @@ const SettingsMethods = {
             forceReset: false,
             authentication: {},
         },
+        pinObj: {
+            pinOld: null,
+            pinNew: null,
+            pinConfirm: null,
+            authentication: {},
+        },
         approvalRules: undefined,
         gateway: undefined,
         singleTransaction: undefined,
@@ -422,6 +428,7 @@ export class UserSettings {
             _SettingsInterface.data.authentication = clone(SettingsMethods.data.authentication);
         } else {
             _SettingsInterface.modal = clone(SettingsMethods.modal);
+            _SettingsInterface.data.passwordObj = clone(SettingsMethods.data.passwordObj);
         }
         _updateStore(_SettingsInterface);
     };
@@ -554,12 +561,14 @@ export class UserSettings {
         _updateStore(_SettingsInterface);
     };
 
-    changePin = async (newPinObj) => {
+    changePin = async () => {
         const _SettingsInterface = get(SettingsInterface);
         let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
-        newPinObj.authentication = userAuth;
 
-        const response = await fetch.POSTJSON('resetPin', newPinObj);
+        _SettingsInterface.data.pinObj.authentication = userAuth;
+        // newPinObj.authentication = userAuth;
+
+        const response = await fetch.POSTJSON('resetPin', _SettingsInterface.data.pinObj);
         if (response.ok) {
             let res = await response.json();
 
@@ -570,6 +579,7 @@ export class UserSettings {
             } else {
                 _SettingsInterface.data.authentication = undefined;
                 _SettingsInterface.states.authenticate = false;
+                _SettingsInterface.states.saveSuccess = true;
                 _SettingsInterface.modal = clone(SettingsMethods.modal);
             }
             _updateStore(_SettingsInterface);

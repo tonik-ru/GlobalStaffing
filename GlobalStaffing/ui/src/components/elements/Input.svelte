@@ -123,19 +123,13 @@
                         setup: (picker) => {
                             picker.on('selected', (date) => {
                                 let { dateInstance } = date;
-                                value = new Date(dateInstance).toLocaleDateString(
-                                    $accountLocale.locale
-                                );
+                                value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
                             });
                         },
                     });
                 });
             }
-        } else if (
-            type == 'daterange' ||
-            (ref && ref.getAttribute('aria-current') == 'date') ||
-            isDate
-        ) {
+        } else if (type == 'daterange' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
             isDate = true;
             type = 'text';
             if (value && !value.startsWith('000')) {
@@ -228,11 +222,7 @@
             if (error) {
                 errorMessage = _.GetError('strongPassword');
             }
-        } else if (
-            value &&
-            (max || min) &&
-            (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate)
-        ) {
+        } else if (value && (max || min) && (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate)) {
             // console.log(value)
             let vDate = new Date(value).getTime();
             let mDate = max ? new Date(max).getTime() : new Date(min).getTime();
@@ -306,9 +296,7 @@
         bind:value
         on:input={format != '' && ref != null ? formatFix : undefined}
         on:input={format == 'currency' && ref ? bindUnmasked : undefined}
-        on:input={type == 'password' && required && required != 'silent'
-            ? handlePassTyping
-            : undefined}
+        on:input={type == 'password' && required && required != 'silent' ? handlePassTyping : undefined}
         on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
         on:input={onInput || undefined}
         on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined}
