@@ -1,31 +1,12 @@
 <script lang="ts">
     import _ from '../../services/utilities/languages';
     import { accountInformation, themeID } from '../../services/utilities/stores';
-    import {
-        Button,
-        Link,
-        Input,
-        Dropdown,
-        Search,
-        Label,
-        Checkbox,
-        SvgIcon,
-        ModalHandler,
-    } from './../../services/elements';
+    import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon } from './../../services/elements';
     import { src, removeURLQuery, device } from '../../services/utilities/general';
     import { Regex } from '../../services/utilities/regex';
     import Register from './Register.svelte';
     import KYC from './KYC.svelte';
-    import {
-        userLogoff,
-        forceuserLogoff,
-        Login,
-        LoginInterface,
-        loginScreen,
-        loginState,
-        loadState,
-        handleInvite,
-    } from './services';
+    import { userLogoff, forceuserLogoff, Login, LoginInterface, loginScreen, loginState, loadState, handleInvite } from './services';
     import { onMount } from 'svelte';
     import { scale } from 'svelte/transition';
     import { ModalCreate } from '../modals/modalHandler';
@@ -59,19 +40,11 @@
         }
 
         if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc) {
-            if (
-                $accountInformation.loginStatus === 200 &&
-                $accountInformation.kycLevel == 0 &&
-                $accountInformation.systemState == 1
-            ) {
+            if ($accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
                 // redirect back to dashboard if login state is 200
                 core.waitingUI();
                 location.replace('/');
-            } else if (
-                $accountInformation.loginStatus > 0 &&
-                $accountInformation.kycLevel == 0 &&
-                $accountInformation.systemState == 1
-            ) {
+            } else if ($accountInformation.loginStatus > 0 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
                 // cases: customer switch
                 core.waitingUI();
                 core.userLogin();
@@ -106,30 +79,20 @@
 <!-- ##################### -->
 
 <main
-    class="d-flex justify-content-center i-vc z2 {$device.desktop
-        ? 'p-3'
-        : $LoginInterface.screens.login
-        ? 'p-2'
-        : 'p-1'} p-r flex-column {$LoginInterface.screens.register
+    class="d-flex justify-content-center i-vc z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface
+        .screens.register
         ? 'register'
         : $LoginInterface.screens.kyc
         ? 'kyc'
         : 'login'}">
-    <div
-        class="logo_w z2 maxw100 d-flex flex-column align-items-center justify-content-center {$device.desktop
-            ? ''
-            : 'p-3'}">
+    <div class="logo_w z2 maxw100 d-flex flex-column align-items-center justify-content-center {$device.desktop ? '' : 'p-3'}">
         <img
             class="logo {$device.mobile ? 'my-2' : 'my-4'}"
-            src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register ||
-            $LoginInterface.screens.kyc
-                ? 'logo-white.png'
-                : 'logo.png'}"
+            src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo.png'}"
             alt="Logo" />
     </div>
     {#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
-        <div
-            class="loginPage_i maxw100 z2 w100 d-flex flex-column align-items-center justify-content-center">
+        <div class="loginPage_i maxw100 z2 w100 d-flex flex-column align-items-center justify-content-center">
             <!-- INVITE ENTRY -->
             {#if $LoginInterface.screens.invite && $accountInformation.loginStatus == 0}
                 <div
@@ -139,61 +102,36 @@
                         <SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
                         <span class="db w100 fs120 t-6 text-center mb-2">Invitation</span>
                         <span class="db text-center mb-4"
-                            >You have been invited to access a customer account. Accept the
-                            invitation by either logging in with your existing account or register a
-                            new user account.</span>
+                            >You have been invited to access a customer account. Accept the invitation by either logging in with your existing account or
+                            register a new user account.</span>
                         <hr class="mt-2 dt w100 fl cb" />
                         <div class="row my-3">
                             <div class="col-12 col-md-6">
                                 <span class="AlignCenter fs110 t-6 mt-3">Existing Users</span>
-                                <span class="AlignCenter fs80 t-4 mb-3 mt-1 text-center"
-                                    >You will be able to select a customer account during login.</span>
-                                <Button
-                                    text={_.GetLabel('login')}
-                                    kind="primary"
-                                    size="lg"
-                                    className="w100 mb-2"
-                                    onClick={() => handleInvite('login')} />
+                                <span class="AlignCenter fs80 t-4 mb-3 mt-1 text-center">You will be able to select a customer account during login.</span>
+                                <Button text={_.GetLabel('login')} kind="primary" size="lg" className="w100 mb-2" onClick={() => handleInvite('login')} />
                             </div>
                             <div class="col-12 col-md-6">
                                 <span class="AlignCenter fs110 t-6 mt-3">New Users</span>
-                                <span class="AlignCenter fs80 t-4 mb-3 mt-1 text-center"
-                                    >New user will linked to invitation sending customer account.</span>
-                                <Button
-                                    text={_.GetLabel('register')}
-                                    kind="primary"
-                                    size="lg"
-                                    className="w100 mb-2"
-                                    onClick={() => handleInvite('register')} />
+                                <span class="AlignCenter fs80 t-4 mb-3 mt-1 text-center">New user will linked to invitation sending customer account.</span>
+                                <Button text={_.GetLabel('register')} kind="primary" size="lg" className="w100 mb-2" onClick={() => handleInvite('register')} />
                             </div>
                         </div>
                     </div>
-                    <Link
-                        text={_.GetLabel('cancel')}
-                        kind="white"
-                        className="loginNote AlignCenter"
-                        onClick={() => forceuserLogoff()} />
+                    <Link text={_.GetLabel('cancel')} kind="white" className="loginNote AlignCenter" onClick={() => forceuserLogoff()} />
                 </div>
             {/if}
 
             <!-- LOGIN FORM -->
             {#if $LoginInterface.states.login && !$LoginInterface.objects.loginObj && !$LoginInterface.states.reset}
-                <div
-                    class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
+                <div class="_login d-flex flex-column align-content-center align-items-center w100 shadow-normal">
                     <!-- SESSION EXPIRED MESSAGE -->
                     {#if sessionExpired}
                         <div class="bg-white w100 b-r p-4 mb-3 ss">
                             <SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
                             <span class="db w100 fs120 t-6 text-center mb-2">Session expired</span>
-                            <span class="db text-center mb-3"
-                                >Your session has expired due to inactivity.</span>
-                            <Button
-                                text={_.GetLabel('login')}
-                                validate="_login"
-                                kind="primary"
-                                size="xl"
-                                className="w100"
-                                onClick={expirationLogin} />
+                            <span class="db text-center mb-3">Your session has expired due to inactivity.</span>
+                            <Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" onClick={expirationLogin} />
                         </div>
                     {:else}
                         <!-- NORMAL LOGIN SCREEN -->
@@ -217,9 +155,7 @@
                                     onKeyUp={(e) => {
                                         e.key == 'Enter' ? () => core.userLogin() : undefined;
                                     }} />
-                                <p class="loginNote">
-                                    Never share your login credentials with anyone else.
-                                </p>
+                                <p class="loginNote">Never share your login credentials with anyone else.</p>
                                 <Button
                                     text={_.GetLabel('login')}
                                     validate="_login"
@@ -239,12 +175,7 @@
                             <!-- <Link text="Request KYC" className="loginNote" onClick={()=>switchMode("kyc")} />
 							<Link text="Register" className="loginNote" onClick={()=>switchMode("register")} /> -->
                         {:else}
-                            <Button
-                                text="Logoff"
-                                kind="primary"
-                                size="lg"
-                                className="w100"
-                                onClick={() => forceuserLogoff()} />
+                            <Button text="Logoff" kind="primary" size="lg" className="w100" onClick={() => forceuserLogoff()} />
                             <!-- <Button text="Switch" kind="primary" size="lg" className="w100" onClick={switchUser} /> -->
                         {/if}
                     {/if}
@@ -253,15 +184,12 @@
 
             <!-- 2FA -->
             {#if $LoginInterface.objects.loginObj && $LoginInterface.states.enter2fa}
-                <div
-                    class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+                <div class="_2fa d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
                     <h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
                     <hr class="w100 m0 p0" />
                     <div class="w100 p30">
                         <h6 class="AlignCenter">Enter Your Token</h6>
-                        <p class="db fs90 text-center">
-                            Enter the six-digit token that the app generated for you.
-                        </p>
+                        <p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
                         <div class="_2faTokenB AlignCenter dt">
                             <div class="d-flex justify-content-center mb-3 align-items-stretch">
                                 <Input
@@ -277,36 +205,23 @@
                                     onKeyUp={(e) => {
                                         e.key == 'Enter' ? () => core.submit2FA() : undefined;
                                     }} />
-                                <Button
-                                    text="Login"
-                                    size="xl"
-                                    className="btl0 bbl0"
-                                    onClick={() => core.submit2FA()} />
+                                <Button text="Login" size="xl" className="btl0 bbl0" onClick={() => core.submit2FA()} />
                             </div>
                             <div class="d-flex align-items-center justify-content-center mmt-2">
-                                <Checkbox
-                                    text="Remember this device"
-                                    className="mmt-2"
-                                    bind:checked={core.rememberDevice} />
+                                <Checkbox text="Remember this device" className="mmt-2" bind:checked={core.rememberDevice} />
                             </div>
                         </div>
                     </div>
                 </div>
-                <Link
-                    text="Cancel"
-                    className="loginNote AlignCenter mt-1"
-                    kind="white"
-                    onClick={() => forceuserLogoff()} />
+                <Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => forceuserLogoff()} />
             {/if}
             {#if $LoginInterface.objects.loginObj && $LoginInterface.states.create2fa}
-                <div
-                    class="_2faCreate d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+                <div class="_2faCreate d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
                     <div class="w100 p30 text-center">
                         <h5 class="db text-center mb-3">Two-Factor Authentication</h5>
                         <p class="fs90 mb-0 text-center maxw70 AlignCenter mmaxw100">
-                            Your accounts needs a 2FA protection in order to login. Please scan the
-                            QR code generated, or enter key manually into your Google Authenticator
-                            application.
+                            Your accounts needs a 2FA protection in order to login. Please scan the QR code generated, or enter key manually into your Google
+                            Authenticator application.
                         </p>
                     </div>
                     <hr class="w100 m0 p0" />
@@ -316,67 +231,41 @@
                                 <Label text="Step 1" className="mb-1" />
                                 <h6 class="db w100 mb-3">Get the Authenticator App</h6>
 
-                                <img
-                                    class="w75 mb-4"
-                                    src="/ui/public/content/images/google-auth.png"
-                                    alt="Google Authenticator Logo" />
+                                <img class="w75 mb-4" src="/ui/public/content/images/google-auth.png" alt="Google Authenticator Logo" />
 
                                 <div class="dt wa AlignCenter">
-                                    <Link
-                                        className="fl cl me-1"
-                                        href="https://apps.apple.com/us/app/google-authenticator/id388497605"
-                                        target="_new">
-                                        <img
-                                            width="80"
-                                            src="/ui/public/content/images/apple-store.svg"
-                                            alt="Google Authenticator App - Apple Store" />
+                                    <Link className="fl cl me-1" href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_new">
+                                        <img width="80" src="/ui/public/content/images/apple-store.svg" alt="Google Authenticator App - Apple Store" />
                                     </Link>
                                     <Link
                                         className="fl cr"
                                         href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=sl&gl=US"
                                         target="_new">
-                                        <img
-                                            width="90"
-                                            src="/ui/public/content/images/googe-play.svg"
-                                            alt="Google Authenticator App - Google Play" />
+                                        <img width="90" src="/ui/public/content/images/googe-play.svg" alt="Google Authenticator App - Google Play" />
                                     </Link>
                                 </div>
                             </div>
                             <div class="col-12 col-md-4 text-center">
                                 <Label text="Step 2" className="mb-1" />
                                 <h6 class="db w100">Scan this QR code</h6>
-                                <img
-                                    class="w80 AlignCenter"
-                                    src={$LoginInterface.objects.loginObj.data.url}
-                                    alt="Authenticator QR Code" />
-                                <Link
-                                    text="Can't scan?"
-                                    className="AlignCenter dib"
-                                    onClick={() => (showManual2FA = true)} />
+                                <img class="w80 AlignCenter" src={$LoginInterface.objects.loginObj.data.url} alt="Authenticator QR Code" />
+                                <Link text="Can't scan?" className="AlignCenter dib" onClick={() => (showManual2FA = true)} />
                                 {#if showManual2FA}
-                                    <span class="fs100 mt-1 mb-2 db t-6"
-                                        >Enter the code manually</span>
+                                    <span class="fs100 mt-1 mb-2 db t-6">Enter the code manually</span>
                                     <div class="d-flex gap-2">
                                         <Input
                                             value={$LoginInterface.objects.loginObj.data.entryKey}
                                             componentClass="round text-center t-6"
                                             selectAll
                                             readOnly />
-                                        <Button
-                                            icon="clipboard"
-                                            size="sm"
-                                            kind="default"
-                                            clipboard={$LoginInterface.objects.loginObj.data
-                                                .entryKey} />
+                                        <Button icon="clipboard" size="sm" kind="default" clipboard={$LoginInterface.objects.loginObj.data.entryKey} />
                                     </div>
                                 {/if}
                             </div>
                             <div class="_2faEnterNew col-12 col-md-4 text-center">
                                 <Label text="Step 3" className="mb-1" />
                                 <h6 class="db w100">Set up Authenticator</h6>
-                                <p class="mb-4 db">
-                                    Enter the six-digit token that the app generated for you.
-                                </p>
+                                <p class="mb-4 db">Enter the six-digit token that the app generated for you.</p>
                                 <Input
                                     size="xl"
                                     required
@@ -387,12 +276,7 @@
                                     onKeyUp={(e) => {
                                         e.key == 'Enter' ? () => core.submit2FA() : undefined;
                                     }} />
-                                <Button
-                                    text="Confirm"
-                                    size="xl"
-                                    className="w100"
-                                    validate="_2faEnterNew"
-                                    onClick={() => core.submit2FA()} />
+                                <Button text="Confirm" size="xl" className="w100" validate="_2faEnterNew" onClick={() => core.submit2FA()} />
                             </div>
                         </div>
                     </div>
@@ -404,8 +288,7 @@
                 <div
                     in:scale={{ duration: 300, start: 0.8, opacity: 1 }}
                     class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r shadow-normal">
-                    <div
-                        class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
+                    <div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
                         <h6 class="mb0">Choose a Customer</h6>
                         <div class="d-flex gap-2 mt-3 w100">
                             {#if $LoginInterface.objects.companyList.groups.length > 0}
@@ -416,11 +299,7 @@
                                     items={$LoginInterface.objects.companyList.groups}
                                     bind:selectedValue={companyFilter} />
                             {/if}
-                            <Search
-                                element="companyList"
-                                size="lg"
-                                className="w100"
-                                child="company_btn" />
+                            <Search element="companyList" size="lg" className="w100" child="company_btn" />
                         </div>
                     </div>
                     <div id="companyList" class="companyList w100 p20 shadow-normal">
@@ -429,26 +308,15 @@
                                 {#each $LoginInterface.objects.companyList['pinned'] as company, i}
                                     {#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
                                         <li>
-                                            <div
-                                                class="br mb-2 p-r company_btn"
-                                                on:click|preventDefault={() =>
-                                                    core.selectCustomer(company['id'])}>
-                                                <div
-                                                    class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
+                                            <div class="br mb-2 p-r company_btn" on:click|preventDefault={() => core.selectCustomer(company['id'])}>
+                                                <div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
                                                     <Link
                                                         icon="pin-unset"
                                                         className="text-muted p-a l0 l-l c_pin active"
                                                         iconSize="xs"
-                                                        onClick={() =>
-                                                            core.companyPin(
-                                                                false,
-                                                                i,
-                                                                company['id']
-                                                            )} />
-                                                    <span class="tag db t-6 fs80 text-muted w100"
-                                                        >{company['tag']}</span>
-                                                    <span class="name db t-6 w100 text-muted"
-                                                        >{company['name']}</span>
+                                                        onClick={() => core.companyPin(false, i, company['id'])} />
+                                                    <span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
+                                                    <span class="name db t-6 w100 text-muted">{company['name']}</span>
                                                 </div>
                                             </div>
                                         </li>
@@ -464,26 +332,15 @@
                                 {#each $LoginInterface.objects.companyList['notpinned'] as company, i}
                                     {#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
                                         <li>
-                                            <div
-                                                class="br mb-2 p-r company_btn"
-                                                on:click|preventDefault={() =>
-                                                    core.selectCustomer(company['id'])}>
-                                                <div
-                                                    class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
+                                            <div class="br mb-2 p-r company_btn" on:click|preventDefault={() => core.selectCustomer(company['id'])}>
+                                                <div class="w100 db company_btn_i d-flex flex-column justify-content-center align-items-center">
                                                     <Link
                                                         icon="pin-set"
                                                         className="text-muted p-a l0 l-l c_pin"
                                                         iconSize="sm"
-                                                        onClick={() =>
-                                                            core.companyPin(
-                                                                true,
-                                                                i,
-                                                                company['id']
-                                                            )} />
-                                                    <span class="tag db t-6 fs80 text-muted w100"
-                                                        >{company['tag']}</span>
-                                                    <span class="name db t-6 w100 text-muted"
-                                                        >{company['name']}</span>
+                                                        onClick={() => core.companyPin(true, i, company['id'])} />
+                                                    <span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
+                                                    <span class="name db t-6 w100 text-muted">{company['name']}</span>
                                                 </div>
                                             </div>
                                         </li>
@@ -493,24 +350,19 @@
                         {/if}
                     </div>
                     <div class="w100 p20">
-                        <Button
-                            text="Logoff"
-                            kind="default"
-                            className="btn-w1 AlignCenter"
-                            onClick={() => forceuserLogoff()} />
+                        <Button text="Logoff" kind="default" className="btn-w1 AlignCenter" onClick={() => forceuserLogoff()} />
                     </div>
                 </div>
             {/if}
 
             <!-- SECURITY QUESTIONS -->
             {#if $LoginInterface.objects.loginObj && $LoginInterface.states.questions}
-                <div
-                    class="_secQ d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+                <div class="_secQ d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
                     <div class="w100 p30 text-center">
                         <h5 class="db text-center mb-2">Set Security Questions</h5>
                         <p class="fs90 mb-0">
-                            Providing security questions and answers is required. You will need to
-                            enter them for high-risk system operations, like exporting wallet keys.
+                            Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting
+                            wallet keys.
                         </p>
                     </div>
                     <hr class="w100 m0 p0" />
@@ -523,12 +375,7 @@
                             items={$LoginInterface.objects.loginObj['data'][1]}
                             itemsConstructor="text:Value,value:ID"
                             bind:selectedValue={core.q1} />
-                        <Input
-                            required
-                            label="Security Answer 1"
-                            placeholder="Answer 1"
-                            className="mb-4"
-                            bind:value={core.a1} />
+                        <Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4" bind:value={core.a1} />
 
                         <Dropdown
                             required
@@ -538,12 +385,7 @@
                             items={$LoginInterface.objects.loginObj['data'][2]}
                             itemsConstructor="text:Value,value:ID"
                             bind:selectedValue={core.q2} />
-                        <Input
-                            required
-                            label="Security Answer 2"
-                            placeholder="Answer 2"
-                            className="mb-4"
-                            bind:value={core.a2} />
+                        <Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4" bind:value={core.a2} />
 
                         <Dropdown
                             required
@@ -553,27 +395,16 @@
                             items={$LoginInterface.objects.loginObj['data'][3]}
                             itemsConstructor="text:Value,value:ID"
                             bind:selectedValue={core.q3} />
-                        <Input
-                            required
-                            label="Security Answer 3"
-                            placeholder="Answer 3"
-                            className="mb-4"
-                            bind:value={core.a3} />
+                        <Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4" bind:value={core.a3} />
 
-                        <Button
-                            text="Continue"
-                            size="lg"
-                            className="w100"
-                            validate="_secQ"
-                            onClick={() => core.submitSecQ()} />
+                        <Button text="Continue" size="lg" className="w100" validate="_secQ" onClick={() => core.submitSecQ()} />
                     </div>
                 </div>
             {/if}
 
             <!-- RESET PASSWORD -->
             {#if $LoginInterface.states.reset}
-                <div
-                    class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+                <div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
                     <div class="w100 p30 text-center">
                         <h5 class="db text-center mb-2">{_.GetLabel('Recover Your Password')}</h5>
                         <p class="fs90 mb-0">{_.GetHelp('recoverPass')}</p>
@@ -591,35 +422,19 @@
                             onKeyUp={(e) => {
                                 e.key == 'Enter' ? () => core.requestPassResetCode() : undefined;
                             }} />
-                        <Button
-                            text="Recover"
-                            size="lg"
-                            className="w100"
-                            validate="_resetPass"
-                            onClick={() => core.requestPassResetCode()} />
+                        <Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={() => core.requestPassResetCode()} />
                     </div>
                 </div>
-                <Link
-                    text="Cancel"
-                    className="loginNote AlignCenter mt-1"
-                    kind="white"
-                    onClick={() => loginState('login')} />
+                <Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => loginState('login')} />
             {/if}
             {#if $LoginInterface.states.recover}
-                <div
-                    class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+                <div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
                     <div class="w100 p30 text-center">
                         <h5 class="db text-center mb-2">Set a New Password</h5>
                     </div>
                     <hr class="w100 m0 p0" />
                     <div class="w100 p30">
-                        <Input
-                            required
-                            label="New Password"
-                            type="password"
-                            size="xl"
-                            className="mb-4"
-                            bind:value={core.pass} />
+                        <Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.pass} />
                         <Input
                             required
                             label="Confirm Password"
@@ -629,19 +444,10 @@
                             onKeyUp={(e) => {
                                 e.key == 'Enter' ? core.submitNewPassword() : undefined;
                             }} />
-                        <Button
-                            text="Recover"
-                            size="lg"
-                            className="w100"
-                            validate="_resetPass"
-                            onClick={() => core.submitNewPassword()} />
+                        <Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
                     </div>
                 </div>
-                <Link
-                    text="Cancel"
-                    className="loginNote AlignCenter mt-1"
-                    kind="white"
-                    onClick={() => loginState('login')} />
+                <Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => loginState('login')} />
             {/if}
         </div>
     {/if}
@@ -661,10 +467,7 @@
                         }} />
                 {/if}
                 {#if $LoginInterface.screens.kyc}
-                    <KYC
-                        data={$LoginInterface.objects.loginObj}
-                        on:logout={() => forceuserLogoff()}
-                        on:complete={() => loginState('kyc_complete')} />
+                    <KYC data={$LoginInterface.objects.loginObj} on:logout={() => forceuserLogoff()} on:complete={() => loginState('kyc_complete')} />
                 {/if}
                 {#if !$LoginInterface.states.kyc_complete}
                     <Button
@@ -677,10 +480,7 @@
         </div>
     {/if}
     <div class="altBg_w">
-        <div
-            id="altStyleBG"
-            class="altStyle_bg z1"
-            style="background-image:url('{src}/ContentTheme/{$themeID}/altStyle-1.jpg');" />
+        <div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{src}/ContentTheme/{$themeID}/altStyle-1.jpg');" />
     </div>
 </main>
 
