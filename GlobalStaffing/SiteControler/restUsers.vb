@@ -68,6 +68,20 @@ Public Class restUsers
                 End If
             End If
 
+            If req.tempData <> "" AndAlso req.tempData <> "" Then
+                'user coming in first time with temporary link
+                Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "welcomeLink", 0, "Welcome", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Skip, Questions:=siteCommon.eAuthenticateRequest.Skip, twoFA:=siteCommon.eAuthenticateRequest.Skip, Pin:=eAuthenticateRequest.Skip, Password:=eAuthenticateRequest.Skip)
+                output.authentication = auth
+                If output.authentication.success = False Then
+                    validationError = New DataItem() With {.ID = "critical", .Value = "Authentication needed"}
+                Else
+                    Dim mes As String = V.ResetTempPassword(CN, req)
+                    If mes <> "" Then
+                        validationError = New DataItem() With {.ID = "critical", .Value = mes}
+                    End If
+                End If
+            End If
+
             If req.emailAddress <> "" Then 'forgot password
                 Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", req.emailAddress)})
                 If DT.Rows.Count > 0 Then
@@ -649,6 +663,11 @@ Public Class restUsers
         End If
 
         Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl)
+
+        Dim Theme = SessionBasket.CurrentTheme(ThemeUrl)
+        Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(1) & "," & ID & "," & username & "," & Password & "," & EmailAddress.Trim))
+        customerInfo.tempLoginUrl = link
+
         Return customerInfo
     End Function
 
@@ -975,7 +994,7 @@ Public Class restUsers
         End Try
     End Function
 
-    Public Shared Function GetCustomersByEmail(EmailAddress As String) As List(Of LookupItem)
+    Public Shared Function GetCustomersByEmail(EmailAddress As String) As List(Of DataItem)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         If String.IsNullOrWhiteSpace(EmailAddress) OrElse EmailAddress = "" Then
@@ -987,7 +1006,15 @@ Public Class restUsers
         params.Add(New SqlParameter("@emailList", EmailAddress))
         dt = DB.ExecuteDT(CN, "spGetCustomerByEmail", params.ToArray)
 
-        Return dt.Select.Select(Function(x) New LookupItem With {.ID = x("customerID"), .Value = x("name").ToString}).ToList
+        Return dt.Select.Select(Function(x)
+                                    Dim Theme = SessionBasket.CurrentTheme(x("url"))
+                                    Dim pass = Common.Decrypt(x("password"))
+                                    Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(1) & "," & x("userID") & "," & x("username").ToString & "," & pass & "," & x("email").ToString))
+
+                                    Return New DataItem With {.ID = x("customerID"),
+                                                    .Value = x("name").ToString,
+                                                    .Value2 = link}
+                                End Function).ToList
     End Function
 
     Public Shared Function SaveCustomerPin(Request As HttpRequestMessage, req As SaveCustomerPinInput) As HttpResponseMessage

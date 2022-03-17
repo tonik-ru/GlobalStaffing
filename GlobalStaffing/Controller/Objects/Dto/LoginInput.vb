@@ -22,4 +22,9 @@
     Public Property a1 As String
     Public Property a2 As String
     Public Property a3 As String
+
+
+    Public Property authentication As UserAuthenticationInput
+    Public Property tempData As String 'temporary link for user to login
+    Public Property tempPass As String 'new password to replace
 End Class

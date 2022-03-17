@@ -687,6 +687,78 @@ Public Class Visitor
         Return output
     End Function
 
+    Public Function ResetTempPassword(CN As SqlConnection, req As LoginInput) As String
+        If String.IsNullOrEmpty(req.tempPass) Then
+            Return LabelMgr.GetText(LabelMgr.eType.Err, "loginPass1")
+        ElseIf Common.ValidatePassword(req.tempPass) = False Then
+            Return LabelMgr.GetText(LabelMgr.eType.Err, "loginPass3")
+        End If
+
+        Dim tempData As String()
+         Dim R As DataRow
+        Try
+            tempData = Split(Common.Decrypt(HttpUtility.UrlDecode(req.tempData)), ",")
+        Catch ex As Exception
+            Throw New gsException("Request is not available")
+        End Try
+
+        Dim expireDate = CDate(tempData(0))
+        Dim userID = CInt(tempData(1))
+        Dim username = CInt(tempData(2))
+        Dim pass = tempData(3)
+        Dim email = tempData(4)
+
+        If expireDate < Now Then
+            Throw New gsException("Link expired")
+        End If
+
+        Try
+            'make sure user is found, and password can be changed only once
+            Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", email), New SqlParameter("@email", Common.Encrypt(pass))})
+            R = DT.Rows(0)
+        Catch ex As Exception
+            Throw New gsException("Request is not available")
+        End Try
+
+
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", userID))
+        params.Add(New SqlParameter("@operatorUserID", userID))
+
+        params.Add(New SqlParameter("@customerID", 0))
+        params.Add(New SqlParameter("@password", Common.Encrypt(req.tempPass)))
+        params.Add(New SqlParameter("@passResetRequired", 0))
+
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+        req.userid = username
+        req.pass = req.tempPass
+
+        Dim Theme As Theme = SessionBasket.CurrentTheme("")
+
+
+        Dim subject As String
+        Dim body As String
+        subject = Theme.Name & " password changed"
+        body = "<h4>Your " & Theme.Name & " account password has been changed! </h4>
+                                        <p>If you did not initiate this change, please contact our support team immediately.</p>
+                                        <br>
+                                        <p>
+                                        </p><center>
+                                            <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                            </center>
+                                        <p></p>
+                                        " & If(R("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R("emailSecurityCode").ToString & "</p>", "")
+
+
+        Theme.SendEmail(email, subject, body, "")
+
+
+    End Function
     Public Function ResetPassword(CN As SqlConnection, NewPassword As String, req As LoginInput) As String
         If String.IsNullOrEmpty(NewPassword) Then
             Return LabelMgr.GetText(LabelMgr.eType.Err, "loginPass1")

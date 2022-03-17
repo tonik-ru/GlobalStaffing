@@ -9,6 +9,8 @@
     Public Property lauc As String
     Public Property lld As String
     Public Property lad As String
+
+    Public Property authentication As UserAuthenticationResult
 End Class
 
 Public Enum eLoginStatus As Integer

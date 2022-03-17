@@ -5,6 +5,6 @@ namespace PaymentGateway.Models.BBA.User
 {
     public class GetCustomersByEmailResponse : BaseResponse
     {
-        public List<GS.LookupItem> LookupData { get; set; }
+        public List<GS.DataItem > LookupData { get; set; }
     }
 }

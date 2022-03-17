@@ -1567,5 +1567,6 @@ Public Class siteUsers
         Public entryWallet As WalletBasket
         Public refundWallet As WalletBasket
         Public investWallet As WalletBasket
+        Public tempLoginUrl As String
     End Class
 End Class
