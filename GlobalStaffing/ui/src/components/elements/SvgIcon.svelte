@@ -31,10 +31,7 @@
     }
 
     //made compatible even if icon name passed with/wihtout .svg extension
-    $: icon =
-        coinCode == ''
-            ? icon.replace(/\.svg+$/g, '')
-            : coinCode.replace(/\.svg+$/g, '').toLowerCase();
+    $: icon = coinCode == '' ? icon.replace(/\.svg+$/g, '') : coinCode.replace(/\.svg+$/g, '').toLowerCase();
 
     //subfolder icons can be used by mentioning folder name like icon="crypto/btc"
     let _source = coinCode == '' ? `${src}/content/icons/` : `${src}/content/icons/crypto/`;
@@ -51,15 +48,10 @@
                     data-css-scoping="enabled"
                     fill={fill ? fill : 'currentColor'}
                     class="{iconAlign} {typeof size == 'string' ? size : ''} {className}"
-                    style={typeof size == 'number'
-                        ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;`
-                        : undefined}
+                    style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
                     {...$$restProps} />
             {/key}
-            <span class="ms-1 nowrap lh-1 fs90 mfs80"
-                >{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode
-                    ? coinCode
-                    : ''}{text}</span>
+            <span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode ? coinCode : ''}{text}</span>
         </span>
     {:else}
         {#key icon}
@@ -70,9 +62,7 @@
                 data-css-scoping="enabled"
                 fill={fill ? fill : 'currentColor'}
                 class="{iconAlign} {typeof size == 'string' ? size : ''} {className}"
-                style={typeof size == 'number'
-                    ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;`
-                    : undefined}
+                style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
                 {...$$restProps} />
         {/key}
     {/if}
