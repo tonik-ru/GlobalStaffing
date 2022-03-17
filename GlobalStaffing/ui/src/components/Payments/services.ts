@@ -1,8 +1,9 @@
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accounts, accountInformation, availableAssets, accountLocale } from '../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accounts, publicTokens, accountLocale } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
+import { round } from '../../services/utilities/format';
 import { getAccounts} from '../Dashboard/services'
 
 const updateStore = new UpdateStore;
@@ -33,10 +34,19 @@ const PaymentsMethods = {
     toAccountID     : undefined,
     toProfileID     : undefined,
     toAddress       : "",
-    toNetwork       : "",
-    coinCurrency    : "",
-    fromCoin    : "",
-    toCoin    : "",
+    toNetwork       : "", // alternative networks (override in case of destination wallets)
+    coinCurrency    : {
+        coinCode    : "",
+        network     : ""
+    },
+    fromCoin        : {
+          coinCode: "",
+          network: ""
+    },
+    toCoin          : {
+          coinCode  : "",
+          network   : ""
+    },
     direction       : undefined,
     gurantee        : false,
     amount          : undefined,
@@ -83,6 +93,7 @@ export class Payments {
         if (response.ok) {
             let res = await response.json();
             let maxInWallet = res["maxCoinCurrency"];
+            let decimal = res.CoinCurrency ? res.CoinCurrency.coinCode.startsWith("USD") ? 2 : res.CoinCurrency.decimals : 6;
             let prefilled = Number((maxInWallet * prefill) / 100);
             // _PaymentsInterface.transactionInput.amount = prefilled;
 
@@ -93,7 +104,9 @@ export class Payments {
             // ];
             // multiUpdateStore.update();
 
-            const event = new CustomEvent('IMASKUpdate', { detail: {amount:prefilled} });
+            console.log(prefilled);
+
+            const event = new CustomEvent('IMASKUpdate', { detail: {amount:round(prefilled,2)} });
             let wiz_amount:any = document.getElementById("wiz_amount")
             wiz_amount.dispatchEvent(event);
         }
@@ -136,7 +149,7 @@ export class Payments {
             case 0:
                 if (activeStep == 1) {
                     //_PaymentsInterface.ui.wizardStep = 2;
-                    let coin = _PaymentsInterface.transactionInput.coinCurrency;
+                    let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
                     if (coin) {
                         _PaymentsInterface.ui.amountFormat = `currency-${coin}`
                     }
@@ -196,12 +209,15 @@ export class Payments {
 
             // set coin currency
             if (_PaymentsInterface.transactionInput.fromAccountID == a.id) {
-                _PaymentsInterface.transactionInput.coinCurrency = a.coins[0] ? a.coins[0].coinCode : undefined;
-                 _PaymentsInterface.transactionInput.fromCoin = a.coins[0] ? a.coins[0].coinCode : "";
+                _PaymentsInterface.transactionInput.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
+                _PaymentsInterface.transactionInput.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
+                _PaymentsInterface.transactionInput.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
+                _PaymentsInterface.transactionInput.fromCoin.network = a.coins[0] ? a.coins[0].network : "";
             }
 
             if (type == 2 && _PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == a.id) {
-                _PaymentsInterface.transactionInput.toCoin = a.coins[0] ? a.coins[0].coinCode : "";
+                _PaymentsInterface.transactionInput.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
+                _PaymentsInterface.transactionInput.toCoin.network = a.coins[0] ? a.coins[0].network : "";
             }
         }
         
@@ -235,30 +251,38 @@ export class Payments {
         let localCurrency = _accountLocale.currency;
         if (localCurrency.split("-").length > 1) localCurrency = localCurrency.split("-")[0];
         let assets = []
-        assets = [_PaymentsInterface.transactionInput.fromCoin, _PaymentsInterface.transactionInput.toCoin, localCurrency];
+        assets = [
+            _PaymentsInterface.transactionInput.fromCoin.coinCode+"-"+_PaymentsInterface.transactionInput.fromCoin.network,
+            _PaymentsInterface.transactionInput.toCoin.coinCode+"-"+_PaymentsInterface.transactionInput.toCoin.network,
+            localCurrency];
         
         let uniqueAssets = [...new Set(assets)];
 
         let assetItems = [];
         for (let ua of uniqueAssets) {
-            if (ua == "USD") {
-                if (uniqueAssets.filter(c=> c == "USDC" || c == "USDT").length > 0) continue; // skip USD if USDC,USDT in array
+            let coin = ua.split("-")[0]
+            let network =ua.split("-")[1]
+           
+            if (coin == "USD") {
+                if (uniqueAssets.filter(c=> c.split("-")[0] == "USDC" || c.split("-")[0] == "USDT").length > 0) continue; // skip USD if USDC,USDT in array
             }
-            assetItems.push({text:ua, value: ua})
+            assetItems.push({text:coin, value: coin, value2: network})
         }
         return assetItems
     }
 
     changeCoinCurrency = () => {
         const _PaymentsInterface = get(PaymentsInterface);
-        _PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency}`;
+        _PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
+
+        // let coinCurrencyNetwork = "";
+        // _PaymentsInterface.transactionInput.coinCurrency.network = coinCurrencyNetwork
         
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
-            { object: "ui", key: "amountFormat", value: _PaymentsInterface.ui.amountFormat }
+            { object: "ui", key: "amountFormat", value: _PaymentsInterface.ui.amountFormat },
+            { object: "transactionInput", key: "coinCurrency", value: _PaymentsInterface.transactionInput.coinCurrency }
         ];
         multiUpdateStore.update();
-
     }
-
 }

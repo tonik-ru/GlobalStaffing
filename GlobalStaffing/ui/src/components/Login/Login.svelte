@@ -18,23 +18,23 @@
     let sessionExpired = false;
 
     /* REGISTER AND KYC CONDITIONS PASS */
-    let registerQuery = '';
+    let getURL = '';
 
     onMount(async () => {
-        if (window) registerQuery = window.location.search;
-        await loadState(registerQuery);
+        if (window) getURL = window.location.search;
+        await loadState(getURL);
 
         /* LOAD STATES */
 
         if ($accountInformation.loginStatus === 200) {
-            if (registerQuery.indexOf('permission=0') > -1) {
+            if (getURL.indexOf('permission=0') > -1) {
                 core.waitingUI();
                 userLogoff(false, false);
                 modalCreate.modalType = 'Error';
                 modalCreate.modalTitle = 'No Permissions To Access Account';
                 modalCreate.modalOpen = true;
                 modalCreate.create();
-                loadState(registerQuery);
+                loadState(getURL);
                 return;
             }
         }
@@ -65,7 +65,7 @@
         }
 
         /* HANDLE SESSION EXPIRED */
-        if (registerQuery.indexOf('sessionexpired=') > -1) {
+        if (getURL.indexOf('sessionexpired=') > -1) {
             sessionExpired = true;
             removeURLQuery('sessionexpired');
         }
@@ -459,7 +459,7 @@
                     : 'p-4'} d-flex flex-1 flex-column align-items-center justify-content-center">
                 {#if $LoginInterface.screens.register}
                     <Register
-                        query={registerQuery}
+                        query={getURL}
                         on:reject={() => forceuserLogoff()}
                         on:success={() => {
                             loginState('login');

@@ -58,7 +58,7 @@
     export let style: string = ''; // inline css style attribute applied to bbDD parent element
     /* End element options */
     export let selectedValue: string | number = undefined;
-    export let selectedValue2: string | number = undefined; // alternative value, example phone area code in countries/flags case
+    export let selectedValue2: string | number = undefined; // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
     export let placeholder: string = '';
 
     export let allowInitialRun = false; //
@@ -91,6 +91,7 @@
     /* variables used in items/options loop */
     let itemTextKey = 'text';
     let itemValueKey = 'value';
+    let itemValue2Key = 'value2';
 
     let prevItems = [];
 
@@ -424,6 +425,13 @@
             }
 
             // selectedValue2 Alternative Value
+
+            if (selectedItem && selectedItem[itemValue2Key]) {
+                selectedValue2 = selectedItem[itemValue2Key];
+            } else {
+                selectedValue2 = undefined;
+            }
+
             if (flags && selectedItem && selectedItem['phoneCode']) {
                 selectedValue2 = '+' + selectedItem['phoneCode'];
             }

@@ -21,7 +21,6 @@ const AccountsMethods = {
         accountsTotal: 0,
         details: false,
         detailsData: undefined,
-        minersData: [],
         transactions: {
             processed : false,
             recent: [],
@@ -245,8 +244,8 @@ export class Transactions {
                     _MachinesData.push(minerData)
                 }
             }
-            console.log(_MachinesData);
-            
+            // console.log(_MachinesData);
+            // _MachinesData[0].inactiveMiners.push("WI0064x1246x87xTH/sxKRA2x110x2x015", "WI0064x1246x87xTH/sxKRA2x110x2x017")
             updateStore.store = MachinesData;
             updateStore.value = _MachinesData;
             updateStore.update();

@@ -94,11 +94,7 @@
 
         if (!userInteraction) {
             // if items are updated it resets selectedValue and runs as on onMount
-            if (
-                selectedValue != undefined &&
-                items.length > 0 &&
-                !fastCompare(currentItems, items)
-            ) {
+            if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
                 // debugger
                 currentItems = items;
                 selectedValue = undefined;
@@ -127,10 +123,7 @@
 
         if (!selectedValue && selectedValue != 0) {
             // select first item if selectedValue is undefined
-            selectedValue =
-                items.length > 0 && items[0][itemValueKey] != undefined
-                    ? items[0][itemValueKey]
-                    : undefined;
+            selectedValue = items.length > 0 && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined;
         }
 
         if (selectedValue || selectedValue == 0) {
@@ -195,9 +188,7 @@
                     <span
                         class="bbTB_b c-p d-flex {iconPosition == 'left'
                             ? 'flex-row gap-2'
-                            : 'flex-column'} align-items-center justify-content-center lh-1 {spread
-                            ? 'flex-grow-1 basis-0'
-                            : ''} {size} {buttonClass}"
+                            : 'flex-column'} align-items-center justify-content-center lh-1 {spread ? 'flex-grow-1 basis-0' : ''} {size} {buttonClass}"
                         class:active={selectedValue == item[itemValueKey]}
                         class:icon={item.icon}
                         class:pill
@@ -208,13 +199,7 @@
                         {#if item.icon && !coins}
                             <SvgIcon
                                 icon={item.icon}
-                                size={item.size
-                                    ? $device.mobile
-                                        ? item.size - 4
-                                        : item.size
-                                    : $device.mobile
-                                    ? iconSize - 4
-                                    : iconSize}
+                                size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize}
                                 className={iconPosition == 'left' ? '' : 'mb-2'} />
                         {/if}
                         {#if coins}
@@ -223,8 +208,7 @@
                             <span class="lh-1 mfs80">
                                 {item[itemTextKey]}
                                 {#if item[itemSubKey]}
-                                    <span class="db w100 clear fs75 text-muted-light"
-                                        >{item[itemSubKey]}</span>
+                                    <span class="db w100 clear fs75 text-muted-light">{item[itemSubKey]}</span>
                                 {/if}
                             </span>
                         {/if}
@@ -252,6 +236,7 @@
         height: 36px;
     }
     .bbTB_b.sm {
+        height: 28px;
         padding: 6px 10px;
     }
     .bbTB_b.pill {

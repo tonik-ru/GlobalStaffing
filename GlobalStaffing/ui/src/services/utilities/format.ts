@@ -202,6 +202,9 @@ export class FormatString {
 }
 
 export class Unformat {
+    static GetRawNumber(string) {
+        return string = string.replace(/[^0-9.]/g, '');
+    }
     static Currency(string) {
         const accLocale = get(accountLocale);
         if (string != 0 && string != null && string != "" && typeof string != "number") {
@@ -224,3 +227,20 @@ export class Unformat {
     }
 }
 
+export const fixRounding = (number, precision) => {
+    let power = Math.pow(10, precision || 0);
+    return Math.round(number * power) / power;
+}
+
+export const round = (number, decimal) => {
+    return Number(fixRounding(number,decimal))
+}
+
+// Math.fixRounding = function fixRounding(value, precision) {
+//     var power = Math.pow(10, precision || 0);
+//     return Math.round(value * power) / power;
+// }
+
+// export const round = (number, decimal) => {
+//     Math.fixRounding(number, f3)
+// }
