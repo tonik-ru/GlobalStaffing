@@ -640,7 +640,7 @@ Public Class restTransactions
             If WalletTo.Network <> "" Then req.toNetwork = WalletTo.Network
         Else
             If {"GBP", "EUR"}.Contains(Profile.toCoinCode.ToUpper) Then
-                CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile.toCoinCode.ToUpper, .Decimals = 0, .ContractAddress = "", .Network = "FIAT"}
+                CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile.toCoinCode.ToUpper, .Decimals = 2, .ContractAddress = "", .Network = "FIAT"}
             Else
                 Dim network As String = "ETH"
                 If Profile.toCoinCode.ToLower = "btc" AndAlso Profile.PreferredNetwork = "" Then
@@ -1152,9 +1152,9 @@ Public Class restTransactions
             output.feeType = fees.Type
             output.walletFromID = WalletFrom.ID
             output.walletToID = WalletTo?.ID
-            output.CoinFrom = New CryptoCoinView1 With {.coinCode = CoinFrom.CoinCode, .network = CoinFrom.Network}
-            output.CoinTo = New CryptoCoinView1 With {.coinCode = CoinTo.CoinCode, .network = CoinTo.Network}
-            output.CoinCurrency = New CryptoCoinView1 With {.coinCode = CoinCurrency.CoinCode, .network = CoinCurrency.Network}
+            output.CoinFrom = New CryptoCoinView1 With {.coinCode = CoinFrom.CoinCode, .network = CoinFrom.Network, .decimals = CoinFrom.Decimals}
+            output.CoinTo = New CryptoCoinView1 With {.coinCode = CoinTo.CoinCode, .network = CoinTo.Network, .decimals = CoinTo.Decimals}
+            output.CoinCurrency = New CryptoCoinView1 With {.coinCode = CoinCurrency.CoinCode, .network = CoinCurrency.Network, .decimals = CoinCurrency.Decimals}
             output.feeDetails = fees.FeeDetails
 
             Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
