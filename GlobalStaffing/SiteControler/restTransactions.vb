@@ -828,8 +828,7 @@ Public Class restTransactions
                     convertedAmount = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode).availableCoin
 
                     If WalletFrom Is SessionBasket.Visitor.ActiveCustomer.EntryWallet AndAlso sendWyreWithdraw = False Then
-                        Dim cf = SessionBasket.
-                            CheckFeeFunds(ActiveCustomer, req.fees, 0, 0, 0)
+                        Dim cf = SessionBasket.CheckFeeFunds(ActiveCustomer, req.fees, 0, 0, 0)
                         Select Case cf("result")
                             Case "confirm", "success"
                                 If WalletFrom.CoinCode = "USDC" Then
@@ -1240,6 +1239,37 @@ Public Class restTransactions
                 Next
                 output.availableNetworks = networks
             End If
+
+            'confirmations
+            output.feeConfirmations = SessionBasket.CheckFeeFunds(ActiveCustomer, output.fromFees, req.transaction.amount, req.transaction.fromAccountID, req.transaction.toAccountID)
+            Dim confirmation As String = ""
+            If req.transaction.toProfileID > 0 Then
+                Dim CN As SqlConnection = SessionBasket.CN
+                Dim DT As DataTable
+                Using CN
+                    DT = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", req.transaction.toProfileID)})
+                End Using
+
+                If DT.Rows(0)("30Day") = 0 Then
+                    Dim P = SessionBasket.Profiles.Select("id = " & req.transaction.toProfileID)(0)
+                    confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmation").Replace("XXX", FormatCurrency(req.transaction.amount)) & " " & P("name").ToString
+                ElseIf DT.Rows(0)("max") * 1.5 < req.transaction.amount Then
+                    Dim P = SessionBasket.Profiles.Select("id = " & req.transaction.toProfileID)(0)
+                    confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmation").Replace("XXX", FormatCurrency(req.transaction.amount)) & " " & P("name").ToString
+                End If
+            ElseIf req.transaction.toAccountID > 0 Then
+                Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.ID = req.transaction.toAccountID)
+                If W IsNot Nothing Then
+                    If W.PrivateKeyID = "" Then
+                        confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmationRO").Replace("XXX", FormatCurrency(req.transaction.amount))
+                    End If
+                End If
+            End If
+            If confirmation <> "" Then
+                output.paymentConfirmations = New List(Of String)
+                output.paymentConfirmations.Add(confirmation)
+            End If
+
 
             If req.transaction.amount <= 0 Then
                 output.fromAmountFiat = 0

@@ -994,7 +994,7 @@ Public Class restUsers
         End Try
     End Function
 
-    Public Shared Function GetCustomersByEmail(EmailAddress As String) As List(Of DataItem)
+    Public Shared Function GetCustomersByEmail(EmailAddress As String) As List(Of LookupItemEx)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         If String.IsNullOrWhiteSpace(EmailAddress) OrElse EmailAddress = "" Then
@@ -1011,9 +1011,9 @@ Public Class restUsers
                                     Dim pass = Common.Decrypt(x("password"))
                                     Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(1) & "," & x("userID") & "," & x("username").ToString & "," & pass & "," & x("email").ToString))
 
-                                    Return New DataItem With {.ID = x("customerID"),
+                                    Return New LookupItemEx With {.ID = x("customerID"),
                                                     .Value = x("name").ToString,
-                                                    .Value2 = link}
+                                                    .Data1 = link}
                                 End Function).ToList
     End Function
 

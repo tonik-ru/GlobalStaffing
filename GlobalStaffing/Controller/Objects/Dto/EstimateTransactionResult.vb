@@ -19,6 +19,8 @@
 
     Public Property availableNetworks As List(Of DataItem)
 
+    Public Property feeConfirmations As Dictionary(Of String, String)
+    Public Property paymentConfirmations As List(Of String)
 
     Public Property fromAmountFiat As Decimal
     Public Property fromAmount As Decimal
