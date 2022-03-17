@@ -44,15 +44,36 @@ export default class Format {
         let mask;
         if (setNew) {
             mask = IMask(ref, maskOptions);
-            ref.addEventListener('IMASKDestroy', () => {
-                mask.destroy();
-            });
+            // ref.addEventListener('IMASKDestroy', () => {
+            //     mask.destroy();
+            // });
         } else {
             console.log("format update handler ms-add");
-            const event = new Event('IMASKDestroy');
-            ref.dispatchEvent(event);
-            mask = IMask(ref, maskOptions);
+            // const event = new Event('IMASKDestroy');
+            // ref.dispatchEvent(event);
+            // mask = IMask(ref, maskOptions);
+            mask.updateValue();
+
         }
+
+        ref.addEventListener("IMASKUpdate", (event) => {
+            if (event.detail.format) currency = event.detail.format;
+            if (event.detail.amount) {
+                mask.value = String(event.detail.amount)
+            } else {
+                ref.value = mask.unmaskedValue
+            }
+            
+            setTimeout(() => {
+                if (currency && !event.detail.amount) {
+                    let maskOptions = imaskCurrencyFormat(ref, currency);
+                    mask.updateOptions(maskOptions);
+                }
+                // mask.value = "";
+                // mask.typedValue = "";
+                // mask.updateValue();
+            }, 10)
+        })
 
         mask.on("complete", function () {
             if (ref) {
@@ -60,24 +81,40 @@ export default class Format {
             }
         });
 
-        ref.addEventListener('IMASKupdateValue', () => {
-            setTimeout(() => {
-                mask.updateValue()
-                ref.focus();
-                ref.blur();
-            },20)
+        mask.on("accept", () => {
+            // console.log(mask);
+            //ref.value = ref.value.replace(/[^0-9.]/g, '');
+            //console.log(mask.value);
         });
 
         ref.onfocus = function() {
             this.select();
         }
 
-        // ref.oninput = function () {
-        //     debugger
-        //     let refVal = ref.value;
-        //     if (refVal.indexOf(thousandsSep) > -1) refVal = refVal.replace(thousandsSep, "");
-        //     ref.value = refVal;
-        // }
+        ref.onpaste = function (e) {
+            mask.value = ""
+            mask.destroy();
+            ref.dataset.prepare = true;
+            //ref.value = ref.value.replace(/[^0-9.]/g, '');
+            setTimeout(() => {
+                let maskOptions = imaskCurrencyFormat(ref, currency);
+                // mask.updateOptions(maskOptions);
+                mask = IMask(ref, maskOptions);
+                //mask.value = ref.value
+                // mask.updateValue();
+                delete ref.dataset.prepare;
+            },10)
+        }
+
+        // ref.oninput = function (e) {
+        //     console.log("input");
+            
+        // };
+
+        ref.onchange = function (e) {
+            console.log("chnaagwe");
+            
+        }
     }
 }
 
@@ -95,29 +132,18 @@ const imaskCurrencyFormat = (ref,currency?) => {
         ref.value = ref.value.replace(format.split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
     }
 
-    let maskOptions = !format.startsWith("x") ? {
-        mask: format,
-        lazy: true,
-        prepare: (val: string) => {
-            return val.replace(thousandsSep, '');
-        },
-        blocks: {
-            x: {
-                mask: Number,
-                scale: 6,  // digits after point, 0 for integers
-                signed: false,  // disallow negative
-                thousandsSeparator: thousandsSep,  // any single char
-                padFractionalZeros: false,  // if true, then pads zeros at end to the length of scale
-                normalizeZeros: true,  // appends or removes zeros at ends
-                radix: decimal == "." ? "." : ",",  // fractional delimiter
-                mapToRadix: [thousandsSep],  // symbols to process as radix
-            }
-        }
-    } : {
+    let maskOptions = {
         mask: [
-            { mask: '' },
+            { mask: ''},
             {
                 mask: format,
+                prepare: function (str, event) {
+                    if (ref.dataset.prepare) {
+                        return str.replace(thousandsSep, "");
+                    } else {
+                        return str;
+                    }
+                },
                 lazy: false,
                 blocks: {
                 x: {
@@ -128,7 +154,7 @@ const imaskCurrencyFormat = (ref,currency?) => {
                     padFractionalZeros: false,  // if true, then pads zeros at end to the length of scale
                     normalizeZeros: true,  // appends or removes zeros at ends
                     radix: decimal == "." ? "." : ",",  // fractional delimiter
-                    mapToRadix: [thousandsSep],  // symbols to process as radix
+                    mapToRadix: [",","."]  // symbols to process as radix
                 }
                 }
             }

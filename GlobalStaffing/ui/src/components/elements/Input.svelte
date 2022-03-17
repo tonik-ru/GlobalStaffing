@@ -163,14 +163,24 @@
             await import('../../services/utilities/format').then((res) => {
                 if (t_format == 'currency' || t_format.toLowerCase().startsWith('currency-')) {
                     if (t_format.toLowerCase() == 'currency') {
-                        new res.default().Currency(ref);
-                        if (valueUnmasked && !value) {
-                            value = FormatString.Currency(valueUnmasked);
+                        if (ref.dataset.imask) {
+                            const event = new CustomEvent('IMASKUpdate', { detail: t_format });
+                            ref.dispatchEvent(event);
+                        } else {
+                            new res.default().Currency(ref);
+                            if (valueUnmasked && !value) {
+                                value = FormatString.Currency(valueUnmasked);
+                            }
                         }
                     } else if (t_format.toLowerCase().startsWith('currency-')) {
-                        new res.default().Currency(ref, t_format);
-                        if (valueUnmasked && !value) {
-                            value = FormatString.Currency(valueUnmasked, t_format);
+                        if (ref.dataset.imask) {
+                            const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format } });
+                            ref.dispatchEvent(event);
+                        } else {
+                            new res.default().Currency(ref, t_format);
+                            if (valueUnmasked && !value) {
+                                value = FormatString.Currency(valueUnmasked, t_format);
+                            }
                         }
                     }
                 }

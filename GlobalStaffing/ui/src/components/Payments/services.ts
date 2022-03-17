@@ -84,16 +84,16 @@ export class Payments {
             let res = await response.json();
             let maxInWallet = res["maxCoinCurrency"];
             let prefilled = Number((maxInWallet * prefill) / 100);
-            _PaymentsInterface.transactionInput.amount = prefilled;
+            // _PaymentsInterface.transactionInput.amount = prefilled;
 
             
-            multiUpdateStore.store = PaymentsInterface;
-            multiUpdateStore.set = [
-                { object: "transactionInput", key: "amount", value: _PaymentsInterface.transactionInput.amount }
-            ];
-            multiUpdateStore.update();
+            // multiUpdateStore.store = PaymentsInterface;
+            // multiUpdateStore.set = [
+            //     { object: "transactionInput", key: "amount", value: _PaymentsInterface.transactionInput.amount }
+            // ];
+            // multiUpdateStore.update();
 
-            const event = new Event('IMASKupdateValue');
+            const event = new CustomEvent('IMASKUpdate', { detail: {amount:prefilled} });
             let wiz_amount:any = document.getElementById("wiz_amount")
             wiz_amount.dispatchEvent(event);
         }
