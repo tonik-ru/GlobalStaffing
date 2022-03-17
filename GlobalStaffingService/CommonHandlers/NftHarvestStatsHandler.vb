@@ -43,6 +43,28 @@ Public Class NftHarvestStatsHandler
                             If data Is Nothing Then
                                 Throw New Exception("failed to retrieve viaBTC group")
                             End If
+                            Dim totalUnits As Integer = data.total
+                            Dim activeUnits As Integer = data.active
+                            Dim downUnits As String = ""
+                            If activeUnits < totalUnits Then
+                                Dim viaBTCWorkerRes As viaBTCWorkerResponse
+                                Using client = New Net.WebClient()
+                                    Dim url = "https://www.viabtc.net/res/observer/worker?group_id=-1&access_key=" & H.accessKey & "&coin=BTC&limit=300&user_id=" & H.userID
+                                    Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                                    Try
+                                        viaBTCWorkerRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCWorkerResponse)(res)
+                                    Catch ex As Exception
+                                        Throw New Exception("Error parsing " & url & ".  payload: " & res)
+                                    End Try
+
+                                    If viaBTCWorkerRes.message <> "OK" Then
+                                        Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC worker stat . nftID: " & R("id").ToString & " res: " & res)
+                                        Throw New Exception("failed to retrieve viaBTC worker stat")
+                                    End If
+                                End Using
+
+                                downUnits = Join(viaBTCWorkerRes.data.data.Where(Function(x) x.status <> "active").Select(Function(x) x.name).ToArray, ",")
+                            End If
 
                             'get hashrate stats
                             Dim viaBTCChartRes As viaBTCChartResponse
@@ -67,11 +89,14 @@ Public Class NftHarvestStatsHandler
 
 
                             Dim pList = ParametersList.Create("nftID", R("id")) _
-                                .Add("total", data.total) _
-                                .Add("active", data.active) _
+                                .Add("total", totalUnits) _
+                                .Add("active", activeUnits) _
                                 .Add("stats", jsonStats)
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray).ConfigureAwait(False)
-
+                            If downUnits <> "" Then pList.Add("@inactiveWorkers", downUnits)
+                            Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray).ConfigureAwait(False)
+                            If GlobalStaffing.Common.ConvertBoolean(DTStat.Rows(0)("newInactiveWorker")) Then
+                                'alert operator about unit down
+                            End If
 
 
                             Await Task.Delay(2000).ConfigureAwait(False)
@@ -121,4 +146,36 @@ Public Class NftHarvestStatsHandler
         Public Property hashrate As Decimal
         Public Property rejectrate As Decimal
     End Class
+
+    Public Class viaBTCWorkerResponse
+        Public Property code As Integer
+        Public Property data As viaBTCWorkerData
+        Public Property message As String
+    End Class
+
+    Public Class viaBTCWorkerData
+        Public Property count As Integer
+        Public Property curr_page As Integer
+        Public Property data As List(Of viaBTCWorkerDetail)
+        Public Property has_next As Boolean
+        Public Property total As Integer
+        Public Property total_page As Integer
+    End Class
+
+    Public Class viaBTCWorkerDetail
+        Public Property coin As String
+        Public Property group_id As Integer
+        Public Property hashrate_10min As String
+        Public Property hashrate_1day As String
+        Public Property hashrate_1hour As String
+        Public Property id As Integer
+        Public Property last_active As Integer
+        Public Property name As String
+        Public Property recent_hashrate As String
+        Public Property reject_rate As String
+        Public Property status As String
+        Public Property user As String
+    End Class
 End Class
+
+

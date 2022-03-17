@@ -751,6 +751,10 @@ Public Class restUsers
 
             'create Cochain deposit wallet
             If dsNFT.Tables("nft").Rows.Count = 0 OrElse dsNFT.Tables("nft")(0)("bankID").ToString = "" Then
+                For Each A In req.assets.Where(Function(x) x.MinerName <> "" AndAlso x.MinerName.IndexOf(".") > 0)
+                    A.MinerName = Split(A.MinerName, ".")(1) 'remove Username
+                Next
+
                 Dim xmlserializerA = New XmlSerializer(GetType(List(Of NFTAsset)))
                 Dim xmlDetails = ""
                 Dim xmlFees = ""

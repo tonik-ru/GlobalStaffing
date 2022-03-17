@@ -22,11 +22,13 @@ Public Class NftFeeHandler
             DS.Tables(3).TableName = "tran"
             DS.Tables(4).TableName = "stat"
             DS.Tables(5).TableName = "dist"
+            DS.Tables(6).TableName = "asset"
             DS.Relations.Add("coins", DS.Tables("customer").Columns("customerID"), DS.Tables("coin").Columns("customerID"))
             DS.Relations.Add("nfts", DS.Tables("customer").Columns("customerID"), DS.Tables("nft").Columns("customerID"))
             DS.Relations.Add("trans", DS.Tables("nft").Columns("id"), DS.Tables("tran").Columns("nftID"))
             DS.Relations.Add("stats", DS.Tables("nft").Columns("id"), DS.Tables("stat").Columns("nftID"))
             DS.Relations.Add("dists", DS.Tables("nft").Columns("id"), DS.Tables("dist").Columns("nftID"))
+            DS.Relations.Add("assets", DS.Tables("nft").Columns("id"), DS.Tables("asset").Columns("nftID"))
 
             For Each rC As DataRow In DS.Tables("customer").Rows
                 Dim Coins = rC.GetChildRows("coins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network")}).ToList()
@@ -106,8 +108,14 @@ Public Class NftFeeHandler
 
                                 Dim previousDistribution = GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate"))
                                 previousDistribution = New DateTime(previousDistribution.Year, previousDistribution.Month, previousDistribution.Day)
-                                Dim units = rNFT.GetChildRows("stats").Select(Function(x) New unit() With {.dt = x("dt"), .active = x("active"), .total = x("total"), .hr = x("hr")}).ToList
+                                Dim units = rNFT.GetChildRows("stats").Select(Function(x) New unit() With {
+                                                                                            .dt = x("dt"),
+                                                                                            .active = x("active"),
+                                                                                            .total = x("total"),
+                                                                                            .hr = x("hr"),
+                                                                                            .inactiveWorkers = If(x("inactive").ToString = "", Nothing, Split(x("inactive").ToString.ToLower, ",").ToList)}).ToList
 
+                                Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber")}).ToList
 
                                 Dim fees As New List(Of NFTFeeDetail)
                                 If previousDistribution < Today Then
@@ -120,42 +128,66 @@ Public Class NftFeeHandler
 
                                         For countH As Integer = 0 To 23
                                             Dim hour As Integer = countH
-                                            Dim activeUnits As Integer
-                                            Dim totalUnits As Integer
 
-                                            totalUnits = Val(units.FirstOrDefault(Function(x) x.dt = newdt AndAlso x.hr = hour)?.total)
-                                            If totalUnits > 0 Then
-                                                activeUnits = Val(units.FirstOrDefault(Function(x) x.dt = newdt AndAlso x.hr = hour)?.active)
+                                            Dim latestUnits As unit
+
+                                            latestUnits = units.FirstOrDefault(Function(x) x.dt = newdt AndAlso x.hr = hour)
+                                            If latestUnits?.total > 0 Then
+                                                'do nothing . found correct record
                                             Else
                                                 'try take something for earlier hour
-                                                totalUnits = Val(units.LastOrDefault(Function(x) x.dt = newdt AndAlso x.hr < hour)?.total)
+                                                latestUnits = units.LastOrDefault(Function(x) x.dt = newdt AndAlso x.hr < hour)
 
-                                                If totalUnits > 0 Then
-                                                    activeUnits = Val(units.LastOrDefault(Function(x) x.dt = newdt AndAlso x.hr < hour)?.active)
+                                                If latestUnits?.total > 0 Then
+                                                    'do nothing . found correct record
                                                 Else
                                                     'try to take something for earlier day
-                                                    totalUnits = Val(units.LastOrDefault(Function(x) x.dt <= newdt)?.total)
+                                                    latestUnits = units.LastOrDefault(Function(x) x.dt < newdt)
 
-                                                    If totalUnits > 0 Then
-                                                        activeUnits = Val(units.LastOrDefault(Function(x) x.dt <= newdt)?.active)
+                                                    If latestUnits?.total > 0 Then
+                                                        'do nothing . found correct record
                                                     Else
                                                         Throw New gsException("Active units are not available for calculation of " & newdt.ToShortDateString & " hour: " & countH)
                                                     End If
                                                 End If
                                             End If
 
-                                            fees.AddRange(feesDetails.Where(Function(x) x.valueF > 0 AndAlso (activeUnits > 0 OrElse x.flatHarvestDriven = False)).
+                                            fees.AddRange(feesDetails.Where(Function(x) x.valueF > 0 AndAlso (latestUnits?.active > 0 OrElse x.flatHarvestDriven = False)).
                                                           Select(Function(x)
-                                                                     Dim D = New NFTFeeDetail With {
+                                                                     Dim D As NFTFeeDetail
+
+                                                                     If x.Description = "hosting" Then
+                                                                         Dim valueF As Decimal = 0
+                                                                         Dim count As Int16 = 0
+
+                                                                         For Each u In assets
+                                                                             If latestUnits.inactiveWorkers Is Nothing OrElse latestUnits.inactiveWorkers.Exists(Function(z) z = u.MinerName) = False Then
+                                                                                 valueF += u.MinerPower * rNFT("locationCost")
+                                                                                 count += 1
+                                                                             End If
+                                                                         Next
+
+                                                                         D = New NFTFeeDetail With {
                                                                             .dt = newdt,
                                                                             .hr = hour,
                                                                             .Description = x.Description,
                                                                             .flatHarvestDriven = x.flatHarvestDriven,
-                                                                            .units = If(x.flatHarvestDriven, activeUnits, totalUnits),
+                                                                            .units = count,
+                                                                            .valueF = Math.Ceiling(valueF * 10000D) / 10000D}
+
+                                                                         D.totalFiat = D.valueF
+                                                                     Else
+                                                                         D = New NFTFeeDetail With {
+                                                                            .dt = newdt,
+                                                                            .hr = hour,
+                                                                            .Description = x.Description,
+                                                                            .flatHarvestDriven = x.flatHarvestDriven,
+                                                                            .units = If(x.flatHarvestDriven, latestUnits.active, latestUnits.total),
                                                                             .valueF = Math.Ceiling((x.valueF / 24) * 10000D) / 10000D}
 
+                                                                         D.totalFiat = Math.Ceiling(D.valueF * D.units * 10000D) / 10000D
+                                                                     End If
 
-                                                                     D.totalFiat = Math.Ceiling(D.valueF * D.units * 10000D) / 10000D
                                                                      D.Description &= " " & D.dt.ToShortDateString & " " & D.hr & "hr"
 
                                                                      Return D
@@ -310,5 +342,14 @@ Public Class NftFeeHandler
         Public Property hr As Integer
         Public Property active As Integer
         Public Property total As Integer
+        Public Property inactiveWorkers As List(Of String)
+    End Class
+
+    Private Class asset
+        Public Property SerialNumber As String
+        Public Property Name As String
+        Public Property Description As String
+        Public Property MinerName As String
+        Public Property MinerPower As Decimal
     End Class
 End Class

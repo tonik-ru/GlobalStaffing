@@ -795,6 +795,9 @@ Public Class restAccounts
             output.LatestActiveMiners = DS.Tables(0).Rows(0)("activeMiners")
             output.LatestHashrate = DS.Tables(0).Rows(0)("hashrate")
             output.LatestTimestamp = DS.Tables(0).Rows(0)("stamp")
+            If DS.Tables(0).Rows(0)("inactiveWorkers").ToString <> "" Then
+                output.inactiveMiners = Split(DS.Tables(0).Rows(0)("inactiveWorkers").ToString, ",").ToList
+            End If
         End If
 
         For Each R As DataRow In DS.Tables(1).Rows
