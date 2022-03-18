@@ -852,6 +852,13 @@ Public Class restUsers
                 DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
 
                 output.nftID = DT.Rows(0)("id")
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", output.nftID))
+                dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
+                dsNFT.Tables(0).TableName = "nft"
+                dsNFT.Tables(1).TableName = "details"
+                dsNFT.Tables(2).TableName = "customer"
             Else
                 output.depositAddress = dsNFT.Tables("nft")(0)("bankID").ToString
                 output.nftID = dsNFT.Tables("nft")(0)("id")
@@ -2366,6 +2373,8 @@ Public Class restUsers
                     If errors.Count = 0 Then
                         output.twoFA = True
                     End If
+                Else
+                    output.twoFA = True
                 End If
 
                 If output.twoFA AndAlso Password = eAuthenticateRequest.Force Then
