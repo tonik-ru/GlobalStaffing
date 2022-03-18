@@ -34,6 +34,8 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .link-warning { color: var(--link-warning) !important;}
 .link-danger { color: var(--link-danger) !important;}
 
+:focus {outline: none;}
+
 /* visibility */
 
 .db { display: block; }
@@ -1700,7 +1702,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .select2-container { width:100% !important; }
 .progress.thin { height: 6px; }
 
-.tippy-content {word-break: break-all;}
+.tippy-content {word-break:keep-all;}
 
 .stickytable_wrp {min-width:100%; max-width: 100%; max-height: 70vh; overflow: auto; position: relative; }
 .stickytable_wrp > table { width: 100%; position: relative; border-collapse: separate; border-spacing: 0; }
