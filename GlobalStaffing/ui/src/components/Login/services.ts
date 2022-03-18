@@ -122,12 +122,16 @@ export const loadState = async (query) => {
         updateStore.value = _LoginInterface;
         updateStore.update();
     } else if (query.indexOf('temp=') > -1) {
+        let passObj = {}
+        passObj["authentication"] = {};
         let tempData = query.split('temp=')[1];
+        passObj["tempData"] = tempData;
+
         loginScreen('login');
         if (tempData) {
             loginState('tempPassLink');
             let _Login = new Login;
-            await _Login.userLogin({tempData});
+            await _Login.userLogin(passObj);
         } else {
             loginState('login');
         }
