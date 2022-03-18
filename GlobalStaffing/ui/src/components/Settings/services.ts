@@ -605,6 +605,7 @@ export class UserSettings {
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 				// INVALIDATE login, so relogin will ask for Secret Questions again
+				userLogoff();
 			}
 			_updateStore(_SettingsInterface);
 		}
