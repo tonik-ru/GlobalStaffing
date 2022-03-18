@@ -519,4 +519,30 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="FindUnclaimedTransactions">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q54="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q54:FindTransactionsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FindUnclaimedTransactionsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q55="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="FindUnclaimedTransactionsResult" nillable="true" type="q55:FindUnclaimedTransactionsResult" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MapTransactionToInvoice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q56="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q56:MapTransactionToInvoiceRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MapTransactionToInvoiceResponse">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

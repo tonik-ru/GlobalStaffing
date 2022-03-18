@@ -317,6 +317,9 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ExchangeTaskStatus.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.FindUnclaimedTransactionsResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ForceWithdrawChangeResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
@@ -366,9 +369,6 @@
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\ExchangeService\item2.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\ExchangeService\item3.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\ExchangeService\item4.xsd">

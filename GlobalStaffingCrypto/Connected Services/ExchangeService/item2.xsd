@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:ser="http://schemas.microsoft.com/2003/10/Serialization/" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<xs:schema xmlns:ser="http://schemas.microsoft.com/2003/10/Serialization/" xmlns:tns="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:import schemaLocation="https://172.20.100.202:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:import schemaLocation="https://172.20.100.202:23505/TokensExchangeService/?xsd=xsd4" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
   <xs:complexType name="CreateExchangeTaskRequest">
@@ -1211,4 +1211,42 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ArrayOfExchangeTaskStatus" nillable="true" type="tns:ArrayOfExchangeTaskStatus" />
+  <xs:complexType name="FindTransactionsRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="InvoiceId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="FindTransactionsRequest" nillable="true" type="tns:FindTransactionsRequest" />
+  <xs:complexType name="FindUnclaimedTransactionsResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Transactions" nillable="true" type="tns:ArrayOfUnclaimedTransaction" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="FindUnclaimedTransactionsResult" nillable="true" type="tns:FindUnclaimedTransactionsResult" />
+  <xs:complexType name="ArrayOfUnclaimedTransaction">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="UnclaimedTransaction" nillable="true" type="tns:UnclaimedTransaction" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfUnclaimedTransaction" nillable="true" type="tns:ArrayOfUnclaimedTransaction" />
+  <xs:complexType name="UnclaimedTransaction">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="AmountFiat" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="UnclaimedTransaction" nillable="true" type="tns:UnclaimedTransaction" />
+  <xs:complexType name="MapTransactionToInvoiceRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="InvoiceId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MapTransactionToInvoiceRequest" nillable="true" type="tns:MapTransactionToInvoiceRequest" />
 </xs:schema>
