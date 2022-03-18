@@ -91,12 +91,12 @@
                                     {
                                         text: 'Remove From Here',
                                         class: 'text-danger',
-                                        onClick: () => userSettings.removeUser(user),
+                                        onClick: () => userSettings.removeUser(user, false, true),
                                     },
                                     {
                                         text: 'Remove From All',
                                         class: 'text-danger',
-                                        onClick: () => userSettings.removeUser(user, true),
+                                        onClick: () => userSettings.removeUser(user, true, true),
                                     },
                                 ]} />
                         </td>
@@ -138,7 +138,7 @@
                                     },
                                     {
                                         text: 'Remove',
-                                        onClick: () => userSettings.removeInvite(user),
+                                        onClick: () => userSettings.removeInvite(user, true),
                                     },
                                 ]} />
                         </td>

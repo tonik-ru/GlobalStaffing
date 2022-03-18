@@ -340,9 +340,12 @@ export class UserSettings {
         if (modalName == 'Reset2FA') {
             this.reset2FA(_SettingsInterface.data.userData);
         }
-        // if(modalName == 'RemoveInvite'){
-        // 	this.removeInvite();
-        // }
+        if (modalName == 'RemoveInvite') {
+            this.removeInvite();
+        }
+        if (modalName == 'RemoveUser') {
+            this.removeUser();
+        }
         if (modalName == 'RestrictPayeesModal') {
             let ids;
             ids = _SettingsInterface.data.profiles.filter((item) => item.selected == true);
@@ -378,7 +381,7 @@ export class UserSettings {
         }
     };
 
-    removeUser = async (user?, removeAll = false) => {
+    removeUser = async (user?, removeAll = false, askModal = false) => {
         const _SettingsInterface = get(SettingsInterface);
         let userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
         let _user;
@@ -392,15 +395,15 @@ export class UserSettings {
         _user.status = 4;
         if (removeAll) _user.deleteAll = true;
 
-        if (!_SettingsInterface.modal.ask) {
+        if (askModal) {
             _SettingsInterface.modal.ask = true;
             _SettingsInterface.modal.title = 'Remove User';
+            _SettingsInterface.modal.name = 'RemoveUser';
             _SettingsInterface.modal.text = 'Are you sure you want to remove your account?';
-            _SettingsInterface.modal.onSubmit = () => this.removeUser();
+            _SettingsInterface.modal.onSubmit = () => this.removeUser(user, removeAll);
             _updateStore(_SettingsInterface);
             return;
         } else {
-            // make hide of ask modal
             _SettingsInterface.modal.ask = false;
         }
 
@@ -445,7 +448,7 @@ export class UserSettings {
         }
     };
 
-    removeInvite = async (user?) => {
+    removeInvite = async (user?, askModal = false) => {
         const _SettingsInterface = get(SettingsInterface);
         let _user; // for later use on authentication
 
@@ -459,7 +462,7 @@ export class UserSettings {
             _user = _SettingsInterface.data.userData;
         }
 
-        if (!_SettingsInterface.modal.ask) {
+        if (askModal) {
             _SettingsInterface.modal.ask = true;
             _SettingsInterface.modal.title = 'Remove User';
             _SettingsInterface.modal.text = 'Are you sure you want to remove this user?';
@@ -467,7 +470,6 @@ export class UserSettings {
             _updateStore(_SettingsInterface);
             return;
         } else {
-            // make hide of ask modal
             _SettingsInterface.modal.ask = false;
         }
 
@@ -602,6 +604,7 @@ export class UserSettings {
                 _SettingsInterface.data.authentication = undefined;
                 _SettingsInterface.states.authenticate = false;
                 _SettingsInterface.modal = clone(SettingsMethods.modal);
+                // INVALIDATE login, so relogin will ask for Secret Questions again
             }
             _updateStore(_SettingsInterface);
         }

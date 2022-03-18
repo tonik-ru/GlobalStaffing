@@ -60,17 +60,11 @@
             let target = event.target;
             let parentForm = undefined;
             if (postForm == '') {
-                if (target && target.closest('.OverlayBox').length > 0)
-                    parentForm = document.querySelector('.OverlayBox');
+                if (target && target.closest('.OverlayBox').length > 0) parentForm = document.querySelector('.OverlayBox');
                 else parentForm = target != undefined ? target.parentNode.parentNode : undefined;
             } else {
-                parentForm = postForm.startsWith('#')
-                    ? document.querySelector(postForm)
-                    : document.querySelector('#' + postForm);
-                if (parentForm == undefined)
-                    parentForm = postForm.startsWith('.')
-                        ? document.querySelector(postForm)
-                        : document.querySelector('.' + postForm);
+                parentForm = postForm.startsWith('#') ? document.querySelector(postForm) : document.querySelector('#' + postForm);
+                if (parentForm == undefined) parentForm = postForm.startsWith('.') ? document.querySelector(postForm) : document.querySelector('.' + postForm);
             }
             if (parentForm != undefined) {
                 import('../../services/utilities/serialize').then((res) => {
@@ -202,9 +196,7 @@
 </script>
 
 <button
-    class="btn btn-{kind}{size != '' ? ' btn-' + size : ''}{className != ''
-        ? ' ' + className
-        : ''}{text == '' ? ' iconOnly' : ''}"
+    class="btn btn-{kind}{size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''}"
     class:disabled
     on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
     on:click|preventDefault={postFunction}
@@ -217,9 +209,7 @@
             {coinCode}
             {showCoinCode}
             {iconAlign}
-            className="{iconSize != 'sm' ? '' : 'button-' + size}{text == ''
-                ? ' iconOnly'
-                : ''} {iconClass}" />
+            className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
     {/if}
     {#if icon == '' || ((icon != '' || coinCode != '') && iconOnly == undefined)}{text}{/if}
     {#if (icon != '' || coinCode != '') && iconAlign == 'right'}
@@ -229,9 +219,7 @@
             {coinCode}
             {showCoinCode}
             {iconAlign}
-            className="{iconSize != 'sm' ? '' : 'button-' + size}{text == ''
-                ? ' iconOnly'
-                : ''} {iconClass}" />
+            className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
     {/if}
     <slot />
 </button>
