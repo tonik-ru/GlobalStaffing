@@ -45,7 +45,7 @@
 				{#each data.questionList as question, index}
 					<div class="mb-2">
 						<p>{question}</p>
-						<Input type="text" placeholder="Answer" autocomplete="off" bind:value={answers['a' + (index + 1)]} componentClass=" s__2 mx-auto text-center border-round mb-2" />
+						<Input type="text" placeholder="Answer" autocomplete="off" bind:value={answers['q' + (index + 1)]} componentClass=" s__2 mx-auto text-center border-round mb-2" />
 					</div>
 				{/each}
 				<hr />
