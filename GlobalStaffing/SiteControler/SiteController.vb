@@ -811,6 +811,19 @@ Public Class SiteController
     Public Function CreateTransaction(<FromBody> req As CreateTransactionInput) As HttpResponseMessage
         Return restTransactions.CreateTransaction(Request, req)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function FindUnclaimedTransactionsForInvoice(<FromBody> req As FindUnclaimedTransactionsForInvoiceInput) As HttpResponseMessage
+        Return restTransactions.FindUnclaimedTransactionsForInvoice(Request, req)
+    End Function
+
+    <HttpGet>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function MapTransactionToInvoice(Request As HttpRequestMessage, req As MapTransactionToInvoiceInput) As HttpResponseMessage
+        Return restTransactions.MapTransactionToInvoice(Request, req)
+    End Function
+
 #End Region
 
 #Region "Transfer"

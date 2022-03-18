@@ -19,5 +19,8 @@ Namespace DbAccess
             Return lst
         End Function
 
+        Public Shared Widening Operator CType(d As ParametersList) As SqlParameter()
+            Return d.ToArray()
+        End Operator
     End Class
 End Namespace

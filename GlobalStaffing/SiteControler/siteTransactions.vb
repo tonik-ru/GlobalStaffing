@@ -944,7 +944,7 @@ Public Class siteTransactions
                         dt = dt.AddHours(3)
                     End If
                 Else
-                    dt = x.Timestamp.DateTime.AddHours(3)
+                    dt = x.Timestamp.AddHours(3)
                 End If
 
                 Dim type As String = If(Val(x.Amount) < 0, LabelMgr.GetText(LabelMgr.eType.Label, "Debit"), LabelMgr.GetText(LabelMgr.eType.Label, "Credit"))

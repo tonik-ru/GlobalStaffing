@@ -141,7 +141,7 @@ Namespace Controller.Auth
                         'transactions new - open permissions
                         Return True
                     Case "transactionssaveinvoicev2", "savetransaction", "getreciept", "savereceipt",
-                         "tasktransferstatus", "saveqbostatus"
+                         "tasktransferstatus", "saveqbostatus", "findunclaimedtransactionsforinvoice", "maptransactiontoinvoice"
                         'transactions new
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
                             Return True

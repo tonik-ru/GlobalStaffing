@@ -384,6 +384,11 @@ Public Class DB
         Return dt.Select().Select(Function(x) CType(Activator.CreateInstance(GetType(T), x), T)).ToList()
     End Function
 
+    Public Shared Function ExecuteList(Of T)(CN As SqlConnection, text As String, ParamArray params As SqlParameter()) As List(Of T)
+        Dim dt = ExecuteDTV2(CN, text, params)
+        Return dt.Select().Select(Function(x) CType(Activator.CreateInstance(GetType(T), x), T)).ToList()
+    End Function
+
 
     Private Shared Async Function SaveAuditLogAsync(cn As SqlConnection, cmd As SqlCommand) As Task
         Await EnsureConnectionIsOpenAsync(cn)
@@ -423,6 +428,13 @@ Public Class DB
             If writeLog Then SaveAuditLog(cn, cmd)
 
             Return action(cmd)
+        Catch ex As SqlException
+            If ex.Number >= 50000 And ex.Number < 60000 Then
+                Throw New ApplicationException(ex.Message)
+            Else
+                Dim pText = String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))
+                Throw New Exception("SqlError: " + cmd.CommandText.ToString() + " " + pText, ex)
+            End If
         Catch ex As Exception
             Dim pText = String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))
             Throw New Exception("SqlError: " + cmd.CommandText.ToString() + " " + pText, ex)

@@ -59,5 +59,9 @@ Namespace Biz.Services
         Public Shared Function GetNftTokenService() As Nft.NftTokenService
             Return GetService(Of Nft.NftTokenService)()
         End Function
+
+        Public Shared Function GetTokensExchangeService() As ExchangeService.TokensExchangeServiceClient
+            Return New ExchangeService.TokensExchangeServiceClient
+        End Function
     End Class
 End Namespace

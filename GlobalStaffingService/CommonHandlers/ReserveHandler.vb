@@ -631,7 +631,9 @@ Public Class ReserveHandler
             Dim masterWallet = Await ReservePoolMgr.GetDefaultReserveWallet(p.ID)
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountToConvert)
 
-            Logger.Info("GetAmountToConvertFromMasterWallet", $"poolBalanceCoin: {poolBalanceCoin}, totalAmountRequired: {totalAmountRequired}, amountToConvert: {amountToConvert}, freeAmount: {freeAmount}")
+            Dim pws = poolWallets.Where(Function(x) x.Balance <> 0).ToList()
+            Dim pwsStr = String.Join(Environment.NewLine, pws.Select(Function(x) $"{Environment.NewLine}{vbTab}Id: {x.ID}, Balance: {x.Balance}, Pending: {x.PendingBalance}"))
+            Logger.Info("GetAmountToConvertFromMasterWallet", $"poolBalanceCoin: {poolBalanceCoin}, totalAmountRequired: {totalAmountRequired}, amountToConvert: {amountToConvert}, freeAmount: {freeAmount}{Environment.NewLine}{pwsStr}")
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
                 Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}")
