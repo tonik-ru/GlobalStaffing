@@ -19,6 +19,7 @@ Public Class InvoiceBase
     Public Property invoiceDate As DateTime
     Public Property dueDate As DateTime
     Public Property expirationDate As DateTime
+    Public Property themeURL As String 'to grab theme graphics
 
     Public Function SubTotal() As Decimal
         Return Items.Sum(Function(x) x.Price * x.Qty)

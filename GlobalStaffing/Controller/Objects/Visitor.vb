@@ -757,7 +757,7 @@ Public Class Visitor
 
         Theme.SendEmail(userInfo("email"), subject, body, "")
 
-        Return True
+        Return ""
     End Function
     Public Function ResetPassword(CN As SqlConnection, NewPassword As String, req As LoginInput) As String
         If String.IsNullOrEmpty(NewPassword) Then

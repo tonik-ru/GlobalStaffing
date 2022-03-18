@@ -249,8 +249,6 @@ Public Class NftFeeHandler
                                                                        Dim price As Decimal
                                                                        If x.valueP > 0 Then
                                                                            price = x.totalFiat
-                                                                       ElseIf x.Description.StartsWith("hosting ") Then
-                                                                           price = Math.Ceiling((x.valueF / 24) * 10000D) / 10000D
                                                                        Else
                                                                            price = x.valueF
                                                                        End If

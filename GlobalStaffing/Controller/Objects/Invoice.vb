@@ -88,6 +88,7 @@ Public Class Invoice
         Me.discount = R("discount")
         Me.shipping = R("shipping")
         Me.tax = R("tax")
+        Me.themeURL = R("url")
         Me.items = New List(Of InvoiceItem)
 
         For Each rItem As DataRow In R.GetChildRows("Items")
@@ -115,7 +116,7 @@ Public Class Invoice
                     billerAddress &= ", " & profileAddR("state").ToString & " " & profileAddR("zip").ToString
                 End If
             End If
-            If profileAddR("country").ToString Then
+            If profileAddR("country").ToString <> "" Then
                 billerAddress &= "<br/>" & profileAddR("country").ToString
             End If
         End If
@@ -166,7 +167,7 @@ Public Class Invoice
         ElseIf Output = eRender.None Then
             Throw New gsException("Output not supported")
         Else
-            Dim theme = SessionBasket.CurrentTheme("")
+            Dim theme = SessionBasket.CurrentTheme(themeURL)
             Dim themePath = theme.ThemePath
 
             Dim headerHTML As String = ""
@@ -189,6 +190,8 @@ Public Class Invoice
                     Dim fileName = System.IO.Path.GetTempPath() + Guid.NewGuid().ToString() + ".pdf"
                     IO.File.WriteAllBytes(fileName, raw)
                     Return fileName
+                Case Else
+                    Return Nothing
             End Select
         End If
     End Function
