@@ -672,7 +672,7 @@ Public Class Visitor
             Case 1 'tempPasswordString
                 expireDate = CDate(rawData(0))
                 userID = CInt(rawData(1))
-                username = CInt(rawData(2))
+                username = rawData(2)
                 pass = rawData(3)
                 email = rawData(4)
             Case 2 'resetPassword
