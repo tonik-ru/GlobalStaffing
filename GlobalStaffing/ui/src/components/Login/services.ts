@@ -122,16 +122,10 @@ export const loadState = async (query) => {
         updateStore.value = _LoginInterface;
         updateStore.update();
     } else if (query.indexOf('temp=') > -1) {
-        let passObj = {}
-        passObj["authentication"] = {};
         let tempData = query.split('temp=')[1];
-        passObj["tempData"] = tempData;
-
         loginScreen('login');
         if (tempData) {
             loginState('tempPassLink');
-            let _Login = new Login;
-            await _Login.userLogin(passObj);
         } else {
             loginState('login');
         }
@@ -402,7 +396,7 @@ const LoginMethods = {
         reset: false,
         recover: false,
         tempPassLink: false,
-        tempPassPassSet: false,
+        tempPassConfirm: false,
         enter2fa: false,
         create2fa: false,
         customers: false,
@@ -434,6 +428,10 @@ export const loginState = (state) => {
     });
 };
 
+interface authentication {
+    sms?:string
+}
+
 export class Login {
     user: string;
     pass: string;
@@ -452,6 +450,10 @@ export class Login {
     resetPassEmail: string;
     passResetCode: string;
     user2FACode: string;
+    tempPass: string;
+    authentication: authentication  = {
+        sms:""
+    };
 
     userLogin = async (object?) => {
         const _LoginInterface = get(LoginInterface);
@@ -539,6 +541,14 @@ export class Login {
                 return;
             }
 
+            // TEMP PASS PASSWORD PASSED, NEEDS AUTHENTICATION
+            if (this.tempPass && _LoginInterface.objects.loginObj.authentication && !_LoginInterface.objects.loginObj.authentication.success) {
+                if (_LoginInterface.objects.loginObj.authentication.sms) {
+                    loginState('tempPassConfirm');
+                    return;
+                }
+            }
+
             // LOGIN SUCCESSFUL
             if (_LoginInterface.objects.loginObj.status == 200) {
                 if (window.location.search.indexOf('getKYC') > -1) {
@@ -593,6 +603,22 @@ export class Login {
         await this.userLogin(this.passObj);
         delete this.passObj['twoFA'];
     };
+
+    tempPassSubmitNew = async (confirm) => {
+        let query = window ? window.location.search : undefined;
+        if (!query) return;
+        let tempData = query.split('temp=')[1];
+        let passObj = {};
+        if (!confirm) {
+            passObj["authentication"] = {};
+        } else {
+            passObj["authentication"] = this.authentication;
+        }
+        passObj["tempData"] = tempData;
+        passObj["tempPass"] = this.tempPass;
+        let request = await this.userLogin(passObj);
+        this.authentication.sms = "";
+    }
 
     selectCustomer = async (id) => {
         this.passObj['customerID'] = id;

@@ -377,16 +377,16 @@
 			{/if}
 
 			<!-- TEMP PASSWORD -->
-			{#if $LoginInterface.states.tempPassLink}
+			{#if $LoginInterface.states.tempPassLink || $LoginInterface.states.tempPassConfirm}
 				<div in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }} class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
-					{#if !$LoginInterface.states.tempPassPassSet}
+					{#if !$LoginInterface.states.tempPassConfirm}
 						<div class="w100">
 							<div class="w100 p30 text-center">
 								<h5 class="db text-center mb-0">Set a New Password</h5>
 							</div>
 							<hr class="w100 m0 p0" />
 							<div class="w100 p30">
-								<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.pass} />
+								<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.tempPass} />
 								<Input
 									required
 									label="Confirm Password"
@@ -396,7 +396,7 @@
 									onKeyUp={(e) => {
 										e.key == 'Enter' ? core.submitNewPassword() : undefined;
 									}} />
-								<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
+								<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.tempPassSubmitNew(false)} />
 							</div>
 						</div>
 					{:else}
@@ -406,8 +406,8 @@
 							</div>
 							<hr class="w100 m0 p0" />
 							<div class="w100 p30">
-								<Input required placeholder="SMS Code" type="number" size="xl" className="mb-4" bind:value={core.pass} />
-								<Button text="Confirm New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
+								<Input required placeholder="SMS Code" type="number" size="xl" className="mb-4" bind:value={core.authentication.sms} />
+								<Button text="Confirm New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.tempPassSubmitNew(true)} />
 							</div>
 						</div>
 					{/if}
