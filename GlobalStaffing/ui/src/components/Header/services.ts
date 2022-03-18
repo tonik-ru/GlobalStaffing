@@ -34,16 +34,17 @@ export class Notifications {
     let nObj = {};
     nObj["showNotifications"] = false; // default turn off notifications // added below
 
-    if (userInfo.kycApproved || userInfo.kycSubmitted || storage.getCookie("kycSubmitted")) {
-      nObj["kycNeeded"] = false;
+    if (userInfo.kycApproved || (userInfo.kycSubmitted && !userInfo.kycRejectReasons )|| (storage.getCookie("kycSubmitted") && !userInfo.kycRejectReasons)) {
+        nObj["kycNeeded"] = false;
     } else {
-      nObj["kycNeeded"] = true;
-      nObj["showNotifications"] = true;
+        nObj["kycNeeded"] = true;
+        nObj["kycRejectReasons"] = userInfo.kycRejectReasons;
+        nObj["showNotifications"] = true;
     }
 
     if (getApprovals && getApprovals.length > 0) {
-      nObj["approvals"] = getApprovals;
-      nObj["showNotifications"] = true;
+        nObj["approvals"] = getApprovals;
+        nObj["showNotifications"] = true;
     }
 
 

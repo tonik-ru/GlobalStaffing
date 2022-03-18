@@ -9,348 +9,381 @@
 
 -->
 <script lang="ts">
-    import { accountLocale } from '../../services/utilities/stores';
-    import _ from '../../services/utilities/languages';
-    import { afterUpdate, beforeUpdate, onDestroy, onMount } from 'svelte';
-    import { Regex } from '../../services/utilities/regex';
-    import { Label } from '../../services/elements';
-    import { FormatString } from '../../services/utilities/format';
+	import { accountLocale } from '../../services/utilities/stores';
+	import _ from '../../services/utilities/languages';
+	import { afterUpdate, beforeUpdate, onDestroy, onMount } from 'svelte';
+	import { Regex } from '../../services/utilities/regex';
+	import { Label } from '../../services/elements';
+	import { FormatString } from '../../services/utilities/format';
 
-    /* Element options */
-    let randomN = Math.floor(Math.random() * 10000);
-    export let id = 'bbInput-' + randomN;
-    export let name = 'bbInput-' + randomN;
-    export let type: string = 'text';
-    export let value: any = null;
-    export let valueUnmasked: any = null;
-    export let label = '';
-    export let size: string = 'lg'; //lg // xl // xxl will change the style to big borderless number input style
-    export let className: string = '';
-    export let componentClass: string = '';
-    export let placeholder: string = '';
-    export let format: string = ''; // supported: "currency"
-    export let selectAll = undefined;
-    export let onInput = undefined;
-    export let onKeyPress = undefined;
-    export let onKeyUp = undefined;
-    export let onKeyDown = undefined;
-    export let ref = undefined;
-    export let required = undefined; // checks if exist or "silent" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
-    export let min = undefined; // will be used for min number, min date (for expiration date fields)
-    export let max = undefined; // will be used for max number, max date (for expiration date fields)
-    export let autoFocus = false;
-    export let disableAutocomplete = false;
-    export let disabled = false;
-    export let maxYear: number = 0;
+	/* Element options */
+	let randomN = Math.floor(Math.random() * 10000);
+	export let id = 'bbInput-' + randomN;
+	export let name = 'bbInput-' + randomN;
+	export let type: string = 'text';
+	export let value: any = null;
+	export let valueUnmasked: any = null;
+	export let label = '';
+	export let size: string = 'lg'; //lg // xl // xxl will change the style to big borderless number input style
+	export let className: string = '';
+	export let componentClass: string = '';
+	export let placeholder: string = '';
+	export let format: string = ''; // supported: "currency"
+	export let selectAll = undefined;
+	export let onInput = undefined;
+	export let onKeyPress = undefined;
+	export let onKeyUp = undefined;
+	export let onKeyDown = undefined;
+	export let required = undefined; // checks if exist or "silent" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
+	export let min = undefined; // will be used for min number, min date (for expiration date fields)
+	export let max = undefined; // will be used for max number, max date (for expiration date fields)
+	export let autoFocus = false;
+	export let disableAutocomplete = false;
+	export let disabled = false;
+	export let maxYear: number = 0;
 
-    // export let rejectPattern = undefined;
-    /* End element options */
+	// export let rejectPattern = undefined;
+	/* End element options */
 
-    let error = false;
-    let errorMessage;
-    let prevFormat = '';
+	let ref = undefined;
+	let error = false;
+	let errorMessage;
+	let prevFormat = '';
 
-    if (disabled) required = false;
+	if (disabled) required = false;
 
-    /* SET TYPE */
-    const setType = (node) => {
-        node.type = type;
-        if (type == 'pin') {
-            node.type = 'password';
-        }
-    };
+	let isPasswordConfirmInput = false;
+	let passwordInput = undefined; //password input before/next to password confirm input, used to compare the value if matches
+	/* SET TYPE */
+	const setType = (node) => {
+		node.type = type;
+		if (type == 'pin') {
+			node.type = 'password';
+		}
 
-    // checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
-    let hadErrorState = false;
-    beforeUpdate(() => {
-        if (ref && ref.classList.contains('error')) {
-            hadErrorState = true;
-        }
-    });
-    afterUpdate(() => {
-        // if (value && value != ref.value) value = ref.value;
-        if (hadErrorState) {
-            hadErrorState = errorHandler();
-        }
+		if (type == 'password-confirm') {
+			isPasswordConfirmInput = true;
+			node.type = 'password';
+			type = 'password';
+		}
+	};
 
-        checkFormatDate(false);
-    });
+	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
+	let hadErrorState = false;
+	beforeUpdate(() => {
+		if (ref && ref.classList.contains('error')) {
+			hadErrorState = true;
+		}
+	});
+	afterUpdate(() => {
+		// if (value && value != ref.value) value = ref.value;
+		if (hadErrorState) {
+			hadErrorState = errorHandler();
+		}
 
-    let isDate = false;
-    const checkFormatDate = (importing) => {
-        /* DATE TYPE - IMPORT CALENDAR */
-        if (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
-            isDate = true;
-            type = 'text'; // resets to text because if date type, browser will force its own calendar component
-            if (value && !value.startsWith('000')) {
-                value = new Date(value).toLocaleDateString($accountLocale.locale);
-            } else if (value && value.startsWith('000')) {
-                value = '';
-            }
-            // import('tiny-date-picker/dist/tiny-date-picker').then(res => {
-            //     let tiny = res.default;
-            //     tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
-            // });
+		checkFormatDate(false);
+	});
 
-            if (importing) {
-                import('litepicker').then((res) => {
-                    import('litepicker/dist/plugins/mobilefriendly');
-                    let litepicker = res.default;
+	let isDate = false;
+	const checkFormatDate = (importing) => {
+		/* DATE TYPE - IMPORT CALENDAR */
+		if (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
+			isDate = true;
+			type = 'text'; // resets to text because if date type, browser will force its own calendar component
+			if (value && !value.startsWith('000')) {
+				value = new Date(value).toLocaleDateString($accountLocale.locale);
+			} else if (value && value.startsWith('000')) {
+				value = '';
+			}
+			// import('tiny-date-picker/dist/tiny-date-picker').then(res => {
+			//     let tiny = res.default;
+			//     tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
+			// });
 
-                    let currentYear = new Date().getFullYear();
-                    let _maxYear = currentYear,
-                        _minYear = currentYear;
-                    if (maxYear > 0) {
-                        _maxYear = currentYear + maxYear;
-                    } else if (maxYear < 0) {
-                        _minYear = currentYear + maxYear;
-                    } else {
-                        _minYear = currentYear - 100;
-                        _maxYear = currentYear + 1;
-                    }
+			if (importing) {
+				import('litepicker').then((res) => {
+					import('litepicker/dist/plugins/mobilefriendly');
+					let litepicker = res.default;
 
-                    new litepicker({
-                        element: document.querySelector('#' + id),
-                        format: 'MM/DD/YYYY',
-                        plugins: ['mobilefriendly'],
-                        dropdowns: {
-                            minYear: _minYear,
-                            maxYear: _maxYear,
-                            years: true,
-                            months: true,
-                        },
-                        lang: $accountLocale.locale,
-                        setup: (picker) => {
-                            picker.on('selected', (date) => {
-                                let { dateInstance } = date;
-                                value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
-                            });
-                        },
-                    });
-                });
-            }
-        } else if (type == 'daterange' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
-            isDate = true;
-            type = 'text';
-            if (value && !value.startsWith('000')) {
-                value = new Date(value).toLocaleDateString($accountLocale.locale);
-            } else if (value && value.startsWith('000')) {
-                value = '';
-            }
-        }
-    };
-    checkFormatDate(true);
+					let currentYear = new Date().getFullYear();
+					let _maxYear = currentYear,
+						_minYear = currentYear;
+					if (maxYear > 0) {
+						_maxYear = currentYear + maxYear;
+					} else if (maxYear < 0) {
+						_minYear = currentYear + maxYear;
+					} else {
+						_minYear = currentYear - 100;
+						_maxYear = currentYear + 1;
+					}
 
-    let focusTmr;
-    onMount(async () => {
-        handleFormat();
+					new litepicker({
+						element: document.querySelector('#' + id),
+						format: 'MM/DD/YYYY',
+						plugins: ['mobilefriendly'],
+						dropdowns: {
+							minYear: _minYear,
+							maxYear: _maxYear,
+							years: true,
+							months: true,
+						},
+						lang: $accountLocale.locale,
+						setup: (picker) => {
+							picker.on('selected', (date) => {
+								let { dateInstance } = date;
+								value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
+							});
+						},
+					});
+				});
+			}
+		} else if (type == 'daterange' || (ref && ref.getAttribute('aria-current') == 'date') || isDate) {
+			isDate = true;
+			type = 'text';
+			if (value && !value.startsWith('000')) {
+				value = new Date(value).toLocaleDateString($accountLocale.locale);
+			} else if (value && value.startsWith('000')) {
+				value = '';
+			}
+		}
+	};
+	checkFormatDate(true);
 
-        if (autoFocus && ref) {
-            clearTimeout(focusTmr);
-            focusTmr = setTimeout(() => {
-                if (ref) {
-                    ref.focus({ preventScroll: true });
-                }
-            }, 300);
-        }
-    });
+	let focusTmr;
+	onMount(async () => {
+		handleFormat();
 
-    const handleFormat = async () => {
-        if (format != '') {
-            let t_format = format;
-            if (prevFormat == t_format) return;
-            prevFormat = t_format;
-            await import('../../services/utilities/format').then((res) => {
-                if (t_format == 'currency' || t_format.toLowerCase().startsWith('currency-')) {
-                    if (t_format.toLowerCase() == 'currency') {
-                        if (ref.dataset.imask) {
-                            const event = new CustomEvent('IMASKUpdate', { detail: t_format });
-                            ref.dispatchEvent(event);
-                        } else {
-                            new res.default().Currency(ref);
-                            if (valueUnmasked && !value) {
-                                value = FormatString.Currency(valueUnmasked);
-                            }
-                        }
-                    } else if (t_format.toLowerCase().startsWith('currency-')) {
-                        if (ref.dataset.imask) {
-                            const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format } });
-                            ref.dispatchEvent(event);
-                        } else {
-                            new res.default().Currency(ref, t_format);
-                            if (valueUnmasked && !value) {
-                                value = FormatString.Currency(valueUnmasked, t_format);
-                            }
-                        }
-                    }
-                }
-            });
-        }
-    };
+		if (autoFocus && ref) {
+			clearTimeout(focusTmr);
+			focusTmr = setTimeout(() => {
+				if (ref) {
+					ref.focus({ preventScroll: true });
+				}
+			}, 300);
+		}
 
-    $: if (format != '') {
-        handleFormat();
-    }
+		passwordInput = ref ? ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']")[0] : undefined;
+	});
 
-    onDestroy(() => {
-        //value = "";
-        //if (tinyDatePicker!=null) tinyDatePicker.destroy();
-    });
+	const handleFormat = async () => {
+		if (format != '') {
+			let t_format = format;
+			if (prevFormat == t_format) return;
+			prevFormat = t_format;
+			await import('../../services/utilities/format').then((res) => {
+				if (t_format == 'currency' || t_format.toLowerCase().startsWith('currency-')) {
+					if (t_format.toLowerCase() == 'currency') {
+						if (ref.dataset.imask) {
+							const event = new CustomEvent('IMASKUpdate', { detail: t_format });
+							ref.dispatchEvent(event);
+						} else {
+							new res.default().Currency(ref);
+							if (valueUnmasked && !value) {
+								value = FormatString.Currency(valueUnmasked);
+							}
+						}
+					} else if (t_format.toLowerCase().startsWith('currency-')) {
+						if (ref.dataset.imask) {
+							const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format } });
+							ref.dispatchEvent(event);
+						} else {
+							new res.default().Currency(ref, t_format);
+							if (valueUnmasked && !value) {
+								value = FormatString.Currency(valueUnmasked, t_format);
+							}
+						}
+					}
+				}
+			});
+		}
+	};
 
-    /* HIGHLIGHT ON INPUT FOCUS OPTION */
-    let highlightOnFocus = undefined;
-    if (selectAll != undefined && value != '') {
-        highlightOnFocus = () => {
-            ref.select();
-        };
-    }
+	$: if (format != '') {
+		handleFormat();
+	}
 
-    let fixTmr;
-    let time = 50;
-    let errorOnBlur = undefined;
-    if (required && required != 'silent') {
-        errorOnBlur = () => {
-            if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
-                time = 300;
-            }
-            clearTimeout(fixTmr);
-            fixTmr = setTimeout(() => {
-                errorHandler();
-            }, time);
-        };
-    }
+	onDestroy(() => {
+		//value = "";
+		//if (tinyDatePicker!=null) tinyDatePicker.destroy();
+	});
 
-    const errorHandler = () => {
-        if (!value) {
-            error = true;
-        } else if (type == 'email') {
-            error = !Regex.Email().test(value);
-        } else if (type == 'pin') {
-            error = !Regex.Pin().test(value);
-        } else if (type == 'password') {
-            error = !Regex.Password().test(value);
-            if (error) {
-                errorMessage = _.GetError('strongPassword');
-            }
-        } else if (value && (max || min) && (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate)) {
-            // console.log(value)
-            let vDate = new Date(value).getTime();
-            let mDate = max ? new Date(max).getTime() : new Date(min).getTime();
+	/* HIGHLIGHT ON INPUT FOCUS OPTION */
+	let highlightOnFocus = undefined;
+	if (selectAll != undefined && value != '') {
+		highlightOnFocus = () => {
+			ref.select();
+		};
+	}
 
-            if (max) {
-                error = vDate > mDate ? true : false;
-            } else {
-                error = vDate < mDate ? true : false;
-            }
-        } else {
-            error = false;
-        }
+	let fixTmr;
+	let time = 50;
+	let errorOnBlur = undefined;
+	if (required && required != 'silent') {
+		errorOnBlur = () => {
+			if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
+				time = 300;
+			}
+			clearTimeout(fixTmr);
+			fixTmr = setTimeout(() => {
+				errorHandler();
+			}, time);
+		};
+	}
 
-        return error;
-    };
+	const errorHandler = () => {
+		if (!value) {
+			error = true;
+		} else if (type == 'email') {
+			error = !Regex.Email().test(value);
+		} else if (type == 'pin') {
+			error = !Regex.Pin().test(value);
+		} else if (type == 'password') {
+			if (!isPasswordConfirmInput) {
+				error = !Regex.Password().test(value);
+				if (error) {
+					errorMessage = _.GetError('strongPassword');
+				} else {
+					errorMessage = '';
+				}
+			} else {
+				if (passwordInput && passwordInput.value != value) {
+					error = true;
+					errorMessage = 'Passwords must match';
+				} else {
+					error = false;
+					errorMessage = '';
+				}
+			}
+		} else if (value && (max || min) && (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate)) {
+			// console.log(value)
+			let vDate = new Date(value).getTime();
+			let mDate = max ? new Date(max).getTime() : new Date(min).getTime();
 
-    function formatFix() {
-        clearTimeout(fixTmr);
-        fixTmr = setTimeout(() => {
-            value = ref.value;
-        }, 300);
-    }
+			if (max) {
+				error = vDate > mDate ? true : false;
+			} else {
+				error = vDate < mDate ? true : false;
+			}
+		} else {
+			error = false;
+		}
 
-    let unmaskTmr;
-    const bindUnmasked = () => {
-        clearTimeout(unmaskTmr);
-        unmaskTmr = setTimeout(() => {
-            valueUnmasked = ref.getAttribute('value-nomask');
-        }, 10);
-    };
+		return error;
+	};
 
-    const handleDateInputKeyPress = (node) => {
-        node.stopPropagation();
-        node.preventDefault();
-    };
+	function formatFix() {
+		clearTimeout(fixTmr);
+		fixTmr = setTimeout(() => {
+			value = ref.value;
+		}, 300);
+	}
 
-    const handlePassTyping = () => {
-        clearTimeout(fixTmr);
-        fixTmr = setTimeout(() => {
-            error = !Regex.Password().test(value);
-            if (error) {
-                errorMessage = _.GetError('strongPassword');
-            }
-        }, 300);
-    };
-    const handlePinTyping = () => {
-        clearTimeout(fixTmr);
-        fixTmr = setTimeout(() => {
-            error = !Regex.Pin().test(value);
-            if (error) {
-                errorMessage = 'Pin should be min 4 and max 6 digits of Numbers Only';
-            }
-        }, 300);
-    };
+	let unmaskTmr;
+	const bindUnmasked = () => {
+		clearTimeout(unmaskTmr);
+		unmaskTmr = setTimeout(() => {
+			valueUnmasked = ref.getAttribute('value-nomask');
+		}, 10);
+	};
+
+	const handleDateInputKeyPress = (node) => {
+		node.stopPropagation();
+		node.preventDefault();
+	};
+
+	const handlePassTyping = () => {
+		clearTimeout(fixTmr);
+		fixTmr = setTimeout(() => {
+			if (!isPasswordConfirmInput) {
+				error = !Regex.Password().test(value);
+				if (error) {
+					errorMessage = _.GetError('strongPassword');
+				}
+			} else {
+				if (passwordInput && passwordInput.value != value) {
+					error = true;
+					errorMessage = 'Passwords must match';
+				} else {
+					error = false;
+					errorMessage = '';
+				}
+			}
+		}, 300);
+	};
+	const handlePinTyping = () => {
+		clearTimeout(fixTmr);
+		fixTmr = setTimeout(() => {
+			error = !Regex.Pin().test(value);
+			if (error) {
+				errorMessage = 'Pin should be min 4 and max 6 digits of Numbers Only';
+			}
+		}, 300);
+	};
 </script>
 
 <div class="bbInput {className != '' ? ' ' + className : ''}">
-    {#if label != ''}
-        <Label text={label} />
-    {/if}
-    <!-- bind:this="{ref}" -->
-    <input
-        {id}
-        name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}
-        use:setType
-        on:focus={highlightOnFocus || undefined}
-        on:blur={errorOnBlur || undefined}
-        class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
-        class:error
-        bind:this={ref}
-        bind:value
-        on:input={format != '' && ref != null ? formatFix : undefined}
-        on:input={format == 'currency' && ref ? bindUnmasked : undefined}
-        on:input={type == 'password' && required && required != 'silent' ? handlePassTyping : undefined}
-        on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
-        on:input={onInput || undefined}
-        on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined}
-        on:keypress={onKeyPress || undefined}
-        on:keyup={onKeyUp || undefined}
-        on:keydown={onKeyDown || undefined}
-        disabled={disabled || undefined}
-        {placeholder}
-        aria-disabled={disabled || undefined}
-        aria-current={isDate ? 'date' : undefined}
-        aria-required={required}
-        aria-valuemax={max || undefined}
-        aria-valuemin={max || undefined}
-        autocomplete={disableAutocomplete ? 'off' : undefined}
-        {...$$restProps} />
-    {#if errorMessage && error}
-        <span class="db w100 text-danger fs80">{errorMessage}</span>
-    {/if}
+	{#if label != ''}
+		<Label text={label} />
+	{/if}
+
+	<!-- bind:this="{ref}" -->
+	<input
+		{id}
+		name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}
+		use:setType
+		on:focus={highlightOnFocus || undefined}
+		on:blur={errorOnBlur || undefined}
+		class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
+		class:error
+		bind:this={ref}
+		bind:value
+		on:input={format != '' && ref != null ? formatFix : undefined}
+		on:input={format == 'currency' && ref ? bindUnmasked : undefined}
+		on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' ? handlePassTyping : undefined}
+		on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
+		on:input={onInput || undefined}
+		on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined}
+		on:keypress={onKeyPress || undefined}
+		on:keyup={onKeyUp || undefined}
+		on:keydown={onKeyDown || undefined}
+		disabled={disabled || undefined}
+		{placeholder}
+		aria-disabled={disabled || undefined}
+		aria-current={isDate ? 'date' : undefined}
+		aria-required={required}
+		aria-valuemax={max || undefined}
+		aria-valuemin={max || undefined}
+		autocomplete={disableAutocomplete ? 'off' : undefined}
+		{...$$restProps} />
+	{#if errorMessage && error}
+		<span class="db w100 text-danger fs80">{errorMessage}</span>
+	{/if}
 </div>
 
 <style>
-    :global(.month-item-header > div > select) {
-        padding: 7px 10px !important;
-        border: 1px solid var(--border-color);
-        border-radius: var(--border-radius);
-        cursor: pointer;
-    }
-    :global(.month-item-header > div > select option) {
-        font-size: 13px !important;
-    }
+	:global(.month-item-header > div > select) {
+		padding: 7px 10px !important;
+		border: 1px solid var(--border-color);
+		border-radius: var(--border-radius);
+		cursor: pointer;
+	}
+	:global(.month-item-header > div > select option) {
+		font-size: 13px !important;
+	}
 
-    :global(input.form-control.xxl) {
-        border: none !important;
-        border-bottom: 2px solid var(--border-color) !important;
-        font-size: 33px;
-        line-height: 1.5em;
-        font-weight: 600;
-        text-align: center;
-        border-radius: 0 !important;
-        height: 60px;
-    }
+	:global(input.form-control.xxl) {
+		border: none !important;
+		border-bottom: 2px solid var(--border-color) !important;
+		font-size: 33px;
+		line-height: 1.5em;
+		font-weight: 600;
+		text-align: center;
+		border-radius: 0 !important;
+		height: 60px;
+	}
 
-    :global(input.form-control.xxl::placeholder) {
-        font-weight: 400 !important;
-        color: var(--text-muted-light);
-    }
+	:global(input.form-control.xxl::placeholder) {
+		font-weight: 400 !important;
+		color: var(--text-muted-light);
+	}
 </style>

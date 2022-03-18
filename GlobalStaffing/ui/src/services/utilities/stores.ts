@@ -18,6 +18,7 @@ export const accountInformation = derived(sessionSettings, $sessionSettings => {
         kycLevel: $sessionSettings.kycLevel,
         kycApproved: $sessionSettings.kycApproved,
         kycSubmitted: $sessionSettings.kycSubmitted,
+        kycRejectReasons: $sessionSettings.kycRejectReasons,
         loginStatus: $sessionSettings.loginStatus,
         systemState: $sessionSettings.systemState,
         captchaNeeded: $sessionSettings.captchaNeeded,

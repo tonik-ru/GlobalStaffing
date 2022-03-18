@@ -122,9 +122,15 @@ export const loadState = async (query) => {
         updateStore.value = _LoginInterface;
         updateStore.update();
     } else if (query.indexOf('temp=') > -1) {
-        let tempPass = query.split('temp=')[1];
+        let tempData = query.split('temp=')[1];
         loginScreen('login');
-        loginState('tempPassLink');
+        if (tempData) {
+            loginState('tempPassLink');
+            let _Login = new Login;
+            await _Login.userLogin({tempData});
+        } else {
+            loginState('login');
+        }
     } else if (query.indexOf('getKYC') > -1) {
         let account = get(accountInformation);
         if (account.isLoggedIn) {
@@ -392,6 +398,7 @@ const LoginMethods = {
         reset: false,
         recover: false,
         tempPassLink: false,
+        tempPassPassSet: false,
         enter2fa: false,
         create2fa: false,
         customers: false,

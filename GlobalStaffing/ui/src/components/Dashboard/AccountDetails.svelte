@@ -274,8 +274,8 @@
 										<div in:fly={{ y: -50, duration: 200 }} class="d-flex flex-column w100 gap-2">
 											{#each nft.assets as asset}
 												<div class="nft_asset bg-white ss b-r p-3">
-													<div class="row">
-														<div class="col-4">
+													<div class="row g-2">
+														<div class="col-12 col-md-4">
 															<div class="d-flex flex-row gap-3 align-items-center">
 																<Image src="{src}/content/icons/app/miner.png" />
 																<div class="d-flex flex-column gap-1">
@@ -288,7 +288,7 @@
 															</div>
 														</div>
 
-														<div class="col-8 d-flex align-items-center">
+														<div class="col-12 col-md-8 d-flex align-items-center">
 															<div class="d-flex flex-row gap-3 align-items-center justify-content-between w100">
 																<div class="d-flex flex-row gap-5">
 																	<div class="d-flex flex-column">

@@ -224,7 +224,7 @@
 		// }
 
 		// prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
-        if (currentValue && selectedValue == undefined && !selectedItem) {
+		if (currentValue && selectedValue == undefined && !selectedItem) {
 			selectedValue = currentValue;
 			// console.log("dd current value update");
 		}
@@ -687,7 +687,7 @@
 
 				{#if search && items.length > 5}
 					<div class="p-3">
-						<Search element={id} autoFocus size="" child="gs_cm_item" className="" />
+						<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
 					</div>
 				{/if}
 

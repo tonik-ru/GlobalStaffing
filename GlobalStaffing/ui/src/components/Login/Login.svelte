@@ -9,6 +9,7 @@
 	import { userLogoff, forceuserLogoff, Login, LoginInterface, loginScreen, loginState, loadState, handleInvite } from './services';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
+	import { circOut } from 'svelte/easing';
 	import { ModalCreate } from '../modals/modalHandler';
 
 	const core = new Login();
@@ -86,7 +87,7 @@
 		<div class="loginPage_i maxw100 z2 w100 d-flex flex-column align-items-center justify-content-center">
 			<!-- INVITE ENTRY -->
 			{#if $LoginInterface.screens.invite && $accountInformation.loginStatus == 0}
-				<div in:scale={{ duration: 300, start: 0.8, opacity: 1 }} class="_invite d-flex flex-column align-content-center align-items-center w100 shadow-normal">
+				<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_invite d-flex flex-column align-content-center align-items-center w100 shadow-normal">
 					<div class="bg-white w100 b-r p-4 ss">
 						<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
 						<span class="db w100 fs120 t-6 text-center mb-2">Invitation</span>
@@ -249,7 +250,7 @@
 
 			<!-- SELECT COMPANY -->
 			{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.states.customers}
-				<div in:scale={{ duration: 300, start: 0.8, opacity: 1 }} class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r shadow-normal">
+				<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column align-content-center align-items-center w100 bg-blur b-r shadow-normal">
 					<div class="c_head w100 p20 bg-blur d-flex flex-column align-items-center justify-content-center b-r-t-l b-r-t-r ss z10">
 						<h6 class="mb0">Choose a Customer</h6>
 						<div class="d-flex gap-2 mt-3 w100">
@@ -355,7 +356,7 @@
 			{#if $LoginInterface.states.recover}
 				<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
 					<div class="w100 p30 text-center">
-						<h5 class="db text-center mb-2">Set a New Password</h5>
+						<h5 class="db text-center mb-0">Set a New Password</h5>
 					</div>
 					<hr class="w100 m0 p0" />
 					<div class="w100 p30">
@@ -369,7 +370,7 @@
 							onKeyUp={(e) => {
 								e.key == 'Enter' ? core.submitNewPassword() : undefined;
 							}} />
-						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
+						<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
 					</div>
 				</div>
 				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => loginState('login')} />
@@ -377,24 +378,39 @@
 
 			<!-- TEMP PASSWORD -->
 			{#if $LoginInterface.states.tempPassLink}
-				<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
-					<div class="w100 p30 text-center">
-						<h5 class="db text-center mb-2">Set a New Password</h5>
-					</div>
-					<hr class="w100 m0 p0" />
-					<div class="w100 p30">
-						<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.pass} />
-						<Input
-							required
-							label="Confirm Password"
-							type="password"
-							size="xl"
-							className="mb-4"
-							onKeyUp={(e) => {
-								e.key == 'Enter' ? core.submitNewPassword() : undefined;
-							}} />
-						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
-					</div>
+				<div in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }} class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+					{#if !$LoginInterface.states.tempPassPassSet}
+						<div class="w100">
+							<div class="w100 p30 text-center">
+								<h5 class="db text-center mb-0">Set a New Password</h5>
+							</div>
+							<hr class="w100 m0 p0" />
+							<div class="w100 p30">
+								<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.pass} />
+								<Input
+									required
+									label="Confirm Password"
+									type="password-confirm"
+									size="xl"
+									className="mb-4"
+									onKeyUp={(e) => {
+										e.key == 'Enter' ? core.submitNewPassword() : undefined;
+									}} />
+								<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
+							</div>
+						</div>
+					{:else}
+						<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="w100 text-center">
+							<div class="w100 p30">
+								<h5 class="db text-center mb-0">Confirm SMS Code</h5>
+							</div>
+							<hr class="w100 m0 p0" />
+							<div class="w100 p30">
+								<Input required placeholder="SMS Code" type="number" size="xl" className="mb-4" bind:value={core.pass} />
+								<Button text="Confirm New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
+							</div>
+						</div>
+					{/if}
 				</div>
 				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => loginState('login')} />
 			{/if}
