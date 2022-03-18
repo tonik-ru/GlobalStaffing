@@ -526,7 +526,7 @@ Public Class Visitor
                 Next
 
                 Dim uR As DataRow = DS.Tables("User").Rows(0)
-                User = New User(R, uR, data, DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))
+                User = New User(R, uR, data, DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))).ToList)
 
                 If Val(uR.Item("lastCustomerID").ToString) > 0 Then
                     Dim C = Customers.FirstOrDefault(Function(x) x.ID = Val(uR.Item("lastCustomerID")))
@@ -692,7 +692,7 @@ Public Class Visitor
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@customerID", 0))
             pList.Add(New SqlParameter("@email", email))
-            If pass <> "" Then pList.Add(New SqlParameter("@password", Common.Encrypt(pass)))  'make sure user is found, and password can be changed only once
+            If pass <> "" Then pList.Add(New SqlParameter("@password", pass))  'make sure user is found, and password can be changed only once
 
 
             Dim DT = DB.ExecuteDT(CN, "spGetUser", pList.ToArray)
@@ -809,8 +809,6 @@ Public Class Visitor
             req.pass = NewPassword
 
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", userInfo("email"))})
-            Dim R As DataRow = DT.Rows(0)
 
             Dim subject As String
             Dim body As String

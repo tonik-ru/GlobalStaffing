@@ -2261,7 +2261,7 @@ Public Class restUsers
 
         Dim output As New UserAuthenticationResult With {.success = False, .errors = New List(Of DataItem)}
 
-        If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
+        If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso ActiveUser.SuperUser = False Then
             output.errors.Add(New DataItem() With {.ID = "critical", .Value = "System is paused"})
         ElseIf ActiveCustomer IsNot Nothing AndAlso ActiveCustomer.ActiveStatus <> Customer.eActiveStatus.Active Then
             output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Account is restricted"})
@@ -2295,10 +2295,10 @@ Public Class restUsers
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim DT As DataTable
                 Dim pList = New List(Of SqlParameter)
-                pList.Add(New SqlParameter("@createdBy", SessionBasket.CurrentVisitor.User.ID))
+                pList.Add(New SqlParameter("@createdBy", ActiveUser.ID))
                 pList.Add(New SqlParameter("@typeID", 12))
-                pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                pList.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
+                pList.Add(New SqlParameter("@customerID", ActiveCustomer?.ID))
+                pList.Add(New SqlParameter("@userID", ActiveUser.ID))
                 pList.Add(New SqlParameter("@details", EventName))
                 pList.Add(New SqlParameter("@flag", 1))
                 pList.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
