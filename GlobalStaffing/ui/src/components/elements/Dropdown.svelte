@@ -402,15 +402,12 @@
 			}
 
 			// selectedValue2 Alternative Value
-
-			if (selectedItem && selectedItem[itemValue2Key]) {
+			if (flags && selectedItem && selectedItem['phoneCode']) {
+				selectedValue2 = '+' + selectedItem['phoneCode'];
+			} else if (selectedItem && selectedItem[itemValue2Key]) {
 				selectedValue2 = selectedItem[itemValue2Key];
 			} else {
 				selectedValue2 = undefined;
-			}
-
-			if (flags && selectedItem && selectedItem['phoneCode']) {
-				selectedValue2 = '+' + selectedItem['phoneCode'];
 			}
 			/* Save previous items to compare if different to reset selected value */
 			prevItems = items;
