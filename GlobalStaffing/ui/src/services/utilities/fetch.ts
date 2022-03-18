@@ -268,6 +268,11 @@ const sessionErrorsHandler = (error) => {
             modal.modalOpen = true;
             modal.modalData = error;
             modal.create();
+        } else if (error && error[0] && error[0].ID == 'critical') {
+            modal.modalType = 'Error';
+            modal.modalOpen = true;
+            modal.modalData = error;
+            modal.create();
         }
     }
 };

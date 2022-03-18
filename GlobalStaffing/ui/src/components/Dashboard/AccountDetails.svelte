@@ -304,7 +304,7 @@
 																	</div>
 																</div>
 
-																{#if $MachinesData[i].inactiveMiners.filter((im) => im == asset.minerName).length > 0}
+																{#if $MachinesData[i].inactiveMiners.length > 0 && $MachinesData[i].inactiveMiners.filter((im) => im == asset.minerName).length > 0}
 																	<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
 																		<SvgIcon icon="warning-red" data-tip="Machine is down" />
 																		<Link text="Support" className="fs70" />
