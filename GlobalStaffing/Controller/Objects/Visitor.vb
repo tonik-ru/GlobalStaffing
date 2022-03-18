@@ -692,7 +692,7 @@ Public Class Visitor
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@customerID", 0))
             pList.Add(New SqlParameter("@email", email))
-            If pass <> "" Then pList.Add(New SqlParameter("@email", Common.Encrypt(pass)))  'make sure user is found, and password can be changed only once
+            If pass <> "" Then pList.Add(New SqlParameter("@password", Common.Encrypt(pass)))  'make sure user is found, and password can be changed only once
 
 
             Dim DT = DB.ExecuteDT(CN, "spGetUser", pList.ToArray)
@@ -703,6 +703,8 @@ Public Class Visitor
             output.Add("username", username)
             output.Add("email", email)
             output.Add("emailSecurityCode", R("emailSecurityCode").ToString)
+
+            Return output
         Catch ex As Exception
             Throw New gsException("Request is not available")
         End Try

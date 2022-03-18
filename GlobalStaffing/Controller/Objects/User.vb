@@ -96,7 +96,9 @@ Public Class User
                 .NotificationsChanges = Val(staturR.Item("notificationsChanges"))
             End If
         End With
-        Me.ProfileRestrictions.AddRange(ProfileRestrictions)
+        If ProfileRestrictions IsNot Nothing Then
+            Me.ProfileRestrictions.AddRange(ProfileRestrictions)
+        End If
     End Sub
 
     Public ReadOnly Property NewDeviceUsed As Boolean
