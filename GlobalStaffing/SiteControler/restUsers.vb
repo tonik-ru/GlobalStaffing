@@ -77,7 +77,7 @@ Public Class restUsers
                 Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "welcomeLink", 0, "Welcome", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Skip, Questions:=siteCommon.eAuthenticateRequest.Skip, twoFA:=siteCommon.eAuthenticateRequest.Skip, Pin:=eAuthenticateRequest.Skip, Password:=eAuthenticateRequest.Skip, User:=U)
                 output.authentication = auth
                 If output.authentication.success = False Then
-                    validationError = New DataItem() With {.ID = "critical", .Value = "Authentication needed"}
+                    validationError = New DataItem() With {.ID = "critical", .Value = "Authentication needed or failed"}
                 Else
                     Dim mes As String = V.ResetTempPassword(CN, req)
                     If mes <> "" Then
@@ -304,7 +304,8 @@ Public Class restUsers
                     output.errors.Add(blockError)
                     output.block = True
                 End If
-            Else
+
+            ElseIf validationError.Value <> "Authentication needed or failed" Then
                 output.errors.Add(validationError)
             End If
 
