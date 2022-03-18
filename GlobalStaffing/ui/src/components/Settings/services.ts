@@ -3,7 +3,7 @@ import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
 import { UpdateStore } from '../../services/utilities/stores';
 import { Fullpageloader } from '../../services/loaders';
-import { userLogoff } from '../Login/services';
+import { userLogoff, switchUser } from '../Login/services';
 
 const updateStore = new UpdateStore();
 const SettingsMethods = {
@@ -519,7 +519,7 @@ export class UserSettings {
 
 				// INVALIDATE the login only if user is the current user. id = -1 means current user
 				if (id === '-1') {
-					userLogoff(); // method from login services
+					switchUser(); // method from login services
 				}
 			}
 			_updateStore(_SettingsInterface);
@@ -605,7 +605,7 @@ export class UserSettings {
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
 				// INVALIDATE login, so relogin will ask for Secret Questions again
-				userLogoff();
+				switchUser();
 			}
 			_updateStore(_SettingsInterface);
 		}
