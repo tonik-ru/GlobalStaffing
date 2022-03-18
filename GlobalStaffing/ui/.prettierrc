@@ -1,7 +1,7 @@
 ﻿{
     "tabWidth": 4,
-    "printWidth": 1600,
-    "useTabs": false,
+    "printWidth": 3000,
+    "useTabs": true,
     "bracketSpacing": true,
     "bracketSameLine": true,
     "singleQuote": true,
