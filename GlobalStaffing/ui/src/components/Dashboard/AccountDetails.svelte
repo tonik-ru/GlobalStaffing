@@ -1,6 +1,6 @@
 <script lang="ts">
     import PageEmpty from '../modals/PageEmpty.svelte';
-    import { SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ToggleButton, Charts, Link } from '../../services/elements';
+    import { SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ToggleButton, Charts, Link, ModalHandler } from '../../services/elements';
     import { device, src } from '../../services/utilities/general';
     import { FormatString } from '../../services/utilities/format';
     import { createEventDispatcher, onMount } from 'svelte';
@@ -31,6 +31,7 @@
     let walletAddress = data.address;
     let activityDays = 3;
     let showingMore = false;
+    let modalOpen = false;
     //let activeMachines:any = "--";
 
     onMount(async () => {
@@ -97,16 +98,7 @@
 </script>
 
 {#if open && data}
-    <svelte:component
-        this={PageEmpty}
-        {open}
-        {data}
-        width="850"
-        kind="crystal"
-        centerAlign={data.nfts && data.nfts.length > 0 ? false : true}
-        hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
-        {...$$restProps}
-        on:close={() => dispatch('close')}>
+    <svelte:component this={PageEmpty} {open} {data} width="850" kind="crystal" centerAlign={data.nfts && data.nfts.length > 0 ? false : true} hideContent={data.nfts && data.nfts.length > 0 ? true : undefined} {...$$restProps} on:close={() => dispatch('close')}>
         <div slot="subtitle" class="">
             <div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
                 <div class="d-flex i-vc justify-content-between gap-1 w100">
@@ -136,8 +128,7 @@
                                     {:else if data.coins.length > 1}
                                         <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span>{coins.join(', ')}</span>
                                     {:else}
-                                        <span class="d-flex gap-2 align-items-center"
-                                            ><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCode} size={18} /></span>
+                                        <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCode} size={18} /></span>
                                     {/if}
                                 </span>
                                 <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {networks.join(', ')}</span>
@@ -158,46 +149,34 @@
                 <div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
                     {#if !data.nftStore}
                         {#if data.typeAccount != 'apiconnector'}
-                            <Button
-                                text="Account Activity"
-                                size="md"
-                                className="btn-md-sm"
-                                icon="graph"
-                                kind="default round btn-w1"
-                                onClick={() => accountActivity(data)} />
+                            <Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => accountActivity(data)} />
                         {/if}
                         {#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
                             {#if data.isBB}
-                                <Button
-                                    text="Internal Blockchain"
-                                    size="md"
-                                    className="btn-md-sm"
-                                    icon="cube"
-                                    kind="default round btn-w1"
-                                    onClick={() => window.open(data.blockchainInternalURL, '_blank')} />
+                                <Button text="Internal Blockchain" size="md" className="btn-md-sm" icon="cube" kind="default round btn-w1" onClick={() => window.open(data.blockchainInternalURL, '_blank')} />
                             {/if}
                             {#if data.blockchainExternalURL}
-                                <Button
-                                    text="{data.isBB ? 'External ' : 'View '}Blockchain"
-                                    size="md"
-                                    className="btn-md-sm"
-                                    kind="default round btn-w1"
-                                    icon="cube"
-                                    onClick={() => window.open(data.blockchainExternalURL, '_blank')} />
+                                <Button text="{data.isBB ? 'External ' : 'View '}Blockchain" size="md" className="btn-md-sm" kind="default round btn-w1" icon="cube" onClick={() => window.open(data.blockchainExternalURL, '_blank')} />
                             {/if}
                         {/if}
                         {#if data.typeAccount == 'debitcard'}
-                            <Button
-                                text="Fund Card"
-                                size="md"
-                                className="btn-md-sm"
-                                icon="graph"
-                                kind="default round btn-w1"
-                                onClick={() => window['prepareFundCard'](data.id)} />
+                            <Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => window['prepareFundCard'](data.id)} />
                         {/if}
                     {/if}
                 </div>
             </div>
+
+            {#if data.balanceLastError}
+                <div class="m_balanceError bg-white p-3 shadow-ticket b-r mt-3">
+                    <div class="d-flex flex-row justify-content-between align-items-center mb-3">
+                        <h6 class="m0 p0">Balance Error</h6>
+                        <Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => (modalOpen = true)} />
+                    </div>
+                    <div class="db w100">
+                        {data.balanceLastError}
+                    </div>
+                </div>
+            {/if}
 
             <!-- NFT COLLECTION -->
             {#if data && data.nfts && data.nfts.length > 0}
@@ -246,22 +225,12 @@
                                     <div class="flex-break" />
                                 {/if}
                                 <div class="grid-column align-items-center nft_contract_btn mps-3 mpt-3 p-r z3">
-                                    <Button
-                                        icon="pdf"
-                                        iconSize={20}
-                                        size="xs"
-                                        kind="default"
-                                        className="round nft_c_btn"
-                                        text="Contract"
-                                        onClick={() => window.open(nft.legalAgreementPDF, '_blank')} />
+                                    <Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => window.open(nft.legalAgreementPDF, '_blank')} />
                                 </div>
 
                                 <div class="flex-break" />
 
-                                <div
-                                    class="nft_asset_w {$device.mobile
-                                        ? 'mmt--3'
-                                        : 'bg-default b-r-b-r b-r-b-l bt-lightgrey p-3'}  d-flex flex-column w100 gap-2">
+                                <div class="nft_asset_w {$device.mobile ? 'mmt--3' : 'bg-default b-r-b-r b-r-b-l bt-lightgrey p-3'}  d-flex flex-column w100 gap-2">
                                     {#if $MachinesData[i] == undefined}
                                         <div class="bg-white ss b-r p-3 w100 mb-2">
                                             <div class="row g-3">
@@ -290,19 +259,11 @@
                                                 <div class="row {$device.mobile ? 'g-1' : 'g-3'}" style={$device.mobile ? 'zoom:0.65' : ''}>
                                                     <div class="col col-6 col-md-6">
                                                         <Label text="Active Machines" />
-                                                        <Charts
-                                                            categories={$MachinesData[i].categories}
-                                                            series={$MachinesData[i].activeMinerData}
-                                                            height={210}
-                                                            title="Active Machines" />
+                                                        <Charts categories={$MachinesData[i].categories} series={$MachinesData[i].activeMinerData} height={210} title="Active Machines" />
                                                     </div>
                                                     <div class="col col-6 col-md-6">
                                                         <Label text="Hash Rate" />
-                                                        <Charts
-                                                            categories={$MachinesData[i].categories}
-                                                            series={$MachinesData[i].hashrateData}
-                                                            height={210}
-                                                            title="Hash Rate" />
+                                                        <Charts categories={$MachinesData[i].categories} series={$MachinesData[i].hashrateData} height={210} title="Hash Rate" />
                                                     </div>
                                                 </div>
                                             {/key}
@@ -319,9 +280,9 @@
                                                                 <Image src="{src}/content/icons/app/miner.png" />
                                                                 <div class="d-flex flex-column gap-1">
                                                                     <span class="t-6 fs100 lh-1">{asset.name}</span>
-                                                                    {#if asset.description}
+                                                                    <!-- {#if asset.description}
                                                                         <span class="fs90">{asset.description}</span>
-                                                                    {/if}
+                                                                    {/if} -->
                                                                     <span class="fs90 lh-1 nowrap">{asset.power} kW</span>
                                                                 </div>
                                                             </div>
@@ -344,16 +305,12 @@
                                                                 </div>
 
                                                                 {#if $MachinesData[i].inactiveMiners.filter((im) => im == asset.minerName).length > 0}
-                                                                    <div
-                                                                        class="d-flex flex-column justify-content-center align-items-center"
-                                                                        style="min-width:42px">
+                                                                    <div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
                                                                         <SvgIcon icon="warning-red" data-tip="Machine is down" />
                                                                         <Link text="Support" className="fs70" />
                                                                     </div>
                                                                 {:else}
-                                                                    <div
-                                                                        class="d-flex flex-column justify-content-center align-items-center"
-                                                                        style="min-width:42px">
+                                                                    <div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
                                                                         <SvgIcon icon="check-circle-green" data-tip="Machine is running" />
                                                                     </div>
                                                                 {/if}
@@ -366,14 +323,7 @@
                                     {/if}
 
                                     <div class="mpx-3 mmb-3 w100">
-                                        <Button
-                                            kind="default"
-                                            size="sm"
-                                            className="w100"
-                                            iconAlign="right"
-                                            icon={nfts[i].expand ? 'arrow-up' : 'arrow-down'}
-                                            text={nfts[i].expand ? 'Hide Mining Machines' : 'Show Mining Machines'}
-                                            onClick={() => expandAsset(i)} />
+                                        <Button kind="default" size="sm" className="w100" iconAlign="right" icon={nfts[i].expand ? 'arrow-up' : 'arrow-down'} text={nfts[i].expand ? 'Hide Mining Machines' : 'Show Mining Machines'} onClick={() => expandAsset(i)} />
                                     </div>
                                 </div>
                             </div>
@@ -426,25 +376,14 @@
                                     {#if activities.recent.length > 10 && !showingMore}
                                         <Button text="Show More" size="md" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => (showingMore = true)} />
                                     {:else}
-                                        <Button
-                                            text="View All Transactions"
-                                            size="md"
-                                            icon="graph"
-                                            kind="default round btn-w1 mt-2 dAlignCenter"
-                                            onClick={() => location.replace(`Transactions?w=${data.address}`)} />
+                                        <Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => location.replace(`Transactions?w=${data.address}`)} />
                                     {/if}
                                 </div>
                             {:else}
                                 <h6 class="mb-4">Recent Activity</h6>
                                 <div class="b-r bg-default text-center p-3">
                                     <span class="db text-center t-i mb-2">No Recent Activity</span>
-                                    <Button
-                                        text="View All Transactions"
-                                        size="md"
-                                        className="btn-md-sm"
-                                        icon="graph"
-                                        kind="white round btn-w1"
-                                        onClick={() => location.replace(`Transactions?w=${data.address}`)} />
+                                    <Button text="View All Transactions" size="md" className="btn-md-sm" icon="graph" kind="white round btn-w1" onClick={() => location.replace(`Transactions?w=${data.address}`)} />
                                 </div>
                             {/if}
                         </div>
@@ -462,6 +401,10 @@
     </svelte:component>
 {/if}
 
+{#if modalOpen && data}
+    <ModalHandler type="helpdesk" taskID={1} bind:open={modalOpen} addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError }} />
+{/if}
+
 <style>
     :global(.nft_c_btn svg) {
         width: 14px !important;
@@ -471,8 +414,18 @@
         height: 40px;
     }
 
+    .m_balanceError > div {
+        word-break: break-all;
+        font-size: 10px;
+        max-height: 100px;
+        -webkit-overflow-scrolling: touch !important;
+        overflow: auto;
+    }
+
     /* MOBILE ONLY */
-    /* @media (max-width: 767px) {
-        .nft_contract_btn {position:absolute; top:0; right:0;}
-    } */
+    @media (max-width: 767px) {
+        .m_balanceError > div {
+            max-height: 160px;
+        }
+    }
 </style>

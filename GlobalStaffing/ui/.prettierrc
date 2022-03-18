@@ -1,6 +1,6 @@
 ﻿{
     "tabWidth": 4,
-    "printWidth": 160,
+    "printWidth": 1600,
     "useTabs": false,
     "bracketSpacing": true,
     "bracketSameLine": true,
