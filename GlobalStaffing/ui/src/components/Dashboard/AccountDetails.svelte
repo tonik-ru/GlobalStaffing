@@ -291,7 +291,7 @@
 														</div>
 
 														<div class="col-12 col-md-4 d-flex align-items-center">
-															<div class="d-flex flex-row gap-3 align-items-center justify-content-end w100">
+															<div class="d-flex flex-row gap-4 align-items-center justify-content-end w100">
 																<div class="d-flex flex-row gap-5">
 																	<div class="d-flex flex-column">
 																		<Label text="Power" className="mb-0" />
