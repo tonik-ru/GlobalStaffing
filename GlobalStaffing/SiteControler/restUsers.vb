@@ -70,7 +70,11 @@ Public Class restUsers
 
             If req.tempData <> "" AndAlso req.tempData <> "" Then
                 'user coming in first time with temporary link
-                Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "welcomeLink", 0, "Welcome", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Skip, Questions:=siteCommon.eAuthenticateRequest.Skip, twoFA:=siteCommon.eAuthenticateRequest.Skip, Pin:=eAuthenticateRequest.Skip, Password:=eAuthenticateRequest.Skip)
+
+                Dim userInfo = V.GetUserInfoFromString(CN, 1, req.tempData)
+
+                Dim U As New User(userInfo("email"))
+                Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "welcomeLink", 0, "Welcome", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Skip, Questions:=siteCommon.eAuthenticateRequest.Skip, twoFA:=siteCommon.eAuthenticateRequest.Skip, Pin:=eAuthenticateRequest.Skip, Password:=eAuthenticateRequest.Skip, User:=U)
                 output.authentication = auth
                 If output.authentication.success = False Then
                     validationError = New DataItem() With {.ID = "critical", .Value = "Authentication needed"}
@@ -2251,15 +2255,15 @@ Public Class restUsers
         Skip = 2
     End Enum
 
-    Friend Shared Function AuthenticationNeeded(Request As HttpRequestMessage, req As UserAuthenticationInput, EventName As String, fiatAmount As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As UserAuthenticationResult
-        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+    Friend Shared Function AuthenticationNeeded(Request As HttpRequestMessage, req As UserAuthenticationInput, EventName As String, fiatAmount As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System, Optional User As User = Nothing) As UserAuthenticationResult
+        Dim ActiveUser = If(User IsNot Nothing, User, SessionBasket.CurrentVisitor.User)
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         Dim output As New UserAuthenticationResult With {.success = False, .errors = New List(Of DataItem)}
 
         If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
             output.errors.Add(New DataItem() With {.ID = "critical", .Value = "System is paused"})
-        ElseIf ActiveCustomer.ActiveStatus <> Customer.eActiveStatus.Active Then
+        ElseIf ActiveCustomer IsNot Nothing AndAlso ActiveCustomer.ActiveStatus <> Customer.eActiveStatus.Active Then
             output.errors.Add(New DataItem() With {.ID = "critical", .Value = "Account is restricted"})
         End If
 

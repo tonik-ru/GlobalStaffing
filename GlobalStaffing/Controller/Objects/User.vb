@@ -1,4 +1,5 @@
-﻿Imports VaultClient
+﻿Imports System.Data.SqlClient
+Imports VaultClient
 
 <Serializable()>
 Public Class User
@@ -38,6 +39,65 @@ Public Class User
     Public Property NotificationsChanges As Integer
 
     Public Property SuperUser As Boolean
+
+    Public Sub New()
+    End Sub
+    Public Sub New(staturR As DataRow, uR As DataRow, FingerprintData As Dictionary(Of String, String), ProfileRestrictions As List(Of Integer))
+        PopulateUser(staturR, uR, FingerprintData, ProfileRestrictions)
+    End Sub
+    Public Sub New(emailAddess As String)
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@customerID", 0))
+        pList.Add(New SqlParameter("@email", emailAddess))
+        pList.Add(New SqlParameter("@details", 1))
+
+        Dim DT = DB.ExecuteDT(CN, "spGetUser", pList.ToArray)
+        Dim R = DT.Rows(0)
+
+        PopulateUser(Nothing, R, Nothing, Nothing)
+    End Sub
+
+    Private Sub PopulateUser(staturR As DataRow, uR As DataRow, FingerprintData As Dictionary(Of String, String), ProfileRestrictions As List(Of Integer))
+        With Me
+            .ID = uR.Item("id")
+            .Username = uR.Item("Username").ToString
+            .Password = uR.Item("Password").ToString
+            .Email = uR.Item("emailAddress").ToString
+            .Mobile = uR.Item("phoneMobile").ToString
+            .MobileCountryCode = uR.Item("phoneMobileCountryCode").ToString
+            .EmailVerified = Common.ConvertBoolean(uR.Item("emailAddressVerified"))
+            .MobileVerified = Common.ConvertBoolean(uR.Item("phoneMobileVerified"))
+            .emailSecurityCode = uR.Item("emailSecurityCode").ToString
+            .Pin = uR.Item("pin").ToString
+            .TwoFactorKeyID = uR.Item("twoFactorKeyID").ToString
+            .Fname = uR.Item("fname").ToString
+            .Lname = uR.Item("lname").ToString
+            .ResetPassRequired = Common.ConvertBoolean(uR.Item("passResetRequired"))
+            .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser"))
+            .KYCApproved = If(Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue, True, False)
+            .KYCid = Common.ConvertInteger(uR("kycID"))
+            .KYCBlockReason = uR.Item("KYCBlockReason").ToString
+            .KYCBlockLevel = Common.ConvertInteger(uR.Item("KYCBlockLevel"))
+            .KYCBlockDate = Common.ConvertDate(uR.Item("KYCBlockDate"))
+            .SecretQuestionsID = uR("secretQuestionsID").ToString
+            .ProfileRestrictions = New List(Of Integer)
+            .FingerprintData = FingerprintData
+            If staturR IsNot Nothing Then
+                .DeviceStatus = Val(staturR.Item("deviceStatus"))
+                .LocationStatus = Val(staturR.Item("LocationStatus"))
+                .TimeStatus = Val(staturR.Item("TimeStatus"))
+                .DistanceStatus = Val(staturR.Item("DistanceStatus"))
+                .VpnStatus = Val(staturR.Item("VpnStatus"))
+                .TorStatus = Val(staturR.Item("TorStatus"))
+                .VerificationAttempts = Val(staturR.Item("verificationAttempts"))
+                .SecurityChanges = Val(staturR.Item("securityChanges"))
+                .NotificationsChanges = Val(staturR.Item("notificationsChanges"))
+            End If
+        End With
+        Me.ProfileRestrictions.AddRange(ProfileRestrictions)
+    End Sub
 
     Public ReadOnly Property NewDeviceUsed As Boolean
         Get

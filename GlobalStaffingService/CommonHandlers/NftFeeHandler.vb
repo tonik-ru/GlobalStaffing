@@ -173,9 +173,7 @@ Public Class NftFeeHandler
                                                                             .Description = x.Description,
                                                                             .flatHarvestDriven = x.flatHarvestDriven,
                                                                             .units = count,
-                                                                            .valueF = Math.Ceiling(valueF * 10000D) / 10000D}
-
-                                                                         D.totalFiat = D.valueF
+                                                                            .valueF = Math.Ceiling(valueF / count * 10000D) / 10000D}
                                                                      Else
                                                                          D = New NFTFeeDetail With {
                                                                             .dt = newdt,
@@ -184,10 +182,9 @@ Public Class NftFeeHandler
                                                                             .flatHarvestDriven = x.flatHarvestDriven,
                                                                             .units = If(x.flatHarvestDriven, latestUnits.active, latestUnits.total),
                                                                             .valueF = Math.Ceiling((x.valueF / 24) * 10000D) / 10000D}
-
-                                                                         D.totalFiat = Math.Ceiling(D.valueF * D.units * 10000D) / 10000D
                                                                      End If
 
+                                                                     D.totalFiat = Math.Ceiling(D.valueF * D.units * 10000D) / 10000D
                                                                      D.Description &= " " & D.dt.ToShortDateString & " " & D.hr & "hr"
 
                                                                      Return D
@@ -248,12 +245,22 @@ Public Class NftFeeHandler
 
                                 Dim PrivateInvoice = New GlobalStaffing.Invoice
                                 PrivateInvoice.addressID = Profile.addressID
-                                PrivateInvoice.items = fees.Select(Function(x) New InvoiceItem With {
-                                                    .Item = x.Description,
-                                                    .Qty = Math.Max(x.units, 1),
-                                                    .Description = "",
-                                                    .Price = If(x.valueP > 0, x.totalFiat, x.valueF)
-                                                }).ToList
+                                PrivateInvoice.items = fees.Select(Function(x)
+                                                                       Dim price As Decimal
+                                                                       If x.valueP > 0 Then
+                                                                           price = x.totalFiat
+                                                                       ElseIf x.Description.StartsWith("hosting ") Then
+                                                                           price = Math.Ceiling((x.valueF / 24) * 10000D) / 10000D
+                                                                       Else
+                                                                           price = x.valueF
+                                                                       End If
+                                                                       Return New InvoiceItem With {
+                                                                            .Item = x.Description,
+                                                                            .Qty = Math.Max(x.units, 1),
+                                                                            .Description = "",
+                                                                            .Price = price
+                                                                        }
+                                                                   End Function).ToList
                                 PrivateInvoice.Save(CN, 1, transactionID, customerID)
                             End If
                         End If

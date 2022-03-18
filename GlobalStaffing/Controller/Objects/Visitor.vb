@@ -526,41 +526,7 @@ Public Class Visitor
                 Next
 
                 Dim uR As DataRow = DS.Tables("User").Rows(0)
-                User = New User() With {
-                    .ID = uR.Item("id"),
-                    .Username = uR.Item("Username").ToString,
-                    .Password = uR.Item("Password").ToString,
-                    .Email = uR.Item("emailAddress").ToString,
-                    .Mobile = uR.Item("phoneMobile").ToString,
-                    .MobileCountryCode = uR.Item("phoneMobileCountryCode").ToString,
-                    .EmailVerified = Common.ConvertBoolean(uR.Item("emailAddressVerified")),
-                    .MobileVerified = Common.ConvertBoolean(uR.Item("phoneMobileVerified")),
-                    .emailSecurityCode = uR.Item("emailSecurityCode").ToString,
-                    .Pin = uR.Item("pin").ToString,
-                    .TwoFactorKeyID = uR.Item("twoFactorKeyID").ToString,
-                    .Fname = uR.Item("fname").ToString,
-                    .Lname = uR.Item("lname").ToString,
-                    .ResetPassRequired = Common.ConvertBoolean(uR.Item("passResetRequired")),
-                    .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser")),
-                    .KYCApproved = If(Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue, True, False),
-                    .KYCid = Common.ConvertInteger(uR("kycID")),
-                    .KYCBlockReason = uR.Item("KYCBlockReason").ToString,
-                    .KYCBlockLevel = Common.ConvertInteger(uR.Item("KYCBlockLevel")),
-                    .KYCBlockDate = Common.ConvertDate(uR.Item("KYCBlockDate")),
-                    .SecretQuestionsID = uR("secretQuestionsID").ToString,
-                    .ProfileRestrictions = New List(Of Integer),
-                    .FingerprintData = data,
-                    .DeviceStatus = Val(R.Item("deviceStatus")),
-                    .LocationStatus = Val(R.Item("LocationStatus")),
-                    .TimeStatus = Val(R.Item("TimeStatus")),
-                    .DistanceStatus = Val(R.Item("DistanceStatus")),
-                    .VpnStatus = Val(R.Item("VpnStatus")),
-                    .TorStatus = Val(R.Item("TorStatus")),
-                    .VerificationAttempts = Val(R.Item("verificationAttempts")),
-                    .SecurityChanges = Val(R.Item("securityChanges")),
-                    .NotificationsChanges = Val(R.Item("notificationsChanges"))
-                   }
-                User.ProfileRestrictions.AddRange(DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))
+                User = New User(R, uR, data, DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))
 
                 If Val(uR.Item("lastCustomerID").ToString) > 0 Then
                     Dim C = Customers.FirstOrDefault(Function(x) x.ID = Val(uR.Item("lastCustomerID")))
@@ -687,6 +653,63 @@ Public Class Visitor
         Return output
     End Function
 
+    Public Function GetUserInfoFromString(CN As SqlConnection, ParamType As Integer, Param As String) As Dictionary(Of String, String)
+        Dim rawData As String()
+        Dim R As DataRow
+        Try
+            rawData = Split(Common.Decrypt(HttpUtility.UrlDecode(Param)), ",")
+        Catch ex As Exception
+            Throw New gsException("Request is not available")
+        End Try
+
+        Dim expireDate As DateTime
+        Dim userID As Integer
+        Dim username As String = ""
+        Dim pass As String = ""
+        Dim email As String = ""
+
+        Select Case ParamType
+            Case 1 'tempPasswordString
+                expireDate = CDate(rawData(0))
+                userID = CInt(rawData(1))
+                username = CInt(rawData(2))
+                pass = rawData(3)
+                email = rawData(4)
+            Case 2 'resetPassword
+                expireDate = CDate(rawData(0))
+                userID = CInt(rawData(1))
+                username = rawData(2)
+                email = rawData(3)
+            Case 3
+                Throw New Exception("not supported route")
+        End Select
+
+        If expireDate < Now Then
+            Throw New gsException("Link expired")
+        End If
+
+        Try
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@customerID", 0))
+            pList.Add(New SqlParameter("@email", email))
+            If pass <> "" Then pList.Add(New SqlParameter("@email", Common.Encrypt(pass)))  'make sure user is found, and password can be changed only once
+
+
+            Dim DT = DB.ExecuteDT(CN, "spGetUser", pList.ToArray)
+            R = DT.Rows(0)
+
+            Dim output As New Dictionary(Of String, String)
+            output.Add("userid", userID)
+            output.Add("username", username)
+            output.Add("email", email)
+            output.Add("emailSecurityCode", R("emailSecurityCode").ToString)
+        Catch ex As Exception
+            Throw New gsException("Request is not available")
+        End Try
+
+        Return Nothing
+    End Function
+
     Public Function ResetTempPassword(CN As SqlConnection, req As LoginInput) As String
         If String.IsNullOrEmpty(req.tempPass) Then
             Return LabelMgr.GetText(LabelMgr.eType.Err, "loginPass1")
@@ -694,37 +717,12 @@ Public Class Visitor
             Return LabelMgr.GetText(LabelMgr.eType.Err, "loginPass3")
         End If
 
-        Dim tempData As String()
-         Dim R As DataRow
-        Try
-            tempData = Split(Common.Decrypt(HttpUtility.UrlDecode(req.tempData)), ",")
-        Catch ex As Exception
-            Throw New gsException("Request is not available")
-        End Try
-
-        Dim expireDate = CDate(tempData(0))
-        Dim userID = CInt(tempData(1))
-        Dim username = CInt(tempData(2))
-        Dim pass = tempData(3)
-        Dim email = tempData(4)
-
-        If expireDate < Now Then
-            Throw New gsException("Link expired")
-        End If
-
-        Try
-            'make sure user is found, and password can be changed only once
-            Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", email), New SqlParameter("@email", Common.Encrypt(pass))})
-            R = DT.Rows(0)
-        Catch ex As Exception
-            Throw New gsException("Request is not available")
-        End Try
-
+        Dim userInfo = GetUserInfoFromString(CN, 1, req.tempData)
 
 
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", userID))
-        params.Add(New SqlParameter("@operatorUserID", userID))
+        params.Add(New SqlParameter("@id", userInfo("userid")))
+        params.Add(New SqlParameter("@operatorUserID", userInfo("userid")))
 
         params.Add(New SqlParameter("@customerID", 0))
         params.Add(New SqlParameter("@password", Common.Encrypt(req.tempPass)))
@@ -735,7 +733,7 @@ Public Class Visitor
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-        req.userid = username
+        req.userid = userInfo("username")
         req.pass = req.tempPass
 
         Dim Theme As Theme = SessionBasket.CurrentTheme("")
@@ -752,12 +750,12 @@ Public Class Visitor
                                             <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
                                             </center>
                                         <p></p>
-                                        " & If(R("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R("emailSecurityCode").ToString & "</p>", "")
+                                        " & If(userInfo("emailSecurityCode") <> "", "<p>Email Security Code: " & userInfo("emailSecurityCode") & "</p>", "")
 
 
-        Theme.SendEmail(email, subject, body, "")
+        Theme.SendEmail(userInfo("email"), subject, body, "")
 
-
+        Return True
     End Function
     Public Function ResetPassword(CN As SqlConnection, NewPassword As String, req As LoginInput) As String
         If String.IsNullOrEmpty(NewPassword) Then
@@ -768,34 +766,24 @@ Public Class Visitor
             Return LabelMgr.GetText(LabelMgr.eType.Err, "loginPass3")
         End If
 
-        Dim userData As String() = Nothing
+        Dim userInfo As Dictionary(Of String, String) = Nothing
         Try
             If req IsNot Nothing AndAlso req.passr <> "" Then
-                userData = Split(Common.Decrypt(HttpUtility.UrlDecode(req.passr)), ",")
-            End If
-
-            If CDate(userData(0)) > Now Then
-                Dim id As Integer = userData(1)
-                Dim username As String = userData(2)
-                Dim email As String = userData(3)
-                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@email", email), New SqlParameter("@customerID", 0)})
-                Dim R As DataRow = DT.Rows(0)
-            Else
-                Throw New gsException("Link expired")
+                userInfo = GetUserInfoFromString(CN, 2, req.passr)
             End If
         Catch ex As Exception
             Throw New gsException("Request is not available")
         End Try
 
         Dim params As New List(Of SqlParameter)
-        If userData Is Nothing Then
+        If userInfo Is Nothing Then
             'user sets new password
             params.Add(New SqlParameter("@id", Me.User.ID))
             params.Add(New SqlParameter("@operatorUserID", Me.User.ID))
         Else
             'user reset forgot password through secured link
-            params.Add(New SqlParameter("@id", userData(1)))
-            params.Add(New SqlParameter("@operatorUserID", userData(1)))
+            params.Add(New SqlParameter("@id", userInfo("userid")))
+            params.Add(New SqlParameter("@operatorUserID", userInfo("userid")))
         End If
 
         params.Add(New SqlParameter("@customerID", 0))
@@ -808,19 +796,18 @@ Public Class Visitor
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
 
-        If userData Is Nothing Then
+        If userInfo Is Nothing Then
             'user sets new password
             SessionBasket.CurrentVisitor.User.ResetPassRequired = False
             SessionBasket.CurrentVisitor.IsDirty = True
             SessionBasket.Visitor = SessionBasket.CurrentVisitor
         Else
             'user reset forgot password through secured link
-            req.userid = userData(2)
+            req.userid = userInfo("username")
             req.pass = NewPassword
 
-
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", userData(3))})
+            Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", userInfo("email"))})
             Dim R As DataRow = DT.Rows(0)
 
             Dim subject As String
@@ -834,10 +821,10 @@ Public Class Visitor
                                         <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
                                         </center>
                                     <p></p>
-                                    " & If(R("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R("emailSecurityCode").ToString & "</p>", "")
+                                    " & If(userInfo("emailSecurityCode") <> "", "<p>Email Security Code: " & userInfo("emailSecurityCode") & "</p>", "")
 
 
-            Theme.SendEmail(userData(3), subject, body, "")
+            Theme.SendEmail(userInfo("email"), subject, body, "")
         End If
 
         Return ""

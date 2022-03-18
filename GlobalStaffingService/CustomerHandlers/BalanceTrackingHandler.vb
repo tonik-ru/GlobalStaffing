@@ -276,7 +276,7 @@ Public Class BalanceTrackingHandler
                 End If
 
             Catch ex As Exception
-                errText = ex.ToString()
+                errText = ex.Message
             End Try
 
             Dim pList As New List(Of SqlParameter)
