@@ -275,36 +275,31 @@
 											{#each nft.assets as asset}
 												<div class="nft_asset bg-white ss b-r p-3">
 													<div class="row g-2">
-														<div class="col-12 col-md-4">
-															<div class="d-flex flex-row gap-3 align-items-center">
+														<div class="col-12 col-md-8">
+															<div class="d-flex flex-row gap-4 align-items-center">
 																<Image src="{src}/content/icons/app/miner.png" />
 																<div class="d-flex flex-column gap-1">
 																	<span class="t-6 fs100 lh-1">{asset.name}</span>
 																	<!-- {#if asset.description}
                                                                         <span class="fs90">{asset.description}</span>
                                                                     {/if} -->
-																	<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
+																	<span class="fs90 lh-1 db w100 nowrap">
+																		<span class="text-muted-light ns t-6">S/N: </span>{asset.serialNumber}
+																	</span>
 																</div>
 															</div>
 														</div>
 
-														<div class="col-12 col-md-8 d-flex align-items-center">
-															<div class="d-flex flex-row gap-3 align-items-center justify-content-between w100">
+														<div class="col-12 col-md-4 d-flex align-items-center">
+															<div class="d-flex flex-row gap-3 align-items-center justify-content-end w100">
 																<div class="d-flex flex-row gap-5">
 																	<div class="d-flex flex-column">
-																		<!-- <Label text="Serial Number" className="mb-0 fs80" /> -->
-																		<span class="fs90 lh-1 db w100 nowrap">
-																			<span class="text-muted-light ns t-6">S/N: </span>{asset.serialNumber}
-																		</span>
-																		{#if asset.minerName}
-																			<span class="fs90 lh-1 db w100 nowrap" style="margin-top:4px;">
-																				<span class="text-muted-light ns t-6">M/N: </span>{asset.minerName}
-																			</span>
-																		{/if}
+																		<Label text="Power" className="mb-0" />
+																		<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
 																	</div>
 																</div>
 
-																{#if $MachinesData[i].inactiveMiners.length > 0 && $MachinesData[i].inactiveMiners.filter((im) => im == asset.minerName).length > 0}
+																{#if $MachinesData[i].inactiveMiners && $MachinesData[i].inactiveMiners.length > 0 && $MachinesData[i].inactiveMiners.filter((im) => im == asset.minerName).length > 0}
 																	<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
 																		<SvgIcon icon="warning-red" data-tip="Machine is down" />
 																		<Link text="Support" className="fs70" />
