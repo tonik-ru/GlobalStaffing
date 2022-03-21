@@ -27,7 +27,8 @@ const PaymentsMethods = {
             // {text:"Receiving Amount", value:2, sub: "Exact amount to destination"}
         ]
     },
-    amountFormat: undefined
+    amountFormat: undefined,
+    allowDust : false
   },
   transactionInput: {
     fromAccountID   : undefined,
@@ -213,6 +214,12 @@ export class Payments {
                 _PaymentsInterface.transactionInput.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
                 _PaymentsInterface.transactionInput.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
                 _PaymentsInterface.transactionInput.fromCoin.network = a.coins[0] ? a.coins[0].network : "";
+
+                if (['ETH','BTC'].includes(_PaymentsInterface.transactionInput.fromCoin.coinCode) && !a.isBB) {
+                    _PaymentsInterface.ui.allowDust = true;
+                } else {
+                    _PaymentsInterface.ui.allowDust = false;
+                }
             }
 
             if (type == 2 && _PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == a.id) {
