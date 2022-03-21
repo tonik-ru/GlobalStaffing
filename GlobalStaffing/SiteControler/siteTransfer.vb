@@ -754,7 +754,7 @@ Public Class siteTransfer
                 End If
             End If
 
-            If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse Gurantee OrElse feeType = eFeeType.GlossBased) Then
+            If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse feeType = eFeeType.GlossBased) Then
                 Dim convertedAmount As Decimal
 
 
@@ -827,7 +827,7 @@ Public Class siteTransfer
                     End If
                 End If
             End If
-            If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Receiving OrElse Gurantee) Then
+            If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Receiving) Then
                 If prefill > 0 Then
                     Throw New Exception("use case not supported")
                 End If

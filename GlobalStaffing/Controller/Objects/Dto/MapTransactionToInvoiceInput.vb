@@ -1,5 +1,5 @@
 ﻿Public Class MapTransactionToInvoiceInput
-    Public Property InvoiceId As Integer
-    Public Property TransactionId As Integer
-    Public Property TxId As String
+    Public Property invoiceId As Integer
+    Public Property transactionId As Integer
+    Public Property txId As String
 End Class

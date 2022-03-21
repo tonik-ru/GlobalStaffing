@@ -114,6 +114,7 @@ Public Class NftFeeHandler
                                                                                             .total = x("total"),
                                                                                             .hr = x("hr"),
                                                                                             .inactiveWorkers = If(x("inactive").ToString = "", Nothing, Split(x("inactive").ToString.ToLower, ",").ToList)}).ToList
+                                units.Sort()
 
                                 Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber")}).ToList
 
@@ -147,7 +148,19 @@ Public Class NftFeeHandler
                                                     If latestUnits?.total > 0 Then
                                                         'do nothing . found correct record
                                                     Else
-                                                        Throw New gsException("Active units are not available for calculation of " & newdt.ToShortDateString & " hour: " & countH)
+                                                        Dim startDate = GlobalStaffing.Common.ConvertDate(rNFT("startDate"))
+                                                        startDate = New DateTime(startDate.Year, startDate.Month, startDate.Day)
+
+                                                        If startDate = newdt Then
+                                                            'very first distribution. and units turned on later in a day
+                                                            If units.First(Function(x) x.dt = newdt).hr > hour Then
+                                                                Continue For
+                                                            Else
+                                                                Throw New gsException("Active units are not available for calculation of " & newdt.ToShortDateString & " hour: " & countH)
+                                                            End If
+                                                        Else
+                                                            Throw New gsException("Active units are not available for calculation of " & newdt.ToShortDateString & " hour: " & countH)
+                                                        End If
                                                     End If
                                                 End If
                                             End If
@@ -343,11 +356,27 @@ Public Class NftFeeHandler
     End Function
 
     Private Class unit
+        Implements IComparable(Of unit)
+
         Public Property dt As DateTime
         Public Property hr As Integer
         Public Property active As Integer
         Public Property total As Integer
         Public Property inactiveWorkers As List(Of String)
+
+        Public Function CompareTo(other As unit) As Integer Implements IComparable(Of unit).CompareTo
+            If dt < other.dt Then
+                Return -1
+            ElseIf dt > other.dt Then
+                Return 1
+            ElseIf hr < other.hr Then
+                Return -1
+            ElseIf hr > other.hr Then
+                Return 1
+            Else
+                Return 0
+            End If
+        End Function
     End Class
 
     Private Class asset

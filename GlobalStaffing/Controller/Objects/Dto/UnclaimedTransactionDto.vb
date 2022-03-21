@@ -1,11 +1,11 @@
 ﻿Public Class UnclaimedTransactionDto
-    Public Property MatchPercent As Integer
-    Public Property Id As Integer
-    Public Property TxId As String
-    Public Property CoinCode As String
-    Public Property Network As String
-    Public Property Amount As Decimal
-    Public Property AmountFiat As Decimal
+    Public Property matchPercent As Integer
+    Public Property id As Integer
+    Public Property txId As String
+    Public Property coinCode As String
+    Public Property network As String
+    Public Property amount As Decimal
+    Public Property amountFiat As Decimal
 
     Public Sub New()
 

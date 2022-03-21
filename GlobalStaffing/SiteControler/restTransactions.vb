@@ -825,7 +825,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@toWallet", If(WalletTo IsNot Nothing AndAlso WalletTo.Type = eAccountType.Exchange, "accID:" & WalletTo.ID, req.toAddress)))
             params.Add(New SqlParameter("@toCoinCode", If(WalletTo IsNot Nothing AndAlso WalletTo.Type = eAccountType.Exchange, CoinFrom.CoinCode, CoinTo.CoinCode)))
 
-            If CoinCurrency.isFiat = False AndAlso (req.direction = eTransferDirection.Sending OrElse req.gurantee OrElse req.feeType = eFeeType.GlossBased) Then
+            If CoinCurrency.isFiat = False AndAlso (req.direction = eTransferDirection.Sending OrElse req.feeType = eFeeType.GlossBased) Then
                 Dim convertedAmount As Decimal
 
                 If req.prefill > 0 AndAlso req.prefill < 100 Then
@@ -896,7 +896,7 @@ Public Class restTransactions
                     End If
                 End If
             End If
-            If CoinCurrency.isFiat = False AndAlso (req.direction = eTransferDirection.Receiving OrElse req.gurantee) Then
+            If CoinCurrency.isFiat = False AndAlso (req.direction = eTransferDirection.Receiving) Then
                 If req.prefill > 0 Then
                     Throw New Exception("use case not supported")
                 End If
@@ -1678,12 +1678,12 @@ Public Class restTransactions
         For Each ftx In foundTxs.Transactions
             txs.Add(New UnclaimedTransactionDto With
             {
-                .Amount = ftx.Amount,
-                .AmountFiat = ftx.AmountFiat,
-                .CoinCode = ftx.Asset,
-                .Network = ftx.Network,
-                .TxId = ftx.TxId,
-                .MatchPercent = 70
+                .amount = ftx.Amount,
+                .amountFiat = ftx.AmountFiat,
+                .coinCode = ftx.Asset,
+                .network = ftx.Network,
+                .txId = ftx.TxId,
+                .matchPercent = 70
             })
         Next
 

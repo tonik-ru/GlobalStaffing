@@ -2,6 +2,8 @@
     Public Property type As eNFTHarvestDataType
     Public Property accessKey As String
     Public Property userID As String
+    Public Property apiKey As String
+    Public Property accountName As String
 End Class
 
 Public Enum eNFTHarvestDataType

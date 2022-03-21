@@ -4042,7 +4042,7 @@ Public Class SessionBasket
                         If ID < 0 Then
                             output = New KYC()
                             output.themeURL = SessionBasket.CurrentTheme("").ID
-                            output.activeCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer?.ID
+                            output.activeCustomerID = Common.ConvertInteger(SessionBasket.CurrentVisitor.ActiveCustomer?.ID)
                             output.ID = ID
                             cache.Insert(key, output, New CreatePolicy(60, True), True, False)
                         Else
@@ -4078,7 +4078,7 @@ Public Class SessionBasket
                 Catch ex As Soss.Client.ObjectExistsException
                     output = CType(PollForCachedObj(key), KYC)
                 Catch ex As Exception
-                    Throw New Exception("Error getting KYC", ex)
+                    Throw New Exception("Error getting KYC " & ID, ex)
                 End Try
             End If
 
