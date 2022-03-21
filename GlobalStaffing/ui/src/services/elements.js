@@ -30,7 +30,7 @@ import Progress from './../components/elements/Progress.svelte';
 import Daterange from './../components/elements/Daterange.svelte';
 import BottomSheet from './../components/elements/BottomSheet.svelte';
 import WalletAddress from './../components/elements/WalletAddress.svelte';
-import ModalHandler from '../components/modals/modalHandler.svelte'
+import ModalHandler from '../components/modals/modalHandler.svelte';
 import CustomValidator from './../components/elements/CustomValidator.svelte';
 import Alert from './../components/elements/Alert.svelte';
 import Tip from './../components/elements/Tip.svelte';
@@ -46,47 +46,4 @@ import ChartsMinimal from './../components/elements/ChartsMinimal.svelte';
 // HELPERS
 import Device from './../components/helpers/Device.svelte';
 
-export {
-    Action,
-    Button,
-    Input,
-    Context,
-    Dropdown,
-    DropdownGroup,
-    Modal,
-    TextArea,
-    ToggleButton,
-    Toggle,
-    ToggleSwitch,
-    ToggleGroup,
-    Checkbox,
-    SvgIcon,
-    Link,
-    Table,
-    Tabs,
-    Ticket,
-    Label,
-    Device,
-    DataGrid,
-    Countdown,
-    Search,
-    SearchExpand,
-    Steps,
-    Step,
-    StepsBar,
-    Phone,
-    Wallets,
-    Image,
-    Progress,
-    Daterange,
-    BottomSheet,
-    WalletAddress,
-    ModalHandler,
-    CustomValidator,
-    Alert,
-    Tip,
-    SectionReveal,
-    Charts,
-    ChartsMinimal,
-    ColorCircle
-};
+export { Action, Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, ToggleButton, Toggle, ToggleSwitch, ToggleGroup, Checkbox, SvgIcon, Link, Table, Tabs, Ticket, Label, Device, DataGrid, Countdown, Search, SearchExpand, Steps, Step, StepsBar, Phone, Wallets, Image, Progress, Daterange, BottomSheet, WalletAddress, ModalHandler, CustomValidator, Alert, Tip, SectionReveal, Charts, ChartsMinimal, ColorCircle };

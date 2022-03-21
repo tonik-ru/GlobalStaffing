@@ -1,112 +1,73 @@
 <script lang="ts">
-    import { onDestroy, onMount } from 'svelte';
-    import {
-        SvgIcon,
-        Modal,
-        ToggleButton,
-        Input,
-        Dropdown,
-        SectionReveal,
-        Steps,
-        Step,
-        Tip,
-        Button,
-        ModalHandler,
-        Label,
-    } from '../../services/elements';
-    import { accountInformation, publicTokens } from '../../services/utilities/stores';
-    import { Payments, PaymentsInterface } from './services';
-    import ActivityLoader from '../loaders/ActivityLoader.svelte';
-    import { fly } from 'svelte/transition';
+	import { onDestroy, onMount } from 'svelte';
+	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ModalHandler, Label } from '../../services/elements';
+	import { accountInformation, publicTokens } from '../../services/utilities/stores';
+	import { Payments, PaymentsInterface } from './services';
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import { fly } from 'svelte/transition';
 
-    import Transfer from './Transfer.svelte';
+	import Transfer from './Transfer.svelte';
 
-    export let open = false;
-    // export let data: any = {};
+	export let open = false;
+	// export let data: any = {};
 
-    const payments = new Payments();
+	const payments = new Payments();
 
-    let revealAdvanced = false;
+	let revealAdvanced = false;
 
-    onMount(async () => {
-        //payments.init();
-    });
+	onMount(async () => {
+		//payments.init();
+	});
 
-    onDestroy(async () => {
-        payments.resetWizard();
-    });
+	onDestroy(async () => {
+		payments.resetWizard();
+	});
 </script>
 
-<svelte:component
-    this={Modal}
-    bind:open
-    title=""
-    width="600"
-    kind="crystal"
-    actionText={$PaymentsInterface.ui.wizardActionText}
-    centerAlign={false}
-    validate="wiz_transfer"
-    on:submit={() => payments.navigate()}
-    on:open={() => payments.init()}>
-    <div slot="subtitle" class="mt-2 d-flex w100 flex-column">
-        <div class="d-flex i-vc justify-content-center gap-1">
-            <div class="d-flex i-vc justify-content-center gap-3">
-                <SvgIcon icon="/app/bill-animated" size={80} />
-                <div>
-                    <h5>{$PaymentsInterface.ui.wizardTitle}</h5>
-                </div>
-            </div>
-        </div>
-    </div>
+<svelte:component this={Modal} bind:open title="" width="600" kind="crystal" actionText={$PaymentsInterface.ui.wizardActionText} centerAlign={false} validate="wiz_transfer" on:submit={() => payments.navigate()} on:open={() => payments.init()}>
+	<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
+		<div class="d-flex i-vc justify-content-center gap-1">
+			<div class="d-flex i-vc justify-content-center gap-3">
+				<SvgIcon icon="/app/bill-animated" size={80} />
+				<div>
+					<h5>{$PaymentsInterface.ui.wizardTitle}</h5>
+				</div>
+			</div>
+		</div>
+	</div>
 
-    <div class="d-flex flex-row align-items-center justify-content-between mb-4">
-        {#if $PaymentsInterface.ui.wizardStep > 1}
-            <!-- WIZARD BACK BUTTON-->
-            <div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3">
-                <Button
-                    icon="arrow-left"
-                    kind="link"
-                    size="sm"
-                    text="Back"
-                    onClick={() => payments.navigate(false)} />
-            </div>
-        {/if}
+	<div class="d-flex flex-row align-items-center justify-content-between mb-4">
+		{#if $PaymentsInterface.ui.wizardStep > 1}
+			<!-- WIZARD BACK BUTTON-->
+			<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3">
+				<Button icon="arrow-left" kind="link" size="sm" text="Back" onClick={() => payments.navigate(false)} />
+			</div>
+		{/if}
 
-        <!-- WIZARD STEPS BAR-->
-        <div class="wiz_sbar w100 z2 d-flex flex-row align-items-center justify-content-center">
-            {#if $PaymentsInterface.ui.wizardStep == 1}
-                <ToggleButton
-                    pill
-                    nav
-                    className="AlignCenter"
-                    iconPosition="left"
-                    iconSize={18}
-                    items={$PaymentsInterface.ui.wizardStepsBar.initial}
-                    bind:selectedValue={$PaymentsInterface.ui.wizardType}
-                    on:select={() => payments.handleType()} />
-            {:else if $PaymentsInterface.ui.wizardStep == 2}
-                <ToggleButton
-                    pill
-                    nav
-                    className="AlignCenter"
-                    iconPosition="left"
-                    iconSize={18}
-                    items={$PaymentsInterface.ui.wizardStepsBar.transfer}
-                    bind:selectedValue={$PaymentsInterface.transactionInput.direction}
-                    on:select={() => payments.focusAmountInput()} />
-                <!-- <div class="d-flex flex-column gap-1 align-items-center justify-content-center">
+		<!-- WIZARD STEPS BAR-->
+		<div class="wiz_sbar w100 z2 d-flex flex-row align-items-center justify-content-center">
+			{#if $PaymentsInterface.ui.wizardStep == 1}
+				<ToggleButton pill nav className="AlignCenter" iconPosition="left" iconSize={18} items={$PaymentsInterface.ui.wizardStepsBar.initial} bind:selectedValue={$PaymentsInterface.ui.wizardType} on:select={() => payments.handleType()} />
+			{:else if $PaymentsInterface.ui.wizardStep == 2}
+				<ToggleButton pill nav className="AlignCenter" iconPosition="left" iconSize={18} items={$PaymentsInterface.ui.wizardStepsBar.transfer} bind:selectedValue={$PaymentsInterface.transactionInput.direction} on:select={() => payments.focusAmountInput()} />
+				<!-- <div class="d-flex flex-column gap-1 align-items-center justify-content-center">
                     <h6 class="w100 text-center m0 p0 lh-1">Transfer Amount</h6>
                     <span class="t-6 text-muted lh-1">$x available</span>
                 </div> -->
-            {/if}
-        </div>
-    </div>
+			{:else}
+				<div class="d-flex flex-column gap-1 align-items-center justify-content-center">
+					<h6 class="w100 text-center m0 p0 lh-1">Transfer Estimates</h6>
+					<!-- <span class="t-6 text-muted lh-1">$x available</span> -->
+				</div>
+			{/if}
+		</div>
+	</div>
 
-    {#if $PaymentsInterface.ui.wizardType == 0}
-        <Transfer {PaymentsInterface} {payments} />
-    {/if}
+	{#if $PaymentsInterface.ui.wizardType == 0}
+		<Transfer {PaymentsInterface} {payments} />
+	{/if}
 
-    <!-- <Steps activeStep={$PaymentsInterface.ui.wizardStep}>
+	<!-- <Steps activeStep={$PaymentsInterface.ui.wizardStep}>
 		{#if $PaymentsInterface.ui.wizardType == 0}
 			{#if $PaymentsInterface.ui.wizardStep == 1}
 			{/if}
@@ -115,25 +76,23 @@
 </svelte:component>
 
 {#if $PaymentsInterface.objects.modal.open}
-    <ModalHandler
-        open={$PaymentsInterface.objects.modal.open}
-        type={$PaymentsInterface.objects.modal.type
-            ? $PaymentsInterface.objects.modal.type
-            : 'success'}
-        title={$PaymentsInterface.objects.modal.title}
-        text={$PaymentsInterface.objects.modal.text}
-        singleAction={false}
-        actionText="Create Another"
-        differentiateCloseClick
-        on:submit={() => {
-            payments.resetWizard();
-            payments.init();
-        }}
-        on:clickclose={() => (open = false)} />
+	<ModalHandler
+		open={$PaymentsInterface.objects.modal.open}
+		type={$PaymentsInterface.objects.modal.type ? $PaymentsInterface.objects.modal.type : 'success'}
+		title={$PaymentsInterface.objects.modal.title}
+		text={$PaymentsInterface.objects.modal.text}
+		singleAction={false}
+		actionText="Create Another"
+		differentiateCloseClick
+		on:submit={() => {
+			payments.resetWizard();
+			payments.init();
+		}}
+		on:clickclose={() => (open = false)} />
 {/if}
 
 <style>
-    .wiz_sbar {
-        min-height: 48px;
-    }
+	.wiz_sbar {
+		min-height: 48px;
+	}
 </style>

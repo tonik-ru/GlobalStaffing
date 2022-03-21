@@ -19,7 +19,7 @@
 	{:else if $PaymentsInterface.ui.wizardStep == 2}
 		<div class="col-12">
 			<div class="w100 p-r">
-				<Input id="wiz_amount" size="xxl" autofocus placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency.coinCode}" disableAutocomplete bind:value={$PaymentsInterface.transactionInput.amount} format={$PaymentsInterface.ui.amountFormat} />
+				<Input id="wiz_amount" required="silent" size="xxl" autofocus placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency.coinCode}" disableAutocomplete bind:value={$PaymentsInterface.transactionInput.amount} format={$PaymentsInterface.ui.amountFormat} />
 
 				{#if $PaymentsInterface.objects.availableAssets.length > 1}
 					<Dropdown className="p-a wa wiz_cc_dd ghost" height={58} items={$PaymentsInterface.objects.availableAssets} bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency.coinCode} bind:selectedValue2={$PaymentsInterface.transactionInput.coinCurrency.network} on:select={() => payments.changeCoinCurrency()} />
@@ -27,26 +27,24 @@
 			</div>
 		</div>
 		{#if $PaymentsInterface.transactionInput.direction == 1}
-			<div class="col-12">
+			<div class="col-12 mb-1">
 				<div class="d-flex flex-row gap-1 align-items-center justify-content-center">
 					<Toggle text="25%" size="xs" kind="pill" onClick={() => payments.prefillAmount(25)} />
 					<Toggle text="50%" size="xs" kind="pill" onClick={() => payments.prefillAmount(50)} />
 					<Toggle text="75%" size="xs" kind="pill" onClick={() => payments.prefillAmount(75)} />
-					<Toggle text="100%" size="xs" kind="pill" onClick={() => payments.prefillAmount(100)} />
+					<Toggle text="~100%" size="xs" kind="pill" onClick={() => payments.prefillAmount(100)} />
 					<Toggle text="DUST" size="xs" kind="pill" onClick={() => payments.prefillAmount(-100)} />
 				</div>
 			</div>
 		{/if}
-		<SectionReveal bind:reveal={revealAdvanced}>
-			<div class="row g-2">
-				<div class="col-6">
-					<Dropdown label="Guarantee Rate" />
-				</div>
-				<div class="col-6">
-					<Dropdown label="Transaction Speed" />
-				</div>
+		<div class="row mt-4">
+			<div class="col-6">
+				<ToggleSwitch label="Guarantee Rate" tip="System will guarantee conversion rate during fund exchange regardless of market conditions." />
 			</div>
-		</SectionReveal>
+			<div class="col-6">
+				<ToggleSwitch label="Immediate Transfer" tip="Immediate	as fast as possible (under 2 min). Please note that a faster transaction will require a higher fee." />
+			</div>
+		</div>
 	{/if}
 </div>
 

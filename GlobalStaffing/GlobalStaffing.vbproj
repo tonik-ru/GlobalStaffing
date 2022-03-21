@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1324,8 +1327,7 @@
     <Content Include="ui\public\content\images\modules\missingPayees%402x.png" />
     <Content Include="ui\public\content\images\modules\missingWallet%402x.png" />
     <Content Include="ui\public\content\money.mp3" />
-    <Content Include="Content\pgCSS\login.css" />
-    <Content Include="Content\sumsub.css" />
+    <Content Include="ui\public\css\sumsub.css" />
     <Content Include="Scripts\jquery.qtip.min.map" />
     <Content Include="Scripts\lightgallery\fonts\lg.ttf" />
     <Content Include="Scripts\lightgallery\fonts\lg.woff" />
@@ -2229,6 +2231,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Content\" />
     <Folder Include="ui\ionic\src\utilities\" />
     <Folder Include="ui\public\build\" />
     <Folder Include="ui\src\content\giftcards\" />
