@@ -1,7 +1,7 @@
 
 body { padding-left:20px !important; padding-right:20px !important; min-height:350px;important;  background: none !important; }
 html { important;  background: none !important; }
-section {max-width:100% !important;  background: none !important; border-radius: 5px !important; box-shadow:none !important; }
+section {max-width:100% !important;  background: none !important; border-radius: 5px !important; box-shadow:none !important; padding:0; }
     section.transparent { background:none !important; box-shadow:none !important;}
 .iframe2 { margin:0 !important; padding:0 !important; min-height:353px !important;}
 section.content:last-of-type { margin-bottom:0 !important;}
@@ -9,6 +9,10 @@ section.content:last-of-type { margin-bottom:0 !important;}
 .steps {max-width: 600px !important;margin: 0 auto !important; }
 button {text-transform:none; font-size:14px; color:var(--primary-color);  }
 button.submit, button[type=submit], button.submit:active:not(:disabled), button.submit:hover:not(:disabled):not(.disabled):not(:active), button[type=submit]:active:not(:disabled), button[type=submit]:hover:not(:disabled):not(.disabled):not(:active) {color:var(--action-text-color); background:var(--orange-color);}
+
+input:focus, select:focus, textarea:focus {
+    border-bottom-color: var(--primary-color);
+}
 
 /* STEPS */
 .step.active .title { color:(--primary-color); }
@@ -35,6 +39,7 @@ button.submit, button[type=submit], button.submit:active:not(:disabled), button.
    MOBILE ONLY
    ========================================================================== */
 @media (max-width: 400px) { .iframe2 { position: relative !important; }
+    body { padding-left:0 !important; padding-right:0 !important;}
     .iframe2:before { content: ""; display: block; width: 180px; height: 50px; background: url(/ui/public/contentTheme/1/logo-color.png) center center no-repeat; background-size: contain; position: absolute; top: 20px; left: calc(50% - 90px); image-rendering: -webkit-optimize-contrast; }
     section { padding-top: 80px !important; }
 

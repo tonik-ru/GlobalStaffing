@@ -900,6 +900,10 @@ export class KYC {
                             }, 500)
                         }
 
+                        if (type == 'idCheck.onStepInitiated') {
+                            scrollTo();
+                        }
+
                         let status = '';
                         let reviewResult = undefined;
                         if (typeof type != 'undefined' && type == 'idCheck.applicantStatus') {

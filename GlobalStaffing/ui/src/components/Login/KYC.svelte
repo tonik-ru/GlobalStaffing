@@ -482,10 +482,10 @@
 		height: auto !important;
 		overflow: visible !important;
 	}
-	:global(#sumSubPanel iframe) {
+	/* :global(#sumSubPanel iframe) {
 		margin-bottom: -20px !important;
 		min-height: 200px;
-	}
+	} */
 
 	.kyc_dpc_info {
 		list-style: none;
