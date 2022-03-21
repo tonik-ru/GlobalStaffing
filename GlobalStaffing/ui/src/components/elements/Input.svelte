@@ -178,7 +178,8 @@
 							ref.dispatchEvent(event);
 						} else {
 							new res.default().Currency(ref);
-							if (valueUnmasked && !value) {
+							//if (valueUnmasked && !value) {
+							if (value) {
 								value = FormatString.Currency(valueUnmasked);
 							}
 						}
@@ -188,7 +189,8 @@
 							ref.dispatchEvent(event);
 						} else {
 							new res.default().Currency(ref, t_format);
-							if (valueUnmasked && !value) {
+							//if (valueUnmasked && !value) {
+							if (value) {
 								value = FormatString.Currency(valueUnmasked, t_format);
 							}
 						}
@@ -199,7 +201,9 @@
 	};
 
 	$: if (format != '') {
-		handleFormat();
+		setTimeout(() => {
+			handleFormat();
+		}, 30);
 	}
 
 	onDestroy(() => {

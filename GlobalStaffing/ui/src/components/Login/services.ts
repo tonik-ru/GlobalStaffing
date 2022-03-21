@@ -10,7 +10,7 @@ import { getSessionSettings } from '../../main-shared';
 import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation } from '../../services/utilities/stores';
-import { scrollTo } from '../../services/utilities/general';
+import { scrollTo, removeURLQuery } from '../../services/utilities/general';
 
 let invitationKey = '';
 
@@ -618,6 +618,14 @@ export class Login {
         passObj["tempPass"] = this.tempPass;
         let request = await this.userLogin(passObj);
         this.authentication.sms = "";
+    }
+
+    cancelLogin = () => {
+        let query = window ? window.location.search : undefined;
+        if (query.indexOf('temp=') > -1) {
+            removeURLQuery('temp');
+        }
+        loginState('login');
     }
 
     selectCustomer = async (id) => {

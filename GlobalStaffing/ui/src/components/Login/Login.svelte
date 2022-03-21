@@ -412,7 +412,7 @@
 						</div>
 					{/if}
 				</div>
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => loginState('login')} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 			{/if}
 		</div>
 	{/if}

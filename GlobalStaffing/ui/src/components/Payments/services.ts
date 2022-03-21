@@ -88,7 +88,7 @@ export class Payments {
     prefillAmount = async (prefill) => {
         const _PaymentsInterface = get(PaymentsInterface);
         _PaymentsInterface.transactionInput.prefill = prefill;
-        _PaymentsInterface.transactionInput.amount = undefined;
+        // _PaymentsInterface.transactionInput.amount = "";
         const response = await fetch.POSTJSON("EstimateTransaction", { transaction: _PaymentsInterface.transactionInput });
         if (response.ok) {
             let res = await response.json();
@@ -273,14 +273,15 @@ export class Payments {
 
     changeCoinCurrency = () => {
         const _PaymentsInterface = get(PaymentsInterface);
+        _PaymentsInterface.transactionInput.amount = "";
         _PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
-
+        
         // let coinCurrencyNetwork = "";
         // _PaymentsInterface.transactionInput.coinCurrency.network = coinCurrencyNetwork
-        
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "ui", key: "amountFormat", value: _PaymentsInterface.ui.amountFormat },
+            { object: "transactionInput", key: "amount", value: _PaymentsInterface.transactionInput.amount },
             { object: "transactionInput", key: "coinCurrency", value: _PaymentsInterface.transactionInput.coinCurrency }
         ];
         multiUpdateStore.update();

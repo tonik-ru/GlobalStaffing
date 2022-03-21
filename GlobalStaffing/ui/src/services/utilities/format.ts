@@ -61,7 +61,11 @@ export default class Format {
             if (event.detail.amount) {
                 mask.value = String(event.detail.amount)
             } else {
-                ref.value = mask.unmaskedValue
+                if (ref.value) { // only if amount there, otherwise it was cleared
+                    ref.value = mask.unmaskedValue
+                } else {
+                    mask.value = ""
+                }
             }
             
             setTimeout(() => {
@@ -69,9 +73,6 @@ export default class Format {
                     let maskOptions = imaskCurrencyFormat(ref, currency);
                     mask.updateOptions(maskOptions);
                 }
-                // mask.value = "";
-                // mask.typedValue = "";
-                // mask.updateValue();
             }, 10)
         })
 
