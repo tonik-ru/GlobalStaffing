@@ -10,9 +10,9 @@ BEGIN
        ,@destinationWallet NVARCHAR(64);
 
 	IF EXISTS (SELECT * FROM dbo.transactions tx WHERE tx.externalPrivateInvoiceID = @invoiceId)
-		THROW 50001, 'Invoice already paid', 1;
+		THROW 55001, 'Invoice already paid', 1;
 	IF NOT EXISTS (SELECT * FROM dbo.payoutInvoice p WHERE p.id = @invoiceId)
-		THROW 50001, 'Invoice not found', 1;
+		THROW 55001, 'Invoice not found', 1;
 
 	DECLARE @foundTransactions TABLE (id INTEGER, matchPercent INT);
 
