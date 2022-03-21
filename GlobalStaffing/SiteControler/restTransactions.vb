@@ -6,10 +6,6 @@ Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 
 Public Class restTransactions
-    Private Shared Function GetCN() As SqlConnection
-        Return Biz.DbConnectionFactory.CreateConnection()
-    End Function
-
     Private Shared Function LoadInvoices(id As Integer, publicID As String, Customer As Customer) As List(Of InvoiceV2)
         Dim publicInvoiceID As String = ""
 
@@ -1411,7 +1407,60 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function FindUnclaimedTransactionsForInvoice(Request As HttpRequestMessage, req As FindUnclaimedTransactionsForInvoiceInput) As HttpResponseMessage
+        Dim pl = ParametersList.Create("InvoiceId", req.InvoiceId) _
+            .Add("deviationPercent", 10)
+        Dim txs = DB.ExecuteList(Of UnclaimedTransactionDto)(GetCN(), "spFindUnclaimedTransactionsForInvoice", pl)
+
+        Dim tes = Biz.Services.ServiceFactory.GetTokensExchangeService()
+        Dim foundTxs = tes.FindUnclaimedTransactions(New ExchangeService.FindTransactionsRequest With {.InvoiceId = req.InvoiceId})
+
+        For Each ftx In foundTxs.Transactions
+            txs.Add(New UnclaimedTransactionDto With
+            {
+                .amount = ftx.Amount,
+                .amountFiat = ftx.AmountFiat,
+                .coinCode = ftx.Asset,
+                .network = ftx.Network,
+                .txId = ftx.TxId,
+                .matchPercent = 70
+            })
+        Next
+
+        txs = txs.OrderByDescending(Function(x) x.matchPercent).ToList()
+        Return Request.CreateResponse(txs)
+    End Function
+
+    Public Shared Function MapTransactionToInvoice(Request As HttpRequestMessage, req As MapTransactionToInvoiceInput) As HttpResponseMessage
+        If req.transactionId <= 0 Then
+            Dim tes = Biz.Services.ServiceFactory.GetTokensExchangeService()
+            tes.MapTransactionToInvoice(New ExchangeService.MapTransactionToInvoiceRequest With {.InvoiceId = req.invoiceId, .TxId = req.txId})
+        Else
+            Dim pl = ParametersList.Create("id", req.transactionId) _
+                .Add("externalPrivateInvoiceID", req.invoiceId)
+            DB.ExecuteNonQuery(GetCN(), "spSaveTransaction", pl)
+        End If
+        Return Request.CreateResponse(Net.HttpStatusCode.OK)
+    End Function
+
+    Public Shared Function ConvertAmount(Request As HttpRequestMessage, req As ConvertAmountInput) As HttpResponseMessage
+        Dim amount = Threading.Tasks.Task.Run(Async Function() Await CoinRates.ConvertAmountAsync(req.fromCoinCode, req.toCoinCode, req.fromAmount)).GetAwaiter.GetResult()
+        Dim amountFiat = Threading.Tasks.Task.Run(Async Function() Await CoinRates.ConvertAmountAsync(req.toCoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, amount)).GetAwaiter.GetResult()
+
+        Dim output As New ConvertAmountResult() With {.amountCoin = amount,
+                                                    .amountFiat = amountFiat}
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+
     '----------------------------
+    Private Shared Function GetCN() As SqlConnection
+        Return Biz.DbConnectionFactory.CreateConnection()
+    End Function
+
     Private Shared Function GetTransactionBlockchain(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -1667,39 +1716,5 @@ Public Class restTransactions
         Return res
     End Function
 
-    Public Shared Function FindUnclaimedTransactionsForInvoice(Request As HttpRequestMessage, req As FindUnclaimedTransactionsForInvoiceInput) As HttpResponseMessage
-        Dim pl = ParametersList.Create("InvoiceId", req.InvoiceId) _
-            .Add("deviationPercent", 10)
-        Dim txs = DB.ExecuteList(Of UnclaimedTransactionDto)(GetCN(), "spFindUnclaimedTransactionsForInvoice", pl)
 
-        Dim tes = Biz.Services.ServiceFactory.GetTokensExchangeService()
-        Dim foundTxs = tes.FindUnclaimedTransactions(New ExchangeService.FindTransactionsRequest With {.InvoiceId = req.InvoiceId})
-
-        For Each ftx In foundTxs.Transactions
-            txs.Add(New UnclaimedTransactionDto With
-            {
-                .amount = ftx.Amount,
-                .amountFiat = ftx.AmountFiat,
-                .coinCode = ftx.Asset,
-                .network = ftx.Network,
-                .txId = ftx.TxId,
-                .matchPercent = 70
-            })
-        Next
-
-        txs = txs.OrderByDescending(Function(x) x.MatchPercent).ToList()
-        Return Request.CreateResponse(txs)
-    End Function
-
-    Public Shared Function MapTransactionToInvoice(Request As HttpRequestMessage, req As MapTransactionToInvoiceInput) As HttpResponseMessage
-        If req.TransactionId <= 0 Then
-            Dim tes = Biz.Services.ServiceFactory.GetTokensExchangeService()
-            tes.MapTransactionToInvoice(New ExchangeService.MapTransactionToInvoiceRequest With {.InvoiceId = req.InvoiceId, .TxId = req.TxId})
-        Else
-            Dim pl = ParametersList.Create("id", req.TransactionId) _
-                .Add("externalPrivateInvoiceID", req.InvoiceId)
-            DB.ExecuteNonQuery(GetCN(), "spSaveTransaction", pl)
-        End If
-        Return Request.CreateResponse(Net.HttpStatusCode.OK)
-    End Function
 End Class

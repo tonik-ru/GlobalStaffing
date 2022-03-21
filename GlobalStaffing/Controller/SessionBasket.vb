@@ -4063,7 +4063,7 @@ Public Class SessionBasket
                                     output = New KYC(DS.Tables(0).Rows(0))
                                     If output.themeURL = "" Then
                                         output.themeURL = SessionBasket.CurrentTheme("").ID
-                                        output.activeCustomerID = Val(SessionBasket.CurrentVisitor.ActiveCustomer?.ID)
+                                        output.activeCustomerID = Common.ConvertInteger(SessionBasket.CurrentVisitor.ActiveCustomer?.ID)
                                     End If
                                     cache.Insert(key, output, New CreatePolicy(60, True), True, False)
                                 End If

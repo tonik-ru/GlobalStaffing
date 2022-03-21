@@ -151,7 +151,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "estimatetransaction", "createtransaction"
+                    Case "estimatetransaction", "createtransaction", "convertamount"
                         'pay new
                         If p.IsInRole("AllowTransfer") Then
                             Return True

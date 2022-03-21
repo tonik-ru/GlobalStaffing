@@ -1557,6 +1557,8 @@
     <Compile Include="Controller\Objects\Dto\AvailableNetworksInput.vb" />
     <Compile Include="Controller\Objects\Dto\ChangePasswordInput.vb" />
     <Compile Include="Controller\Objects\Dto\ChangePasswordResult.vb" />
+    <Compile Include="Controller\Objects\Dto\ConvertAmountInput.vb" />
+    <Compile Include="Controller\Objects\Dto\ConvertAmountResult.vb" />
     <Compile Include="Controller\Objects\Dto\Country.vb" />
     <Compile Include="Controller\Objects\Dto\CreateTransactionInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateTransactionResult.vb" />
