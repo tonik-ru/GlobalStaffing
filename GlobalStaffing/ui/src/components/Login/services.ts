@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
-import { UpdateStore } from '../../services/utilities/stores';
+import { UpdateStore, themeID } from '../../services/utilities/stores';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
@@ -863,12 +863,12 @@ export class KYC {
 
     launchWebSdk = (name) => {
         const _KYCInterface = get(KYCInterface);
+        const _themeID = get(themeID);
 
         let accessToken = _KYCInterface.objects.kycData.sumSubToken;
         if (accessToken != '' && accessToken != 'ERROR') {
             // let applicantEmail = "";
             // let applicantPhone = "";
-
             let snsWebSdkInstance = window['snsWebSdk']
                 .Builder(_KYCInterface.objects.kycData.sumSubURL, name)
                 .withAccessToken(accessToken, () => {
@@ -878,21 +878,26 @@ export class KYC {
                 .withConf({
                     lang: 'en',
                     uiConf: {
-                        customCss: LOCATION_ORIGIN + '/Content/sumsub.css',
+                        customCss: LOCATION_ORIGIN + `/ui/public/ContentTheme/${_themeID}/sumsub-theme.css`
                     },
                     onMessage: (type, payload) => {
                         console.log('WebSDK onMessage', type, payload);
 
-                        if (type == 'idCheck.onReady') {
-                            let panel = document.querySelector('#sumSubPanel');
-                            if (panel) panel.classList.remove('loadingBlock');
-                        }
-                        if (type == 'idCheck.onInitialized') {
-                            _KYCInterface.objects.sumsubLoaded = true;
-                            KYCInterface.update((value) => (value = _KYCInterface));
-                            let panel = document.querySelector('#sumSubPanel');
-                            if (panel) panel.classList.add('initialized');
-                            //this.handleIframeScroll();
+                        // if (type == 'idCheck.onReady') {
+                        //     let panel = document.querySelector('#sumSubPanel');
+                        // }
+                        // if (type == 'idCheck.onInitialized') {
+                        //     //this.handleIframeScroll();
+                        // }
+
+                        if (type == 'idCheck.onApplicantLoaded') {
+                           setTimeout(() => {
+                                _KYCInterface.objects.sumsubLoaded = true;
+                                KYCInterface.update((value) => (value = _KYCInterface));
+                                let panel = document.querySelector('#sumSubPanel');
+                                if (panel) panel.classList.remove('loadingBlock');
+                                if (panel) panel.classList.add('initialized');
+                            }, 500)
                         }
 
                         let status = '';

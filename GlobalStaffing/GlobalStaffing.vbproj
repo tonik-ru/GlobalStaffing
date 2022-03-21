@@ -773,8 +773,11 @@
     <Content Include="ui\ionic\src\assets\svelte_ionic_cap.png" />
     <Content Include="ui\public\ContentTheme\1\pdf\header.htm" />
     <Content Include="ui\public\ContentTheme\1\pdf\header.png" />
+    <Content Include="ui\public\ContentTheme\1\sumsub-theme.css" />
+    <Content Include="ui\public\ContentTheme\2\sumsub-theme.css" />
     <Content Include="ui\public\ContentTheme\5\pdf\header.htm" />
     <Content Include="ui\public\ContentTheme\5\pdf\header.png" />
+    <Content Include="ui\public\ContentTheme\5\sumsub-theme.css" />
     <Content Include="ui\public\content\icons\document.svg" />
     <Content Include="ui\public\content\icons\location.svg" />
     <Content Include="ui\public\content\icons\passport.svg" />

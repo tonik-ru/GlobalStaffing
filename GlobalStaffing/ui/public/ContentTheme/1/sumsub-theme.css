@@ -1,0 +1,8 @@
+﻿@import '/ui/public/css/sumsub.css';
+:root {
+    --primary-color: #13171E !important;
+    --orange-color: #1c60d6;
+    --action-text-color:#fff !important;
+    --success-color: #28a745;
+    --light-grey-color:#EEF1F6;
+}

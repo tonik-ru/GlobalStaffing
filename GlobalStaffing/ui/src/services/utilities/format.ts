@@ -167,7 +167,7 @@ const imaskCurrencyFormat = (ref,currency?) => {
 
 export class FormatString {
     static Currency(string, currency?) {
-        if (!string) return;
+        if (string == undefined || string == null) return "";
         const accLocale = get(accountLocale);
         let forcedCurrency = "";
         if (currency) {

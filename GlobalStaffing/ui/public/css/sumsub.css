@@ -1,4 +1,4 @@
-:root { --primary-color: #13171E !important; --orange-color: #1c60d6; --red-color: #1c60d6; }
+
 body { padding-left:20px !important; padding-right:20px !important; min-height:350px;important;  background: none !important; }
 html { important;  background: none !important; }
 section {max-width:100% !important;  background: none !important; border-radius: 5px !important; box-shadow:none !important; }
@@ -7,6 +7,30 @@ section {max-width:100% !important;  background: none !important; border-radius:
 section.content:last-of-type { margin-bottom:0 !important;}
 .sumsub-logo { display:none !important;}
 .steps {max-width: 600px !important;margin: 0 auto !important; }
+button {text-transform:none; font-size:14px; color:var(--primary-color);  }
+button.submit, button[type=submit], button.submit:active:not(:disabled), button.submit:hover:not(:disabled):not(.disabled):not(:active), button[type=submit]:active:not(:disabled), button[type=submit]:hover:not(:disabled):not(.disabled):not(:active) {color:var(--action-text-color); background:var(--orange-color);}
+
+/* STEPS */
+.step.active .title { color:(--primary-color); }
+.step.active .line, .step.success .line, .step.active .bullet:before, .step.active.success .bullet:before {
+    background-color: var(--orange-color);
+}
+
+.loader-overlay .loader div.round-icon {position: relative; background:none;}
+.loader-overlay .loader div.round-icon svg {display:none;}
+.loader-overlay .loader div.round-icon::before { content: ""; font-size: 10px; position: absolute; top: 50%; left: 50%; z-index:100; margin: -40px 0 0 -40px; text-indent: -9999em; width: 80px; height: 80px; display: block; border-top: 2px solid rgba(0, 0, 0, 0.2); border-right: 2px solid rgba(0, 0, 0, 0.2); border-bottom: 2px solid rgba(0, 0, 0, 0.2); border-left: 2px solid #000; border-radius: 100%; -webkit-transform: translateZ(0); -ms-transform: translateZ(0); transform: translateZ(0); -webkit-animation: load8 1.1s infinite linear; animation: load8 1.1s infinite linear; }
+.loader-overlay .loader div.round-icon::after { content: ""; display:block; position:absolute; background:var(--bg-white); opacity:0.7; top:0; left:0; width:100%; height:100%; border-radius: var(--border-radius); z-index:99; }
+
+@-webkit-keyframes load8 {
+    0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+    100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+
+@keyframes load8 {
+    0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+    100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+
 /* ==========================================================================
    MOBILE ONLY
    ========================================================================== */

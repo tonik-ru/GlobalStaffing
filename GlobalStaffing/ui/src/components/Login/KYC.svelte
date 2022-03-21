@@ -475,6 +475,9 @@
 		overflow: hidden !important;
 		transition: all 0.3s ease;
 	}
+	:global(#sumSubPanel.loadingBlock iframe) {
+		opacity: 0;
+	}
 	:global(#sumSubPanel.initialized) {
 		height: auto !important;
 		overflow: visible !important;
