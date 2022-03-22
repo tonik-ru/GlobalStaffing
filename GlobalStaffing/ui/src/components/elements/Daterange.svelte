@@ -2,7 +2,7 @@
     BBA Daterange Picker
     Developer: Kawsar Ahmed
     Example of use:
-        <Daterange isRange={true/false} yearAddition={2} label="From Date" />
+        <Daterange isRange={true/false} maxYear={12} label="From Date" />
 -->
 <script lang="ts">
 	import Litepicker from 'litepicker';
@@ -18,12 +18,21 @@
 	export let componentClass: string = '';
 	export let startDate = null,
 		endDate = null;
-	export let yearAddition: number = 0;
+	export let maxYear: number = 0;
 	export let size: string = 'lg'; //lg
 
 	let ref = null;
 	let currentYear = new Date().getFullYear();
-
+	let _maxYear = currentYear,
+		_minYear = currentYear;
+	if (maxYear > 0) {
+		_maxYear = currentYear + maxYear;
+	} else if (maxYear < 0) {
+		_minYear = currentYear + maxYear;
+	} else {
+		_minYear = currentYear - 100;
+		_maxYear = currentYear + 1;
+	}
 	let _ranges: object = {
 		singleMode: false,
 		numberOfMonths: 2,
@@ -46,8 +55,8 @@
 				plugins: ['mobilefriendly', range],
 				autoApply: true,
 				dropdowns: {
-					minYear: 1970,
-					maxYear: currentYear + yearAddition,
+					minYear: _minYear,
+					maxYear: _maxYear,
 					years: true,
 					months: true,
 				},
