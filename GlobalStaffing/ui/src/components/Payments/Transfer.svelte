@@ -39,9 +39,10 @@
 				<div class="w100 text-center mb-3">
 					<h6>
 						Available: {FormatString.Currency($PaymentsInterface.objects.fromAccount.coins[0].balanceFiat)}
-						{!$PaymentsInterface.objects.fromAccount.coins[0].coinCode.startsWith('USD')
-							? '(' + FormatString.Currency($PaymentsInterface.objects.fromAccount.coins[0].balanceCoin, $PaymentsInterface.objects.fromAccount.coins[0].coinCode) + ')'
-							: ''}
+						{#if !$PaymentsInterface.objects.fromAccount.coins[0].coinCode.startsWith('USD')}
+							<span class="t-4 fs90"
+								>({FormatString.Currency($PaymentsInterface.objects.fromAccount.coins[0].balanceCoin, $PaymentsInterface.objects.fromAccount.coins[0].coinCode)})</span>
+						{/if}
 					</h6>
 				</div>
 			{/if}

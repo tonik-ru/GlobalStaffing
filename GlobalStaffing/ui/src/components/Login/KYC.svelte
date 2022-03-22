@@ -147,12 +147,24 @@
 								<Input required label={_.GetLabel('Mobile Phone')} disabled={$KYCInterface.objects.kycData.mobile} size="lg" bind:value={$KYCInterface.objects.kycDataNew.mobile} />
 							</div>
 							<div class="col-12 col-md-12">
-								<Input required type="email" label={_.GetLabel('Email Address')} disabled={$KYCInterface.objects.kycData.emailAddress} size="lg" bind:value={$KYCInterface.objects.kycDataNew.emailAddress} />
+								<Input
+									required
+									type="email"
+									label={_.GetLabel('Email Address')}
+									disabled={$KYCInterface.objects.kycData.emailAddress}
+									size="lg"
+									bind:value={$KYCInterface.objects.kycDataNew.emailAddress} />
 							</div>
 
 							{#if $KYCInterface.objects.kycData.kycMode == 'user'}
 								<div class="col-12 col-md-12">
-									<Input required type="date" maxYear={-18} label="Date of Birth" disabled={$KYCInterface.objects.kycData.dob && !$KYCInterface.objects.kycData.dob.startsWith('000')} size="lg" bind:value={$KYCInterface.objects.kycDataNew.dob} />
+									<Input
+										required
+										type="date"
+										label="Date of Birth"
+										disabled={$KYCInterface.objects.kycData.dob && !$KYCInterface.objects.kycData.dob.startsWith('000')}
+										size="lg"
+										bind:value={$KYCInterface.objects.kycDataNew.dob} />
 								</div>
 								<!-- <div class="col-12 col-md-12">
                                     <Input label="Occupation" size="lg" disabled={$KYCInterface.objects.kycData.occupation} bind:value={$KYCInterface.objects.kycDataNew.occupation} />
@@ -174,19 +186,49 @@
 							<h6 class="mb-4 mt-5">Account Information</h6>
 							<div class="row g-3">
 								<div class="col-12">
-									<Dropdown required label="Purpose of This Account" placeholder="Choose" items={$KYCInterface.objects.kycLookup.accountPurpose} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.accountPurpose} />
+									<Dropdown
+										required
+										label="Purpose of This Account"
+										placeholder="Choose"
+										items={$KYCInterface.objects.kycLookup.accountPurpose}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.accountPurpose} />
 								</div>
 								<div class="col-12">
-									<Dropdown required label="Expected Monthly Deposits" placeholder="Choose" items={$KYCInterface.objects.kycLookup.monthlyDeposit} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.depositNumber} />
+									<Dropdown
+										required
+										label="Expected Monthly Deposits"
+										placeholder="Choose"
+										items={$KYCInterface.objects.kycLookup.monthlyDeposit}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.depositNumber} />
 								</div>
 								<div class="col-12">
-									<Dropdown required label="Expected Monthly Deposit Volume" placeholder="Choose" items={$KYCInterface.objects.kycLookup.depositVolume} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.depositVolume} />
+									<Dropdown
+										required
+										label="Expected Monthly Deposit Volume"
+										placeholder="Choose"
+										items={$KYCInterface.objects.kycLookup.depositVolume}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.depositVolume} />
 								</div>
 								<div class="col-12">
-									<Dropdown required label="Expected Monthly Withdrawals" placeholder="Choose" items={$KYCInterface.objects.kycLookup.monthlyWithdrawal} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawNumber} />
+									<Dropdown
+										required
+										label="Expected Monthly Withdrawals"
+										placeholder="Choose"
+										items={$KYCInterface.objects.kycLookup.monthlyWithdrawal}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawNumber} />
 								</div>
 								<div class="col-12">
-									<Dropdown required label="Expected Monthly Withdrawal Volume" placeholder="Choose" items={$KYCInterface.objects.kycLookup.withdrawVolume} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawVolume} />
+									<Dropdown
+										required
+										label="Expected Monthly Withdrawal Volume"
+										placeholder="Choose"
+										items={$KYCInterface.objects.kycLookup.withdrawVolume}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.withdrawVolume} />
 								</div>
 							</div>
 
@@ -196,7 +238,13 @@
 									<Input required label="Legal Name" size="lg" bind:value={$KYCInterface.objects.kycDataNew.legalName} />
 								</div>
 								<div class="col-12">
-									<Dropdown required label="Company Type" placeholder="Choose" items={$KYCInterface.objects.kycLookup.companyType} itemsConstructor="text:Value,value:ID" bind:selectedValue={$KYCInterface.objects.kycDataNew.companyType} />
+									<Dropdown
+										required
+										label="Company Type"
+										placeholder="Choose"
+										items={$KYCInterface.objects.kycLookup.companyType}
+										itemsConstructor="text:Value,value:ID"
+										bind:selectedValue={$KYCInterface.objects.kycDataNew.companyType} />
 								</div>
 								<div class="col-12">
 									<Input required label="Tax Identification Number" bind:value={$KYCInterface.objects.kycDataNew.taxID} />
@@ -265,7 +313,14 @@
 							</div>
 
 							<div class="col-12">
-								<Dropdown id="kyc_state" required label={_.GetLabel('State')} search items={states} bind:selectedValue={$KYCInterface.objects.kycDataNew.state} itemsConstructor="text:Value,value:ID" />
+								<Dropdown
+									id="kyc_state"
+									required
+									label={_.GetLabel('State')}
+									search
+									items={states}
+									bind:selectedValue={$KYCInterface.objects.kycDataNew.state}
+									itemsConstructor="text:Value,value:ID" />
 							</div>
 							<div class="col-12">
 								<Input id="kyc_zip" required label={_.GetLabel('Zip')} bind:value={$KYCInterface.objects.kycDataNew.postalCode} />
@@ -312,7 +367,9 @@
 							<h6 class="mb-1 mt-5">Company Formation Documentation</h6>
 							<p class="mb-2">We are looking for the document you were issues when your company was formed in the US.</p>
 
-							<span class="fs80 text-muted mb-3 db w100">E.g. Articles of Incorporation / Articles of Organization / Assumed Name Certificate / Certificate of Good Standing / Other Business Documentation / Trust Agreement / Certificate of Formation</span>
+							<span class="fs80 text-muted mb-3 db w100"
+								>E.g. Articles of Incorporation / Articles of Organization / Assumed Name Certificate / Certificate of Good Standing / Other Business Documentation / Trust Agreement /
+								Certificate of Formation</span>
 
 							<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
 							<div class="row mb-1">
@@ -446,7 +503,11 @@
 {/if} -->
 
 {#if $KYCInterface.objects.modal && $KYCInterface.objects.modal.modalOpen}
-	<ModalHandler bind:open={$KYCInterface.objects.modal.modalOpen} type={$KYCInterface.objects.modal.modalType} data={$KYCInterface.objects.modal.modalData ? $KYCInterface.objects.modal.modalData : undefined} {...$KYCInterface.objects.modal.modalProps ? $KYCInterface.objects.modal.modalProps : undefined} />
+	<ModalHandler
+		bind:open={$KYCInterface.objects.modal.modalOpen}
+		type={$KYCInterface.objects.modal.modalType}
+		data={$KYCInterface.objects.modal.modalData ? $KYCInterface.objects.modal.modalData : undefined}
+		{...$KYCInterface.objects.modal.modalProps ? $KYCInterface.objects.modal.modalProps : undefined} />
 {/if}
 
 <style>
