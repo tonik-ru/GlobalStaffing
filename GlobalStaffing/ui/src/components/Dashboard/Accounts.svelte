@@ -252,8 +252,8 @@
 		openWizard = true;
 	};
 
-	let checkboxEmpty = `${src}/content/icons/checkbox-empty.svg`;
-	let checkboxFull = `${src}/content/icons/checkbox-full.svg`;
+	let checkboxEmptyIcon = `${src}/content/icons/checkbox-empty.svg`;
+	let checkboxFullIcon = `${src}/content/icons/checkbox-full.svg`;
 </script>
 
 {#if openWizard}
@@ -340,7 +340,7 @@
 				<Device type="desktop" />
 
 				<div class="d-flex flex-row bg-white p0 ss br-100">
-					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0" style="--checkbox-empty: url({checkboxEmpty}); --checkbox-full: url({checkboxFull});">
+					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0" style="--checkbox-empty-icon: url({checkboxEmptyIcon}); --checkbox-full-icon: url({checkboxFullIcon});">
 						<span class="gs_cm_title d-flex align-items-center w100">
 							Filters
 							<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={clearAllFilters} />
@@ -707,12 +707,12 @@
 		position: absolute;
 		top: calc(50% - 8px);
 		left: 15px;
-		background: var(--checkbox-empty) center center no-repeat;
+		background: var(--checkbox-empty-icon) center center no-repeat;
 		background-size: 16px;
 		opacity: 0.4;
 	}
 	:global(.dashScope .gs_cm_item.active:before) {
-		background: var(--checkbox-full) center center no-repeat;
+		background: var(--checkbox-full-icon) center center no-repeat;
 		opacity: 0.8;
 	}
 
