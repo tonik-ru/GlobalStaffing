@@ -44,8 +44,10 @@ namespace Tron.Api
             var oa = AddressUtils.ConvertAddressTo42(address);
             var req = new RestRequest($"/wallet/triggerconstantcontract", Method.POST);
             var r = await ExecuteRequest<TriggerConstantContractResult>(req, new { owner_address = oa, contract_address = ca, function_selector = "balanceOf(address)", parameter = a }).ConfigureAwait(false);
+            //TODO! fix this. investigate, why we may get r.result.result==false for wallet with funds, but on stuck node
             if (!r.result.result)
-                return 0;
+                throw new ApplicationException("Unknown wallet");
+                //return 0;
             var bytes = Utils.FromHexToByteArray(r.constant_result[0]);
             var bi = new BigInteger(bytes);
             return bi.LongValue;
