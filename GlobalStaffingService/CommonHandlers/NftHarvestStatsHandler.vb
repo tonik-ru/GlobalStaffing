@@ -87,8 +87,6 @@ Public Class NftHarvestStatsHandler
                             Dim formatSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
                             Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(datapoints, formatSettings)
 
-
-
                             Dim pList = ParametersList.Create("nftID", R("id")) _
                                 .Add("total", totalUnits) _
                                 .Add("active", activeUnits) _

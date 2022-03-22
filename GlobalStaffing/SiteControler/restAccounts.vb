@@ -778,7 +778,7 @@ Public Class restAccounts
     End Function
 
     Public Shared Function GetNFTStats(Request As HttpRequestMessage, req As GetNFTStatsInput) As HttpResponseMessage
-        Dim output As New GetNFTStatsResult With {.categories = New List(Of String), .activeMinerData = New List(Of Integer), .hashrateData = New List(Of Decimal)}
+        Dim output As New GetNFTStatsResult With {.categories = New List(Of String), .activeMinerData = New List(Of Decimal), .hashrateData = New List(Of Decimal)}
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim pList = New List(Of SqlParameter)
