@@ -8,7 +8,7 @@
 
     Public Sub New(C As CryptoCoin)
         CoinCode = C.CoinCode
-        Decimals = C.Decimals
-        Network = C.Network
+        decimals = Math.Max(8, C.Decimals)
+        network = C.Network
     End Sub
 End Class

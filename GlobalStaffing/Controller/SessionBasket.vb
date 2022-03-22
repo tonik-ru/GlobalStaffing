@@ -642,7 +642,7 @@ Public Class SessionBasket
                             End Using
                         End If
 
-                        cache.Insert(key, DS, New CreatePolicy(720, True), True, False)
+                        cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
 
                     Catch ex As Exception
                         Throw New Exception("Populate Cache Error", ex)
