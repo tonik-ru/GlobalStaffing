@@ -78,7 +78,7 @@ namespace Tron.Api
         public async Task<TxLogInfo> GetTransactionDetails(string txId)
         {
             var r1 = await apiClient.GetTransactionById(txId).ConfigureAwait(false);
-            if (r1 == null)
+            if (r1?.raw_data == null)
                 return null;
 
             var ti = await apiClient.GetTransactionInfoById(txId).ConfigureAwait(false);
