@@ -29,7 +29,7 @@
 
 			<div class="mb-3 input-group">
 				<div class="p-r">
-					<Phone bind:phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode} bind:phoneNumber={$SettingsInterface.data.loggedUser.mobile} label={_.GetLabel('Mobile Phone')} required disabled />
+					<Phone phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode} phoneNumber={$SettingsInterface.data.loggedUser.mobile} label={_.GetLabel('Mobile Phone')} required disabled />
 				</div>
 			</div>
 
