@@ -754,6 +754,20 @@ Public Class restUsers
 
         Return output
     End Function
+    Public Shared Function GetNFTDocument(Request As HttpRequestMessage, req As GetNFTDocumentInput) As HttpResponseMessage
+        Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(X) X.id = req.id)
+
+        If req.type = eNFTDocumentType.LegalContract Then
+            Dim filename As String = ConfigurationManager.AppSettings.Item("nftContract") & NFT.name & "." & NFT.id & ".pdf"
+            Dim content = IO.File.ReadAllText(filename)
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(content)
+            Return res
+        Else
+            Throw New gsException("invalid request")
+        End If
+    End Function
 
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
         Try
@@ -1032,7 +1046,7 @@ Public Class restUsers
 
 
             'save legal document
-            Dim attachmentPath As String = "C:\nftContract\"
+            Dim attachmentPath As String = ConfigurationManager.AppSettings.Item("nftContract")
             If Not IO.Directory.Exists(attachmentPath) Then
                 IO.Directory.CreateDirectory(attachmentPath)
             End If

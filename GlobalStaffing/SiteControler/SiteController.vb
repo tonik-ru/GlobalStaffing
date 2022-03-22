@@ -1000,6 +1000,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetNFTDocument(<FromBody> req As GetNFTDocumentInput) As HttpResponseMessage
+        Return restUsers.GetNFTDocument(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function mintNFT(<FromBody> req As MintNFTInput) As HttpResponseMessage
         'Throw New Exception("not available through json")
         restUsers.MintNFT(req)
