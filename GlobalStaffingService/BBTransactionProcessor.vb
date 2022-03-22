@@ -425,12 +425,7 @@ Public Class BBTransactionProcessor
                                     pList.Add(New SqlParameter("@parentTransactionID", T.id))
 
                                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                                    Try
-                                        Await AccountingBurnCoin(CInt(DT.Rows(0)("id"))).ConfigureAwait(False)
-                                    Catch ex As Exception
-                                        Logger.Info("Accounting on BB", ex.ToString())
-                                    End Try
-
+                                    Await AccountingBurnCoin(CInt(DT.Rows(0)("id"))).ConfigureAwait(False)
 
                                     pList.Clear()
                                     pList.Add(New SqlParameter("@id", T.id))

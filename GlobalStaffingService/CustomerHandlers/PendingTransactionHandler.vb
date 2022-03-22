@@ -988,11 +988,8 @@ Public Class PendingTransactionHandler
                                 pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                                 pList.Add(New SqlParameter("@sendTxDate", Now))
 
-                                Try
-                                    Await AccountingStep1(T, fromCoin, Wfrom).ConfigureAwait(False)
-                                Catch ex As Exception
-                                    Logger.Info("Accounting on step1", ex.ToString())
-                                End Try
+                                Await AccountingStep1(T, fromCoin, Wfrom).ConfigureAwait(False)
+
                                 newConfirmStatus = eTransactionStatus.Processing
                             End If
                             'Send coins to destination wallet
@@ -3178,7 +3175,7 @@ Public Class PendingTransactionHandler
                                 Try
                                     Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, Wto).ConfigureAwait(False)
                                 Catch ex As Exception
-                                    Logger.Info("Accounting on minting in Step8", ex.ToString())
+                                    Logger.Info($"Accounting on minting in Step8. T.id: {T.id}", ex.ToString())
                                 End Try
                             End If
                             newConfirmStatus = eTransactionStatus.Complete
@@ -3238,11 +3235,7 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                             Dim filedGasAmount = result.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
-                            Try
-                                Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
-                            Catch ex As Exception
-                                Logger.Info("Accounting on Step8", ex.ToString())
-                            End Try
+                            Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
                             Try
                                 GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
                             Catch ex As Exception
@@ -3294,7 +3287,7 @@ Public Class PendingTransactionHandler
                                 Try
                                     Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, Wto).ConfigureAwait(False)
                                 Catch ex As Exception
-                                    Logger.Info("Accounting on minting in Step8", ex.ToString())
+                                    Logger.Info($"Accounting on minting in Step8. T.id: {T.id}", ex.ToString())
                                 End Try
                             End If
                         End If
@@ -3330,11 +3323,8 @@ Public Class PendingTransactionHandler
                         Await InsertTransactionFeeDetailsAsync(feeId, T.id, T.fromAmountFiat, result.Fees, Direction).ConfigureAwait(False)
 
                         Dim filedGasAmount = result.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
-                        Try
-                            Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
-                        Catch ex As Exception
-                            Logger.Info("Accounting on Step8", ex.ToString())
-                        End Try
+                        Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
+
                         'Try
                         '    GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
                         'Catch ex As Exception
@@ -3804,7 +3794,7 @@ Public Class PendingTransactionHandler
         Try
             Await AccountingStep1Imp(T, coin, Wfrom)
         Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
+            Logger.Info($"Accounting. T.id: {T.id}", ex.ToString())
         End Try
     End Function
 
@@ -3839,7 +3829,7 @@ Public Class PendingTransactionHandler
         Try
             Await AccountingStep4Imp(T, coin, Wfrom, feeAmount)
         Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
+            Logger.Info($"Accounting. T.id: {T.id}", ex.ToString())
         End Try
     End Function
 
@@ -4017,7 +4007,7 @@ Public Class PendingTransactionHandler
         Try
             Await AccountingStep6Imp(T, fromCoin, toCoin, Wfrom, depositAddress)
         Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
+            Logger.Info($"Accounting. T.id: {T.id}", ex.ToString())
         End Try
     End Function
 
@@ -4127,7 +4117,7 @@ Public Class PendingTransactionHandler
         Try
             Await AccountingStep7Imp(T, coin, Wfrom, td)
         Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
+            Logger.Info($"Accounting. T.id: {T.id}", ex.ToString())
         End Try
     End Function
 
@@ -4291,7 +4281,7 @@ Public Class PendingTransactionHandler
         Try
             Await AccountingStep8Imp(T, fromCoin, toCoin, Wfrom, realFee, feeAmount, Wto)
         Catch ex As Exception
-            Logger.Info("Accounting", ex.ToString())
+            Logger.Info($"Accounting. T.id: {T.id}", ex.ToString())
         End Try
     End Function
 
