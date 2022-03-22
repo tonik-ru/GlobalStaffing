@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Dashboard from '../../../src/components/Dashboard/Dashboard.svelte';
+	import { goto } from '@roxi/routify';
+
+	$goto('/wallets');
 </script>
-<div class="container page_main clearfix">
-  <Dashboard />
-</div>
+
 <style>
 </style>
