@@ -386,6 +386,13 @@ Public Class PendingTransactionHandler
         If detail IsNot Nothing Then
             If detail.txID <> "" Then
                 te = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, detail.txID).ConfigureAwait(False)
+                If te Is Nothing AndAlso coin.isTronBlockchain Then
+                    If detail.dt.AddMinutes(2) > Now Then
+                        Throw New Exception("Tron blockchain is not ready")
+                    Else
+                        Return New TransferEvent(New Exception("Tron blockchain is not ready"))
+                    End If
+                End If
             End If
 
             If te Is Nothing Then
