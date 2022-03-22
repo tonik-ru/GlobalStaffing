@@ -3,7 +3,7 @@
 	import { SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ToggleButton, Charts, Link, ModalHandler } from '../../services/elements';
 	import { device, src } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
-	import { createEventDispatcher, onMount } from 'svelte';
+	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import QR from '../Invoices/QR.svelte';
 	import { Transactions, accountActivity, MachinesData } from './services';
 	import NFTType from './NFTType.svelte';
@@ -40,19 +40,11 @@
 		}
 	});
 
-	// let machineStats;
-	// let machineStatsProcessing = false;
-	// onMount(async ()=> {
-	//     if (nfts.length > 0) {
-	//         machineStatsProcessing = true;
-	//         machineStats = await core.machineStats(data.appID);
-	//         if (machineStats) {
-	//             activeMachines = machineStats.LatestActiveMiners;
-	//             console.log(machineStats);
-	//         }
-	//         machineStatsProcessing = false;
-	//     }
-	// })
+	onDestroy(() => {
+		if (data && data.nfts && data.nfts.length > 0) {
+			$MachinesData = [];
+		}
+	});
 
 	console.log(data);
 

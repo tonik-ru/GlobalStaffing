@@ -152,7 +152,7 @@
 
 							{#if $KYCInterface.objects.kycData.kycMode == 'user'}
 								<div class="col-12 col-md-12">
-									<Input required type="date" label="Date of Birth" disabled={$KYCInterface.objects.kycData.dob && !$KYCInterface.objects.kycData.dob.startsWith('000')} size="lg" bind:value={$KYCInterface.objects.kycDataNew.dob} />
+									<Input required type="date" maxYear={-18} label="Date of Birth" disabled={$KYCInterface.objects.kycData.dob && !$KYCInterface.objects.kycData.dob.startsWith('000')} size="lg" bind:value={$KYCInterface.objects.kycDataNew.dob} />
 								</div>
 								<!-- <div class="col-12 col-md-12">
                                     <Input label="Occupation" size="lg" disabled={$KYCInterface.objects.kycData.occupation} bind:value={$KYCInterface.objects.kycDataNew.occupation} />

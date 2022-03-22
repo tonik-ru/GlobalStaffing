@@ -7,6 +7,7 @@ export const Selectors = {
     bbDD: ".bbDD > .gsContextMenu",
     bbToggle: ".bbToggle",
     bbToggleGroup: ".bbToggleGroup",
+    bbToggleButton: ".bbToggleButton",
     bbCB: ".bbCB",
     bbCustomValidator: ".bbCustomValidator"
     

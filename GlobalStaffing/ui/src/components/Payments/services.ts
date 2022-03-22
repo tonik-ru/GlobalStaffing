@@ -68,6 +68,7 @@ const PaymentsMethods = {
     },
     accounts: [],
     fromAccounts: [],
+    fromAccount : undefined,
     toAccounts: [],
     availableAssets: [],
     modal: {
@@ -156,6 +157,7 @@ export class Payments {
                     }
                     _PaymentsInterface.objects.availableAssets = await this.extractAssets();
                 } else if (activeStep == 2) {
+                    this.estimateAmount()
                 }
                 break;
         }
@@ -165,6 +167,16 @@ export class Payments {
             { object: "ui", value: _PaymentsInterface.ui },
         ];
         multiUpdateStore.update();
+    }
+
+    estimateAmount = async () => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        const response = await fetch.POSTJSON("EstimateTransaction", { transaction: _PaymentsInterface.transactionInput });
+        if (response.ok) {
+            let res = await response.json();
+            console.log(res);
+            
+        }
     }
 
     resetWizard = async () => {
@@ -184,6 +196,7 @@ export class Payments {
 
         if (type != 1) {
             _PaymentsInterface.objects.fromAccounts = [];
+            _PaymentsInterface.objects.fromAccount = undefined;
         }
         _PaymentsInterface.objects.toAccounts = [];
 
@@ -210,6 +223,9 @@ export class Payments {
 
             // set coin currency
             if (_PaymentsInterface.transactionInput.fromAccountID == a.id) {
+                _PaymentsInterface.objects.fromAccount = a;
+                console.log(a);
+                
                 _PaymentsInterface.transactionInput.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
                 _PaymentsInterface.transactionInput.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
                 _PaymentsInterface.transactionInput.fromCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
@@ -238,6 +254,7 @@ export class Payments {
 
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
+            { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.fromAccount },
             { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
             type != 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
             { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts },

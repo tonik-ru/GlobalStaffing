@@ -64,6 +64,7 @@
 	// export let data = [];
 
 	export let hideContent = undefined;
+	export let hideSubTitle = undefined;
 	export let centerAlign = true;
 
 	export let caller = undefined;
@@ -238,7 +239,7 @@
 				class:justify-content-center={fullSize && $device.desktop}
 				class:justify-content-start={fullSize && !$device.desktop}
 				class:align-items-center={fullSize}
-				style={fullSize && $device.desktop ? (!centerAlign ? 'padding-top:10vh;max-width:' + width + 'px;' : 'max-width:' + width + 'px;') : undefined}
+				style={fullSize && $device.desktop ? (!centerAlign ? 'padding-top:8vh; max-width:' + width + 'px;' : 'max-width:' + width + 'px;') : undefined}
 				bind:offsetWidth={modalWidth}
 				bind:offsetHeight={modalHeight}>
 				<!-- OB TITLE AND ICON -->
@@ -258,10 +259,12 @@
 						{/if}
 					</div>
 				{/if}
-				<slot name="subtitle" />
+				{#if !hideSubTitle}
+					<slot name="subtitle" />
+				{/if}
 				<!-- OB CONTENT -->
 				{#if text != '' || (hasSlots && !hideContent)}
-					<div class="OBContent df w100 {contentClass}" class:flex-jc={widget} class:my-4={fullSize} class:pt0={title || icon} class:bg-white={look == 'crystal'}>
+					<div class="OBContent df w100 {contentClass}" class:flex-jc={widget} class:my-4={fullSize && !hideSubTitle} class:pt0={title || icon} class:bg-white={look == 'crystal'}>
 						<form class="w100">
 							{#if text != ''}
 								<div class="fs110" class:mb-3={hasSlots} class:text-center={widget}>
@@ -402,7 +405,7 @@
 		margin: 0 !important;
 	}
 	.OBoxWrapper.full .OBox {
-		max-height: 90vh !important;
+		/* max-height: 90vh !important; */
 		height: auto !important;
 	}
 	.OBoxWrapper.full .OBIcons {

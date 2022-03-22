@@ -197,6 +197,10 @@
 					}
 				}
 			});
+			ref.addEventListener('IMASK_UPDATED_UPDATEREF', (event) => {
+				formatFix();
+				bindUnmasked();
+			});
 		}
 	};
 
@@ -286,6 +290,7 @@
 	const bindUnmasked = () => {
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
+			debugger;
 			valueUnmasked = ref.getAttribute('value-nomask');
 		}, 10);
 	};
@@ -342,7 +347,7 @@
 		bind:this={ref}
 		bind:value
 		on:input={format != '' && ref != null ? formatFix : undefined}
-		on:input={format == 'currency' && ref ? bindUnmasked : undefined}
+		on:input={(format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
 		on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' ? handlePassTyping : undefined}
 		on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 		on:input={onInput || undefined}

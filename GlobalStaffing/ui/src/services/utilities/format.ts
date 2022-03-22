@@ -2,7 +2,7 @@ import { get } from 'svelte/store';
 import IMask from 'imask/esm/imask';
 import 'imask/esm/masked/number';
 import 'imask/esm/masked/dynamic'
-import { accountLocale } from './stores'
+import { accountLocale, publicTokens } from './stores'
 
 export const truncate = (fullStr, strLen = 15, separator = "...") => {
     if (fullStr.length <= strLen) return fullStr;
@@ -19,12 +19,24 @@ export const truncate = (fullStr, strLen = 15, separator = "...") => {
 }
 
 const handleForceCurrency = (currency) => {
-    let c = currency.split("-")[1];
+    let c = currency.split("-")[0];
     if (c && !c.startsWith("USD") && !c.startsWith("EUR")) {
         return "x " + c; // x ETH, x BTC...
     } else {
         return undefined;
     } 
+}
+
+const getCoinDecimalLength = (currency?) => {
+    if (!currency) return 2;
+    let c = currency.split("-")[0];
+    let _publicTokens = get(publicTokens);
+    let filterredPT = _publicTokens.filter(pt => pt.coinCode == c);
+    if (filterredPT.length > 0) {
+        return filterredPT[0].decimals
+    } else {
+        return 2;
+    }
 }
 
 export default class Format {
@@ -79,6 +91,8 @@ export default class Format {
         mask.on("complete", function () {
             if (ref) {
                 ref.setAttribute("value-nomask", mask.unmaskedValue);
+                const event = new CustomEvent('IMASK_UPDATED_UPDATEREF');
+                ref.dispatchEvent(event);
             }
         });
 
@@ -176,7 +190,7 @@ export class FormatString {
         let format = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
         let locale = accLocale.locale ? accLocale.locale : "en-US";
         let decimal = accLocale.decimals ? accLocale.decimals : ".";
-        string = string.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        string = string.toLocaleString(locale, { minimumFractionDigits: getCoinDecimalLength(currency), maximumFractionDigits: getCoinDecimalLength(currency) });
         let negative = false;
         if (string.startsWith("-")) {
             negative = true;

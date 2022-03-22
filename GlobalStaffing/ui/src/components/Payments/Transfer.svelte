@@ -1,6 +1,7 @@
 <script type="ts">
 	import { onMount } from 'svelte';
 	import { SvgIcon, Toggle, ToggleSwitch, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ModalHandler, Label } from '../../services/elements';
+	import { FormatString } from '../../services/utilities/format';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
@@ -11,18 +12,60 @@
 <div id="wiz_transfer" class="row g-3">
 	{#if $PaymentsInterface.ui.wizardStep == 1}
 		<div class="col-12">
-			<Dropdown size="xl" search required placeholder="Select Source" accounts={$PaymentsInterface.objects.fromAccounts} label="From" bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID} on:select={() => payments.wizardAccounts(1)} />
+			<Dropdown
+				size="xl"
+				search
+				required
+				placeholder="Select Source"
+				accounts={$PaymentsInterface.objects.fromAccounts}
+				label="From"
+				bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID}
+				on:select={() => payments.wizardAccounts(1)} />
 		</div>
 		<div class="col-12">
-			<Dropdown size="xl" search required placeholder="Select Destination" accounts={$PaymentsInterface.objects.toAccounts} label="To" bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID} on:select={() => payments.wizardAccounts(2)} />
+			<Dropdown
+				size="xl"
+				search
+				required
+				placeholder="Select Destination"
+				accounts={$PaymentsInterface.objects.toAccounts}
+				label="To"
+				bind:selectedValue={$PaymentsInterface.transactionInput.toAccountID}
+				on:select={() => payments.wizardAccounts(2)} />
 		</div>
 	{:else if $PaymentsInterface.ui.wizardStep == 2}
 		<div class="col-12">
+			{#if $PaymentsInterface.objects.fromAccount && $PaymentsInterface.objects.fromAccount.coins[0]}
+				<div class="w100 text-center mb-3">
+					<h6>
+						Available: {FormatString.Currency($PaymentsInterface.objects.fromAccount.coins[0].balanceFiat)}
+						{!$PaymentsInterface.objects.fromAccount.coins[0].coinCode.startsWith('USD')
+							? '(' + FormatString.Currency($PaymentsInterface.objects.fromAccount.coins[0].balanceCoin, $PaymentsInterface.objects.fromAccount.coins[0].coinCode) + ')'
+							: ''}
+					</h6>
+				</div>
+			{/if}
 			<div class="w100 p-r">
-				<Input id="wiz_amount" type="text" inputmode="decimal" required="silent" size="xxl" autofocus placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency.coinCode}" disableAutocomplete bind:value={$PaymentsInterface.transactionInput.amount} format={$PaymentsInterface.ui.amountFormat} />
+				<Input
+					id="wiz_amount"
+					type="text"
+					inputmode="decimal"
+					required="silent"
+					size="xxl"
+					autofocus
+					placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency.coinCode}"
+					disableAutocomplete
+					bind:valueUnmasked={$PaymentsInterface.transactionInput.amount}
+					format={$PaymentsInterface.ui.amountFormat} />
 
 				{#if $PaymentsInterface.objects.availableAssets.length > 1}
-					<Dropdown className="p-a wa wiz_cc_dd ghost" height={58} items={$PaymentsInterface.objects.availableAssets} bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency.coinCode} bind:selectedValue2={$PaymentsInterface.transactionInput.coinCurrency.network} on:select={() => payments.changeCoinCurrency()} />
+					<Dropdown
+						className="p-a wa wiz_cc_dd ghost"
+						height={58}
+						items={$PaymentsInterface.objects.availableAssets}
+						bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency.coinCode}
+						bind:selectedValue2={$PaymentsInterface.transactionInput.coinCurrency.network}
+						on:select={() => payments.changeCoinCurrency()} />
 				{/if}
 			</div>
 		</div>

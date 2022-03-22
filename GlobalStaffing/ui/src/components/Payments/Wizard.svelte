@@ -7,6 +7,7 @@
 	import { fly } from 'svelte/transition';
 
 	import Transfer from './Transfer.svelte';
+	import { device } from '../../services/utilities/general';
 
 	export let open = false;
 	// export let data: any = {};
@@ -24,7 +25,18 @@
 	});
 </script>
 
-<svelte:component this={Modal} bind:open title="" width="600" kind="crystal" actionText={$PaymentsInterface.ui.wizardActionText} centerAlign={false} validate="wiz_transfer" on:submit={() => payments.navigate()} on:open={() => payments.init()}>
+<svelte:component
+	this={Modal}
+	bind:open
+	title=""
+	width="600"
+	kind="crystal"
+	actionText={$PaymentsInterface.ui.wizardActionText}
+	centerAlign={false}
+	validate="wiz_transfer"
+	hideSubTitle={!$device.desktop}
+	on:submit={() => payments.navigate()}
+	on:open={() => payments.init()}>
 	<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 		<div class="d-flex i-vc justify-content-center gap-1">
 			<div class="d-flex i-vc justify-content-center gap-3">
@@ -47,9 +59,25 @@
 		<!-- WIZARD STEPS BAR-->
 		<div class="wiz_sbar w100 z2 d-flex flex-row align-items-center justify-content-center">
 			{#if $PaymentsInterface.ui.wizardStep == 1}
-				<ToggleButton pill nav className="AlignCenter" iconPosition="left" iconSize={18} items={$PaymentsInterface.ui.wizardStepsBar.initial} bind:selectedValue={$PaymentsInterface.ui.wizardType} on:select={() => payments.handleType()} />
+				<ToggleButton
+					pill
+					nav
+					className="AlignCenter"
+					iconPosition="left"
+					iconSize={18}
+					items={$PaymentsInterface.ui.wizardStepsBar.initial}
+					bind:selectedValue={$PaymentsInterface.ui.wizardType}
+					on:select={() => payments.handleType()} />
 			{:else if $PaymentsInterface.ui.wizardStep == 2}
-				<ToggleButton pill nav className="AlignCenter" iconPosition="left" iconSize={18} items={$PaymentsInterface.ui.wizardStepsBar.transfer} bind:selectedValue={$PaymentsInterface.transactionInput.direction} on:select={() => payments.focusAmountInput()} />
+				<ToggleButton
+					pill
+					nav
+					className="AlignCenter"
+					iconPosition="left"
+					iconSize={18}
+					items={$PaymentsInterface.ui.wizardStepsBar.transfer}
+					bind:selectedValue={$PaymentsInterface.transactionInput.direction}
+					on:select={() => payments.focusAmountInput()} />
 				<!-- <div class="d-flex flex-column gap-1 align-items-center justify-content-center">
                     <h6 class="w100 text-center m0 p0 lh-1">Transfer Amount</h6>
                     <span class="t-6 text-muted lh-1">$x available</span>

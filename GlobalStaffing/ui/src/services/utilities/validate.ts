@@ -106,6 +106,15 @@ export function Validate(parent) {
                             valid = false;
                             continue;
                         }
+                    } else if (el.classList.contains('bbToggleButton')) {
+                        // TOGGLE BUTTON
+                        debugger
+                        
+                        if (!el.getAttribute('aria-disabled') && el.querySelectorAll(".bbTB_b.active").length == 0) {
+                            el.classList.add('error');
+                            valid = false;
+                            continue;
+                        }
                     } else if (el.classList.contains('bbCB') && !el.getAttribute('aria-disabled')) {
                         // CHECKBOX
                         if (!el.getAttribute('aria-checked') || el.getAttribute('aria-checked') == 'false') {
