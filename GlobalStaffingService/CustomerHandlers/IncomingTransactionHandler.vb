@@ -96,7 +96,7 @@ Public Class IncomingTransactionHandler
         If AddressList.Count = 0 Then Return 0
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
-        If startBlock = 0 Then
+        If startBlock < 2 Then
             startBlock = Await GlobalStaffingCrypto.Crypto.GetBlockByDate(sameBlockchainCoins(0), StartDate.ToUniversalTime).ConfigureAwait(False)
         End If
 

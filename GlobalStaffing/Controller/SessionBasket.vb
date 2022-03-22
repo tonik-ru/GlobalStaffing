@@ -656,7 +656,7 @@ Public Class SessionBasket
                 End Try
             End If
 
-            Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, DS.Tables("customer").Rows(0)("ownership"))).ToList
+            Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, DS.Tables("customer").Rows(0)("ownership"), CurrentVisitor.ActiveCustomer.fiatCode)).ToList
         End Get
         Set(value As List(Of AccountNFT))
             If value Is Nothing Then

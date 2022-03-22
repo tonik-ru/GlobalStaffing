@@ -676,6 +676,51 @@ Public Class restUsers
         Return customerInfo
     End Function
 
+    Public Shared Function SaveNFTWithdrawAmount(Request As HttpRequestMessage, req As SaveNFTWithdrawAmountInput) As HttpResponseMessage
+        Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(x) x.id = req.nftID)
+        NFT.harvestList(0).minimalPaymentAmount = req.amount
+
+        Using client = New HttpClient
+            Dim url = "http://199.19.74.152:8002/ViaBtcService/rest/UpdateMinimalPayment"
+            Dim payload = "{""request"": {""ApiKey"": """ & NFT.harvestList(0).apiKey & """,""SubAccountId"": " & NFT.harvestList(0).userID & ",""MinimalPaymentAmount"": """ & req.amount & """}}"
+
+            Dim reqH = New HttpRequestMessage(HttpMethod.Post, url) With {
+                                        .Content = New StringContent(payload, Text.Encoding.UTF8, "application/json")
+                                    }
+
+            Try
+                Dim resH = System.Threading.Tasks.Task.Run(Async Function() Await client.SendAsync(reqH).ConfigureAwait(False)).GetAwaiter.GetResult
+            Catch ex As Net.WebException
+                Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
+                Throw New Exception(sr.ReadToEnd)
+            End Try
+        End Using
+
+
+        Dim xmlserializer = New XmlSerializer(GetType(List(Of NFTHarvestData)))
+        Dim xml = ""
+        Dim emptyNamespaces = New XmlSerializerNamespaces({XmlQualifiedName.Empty})
+        Using strignWriter = New IO.StringWriter
+            Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
+            Using writer = XmlWriter.Create(strignWriter, writerSettings)
+                xmlserializer.Serialize(writer, NFT.harvestList(0), emptyNamespaces)
+                xml = strignWriter.ToString()
+            End Using
+        End Using
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.nftID))
+        params.Add(New SqlParameter("@harvestData", xml))
+
+        Dim output As New SaveNFTResult
+        Dim DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
+        output.id = DT.Rows(0).Item("id")
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
     Public Shared Function SaveNFT(req As SaveNFTInput) As SaveNFTResult
         If req.id <= 0 Then
             Throw New gsException("ID required")

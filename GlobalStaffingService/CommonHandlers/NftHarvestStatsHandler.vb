@@ -1,5 +1,6 @@
 ﻿Option Strict On
 Imports System.Data.SqlClient
+Imports System.Net.Http
 Imports System.Xml.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
@@ -99,6 +100,32 @@ Public Class NftHarvestStatsHandler
                             End If
 
 
+                            'get pending balance
+                            If H.apiKey <> "" AndAlso H.userID <> "" Then
+                                Using client = New HttpClient
+                                    Dim url = "http://199.19.74.152:8002/ViaBtcService/rest/GetAccountBalance"
+                                    Dim payload = "{""request"": {""ApiKey"": """ & H.apiKey & """,""SubAccountId"": " & H.userID & ",""CoinCode"": ""BTC""}}"
+
+                                    Dim req = New HttpRequestMessage(HttpMethod.Post, url) With {
+                                        .Content = New StringContent(payload, Text.Encoding.UTF8, "application/json")
+                                    }
+
+                                    Try
+                                        Dim res = Await client.SendAsync(req).ConfigureAwait(False)
+                                        Dim response = Await res.Content.ReadAsStringAsync.ConfigureAwait(False)
+                                        response = response.Replace("""", "")
+                                        pList = ParametersList.Create("@id", R("id")) _
+                                                .Add("@pendingBalance", Val(response)) _
+                                                .Add("@pendingBalanceCheckDt", Now)
+
+                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFT", pList.ToArray).ConfigureAwait(False)
+                                    Catch ex As Net.WebException
+                                        Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
+                                        Throw New Exception(sr.ReadToEnd)
+                                    End Try
+                                End Using
+                            End If
+
                             Await Task.Delay(2000).ConfigureAwait(False)
 
                             'Dim missingDt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetNFTMissingHarvestData", New SqlParameter() {New SqlParameter("@nftID", R("id"))}).ConfigureAwait(False)
@@ -108,6 +135,7 @@ Public Class NftHarvestStatsHandler
                             'End If
                     End Select
                 Next
+
             Next
         Catch ex As Exception
             Logger.Log("NftHarvestStatsHandler.RunAsync", ex)

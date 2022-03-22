@@ -4,6 +4,7 @@
     Public Property userID As String
     Public Property apiKey As String
     Public Property accountName As String
+    Public Property minimalPaymentAmount As String
 End Class
 
 Public Enum eNFTHarvestDataType

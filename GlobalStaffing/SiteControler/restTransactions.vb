@@ -1444,8 +1444,21 @@ Public Class restTransactions
     End Function
 
     Public Shared Function ConvertAmount(Request As HttpRequestMessage, req As ConvertAmountInput) As HttpResponseMessage
-        Dim amount = Threading.Tasks.Task.Run(Async Function() Await CoinRates.ConvertAmountAsync(req.fromCoinCode, req.toCoinCode, req.fromAmount)).GetAwaiter.GetResult()
-        Dim amountFiat = Threading.Tasks.Task.Run(Async Function() Await CoinRates.ConvertAmountAsync(req.toCoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, amount)).GetAwaiter.GetResult()
+        Dim amount As Decimal
+        Dim amountFiat As Decimal
+
+        If String.Compare(req.fromCoinCode, req.toCoinCode, True) <> 0 Then
+            amount = Threading.Tasks.Task.Run(Async Function() Await CoinRates.ConvertAmountAsync(req.fromCoinCode, req.toCoinCode, req.fromAmount)).GetAwaiter.GetResult()
+        Else
+            amount = req.fromAmount
+        End If
+
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        If String.Compare(req.toCoinCode, ActiveCustomer.fiatCode, True) OrElse String.Compare(req.toCoinCode, ActiveCustomer.coinCode, True) Then
+            amountFiat = amount
+        Else
+            amountFiat = Threading.Tasks.Task.Run(Async Function() Await CoinRates.ConvertAmountAsync(req.toCoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, amount)).GetAwaiter.GetResult()
+        End If
 
         Dim output As New ConvertAmountResult() With {.amountCoin = amount,
                                                     .amountFiat = amountFiat}

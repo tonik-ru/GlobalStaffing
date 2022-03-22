@@ -1005,6 +1005,7 @@ Public Class SiteController
         restUsers.MintNFT(req)
         Return Nothing
     End Function
+
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveNFT(<FromBody> req As SaveNFTInput) As HttpResponseMessage
@@ -1026,6 +1027,11 @@ Public Class SiteController
         Return restUsers.VerifyPhoneEmail(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTWithdrawAmount(<FromBody> req As SaveNFTWithdrawAmountInput) As HttpResponseMessage
+        Return restUsers.SaveNFTWithdrawAmount(Request, req)
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

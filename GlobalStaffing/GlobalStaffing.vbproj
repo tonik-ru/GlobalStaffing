@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1592,6 +1589,7 @@
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveNFTWithdrawAmountInput.vb" />
     <Compile Include="Controller\Objects\Dto\Ticket.vb" />
     <Compile Include="Controller\Objects\Dto\TicketAttachment.vb" />
     <Compile Include="Controller\Objects\Dto\TicketBoard.vb" />
