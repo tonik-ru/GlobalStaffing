@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, ChartsMinimal } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
-	import { device } from '../../services/utilities/general';
+	import { device, src } from '../../services/utilities/general';
 	import { AccountsInterface } from './services';
 	import WalletLoader from '../loaders/WalletLoader.svelte';
 	import { scale, fly } from 'svelte/transition';
@@ -251,6 +251,9 @@
 	const handleNewAccount = () => {
 		openWizard = true;
 	};
+
+	let checkboxEmpty = `${src}/content/icons/checkbox-empty.svg`;
+	let checkboxFull = `${src}/content/icons/checkbox-full.svg`;
 </script>
 
 {#if openWizard}
@@ -337,7 +340,7 @@
 				<Device type="desktop" />
 
 				<div class="d-flex flex-row bg-white p0 ss br-100">
-					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0">
+					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0" style="--checkbox-empty: url({checkboxEmpty}); --checkbox-full: url({checkboxFull});">
 						<span class="gs_cm_title d-flex align-items-center w100">
 							Filters
 							<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={clearAllFilters} />
@@ -704,12 +707,12 @@
 		position: absolute;
 		top: calc(50% - 8px);
 		left: 15px;
-		background: url('/ui/public/content/icons/checkbox-empty.svg') center center no-repeat;
+		background: var(--checkbox-empty) center center no-repeat;
 		background-size: 16px;
 		opacity: 0.4;
 	}
 	:global(.dashScope .gs_cm_item.active:before) {
-		background: url('/ui/public/content/icons/checkbox-full.svg') center center no-repeat;
+		background: var(--checkbox-full) center center no-repeat;
 		opacity: 0.8;
 	}
 
