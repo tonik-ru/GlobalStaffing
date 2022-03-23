@@ -15,6 +15,8 @@
 	import { Regex } from '../../services/utilities/regex';
 	import { Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
+	import { dataF } from '../../services/utilities/execute';
+	import { debug } from 'svelte/internal';
 
 	/* Element options */
 	let randomN = Math.floor(Math.random() * 10000);
@@ -91,7 +93,8 @@
 			isDate = true;
 			type = 'text'; // resets to text because if date type, browser will force its own calendar component
 			if (value && !value.startsWith('000')) {
-				value = new Date(value).toLocaleDateString($accountLocale.locale);
+				// value = new Date(value).toLocaleDateString($accountLocale.locale);
+				value = new Date(value).toLocaleDateString('en-US');
 			} else if (value && value.startsWith('000')) {
 				value = '';
 			}
@@ -121,17 +124,23 @@
 						element: document.querySelector('#' + id),
 						format: 'MM/DD/YYYY',
 						plugins: ['mobilefriendly'],
+						allowRepick: true,
 						dropdowns: {
 							minYear: _minYear,
 							maxYear: _maxYear,
 							years: true,
 							months: true,
 						},
-						lang: $accountLocale.locale,
+						lang: 'en-US',
 						setup: (picker) => {
 							picker.on('selected', (date) => {
 								let { dateInstance } = date;
-								value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
+								// value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
+								let d = new Date(dateInstance);
+								let MM = d.getMonth() + 1;
+								let DD = d.getDate();
+								let YYYY = d.getFullYear();
+								value = `${MM}/${DD}/${YYYY}`;
 							});
 						},
 					});
@@ -141,7 +150,8 @@
 			isDate = true;
 			type = 'text';
 			if (value && !value.startsWith('000')) {
-				value = new Date(value).toLocaleDateString($accountLocale.locale);
+				// value = new Date(value).toLocaleDateString($accountLocale.locale);
+				value = new Date(value).toLocaleDateString('en-US');
 			} else if (value && value.startsWith('000')) {
 				value = '';
 			}
