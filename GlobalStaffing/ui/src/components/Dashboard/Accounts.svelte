@@ -253,8 +253,8 @@
 		openWizard = true;
 	};
 
-	let checkboxEmptyIcon = `${src}/content/icons/checkbox-empty.svg`;
-	let checkboxFullIcon = `${src}/content/icons/checkbox-full.svg`;
+	const checkboxEmptyIcon = `${src}/content/icons/checkbox-empty.svg`;
+	const checkboxFullIcon = `${src}/content/icons/checkbox-full.svg`;
 </script>
 
 {#if openWizard}
