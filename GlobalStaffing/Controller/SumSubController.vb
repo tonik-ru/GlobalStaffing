@@ -38,12 +38,12 @@ Public Class SumSubController
 
                 Select Case reviewAnswer.ToLower
                     Case "green"
-                        Notifications.SendUserKYCNotification("approve", res.ExternalUserId.Replace("uid", ""))
+                        Notifications.SendUserKYCNotification(res.ExternalUserId.Replace("uid", ""), "approve")
                     Case "red"
                         If rejectLabels <> "" AndAlso SessionBasket.KYCRejectReasons.Select("id in (" & rejectLabels & ") and lockAccount=1").Count > 0 Then
-                            Notifications.SendUserKYCNotification("block", res.ExternalUserId.Replace("uid", ""))
+                            Notifications.SendUserKYCNotification(res.ExternalUserId.Replace("uid", ""), "block")
                         Else
-                            Notifications.SendUserKYCNotification("reject", res.ExternalUserId.Replace("uid", ""))
+                            Notifications.SendUserKYCNotification(res.ExternalUserId.Replace("uid", ""), "reject")
                         End If
                 End Select
             End If

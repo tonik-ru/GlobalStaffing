@@ -16,12 +16,8 @@
         Public Property hourHashrate As Decimal
         Public Property active As Boolean
 
-        Public Property hashrates As List(Of hashrate)
-    End Class
-
-    Public Class hashrate
-        Public Property dt As DateTime
-        Public Property hashare As Decimal
+        Public Property hashrateLabels As List(Of String)
+        Public Property hashrateValues As List(Of Decimal)
     End Class
 End Class
 

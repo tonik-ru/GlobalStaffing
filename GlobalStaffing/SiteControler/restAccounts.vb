@@ -813,13 +813,14 @@ Public Class restAccounts
 
                                                    Dim rows = DS.Tables("Hashrate").Select("workerName = '" & x.minerName & "'")
                                                    If rows.Count > 0 Then
-                                                       out.hourHashrate = rows(0)("hourHashrate") / Math.Pow(10, 12)
-                                                       out.minHashrate = rows(0)("minHashrate") / Math.Pow(10, 12)
+                                                       out.hourHashrate = Math.Round(rows(0)("hourHashrate") / Math.Pow(10, 12), 3)
+                                                       out.minHashrate = Math.Round(rows(0)("minHashrate") / Math.Pow(10, 12), 3)
                                                    End If
 
-                                                   out.hashrates = DS.Tables("Workers").Select("workerName = '" & x.minerName & "'").Select(Function(z) New GetNFTStatsResult.hashrate() With {
-                                                                                                                                               .dt = z("stamp"),
-                                                                                                                                               .hashare = z("hashrate") / Math.Pow(10, 12)}).ToList
+                                                   rows = DS.Tables("Workers").Select("workerName = '" & x.minerName & "'")
+                                                   out.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd HH")).ToList
+                                                   out.hashrateValues = rows.Select(Function(z) CDec(Math.Round(CLng(z("hashrate")) / Math.Pow(10, 12), 3))).ToList
+
                                                    out.active = inactiveMiners.FirstOrDefault(Function(z) String.Compare(z, x.minerName, True) = 0) Is Nothing
                                                    Return out
                                                End Function).ToList
