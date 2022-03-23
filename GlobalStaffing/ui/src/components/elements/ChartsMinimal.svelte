@@ -58,8 +58,6 @@
 								fillHoles: false,
 						  })
 						: false,
-
-				plugins: [Chartist.plugins.tooltip()],
 			};
 
 			var responsiveOptions = [
