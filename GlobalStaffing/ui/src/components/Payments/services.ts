@@ -70,6 +70,7 @@ const PaymentsMethods = {
     fromAccounts: [],
     fromAccount : undefined,
     toAccounts: [],
+    toAccount : undefined,
     availableAssets: [],
     modal: {
       open    : false,
@@ -199,6 +200,7 @@ export class Payments {
             _PaymentsInterface.objects.fromAccount = undefined;
         }
         _PaymentsInterface.objects.toAccounts = [];
+        _PaymentsInterface.objects.toAccount = undefined;
 
         for (let a of _accounts.accounts) {
             let isPush = false;
@@ -239,6 +241,7 @@ export class Payments {
             }
 
             if (type == 2 && _PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == a.id) {
+                _PaymentsInterface.objects.toAccount = a;
                 _PaymentsInterface.transactionInput.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
                 _PaymentsInterface.transactionInput.toCoin.network = a.coins[0] ? a.coins[0].network : "";
             }

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import PageEmpty from '../modals/PageEmpty.svelte';
-	import { SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ToggleButton, Charts, Link, ModalHandler } from '../../services/elements';
+	import { SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ToggleButton, Charts, ChartsMinimal, Link, ModalHandler } from '../../services/elements';
 	import { device, src } from '../../services/utilities/general';
-	import { FormatString } from '../../services/utilities/format';
+	import { FormatString, round } from '../../services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import QR from '../Invoices/QR.svelte';
 	import { Transactions, accountActivity, MachinesData } from './services';
@@ -269,16 +269,28 @@
 									{/if}
 									{#if $MachinesData.length > 0}
 										<div class="ss b-r p-3 w100 mb-2 {$device.mobile ? '' : 'bg-white'}">
-											<ToggleButton
-												size="sm"
-												pill
-												className="AlignRight p-r mmt--4 mmb-4"
-												items={[
-													{ text: 'Hourly', value: 1 },
-													{ text: 'Daily', value: 2 },
-												]}
-												bind:selectedValue={$MachinesData[i].type}
-												on:select={() => core.machineResolution(nft.id, $MachinesData[i].type, i)} />
+											<div class="d-flex align-items-center justify-content-between">
+												<div>
+													<h6>Machines Stats</h6>
+												</div>
+												<ToggleButton
+													nav
+													size="sm"
+													iconPosition="left"
+													iconSize={18}
+													className=" p-r mb-2 mmt--4 mmb-4"
+													items={[
+														{ text: 'Hourly', value: 1, icon: 'equalizer' },
+														{ text: 'Daily', value: 2, icon: 'graph' },
+													]}
+													bind:selectedValue={$MachinesData[i].type}
+													on:select={() => core.machineResolution(nft.id, $MachinesData[i].type, i)} />
+
+												{#if $MachinesData[i].poolURL}
+													<Button text="Open Pool" kind="default round" onClick={() => window.open($MachinesData[i].poolURL, '_blank')} />
+												{/if}
+											</div>
+
 											{#key $MachinesData[i]}
 												<div class="row {$device.mobile ? 'g-1' : 'g-3'}" style={$device.mobile ? 'zoom:0.65' : ''}>
 													<div class="col col-6 col-md-6">
@@ -296,11 +308,11 @@
 
 									{#if nfts && nfts[i] && nfts[i].expand}
 										<div in:fly={{ y: -50, duration: 200 }} class="d-flex flex-column w100 gap-2">
-											{#each nft.assets as asset}
+											{#each nft.assets as asset, assetIndex}
 												<div class="nft_asset bg-white ss b-r p-3">
 													<div class="row g-2">
 														<div class="col-12 col-md-8">
-															<div class="d-flex flex-row gap-4 align-items-center">
+															<div class="d-flex flex-row gap-2 align-items-center">
 																<Image src="{src}/content/icons/app/miner.png" />
 																<div class="d-flex flex-column gap-1">
 																	<span class="t-6 fs100 lh-1">{asset.name}</span>
@@ -315,22 +327,36 @@
 														</div>
 
 														<div class="col-12 col-md-4 d-flex align-items-center">
-															<div class="d-flex flex-row gap-4 align-items-center justify-content-end w100">
-																<div class="d-flex flex-row gap-5">
+															<div class="d-flex flex-row gap-2 align-items-center justify-content-end w100">
+																<div class="d-flex flex-row gap-4">
 																	<div class="d-flex flex-column">
-																		<Label text="Power" className="mb-0" />
+																		<Label text="Current HR" className="mb-0 nowrap" />
+																		<span class="fs90 lh-1 nowrap"
+																			><span class="fs120 lh-1">~</span>{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)} TH</span>
+																	</div>
+																	<div class="d-flex flex-column">
+																		<Label text="Power" className="mb-0 nowrap" />
 																		<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
+																	</div>
+																	<div class="d-flex flex-column">
+																		<ChartsMinimal
+																			chartPadding={0}
+																			height={40}
+																			width={60}
+																			lineSmooth={0}
+																			categories={$MachinesData[i].workers[assetIndex].hashrateLabels}
+																			series={$MachinesData[i].workers[assetIndex].hashrateValues} />
 																	</div>
 																</div>
 
-																{#if $MachinesData[i] && $MachinesData[i].inactiveMiners && $MachinesData[i].inactiveMiners.length > 0 && $MachinesData[i].inactiveMiners.filter((im) => im == asset.minerName).length > 0}
+																{#if $MachinesData[i].workers[assetIndex].active}
 																	<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
-																		<SvgIcon icon="warning-red" data-tip="Machine is down" />
-																		<Link text="Support" className="fs70" />
+																		<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
 																	</div>
 																{:else}
 																	<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
-																		<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
+																		<SvgIcon icon="warning-red" data-tip="Machine is down" />
+																		<Link text="Support" className="fs70" />
 																	</div>
 																{/if}
 															</div>

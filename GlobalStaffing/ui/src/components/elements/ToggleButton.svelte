@@ -22,8 +22,8 @@
 	export let pill = undefined;
 	export let nav = undefined;
 	export let coins = false;
-	export let iconPosition: string = ''; //left
-	export let iconSize: number = 22;
+	export let iconPosition: string = nav ? 'left' : ''; //left
+	export let iconSize: number = nav ? 18 : 22;
 
 	let itemTextKey = 'text';
 	let itemValueKey = 'value';
@@ -179,16 +179,37 @@
 </script>
 
 {#if items.length > 0}
-	<div bind:this={ref} class="bbToggleButton {!$device.desktop && nav ? 'w100' : ''} {className}" class:nav class:mount={!isMounted} aria-required={required || undefined} aria-checked={checked} class:disabled aria-disabled={disabled || undefined}>
+	<div
+		bind:this={ref}
+		class="bbToggleButton {!$device.desktop && nav ? 'w100' : ''} {className}"
+		class:nav
+		class:mount={!isMounted}
+		aria-required={required || undefined}
+		aria-checked={checked}
+		class:disabled
+		aria-disabled={disabled || undefined}>
 		{#if label}
 			<Label text={label} />
 		{/if}
-		<div class="bbTB_w d-flex flex-row gap-1 ns {nav ? 'br-100' : ''} {componentClass}" {...$$restProps}>
+		<div class="bbTB_w d-flex flex-row gap-1 ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {componentClass}" {...$$restProps}>
 			{#each items as item, i}
 				{#if item[itemValueKey] || item[itemValueKey] === 0}
-					<span class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-column'} align-items-center justify-content-center lh-1 {spread ? 'flex-grow-1 basis-0' : ''} {size} {buttonClass}" class:active={selectedValue == item[itemValueKey]} class:icon={item.icon} class:pill class:disabled={item.disabled} class:ni={item.disabled} class:sub={item[itemSubKey]} on:click={() => handleSelect(item[itemValueKey])}>
+					<span
+						class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-column'} align-items-center justify-content-center lh-1 {spread
+							? 'flex-grow-1 basis-0'
+							: ''} {size} {buttonClass}"
+						class:active={selectedValue == item[itemValueKey]}
+						class:icon={item.icon}
+						class:pill
+						class:disabled={item.disabled}
+						class:ni={item.disabled}
+						class:sub={item[itemSubKey]}
+						on:click={() => handleSelect(item[itemValueKey])}>
 						{#if item.icon && !coins}
-							<SvgIcon icon={item.icon} size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize} className={iconPosition == 'left' ? '' : 'mb-2'} />
+							<SvgIcon
+								icon={item.icon}
+								size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize}
+								className={iconPosition == 'left' ? '' : 'mb-2'} />
 						{/if}
 						{#if coins}
 							<SvgIcon coinCode={item[itemValueKey]} size={14} />
@@ -226,6 +247,10 @@
 	.bbTB_b.sm {
 		height: 28px;
 		padding: 6px 10px;
+	}
+	.bbTB_w.nav .bbTB_b.sm {
+		height: 31px;
+		padding: 6px 12px;
 	}
 	.bbTB_b.pill {
 		border-radius: 25px;

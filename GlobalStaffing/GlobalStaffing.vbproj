@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -776,6 +779,7 @@
     <Content Include="ui\public\ContentTheme\5\pdf\header.png" />
     <Content Include="ui\public\ContentTheme\5\sumsub-theme.css" />
     <Content Include="ui\public\content\icons\document.svg" />
+    <Content Include="ui\public\content\icons\equalizer.svg" />
     <Content Include="ui\public\content\icons\location.svg" />
     <Content Include="ui\public\content\icons\passport.svg" />
     <Content Include="ui\public\index.html" />

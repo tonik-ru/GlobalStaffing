@@ -4,17 +4,19 @@ import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex'
 import Storage from '../../services/utilities/storage';
-import { accountInformation, accounts, UpdateStore, availableAssets } from '../../services/utilities/stores';
+import { accountInformation, accounts, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
 
 let data = new Data;
 const storage = new Storage();
 const updateStore = new UpdateStore;
+const multiUpdateStore = new MultiUpdateStore;
 const accInfo = get(accountInformation);
 const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '');
 
 const AccountsMethods = {
     objects: {
         accounts: [],
+        accountsVersion: 0,
         largeList: false,
         availableAccTypes: [],
         availableAssets: [],
@@ -48,21 +50,34 @@ export const updateAccounts = {
     }
 }
 
-export const getAccounts = async () => {
+export const getAccounts = async (forceFetch?) => {
+    const _AccountsInterface = get(AccountsInterface);
+    if (forceFetch) data.remove("getAccounts")
     let oldData = data.get("getAccounts");
-    if (oldData) {
+    if (oldData && !forceFetch) {
         let d = await processAccounts(oldData);
         updateAccounts.objects("accounts", d.accounts);
+        return;
     }
-
+    // updateAccounts.objects("accounts", undefined);
+    
     // const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
     const request = await data.download("getAccounts", { dashboard: true });
     let d = await processAccounts(request);
 
-    updateAccounts.objects("", d);
-    updateStore.store = accounts;
-    updateStore.value = d;
-    updateStore.update();
+    _AccountsInterface.objects.accountsVersion += 1;
+
+    multiUpdateStore.store = AccountsInterface;
+    multiUpdateStore.set = [
+        {object: "objects", key:"accounts", value:d.accounts},
+        {object: "objects", key:"accountsVersion", value:_AccountsInterface.objects.accountsVersion}
+    ]
+    multiUpdateStore.update();
+
+    // updateAccounts.objects("", d);
+    // updateStore.store = accounts;
+    // updateStore.value = d;
+    // updateStore.update();
     console.log(d.accounts); 
     return d;
 }
@@ -136,9 +151,25 @@ export class Accounts {
     }
 
     sortAccounts = async (accounts) => {
+        const _AccountsInterface = get(AccountsInterface);
+        let _accounts:any = _AccountsInterface.objects.accounts
         let ids = accounts.length ? accounts : [];
         await fetch.POSTJSONSILENT("saveAccountSortOrder", { IDs: ids });
         data.remove("getAccounts");
+
+        // let result = _accounts.map(function (item) {
+        //     var n = ids.indexOf(String(item.id));
+        //     ids[n] = '';
+        //     return [n, item]
+        // }).sort().map(function (j) { return j[1] });
+
+        // _AccountsInterface.objects.accounts = result;
+        // console.log(result);
+        // updateStore.store = AccountsInterface;
+        // updateStore.object = "objects";
+        // updateStore.key = "accounts"
+        // updateStore.value = _AccountsInterface.objects.accounts;
+        // updateStore.update();
     }
 
     details = object => {
@@ -244,13 +275,10 @@ export class Transactions {
                     _MachinesData.push(minerData)
                 }
             }
-            // console.log(_MachinesData);
-            // _MachinesData[0].inactiveMiners.push("WI0064x1246x87xTH/sxKRA2x110x2x015", "WI0064x1246x87xTH/sxKRA2x110x2x017")
+            console.log(_MachinesData);
             updateStore.store = MachinesData;
             updateStore.value = _MachinesData;
             updateStore.update();
-
-            // updateAccounts.objects("minersData", _AccountsInterface.objects.minersData);
         }
     }
 
