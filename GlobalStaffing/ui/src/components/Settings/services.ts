@@ -551,6 +551,7 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = clone(SettingsMethods.modal);
+				_SettingsInterface.states.saveSuccess = true;
 			}
 		} else {
 			let res = await response.json();
