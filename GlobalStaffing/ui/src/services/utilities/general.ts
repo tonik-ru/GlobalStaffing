@@ -19,6 +19,7 @@ const DeviceMethods = {
 	desktop: false,
 	change: false,
 };
+
 export const device = writable(DeviceMethods);
 export const mobilesearch = writable({
 	search: false,

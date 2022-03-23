@@ -9,7 +9,6 @@ export let dataF : any;
 export let dataP : any;
 
 export function execute(ev:any) {
-    
     if (typeof ev != "undefined") {
         let element : any;
         

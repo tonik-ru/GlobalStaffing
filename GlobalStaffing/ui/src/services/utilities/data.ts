@@ -15,7 +15,6 @@ export default class Data {
             return undefined;
         }
     }
-
     remove(name: string) {
         let wObj = window[name];
         let lsObj = storage.get(name);

@@ -1,5 +1,6 @@
 export default class Storage {
     platform;
+    
     constructor() {
         this.platform = process.env.DEVICE;
     }

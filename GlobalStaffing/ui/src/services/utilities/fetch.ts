@@ -355,6 +355,7 @@ function mapData(data) {
 
 export default new Fetch();
 
+
 /*
 Public Enum eStatus
     Invalid = 0

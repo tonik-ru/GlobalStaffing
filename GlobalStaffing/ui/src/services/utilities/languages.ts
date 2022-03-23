@@ -45,7 +45,8 @@ class TranslationService {
 
 		//     }
 		// }
-	}
+    }
+    
 	async resolveTranslation(type) {
 		let getDict = await fetch.POST('getDictionary', { type: type });
 		let getDictResp = await getDict.json();

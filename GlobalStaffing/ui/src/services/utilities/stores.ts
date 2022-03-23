@@ -62,8 +62,6 @@ export const publicTokens = derived(sessionSettings, $sessionSettings => {
     }
 });
 
-// export const notifications = writable(undefined);
-
 class StoreObjectData {
     object?: string; // content/object of a store
     key?: string; // optional key if object of objects
