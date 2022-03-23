@@ -45,6 +45,7 @@
 <script lang="ts">
 	import { SvgIcon } from '../../services/elements';
 	import Device from '../helpers/Device.svelte';
+	import { src } from '../../services/utilities/general';
 
 	export let tabs = [];
 	export let sub: boolean = false;
@@ -75,6 +76,8 @@
 			activeComponent = tab.name;
 		}
 	};
+
+	const arrowDownIcon = `${src}/content/icons/arrow-down.svg`;
 </script>
 
 <!-- For Desktop Only -->
@@ -85,7 +88,10 @@
 				{#if tab}
 					{#if tab.visibility == undefined || tab.visibility == true}
 						<!-- <div class="bbTabs"> -->
-						<a class="bbTab {activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" on:click|preventDefault={() => handleActiveTab(tab)} href={side && tab.url ? tab.url : '#'}>
+						<a
+							class="bbTab {activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}"
+							on:click|preventDefault={() => handleActiveTab(tab)}
+							href={side && tab.url ? tab.url : '#'}>
 							{#if side && tab.icon}
 								<SvgIcon icon={tab.icon} className="svg-20 me-1" />
 							{/if}
@@ -108,7 +114,7 @@
 					{#if tab}
 						{#if tab.visibility == undefined || tab.visibility == true}
 							<div class="bbTabBox {activeComponent == tab.name ? 'active' : ''}">
-								<a class="bbTabMobTitle" on:click|preventDefault={() => toggleAccordionActive(tab)} href={tab.url ? tab.url : '#'}>
+								<a class="bbTabMobTitle" style="--arrow-down-icon: url({arrowDownIcon});" on:click|preventDefault={() => toggleAccordionActive(tab)} href={tab.url ? tab.url : '#'}>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" />
 									{/if}
@@ -375,7 +381,7 @@
 		display: block;
 		width: 18px;
 		height: 16px;
-		background: url(/ui/public/content/icons/arrow-down.svg) center center no-repeat;
+		background: var(--arrow-down-icon) center center no-repeat;
 		background-size: 14px;
 		position: absolute;
 		top: calc(50% - 7px);
