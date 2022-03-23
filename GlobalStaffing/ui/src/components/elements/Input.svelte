@@ -114,7 +114,8 @@
 					if (maxYear > 0) {
 						_maxYear = currentYear + maxYear;
 					} else if (maxYear < 0) {
-						_minYear = currentYear + maxYear;
+						_maxYear = currentYear + maxYear;
+						_minYear = currentYear - 100;
 					} else {
 						_minYear = currentYear - 100;
 						_maxYear = currentYear + 1;
@@ -124,6 +125,7 @@
 						element: document.querySelector('#' + id),
 						format: 'MM/DD/YYYY',
 						plugins: ['mobilefriendly'],
+						startDate: new Date().getMonth() + '/' + new Date().getDate() + '/' + _maxYear,
 						allowRepick: true,
 						dropdowns: {
 							minYear: _minYear,
