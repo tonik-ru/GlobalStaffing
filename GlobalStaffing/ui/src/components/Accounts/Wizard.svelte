@@ -21,7 +21,18 @@
 	});
 </script>
 
-<svelte:component this={Modal} bind:open title="" width="600" kind="crystal" actionText="Complete" centerAlign={false} validate="nw_wiz" hideSubTitle={!$device.desktop} on:submit={() => accounts.create()} on:open={() => accounts.init()}>
+<svelte:component
+	this={Modal}
+	bind:open
+	title=""
+	width="600"
+	kind="crystal"
+	actionText="Complete"
+	centerAlign={false}
+	validate="nw_wiz"
+	hideSubTitle={!$device.desktop}
+	on:submit={() => accounts.create()}
+	on:open={() => accounts.init()}>
 	<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 		<div class="d-flex i-vc justify-content-center gap-1">
 			<div class="d-flex i-vc justify-content-center gap-3">
@@ -52,6 +63,8 @@
 					{ text: 'Bank Connector', value: 4, icon: 'bank' },
 				]} />
 		</div>
+
+		<!-- <Button text="test" onClick={() => accounts.test()} /> -->
 
 		<!--$$$$$$$ WALLET ACCOUNT $$$$$$$-->
 		{#if $AccountsInterface.account.type == 1}
@@ -134,7 +147,12 @@
 					{/if}
 
 					<div class="col-12">
-						<Dropdown label="Auto-Tranfer To" forceDefault={[{ name: 'Off', GroupID: 0 }]} items={$AccountsInterface.objects.forwardToWallets} itemsConstructor="text:name,value:GroupID" bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
+						<Dropdown
+							label="Auto-Tranfer To"
+							forceDefault={[{ name: 'Off', GroupID: 0 }]}
+							items={$AccountsInterface.objects.forwardToWallets}
+							itemsConstructor="text:name,value:GroupID"
+							bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
 					</div>
 				</div>
 			</SectionReveal>
@@ -155,7 +173,13 @@
 
 			{#if $AccountsInterface.objects.proxyList.length > 0}
 				<div class="col-12">
-					<Dropdown label="Proxy" items={$AccountsInterface.objects.proxyList} forceDefault={[{ name: 'Default', id: 0 }]} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsInterface.account.proxyID} on:select={() => accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
+					<Dropdown
+						label="Proxy"
+						items={$AccountsInterface.objects.proxyList}
+						forceDefault={[{ name: 'Default', id: 0 }]}
+						itemsConstructor="text:name,value:id"
+						bind:selectedValue={$AccountsInterface.account.proxyID}
+						on:select={() => accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
 				</div>
 			{/if}
 
@@ -218,7 +242,7 @@
 
 {#if $AccountsInterface.objects.modal.open}
 	<ModalHandler
-		open={$AccountsInterface.objects.modal.open}
+		bind:open={$AccountsInterface.objects.modal.open}
 		type={$AccountsInterface.objects.modal.type ? $AccountsInterface.objects.modal.type : 'success'}
 		title={$AccountsInterface.objects.modal.title}
 		text={$AccountsInterface.objects.modal.text}

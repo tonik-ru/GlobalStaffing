@@ -302,7 +302,6 @@
 	const bindUnmasked = () => {
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
-			debugger;
 			valueUnmasked = ref.getAttribute('value-nomask');
 		}, 10);
 	};

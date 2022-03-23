@@ -105,7 +105,7 @@
 
 {#if $PaymentsInterface.objects.modal.open}
 	<ModalHandler
-		open={$PaymentsInterface.objects.modal.open}
+		bind:open={$PaymentsInterface.objects.modal.open}
 		type={$PaymentsInterface.objects.modal.type ? $PaymentsInterface.objects.modal.type : 'success'}
 		title={$PaymentsInterface.objects.modal.title}
 		text={$PaymentsInterface.objects.modal.text}

@@ -43,6 +43,10 @@
 	onDestroy(() => {
 		if (data && data.nfts && data.nfts.length > 0) {
 			$MachinesData = [];
+			let expandedNfts = nfts.filter((nft) => nft.expand);
+			for (let enft of expandedNfts) {
+				enft.expand = false;
+			}
 		}
 	});
 
@@ -90,7 +94,16 @@
 </script>
 
 {#if open && data}
-	<svelte:component this={PageEmpty} {open} {data} width="850" kind="crystal" centerAlign={data.nfts && data.nfts.length > 0 ? false : true} hideContent={data.nfts && data.nfts.length > 0 ? true : undefined} {...$$restProps} on:close={() => dispatch('close')}>
+	<svelte:component
+		this={PageEmpty}
+		{open}
+		{data}
+		width="850"
+		kind="crystal"
+		centerAlign={data.nfts && data.nfts.length > 0 && $device.desktop ? false : true}
+		hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
+		{...$$restProps}
+		on:close={() => dispatch('close')}>
 		<div slot="subtitle" class="">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex i-vc justify-content-between gap-1 w100">
@@ -145,10 +158,22 @@
 						{/if}
 						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
 							{#if data.isBB}
-								<Button text="Internal Blockchain" size="md" className="btn-md-sm" icon="cube" kind="default round btn-w1" onClick={() => window.open(data.blockchainInternalURL, '_blank')} />
+								<Button
+									text="Internal Blockchain"
+									size="md"
+									className="btn-md-sm"
+									icon="cube"
+									kind="default round btn-w1"
+									onClick={() => window.open(data.blockchainInternalURL, '_blank')} />
 							{/if}
 							{#if data.blockchainExternalURL}
-								<Button text="{data.isBB ? 'External ' : 'View '}Blockchain" size="md" className="btn-md-sm" kind="default round btn-w1" icon="cube" onClick={() => window.open(data.blockchainExternalURL, '_blank')} />
+								<Button
+									text="{data.isBB ? 'External ' : 'View '}Blockchain"
+									size="md"
+									className="btn-md-sm"
+									kind="default round btn-w1"
+									icon="cube"
+									onClick={() => window.open(data.blockchainExternalURL, '_blank')} />
 							{/if}
 						{/if}
 						{#if data.typeAccount == 'debitcard'}
@@ -217,7 +242,14 @@
 									<div class="flex-break" />
 								{/if}
 								<div class="grid-column align-items-center nft_contract_btn mps-3 mpt-3 p-r z3">
-									<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => window.open(nft.legalAgreementPDF, '_blank')} />
+									<Button
+										icon="pdf"
+										iconSize={20}
+										size="xs"
+										kind="default"
+										className="round nft_c_btn"
+										text="Contract"
+										onClick={() => window.open(nft.legalAgreementPDF, '_blank')} />
 								</div>
 
 								<div class="flex-break" />
@@ -291,7 +323,7 @@
 																	</div>
 																</div>
 
-																{#if $MachinesData[i].inactiveMiners && $MachinesData[i].inactiveMiners.length > 0 && $MachinesData[i].inactiveMiners.filter((im) => im == asset.minerName).length > 0}
+																{#if $MachinesData[i] && $MachinesData[i].inactiveMiners && $MachinesData[i].inactiveMiners.length > 0 && $MachinesData[i].inactiveMiners.filter((im) => im == asset.minerName).length > 0}
 																	<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
 																		<SvgIcon icon="warning-red" data-tip="Machine is down" />
 																		<Link text="Support" className="fs70" />
@@ -310,7 +342,14 @@
 									{/if}
 
 									<div class="mpx-3 mmb-3 w100">
-										<Button kind="default" size="sm" className="w100" iconAlign="right" icon={nfts[i].expand ? 'arrow-up' : 'arrow-down'} text={nfts[i].expand ? 'Hide Mining Machines' : 'Show Mining Machines'} onClick={() => expandAsset(i)} />
+										<Button
+											kind="default"
+											size="sm"
+											className="w100"
+											iconAlign="right"
+											icon={nfts[i].expand ? 'arrow-up' : 'arrow-down'}
+											text={nfts[i].expand ? 'Hide Mining Machines' : 'Show Mining Machines'}
+											onClick={() => expandAsset(i)} />
 									</div>
 								</div>
 							</div>
@@ -363,14 +402,25 @@
 									{#if activities.recent.length > 10 && !showingMore}
 										<Button text="Show More" size="md" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => (showingMore = true)} />
 									{:else}
-										<Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => location.replace(`Transactions?w=${data.address}`)} />
+										<Button
+											text="View All Transactions"
+											size="md"
+											icon="graph"
+											kind="default round btn-w1 mt-2 dAlignCenter"
+											onClick={() => location.replace(`Transactions?w=${data.address}`)} />
 									{/if}
 								</div>
 							{:else}
 								<h6 class="mb-4">Recent Activity</h6>
 								<div class="b-r bg-default text-center p-3">
 									<span class="db text-center t-i mb-2">No Recent Activity</span>
-									<Button text="View All Transactions" size="md" className="btn-md-sm" icon="graph" kind="white round btn-w1" onClick={() => location.replace(`Transactions?w=${data.address}`)} />
+									<Button
+										text="View All Transactions"
+										size="md"
+										className="btn-md-sm"
+										icon="graph"
+										kind="white round btn-w1"
+										onClick={() => location.replace(`Transactions?w=${data.address}`)} />
 								</div>
 							{/if}
 						</div>

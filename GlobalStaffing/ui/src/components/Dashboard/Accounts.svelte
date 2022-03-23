@@ -340,7 +340,14 @@
 				<Device type="desktop" />
 
 				<div class="d-flex flex-row bg-white p0 ss br-100">
-					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0" style="--checkbox-empty-icon: url({checkboxEmptyIcon}); --checkbox-full-icon: url({checkboxFullIcon});">
+					<Context
+						className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0"
+						icon="filter"
+						iconSize="xxxs"
+						keepOpen
+						activate
+						contextClass="mb-0 pb-0"
+						style="--checkbox-empty-icon: url({checkboxEmptyIcon}); --checkbox-full-icon: url({checkboxFullIcon});">
 						<span class="gs_cm_title d-flex align-items-center w100">
 							Filters
 							<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={clearAllFilters} />
@@ -348,7 +355,8 @@
 
 						<Label text="Asset" className="px-3 mt-3" />
 						{#each $AccountsInterface.objects.availableAssets as asset}
-							<span class="gs_cm_item" class:active={filterredAssets.length > 0 && filterredAssets.includes(asset)} on:click={() => filterAsset(asset)}><SvgIcon coinCode={asset} showCoinCode={false} /> {asset}</span>
+							<span class="gs_cm_item" class:active={filterredAssets.length > 0 && filterredAssets.includes(asset)} on:click={() => filterAsset(asset)}
+								><SvgIcon coinCode={asset} showCoinCode={false} /> {asset}</span>
 						{/each}
 
 						<!-- <Label text="By Type" className="px-3 mt-2" />
@@ -381,7 +389,14 @@
 								]}
 								size="sm"
 								bind:selectedValue={balanceFilterMod} />
-							<Input size="sm" className="w100" format="currency" placeholder="Amount..." bind:valueUnmasked={balanceFilterAmount} bind:this={balanceFilterRef} onInput={handleBalanceFilter} />
+							<Input
+								size="sm"
+								className="w100"
+								format="currency"
+								placeholder="Amount..."
+								bind:valueUnmasked={balanceFilterAmount}
+								bind:this={balanceFilterRef}
+								onInput={handleBalanceFilter} />
 						</div>
 
 						<!-- <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span> -->
@@ -392,7 +407,12 @@
 					<Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? 'active' : ''}" icon="settings" iconSize="xxs" onClick={enableSortable} />
 				</div>
 				{#if dashSettings && $device.desktop && $AccountsInterface.objects.accounts.length > 10}
-					<Button kind="white-default" className="p0 br-100 dash_setBtn ss {accountSmallList ? 'active' : ''}" icon="minimize" iconSize="xxs" onClick={() => (accountSmallList = !accountSmallList)} />
+					<Button
+						kind="white-default"
+						className="p0 br-100 dash_setBtn ss {accountSmallList ? 'active' : ''}"
+						icon="minimize"
+						iconSize="xxs"
+						onClick={() => (accountSmallList = !accountSmallList)} />
 				{/if}
 
 				<Button kind="primary" className="p0 br-100 dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Wallet/Connector" onClick={handleNewAccount} />
@@ -416,7 +436,11 @@
 	<!-- LIST OF ACCOUNTS-->
 
 	{#if $AccountsInterface.objects.accounts.length > 0}
-		<div id="accountsList" class="d-flex {dashSettings ? 'gap-0' : $AccountsInterface.objects.largeList ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4" class:dashSettings class:ns={dashSettings}>
+		<div
+			id="accountsList"
+			class="d-flex {dashSettings ? 'gap-0' : $AccountsInterface.objects.largeList ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
+			class:dashSettings
+			class:ns={dashSettings}>
 			{#each $AccountsInterface.objects.accounts as a, i}
 				{#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (!balanceFilter || (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) || (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) || (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) && (dashSettings || ((!hideEmpty || (hideEmpty && a.balanceFiat != 0)) && (!filtering || (filterChecking && a.typeAccount == 'primarywallet') || (filterRegularAccount && a.typeAccount == 'wallet') || (filterRewards && a.typeAccount == 'rewardswallet') || (filterBankAccounts && a.typeAccount == 'bankconnector') || (filterConnectors && a.typeAccount == 'apiconnector') || (filterDebitCards && a.typeAccount == 'debitcard')) && (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && filterredAssets.includes(ac.coinCode))))))}
 					<div class="account_wrp">
@@ -433,12 +457,22 @@
 							<!-- on:click={()=> a.subAccounts && a.subAccounts.length > 0 && !dashSettings ? !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false : undefined} -->
 							<div class="account_i d-flex flex-row align-items-center w100 gap-2 w100 px-3 justify-content-between c-p" on:click={(el) => accountClick(el, a)}>
 								<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
-								<div class="d-flex acc_tl flex-row align-items-center gap-2 {dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : $AccountsInterface.objects.largeList ? 'py-3' : 'py-4'}">
+								<div
+									class="d-flex acc_tl flex-row align-items-center gap-2 {dashSettings
+										? accountSmallList
+											? 'py-2'
+											: 'py-3'
+										: $AccountsInterface.objects.largeList
+										? 'py-3'
+										: 'py-4'}">
 									<div class="acc_i">
 										<div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
 											{#if a.nftStore || a.typeAccount == 'apiconnector' || a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard'}
 												<div class="d-flex align-items-center justify-content-center">
-													<SvgIcon icon={a.typeAccount == 'apiconnector' ? 'plug' : a.typeAccount == 'bankconnector' ? 'bank' : a.typeAccount == 'debitcard' ? 'card' : 'nftstore'} fill="white" size={22} />
+													<SvgIcon
+														icon={a.typeAccount == 'apiconnector' ? 'plug' : a.typeAccount == 'bankconnector' ? 'bank' : a.typeAccount == 'debitcard' ? 'card' : 'nftstore'}
+														fill="white"
+														size={22} />
 												</div>
 											{:else if a.coins && a.coins.length > 0}
 												<SvgIcon icon={`/crypto/${a.coins[0].coinCode.toLowerCase()}`} fill="white" size={35} />
@@ -453,7 +487,8 @@
 												{/if}
 												{a.typeName}{!a.isTransferAllowed && a.typeAccount != 'debitcard' && a.typeAccount != 'bankconnector' ? ' | View Only' : ''}
 												{#if a.isBB}
-													<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
+													<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"
+														><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
 												{/if}
 											</span>
 										{/if}
@@ -488,7 +523,13 @@
 									<!-- ACCOUNT OPTIONS AND SETTINGS-->
 									<div class="ms-auto nowrap d-flex align-self-stretch align-items-center">
 										<div class="ms-auto nowrap" class:dn-i={!dashSettings} class:ps-2={accountSmallList}>
-											<Link onClick={() => core.favoriteAccount(a)} icon={a.favorite ? 'pin-unset' : 'pin-set'} iconSize={a.favorite ? 'xxs' : 'xs'} kind="muted" className="text-muted {a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' ? 'invisible' : ''}" tooltip="{a.favorite ? 'Remove from' : 'Add to'} favorites" />
+											<Link
+												onClick={() => core.favoriteAccount(a)}
+												icon={a.favorite ? 'pin-unset' : 'pin-set'}
+												iconSize={a.favorite ? 'xxs' : 'xs'}
+												kind="muted"
+												className="text-muted {a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' ? 'invisible' : ''}"
+												tooltip="{a.favorite ? 'Remove from' : 'Add to'} favorites" />
 											<SvgIcon icon="braille" className="text-muted" size="xxxxs" />
 										</div>
 
@@ -530,7 +571,7 @@
 								</div>
 							</div>
 
-							{#if a.typeAccount == 'rewardswallet'}
+							{#if a.typeAccount == 'rewardswallet' && a.coins && a.coins[0].balanceFiat > 0}
 								<hr class="m0 p0" />
 								<div class="d-flex {$AccountsInterface.objects.largeList ? 'px20 py-2' : 'p20'} flex-wrap acc_psec">
 									{#if a.typeAccount == 'rewardswallet'}
@@ -568,7 +609,10 @@
 								{#if a.showSubAccounts}
 									<div class="d-flex w100 flex-column gap-2">
 										{#each a.subAccounts as sub, i}
-											<div class="mw_i d-flex bg-white ss br-100 p-1 ps-2 w100 align-items-center justify-content-between c-p" transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} on:click={(el) => accountClick(el, sub)}>
+											<div
+												class="mw_i d-flex bg-white ss br-100 p-1 ps-2 w100 align-items-center justify-content-between c-p"
+												transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }}
+												on:click={(el) => accountClick(el, sub)}>
 												<div class="d-flex flex-row align-items-center gap-2">
 													<span on:click={() => core.details(sub)}>
 														<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
@@ -615,7 +659,9 @@
 									</div>
 								{/if}
 
-								<span class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex justify-content-center align-content-center gap-2" on:click={() => (!a.showSubAccounts ? (a.showSubAccounts = true) : (a.showSubAccounts = false))}>
+								<span
+									class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex justify-content-center align-content-center gap-2"
+									on:click={() => (!a.showSubAccounts ? (a.showSubAccounts = true) : (a.showSubAccounts = false))}>
 									<span>{!a.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
 									<!-- <SvgIcon icon="arrow-down" size={12} className={a.showSubAccounts ? "r180" : ""} /> -->
 								</span>

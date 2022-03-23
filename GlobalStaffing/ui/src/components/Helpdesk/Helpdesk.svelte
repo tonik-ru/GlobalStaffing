@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount, createEventDispatcher } from 'svelte';
 	import _ from '../../services/utilities/languages';
-	import Dropzone from "svelte-file-dropzone";
-	import {HelpdeskInterface, Helpdesk} from './services'
-	import ActivityLoader from '../loaders/ActivityLoader.svelte'
-	import {FormatString} from '../../services/utilities/format'
-	import {SvgIcon, Button, TextArea, Dropdown, ColorCircle, ModalHandler} from '../../services/elements'
-	import PageTitle from '../PageTitle.svelte'
-	import MissingData from '../MissingData.svelte'
-	import {accountInformation} from '../../services/utilities/stores'
+	import Dropzone from 'svelte-file-dropzone';
+	import { HelpdeskInterface, Helpdesk } from './services';
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import { FormatString } from '../../services/utilities/format';
+	import { SvgIcon, Button, TextArea, Dropdown, ColorCircle, ModalHandler } from '../../services/elements';
+	import PageTitle from '../PageTitle.svelte';
+	import MissingData from '../MissingData.svelte';
+	import { accountInformation } from '../../services/utilities/stores';
 
 	export let isModal = false;
 	//export let data = undefined;
@@ -16,10 +16,10 @@
 	export let addonData = undefined;
 
 	const dispatch = createEventDispatcher();
-	const core = new Helpdesk
+	const core = new Helpdesk();
 	let loadingTickets = false;
 
-	onMount(async ()=> {
+	onMount(async () => {
 		loadingTickets = true;
 		await core.loadTickets();
 		loadingTickets = false;
@@ -43,40 +43,35 @@
 	const switchNewTicket = () => {
 		newTicket = !newTicket;
 		viewTicket = undefined;
-	}
+	};
 
 	const handleClose = () => {
 		core.exitTicket();
 		newTicket = false;
 		viewTicket = false;
 		if (isModal) {
-			dispatch("close");
+			dispatch('close');
 		}
-	}
+	};
 
-	const handleViewTicket = (i)=> {
+	const handleViewTicket = (i) => {
 		viewTicket = $HelpdeskInterface.objects.tickets[i];
-	}
-
+	};
 </script>
 
-
 {#if !isModal}
-	<PageTitle title={newTicket ? "New Ticket" : "Help desk" }>
+	<PageTitle title={newTicket ? 'New Ticket' : 'Help desk'}>
 		<svelte:fragment slot="button">
 			{#if !newTicket}
-				<Button text="Open New Tickets" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={switchNewTicket}/>
+				<Button text="Open New Tickets" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={switchNewTicket} />
 			{/if}
 		</svelte:fragment>
 	</PageTitle>
 {/if}
 
-
 <div class="container mainContainer">
 	<div class="row g-3 g-lg-4 g-xl-5" class:pb-5={!isModal}>
-
 		<div id="sup_ticket" class="col col-12">
-
 			{#if !newTicket && !viewTicket && !isModal}
 				{#if loadingTickets}
 					<ActivityLoader />
@@ -85,12 +80,18 @@
 						<div class="d-flex flex-row justify-content-between align-items-center w100">
 							<h5 class="mb-3">My Tickets</h5>
 							<div>
-								<Dropdown bind:selectedValue={filterTickets} items={[{text:"All Tickets", value:1}, {text:"Open Tickets", value:2}, {text:"Resolved Tickets", value:3}]} />
+								<Dropdown
+									bind:selectedValue={filterTickets}
+									items={[
+										{ text: 'All Tickets', value: 1 },
+										{ text: 'Open Tickets', value: 2 },
+										{ text: 'Resolved Tickets', value: 3 },
+									]} />
 							</div>
 						</div>
-						{#each $HelpdeskInterface.objects.tickets as ticket,i}
-							{#if filterTickets == 1 || (filterTickets == 2 && ticket.statusName.toLowerCase() != "resolved") || (filterTickets == 3 && ticket.statusName.toLowerCase() == "resolved")}
-								<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-3" data-ticket={ticket.id} on:click={()=>handleViewTicket(i)}>
+						{#each $HelpdeskInterface.objects.tickets as ticket, i}
+							{#if filterTickets == 1 || (filterTickets == 2 && ticket.statusName.toLowerCase() != 'resolved') || (filterTickets == 3 && ticket.statusName.toLowerCase() == 'resolved')}
+								<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-3" data-ticket={ticket.id} on:click={() => handleViewTicket(i)}>
 									<div class="d-flex flex-column flex-1">
 										<div class="summary">
 											<span>{ticket.summary}</span>
@@ -111,11 +112,10 @@
 						{/each}
 					</div>
 				{:else if $HelpdeskInterface.objects.tickets.length == 0}
-				<MissingData title="You have no tickets" buttonText="Open New Ticket" onClick={switchNewTicket} />
+					<MissingData title="You have no tickets" buttonText="Open New Ticket" onClick={switchNewTicket} />
 				{/if}
 			{:else if viewTicket && !newTicket && !isModal}
 				<div id="viewTicket">
-					
 					<div class="d-flex flex-row justify-content-between align-items-center w100 mb-4">
 						<div class="d-flex flex-column gap-1">
 							<h5 class="mb-1">Ticket ID: {viewTicket.id}</h5>
@@ -125,23 +125,22 @@
 								<span class="date text-muted">Last Updated: <span class="t-6">{FormatString.Date(viewTicket.lastUpdateDate)}</span></span>
 							</div>
 						</div>
-						
+
 						<div class="d-flex flex-column gap-1 align-items-end">
 							<span class="status t-6 fs110 {viewTicket.statusName.toString().toLowerCase()}">{viewTicket.statusName}</span>
 							<div>
-								{#if viewTicket.statusName.toString().toLowerCase() != "resolved"}
-									<Button kind="success" size="xs" className="" text="Mark Resolved" onClick={()=>core.resolveTicket(viewTicket)} />
+								{#if viewTicket.statusName.toString().toLowerCase() != 'resolved'}
+									<Button kind="success" size="xs" className="" text="Mark Resolved" onClick={() => core.resolveTicket(viewTicket)} />
 								{/if}
 							</div>
 						</div>
 					</div>
-	
+
 					<div class="d-flex flex-column gap-4">
-	
 						<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
 							<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
 								<div class="d-flex flex-row gap-2 align-items-center">
-									<ColorCircle text={$accountInformation.customerName} size={40}  />
+									<ColorCircle text={$accountInformation.customerName} size={40} />
 									<span class="t-6 fs110">{$accountInformation.customerName}</span>
 								</div>
 								<div class="text-muted d-flex flex-column justify-content-end align-items-end">
@@ -151,14 +150,14 @@
 							</div>
 							{viewTicket.summary}
 						</div>
-		
+
 						{#each viewTicket.notes as note}
-							{#if note.subject != "Customer Information"}
+							{#if note.subject != 'Customer Information'}
 								<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
 									<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
 										<div class="d-flex flex-row gap-2 align-items-center">
-											<ColorCircle text={note.createBy ? note.createBy : note.subject ? note.subject : "User"} size={40}  />
-											<span class="t-6 fs110">{note.createBy ? note.createBy : note.subject ? note.subject : "User"}</span>
+											<ColorCircle text={note.createBy ? note.createBy : note.subject ? note.subject : 'User'} size={40} />
+											<span class="t-6 fs110">{note.createBy ? note.createBy : note.subject ? note.subject : 'User'}</span>
 										</div>
 										<div class="text-muted d-flex flex-column justify-content-end align-items-end">
 											<span class="fs70">Post date</span>
@@ -169,49 +168,39 @@
 								</div>
 							{/if}
 						{/each}
-		
+
 						<div class="d-flex flex-row gap-2 flex-wrap mt-3">
-							{#if viewTicket.statusName.toString().toLowerCase() != "resolved"}
+							{#if viewTicket.statusName.toString().toLowerCase() != 'resolved'}
 								<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="w100" />
-								<span class="flex-break"></span>
-								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100" accept={['image/png', 'image/jpeg']} on:drop={e=>core.handleFilesSelect(e)}>
+								<span class="flex-break" />
+								<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
 									<div class="p-2 d-flex gap-2 align-items-center ns ni">
 										<SvgIcon icon="upload" className="text-default" size="sm" />
 										<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
 									</div>
 								</Dropzone>
-								<span class="flex-break"></span>
-								<Button
-									size="lg"
-									kind="primary"
-									className="btn-w2"
-									text="{_.GetLabel("Send")}"
-									validate="viewTicket"
-									onClick={()=>core.submitTicket(viewTicket)} 
-								/>
+								<span class="flex-break" />
+								<Button size="lg" kind="primary" className="btn-w2" text={_.GetLabel('Send')} validate="viewTicket" onClick={() => core.submitTicket(viewTicket)} />
 							{/if}
-							<Button size="lg" kind="default" text="{_.GetLabel("close")}" onClick={handleClose} />
+							<Button size="lg" kind="default" text={_.GetLabel('close')} onClick={handleClose} />
 							<div class="ms-auto">
-								{#if viewTicket.statusName.toString().toLowerCase() != "resolved"}
-									<Button kind="success" size="xs" className="" text="Mark Resolved" onClick={()=>core.resolveTicket(viewTicket)} />
+								{#if viewTicket.statusName.toString().toLowerCase() != 'resolved'}
+									<Button kind="success" size="xs" className="" text="Mark Resolved" onClick={() => core.resolveTicket(viewTicket)} />
 								{/if}
 							</div>
 						</div>
-	
 					</div>
 				</div>
-
 			{:else}
 				<!-- new ticket -->
-				<Dropdown 
+				<Dropdown
 					bind:selectedValue={$HelpdeskInterface.ticket.TaskID}
-				  	label={"Issue category"} 
-				  	items={$HelpdeskInterface.objects.boards[0].tasks}
-				  	itemsConstructor="text:Value,value:ID"
-				  	className={"mb-3"}
-				/>
-				<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={"mb-3"} />
-				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={e=>core.handleFilesSelect(e)}>
+					label={'Issue category'}
+					items={$HelpdeskInterface.objects.boards[0].tasks}
+					itemsConstructor="text:Value,value:ID"
+					className={'mb-3'} />
+				<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={'mb-3'} />
+				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
 					<div class="p-2 d-flex gap-2 align-items-center ns ni">
 						<SvgIcon icon="upload" className="text-default" size="sm" />
 						<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
@@ -220,53 +209,46 @@
 
 				{#if $HelpdeskInterface.objects.ticketAttachment}
 					<ol>
-					{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
-						{#if item.Value2}
-							<li class="d-flex align-items-center justify-content-between gap-2">
-								<span class="text-muted">{item.Value2}</span>
-								{#if item.Value3 == "True"}
-									<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
-								{:else}
-									<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
-								{/if}
-							</li>
-						{:else}
-							<li class="d-flex align-items-center justify-content-between gap-2"><span>{item.name}</span>
-								<Button icon="trash-o" kind="danger" size="xs" onClick={e => core.handleRemoveFile(e, i)} />
-							</li>
-						{/if}
-					{/each}
+						{#each $HelpdeskInterface.objects.ticketAttachment.accepted as item, i}
+							{#if item.Value2}
+								<li class="d-flex align-items-center justify-content-between gap-2">
+									<span class="text-muted">{item.Value2}</span>
+									{#if item.Value3 == 'True'}
+										<SvgIcon icon="check-circle-green" size="xxs" data-tip="Verified" />
+									{:else}
+										<SvgIcon icon="animated-loader" size="xxs" data-tip="Pending Verification" />
+									{/if}
+								</li>
+							{:else}
+								<li class="d-flex align-items-center justify-content-between gap-2">
+									<span>{item.name}</span>
+									<Button icon="trash-o" kind="danger" size="xs" onClick={(e) => core.handleRemoveFile(e, i)} />
+								</li>
+							{/if}
+						{/each}
 					</ol>
 				{/if}
 
 				{#if !isModal}
-					<Button
-					size="lg"
-					text="Submit a ticket"
-					validate="sup_ticket"
-					on:submit={()=>core.submitTicket()}
-					/>
-					<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={handleClose} />
+					<Button size="lg" text="Submit a ticket" validate="sup_ticket" on:submit={() => core.submitTicket()} />
+					<Button size="lg" kind="default" text={_.GetLabel('cancel')} onClick={handleClose} />
 				{/if}
 			{/if}
-
 		</div>
 	</div>
 </div>
 
 {#if $HelpdeskInterface.objects.modal && $HelpdeskInterface.objects.modal.open}
-<ModalHandler
-    open={$HelpdeskInterface.objects.modal.open}
-    type={$HelpdeskInterface.objects.modal.type ? $HelpdeskInterface.objects.modal.type : "success" }
-    title={$HelpdeskInterface.objects.modal.title}
-    text={$HelpdeskInterface.objects.modal.text}
-    on:close={handleClose}
-    />
+	<ModalHandler
+		bind:open={$HelpdeskInterface.objects.modal.open}
+		type={$HelpdeskInterface.objects.modal.type ? $HelpdeskInterface.objects.modal.type : 'success'}
+		title={$HelpdeskInterface.objects.modal.title}
+		text={$HelpdeskInterface.objects.modal.text}
+		on:close={handleClose} />
 {/if}
 
 <style>
-	.status.resolved {color:var(--color-success);}
+	.status.resolved {
+		color: var(--color-success);
+	}
 </style>
-
-
-

@@ -7,116 +7,121 @@
     *** Second way of using it is by adding it as component into your component <ModalHandler/> and accessing normally using props. Dispatch will work normally.
 -->
 <script type="ts">
-    import {modalHandler, modalReset} from './modalHandler';
-    import { createEventDispatcher, onMount } from 'svelte';
-    import Empty from './Empty.svelte';
-    import Error from './Error.svelte';
-    import HelpdeskModal from './HelpdeskModal.svelte';
-    import Modal from '../elements/Modal.svelte';
-    import PageEmpty from './PageEmpty.svelte';
-    import Success from './Success.svelte';
+	import { modalHandler, modalReset } from './modalHandler';
+	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
+	import Empty from './Empty.svelte';
+	import Error from './Error.svelte';
+	import HelpdeskModal from './HelpdeskModal.svelte';
+	import Modal from '../elements/Modal.svelte';
+	import PageEmpty from './PageEmpty.svelte';
+	import Success from './Success.svelte';
 
-    export let type:string = "";
-    export let open: boolean = false;
-    export let data:any = undefined;
-    export let title : string ="";
-    export let text: string = "";
-    export let uniqueID = 0;
-    
-    let component = undefined;
+	export let type: string = '';
+	export let open: boolean = false; // recommended to two-way bind this in case stores are used for modal data, to avoid modal reopen after store update if open false wasn't specified -- common bug
+	export let data: any = undefined;
+	export let title: string = '';
+	export let text: string = '';
+	export let uniqueID = 0;
 
-    let isInsert = false;
-    let beforeMount = true;
+	let component = undefined;
 
-    let uniqueIDMount;
-    onMount(async ()=> {
-        isInsert = true;
-        await importModule(type)
-        console.log("modalhandler mount")
-        uniqueIDMount = uniqueID;
-        beforeMount = false;
-    });
+	let isInsert = false;
+	let beforeMount = true;
 
-    const dispatch = createEventDispatcher();
+	let uniqueIDMount;
+	onMount(async () => {
+		isInsert = true;
+		await importModule(type);
+		console.log('modalhandler mount');
+		uniqueIDMount = uniqueID;
+		beforeMount = false;
+	});
 
-    const importModule = async (type) => {
-        console.log("run type select");
-        component = undefined;
-        type = type.toLowerCase();
-        
-        switch (type) {
-            case "modal":
-                component = Modal;
-                break; 
-            case "empty":
-            case "":
-                component = Empty;
-                break; 
-            case "error":
-                component = Error;
-                break; 
-            case "success":
-                component = Success;
-                break; 
-            case "pageempty":
-                component = PageEmpty;
-                break;
-            case "helpdesk":
-                component = HelpdeskModal;
-                break;
-            default:
-                component = Modal;
-                break; 
-        }
-    }
+	const dispatch = createEventDispatcher();
 
-    $: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {
-        console.log("modalhandler create");
-        importModule($modalHandler.modalType);
-    }
+	const importModule = async (type) => {
+		console.log('run type select');
+		component = undefined;
+		type = type.toLowerCase();
 
-    // $: if ((open) || ($modalHandler && $modalHandler.modalOpen)) { 
-    //     importModule(isInsert ? type : $modalHandler.modalType);
-    // }
+		switch (type) {
+			case 'modal':
+				component = Modal;
+				break;
+			case 'empty':
+			case '':
+				component = Empty;
+				break;
+			case 'error':
+				component = Error;
+				break;
+			case 'success':
+				component = Success;
+				break;
+			case 'pageempty':
+				component = PageEmpty;
+				break;
+			case 'helpdesk':
+				component = HelpdeskModal;
+				break;
+			default:
+				component = Modal;
+				break;
+		}
+	};
 
-    const handleClose = () => {
-        modalReset();
-    }
+	$: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {
+		console.log('modalhandler create');
+		importModule($modalHandler.modalType);
+	}
 
+	// $: if ((open) || ($modalHandler && $modalHandler.modalOpen)) {
+	//     importModule(isInsert ? type : $modalHandler.modalType);
+	// }
+
+	const handleClose = (dispatch) => {
+		modalReset();
+		dispatch(dispatch);
+	};
+
+	onDestroy(() => {
+		open = false;
+	});
 </script>
+
 <!-- MODAL INSERT VERSION -->
 {#if component && open && !uniqueID}
-    <svelte:component
-        bind:open={open}
-        this={component}
-        data={data ? data : undefined}
-        title={title ? title : undefined}
-        text={text ? text : undefined}
-        caller="mh-i"
-        {...$$restProps}
-        on:submit={()=> dispatch("submit")}
-        on:clickclose={()=> dispatch("clickclose")}
-        on:close={()=> {dispatch("close")}}
-    >
-        <slot/>
-    </svelte:component>
+	<svelte:component
+		this={component}
+		bind:open
+		data={data ? data : undefined}
+		title={title ? title : undefined}
+		text={text ? text : undefined}
+		caller="mh-i"
+		{...$$restProps}
+		on:submit={() => dispatch('submit')}
+		on:clickclose={() => dispatch('clickclose')}
+		on:close={() => {
+			dispatch('close');
+		}}>
+		<slot />
+	</svelte:component>
 {/if}
 
 <!-- MODAL CREATE VERSION -->
 {#if component && $modalHandler.modalOpen && uniqueID && uniqueIDMount == uniqueID}
-    <svelte:component
-        bind:open={$modalHandler.modalOpen}
-        this={component}
-        data={$modalHandler.modalData ? $modalHandler.modalData : undefined}
-        {...$modalHandler.modalProps ? $modalHandler.modalProps : undefined}
-        title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
-        text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
-        actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
-        caller="mh-c"
-        {...$$restProps}
-        on:close={handleClose}
-        on:submit={()=> dispatch("submit")}
-        on:clickclose={()=> dispatch("clickclose")}
-        on:close={()=> dispatch("close")}
-    />
+	<svelte:component
+		this={component}
+		bind:open={$modalHandler.modalOpen}
+		data={$modalHandler.modalData ? $modalHandler.modalData : undefined}
+		{...$modalHandler.modalProps ? $modalHandler.modalProps : undefined}
+		title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
+		text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
+		actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
+		caller="mh-c"
+		{...$$restProps}
+		on:close={() => handleClose('close')}
+		on:submit={() => dispatch('submit')}
+		on:clickclose={() => handleClose('close')}
+		on:close={() => dispatch('close')} />
 {/if}

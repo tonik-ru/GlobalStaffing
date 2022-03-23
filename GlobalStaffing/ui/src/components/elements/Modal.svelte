@@ -224,9 +224,10 @@
 		<div
 			in:fade={{ duration: 100 }}
 			bind:this={modalBox}
-			class="OBoxWrapper df jc-c {centerAlign ? 'i-vc' : 'align-items-start'} p15{className != '' ? ' ' + className : ''}"
+			class="OBoxWrapper d-flex justify-content-center {centerAlign ? 'align-items-center' : 'align-items-start'} p15{className != '' ? ' ' + className : ''}"
 			class:widget
 			class:opacity0={!fullSize && !sizeSet}
+			class:hideOBContent={hideContent}
 			class:full={fullSize}
 			class:mounted
 			class:fixed={!modalH_gt_windowH}
@@ -235,10 +236,8 @@
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : 'top:0px'};">
 			<div
 				in:animate
-				class="OBox d-flex flex-column flex-dc {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' ? 'bg-transparent' : ''} w100 {componentClass}"
-				class:justify-content-center={fullSize && $device.desktop}
-				class:justify-content-start={fullSize && !$device.desktop}
-				class:align-items-center={fullSize}
+				class="OBox d-flex flex-row flex-wrap flex-dc {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' ? 'bg-transparent' : ''} w100 {componentClass}"
+				class:align-items-center={fullSize && centerAlign}
 				style={fullSize && $device.desktop ? (!centerAlign ? 'padding-top:8vh; max-width:' + width + 'px;' : 'max-width:' + width + 'px;') : undefined}
 				bind:offsetWidth={modalWidth}
 				bind:offsetHeight={modalHeight}>
@@ -276,9 +275,21 @@
 					</div>
 				{/if}
 				<!-- OB FOOT -->
-				<div class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-4 py-3' : ''} " class:flex-dc={widget || fullSize}>
+				<div
+					class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-4 py-3' : ''} "
+					class:flex-dc={widget || fullSize}
+					class:bg-blur={fullSize && !$device.desktop}>
 					{#if !hidePrimaryButton}
-						<Button kind={actionKind} text={actionText} size="lg" disabled={disabledAction} onClick={postURL == '' && !validate ? (message || singleAction ? () => close(false) : submit) : undefined} postURL={postURL || undefined} postData={postData || undefined} validate={validate || undefined} on:submit={submit} />
+						<Button
+							kind={actionKind}
+							text={actionText}
+							size="lg"
+							disabled={disabledAction}
+							onClick={postURL == '' && !validate ? (message || singleAction ? () => close(false) : submit) : undefined}
+							postURL={postURL || undefined}
+							postData={postData || undefined}
+							validate={validate || undefined}
+							on:submit={submit} />
 					{/if}
 					{#if !singleAction || hidePrimaryButton}
 						<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
@@ -405,7 +416,7 @@
 		margin: 0 !important;
 	}
 	.OBoxWrapper.full .OBox {
-		/* max-height: 90vh !important; */
+		max-height: 100vh !important;
 		height: auto !important;
 	}
 	.OBoxWrapper.full .OBIcons {
@@ -439,8 +450,19 @@
 			max-height: 100vh !important;
 			height: 100vh !important;
 		}
-		/* .OBoxWrapper.full .OBFoot {
-			padding-bottom: 0;
+		.OBoxWrapper.full .OBox::after {
+			content: '';
+			display: block;
+			width: 100%;
+			height: 50px;
+		}
+		/* .OBoxWrapper.full .OBContent,
+		.OBoxWrapper.hideOBContent {
+			padding-bottom: 100px !important;
 		} */
+		.OBoxWrapper.full .OBFoot {
+			position: fixed;
+			bottom: 0;
+		}
 	}
 </style>

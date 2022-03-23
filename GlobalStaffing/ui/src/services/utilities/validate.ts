@@ -108,8 +108,6 @@ export function Validate(parent) {
                         }
                     } else if (el.classList.contains('bbToggleButton')) {
                         // TOGGLE BUTTON
-                        debugger
-                        
                         if (!el.getAttribute('aria-disabled') && el.querySelectorAll(".bbTB_b.active").length == 0) {
                             el.classList.add('error');
                             valid = false;
