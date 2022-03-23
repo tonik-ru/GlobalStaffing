@@ -47,25 +47,34 @@ Public Class NftHarvestStatsHandler
                             Dim totalUnits As Integer = data.total
                             Dim activeUnits As Integer = data.active
                             Dim downUnits As String = ""
-                            If activeUnits < totalUnits Then
-                                Dim viaBTCWorkerRes As viaBTCWorkerResponse
-                                Using client = New Net.WebClient()
-                                    Dim url = "https://www.viabtc.net/res/observer/worker?group_id=-1&access_key=" & H.accessKey & "&coin=BTC&limit=300&user_id=" & H.userID
-                                    Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
-                                    Try
-                                        viaBTCWorkerRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCWorkerResponse)(res)
-                                    Catch ex As Exception
-                                        Throw New Exception("Error parsing " & url & ".  payload: " & res)
-                                    End Try
 
-                                    If viaBTCWorkerRes.message <> "OK" Then
-                                        Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC worker stat . nftID: " & R("id").ToString & " res: " & res)
-                                        Throw New Exception("failed to retrieve viaBTC worker stat")
-                                    End If
-                                End Using
+                            Await Task.Delay(1000).ConfigureAwait(False)
 
-                                downUnits = Join(viaBTCWorkerRes.data.data.Where(Function(x) x.status <> "active").Select(Function(x) x.name).ToArray, ",")
-                            End If
+                            Dim viaBTCWorkerRes As viaBTCWorkerResponse
+                            'get worker data
+                            Using client = New Net.WebClient()
+                                Dim url = "https://www.viabtc.net/res/observer/worker?group_id=-1&access_key=" & H.accessKey & "&coin=BTC&limit=300&user_id=" & H.userID
+                                Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                                Try
+                                    viaBTCWorkerRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCWorkerResponse)(res)
+                                Catch ex As Exception
+                                    Throw New Exception("Error parsing " & url & ".  payload: " & res)
+                                End Try
+
+                                If viaBTCWorkerRes.message <> "OK" Then
+                                    Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC worker stat . nftID: " & R("id").ToString & " res: " & res)
+                                    Throw New Exception("failed to retrieve viaBTC worker stat")
+                                End If
+                            End Using
+                            downUnits = Join(viaBTCWorkerRes.data.data.Where(Function(x) x.status <> "active").Select(Function(x) x.name).ToArray, ",")
+
+                            'prepare worker details
+                            Dim workerData As List(Of viaBTCWorkerDetailshort) = viaBTCWorkerRes.data.data.Select(Function(x) New viaBTCWorkerDetailshort With {
+                                                                                                                      .name = x.name,
+                                                                                                                      .minHashrate = CLng(x.hashrate_10min),
+                                                                                                                      .hourHashrate = CLng(x.hashrate_1hour)}).ToList
+
+
 
                             'get hashrate stats
                             Dim viaBTCChartRes As viaBTCChartResponse
@@ -86,17 +95,19 @@ Public Class NftHarvestStatsHandler
                             Next
                             Dim formatSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
                             Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(datapoints, formatSettings)
-
+                            Dim jsonWorkers = Newtonsoft.Json.JsonConvert.SerializeObject(workerData, formatSettings)
                             Dim pList = ParametersList.Create("nftID", R("id")) _
                                 .Add("total", totalUnits) _
                                 .Add("active", activeUnits) _
-                                .Add("stats", jsonStats)
+                                .Add("stats", jsonStats) _
+                                .Add("@workers", jsonWorkers)
                             If downUnits <> "" Then pList.Add("@inactiveWorkers", downUnits)
                             Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray).ConfigureAwait(False)
                             If GlobalStaffing.Common.ConvertBoolean(DTStat.Rows(0)("newInactiveWorker")) Then
                                 'alert operator about unit down
                             End If
 
+                            Await Task.Delay(1000).ConfigureAwait(False)
 
                             'get pending balance
                             If H.apiKey <> "" AndAlso H.userID <> "" Then
@@ -201,6 +212,12 @@ Public Class NftHarvestStatsHandler
         Public Property reject_rate As String
         Public Property status As String
         Public Property user As String
+    End Class
+
+    Public Class viaBTCWorkerDetailshort
+        Public Property minHashrate As Long
+        Public Property hourHashrate As Long
+        Public Property name As String
     End Class
 End Class
 

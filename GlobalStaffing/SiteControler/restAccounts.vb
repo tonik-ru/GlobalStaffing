@@ -790,17 +790,42 @@ Public Class restAccounts
         End If
         pList.Add(New SqlParameter("@type", req.type))
         Dim DS As DataSet = DB.ExecuteDS(CN, "spGetNFTMiningStats", pList.ToArray)
+        DS.Tables(0).TableName = "Stats"
+        DS.Tables(1).TableName = "Chart"
+        DS.Tables(2).TableName = "Hashrate"
+        DS.Tables(3).TableName = "Workers"
 
-        If DS.Tables(0).Rows.Count > 0 Then
-            output.LatestActiveMiners = DS.Tables(0).Rows(0)("activeMiners")
-            output.LatestHashrate = DS.Tables(0).Rows(0)("hashrate")
-            output.LatestTimestamp = DS.Tables(0).Rows(0)("stamp")
-            If DS.Tables(0).Rows(0)("inactiveWorkers").ToString <> "" Then
-                output.inactiveMiners = Split(DS.Tables(0).Rows(0)("inactiveWorkers").ToString, ",").ToList
+        If DS.Tables("Stats").Rows.Count > 0 Then
+            Dim NFT = SessionBasket.NFTs.First(Function(x) x.id = DS.Tables("Stats").Rows(0)("nftID"))
+            Dim inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
+
+            output.poolURL = "https://www.viabtc.net/observer/worker?access_key=" & NFT.harvestList(0).accessKey & "&user_id=" & NFT.harvestList(0).userID & "&coin=BTC&type=all"
+
+            output.LatestActiveMiners = DS.Tables("Stats").Rows(0)("activeMiners")
+            output.LatestHashrate = DS.Tables("Stats").Rows(0)("hashrate")
+            output.LatestTimestamp = DS.Tables("Stats").Rows(0)("stamp")
+            If DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString <> "" Then
+                inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
             End If
+
+            output.workers = NFT.assets.Select(Function(x)
+                                                   Dim out = New GetNFTStatsResult.worker
+
+                                                   Dim rows = DS.Tables("Hashrate").Select("workerName = '" & x.minerName & "'")
+                                                   If rows.Count > 0 Then
+                                                       out.hourHashrate = rows(0)("hourHashrate") / Math.Pow(10, 12)
+                                                       out.minHashrate = rows(0)("minHashrate") / Math.Pow(10, 12)
+                                                   End If
+
+                                                   out.hashrates = DS.Tables("Workers").Select("workerName = '" & x.minerName & "'").Select(Function(z) New GetNFTStatsResult.hashrate() With {
+                                                                                                                                               .dt = z("stamp"),
+                                                                                                                                               .hashare = z("hashrate") / Math.Pow(10, 12)}).ToList
+                                                   out.active = inactiveMiners.FirstOrDefault(Function(z) String.Compare(z, x.minerName, True) = 0) Is Nothing
+                                                   Return out
+                                               End Function).ToList
         End If
 
-        For Each R As DataRow In DS.Tables(1).Rows
+        For Each R As DataRow In DS.Tables("Chart").Rows
             If req.type = eGetNFTStatsType.Daily Then
                 output.categories.Add(CDate(R("stamp")).ToString("MMM dd"))
             Else
@@ -810,6 +835,7 @@ Public Class restAccounts
             output.hashrateData.Add(R("hashrate"))
             output.activeMinerData.Add(R("activeMiners"))
         Next
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

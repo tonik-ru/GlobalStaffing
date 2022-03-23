@@ -348,7 +348,12 @@ Public Class siteKyc
         End If
         If Flag = "emailphone" OrElse Flag = "phone" OrElse Flag = "emailphonequestions" OrElse Flag = "2faemailphone" OrElse Flag = "2faemailphonequestions" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & KYC.MobileCountryCode & "'")(0)
+            Dim countryR As DataRow
+            Try
+                countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & KYC.MobileCountryCode & "'")(0)
+            Catch ex As Exception
+                Throw New Exception("invalid phone country")
+            End Try
             Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & KYC.MobileVerificationCode & "." & vbCrLf & "Code is valid for 5 minutes")
 
             sent = True
