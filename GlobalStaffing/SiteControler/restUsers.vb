@@ -759,7 +759,7 @@ Public Class restUsers
 
         If req.type = eNFTDocumentType.LegalContract Then
             Dim filename As String = ConfigurationManager.AppSettings.Item("nftContract") & NFT.name & "." & NFT.id & ".pdf"
-            Dim content = IO.File.ReadAllText(filename)
+            Dim content = Convert.ToBase64String(IO.File.ReadAllBytes(filename))
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             res.Content = New StringContent(content)

@@ -113,7 +113,8 @@ Public Class NftFeeHandler
                                                                                             .active = x("active"),
                                                                                             .total = x("total"),
                                                                                             .hr = x("hr"),
-                                                                                            .inactiveWorkers = If(x("inactive").ToString = "", Nothing, Split(x("inactive").ToString.ToLower, ",").ToList)}).ToList
+                                                                                            .inactiveWorkers = If(x("inactive").ToString = "", Nothing, Split(x("inactive").ToString.ToLower, ",").ToList),
+                                                                                            .registredWorkers = GlobalStaffing.Common.ConvertInteger(x("registredWorkers"))}).ToList
                                 units.Sort()
 
                                 Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber")}).ToList
@@ -173,12 +174,21 @@ Public Class NftFeeHandler
                                                                          Dim valueF As Decimal = 0
                                                                          Dim count As Int16 = 0
 
-                                                                         For Each u In assets
-                                                                             If latestUnits.inactiveWorkers Is Nothing OrElse latestUnits.inactiveWorkers.Exists(Function(z) z = u.MinerName) = False Then
+                                                                         If latestUnits.active < latestUnits.total AndAlso latestUnits.inactiveWorkers Is Nothing AndAlso latestUnits.registredWorkers = 0 Then
+                                                                             'gap entry with approximate number of units.  count only active assets
+                                                                             Dim sortedAssets = assets.OrderByDescending(Function(z) z.MinerPower).Take(latestUnits.active)
+                                                                             For Each u In sortedAssets
                                                                                  valueF += u.MinerPower * rNFT("locationCost")
                                                                                  count += 1
-                                                                             End If
-                                                                         Next
+                                                                             Next
+                                                                         Else
+                                                                             For Each u In assets
+                                                                                 If latestUnits.inactiveWorkers Is Nothing OrElse latestUnits.inactiveWorkers.Exists(Function(z) z = u.MinerName) = False Then
+                                                                                     valueF += u.MinerPower * rNFT("locationCost")
+                                                                                     count += 1
+                                                                                 End If
+                                                                             Next
+                                                                         End If
 
                                                                          D = New NFTFeeDetail With {
                                                                             .dt = newdt,
@@ -363,6 +373,7 @@ Public Class NftFeeHandler
         Public Property active As Integer
         Public Property total As Integer
         Public Property inactiveWorkers As List(Of String)
+        Public Property registredWorkers As Integer
 
         Public Function CompareTo(other As unit) As Integer Implements IComparable(Of unit).CompareTo
             If dt < other.dt Then
@@ -380,10 +391,16 @@ Public Class NftFeeHandler
     End Class
 
     Private Class asset
+        Implements IComparable(Of asset)
+
         Public Property SerialNumber As String
         Public Property Name As String
         Public Property Description As String
         Public Property MinerName As String
         Public Property MinerPower As Decimal
+
+        Public Function CompareTo(other As asset) As Integer Implements IComparable(Of asset).CompareTo
+            Return Decimal.Compare(MinerPower, other.MinerPower)
+        End Function
     End Class
 End Class
