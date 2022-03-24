@@ -261,9 +261,6 @@
 	const handleNewAccount = () => {
 		openWizard = true;
 	};
-
-	const checkboxEmptyIcon = `${src}/content/icons/checkbox-empty.svg`;
-	const checkboxFullIcon = `${src}/content/icons/checkbox-full.svg`;
 </script>
 
 {#if openWizard}
