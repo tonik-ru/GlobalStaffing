@@ -1000,7 +1000,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function GetNFTDocument(<FromBody> req As GetNFTDocumentInput) As HttpResponseMessage
+    Public Function getNFTDocument(<FromBody> req As GetNFTDocumentInput) As HttpResponseMessage
         Return restUsers.GetNFTDocument(Request, req)
     End Function
 

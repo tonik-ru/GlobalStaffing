@@ -29,8 +29,6 @@
 					tmr = setTimeout(() => {
 						if (!data || !data.element || !data.element._node || (data.series != undefined && data.series.processed)) return;
 						let ta = data.element._node.closest('.bbChartsMin').querySelector('.bbChartsMin_ta');
-						console.log(data);
-
 						for (let i in data.series.data) {
 							ta.innerHTML += `<div data-t="<span class='t-6 fs90 db clear'>${data.series.data[i]} TH</span><span class='t-4 fs80 db clear'>${categories[i]}</span>"></div>`;
 						}

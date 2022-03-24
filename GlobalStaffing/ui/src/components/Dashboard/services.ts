@@ -5,6 +5,7 @@ import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
 import { accountInformation, accounts, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
+import { generatePDFfromBlob} from '../../services/utilities/general'
 
 let data = new Data();
 const storage = new Storage();
@@ -315,17 +316,19 @@ export class Transactions {
 		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false });
 		if (request.ok) {
 			let invoice = await request.text();
-			var byteCharacters = atob(invoice);
-			var byteNumbers = new Array(byteCharacters.length);
-			for (var i = 0; i < byteCharacters.length; i++) {
-				byteNumbers[i] = byteCharacters.charCodeAt(i);
-			}
-			var byteArray = new Uint8Array(byteNumbers);
-			var file = new Blob([byteArray], { type: 'application/pdf;base64' });
-			var fileURL = URL.createObjectURL(file);
-			window.open(fileURL);
+            generatePDFfromBlob(invoice);
 		}
-	};
+    };
+    
+    getNFTContract = async (nft) => {
+        console.log(nft);
+        let id = nft.id;
+        const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1 });
+        if (request.ok) {
+			let contract = await request.text();
+            generatePDFfromBlob(contract);
+		}
+    }
 }
 
 let gasObject = {

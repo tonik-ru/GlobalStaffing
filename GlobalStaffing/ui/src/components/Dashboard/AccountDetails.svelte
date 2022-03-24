@@ -13,6 +13,7 @@
 	import { fly } from 'svelte/transition';
 
 	import { delegate } from 'tippy.js';
+	import { accounts } from '../../services/utilities/stores';
 
 	// import 'tippy.js/animations/scale.css';
 	// import 'tippy.js/themes/light-border.css';
@@ -260,14 +261,7 @@
 									<div class="flex-break" />
 								{/if}
 								<div class="grid-column align-items-center nft_contract_btn mps-3 mpt-3 p-r z3">
-									<Button
-										icon="pdf"
-										iconSize={20}
-										size="xs"
-										kind="default"
-										className="round nft_c_btn"
-										text="Contract"
-										onClick={() => window.open(nft.legalAgreementPDF, '_blank')} />
+									<Button icon="pdf" iconSize={20} size="xs" kind="default" className="round nft_c_btn" text="Contract" onClick={() => core.getNFTContract(nft)} />
 								</div>
 
 								<div class="flex-break" />

@@ -199,3 +199,16 @@ export async function asyncLoadScript(src) {
 }
 asyncLoadScript.loaded = new Set();
 asyncLoadScript.loading = new Set();
+
+export const generatePDFfromBlob = (blob) => {
+    var byteCharacters = atob(blob);
+    var byteNumbers = new Array(byteCharacters.length);
+    for (var i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    var byteArray = new Uint8Array(byteNumbers);
+    var file = new Blob([byteArray], { type: 'application/pdf;base64' });
+    var fileURL = URL.createObjectURL(file);
+    window.open(fileURL, '_blank');
+    return fileURL;
+}
