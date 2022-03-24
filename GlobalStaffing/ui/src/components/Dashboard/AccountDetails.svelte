@@ -12,6 +12,12 @@
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { fly } from 'svelte/transition';
 
+	import { delegate } from 'tippy.js';
+
+	// import 'tippy.js/animations/scale.css';
+	// import 'tippy.js/themes/light-border.css';
+	// import 'tippy.js/dist/tippy.css';
+
 	export let open = false;
 	export let data = undefined;
 
@@ -37,6 +43,18 @@
 	onMount(async () => {
 		if (nfts.length > 0) {
 			await core.loadMachineStats(data);
+
+			delegate('body', {
+				target: '[data-t]',
+				content: (reference) => {
+					return reference.getAttribute('data-t');
+				},
+				theme: 'translucent',
+				animation: false,
+				interactive: true,
+				allowHTML: true,
+				appendTo: document.body,
+			});
 		}
 	});
 

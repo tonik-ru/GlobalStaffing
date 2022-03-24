@@ -19,6 +19,37 @@
 
 	let ref;
 
+	function ctPointLabels(options) {
+		return function ctPointLabels(chart) {
+			// var defaultOptions = {
+			// 	labelClass: 'ct-label',
+			// 	labelOffset: {
+			// 		x: 0,
+			// 		y: -10,
+			// 	},
+			// 	textAnchor: 'middle',
+			// };
+
+			// options = Chartist.extend({}, defaultOptions, options);
+
+			let tmr;
+			if (chart instanceof Chartist.Line) {
+				chart.on('draw', function (data) {
+					clearTimeout(tmr);
+					tmr = setTimeout(() => {
+						if (!data || !data.element || !data.element._node || (data.series != undefined && data.series.processed)) return;
+						let ta = data.element._node.closest('.bbChartsMin').querySelector('.bbChartsMin_ta');
+						console.log(data);
+
+						for (let i in data.series.data) {
+							ta.innerHTML += `<div data-t="<span class='t-6 fs90 db clear'>${data.series.data[i]} TH</span><span class='t-4 fs80 db clear'>${categories[i]}</span>"></div>`;
+						}
+						data.series.processed = true;
+					}, 300);
+				});
+			}
+		};
+	}
 	onMount(() => {
 		if (ref) {
 			let el = ref;
@@ -58,6 +89,7 @@
 								fillHoles: false,
 						  })
 						: false,
+				plugins: [ctPointLabels({})],
 			};
 
 			var responsiveOptions = [
@@ -90,11 +122,27 @@
 	});
 </script>
 
-<div bind:this={ref} class="bbChartsMin {size} {className}" style="width:{width}px;height:{height}px;" />
+<div bind:this={ref} class="bbChartsMin {size} {className}" style="width:{width}px;height:{height}px;">
+	<div class="bbChartsMin_ta d-flex flex-row gap-0" />
+</div>
 
 <style>
 	.bbChartsMin {
 		position: relative;
+	}
+	.bbChartsMin_ta {
+		width: 100%;
+		height: 100%;
+		position: absolute;
+		z-index: 2;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+	}
+	:global(.bbChartsMin_ta > div) {
+		flex: 1;
+		flex-grow: 1;
 	}
 	/* .bbChartsMin.tiny:before {
 		content: '';

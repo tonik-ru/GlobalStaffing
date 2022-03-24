@@ -88,7 +88,7 @@ export class Accounts {
         const _accounts = get(accounts);
 
         let wallets = [];
-        for (let account of _accounts.accounts) {
+        for (let account of _accounts) {
             if (account.type == 2) wallets.push(account);
         }
 

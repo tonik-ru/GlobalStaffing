@@ -14,13 +14,13 @@ const accInfo = get(accountInformation);
 const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '');
 
 const AccountsMethods = {
-	objects: {
-		accounts: [],
+    objects: {
+        accounts : [],
+		accountsTotal: 0,
 		accountsVersion: 0,
 		largeList: false,
 		availableAccTypes: [],
 		availableAssets: [],
-		accountsTotal: 0,
 		details: false,
 		detailsData: undefined,
 		transactions: {
@@ -51,43 +51,49 @@ export const updateAccounts = {
 };
 
 export const getAccounts = async (forceFetch?) => {
-	const _AccountsInterface = get(AccountsInterface);
 	if (forceFetch) data.remove('getAccounts');
 	let oldData = data.get('getAccounts');
 	if (oldData && !forceFetch) {
 		let d = await processAccounts(oldData);
-		updateAccounts.objects('accounts', d.accounts);
+        updateStore.store = accounts;
+        updateStore.value = d;
+        updateStore.update();
 		return;
-	}
-	// updateAccounts.objects("accounts", undefined);
+    }
 
-	// const request = await fetch.POSTJSONSILENT("getAccounts", {dashboard:true});
+    if (forceFetch) { // reset accounts view to recreate after store updates
+        updateStore.store = accounts;
+        updateStore.value = [];
+        updateStore.update();
+    }
+
 	const request = await data.download('getAccounts', { dashboard: true });
 	let d = await processAccounts(request);
+    updateStore.store = accounts;
+    updateStore.value = d;
+    updateStore.update();
 
-	_AccountsInterface.objects.accountsVersion += 1;
-
-	multiUpdateStore.store = AccountsInterface;
-	multiUpdateStore.set = [
-		{ object: 'objects', key: 'accounts', value: d.accounts },
-		{ object: 'objects', key: 'accountsVersion', value: _AccountsInterface.objects.accountsVersion },
-	];
-	multiUpdateStore.update();
+	// multiUpdateStore.store = AccountsInterface;
+	// multiUpdateStore.set = [
+	// 	{ object: 'objects', key: 'accountsVersion', value: _AccountsInterface.objects.accountsVersion },
+	// ];
+	// multiUpdateStore.update();
 
 	// updateAccounts.objects("", d);
 	// updateStore.store = accounts;
 	// updateStore.value = d;
 	// updateStore.update();
-	console.log(d.accounts);
+	console.log(d);
 	return d;
 };
 
 export const processAccounts = async (accounts) => {
 	const _AccountsInterface = get(AccountsInterface);
-	_AccountsInterface.objects.accounts = accounts;
-	_AccountsInterface.objects.accountsTotal = 0;
-
-	let countDashboardList = 0;
+    let countDashboardList = 0;
+    
+    _AccountsInterface.objects.accounts = accounts;
+    _AccountsInterface.objects.accountsTotal = 0;
+    
 	for (let a of _AccountsInterface.objects.accounts) {
 		a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
 
@@ -107,15 +113,7 @@ export const processAccounts = async (accounts) => {
 						_AccountsInterface.objects.availableAssets.push(c['coinCode']);
 					}
 				}
-
-				// update global availableassets store
-				updateStore.store = availableAssets;
-				updateStore.value = _AccountsInterface.objects.availableAssets;
-				updateStore.update();
 			}
-			// if (a["typeAccount"] != "apiconnector" && !_AccountsInterface.objects.availableAssets.includes(a["coinCode"])) {
-			//     _AccountsInterface.objects.availableAssets.push(a["coinCode"])
-			// }
 		}
 		if (a.balanceFiat) {
 			_AccountsInterface.objects.accountsTotal += a.balanceFiat;
@@ -126,14 +124,25 @@ export const processAccounts = async (accounts) => {
 		} else {
 			_AccountsInterface.objects.largeList = false;
 		}
-	}
-	return _AccountsInterface.objects;
+    }
+    
+    // update global availableassets store
+    updateStore.store = availableAssets;
+    updateStore.value = _AccountsInterface.objects.availableAssets;
+    updateStore.update();
+
+    updateStore.store = AccountsInterface;
+    updateStore.object = "objects";
+    updateStore.value = _AccountsInterface.objects;
+    updateStore.update();
+
+	return _AccountsInterface.objects.accounts;
 };
 
 export class Accounts {
 	favoriteAccount = async (account) => {
-		const _AccountsInterface = get(AccountsInterface);
-		let currentObject = _AccountsInterface.objects.accounts;
+		const _accounts = get(accounts);
+        let currentObject = _accounts;
 		let currentState = account.favorite;
 		let accound_id = account.id;
 		account.favorite = !currentState;
@@ -141,22 +150,26 @@ export class Accounts {
 		let findIndex = currentObject.findIndex((a) => a.id == accound_id);
 		currentObject[findIndex] = { ...account };
 		await fetch.POSTJSONSILENT('saveAccount', { data: account });
-		updateAccounts.objects('accounts', currentObject);
+        updateStore.store = accounts;
+        updateStore.value = currentObject;
+        updateStore.update();
 		data.remove('getAccounts');
 	};
 
-	sortAccounts = async (accounts) => {
-		const _AccountsInterface = get(AccountsInterface);
-		let _accounts: any = _AccountsInterface.objects.accounts;
-		let ids = accounts.length ? accounts : [];
+    sortAccounts = async (AccountsInterfaceAccounts) => {
+		const _accounts:object = get(accounts);
+		let accountsStore:any = clone(_accounts)
+		let ids = AccountsInterfaceAccounts.length ? AccountsInterfaceAccounts : [];
 		await fetch.POSTJSONSILENT('saveAccountSortOrder', { IDs: ids });
 		data.remove('getAccounts');
 
-		// let result = _accounts.map(function (item) {
-		//     var n = ids.indexOf(String(item.id));
-		//     ids[n] = '';
-		//     return [n, item]
-		// }).sort().map(function (j) { return j[1] });
+		let result = accountsStore.map(function (item) {
+		    var n = ids.indexOf(String(item.id));
+		    ids[n] = '';
+		    return [n, item]
+        }).sort().map(function (j) { return j[1] });
+
+        return result;
 
 		// _AccountsInterface.objects.accounts = result;
 		// console.log(result);

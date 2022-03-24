@@ -51,7 +51,7 @@ export const gasInfo = derived(sessionSettings, $sessionSettings => {
 });
 export const balanceChange = writable(false);
 
-export const accounts = writable(undefined);
+export const accounts = writable([]);
 export const availableAssets = writable(undefined);
 export const publicTokens = derived(sessionSettings, $sessionSettings => {
     if ($sessionSettings == undefined) { return undefined; }

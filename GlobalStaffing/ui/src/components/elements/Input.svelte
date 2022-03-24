@@ -165,6 +165,8 @@
 	onMount(async () => {
 		handleFormat();
 
+		if (!value && valueUnmasked) value = valueUnmasked;
+
 		if (autoFocus && ref) {
 			clearTimeout(focusTmr);
 			focusTmr = setTimeout(() => {

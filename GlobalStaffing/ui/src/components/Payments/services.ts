@@ -202,7 +202,7 @@ export class Payments {
         _PaymentsInterface.objects.toAccounts = [];
         _PaymentsInterface.objects.toAccount = undefined;
 
-        for (let a of _accounts.accounts) {
+        for (let a of _accounts) {
             let isPush = false;
             if (a.isTransferAllowed && !a.nftStore && a.typeAccount != "apiconnector") {
                 pAccounts.push(a);
