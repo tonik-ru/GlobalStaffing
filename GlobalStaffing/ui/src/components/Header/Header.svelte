@@ -283,6 +283,8 @@
 		height: 12px;
 		transition: all 0.2s ease;
 		background-color: var(--text-color);
+		-webkit-mask-image: url(/ui/public/content/icons/arrow-down.svg);
+		mask-image: url(/ui/public/content/icons/arrow-down.svg);
 	}
 	.bbMenu > a[data-id]:hover:after,
 	.bbMenu > a[data-id].active:after,
