@@ -8,22 +8,26 @@
 	let notifications;
 	let actionLink;
 
+	let isMounted = false;
 	onMount(async () => {
 		notifications = await core_notify.getNotifications();
+		setTimeout(() => {
+			isMounted = true;
+		}, 10);
 		if (!notifications) return;
-
 		// console.log(notifications)
 	});
 </script>
 
 {#if notifications && notifications.showNotifications}
-	<div class="topNotice">
+	<div class="topNotice" class:isMounted>
 		<div class="container{$device.mobile ? '-fluid p0' : ''}">
 			{#if notifications.approvals && notifications.approvals.length > 0}
 				<Link className="tn_msg d-flex flex-row justify-content-between align-items-center gap-2 td-n c-p b-r" kind="white" onClick={() => window['approveRules']()}>
 					<span class="d-flex flex-{$device.mobile ? 'column align-items-start' : 'row align-items-center'} gap-2 lh-sm mfs80">
 						<span class="t-6 d-flex flex-row align-items-center gap-2"><SvgIcon icon="flag" size={14} /> Approval{notifications.approvals.length > 1 ? 's' : ''} Pending:</span>
-						<span class="">{notifications.approvals.length} pending transaction{notifications.approvals.length > 1 ? 's' : ''} require{notifications.approvals.length == 1 ? 's' : ''} your approval.</span>
+						<span class=""
+							>{notifications.approvals.length} pending transaction{notifications.approvals.length > 1 ? 's' : ''} require{notifications.approvals.length == 1 ? 's' : ''} your approval.</span>
 					</span>
 					<SvgIcon icon="arrow-right" size={13} />
 				</Link>
@@ -67,5 +71,19 @@
 	}
 	:global(.tn_msg:hover) {
 		opacity: 0.9;
+	}
+
+	/* MOBILE ONLY */
+	@media (max-width: 767px) {
+		:global(body.dashboard .topNotice) {
+			height: 0;
+			max-height: 0px;
+			overflow: hidden;
+			transition: all 0.3s ease;
+		}
+		:global(body.dashboard .topNotice.isMounted) {
+			height: auto;
+			max-height: 100px;
+		}
 	}
 </style>

@@ -79,6 +79,7 @@
   if ($accountInformation.systemState == 3) => show hello bar error saying their account is view only // aka annoying error
 
   */
+	$: pageTitle = document.title ? document.title.split('-')[0].trim() : '';
 </script>
 
 <div id="bbHeader" class="container-fluid p0 m0 w100">
@@ -212,7 +213,12 @@
 				<div class="flex-1" />
 			</header>
 		{:else}
-			<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive {menus} />
+			<div class="p-r">
+				<div class="hdr_ham_title d-flex flex-row align-items-center gap-2 pt-3 ps-3">
+					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive {menus} />
+					<div class="pageName t-6 fs110">{pageTitle}</div>
+				</div>
+			</div>
 		{/if}
 	{/if}
 </div>
@@ -324,13 +330,20 @@
 
 	@media only screen and (max-width: 991px) {
 		#bbHeader header {
-			min-height: 65px;
+			min-height: 0;
 		}
 		:global(#thdr) {
-			height: 65px;
+			height: 0;
 		}
 		:global(body.contextOpen #bbHeader header, body.sheetOpen #bbHeader header) {
 			z-index: 10 !important;
+		}
+
+		:global(body.dashboard .pageName) {
+			display: none !important;
+		}
+		:global(body.dashboard .hdr_ham_title) {
+			padding-top: 0 !important;
 		}
 	}
 </style>

@@ -83,7 +83,7 @@
                 </div>
             {/if}
         </div>
-        <div class="form_regular w100 maxw100 borderRadius shadow-normal mb-0 mp0 mshadow_n mmb-2">
+        <div class="form_regular w100 maxw100 borderRadius shadow-normal mb-0 mp0 mshadow-0 mmb-2">
             <div class="float-end">
                 <button
                     type="button"

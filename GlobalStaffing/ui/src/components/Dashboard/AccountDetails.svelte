@@ -280,8 +280,8 @@
 									{/if}
 									{#if $MachinesData.length > 0}
 										<div class="ss b-r p-3 w100 mb-2 {$device.mobile ? '' : 'bg-white'}">
-											<div class="d-flex align-items-center justify-content-between">
-												<div>
+											<div class="d-flex align-items-center justify-content-between gap-3 gap-md-1  mb-3 mt-3 mt-md-0 ">
+												<div class="mdn">
 													<h6>Machines Stats</h6>
 												</div>
 												<ToggleButton
@@ -289,7 +289,7 @@
 													size="sm"
 													iconPosition="left"
 													iconSize={18}
-													className=" p-r mb-2 mmt--4 mmb-4"
+													className=" p-r"
 													items={[
 														{ text: 'Hourly', value: 1, icon: 'equalizer' },
 														{ text: 'Daily', value: 2, icon: 'graph' },
@@ -298,7 +298,11 @@
 													on:select={() => core.machineResolution(nft.id, $MachinesData[i].type, i)} />
 
 												{#if $MachinesData[i].poolURL}
-													<Button text="Open Pool" kind="default round" onClick={() => window.open($MachinesData[i].poolURL, '_blank')} />
+													<Button
+														text="Open Pool"
+														kind="default round {$device.mobile ? 'btn-w1' : ''}"
+														size={$device.mobile ? 'sm' : ''}
+														onClick={() => window.open($MachinesData[i].poolURL, '_blank')} />
 												{/if}
 											</div>
 
@@ -339,7 +343,7 @@
 
 														{#if $MachinesData[i].workers && $MachinesData[i].workers.length > 0}
 															<div class="col-12 col-md-4 d-flex align-items-center">
-																<div class="d-flex flex-row gap-2 align-items-center justify-content-end w100">
+																<div class="d-flex flex-row gap-2 align-items-center justify-content-between justify-content-md-end w100">
 																	<div class="d-flex flex-row gap-4">
 																		<div class="d-flex flex-column">
 																			<Label text="Current Hash Rate" className="mb-0 nowrap" />

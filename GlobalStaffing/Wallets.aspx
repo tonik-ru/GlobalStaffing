@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="Dashboard" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Wallets.aspx.vb" Inherits="GlobalStaffing.Wallets" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="container page_main clearfix mp0">
+    <div class="container page_main clearfix mm0 mp0">
         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>      
     </div>
     

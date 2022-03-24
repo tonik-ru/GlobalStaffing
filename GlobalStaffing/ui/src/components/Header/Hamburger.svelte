@@ -376,10 +376,10 @@
 	}
 
 	@media (max-width: 768px) {
-		.bbHam {
+		:global(body.dashboard .bbHam) {
 			position: absolute;
-			top: 0;
-			left: 0;
+			top: 14px;
+			left: 18px;
 		}
 		.hamMenuGrid {
 			grid-template-columns: repeat(3, 1fr);

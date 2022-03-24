@@ -191,6 +191,10 @@ Public Class SiteMaster
                     showMobileBar = True
                 End If
 
+                If Page.Title.ToLower = "dashboard" Then
+                    Body.Attributes("class") &= " dashboard"
+                End If
+
                 'If isMobile Then
                 '    showMobileBar = True
                 '    If Page.Title.ToLower = "dashboard" OrElse Page.Title.ToLower = "settings" OrElse Page.Title.ToLower = "billing" Then
@@ -366,7 +370,7 @@ Public Class SiteMaster
             If SessionBasket.IsLocalAccess Then
                 cacheVersion = "?v=" & rndNum
             Else
-                cacheVersion = "?v=121157"
+                cacheVersion = "?v=121158"
             End If
 
             'top

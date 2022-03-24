@@ -338,17 +338,17 @@
 
 		<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 			<Device type="mobile">
-				<div class="d-flex flex-column justify-content-center align-items-center my-4">
-					<span class="db fs120 mfs160 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-					<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start">Total Available Balance</span>
+				<div class="d-flex flex-column justify-content-center align-items-center mb-4 mt-5">
+					<span class="db fs120 mfs160 t-bold lh-1 mb-1 mbg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+					<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start mbg-primary-text">Total Available Balance</span>
 				</div>
 			</Device>
-			<div class="d-flex flex-row gap-2 dash_settings_tb justify-content-end pe-2 pe-md-0">
+			<div class="d-flex flex-row gap-2 dash_settings_tb justify-content-between justify-content-md-end px-3 px-md-0 mb-3 mb-md-0">
 				<Device type="desktop">
 					<SearchExpand expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={230} />
 				</Device>
 
-				<div class="d-flex flex-row bg-white p0 ss br-100">
+				<div class="d-flex flex-row bg-white mbg-none p0 ss mshadow-0 br-100 mor2">
 					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0">
 						<span class="gs_cm_title d-flex align-items-center w100">
 							Filters
@@ -419,7 +419,13 @@
 						onClick={() => (accountSmallList = !accountSmallList)} />
 				{/if}
 
-				<Button kind="primary" className="p0 br-100 newAccountWizard_btn dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Wallet/Connector" onClick={handleNewAccount} />
+				<Button
+					kind={$device.mobile ? 'white' : 'primary'}
+					className="p0 br-100 newAccountWizard_btn mor-1 dash_setBtn ss"
+					icon="add-plus"
+					iconSize="xxxxs"
+					data-tip="New Wallet/Connector"
+					onClick={handleNewAccount} />
 			</div>
 
 			<!-- <Device type="mobile">
@@ -885,13 +891,13 @@
 		.account_wrp:not(:last-of-type) .account_w {
 			border-bottom: 1px solid var(--border-color);
 		}
-
+		/* 
 		:global(.newAccountWizard_btn) {
 			position: absolute;
 			top: 0;
 			right: 0;
 			z-index: 3;
-		}
+		} */
 
 		.mw_wrp {
 			width: 100%;
