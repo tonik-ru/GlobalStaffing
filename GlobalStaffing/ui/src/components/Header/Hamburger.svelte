@@ -381,6 +381,9 @@
 			top: 14px;
 			left: 18px;
 		}
+		:global(body.dashboard .bbHam .line) {
+			stroke: var(--bg-primary-text) !important;
+		}
 		.hamMenuGrid {
 			grid-template-columns: repeat(3, 1fr);
 			grid-column-gap: 15px;
