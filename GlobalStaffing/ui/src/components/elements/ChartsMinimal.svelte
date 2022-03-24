@@ -2,6 +2,7 @@
 	import Chartist from 'chartist';
 	import 'chartist/dist/chartist.min.css';
 	import { onMount } from 'svelte';
+	import Charts from './Charts.svelte';
 
 	export let categories = [];
 	export let series = [];
@@ -21,17 +22,6 @@
 
 	function ctPointLabels(options) {
 		return function ctPointLabels(chart) {
-			// var defaultOptions = {
-			// 	labelClass: 'ct-label',
-			// 	labelOffset: {
-			// 		x: 0,
-			// 		y: -10,
-			// 	},
-			// 	textAnchor: 'middle',
-			// };
-
-			// options = Chartist.extend({}, defaultOptions, options);
-
 			let tmr;
 			if (chart instanceof Chartist.Line) {
 				chart.on('draw', function (data) {
@@ -117,7 +107,10 @@
 				// ],
 			];
 
-			new Chartist.Line(el, data, options);
+			let chart = new Chartist.Line(el, data, options);
+			setTimeout(() => {
+				chart.detach();
+			}, 1000);
 		}
 	});
 </script>

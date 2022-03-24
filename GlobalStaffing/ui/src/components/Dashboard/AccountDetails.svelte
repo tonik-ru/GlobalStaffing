@@ -348,7 +348,7 @@
 															<div class="d-flex flex-row gap-2 align-items-center justify-content-end w100">
 																<div class="d-flex flex-row gap-4">
 																	<div class="d-flex flex-column">
-																		<Label text="Current HR" className="mb-0 nowrap" />
+																		<Label text="Current Hash Rate" className="mb-0 nowrap" />
 																		<span class="fs90 lh-1 nowrap"
 																			><span class="fs120 lh-1">~</span>{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)} TH</span>
 																	</div>
