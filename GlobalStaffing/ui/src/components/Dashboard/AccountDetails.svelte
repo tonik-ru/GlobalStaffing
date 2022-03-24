@@ -353,7 +353,7 @@
 																			><span class="fs120 lh-1">~</span>{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)} TH</span>
 																	</div>
 																	<div class="d-flex flex-column">
-																		<Label text="Power" className="mb-0 nowrap" />
+																		<Label text="Power&nbsp;&nbsp;&nbsp;&nbsp;" className="mb-0 nowrap" />
 																		<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
 																	</div>
 																	<div class="d-flex flex-column">
