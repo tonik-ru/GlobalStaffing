@@ -14,6 +14,7 @@
 	let core = new Accounts();
 	let _sortable;
 
+	let isMounted = false;
 	onMount(async () => {
 		await getAccounts();
 		let hasFilter = core.getFilters();
@@ -21,6 +22,7 @@
 			rememberFilter = true;
 			setAllFilters(hasFilter);
 		}
+		isMounted = true;
 	});
 
 	const withdrawAccount = (id) => {
@@ -268,7 +270,7 @@
 	<Wizard bind:open={openWizard} />
 {/if}
 
-{#if $accounts.length > 0}
+{#if isMounted}
 	<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
 	<div class="dash_hdr_w d-flex flex-row align-items-center mb-{$device.mobile ? '4' : '3'} gap-3 w100" class:dashSettings>
 		<Device type="desktop,tablet">
@@ -349,14 +351,7 @@
 				<Device type="desktop" />
 
 				<div class="d-flex flex-row bg-white p0 ss br-100">
-					<Context
-						className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0"
-						icon="filter"
-						iconSize="xxxs"
-						keepOpen
-						activate
-						contextClass="mb-0 pb-0"
-						>
+					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0">
 						<span class="gs_cm_title d-flex align-items-center w100">
 							Filters
 							<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={clearAllFilters} />
@@ -682,6 +677,10 @@
 				{/if}
 			{/each}
 		</div>
+	{:else}
+		<WalletLoader width="100%" />
+		<WalletLoader width="100%" />
+		<WalletLoader width="100%" />
 	{/if}
 {:else}
 	<WalletLoader width="100%" />
@@ -764,12 +763,12 @@
 		position: absolute;
 		top: calc(50% - 8px);
 		left: 15px;
-		background: var(--checkbox-empty-icon) center center no-repeat;
+		background: url('/ui/public/content/icons/checkbox-empty.svg') center center no-repeat;
 		background-size: 16px;
 		opacity: 0.4;
 	}
 	:global(.dashScope .gs_cm_item.active:before) {
-		background: var(--checkbox-full-icon) center center no-repeat;
+		background: url('/ui/public/content/icons/checkbox-full.svg') center center no-repeat;
 		opacity: 0.8;
 	}
 
