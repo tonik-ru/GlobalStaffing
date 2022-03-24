@@ -356,7 +356,7 @@
 						keepOpen
 						activate
 						contextClass="mb-0 pb-0"
-						style="--checkbox-empty-icon: url({checkboxEmptyIcon}); --checkbox-full-icon: url({checkboxFullIcon});">
+						>
 						<span class="gs_cm_title d-flex align-items-center w100">
 							Filters
 							<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={clearAllFilters} />

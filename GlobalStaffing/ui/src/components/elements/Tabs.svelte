@@ -114,7 +114,7 @@
 					{#if tab}
 						{#if tab.visibility == undefined || tab.visibility == true}
 							<div class="bbTabBox {activeComponent == tab.name ? 'active' : ''}">
-								<a class="bbTabMobTitle" style="--arrow-down-icon: url({arrowDownIcon});" on:click|preventDefault={() => toggleAccordionActive(tab)} href={tab.url ? tab.url : '#'}>
+								<a class="bbTabMobTitle" on:click|preventDefault={() => toggleAccordionActive(tab)} href={tab.url ? tab.url : '#'}>
 									{#if tab.icon}
 										<SvgIcon icon={tab.icon} className="svg-20" />
 									{/if}

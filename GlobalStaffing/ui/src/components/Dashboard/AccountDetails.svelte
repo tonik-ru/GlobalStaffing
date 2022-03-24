@@ -39,7 +39,6 @@
 	let activityDays = 3;
 	let showingMore = false;
 	let modalOpen = false;
-	//let activeMachines:any = "--";
 
 	onMount(async () => {
 		if (nfts.length > 0) {

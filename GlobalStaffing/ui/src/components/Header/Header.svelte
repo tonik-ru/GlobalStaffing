@@ -81,7 +81,7 @@
   */
 </script>
 
-<div id="bbHeader" class="container-fluid p0 m0 w100" style="--mask-image: url({src}/content/icons/arrow-down.svg);">
+<div id="bbHeader" class="container-fluid p0 m0 w100">
 	<Notifications />
 
 	{#if menus}
@@ -96,7 +96,9 @@
 				<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 			{:else}
 				<Device type="desktop">
-					<div class="flex-1 align-items-center justify-content-start d-flex"><img class="bbLogo c-p" on:click={() => window.location.replace('/')} src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" /></div>
+					<div class="flex-1 align-items-center justify-content-start d-flex">
+						<img class="bbLogo c-p" on:click={() => window.location.replace('/')} src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" style="margin-left:15px;" />
+					</div>
 				</Device>
 				<div class="container">
 					<div class="d-flex justify-content-start gap-2 p-r">
@@ -131,7 +133,13 @@
 
 								<!-- SUB MENUS-->
 								{#if showSubMenu}
-									<div use:subMenuEnter in:fly={{ y: 30, duration: 300, easing: quintOut }} on:mouseenter={subMenuEnter} on:mouseleave={subMenuLeave} class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start" style="left:{subPositionLeft}px">
+									<div
+										use:subMenuEnter
+										in:fly={{ y: 30, duration: 300, easing: quintOut }}
+										on:mouseenter={subMenuEnter}
+										on:mouseleave={subMenuLeave}
+										class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start"
+										style="left:{subPositionLeft}px">
 										{#if subID == 'payments'}
 											{#if menus['Pay Bills']}
 												<a href={menus['Pay Bills']}>Pay</a>
@@ -189,7 +197,9 @@
 							</div>
 						</Device>
 						<Device type="mobile">
-							<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => window.location.replace('/')}><img class="bbLogo" src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" /></div>
+							<div class="flex-1 align-items-center justify-content-center d-flex" on:click={() => window.location.replace('/')}>
+								<img class="bbLogo" src="{src}/contenttheme/{$themeID}/logo-icon.svg" alt="logo" />
+							</div>
 						</Device>
 						<Device type="desktop">
 							<div class="bbUser ms-auto">
@@ -273,8 +283,6 @@
 		height: 12px;
 		transition: all 0.2s ease;
 		background-color: var(--text-color);
-		-webkit-mask-image: var(--mask-image);
-		mask-image: var(--mask-image);
 	}
 	.bbMenu > a[data-id]:hover:after,
 	.bbMenu > a[data-id].active:after,
