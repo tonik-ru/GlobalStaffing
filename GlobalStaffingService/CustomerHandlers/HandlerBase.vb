@@ -281,6 +281,7 @@ Public MustInherit Class HandlerBase
         Try
             If TransactionLocks.ContainsKey(tID) Then
                 TransactionLocks(tID).Release()
+                TransactionLocks.Remove(tID)
             End If
         Finally
             LockObj.Release()

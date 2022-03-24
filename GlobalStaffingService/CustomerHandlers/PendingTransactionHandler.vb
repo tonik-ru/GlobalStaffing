@@ -1542,7 +1542,7 @@ Public Class PendingTransactionHandler
             If newConfirmStatus <> eTransactionStatus.Processing Then
                 If newConfirmStatus = eTransactionStatus.Complete AndAlso wal IsNot Nothing AndAlso wal.CustomerID = CustomerID AndAlso Not fromCoin.isbbEthBlockchain Then
                     Dim bbC = Coins.FindCoin(code, "BB")
-                    Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, wal.BBaddress, T.toAmount, TE.TxID).ConfigureAwait(False)
+                    Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, wal.BBaddress, T.toAmount, TE.TxID & ":" & TE.To).ConfigureAwait(False)
                     Logger.Info("Step4 completed " & T.id.ToString, String.Join(", ", "executed mint BB: " & T.txID, taskID, wal.BBaddress, T.toAmount, bbC.CoinCode, bbC.Network))
                     Dim pLst As New List(Of SqlParameter)
                     pLst.Add(New SqlParameter("@id", -1L))
@@ -3163,7 +3163,7 @@ Public Class PendingTransactionHandler
 
                             If P.Type = eDestinationProfileType.Wallet AndAlso Not String.IsNullOrEmpty(T.toWalletBB) AndAlso ((Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) OrElse reserveDest) Then
                                 Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
-                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.ExchangeAmount, result.txID).ConfigureAwait(False)
+                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.ExchangeAmount, result.txID & ":" & T.toAddress).ConfigureAwait(False)
                                 Dim pL As New List(Of SqlParameter)
                                 pL.Add(New SqlParameter("@id", -1L))
                                 pL.Add(New SqlParameter("@customerID", CustomerID))
@@ -3274,7 +3274,7 @@ Public Class PendingTransactionHandler
                             ElseIf result.ExchangeAmount > 0 Then
                                 bbAmount = result.ExchangeAmount
                             End If
-                            If bbAmount > 0 Then taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, bbAmount, result.txID).ConfigureAwait(False)
+                            If bbAmount > 0 Then taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, bbAmount, result.txID & ":" & T.toAddress).ConfigureAwait(False)
                             If taskID > 0 Then
                                 Dim pL As New List(Of SqlParameter)
                                 pL.Add(New SqlParameter("@id", -1L))

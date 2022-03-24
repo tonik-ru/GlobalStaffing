@@ -3,10 +3,45 @@ Imports GlobalStaffing
 Imports Nethereum.Hex.HexTypes
 Imports Nethereum.Hex.HexConvertors.Extensions
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
+Imports System.Threading
 
 <WorkingPeriod(60)>
 Public Class AdjustTransactionHandler
     Inherits CommonHandlerBase
+
+    Private Shared LockedTransactions As New Dictionary(Of Integer, SemaphoreSlim)
+    Private Shared LockObj As New SemaphoreSlim(1, 1)
+
+    Private Shared Async Function LockTransaction(tID As Integer) As Task(Of Boolean)
+        If Await LockObj.WaitAsync(200) Then
+            Try
+                Dim lock As SemaphoreSlim
+                If LockedTransactions.ContainsKey(tID) Then
+                    lock = LockedTransactions(tID)
+                Else
+                    lock = New SemaphoreSlim(1, 1)
+                    LockedTransactions(tID) = lock
+                End If
+                Return Await lock.WaitAsync(100).ConfigureAwait(False)
+
+            Finally
+                LockObj.Release()
+            End Try
+        End If
+        Return False
+    End Function
+
+    Private Shared Async Function ReleaseTransaction(tID As Integer) As Task
+        Await LockObj.WaitAsync().ConfigureAwait(False)
+        Try
+            If LockedTransactions.ContainsKey(tID) Then
+                LockedTransactions(tID).Release()
+                LockedTransactions.Remove(tID)
+            End If
+        Finally
+            LockObj.Release()
+        End Try
+    End Function
 
     Protected Overrides Async Function RunAsync() As Task
         Try
@@ -17,7 +52,7 @@ Public Class AdjustTransactionHandler
             For Each D In list
                 'TODO add network column to details table to search proper coin
                 'Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, Nothing)
-                If Await HandlerBase.LockTransaction(D.transactionID).ConfigureAwait(False) Then
+                If Await LockTransaction(D.transactionID).ConfigureAwait(False) Then
                     Try
                         Dim usedKey = D.fromWallet.ToLower & "-" & D.nonce.ToString & D.transactionID
                         Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, D.Network)
@@ -31,7 +66,7 @@ Public Class AdjustTransactionHandler
                             End If
                         End If
                     Finally
-                        HandlerBase.ReleaseTransaction(D.transactionID).GetAwaiter().GetResult()
+                        ReleaseTransaction(D.transactionID).GetAwaiter().GetResult()
                     End Try
                 End If
             Next
