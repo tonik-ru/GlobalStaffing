@@ -276,7 +276,7 @@
 				{/if}
 				<!-- OB FOOT -->
 				<div
-					class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-4 py-3' : ''} "
+					class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} "
 					class:flex-dc={widget || fullSize}
 					class:bg-blur={fullSize && !$device.desktop}>
 					{#if !hidePrimaryButton}
@@ -446,6 +446,9 @@
 
 	/* MOBILE */
 	@media (max-width: 767px) {
+		.OBContent {
+			padding: 10px;
+		}
 		.OBoxWrapper.full .OBox {
 			max-height: 100vh !important;
 			height: 100vh !important;

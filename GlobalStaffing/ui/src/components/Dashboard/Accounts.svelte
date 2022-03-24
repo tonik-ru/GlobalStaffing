@@ -269,7 +269,7 @@
 
 {#if isMounted}
 	<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
-	<div class="dash_hdr_w d-flex flex-row align-items-center mb-{$device.mobile ? '4' : '3'} gap-3 w100" class:dashSettings>
+	<div class="dash_hdr_w d-flex {$device.mobile ? 'flex-column gap-0 justify-content-center' : 'flex-row mb-3 gap-3'} align-items-center w100" class:dashSettings>
 		<Device type="desktop,tablet">
 			<div class="d-flex flex-column flex-1">
 				<!-- <h5 class:mb0={anyFilter}>My Accounts</h5> -->
@@ -336,16 +336,17 @@
 			</div>
 		</Device>
 
-		<div class={$device.mobile ? 'd-flex flex-row shadow-ticket bg-white p20 w100 flex-wrap justify-content-between' : 'pe-lg-0 pe-xl-3'}>
+		<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 			<Device type="mobile">
-				<div class="d-flex flex-column justify-content-center align-items-start">
-					<span class="db fs120 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-					<span class="db text-muted fs70 w100 lh-1 nowrap">Total Available Balance</span>
+				<div class="d-flex flex-column justify-content-center align-items-center my-4">
+					<span class="db fs120 mfs160 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+					<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start">Total Available Balance</span>
 				</div>
 			</Device>
-			<div class="d-flex flex-row gap-2">
-				<SearchExpand expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={230} />
-				<Device type="desktop" />
+			<div class="d-flex flex-row gap-2 dash_settings_tb justify-content-end pe-2 pe-md-0">
+				<Device type="desktop">
+					<SearchExpand expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={230} />
+				</Device>
 
 				<div class="d-flex flex-row bg-white p0 ss br-100">
 					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0">
@@ -418,10 +419,10 @@
 						onClick={() => (accountSmallList = !accountSmallList)} />
 				{/if}
 
-				<Button kind="primary" className="p0 br-100 dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Wallet/Connector" onClick={handleNewAccount} />
+				<Button kind="primary" className="p0 br-100 newAccountWizard_btn dash_setBtn ss" icon="add-plus" iconSize="xxxxs" data-tip="New Wallet/Connector" onClick={handleNewAccount} />
 			</div>
 
-			<Device type="mobile">
+			<!-- <Device type="mobile">
 				<span class="flex-break w100" />
 				<Button className="w100 mt-3" kind="default" size="md" onClick={showRecentTransactions}>
 					<div class="d-flex flex-row w100 gap-3 align-items-center justify-content-between">
@@ -432,7 +433,7 @@
 						<SvgIcon icon="arrow-right" size="xxxxs" />
 					</div>
 				</Button>
-			</Device>
+			</Device> -->
 		</div>
 	</div>
 
@@ -441,7 +442,7 @@
 	{#if $accounts.length > 0}
 		<div
 			id="accountsList"
-			class="d-flex {dashSettings ? 'gap-0' : $AccountsInterface.objects.largeList ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
+			class="d-flex {dashSettings || $device.mobile ? 'gap-0' : $AccountsInterface.objects.largeList ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
 			class:dashSettings
 			class:ns={dashSettings}>
 			{#each $accounts as a, i}
@@ -450,7 +451,7 @@
 						<div
 							data-id={a.id}
 							in:scale={{ duration: 150 + (i > 5 ? 250 : i * 50), start: 0.95 }}
-							class="account_w shadow-ticket d-flex flex-column bg-white b-r type-{a.typeAccount} account-item p-r"
+							class="account_w shadow-ticket mshadow_n d-flex flex-column bg-white b-r mb-r-0 type-{a.typeAccount} account-item p-r"
 							class:type-nft={a.nftStore}
 							class:shadow-fly={a.coins && a.coins.length > 1 && !dashSettings}
 							class:z10={a.coins && a.coins.length > 1 && !dashSettings}
@@ -872,6 +873,29 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 767px) {
+		.account_wrp:first-of-type .account_w {
+			border-top-left-radius: 20px !important;
+			border-top-right-radius: 20px !important;
+		}
+		.account_wrp:last-of-type .account_w {
+			border-bottom-left-radius: 20px !important;
+			border-bottom-right-radius: 20px !important;
+		}
+
+		.account_wrp:not(:last-of-type) .account_w {
+			border-bottom: 1px solid var(--border-color);
+		}
+
+		:global(.newAccountWizard_btn) {
+			position: absolute;
+			top: 0;
+			right: 0;
+			z-index: 3;
+		}
+
+		.mw_wrp {
+			width: 100%;
+		}
 		.mw_wrp.active {
 			padding: 20px 10px 10px;
 		}

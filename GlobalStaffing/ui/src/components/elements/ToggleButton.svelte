@@ -24,6 +24,7 @@
 	export let coins = false;
 	export let iconPosition: string = nav ? 'left' : ''; //left
 	export let iconSize: number = nav ? 18 : 22;
+	export let hideIcons: boolean = false;
 
 	let itemTextKey = 'text';
 	let itemValueKey = 'value';
@@ -199,13 +200,13 @@
 							? 'flex-grow-1 basis-0'
 							: ''} {size} {buttonClass}"
 						class:active={selectedValue == item[itemValueKey]}
-						class:icon={item.icon}
+						class:icon={item.icon && !hideIcons}
 						class:pill
 						class:disabled={item.disabled}
 						class:ni={item.disabled}
 						class:sub={item[itemSubKey]}
 						on:click={() => handleSelect(item[itemValueKey])}>
-						{#if item.icon && !coins}
+						{#if item.icon && !coins && !hideIcons}
 							<SvgIcon
 								icon={item.icon}
 								size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize}
@@ -214,7 +215,7 @@
 						{#if coins}
 							<SvgIcon coinCode={item[itemValueKey]} size={14} />
 						{:else}
-							<span class="lh-1 mfs80">
+							<span class="lh-1 mfs90">
 								{item[itemTextKey]}
 								{#if item[itemSubKey]}
 									<span class="db w100 clear fs75 text-muted-light">{item[itemSubKey]}</span>
