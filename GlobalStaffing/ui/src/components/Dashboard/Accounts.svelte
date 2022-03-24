@@ -400,7 +400,7 @@
 								bind:selectedValue={balanceFilterMod} />
 							<Input
 								size="sm"
-								autoFocus
+								autoFocus={$device.desktop}
 								className="w100"
 								format="currency"
 								placeholder="Amount..."
