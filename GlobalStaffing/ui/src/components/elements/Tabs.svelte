@@ -76,8 +76,6 @@
 			activeComponent = tab.name;
 		}
 	};
-
-	const arrowDownIcon = `${src}/content/icons/arrow-down.svg`;
 </script>
 
 <!-- For Desktop Only -->
@@ -381,7 +379,7 @@
 		display: block;
 		width: 18px;
 		height: 16px;
-		background: var(--arrow-down-icon) center center no-repeat;
+		background: url('/ui/public/content/icons/arrow-down.svg') center center no-repeat;
 		background-size: 14px;
 		position: absolute;
 		top: calc(50% - 7px);
