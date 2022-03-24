@@ -45,8 +45,8 @@
 	};
 
 	const gotoBilling = () => {
-		storage.setCookie('settingsActiveTab', 'Billing');
-		window.location.href = '/settings';
+		storage.setCookie('settingsActiveTab', 'Billing', 0.5);
+		location.replace('/settings');
 	};
 </script>
 

@@ -7,6 +7,9 @@
 	import { FormatString } from '../../services/utilities/format';
 	import { onMount } from 'svelte';
 	import { userInformation } from './services';
+	import Storage from '../../services/utilities/storage';
+
+	const storage = new Storage();
 
 	export let className = '';
 	export let hamburgerActive = false;
@@ -34,6 +37,11 @@
 	onMount(async () => {
 		userClipboard = await userInformation();
 	});
+
+	const gotoBilling = () => {
+		storage.setCookie('settingsActiveTab', 'Users', 0.5);
+		location.replace('/settings');
+	};
 
 	console.log({ menus });
 </script>
@@ -216,7 +224,7 @@
 				<div
 					in:fly={{ y: 15, delay: 280, duration: 200, easing: quadInOut }}
 					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-					on:click={() => location.replace('/users')}>
+					on:click={() => gotoBilling()}>
 					<SvgIcon icon="/app/multicolor/mc-users" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Users</span>
 				</div>

@@ -28,7 +28,7 @@
 	});
 	$: {
 		if (storage.getCookie('settingsActiveTab') != activeComponent && activeComponent != '') {
-			storage.setCookie('settingsActiveTab', activeComponent);
+			storage.setCookie('settingsActiveTab', activeComponent, 0.5);
 		}
 	}
 </script>
