@@ -337,41 +337,43 @@
 															</div>
 														</div>
 
-														<div class="col-12 col-md-4 d-flex align-items-center">
-															<div class="d-flex flex-row gap-2 align-items-center justify-content-end w100">
-																<div class="d-flex flex-row gap-4">
-																	<div class="d-flex flex-column">
-																		<Label text="Current Hash Rate" className="mb-0 nowrap" />
-																		<span class="fs90 lh-1 nowrap"
-																			><span class="fs120 lh-1">~</span>{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)} TH</span>
+														{#if $MachinesData[i].workers && $MachinesData[i].workers.length > 0}
+															<div class="col-12 col-md-4 d-flex align-items-center">
+																<div class="d-flex flex-row gap-2 align-items-center justify-content-end w100">
+																	<div class="d-flex flex-row gap-4">
+																		<div class="d-flex flex-column">
+																			<Label text="Current Hash Rate" className="mb-0 nowrap" />
+																			<span class="fs90 lh-1 nowrap"
+																				><span class="fs120 lh-1">~</span>{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)} TH</span>
+																		</div>
+																		<div class="d-flex flex-column">
+																			<Label text="Power&nbsp;&nbsp;&nbsp;&nbsp;" className="mb-0 nowrap" />
+																			<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
+																		</div>
+																		<div class="d-flex flex-column">
+																			<ChartsMinimal
+																				chartPadding={0}
+																				height={40}
+																				width={60}
+																				lineSmooth={0}
+																				categories={$MachinesData[i].workers[assetIndex].hashrateLabels}
+																				series={$MachinesData[i].workers[assetIndex].hashrateValues} />
+																		</div>
 																	</div>
-																	<div class="d-flex flex-column">
-																		<Label text="Power&nbsp;&nbsp;&nbsp;&nbsp;" className="mb-0 nowrap" />
-																		<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
-																	</div>
-																	<div class="d-flex flex-column">
-																		<ChartsMinimal
-																			chartPadding={0}
-																			height={40}
-																			width={60}
-																			lineSmooth={0}
-																			categories={$MachinesData[i].workers[assetIndex].hashrateLabels}
-																			series={$MachinesData[i].workers[assetIndex].hashrateValues} />
-																	</div>
-																</div>
 
-																{#if $MachinesData[i].workers[assetIndex].active}
-																	<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
-																		<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
-																	</div>
-																{:else}
-																	<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
-																		<SvgIcon icon="warning-red" data-tip="Machine is down" />
-																		<Link text="Support" className="fs70" />
-																	</div>
-																{/if}
+																	{#if $MachinesData[i].workers[assetIndex].active}
+																		<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
+																			<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
+																		</div>
+																	{:else}
+																		<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
+																			<SvgIcon icon="warning-red" data-tip="Machine is down" />
+																			<Link text="Support" className="fs70" />
+																		</div>
+																	{/if}
+																</div>
 															</div>
-														</div>
+														{/if}
 													</div>
 												</div>
 											{/each}
