@@ -31,11 +31,18 @@ const AccountsMethods = {
 			transactionsExist: false,
 		},
 		detailsTransactions: undefined,
-	},
+    },
+    modals: {
+        NFTModal: {
+            modalOpen: false,
+            nftIndex: undefined
+        }
+    }
 };
 export const AccountsInterface = writable(clone(AccountsMethods));
 
 export const MachinesData = writable([]);
+export const NFTs = writable([]);
 
 export const updateAccounts = {
 	objects: (key: string = '', object) => {
@@ -51,18 +58,8 @@ export const updateAccounts = {
 	},
 };
 
-export const getAccounts = async (forceFetch?) => {
-	// if (forceFetch) data.remove('getAccounts');
-	// let oldData = data.get('getAccounts');
-	// if (oldData && !forceFetch) {
-	// 	let d = await processAccounts(oldData);
-    //     updateStore.store = accounts;
-    //     updateStore.value = d;
-    //     updateStore.update();
-	// 	return;
-    // }
-
-    if (forceFetch) { // reset accounts view to recreate after store updates
+export const getAccounts = async (forceRerender?) => {
+    if (forceRerender) { // reset accounts view to recreate after store updates
         updateStore.store = accounts;
         updateStore.value = [];
         updateStore.update();
@@ -74,16 +71,6 @@ export const getAccounts = async (forceFetch?) => {
     updateStore.value = d;
     updateStore.update();
 
-	// multiUpdateStore.store = AccountsInterface;
-	// multiUpdateStore.set = [
-	// 	{ object: 'objects', key: 'accountsVersion', value: _AccountsInterface.objects.accountsVersion },
-	// ];
-	// multiUpdateStore.update();
-
-	// updateAccounts.objects("", d);
-	// updateStore.store = accounts;
-	// updateStore.value = d;
-	// updateStore.update();
 	console.log(d);
 	return d;
 };
@@ -141,6 +128,7 @@ export const processAccounts = async (accounts) => {
 };
 
 export class Accounts {
+    
 	favoriteAccount = async (account) => {
 		const _accounts = get(accounts);
         let currentObject = _accounts;
@@ -182,7 +170,18 @@ export class Accounts {
 	};
 
 	details = (object) => {
-		const _AccountsInterface = get(AccountsInterface);
+        const _AccountsInterface = get(AccountsInterface);
+
+        if (object.nfts && object.nfts.length > 0) {
+            let _NFTs = get(NFTs);
+            _NFTs = object.nfts;
+            updateStore.store = NFTs;
+            updateStore.value = _NFTs;
+            updateStore.update();
+
+            this.loadMachineStats(object);
+        }
+
 		_AccountsInterface.objects.detailsData = object;
 		_AccountsInterface.objects.details = true;
 		updateAccounts.objects('', _AccountsInterface.objects);
@@ -209,7 +208,87 @@ export class Accounts {
 
 	removeFilter = () => {
 		storage.remove(filterKey);
+    };
+    
+    loadMachineStats = async (data, type = 2) => {
+		let _MachinesData = get(MachinesData);
+
+		let nfts = data['nfts'];
+		if (nfts.length > 0) {
+			_MachinesData = [];
+			for (let nft of nfts) {
+				let minerData = await this.machineStats(nft.id, type);
+				if (minerData) {
+					minerData['type'] = type;
+					_MachinesData.push(minerData);
+				}
+			}
+			console.log(_MachinesData);
+			updateStore.store = MachinesData;
+			updateStore.value = _MachinesData;
+			updateStore.update();
+		}
 	};
+
+	machineResolution = async (nftID, type, index) => {
+		let _MachinesData = get(MachinesData);
+		let minerData = await this.machineStats(nftID, type);
+		minerData['type'] = type;
+		_MachinesData[index] = minerData;
+
+		updateStore.store = MachinesData;
+		updateStore.value = _MachinesData;
+		updateStore.update();
+	};
+
+	machineStats = async (nftID: number, type: number = 2) => {
+		//type  None = 0 Hourly = 1 Daily = 2
+		const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: nftID, type: type });
+		if (request.ok) {
+			let machineStats = await request.json();
+			return machineStats;
+		} else {
+			return undefined;
+		}
+    };
+
+    expandMachines = async (nftIndex) => {
+        let _NFTs = get(NFTs);
+        let nft = _NFTs[nftIndex];
+
+        if (nft.expand) {
+            nft.expand = false;
+        } else {
+            nft.expand = true;
+        }
+
+        updateStore.store = NFTs;
+        updateStore.value = _NFTs;
+        updateStore.update();
+
+    }
+    
+    currentMinWithdraw: number;
+    changeMinWithdraw = (nftIndex) => {
+        let _AccountsInterface = get(AccountsInterface);
+        let _NFTs = get(NFTs);
+        _AccountsInterface.modals.NFTModal.modalOpen = true;
+        _AccountsInterface.modals.NFTModal.nftIndex = nftIndex;
+
+        this.currentMinWithdraw = _NFTs[nftIndex].poolMinWithdrawAmount;
+
+        updateStore.store = AccountsInterface;
+        updateStore.object = "modals";
+        updateStore.value = _AccountsInterface.modals;
+        updateStore.update();
+    };
+    
+    modifyMinWithdrawal = async (nftID:string|number, amount: number) => {
+        const request = await fetch.POSTJSON('saveNFTWithdrawAmount', { nftID, amount });
+        if (request.ok) {
+            this.currentMinWithdraw = amount;
+        }
+    }
 }
 
 export class Transactions {
@@ -270,47 +349,7 @@ export class Transactions {
 		return transactions;
 	};
 
-	loadMachineStats = async (data, type = 2) => {
-		let _MachinesData = get(MachinesData);
-
-		let nfts = data['nfts'];
-		if (nfts.length > 0) {
-			_MachinesData = [];
-			for (let nft of nfts) {
-				let minerData = await this.machineStats(nft.id, type);
-				if (minerData) {
-					minerData['type'] = type;
-					_MachinesData.push(minerData);
-				}
-			}
-			console.log(_MachinesData);
-			updateStore.store = MachinesData;
-			updateStore.value = _MachinesData;
-			updateStore.update();
-		}
-	};
-
-	machineResolution = async (nftID, type, index) => {
-		let _MachinesData = get(MachinesData);
-		let minerData = await this.machineStats(nftID, type);
-		minerData['type'] = type;
-		_MachinesData[index] = minerData;
-
-		updateStore.store = MachinesData;
-		updateStore.value = _MachinesData;
-		updateStore.update();
-	};
-
-	machineStats = async (nftID: number, type: number = 2) => {
-		//type  None = 0 Hourly = 1 Daily = 2
-		const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: nftID, type: type });
-		if (request.ok) {
-			let machineStats = await request.json();
-			return machineStats;
-		} else {
-			return undefined;
-		}
-	};
+	
 
 	getReceipt = async (id) => {
 		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false });
@@ -321,7 +360,6 @@ export class Transactions {
     };
     
     getNFTContract = async (nft) => {
-        console.log(nft);
         let id = nft.id;
         const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1 });
         if (request.ok) {
@@ -329,6 +367,7 @@ export class Transactions {
             generatePDFfromBlob(contract);
 		}
     }
+
 }
 
 let gasObject = {

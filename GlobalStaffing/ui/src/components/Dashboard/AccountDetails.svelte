@@ -5,29 +5,25 @@
 	import { FormatString, round } from '../../services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import QR from '../Invoices/QR.svelte';
-	import { Transactions, accountActivity, MachinesData } from './services';
+	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface } from './services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { fly } from 'svelte/transition';
-
 	import { delegate } from 'tippy.js';
-	import { accounts } from '../../services/utilities/stores';
-
-	// import 'tippy.js/animations/scale.css';
-	// import 'tippy.js/themes/light-border.css';
-	// import 'tippy.js/dist/tippy.css';
+	// import { accounts } from '../../services/utilities/stores';
 
 	export let open = false;
 	export let data = undefined;
 
+	const coreAccounts = new Accounts();
 	const core = new Transactions();
 	const dispatch = createEventDispatcher();
 
 	let coins = [];
 	let networks = [];
-	let nfts = data && data.nfts && data.nfts.length > 0 ? data.nfts : [];
+
 	if (data && data.coins) {
 		for (let dc of data.coins) {
 			coins.push(dc.coinCode);
@@ -41,9 +37,7 @@
 	let modalOpen = false;
 
 	onMount(async () => {
-		if (nfts.length > 0) {
-			await core.loadMachineStats(data);
-
+		if (data && data.nfts && data.nfts.length > 0) {
 			delegate('body', {
 				target: '[data-t]',
 				content: (reference) => {
@@ -59,13 +53,15 @@
 	});
 
 	onDestroy(() => {
-		if (data && data.nfts && data.nfts.length > 0) {
-			$MachinesData = [];
-			let expandedNfts = nfts.filter((nft) => nft.expand);
-			for (let enft of expandedNfts) {
-				enft.expand = false;
-			}
-		}
+		// let _NFTs = $NFTs;
+		$NFTs = [];
+		$MachinesData = [];
+		// if (_NFTs.length > 0) {
+		// let expandedNfts = _NFTs.filter((nft) => nft.expand);
+		// for (let enft of expandedNfts) {
+		// 	enft.expand = false;
+		// }
+		// }
 	});
 
 	console.log(data);
@@ -93,22 +89,6 @@
 	//     }
 
 	// }
-
-	const expandAsset = (i) => {
-		let nft = nfts[i];
-		if (!nft) return;
-		if (nft.expand) {
-			nft.expand = false;
-		} else {
-			nft.expand = true;
-		}
-		nfts = nfts;
-		// if ( node.target && node.target.nodeName == "BUTTON" || node.target.closest("button") || node.target.classList.contains("gsContextMenu") || node.target.closest(".gsContextMenu")) return;
-
-		// if (node.target.classList.contains("grid-column") || node.target.closest(".grid-column")) {
-
-		// }
-	};
 </script>
 
 {#if open && data}
@@ -116,7 +96,7 @@
 		this={PageEmpty}
 		{open}
 		{data}
-		width="850"
+		width={$NFTs.length > 0 ? 900 : 850}
 		kind="crystal"
 		centerAlign={data.nfts && data.nfts.length > 0 && $device.desktop ? false : true}
 		hideContent={data.nfts && data.nfts.length > 0 ? true : undefined}
@@ -214,7 +194,8 @@
 			{/if}
 
 			<!-- NFT COLLECTION -->
-			{#if data && data.nfts && data.nfts.length > 0}
+
+			{#if $NFTs.length > 0}
 				<div class="nftCollection mt-4 {$device.mobile ? '' : 'p-4'} p-md-0 mb-4">
 					<h6 class="mb-3 mpx-3">Mining Machines</h6>
 
@@ -226,11 +207,12 @@
 								<div class="grid-column text-center align-items-center justify-content-center">Ownership</div>
 								<div class="grid-column text-center align-items-center justify-content-center">QTY</div>
 								<div class="grid-column text-center align-items-center justify-content-center">Active Miners</div>
+								<div class="grid-column text-center align-items-center justify-content-center">Payment</div>
 								<div class="grid-column text-center" />
 							</div>
 						</Device>
-						{#each data.nfts as nft, i}
-							<div class="grid-row flex-wrap mp0 nft_machine_row mmb-4">
+						{#each $NFTs as nft, i}
+							<div in:fly={{ duration: 500, y: 100 }} class="grid-row flex-wrap mp0 nft_machine_row mmb-4">
 								{#if !$device.mobile}
 									<div class="grid-column align-items-center"><NFTType type={nft.nftType} /></div>
 								{/if}
@@ -255,6 +237,19 @@
 										<span class="text-muted">Active Miners: </span>
 									{/if}
 									{$MachinesData.length > 0 ? $MachinesData[i].LatestActiveMiners : '--'}
+								</div>
+								<div class="grid-column align-items-center justify-content-center mfs80">
+									{#key nft.poolMinWithdrawAmount}
+										<Button
+											icon="pencil-square-o"
+											size="xs"
+											kind="white"
+											data-tip="Minimal Auto Withdrawal Amount"
+											iconAlign="right"
+											className="px-0 py-1 t-4"
+											text={nft.poolMinWithdrawAmount + ' ' + nft.coinCode}
+											onClick={() => coreAccounts.changeMinWithdraw(i)} />
+									{/key}
 								</div>
 								{#if $device.mobile}
 									<div class="flex-break" />
@@ -295,11 +290,11 @@
 														{ text: 'Daily', value: 2, icon: 'graph' },
 													]}
 													bind:selectedValue={$MachinesData[i].type}
-													on:select={() => core.machineResolution(nft.id, $MachinesData[i].type, i)} />
+													on:select={() => coreAccounts.machineResolution(nft.id, $MachinesData[i].type, i)} />
 
 												{#if $MachinesData[i].poolURL}
 													<Button
-														text="Open Pool"
+														text="Pool"
 														kind="default round {$device.mobile ? 'btn-w1' : ''}"
 														size={$device.mobile ? 'sm' : ''}
 														onClick={() => window.open($MachinesData[i].poolURL, '_blank')} />
@@ -321,7 +316,7 @@
 										</div>
 									{/if}
 
-									{#if nfts && nfts[i] && nfts[i].expand}
+									{#if $NFTs && $NFTs[i] && $NFTs[i].expand}
 										<div in:fly={{ y: -50, duration: 200 }} class="d-flex flex-column w100 gap-2">
 											{#each nft.assets as asset, assetIndex}
 												<div class="nft_asset bg-white ss b-r p-3">
@@ -390,9 +385,9 @@
 											size="sm"
 											className="w100"
 											iconAlign="right"
-											icon={nfts[i].expand ? 'arrow-up' : 'arrow-down'}
-											text={nfts[i].expand ? 'Hide Mining Machines' : 'Show Mining Machines'}
-											onClick={() => expandAsset(i)} />
+											icon={$NFTs[i].expand ? 'arrow-up' : 'arrow-down'}
+											text={$NFTs[i].expand ? 'Hide Mining Machines' : 'Show Mining Machines'}
+											onClick={() => coreAccounts.expandMachines(i)} />
 									</div>
 								</div>
 							</div>
@@ -483,6 +478,40 @@
 
 {#if modalOpen && data}
 	<ModalHandler type="helpdesk" taskID={1} bind:open={modalOpen} addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError }} />
+{/if}
+
+{#if $AccountsInterface.modals.NFTModal.modalOpen}
+	<ModalHandler
+		bind:open={$AccountsInterface.modals.NFTModal.modalOpen}
+		width={400}
+		title="Modify Payment"
+		actionText="Confirm"
+		singleAction={false}
+		widget
+		differentiateCloseClick
+		on:submit={() => coreAccounts.modifyMinWithdrawal($NFTs[$AccountsInterface.modals.NFTModal.nftIndex].id, $NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount)}
+		on:clickclose={() => {
+			$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount = coreAccounts.currentMinWithdraw;
+		}}>
+		<div class="d-flex justify-content-between gap-2 mb-2">
+			<div class="text-muted text-start">Min. Payment</div>
+			<div class="t-6 text-end">0.001 BTC</div>
+		</div>
+		<div class="d-flex justify-content-between gap-2 mb-4">
+			<div class="text-muted text-start">Current Payment</div>
+			<div class="t-6 text-end">{coreAccounts.currentMinWithdraw} {$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].coinCode}</div>
+		</div>
+
+		<ToggleButton
+			bind:selectedValue={$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount}
+			spread
+			items={[
+				{ text: 0.001, value: 0.001 },
+				{ text: 0.01, value: 0.01 },
+				{ text: 0.1, value: 0.1 },
+				{ text: 1, value: 1 },
+			]} />
+	</ModalHandler>
 {/if}
 
 <style>

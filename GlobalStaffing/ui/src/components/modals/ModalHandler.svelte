@@ -100,7 +100,9 @@
 		caller="mh-i"
 		{...$$restProps}
 		on:submit={() => dispatch('submit')}
-		on:clickclose={() => dispatch('clickclose')}
+		on:clickclose={() => {
+			dispatch('clickclose');
+		}}
 		on:close={() => {
 			dispatch('close');
 		}}>
@@ -122,6 +124,6 @@
 		{...$$restProps}
 		on:close={() => handleClose('close')}
 		on:submit={() => dispatch('submit')}
-		on:clickclose={() => handleClose('close')}
+		on:clickclose={() => handleClose('clickclose')}
 		on:close={() => dispatch('close')} />
 {/if}

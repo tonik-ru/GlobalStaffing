@@ -90,7 +90,7 @@
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if $device.desktop}
-			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} align-items-center bg-blur {scrollY < 90 ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}">
+			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} align-items-center bg-blur {scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}">
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 				{:else}

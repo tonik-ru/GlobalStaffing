@@ -138,7 +138,10 @@
 	} else if (kind == 'form') {
 		actionKind = 'primary'; // resets kind into primary so action button is primary color
 	} else if (kind == 'noaction') {
-		singleAction = true;
+		if (singleAction != false) {
+			// default prop is underfined, false means it was specifically passed as false
+			singleAction = true;
+		}
 		message = true;
 		actionKind = 'primary round'; // resets kind into primary so action button is primary color
 		//actionText = "Close";
@@ -219,7 +222,7 @@
 </script>
 
 {#if open}
-	<div class="bbModal {fullSize ? 'full' : ''}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
+	<div class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
 		<div class="OBBG" class:full={fullSize} class:bg-blur={look == 'crystal'} in:fade={{ duration: 150, easing: quartInOut }} />
 		<div
 			in:fade={{ duration: 100 }}
