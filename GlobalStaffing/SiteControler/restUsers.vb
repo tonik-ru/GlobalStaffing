@@ -703,7 +703,7 @@ Public Class restUsers
         Using strignWriter = New IO.StringWriter
             Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
             Using writer = XmlWriter.Create(strignWriter, writerSettings)
-                xmlserializer.Serialize(writer, NFT.harvestList(0), emptyNamespaces)
+                xmlserializer.Serialize(writer, NFT.harvestList, emptyNamespaces)
                 xml = strignWriter.ToString()
             End Using
         End Using
