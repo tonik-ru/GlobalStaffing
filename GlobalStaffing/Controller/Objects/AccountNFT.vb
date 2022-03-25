@@ -12,6 +12,7 @@ Public Class AccountNFT
     Public Property pendingBalance As Decimal
     Public Property pendingBalanceFiat As Decimal
     Public Property pendingBalanceCheckDate As DateTime
+    Public Property coinCode As String
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public harvestList As List(Of NFTHarvestData)
 
     Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String)
@@ -20,6 +21,7 @@ Public Class AccountNFT
         location = R("locationName").ToString
         nftType = Models.eNftContractType.WattumMiningMachine
         ownershipPercent = Ownership
+        coinCode = "BTC"
 
         assets = R.GetChildRows("details").Select(Function(x) New AccountNFTAsset With {.name = x("name").ToString, .serialNumber = x("serialnumber").ToString, .minerName = x("minerName").ToString, .power = Val(x("minerpower").ToString), .description = x("description").ToString}).ToList
 

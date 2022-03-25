@@ -4,27 +4,26 @@ Imports QRCoder
 Public Class SiteMaster
     Inherits MasterPage
 
-    Public WelcomeText As String
-    Public WelcomeTextHam As String
-    Public topAnnoncement As String
+    'Public WelcomeText As String
+    'Public WelcomeTextHam As String
+    'Public topAnnoncement As String
     Public ThemePath As String
     Public isMobile As Boolean = False
 
-    Public AllowInvoices As Boolean = False
-    Public AllowTransfer As Boolean = False
-    Public AllowDepositSchedule As Boolean = False
-    Public AllowRecipient As Boolean = False
-    Public AllowProfiles As Boolean = False
-    Public AllowSwitch As Boolean = False
-    Public AllowUsers As Boolean = False
-    Public AllowCustomerProfile As Boolean = False
-    Public AllowNotifications As Boolean = False
-    Public IsMaster As Boolean = False
-    Public showMobileBar As Boolean = False
-    Public allowSlide3 As Boolean = False
-    Public IsSuperUser As Boolean = False
+    'Public AllowInvoices As Boolean = False
+    'Public AllowTransfer As Boolean = False
+    'Public AllowDepositSchedule As Boolean = False
+    'Public AllowRecipient As Boolean = False
+    'Public AllowProfiles As Boolean = False
+    'Public AllowSwitch As Boolean = False
+    'Public AllowUsers As Boolean = False
+    'Public AllowCustomerProfile As Boolean = False
+    'Public AllowNotifications As Boolean = False
+    'Public IsMaster As Boolean = False
+    'Public showMobileBar As Boolean = False
+    'Public IsSuperUser As Boolean = False
     Public version = 1.2
-    Public isCompany As Boolean = False
+    'Public isCompany As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -81,23 +80,23 @@ Public Class SiteMaster
                 Web.HttpContext.Current.Items("dictlanguage") = "en"
             End If
 
-            If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
-                Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
-                AllowInvoices = U.SuperUser OrElse UP.AllowInvoices
-                AllowTransfer = U.SuperUser OrElse UP.AllowTransfer
-                AllowDepositSchedule = U.SuperUser OrElse UP.AllowDepositSchedule
-                AllowRecipient = U.SuperUser OrElse UP.AllowRecipient
-                AllowProfiles = U.SuperUser OrElse UP.AllowProfiles
-                AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse U.SuperUser
-                AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
-                AllowCustomerProfile = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
+            'If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+            '    Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
+            '    AllowInvoices = U.SuperUser OrElse UP.AllowInvoices
+            '    AllowTransfer = U.SuperUser OrElse UP.AllowTransfer
+            '    AllowDepositSchedule = U.SuperUser OrElse UP.AllowDepositSchedule
+            '    AllowRecipient = U.SuperUser OrElse UP.AllowRecipient
+            '    AllowProfiles = U.SuperUser OrElse UP.AllowProfiles
+            '    AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse U.SuperUser
+            '    AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
+            '    AllowCustomerProfile = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
 
-                IsMaster = SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer
-                IsSuperUser = U.SuperUser
-            End If
-            If SessionBasket.CurrentVisitor?.Customers IsNot Nothing Then
-                AllowSwitch = SessionBasket.CurrentVisitor?.Customers.Count > 1
-            End If
+            '    IsMaster = SessionBasket.CurrentVisitor.ActiveCustomer.IsMasterCustomer
+            '    IsSuperUser = U.SuperUser
+            'End If
+            'If SessionBasket.CurrentVisitor?.Customers IsNot Nothing Then
+            '    AllowSwitch = SessionBasket.CurrentVisitor?.Customers.Count > 1
+            'End If
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
             isMobile = myBrowserCaps.IsMobileDevice And Request.UserAgent.ToLower.Contains("ipad") = False And Request.UserAgent.ToLower.Contains("mobile") = True
@@ -110,37 +109,33 @@ Public Class SiteMaster
                 version = ticks
             End If
 
-            WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
-            Dim showAvFunds As Boolean = False
-            Dim showMenu As Boolean = False
-            Dim available As Decimal = 0
-            If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
-                available = SessionBasket.AvailableFunds
+            If SessionBasket.CurrentVisitor?.User?.Fname <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
+                'available = SessionBasket.AvailableFunds
                 Dim customersCount = SessionBasket.CurrentVisitor?.Customers.Count
 
-                If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then
-                    isCompany = True
-                End If
-                Dim userPopup As String = If(IsSuperUser, "<div class='userSettingsPopup animated animated-fast fadeIn'>", "") & "" &
-                If(IsSuperUser, "<a href='/NewCustomer'>New Customer</a>", "") &
-                If(IsSuperUser, "<a href='/Reserves'>Reserves</a>", "") &
-                If(IsSuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
-                If(IsSuperUser, "<a href='/Proxies'>Proxies</a>", "") &
-                "<a href='/kyc'>Compliance</a>" &
-                If(IsSuperUser, "</div>", "")
-                Dim userAction As String = "<a href='javascript:void(0)' id='hdrCompanySwitch' class='userHdr_switch dif flex-hc' data-customers-count='" & customersCount & "' data-hover='gsContextMenu' data-disable-click data-open-pos='right' data-hover-search data-url='/api/Site/usersAvailableCompanies' data-width='300' >" &
-                                                "<span class='df'><span class='userHdr_icon'><svg class='icon-user-mini svg-15'><use xlink:href='/ui/public/content/icons/icons.svg#icon-user-mini'></use></svg></span>" &
-                                                "<span class='companySwitchTitle df flex-vm flex-dc'>" &
-                                                    "<span>" & WelcomeText & "</span>" &
-                                                    If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") &
-                                                "</span></span>" &
-                                                "<span class='companySwitchArrow'><svg class='icon-angle-down svg-22'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg></span>" &
-                                           "</a>"
-                WelcomeTextHam = "<div id='WelcomeName'> <span>" & WelcomeText & "</span>" & If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") & "</div>"
-                WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
+                'If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then
+                '    isCompany = True
+                'End If
+                'Dim userPopup As String = If(IsSuperUser, "<div class='userSettingsPopup animated animated-fast fadeIn'>", "") & "" &
+                'If(IsSuperUser, "<a href='/NewCustomer'>New Customer</a>", "") &
+                'If(IsSuperUser, "<a href='/Reserves'>Reserves</a>", "") &
+                'If(IsSuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
+                'If(IsSuperUser, "<a href='/Proxies'>Proxies</a>", "") &
+                '"<a href='/kyc'>Compliance</a>" &
+                'If(IsSuperUser, "</div>", "")
+                'Dim userAction As String = "<a href='javascript:void(0)' id='hdrCompanySwitch' class='userHdr_switch dif flex-hc' data-customers-count='" & customersCount & "' data-hover='gsContextMenu' data-disable-click data-open-pos='right' data-hover-search data-url='/api/Site/usersAvailableCompanies' data-width='300' >" &
+                '                                "<span class='df'><span class='userHdr_icon'><svg class='icon-user-mini svg-15'><use xlink:href='/ui/public/content/icons/icons.svg#icon-user-mini'></use></svg></span>" &
+                '                                "<span class='companySwitchTitle df flex-vm flex-dc'>" &
+                '                                    "<span>" & WelcomeText & "</span>" &
+                '                                    If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") &
+                '                                "</span></span>" &
+                '                                "<span class='companySwitchArrow'><svg class='icon-angle-down svg-22'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg></span>" &
+                '                           "</a>"
+                'WelcomeTextHam = "<div id='WelcomeName'> <span>" & WelcomeText & "</span>" & If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") & "</div>"
+                'WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
                 'phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
-                showAvFunds = True
-                showMenu = True
+                'showAvFunds = True
+                'showMenu = True
 
                 'If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse IsSuperUser Then
                 '    hamAdditional &= "<a href='/Users'>Users</a><a href='/NewCustomer'>New Customer</a>"
@@ -158,14 +153,14 @@ Public Class SiteMaster
                     ShowError(LabelMgr.GetText(LabelMgr.eType.Help, "accountState").Replace("XXX", LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus.ToString)))
                 End If
 
-                If SessionBasket.CurrentVisitor.User.MobileVerified = False AndAlso Request.Url.AbsolutePath.ToLower <> "/login" Then
-                    topAnnoncement = "<a href='javascript:void(0)' onclick=""redirectStorage('/settings', 'switchTabsClick', 'security:verify')"" class='tn_msg'>
-                                    <div class='dt align-vt'>
-                                        <div class='dtc align-vt'><p>" & LabelMgr.GetText(LabelMgr.eType.Help, "verifyMobileRequest") & "</p></div>
-                                        <div class='dtc align-vt'><span class='btn btn-default btn-xs'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Verify") & "</span></div>
-                                    </div>
-                                 </a>"
-                End If
+                'If SessionBasket.CurrentVisitor.User.MobileVerified = False AndAlso Request.Url.AbsolutePath.ToLower <> "/login" Then
+                '    topAnnoncement = "<a href='javascript:void(0)' onclick=""redirectStorage('/settings', 'switchTabsClick', 'security:verify')"" class='tn_msg'>
+                '                    <div class='dt align-vt'>
+                '                        <div class='dtc align-vt'><p>" & LabelMgr.GetText(LabelMgr.eType.Help, "verifyMobileRequest") & "</p></div>
+                '                        <div class='dtc align-vt'><span class='btn btn-default btn-xs'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Verify") & "</span></div>
+                '                    </div>
+                '                 </a>"
+                'End If
 
                 hkyc.Value = SessionBasket.CurrentVisitor.User.KYCid
                 hLocale.Value = Request.UserLanguages.First
@@ -187,9 +182,9 @@ Public Class SiteMaster
                     contentFrame.Attributes("data-pg") = Page.Title.ToLower
                 End If
 
-                If isMobile Then
-                    showMobileBar = True
-                End If
+                'If isMobile Then
+                '    showMobileBar = True
+                'End If
 
                 If Page.Title.ToLower = "dashboard" Then
                     Body.Attributes("class") &= " dashboard"
@@ -219,14 +214,6 @@ Public Class SiteMaster
                 'End If
 
                 hLoggedIn.Value = SessionBasket.CurrentVisitor?.User?.Fname
-            ElseIf Request.Url.AbsolutePath.ToLower = "/invoice" Then
-                WelcomeText = ""
-                showMenu = False
-                hkyc.Value = ""
-            Else
-                WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
-                showMenu = False
-                hkyc.Value = ""
             End If
 
             If SessionBasket.CurrentVisitor?.User?.Fname = "" AndAlso Page.Title = "Home Page" Then

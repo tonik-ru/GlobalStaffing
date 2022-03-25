@@ -356,10 +356,6 @@
             </Scripts>
         </asp:ScriptManager>
         
-        <div class="topNotice">
-            <%=topAnnoncement%>
-        </div>
-
 
         <!-- TEMPORARY, REMOVE AFTER SPA SVELTE COMPLETED -->
         <div id="thdr"></div>
@@ -393,7 +389,7 @@
                 </div>
             </div>
             <%End If %>
-            <%If showMobileBar AndAlso Page.Title IsNot "Login" Then %>
+            <%If isMobile AndAlso Page.Title IsNot "Login" Then %>
             <div id="mBar" class="mBar">
                 <div class="mBar_i">
                     <span onclick="mBarGo('dash')" class="<%If Request.Url.AbsolutePath.ToLower = "/wallets" Then%>active<%end If%>"><svg class="icon-wallet-1"><use xlink:href="/ui/public/content/icons/icons.svg#icon-wallet-1"></use></svg></span>

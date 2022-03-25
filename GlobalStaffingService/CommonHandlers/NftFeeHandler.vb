@@ -50,7 +50,7 @@ Public Class NftFeeHandler
 
 
                     Dim serviceFee As Decimal = Val(rNFT("serviceFee"))
-                    If serviceFee > 0 AndAlso createDate > GlobalStaffing.Common.ConvertDate(rNFT("lastServiceBillDate")) Then
+                    If serviceFee > 0 AndAlso createDate > GlobalStaffing.Common.ConvertDate(rNFT("lastServiceBillDate")) AndAlso GlobalStaffing.Common.ConvertInteger(rNFT("extServiceFeeID")) = 0 Then
                         Dim feeAmount As Decimal = Math.Round(amountCoin * serviceFee / 100, coin.Decimals)
                         Dim feeAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coinCode, fiatCode, feeAmount).ConfigureAwait(False)
 
@@ -97,7 +97,7 @@ Public Class NftFeeHandler
 
 
                     If Val(rNFT("vendorAppID")) > 0 Then
-                        If rNFT("vendorFees").ToString <> "" AndAlso createDate > GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate")) Then
+                        If rNFT("vendorFees").ToString <> "" AndAlso createDate > GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate")) AndAlso GlobalStaffing.Common.ConvertInteger(rNFT("extHostingFeeID")) = 0 Then
 
                             Dim serializer As New XmlSerializer(GetType(List(Of NFTFeeDetail)))
                             Dim temp = New IO.StringReader(rNFT("vendorFees"))
@@ -197,7 +197,7 @@ Public Class NftFeeHandler
                                                                             .flatHarvestDriven = x.flatHarvestDriven,
                                                                             .units = count,
                                                                             .valueF = Math.Ceiling(valueF / count * 10000D) / 10000D}
-                                                                     Else
+                                                                     Else '"service"
                                                                          D = New NFTFeeDetail With {
                                                                             .dt = newdt,
                                                                             .hr = hour,
@@ -288,12 +288,15 @@ Public Class NftFeeHandler
 
                     End If
 
-                    For Each r As DataRow In rNFT.GetChildRows("dists")
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@id", r("id")))
-                        pList.Add(New SqlParameter("@feeIssued", 1))
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNftIncomeDistribution", pList.ToArray()).ConfigureAwait(False)
-                    Next
+                    If GlobalStaffing.Common.ConvertInteger(rNFT("extServiceFeeID")) = 0 AndAlso GlobalStaffing.Common.ConvertInteger(rNFT("extHostingFeeID")) = 0 Then
+                        'don't mark complete if service or hosting wasn't recorded yet
+                        For Each r As DataRow In rNFT.GetChildRows("dists")
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", r("id")))
+                            pList.Add(New SqlParameter("@feeIssued", 1))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNftIncomeDistribution", pList.ToArray()).ConfigureAwait(False)
+                        Next
+                    End If
                 Next
 
             Next

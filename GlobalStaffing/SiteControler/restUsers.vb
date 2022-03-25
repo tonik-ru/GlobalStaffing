@@ -758,7 +758,7 @@ Public Class restUsers
         Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(X) X.id = req.id)
 
         If req.type = eNFTDocumentType.LegalContract Then
-            Dim filename As String = ConfigurationManager.AppSettings.Item("nftContract") & NFT.name & "." & NFT.id & ".pdf"
+            Dim filename As String = ConfigurationManager.AppSettings.Item("nftContractPath") & NFT.name & "." & NFT.id & ".pdf"
             Dim content = Convert.ToBase64String(IO.File.ReadAllBytes(filename))
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -1046,7 +1046,7 @@ Public Class restUsers
 
 
             'save legal document
-            Dim attachmentPath As String = ConfigurationManager.AppSettings.Item("nftContract")
+            Dim attachmentPath As String = ConfigurationManager.AppSettings.Item("nftContractPath")
             If Not IO.Directory.Exists(attachmentPath) Then
                 IO.Directory.CreateDirectory(attachmentPath)
             End If
