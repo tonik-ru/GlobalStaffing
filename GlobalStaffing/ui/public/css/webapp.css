@@ -1901,7 +1901,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     /* background */
     .mbg-primary { background: var(--bg-primary) !important; }
     .mbg-primary-hover { background: var(--bg-primary-hover) !important; }
-    .mbg-primary-text {color:var(--bg-primary-text) !important;}
+    .mbg-primary-text {color:var(--text-color) !important;}
     .mbg-primary-hover-text {color:var(--bg-primary-hover-text) !;}
     .mbg-white { background: var(--bg-white); }
     .mbg-lightgrey { background: #F8F9FA; }
