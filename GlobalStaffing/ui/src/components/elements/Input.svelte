@@ -110,17 +110,9 @@
 					let _startDate = null;
 					let _today = new Date();
 					let currentYear = _today.getFullYear();
-					let _maxYear = currentYear,
-						_minYear = currentYear;
-					if (maxYear > 0) {
-						_maxYear = currentYear + maxYear;
-					} else if (maxYear < 0) {
-						_maxYear = currentYear + maxYear;
+					let _maxYear = currentYear + maxYear,
 						_minYear = currentYear - 100;
-					} else {
-						_minYear = currentYear - 100;
-						_maxYear = currentYear + 1;
-					}
+
 					if (_maxYear < currentYear) {
 						_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
 					}
@@ -128,7 +120,7 @@
 						element: document.querySelector('#' + id),
 						format: 'MM/DD/YYYY',
 						plugins: ['mobilefriendly'],
-						startDate: _startDate ? _startDate : null,
+						startDate: _startDate ? _startDate : _today,
 						allowRepick: true,
 						dropdowns: {
 							minYear: _minYear,
