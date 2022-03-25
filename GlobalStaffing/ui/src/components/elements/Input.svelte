@@ -107,8 +107,9 @@
 				import('litepicker').then((res) => {
 					import('litepicker/dist/plugins/mobilefriendly');
 					let litepicker = res.default;
-
-					let currentYear = new Date().getFullYear();
+					let _startDate = null;
+					let _today = new Date();
+					let currentYear = _today.getFullYear();
 					let _maxYear = currentYear,
 						_minYear = currentYear;
 					if (maxYear > 0) {
@@ -120,12 +121,14 @@
 						_minYear = currentYear - 100;
 						_maxYear = currentYear + 1;
 					}
-
+					if (_maxYear < currentYear) {
+						_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
+					}
 					new litepicker({
 						element: document.querySelector('#' + id),
 						format: 'MM/DD/YYYY',
 						plugins: ['mobilefriendly'],
-						startDate: new Date().getMonth() + '/' + new Date().getDate() + '/' + _maxYear,
+						startDate: _startDate ? _startDate : null,
 						allowRepick: true,
 						dropdowns: {
 							minYear: _minYear,

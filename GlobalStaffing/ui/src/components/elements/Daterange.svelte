@@ -16,13 +16,16 @@
 	export let label: string = '';
 	export let className: string = '';
 	export let componentClass: string = '';
-	export let startDate = null,
-		endDate = null;
+	export let startDate = null;
+	export let endDate = null;
 	export let maxYear: number = 0;
 	export let size: string = 'lg'; //lg
 
 	let ref = null;
-	let currentYear = new Date().getFullYear();
+	let _startDate = null;
+	let _today = new Date();
+	let currentYear = _today.getFullYear();
+
 	let _maxYear = currentYear,
 		_minYear = currentYear;
 	if (maxYear > 0) {
@@ -33,6 +36,9 @@
 	} else {
 		_minYear = currentYear - 100;
 		_maxYear = currentYear + 1;
+	}
+	if (_maxYear < currentYear) {
+		_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
 	}
 	let _ranges: object = {
 		singleMode: false,
@@ -54,7 +60,7 @@
 				element: document.getElementById('litepicker'),
 				format: 'MM/DD/YYYY',
 				plugins: ['mobilefriendly', range],
-				startDate: new Date().getMonth() + '/' + new Date().getDate() + '/' + _maxYear,
+				startDate: _startDate ? _startDate : null,
 				autoApply: true,
 				dropdowns: {
 					minYear: _minYear,
