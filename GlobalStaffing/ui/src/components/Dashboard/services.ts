@@ -52,15 +52,15 @@ export const updateAccounts = {
 };
 
 export const getAccounts = async (forceFetch?) => {
-	if (forceFetch) data.remove('getAccounts');
-	let oldData = data.get('getAccounts');
-	if (oldData && !forceFetch) {
-		let d = await processAccounts(oldData);
-        updateStore.store = accounts;
-        updateStore.value = d;
-        updateStore.update();
-		return;
-    }
+	// if (forceFetch) data.remove('getAccounts');
+	// let oldData = data.get('getAccounts');
+	// if (oldData && !forceFetch) {
+	// 	let d = await processAccounts(oldData);
+    //     updateStore.store = accounts;
+    //     updateStore.value = d;
+    //     updateStore.update();
+	// 	return;
+    // }
 
     if (forceFetch) { // reset accounts view to recreate after store updates
         updateStore.store = accounts;
@@ -154,7 +154,7 @@ export class Accounts {
         updateStore.store = accounts;
         updateStore.value = currentObject;
         updateStore.update();
-		data.remove('getAccounts');
+		// data.remove('getAccounts');
 	};
 
     sortAccounts = async (AccountsInterfaceAccounts) => {
@@ -162,7 +162,7 @@ export class Accounts {
 		let accountsStore:any = clone(_accounts)
 		let ids = AccountsInterfaceAccounts.length ? AccountsInterfaceAccounts : [];
 		await fetch.POSTJSONSILENT('saveAccountSortOrder', { IDs: ids });
-		data.remove('getAccounts');
+		// data.remove('getAccounts');
 
 		let result = accountsStore.map(function (item) {
 		    var n = ids.indexOf(String(item.id));
