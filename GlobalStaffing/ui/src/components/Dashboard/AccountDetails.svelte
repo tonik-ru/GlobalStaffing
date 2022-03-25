@@ -336,7 +336,7 @@
 															</div>
 														</div>
 
-														{#if $MachinesData[i].workers && $MachinesData[i].workers.length > 0}
+														{#if $MachinesData[i] && $MachinesData[i].workers && $MachinesData[i].workers.length > 0}
 															<div class="col-12 col-md-4 d-flex align-items-center">
 																<div class="d-flex flex-row gap-2 align-items-center justify-content-between justify-content-md-end w100">
 																	<div class="d-flex flex-row gap-4">
