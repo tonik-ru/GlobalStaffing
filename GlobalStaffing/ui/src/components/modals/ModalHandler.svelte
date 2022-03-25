@@ -79,9 +79,9 @@
 	//     importModule(isInsert ? type : $modalHandler.modalType);
 	// }
 
-	const handleClose = (dispatch) => {
+	const handleClose = (d) => {
 		modalReset();
-		dispatch(dispatch);
+		dispatch(d);
 	};
 
 	onDestroy(() => {

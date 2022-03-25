@@ -40,8 +40,8 @@
 	const handleSelect = (value) => {
 		userInteraction = true;
 		selectedValue = value;
-		if ((selectedValue || selectedValue === 0) && prevValue == selectedValue) return;
-		checked = selectedValue || selectedValue === 0 ? true : false;
+		if ((selectedValue || selectedValue === 0 || selectedValue === '0') && prevValue == selectedValue) return;
+		checked = selectedValue || selectedValue === 0 || selectedValue === '0' ? true : false;
 
 		if (checked) {
 			dispatch('select');
@@ -91,7 +91,7 @@
 
 	let prevValue;
 	$: {
-		if (selectedValue || selectedValue === 0) {
+		if (selectedValue || selectedValue === 0 || selectedValue === '0') {
 			prevValue = selectedValue;
 		}
 
@@ -110,7 +110,7 @@
 	}
 
 	const initSelect = (mount = false) => {
-		if ((selectedValue || selectedValue === 0) && prevValue == selectedValue) {
+		if ((selectedValue || selectedValue === 0 || selectedValue === '0') && prevValue == selectedValue) {
 			checked = true;
 			navBGSet();
 			return;
@@ -123,16 +123,16 @@
 			}
 		}
 
-		if (preselected || preselected === 0) selectedValue = preselected;
+		if (preselected || preselected === 0 || preselected === '0') selectedValue = preselected;
 
-		if (!selectedValue && selectedValue !== 0) {
+		if (!selectedValue && selectedValue !== 0 && selectedValue !== '0') {
 			// select first item if selectedValue is undefined
 			selectedValue = items.length > 0 && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined;
 		}
 
-		checked = selectedValue || selectedValue === 0 ? true : false;
+		checked = selectedValue || selectedValue === 0 || selectedValue === '0' ? true : false;
 
-		if (selectedValue || selectedValue === 0) {
+		if (selectedValue || selectedValue === 0 || selectedValue === '0') {
 			prevValue = selectedValue;
 			dispatch('select');
 		}
@@ -194,7 +194,7 @@
 		{/if}
 		<div class="bbTB_w d-flex flex-row gap-1 ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {componentClass}" {...$$restProps}>
 			{#each items as item, i}
-				{#if item[itemValueKey] || item[itemValueKey] === 0}
+				{#if item[itemValueKey] || item[itemValueKey] === 0 || item[itemValueKey] === '0'}
 					<span
 						class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-column'} align-items-center justify-content-center lh-1 {spread
 							? 'flex-grow-1 basis-0'

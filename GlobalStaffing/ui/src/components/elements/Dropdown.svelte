@@ -182,7 +182,7 @@
 			if (!Object.values(items).find((r) => r[itemValueKey] == forceDefault[0][itemValueKey])) {
 				items.unshift(forceDefault[0]);
 				if (selectedValue == undefined && placeholder == '') selectedValue = forceDefault[0][itemValueKey];
-			} else if (items.length > 0 && items[0][itemValueKey] != 0 && forceDefault[0][itemValueKey] === 0) {
+			} else if (items.length > 0 && items[0][itemValueKey] != 0 && (forceDefault[0][itemValueKey] === 0 || forceDefault[0][itemValueKey] === '0')) {
 				//prevents value 0 problem if one of items carries value 0 and is not in first place (assuming that's a bug for now)
 				items.unshift(forceDefault[0]);
 				if (selectedValue == undefined && placeholder == '') selectedValue = forceDefault[0][itemValueKey];
@@ -240,9 +240,13 @@
 			process = true;
 		}
 
+		// if (label == 'To Account Type') {
+		// 	debugger;
+		// }
+
 		if (process) {
 			//console.log("dd run");
-			if (selectedValue || selectedValue === 0) {
+			if (selectedValue || selectedValue === 0 || selectedValue === '0') {
 				currentValue = selectedValue;
 			}
 
@@ -303,7 +307,7 @@
 			let findItemInList;
 			if (isArray) {
 				let sItem = items.findIndex((i) => {
-					if (selectedValue != undefined && selectedValue != '-1' && selectedValue != '') {
+					if (selectedValue != undefined && selectedValue != '-1' && selectedValue !== '') {
 						if (i[itemValueKey] == selectedValue) {
 							return true;
 						}
@@ -384,10 +388,13 @@
 			//     debugger
 			// }
 			if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
-			if (!dispatchSelect && selectedValue != undefined && selectedValue != '-1' && selectedValue != '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
-			if (selectedValue != undefined && selectedValue != '-1' && selectedValue != '' && mountRun && !allowInitialRun) dispatchSelect = false;
+			if (!dispatchSelect && selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
+			if (selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
 
-			if (dispatchSelect && ((selectedValue != undefined && selectedValue != '-1' && selectedValue != '') || (currentValue != undefined && currentValue != '-1' && currentValue != '') || selectedItem)) {
+			if (
+				dispatchSelect &&
+				((selectedValue != undefined && selectedValue != '-1' && selectedValue !== '') || (currentValue != undefined && currentValue != '-1' && currentValue !== '') || selectedItem)
+			) {
 				clearTimeout(dispatchTmr);
 				dispatchTmr = setTimeout(() => {
 					// CONFIRM A SELECTION
@@ -450,7 +457,11 @@
 	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event) => {
 		try {
-			if (event.target && ref && ((ref != event.target && !event.target.closest('#' + id)) || (event.target.classList.contains('gs_cm_item') && !keepOpen) || (event.target.closest('.gs_cm_item') && !keepOpen))) {
+			if (
+				event.target &&
+				ref &&
+				((ref != event.target && !event.target.closest('#' + id)) || (event.target.classList.contains('gs_cm_item') && !keepOpen) || (event.target.closest('.gs_cm_item') && !keepOpen))
+			) {
 				setTimeout(() => {
 					open = false;
 					destroyScrollBar();
@@ -689,7 +700,13 @@
 				{/if}
 
 				{#each items as item, i}
-					<span class="gs_cm_item wfc minw100 d-flex gap-2 flex-row justify-content-start align-items-center" class:active={selectedItem == item} class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)} value={item[itemValueKey]} on:click={() => (selectedValue = item[itemValueKey])} on:click={item['click'] || undefined}>
+					<span
+						class="gs_cm_item wfc minw100 d-flex gap-2 flex-row justify-content-start align-items-center"
+						class:active={selectedItem == item}
+						class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
+						value={item[itemValueKey]}
+						on:click={() => (selectedValue = item[itemValueKey])}
+						on:click={item['click'] || undefined}>
 						{#if flags}
 							<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
 						{/if}

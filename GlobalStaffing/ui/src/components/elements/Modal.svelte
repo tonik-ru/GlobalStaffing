@@ -288,7 +288,7 @@
 							text={actionText}
 							size="lg"
 							disabled={disabledAction}
-							onClick={postURL == '' && !validate ? (message || singleAction ? () => close(false) : submit) : undefined}
+							onClick={postURL == '' && !validate ? (singleAction != false && (message || singleAction) ? () => close(false) : submit) : undefined}
 							postURL={postURL || undefined}
 							postData={postData || undefined}
 							validate={validate || undefined}
