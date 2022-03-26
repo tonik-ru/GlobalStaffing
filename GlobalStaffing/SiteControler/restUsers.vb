@@ -717,6 +717,8 @@ Public Class restUsers
         Dim DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
         output.id = DT.Rows(0).Item("id")
 
+        SessionBasket.NFTs = Nothing
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
