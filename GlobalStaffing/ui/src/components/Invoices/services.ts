@@ -35,7 +35,6 @@ const InvoicesMethods = {
 export const InvoicesInterface = writable(clone(InvoicesMethods));
 
 export class Invoices {
-
     loadInvoices = async () => {
         const _InvoicesInterface = get(InvoicesInterface);
         const response = await fetch.POSTJSON("transactionsGetInvoices", {id:0});
@@ -43,9 +42,6 @@ export class Invoices {
 			let invoicesListData = await response.json();
 			
 			if (invoicesListData.invoices != undefined && invoicesListData.invoices.length == 0) {
-				// import('../MissingData.svelte').then(res => {
-                //     missingData = res.default;
-                // });
                 _InvoicesInterface.states.missingData = true;
 			}
 			
@@ -60,8 +56,6 @@ export class Invoices {
 					_InvoicesInterface.states.hasIncoming = true;
 				}
 			}
-            console.log(invoicesListData);
-
             updateStore.store = InvoicesInterface;
             updateStore.value = _InvoicesInterface;
             updateStore.update();
@@ -74,9 +68,9 @@ export class Invoices {
             _InvoicesInterface.states.invoiceID = id;
         }
         _InvoicesInterface.states.editInvoice = true;
-
         updateStore.store = InvoicesInterface;
-        updateStore.value = _InvoicesInterface;
+        updateStore.object = "states"
+        updateStore.value = _InvoicesInterface.states;
         updateStore.update();
     }
     
@@ -107,12 +101,9 @@ export class Invoices {
             }
 
             updateStore.store = InvoicesInterface;
-            updateStore.value = _InvoicesInterface;
+            updateStore.object = "objects";
+            updateStore.value = _InvoicesInterface.objects;
             updateStore.update();
-			// import('./../elements/Modal.svelte').then(component => {
-			// 	modalComponent = component.default;
-			// 	modalOpen = true;
-			// })
 		}
 	}
 
@@ -128,7 +119,6 @@ export class Invoices {
     loadNewInvoice = async () => {
         const _InvoicesInterface = get(InvoicesInterface);
         const response = await fetch.POSTJSON("transactionsGetInvoices", {id:_InvoicesInterface.states.invoiceID,details:1})
-        // let workingData = null, initialData = null;
         const _RecipientClass = new Recipient;
         
         if (response.ok) {
@@ -139,11 +129,13 @@ export class Invoices {
                 _InvoicesInterface.data.selectedClient = _response.invoices[0].recipient.id;
                 _RecipientClass.recipientSelect(_response.invoices[0].recipient.id);
             }
-            this.calcTotalAll();
-                
+
+            await this.calcTotalAll();
             updateStore.store = InvoicesInterface;
-            updateStore.value = _InvoicesInterface;
-            updateStore.update();
+            updateStore.object = "data";
+            updateStore.value = _InvoicesInterface.data;
+            updateStore.update();     
+            
             return _response;
         }
         return undefined;
@@ -152,6 +144,7 @@ export class Invoices {
     closeInvoice = () => {
         let _InvoicesInterface = get(InvoicesInterface);
         _InvoicesInterface.states.editInvoice = false;
+        _InvoicesInterface.states.invoiceID = -1;
         _InvoicesInterface.data.workingData = null;
         _InvoicesInterface.data.initialData = null;
         _InvoicesInterface.data.recipient = null;
@@ -161,8 +154,7 @@ export class Invoices {
         updateStore.update();
     }
 
-    calcTotalAll = () => {
-        
+    calcTotalAll = async () => {
         const _InvoicesInterface = get(InvoicesInterface);
         let workingData = _InvoicesInterface.data.workingData;
 		let _itemsTotalValue = 0;
@@ -175,18 +167,21 @@ export class Invoices {
 			}
         }
 		_itemsTotalValue = FormatString.Currency(_itemsTotalValue);
-
         updateStore.store = InvoicesInterface;
-        updateStore.value = _InvoicesInterface;
+        updateStore.object = "states";
+        updateStore.value = _InvoicesInterface.states;
         updateStore.update();
 
         updateStore.store = itemsTotal;
         updateStore.value = _itemsTotalValue;
         updateStore.update();
 
+        return _itemsTotalValue;
+
 	}
 
-    calcItemTotal = (qty,price) => {
+    calcItemTotal = (qty, price) => {
+
 		let calc = Number(Unformat.Currency(price)) * Number(qty);
 		return FormatString.Currency(calc)
 	}
@@ -230,7 +225,7 @@ export class Recipient {
 	}
 
     recipientSelect = async (selectedClient) => {	
-		// console.log("select recipients");
+		console.log("select recipients");
         const _InvoicesInterface = get(InvoicesInterface);        
         let workingData = _InvoicesInterface.data.workingData;
 		workingData["invoices"][0]["addressID"] = selectedClient;
@@ -257,15 +252,12 @@ export class Recipient {
                     selectCustomerModal: cJson.customers && cJson.customers.length > 0 ? true : false,
                     passData: {recipient: detailedRecipient.recipients[0], companies: cJson.customers},
                 };
-				// import('./SelectCustomerModal.svelte').then(component => {
-				// 	modalComponent = component.default;
-				// 	modalOpen = true;
-				// 	passData = {recipient: detailedRecipient.recipients[0], companies: cJson.customers};
-				// })
 			}
 		}
         updateStore.store = InvoicesInterface;
-        updateStore.value = _InvoicesInterface;
+        updateStore.object = "objects";
+        updateStore.key = "modal";
+        updateStore.value = _InvoicesInterface.objects.modal;
         updateStore.update();
 
 	}

@@ -1,117 +1,120 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {FormatString} from '../../services/utilities/format';
-	import {Dates} from '../../services/utilities/Dates';
-	import {Button,Context, DataGrid, Label, Link, Device, ModalHandler} from './../../services/elements'
+	import { FormatString } from '../../services/utilities/format';
+	import { Dates } from '../../services/utilities/Dates';
+	import { Button, Context, DataGrid, Label, Link, Device, ModalHandler } from './../../services/elements';
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
 	import { device } from '../../services/utilities/general';
-	import {Invoices, InvoicesInterface} from './services'
+	import { Invoices, InvoicesInterface } from './services';
 	import { onMount } from 'svelte';
-	import MissingData from '../MissingData.svelte'
+	import MissingData from '../MissingData.svelte';
 
-	const invoices = new Invoices;
-	
+	const invoices = new Invoices();
+
 	// let modalOpen = false;
 	// let modalComponent;
 
 	let passAction = undefined;
 
 	$: if (passAction != undefined) {
-		if (passAction == "reload") invoices.loadInvoices();
+		if (passAction == 'reload') invoices.loadInvoices();
 		passAction = undefined;
 	}
 
-	onMount(async ()=> {
+	onMount(async () => {
 		invoices.loadInvoices();
 	});
 
 	const viewInvoice = (id) => {
-		window.open("/invoice?url=" + id, '_blank');
-	}
+		window.open('/invoice?url=' + id, '_blank');
+	};
 
 	const invoiceURL = (id) => {
-		return window.location.origin + "/invoice?url=" + id;
-	}
+		return window.location.origin + '/invoice?url=' + id;
+	};
 
-	const rowActions = (event,show) => {
-
+	const rowActions = (event, show) => {
 		let target;
 		if (event) {
-			target = event.target.querySelector(".opacity0");
+			target = event.target.querySelector('.opacity0');
 		}
 		if (target) {
-			show ? target.classList.add("opacity1") : target.classList.remove("opacity1");
+			show ? target.classList.add('opacity1') : target.classList.remove('opacity1');
 		}
-
-	}
-
+	};
 </script>
 
 <!-- ##################### -->
 
-<PageTitle title="{!$InvoicesInterface.states.editInvoice ? "Invoices" : (!$InvoicesInterface.states.invoiceID || $InvoicesInterface.states.invoiceID == -1 ? "New Invoice" : "Invoice #" + $InvoicesInterface.states.invoiceID)}">
+<PageTitle
+	title={!$InvoicesInterface.states.editInvoice
+		? 'Invoices'
+		: !$InvoicesInterface.states.invoiceID || $InvoicesInterface.states.invoiceID == -1
+		? 'New Invoice'
+		: 'Invoice #' + $InvoicesInterface.states.invoiceID}>
 	<svelte:fragment slot="button">
 		{#if !$InvoicesInterface.states.editInvoice}
-			<Button text="New Invoice" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={()=>invoices.loadInvoice(-1)}/>
+			<Button text="New Invoice" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => invoices.loadInvoice(-1)} />
 		{/if}
 	</svelte:fragment>
 </PageTitle>
 
 <div class="container mb-5">
-	
-
 	{#if $InvoicesInterface.states.hasIncoming && $InvoicesInterface.objects.incomingInvoices.length > 0 && !$InvoicesInterface.states.editInvoice}
 		<h6 class="mb-0 mb-md-3">Received Invoices</h6>
 		<div class="mb-4 dt w100">
-		<DataGrid search>
-			<Device type="desktop,tablet">
-				<div class="grid-header">
-					<div class="grid-column">Invoice Date</div>
-					<div class="grid-column">ID</div>
-					<div class="grid-column">From</div>
-					<div class="grid-column">Amount</div>
-					<div class="grid-column">Status</div>
-					<div class="grid-column action"></div>
-				</div>
-			</Device>
-			{#each $InvoicesInterface.objects.incomingInvoices as invoice}
-				<div class="grid-row flex-wrap" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
-					<div class="grid-column mor3 flex-1">
-						<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1"/></Device>
-						<span class="db lh-1 dmt--1">{FormatString.Date(invoice["invoiceDate"])}</span>
-						<span class="fs80 muted db lh-1">{Dates.DueDays(invoice["invoiceDate"], invoice["dueDate"])}</span>
+			<DataGrid search>
+				<Device type="desktop,tablet">
+					<div class="grid-header">
+						<div class="grid-column">Invoice Date</div>
+						<div class="grid-column">ID</div>
+						<div class="grid-column">From</div>
+						<div class="grid-column">Amount</div>
+						<div class="grid-column">Status</div>
+						<div class="grid-column action" />
 					</div>
-					<div class="grid-column mor1 mfs80 mw100"><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/></div>
-					<div class="grid-column mor2 mfs110 mt-6 mw100">{invoice["toCustomer"]["company"]}</div>
-					<div class="grid-column mor4 flex-1">
-						<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1"/></Device>
-						{FormatString.Currency(invoice["totalValue"])}
-					</div>
-					<div class="grid-column mor5 flex-1">
-						<Device type="mobile"><Label text="Status" className="fs80 my-1"/></Device>
-						<Link kind="default" className="db fl cb" onClick={()=>invoices.showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
-					</div>
-					<div class="grid-column action">
-						<div class="d-flex gap-1 justify-content-end">
-							<div class="d-flex gap-1 {$device.mobile ? "" : "opacity0"}">
-								<Button size="sm" text="{invoice["invoiceStatus"] == 2 || invoice["invoiceStatus"] == 4 ? "Pay" : "View"}" kind="primary" data-tip="Pay Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
-								<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
+				</Device>
+				{#each $InvoicesInterface.objects.incomingInvoices as invoice}
+					<div class="grid-row flex-wrap" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
+						<div class="grid-column mor3 flex-1">
+							<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1" /></Device>
+							<span class="db lh-1 dmt--1">{FormatString.Date(invoice['invoiceDate'])}</span>
+							<span class="fs80 muted db lh-1">{Dates.DueDays(invoice['invoiceDate'], invoice['dueDate'])}</span>
+						</div>
+						<div class="grid-column mor1 mfs80 mw100"><Link text={invoice['id']} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
+						<div class="grid-column mor2 mfs110 mt-6 mw100">{invoice['toCustomer']['company']}</div>
+						<div class="grid-column mor4 flex-1">
+							<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1" /></Device>
+							{FormatString.Currency(invoice['totalValue'])}
+						</div>
+						<div class="grid-column mor5 flex-1">
+							<Device type="mobile"><Label text="Status" className="fs80 my-1" /></Device>
+							<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
+						</div>
+						<div class="grid-column action">
+							<div class="d-flex gap-1 justify-content-end">
+								<div class="d-flex gap-1 {$device.mobile ? '' : 'opacity0'}">
+									<Button
+										size="sm"
+										text={invoice['invoiceStatus'] == 2 || invoice['invoiceStatus'] == 4 ? 'Pay' : 'View'}
+										kind="primary"
+										data-tip="Pay Invoice"
+										onClick={() => viewInvoice(invoice['publicURL'])} />
+									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
+								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-			{/each}
-		</DataGrid>
+				{/each}
+			</DataGrid>
 		</div>
 	{/if}
 
-
-
 	{#if !$InvoicesInterface.states.editInvoice}
-	{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
-		<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
+		{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
+			<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
 			<DataGrid search>
 				<Device type="desktop,tablet">
 					<div class="grid-header">
@@ -120,83 +123,79 @@
 						<div class="grid-column">Client</div>
 						<div class="grid-column">Amount</div>
 						<div class="grid-column">Status</div>
-						<div class="grid-column action"></div>
+						<div class="grid-column action" />
 					</div>
 				</Device>
 				{#each $InvoicesInterface.objects.outgoingInvoices as invoice}
-				<div class="grid-row flex-wrap" on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
-					<div class="grid-column mor3 flex-1">
-						<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1"/></Device>
-						{FormatString.Date(invoice["invoiceDate"])}
-					</div>
-					<div class="grid-column mor1 mfs80 mw100"><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/></div>
-					<div class="grid-column mor2 mfs110 mt-6 mw100">{invoice["recipient"]["company"]}</div>
-					<div class="grid-column mor4 flex-1">
-						<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1"/></Device>
-						{FormatString.Currency(invoice["totalValue"])}
-					</div>
-					<div class="grid-column mor5 flex-1">
-						<Device type="mobile"><Label text="Status" className="fs80 my-1"/></Device>
-						<Link kind="default" className="db fl cb" onClick={()=>invoices.showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link>
-					</div>
-					<div class="grid-column action">
-						<div class="d-flex gap-1 justify-content-end">
+					<div class="grid-row flex-wrap" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
+						<div class="grid-column mor3 flex-1">
+							<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1" /></Device>
+							{FormatString.Date(invoice['invoiceDate'])}
+						</div>
+						<div class="grid-column mor1 mfs80 mw100"><Link text={invoice['id']} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
+						<div class="grid-column mor2 mfs110 mt-6 mw100">{invoice['recipient']['company']}</div>
+						<div class="grid-column mor4 flex-1">
+							<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1" /></Device>
+							{FormatString.Currency(invoice['totalValue'])}
+						</div>
+						<div class="grid-column mor5 flex-1">
+							<Device type="mobile"><Label text="Status" className="fs80 my-1" /></Device>
+							<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
+						</div>
+						<div class="grid-column action">
+							<div class="d-flex gap-1 justify-content-end">
 								<Device type="desktop">
-								<div class="d-flex gap-1 opacity0">
-									<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
-									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
-									{#if invoice["invoiceStatus"] != 1 && invoice["invoiceStatus"] != 6}
-										<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>invoices.loadInvoice(invoice["id"])} />
-									{/if}
-								</div>
+									<div class="d-flex gap-1 opacity0">
+										<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={() => viewInvoice(invoice['publicURL'])} />
+										<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
+										{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6}
+											<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={() => invoices.loadInvoice(invoice['id'])} />
+										{/if}
+									</div>
 								</Device>
 								<Context
 									items={[
-										invoice["invoiceStatus"] != 1 && invoice["invoiceStatus"] != 6 ? {text:"Edit Invoice", onClick: ()=>invoices.loadInvoice(invoice["id"])} : undefined,
-										{text:"View Invoice", onClick: ()=>viewInvoice(invoice["publicURL"])},
-										{text:"Delete", onClick:()=>invoices.deleteInvoice(invoice["id"])}
-									]}/>
+										invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6 ? { text: 'Edit Invoice', onClick: () => invoices.loadInvoice(invoice['id']) } : undefined,
+										{ text: 'View Invoice', onClick: () => viewInvoice(invoice['publicURL']) },
+										{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) },
+									]} />
 							</div>
+						</div>
 					</div>
-				</div>
 				{/each}
 			</DataGrid>
-			<br><br><br>
-		{:else}
-			{#if $InvoicesInterface.states.missingData}
-				<MissingData title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={()=>invoices.loadInvoice()} />
-			{/if}
+			<br /><br /><br />
+		{:else if $InvoicesInterface.states.missingData}
+			<MissingData title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={() => invoices.loadInvoice()} />
 		{/if}
 	{:else}
-		<svelte:component this={Invoice} bind:passAction={passAction}/>
+		<svelte:component this={Invoice} bind:passAction />
 	{/if}
 
-
 	{#if $InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.modalOpen && $InvoicesInterface.objects.paymentMethods}
-		<ModalHandler type="Modal" title="Invoice Status" width="550" bind:open={$InvoicesInterface.objects.modal.modalOpen}  kind="noaction">
+		<ModalHandler type="Modal" title="Invoice Status" width="550" bind:open={$InvoicesInterface.objects.modal.modalOpen} kind="noaction">
 			<Label text="Recipient Information" />
 			<div class="row g-3 mb-4">
 				<div class="col-12 col-lg-6">
-					<span class="fs110 t-6 db">{$InvoicesInterface.objects.paymentMethods["recipient"].company}</span>
-					<span class="db">{$InvoicesInterface.objects.paymentMethods["recipient"].address1}</span>
-					<span class="db">{$InvoicesInterface.objects.paymentMethods["recipient"].city} {$InvoicesInterface.objects.paymentMethods["recipient"].state} {$InvoicesInterface.objects.paymentMethods["recipient"].zip}</span>
-					<span class="db">{$InvoicesInterface.objects.paymentMethods["recipient"].email}</span>
-					
+					<span class="fs110 t-6 db">{$InvoicesInterface.objects.paymentMethods['recipient'].company}</span>
+					<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].address1}</span>
+					<span class="db"
+						>{$InvoicesInterface.objects.paymentMethods['recipient'].city}
+						{$InvoicesInterface.objects.paymentMethods['recipient'].state}
+						{$InvoicesInterface.objects.paymentMethods['recipient'].zip}</span>
+					<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].email}</span>
 				</div>
 				<div class="col-12 col-lg-6 text-end">
 					<span class="fs100 t-6 d-flex justify-content-end mb-1">
-						<InvoiceStatus className="fs90 db" status={$InvoicesInterface.objects.paymentMethods["invoiceStatus"]} />
+						<InvoiceStatus className="fs90 db" status={$InvoicesInterface.objects.paymentMethods['invoiceStatus']} />
 					</span>
-					<span class="fs90 db">Invoice Total: {FormatString.Currency($InvoicesInterface.objects.paymentMethods["totalValue"])}</span>
-					{#if $InvoicesInterface.objects.paymentMethods["totalPaid"] > 0}
-					<span class="db fs90">Paid Amount: {$InvoicesInterface.objects.paymentMethods["totalPaid"]}</span>
+					<span class="fs90 db">Invoice Total: {FormatString.Currency($InvoicesInterface.objects.paymentMethods['totalValue'])}</span>
+					{#if $InvoicesInterface.objects.paymentMethods['totalPaid'] > 0}
+						<span class="db fs90">Paid Amount: {$InvoicesInterface.objects.paymentMethods['totalPaid']}</span>
 					{/if}
-					<span class="db fs90">Due Date: {FormatString.Date($InvoicesInterface.objects.paymentMethods["dueDate"])}</span>
+					<span class="db fs90">Due Date: {FormatString.Date($InvoicesInterface.objects.paymentMethods['dueDate'])}</span>
 				</div>
 			</div>
-
 		</ModalHandler>
 	{/if}
-
 </div>
-

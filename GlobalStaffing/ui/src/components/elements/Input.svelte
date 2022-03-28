@@ -188,7 +188,7 @@
 						} else {
 							new res.default().Currency(ref);
 							//if (valueUnmasked && !value) {
-							if (value) {
+							if (value && valueUnmasked) {
 								value = FormatString.Currency(valueUnmasked);
 							}
 						}
