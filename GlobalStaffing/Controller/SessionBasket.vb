@@ -636,9 +636,10 @@ Public Class SessionBasket
                                 DS.Tables(1).TableName = "details"
                                 DS.Tables(2).TableName = "customer"
                                 DS.Tables(3).TableName = "vendorFee"
-                                DS.Tables(3).TableName = "vendorFeeDetails"
+                                DS.Tables(4).TableName = "vendorFeeDetail"
                                 DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
                                 DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))
+                                DS.Relations.Add(New DataRelation("vendorFeeDetails", DS.Tables("nft").Columns("id"), DS.Tables("vendorFeeDetail").Columns("id")))
                                 DS.RemotingFormat = SerializationFormat.Binary
                             End Using
                         End If
@@ -653,7 +654,7 @@ Public Class SessionBasket
                 Catch ex As Soss.Client.ObjectExistsException
                     DS = CType(PollForCachedObj(key), DataSet)
                 Catch ex As Exception
-                    Throw New Exception("Error getting Plaids", ex)
+                    Throw New Exception("Error getting NFTs", ex)
                 End Try
             End If
 
