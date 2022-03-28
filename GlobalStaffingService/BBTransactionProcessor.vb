@@ -387,14 +387,16 @@ Public Class BBTransactionProcessor
 
                         ' wait reserve sequеnce step (6)
                         Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin).ConfigureAwait(False)
-                        If Status = eTransactionStatus.Unknown Then
+                        If Status = eTransactionStatus.Unknown OrElse Status = eTransactionStatus.Cancelled Then
                             Dim adjuster = New AdjustTransactionHandler
                             adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
                             details = Await adjuster.FindExecutedTransaction(details, T.Details).ConfigureAwait(False)
-                            RT.txID = details.txID
-                            Await RT.SaveAsync(CN).ConfigureAwait(False)
-                            TE.TxID = details.txID
-                            Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin).ConfigureAwait(False)
+                            If details IsNot Nothing Then
+                                RT.txID = details.txID
+                                Await RT.SaveAsync(CN).ConfigureAwait(False)
+                                TE.TxID = details.txID
+                                Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin).ConfigureAwait(False)
+                            End If
                         End If
                         If Status = eTransactionStatus.Complete Then
                             ' TODO record transaction fee from reserve transaction

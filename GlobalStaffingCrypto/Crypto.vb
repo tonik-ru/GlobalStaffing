@@ -71,7 +71,8 @@ Public Class Crypto
                                                 .GasPrice = bD.gasPrice,
                                                 .Nonce = bD.Nonce,
                                                 .RawBtcTx = Nothing,
-                                                .[To] = bD.To
+                                                .[To] = bD.To,
+                                                .BlockNumber = bD.blockNum
                 }
                 Return te
             Else
