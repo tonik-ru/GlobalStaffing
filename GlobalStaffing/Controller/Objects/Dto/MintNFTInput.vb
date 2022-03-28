@@ -21,6 +21,11 @@ Public Class NFTAsset
     Public Property Description As String
     Public Property MinerName As String
     Public Property MinerPower As Decimal
+    Public Property OutputTH As Decimal
+
+    Public Overrides Function ToString() As String
+        Return Name & " " & MinerPower & "kW " & OutputTH & "TH"
+    End Function
 End Class
 
 Public Class NFTFeeDetail

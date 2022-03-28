@@ -227,25 +227,38 @@ Public Class IncomingTransactionHandler
 
                     'bb mint
                     Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing, x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing, x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
-                    If oldID = -1 AndAlso Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
-                        Dim cc As CryptoCoin = Coins.FindCoin(T.Coin.CoinCode, T.Coin.Network)
-                        Dim bbC As CryptoCoin = Coins.FindCoin(cc.bbCoinCode, "BB")
-                        bbCoinCode = bbC.CoinCode
-                        taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, T.TxID & ":" & T.To).ConfigureAwait(False)
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@id", -1L))
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        pList.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
-                        pList.Add(New SqlParameter("@coinCode", bbC.CoinCode))
-                        pList.Add(New SqlParameter("@address", toWallet.bbAddress))
-                        pList.Add(New SqlParameter("@amount", CoinAmount))
-                        pList.Add(New SqlParameter("@taskID", taskID))
-                        pList.Add(New SqlParameter("@txID", T.TxID))
-                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
-                        pList.Add(New SqlParameter("@parentTransactionID", newID))
+                    If Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
+                        If oldID > 0 Then
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@parentTransactionID", newID))
+                            dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                            If dt.Rows.Count = 0 Then
+                                dt = Nothing
+                            End If
+                        Else
+                            dt = Nothing
+                        End If
 
-                        Dim DTmint = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                        bbRow = CInt(DTmint(0)("id"))
+                        If dt Is Nothing Then
+                            Dim cc As CryptoCoin = Coins.FindCoin(T.Coin.CoinCode, T.Coin.Network)
+                            Dim bbC As CryptoCoin = Coins.FindCoin(cc.bbCoinCode, "BB")
+                            bbCoinCode = bbC.CoinCode
+                            taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, T.TxID & ":" & T.To).ConfigureAwait(False)
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", -1L))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
+                            pList.Add(New SqlParameter("@coinCode", bbC.CoinCode))
+                            pList.Add(New SqlParameter("@address", toWallet.bbAddress))
+                            pList.Add(New SqlParameter("@amount", CoinAmount))
+                            pList.Add(New SqlParameter("@taskID", taskID))
+                            pList.Add(New SqlParameter("@txID", T.TxID))
+                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
+                            pList.Add(New SqlParameter("@parentTransactionID", newID))
+
+                            Dim DTmint = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                            bbRow = CInt(DTmint(0)("id"))
+                        End If
                     End If
 
                     'If toWallet IsNot Nothing AndAlso toWallet.App IsNot Nothing AndAlso (toWallet.App.lockedType = eAppLockType.NftStorage OrElse toWallet.App.lockedType = eAppLockType.SubApp) Then

@@ -156,6 +156,9 @@ Public Class restUsers
                         End If
                     ElseIf softError.ID = "" Then
                         softError = Nothing
+                        If inviteID > 0 Then
+                            SessionBasket.Users = Nothing
+                        End If
                     End If
                 End If
             End If

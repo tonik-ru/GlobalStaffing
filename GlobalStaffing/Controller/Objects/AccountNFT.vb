@@ -23,7 +23,7 @@ Public Class AccountNFT
         ownershipPercent = Ownership
         coinCode = "BTC"
 
-        assets = R.GetChildRows("details").Select(Function(x) New AccountNFTAsset With {.name = x("name").ToString, .serialNumber = x("serialnumber").ToString, .minerName = x("minerName").ToString, .power = Val(x("minerpower").ToString), .description = x("description").ToString}).ToList
+        assets = R.GetChildRows("details").Select(Function(x) New AccountNFTAsset With {.name = x("name").ToString, .serialNumber = x("serialnumber").ToString, .minerName = x("minerName").ToString, .power = Val(x("minerpower").ToString), .description = x("description").ToString, .outputTH = Val(x("outputTH").ToString)}).ToList
 
         Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
         Using temp = New IO.StringReader(R("harvestData").ToString)
@@ -47,4 +47,5 @@ Public Class AccountNFTAsset
     Public Property power As Decimal
     Public Property name As String
     Public Property description As String
+    Public Property OutputTH As Decimal
 End Class

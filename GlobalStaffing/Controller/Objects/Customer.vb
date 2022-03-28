@@ -269,6 +269,9 @@ Public Class Customer
                         .nftStorage = (Val(rr("lockedType").ToString) = eAppLockType.NftStorage),
                         .subAccount = (Val(rr("lockedType").ToString) = eAppLockType.SubApp)
                      }
+                    If a.BalanceLastError.StartsWith("Balance out of sync") AndAlso Math.Abs(Val(Split(a.BalanceLastError, "Difference:")(1).Trim)) < 2 Then
+                        a.BalanceLastError = ""
+                    End If
                     If rr("coinCode").ToString <> "" Then
                         Dim code As String
                         If rr("coinCode").ToString.ToUpper = "USD" Then
