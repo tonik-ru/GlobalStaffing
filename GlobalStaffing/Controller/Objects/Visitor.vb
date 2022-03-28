@@ -692,7 +692,7 @@ Public Class Visitor
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@customerID", 0))
             pList.Add(New SqlParameter("@email", email))
-            If pass <> "" Then pList.Add(New SqlParameter("@password", pass))  'make sure user is found, and password can be changed only once
+            If pass <> "" Then pList.Add(New SqlParameter("@password", Common.Encrypt(pass)))  'make sure user is found, and password can be changed only once
 
 
             Dim DT = DB.ExecuteDT(CN, "spGetUser", pList.ToArray)

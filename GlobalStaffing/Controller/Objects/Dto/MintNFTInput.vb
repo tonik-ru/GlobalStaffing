@@ -34,11 +34,13 @@ Public Class NFTFeeDetail
     Public Property valueF As Decimal
     Public Property flatHarvestDriven As Boolean
 
-    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property totalCoin As Decimal 'incomingTransactionHandler
-    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property totalFiat As Decimal 'incomingTransactionHandler
-    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property dt As DateTime 'incomingTransactionHandler
-    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property hr As Integer  'incomingTransactionHandler
-    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property units As Integer 'incomingTransactionHandler
+    Public Property extras As List(Of NFTFeeDetailExtra)
+
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property totalCoin As Decimal 'nftFeeHandler
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property totalFiat As Decimal 'nftFeeHandler
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property dt As DateTime 'nftFeeHandler
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property hr As Integer  'nftFeeHandler
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property units As Integer 'nftFeeHandler
 
     Public Overrides Function ToString() As String
         Return Description & " " & totalFiat
@@ -50,9 +52,13 @@ Public Class NFTFeeDetail
             totalFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(Coin.CoinCode, FiatCode, totalCoin).ConfigureAwait(False)
         ElseIf valueF > 0 Then
             totalCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync(FiatCode, Coin.CoinCode, totalFiat).ConfigureAwait(False)
-            Description &= " (units: " & units & ") " & dt.ToShortDateString & " " & hr & "hr"
         End If
 
         totalCoin = Math.Round(totalCoin, Coin.Decimals)
     End Function
+End Class
+
+Public Class NFTFeeDetailExtra
+    Public Property name As String
+    Public Property value As Decimal
 End Class

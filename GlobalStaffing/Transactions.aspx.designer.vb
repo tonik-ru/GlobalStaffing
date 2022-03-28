@@ -12,7 +12,7 @@ Option Explicit On
 
 
 Partial Public Class Transactions
-    
+
     '''<summary>
     '''updTransaction control.
     '''</summary>
@@ -21,7 +21,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents updTransaction As Global.System.Web.UI.UpdatePanel
-    
+
     '''<summary>
     '''hTabActive control.
     '''</summary>
@@ -30,7 +30,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hTabActive As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''hWallet control.
     '''</summary>
@@ -39,7 +39,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hWallet As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''hAccount control.
     '''</summary>
@@ -48,7 +48,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hAccount As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''hAction control.
     '''</summary>
@@ -57,7 +57,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hAction As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''hActionValue control.
     '''</summary>
@@ -66,7 +66,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''hTransactionID control.
     '''</summary>
@@ -75,7 +75,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hTransactionID As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''hInvoiceType control.
     '''</summary>
@@ -84,7 +84,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hInvoiceType As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''divAccounts control.
     '''</summary>
@@ -93,16 +93,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divAccounts As Global.System.Web.UI.WebControls.PlaceHolder
-    
-    '''<summary>
-    '''lnkMissingRecords control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkMissingRecords As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
+
     '''<summary>
     '''txtScheduleFromDate control.
     '''</summary>
@@ -111,7 +102,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtScheduleFromDate As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtScheduleToDate control.
     '''</summary>
@@ -120,7 +111,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtScheduleToDate As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''choScheduleProfile control.
     '''</summary>
@@ -129,7 +120,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents choScheduleProfile As Global.System.Web.UI.WebControls.DropDownList
-    
+
     '''<summary>
     '''cboQBStatus control.
     '''</summary>
@@ -138,7 +129,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboQBStatus As Global.System.Web.UI.WebControls.DropDownList
-    
+
     '''<summary>
     '''txtFfromDate control.
     '''</summary>
@@ -147,7 +138,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtFfromDate As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtFtoDate control.
     '''</summary>
@@ -156,7 +147,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtFtoDate As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''cboType control.
     '''</summary>
@@ -165,7 +156,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboType As Global.System.Web.UI.WebControls.DropDownList
-    
+
     '''<summary>
     '''txtFromDate control.
     '''</summary>
@@ -174,7 +165,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtFromDate As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtToDate control.
     '''</summary>
@@ -183,7 +174,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtToDate As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtID control.
     '''</summary>
@@ -192,7 +183,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtID As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtIDMobile control.
     '''</summary>
@@ -201,7 +192,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtIDMobile As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''cboProfile control.
     '''</summary>
@@ -210,7 +201,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboProfile As Global.System.Web.UI.WebControls.DropDownList
-    
+
     '''<summary>
     '''cboStatus control.
     '''</summary>
@@ -219,7 +210,7 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboStatus As Global.System.Web.UI.WebControls.DropDownList
-    
+
     '''<summary>
     '''cboInvoice control.
     '''</summary>

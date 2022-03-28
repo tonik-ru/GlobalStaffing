@@ -86,6 +86,9 @@ Public Class JsonConverter
         Dim fees As New List(Of NFTFeeDetail)
         fees.Add(New NFTFeeDetail With {.Description = "management", .valueP = 1})
         fees.Add(New NFTFeeDetail With {.Description = "hosting", .valueF = 20, .flatHarvestDriven = True})
+        fees(0).extras = New List(Of NFTFeeDetailExtra)
+        fees(0).extras.Add(New NFTFeeDetailExtra With {.name = "cooling", .value = .025})
+        fees(0).extras.Add(New NFTFeeDetailExtra With {.name = "power", .value = 0.02})
 
         Dim req As New MintNFTInput
         req.Name = "s19 acics"
