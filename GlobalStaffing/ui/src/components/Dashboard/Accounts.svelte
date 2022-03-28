@@ -620,49 +620,69 @@
 									<div class="d-flex w100 flex-column gap-2">
 										{#each a.subAccounts as sub, i}
 											<div
-												class="mw_i d-flex bg-white ss br-100 p-1 ps-2 w100 align-items-center justify-content-between c-p"
+												class="mw_i dt bg-white ss br-100 p-1 ps-2 w100 c-p"
 												transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }}
 												on:click={(el) => accountClick(el, sub)}>
-												<div class="d-flex flex-row align-items-center gap-2">
-													<span on:click={() => core.details(sub)}>
-														<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
-													</span>
-													<div class="d-flex flex-column align-items-start">
-														<span class="fs110 lh-1 t-6">{sub.coins[0].coinCode}</span>
+												<div class="row align-items-center nowrap">
+													<div class="col-4">
+														<div class="d-flex flex-row align-items-center gap-2">
+															<span on:click={() => core.details(sub)}>
+																<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
+															</span>
+															<div class="d-flex flex-column align-items-start">
+																<span class="fs110 lh-1 t-6">{sub.coins[0].coinCode}</span>
+															</div>
+														</div>
 													</div>
-												</div>
-
-												<div class="d-flex flex-row align-items-center gap-2 gap-md-3">
-													<div class="d-flex flex-column align-items-end justify-content-center">
-														<span class="fs100 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
-														<span class="fs90 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
+													<div class="col-4 mfs70">
+														{#if $AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode]}
+															<div class="d-flex flex-row align-items-center justify-content-center gap-1" data-tip="Pending Balance (Auto Withdrawal)">
+																<SvgIcon icon="time-left" className="me-1" size={18} />
+																<div class="d-flex flex-column">
+																	<span class="fs90 t-6 lh-1" style="margin-bottom: 1px;">
+																		{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingFiat)}
+																	</span>
+																	<span class="fs80 lh-1"
+																		>{$AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin} {sub.coins[0].coinCode}</span>
+																</div>
+															</div>
+														{/if}
+														<!-- <span class="divide-center px-3">&nbsp;</span> -->
 													</div>
-													<Context
-														className="text-start"
-														kind="white"
-														items={[
-															// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
-															sub.typeAccount != 'apiconnector' ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(sub) } : null,
-															sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => location.replace('/Pay/Bill') } : null,
-															sub.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(sub) } : null,
-															sub.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(sub.id) } : null,
-															{},
-															sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainInternalURL && sub.isBB
-																? {
-																		text: 'Internal Blockchain',
-																		value: '5',
-																		onClick: () => window.open(sub.blockchainInternalURL, '_blank'),
-																  }
-																: null,
-															sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainExternalURL
-																? {
-																		text: sub.isBB ? 'External Blockchain' : 'View Blockchain',
-																		value: '6',
-																		onClick: () => window.open(sub.blockchainExternalURL, '_blank'),
-																  }
-																: null,
-															{ text: 'Edit Account', value: sub.id, onClick: () => editAccount(sub) },
-														]} />
+													<div class="col-4">
+														<div class="d-flex flex-row align-items-stretch justify-content-end gap-2 gap-md-3">
+															<div class="d-flex flex-column align-items-end justify-content-center">
+																<span class="fs110 mfs80 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
+																<span class="fs90 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
+															</div>
+															<Context
+																className="text-start"
+																kind="white"
+																items={[
+																	// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
+																	sub.typeAccount != 'apiconnector' ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(sub) } : null,
+																	sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => location.replace('/Pay/Bill') } : null,
+																	sub.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(sub) } : null,
+																	sub.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(sub.id) } : null,
+																	{},
+																	sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainInternalURL && sub.isBB
+																		? {
+																				text: 'Internal Blockchain',
+																				value: '5',
+																				onClick: () => window.open(sub.blockchainInternalURL, '_blank'),
+																		  }
+																		: null,
+																	sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainExternalURL
+																		? {
+																				text: sub.isBB ? 'External Blockchain' : 'View Blockchain',
+																				value: '6',
+																				onClick: () => window.open(sub.blockchainExternalURL, '_blank'),
+																		  }
+																		: null,
+																	{ text: 'Edit Account', value: sub.id, onClick: () => editAccount(sub) },
+																]} />
+														</div>
+													</div>
 												</div>
 											</div>
 										{/each}

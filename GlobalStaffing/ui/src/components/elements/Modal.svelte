@@ -347,8 +347,11 @@
 		left: 0;
 		right: 0;
 		bottom: 0px;
-		background: #050a1396;
+
 		z-index: 1;
+	}
+	.bbModal:not(.full) .OBBG {
+		background: #050a1396;
 	}
 	.OBoxWrapper {
 		z-index: 2;

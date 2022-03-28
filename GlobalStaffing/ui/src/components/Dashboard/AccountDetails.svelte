@@ -207,7 +207,7 @@
 								<div class="grid-column text-center align-items-center justify-content-center">Ownership</div>
 								<div class="grid-column text-center align-items-center justify-content-center">QTY</div>
 								<div class="grid-column text-center align-items-center justify-content-center">Active Miners</div>
-								<div class="grid-column text-center align-items-center justify-content-center">Payment</div>
+								<div class="grid-column text-center align-items-center justify-content-center">Payments</div>
 								<div class="grid-column text-center" />
 							</div>
 						</Device>
@@ -238,6 +238,9 @@
 									{/if}
 									{$MachinesData.length > 0 ? $MachinesData[i].LatestActiveMiners : '--'}
 								</div>
+								{#if $device.mobile}
+									<div class="flex-break" />
+								{/if}
 								<div class="grid-column align-items-center justify-content-center mfs80">
 									{#key nft.poolMinWithdrawAmount}
 										<Button
@@ -489,7 +492,13 @@
 		singleAction={false}
 		widget
 		differentiateCloseClick
-		on:submit={() => coreAccounts.modifyMinWithdrawal($NFTs[$AccountsInterface.modals.NFTModal.nftIndex].id, $NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount)}
+		keepOpen={false}
+		on:submit={() =>
+			coreAccounts.modifyMinWithdrawal(
+				$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].id,
+				$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount,
+				$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].coinCode
+			)}
 		on:clickclose={() => {
 			$NFTs[$AccountsInterface.modals.NFTModal.nftIndex].poolMinWithdrawAmount = coreAccounts.currentMinWithdraw;
 		}}>

@@ -5,12 +5,13 @@ import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
 import { accountInformation, accounts, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
-import { generatePDFfromBlob} from '../../services/utilities/general'
+import { generatePDFfromBlob } from '../../services/utilities/general'
+import { ModalCreate } from '../modals/modalHandler';
 
 let data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
-const multiUpdateStore = new MultiUpdateStore();
+const modal = new ModalCreate();
 const accInfo = get(accountInformation);
 const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '');
 
@@ -29,7 +30,8 @@ const AccountsMethods = {
 			recent: [],
 			pending: [],
 			transactionsExist: false,
-		},
+        },
+        machinesPendingBalance: {},
 		detailsTransactions: undefined,
     },
     modals: {
@@ -83,17 +85,36 @@ export const processAccounts = async (accounts) => {
     _AccountsInterface.objects.accountsTotal = 0;
     
 	for (let a of _AccountsInterface.objects.accounts) {
-		a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
-
+        a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
+        
 		if (a.favorite) countDashboardList += 1;
-
+        
 		if (a.typeName) {
 			a['typeAccount'] = a.typeName.toLowerCase().replace(Regex.Space(), '').trim();
 			if (!_AccountsInterface.objects.availableAccTypes.includes(a['typeAccount'])) {
-				_AccountsInterface.objects.availableAccTypes.push(a['typeAccount']);
+                _AccountsInterface.objects.availableAccTypes.push(a['typeAccount']);
 			}
 			if (a.nftStore) {
-				a.typeName = 'Mining Machines';
+                a.typeName = 'Mining Machines';
+                
+                let nfts = a.nfts;
+                let pendingBalanceCoin;
+                let pendingBalanceFiat;
+                if (nfts && nfts.length > 0) {
+                    for (let nft of nfts) {
+                        let matchAsset = _AccountsInterface.objects.machinesPendingBalance[nft.coinCode];
+                        if (matchAsset) {
+                            matchAsset["pendingCoin"] += nft.pendingBalance;
+                            matchAsset["pendingFiat"] += nft.pendingBalanceFiat;
+                        } else {
+                            _AccountsInterface.objects.machinesPendingBalance[nft.coinCode] = {
+                                pendingCoin: nft.pendingBalance,
+                                pendingFiat: nft.pendingBalanceFiat
+                            }
+                        }
+                    }
+                }
+
 			}
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
 				for (let c of a.coins) {
@@ -113,7 +134,7 @@ export const processAccounts = async (accounts) => {
 			_AccountsInterface.objects.largeList = false;
 		}
     }
-    
+    console.log(_AccountsInterface.objects);
     // update global availableassets store
     updateStore.store = availableAssets;
     updateStore.value = _AccountsInterface.objects.availableAssets;
@@ -283,10 +304,15 @@ export class Accounts {
         updateStore.update();
     };
     
-    modifyMinWithdrawal = async (nftID:string|number, amount: number) => {
+    modifyMinWithdrawal = async (nftID:string|number, amount: number, coinCode:string) => {
         const request = await fetch.POSTJSON('saveNFTWithdrawAmount', { nftID, amount });
         if (request.ok) {
             this.currentMinWithdraw = amount;
+            modal.modalType = 'Success';
+            modal.modalOpen = true;
+            modal.modalTitle = 'Payment Modified';
+            modal.modalText = `Auto withdrawal amount set to ${amount} ${coinCode}`;
+            modal.create();
         }
     }
 }

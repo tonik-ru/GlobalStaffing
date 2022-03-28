@@ -522,6 +522,9 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bl-lightgrey { border-left: 1px solid var(--border-color-light); }
 .br-lightgrey { border-right: 1px solid var(--border-color-light); }
 
+.divide-center {position: relative;}
+.divide-center:before {content:""; height:100%; width:1px; background: var(--border-color); position:absolute; top:0; bottom: 0; left:50%;}
+
 /* shadows */
 .shadow-normal { box-shadow: var(--shadow-normal); }
 .shadow-popup { box-shadow: var(--shadow-popup); }
