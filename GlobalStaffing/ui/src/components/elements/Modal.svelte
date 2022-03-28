@@ -224,6 +224,9 @@
 {#if open}
 	<div class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
 		<div class="OBBG" class:full={fullSize} class:bg-blur={look == 'crystal'} in:fade={{ duration: 150, easing: quartInOut }} />
+		{#if fullSize && $device.desktop}
+			<div class="OBClose c-p" on:click={() => close(true)}><SvgIcon icon="close-thin" size={33} /></div>
+		{/if}
 		<div
 			in:fade={{ duration: 100 }}
 			bind:this={modalBox}
@@ -438,6 +441,13 @@
 
 	:global(.OBoxWrapper.full .OBFoot button.btn-primary) {
 		width: 100%;
+	}
+
+	.OBClose {
+		position: absolute;
+		z-index: 20;
+		top: 25px;
+		right: 35px;
 	}
 
 	/* DESKTOP */

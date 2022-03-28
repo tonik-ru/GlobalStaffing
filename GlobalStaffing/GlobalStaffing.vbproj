@@ -778,6 +778,7 @@
     <Content Include="ui\public\ContentTheme\5\pdf\header.htm" />
     <Content Include="ui\public\ContentTheme\5\pdf\header.png" />
     <Content Include="ui\public\ContentTheme\5\sumsub-theme.css" />
+    <Content Include="ui\public\content\icons\close-thin.svg" />
     <Content Include="ui\public\content\icons\document.svg" />
     <Content Include="ui\public\content\icons\equalizer.svg" />
     <Content Include="ui\public\content\icons\location.svg" />
