@@ -246,7 +246,7 @@ Public Class Form1
         ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
         ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
 
-        For Each R As DataRow In ds.Tables(0).Rows
+        For Each R As DataRow In ds.Tables(0).Select().OrderBy(Function(x) x("id"))
             'customer loop
             CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
 
