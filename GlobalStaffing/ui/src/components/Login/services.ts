@@ -551,6 +551,7 @@ export class Login {
 
             // LOGIN SUCCESSFUL
             if (_LoginInterface.objects.loginObj.status == 200) {
+
                 if (window.location.search.indexOf('getKYC') > -1) {
                     LoginInterface.update((value) => (value = _LoginInterface));
                     await getSessionSettings(); // loadState will check for user logged in so session needs to be checked before
@@ -617,6 +618,9 @@ export class Login {
         passObj["tempData"] = tempData;
         passObj["tempPass"] = this.tempPass;
         let request = await this.userLogin(passObj);
+        // this.tempPass = ""
+        passObj["tempData"] = undefined;
+        passObj["tempPass"] = undefined;
         this.authentication.sms = "";
     }
 
@@ -625,6 +629,13 @@ export class Login {
         if (query.indexOf('temp=') > -1) {
             removeURLQuery('temp');
         }
+        
+        updateStore.store = LoginInterface;
+        updateStore.object = "objects"
+        updateStore.key = "loginObj"
+        updateStore.value = undefined
+        updateStore.update();
+        loginScreen("login")
         loginState('login');
     }
 

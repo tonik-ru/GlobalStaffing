@@ -95,7 +95,7 @@
 						</div>
 						<div class="grid-column action">
 							<div class="d-flex gap-1 justify-content-end">
-								<div class="d-flex gap-1 {$device.mobile ? '' : 'opacity0'}">
+								<div class="d-flex gap-1 {$device.mobile ? '' : 'opacity0'} align-items-center">
 									<Button
 										size="sm"
 										text={invoice['invoiceStatus'] == 2 || invoice['invoiceStatus'] == 4 ? 'Pay' : 'View'}
