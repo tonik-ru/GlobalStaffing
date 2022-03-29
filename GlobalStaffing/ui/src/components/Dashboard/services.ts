@@ -192,27 +192,41 @@ export class Accounts {
 
 	details = (object) => {
         const _AccountsInterface = get(AccountsInterface);
-
-        if (object.nfts && object.nfts.length > 0) {
+        let obj = clone(object)
+        if (obj.nfts && obj.nfts.length > 0) {
             let _NFTs = get(NFTs);
-            _NFTs = object.nfts;
+            _NFTs = obj.nfts;
             updateStore.store = NFTs;
             updateStore.value = _NFTs;
             updateStore.update();
 
-            this.loadMachineStats(object);
+            this.loadMachineStats(obj);
         }
 
-		_AccountsInterface.objects.detailsData = object;
+		_AccountsInterface.objects.detailsData = obj;
 		_AccountsInterface.objects.details = true;
 		updateAccounts.objects('', _AccountsInterface.objects);
 	};
 
 	detailsClose = () => {
-		const _AccountsInterface = get(AccountsInterface);
+        let _AccountsInterface = get(AccountsInterface);
+        let _NFTs = get(NFTs);
+        let _MachinesData = get(MachinesData);
 		_AccountsInterface.objects.detailsData = undefined;
 		_AccountsInterface.objects.details = false;
-		updateAccounts.objects('', _AccountsInterface.objects);
+        updateAccounts.objects('', _AccountsInterface.objects);
+        
+        if (_NFTs.length > 0) {
+            updateStore.store = NFTs;
+            updateStore.value = [];
+            updateStore.update();
+        }
+        if (_MachinesData.length > 0) {
+            updateStore.store = MachinesData;
+            updateStore.value = [];
+            updateStore.update();
+        }
+        
 	};
 
 	getFilters = () => {
@@ -244,7 +258,6 @@ export class Accounts {
 					_MachinesData.push(minerData);
 				}
 			}
-			console.log(_MachinesData);
 			updateStore.store = MachinesData;
 			updateStore.value = _MachinesData;
 			updateStore.update();
@@ -377,11 +390,11 @@ export class Transactions {
 
 	
 
-	getReceipt = async (id) => {
-		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false });
+	getReceipt = async (id, groupItems = true) => {
+		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false, groupItems  });
 		if (request.ok) {
 			let invoice = await request.text();
-            generatePDFfromBlob(invoice);
+            generatePDFfromBlob(invoice, `Receipt ${id}`);
 		}
     };
     
@@ -390,7 +403,7 @@ export class Transactions {
         const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1 });
         if (request.ok) {
 			let contract = await request.text();
-            generatePDFfromBlob(contract);
+            generatePDFfromBlob(contract, `Contract ${id}`);
 		}
     }
 

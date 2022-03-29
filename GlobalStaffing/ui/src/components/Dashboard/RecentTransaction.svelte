@@ -54,7 +54,6 @@
 			</span>
 		</div>
 
-		<slot name="expandContent" />
 		{#if data.externalPrivateInvoiceID || (data.lastError && data.confirmStatus != 2)}
 			<div class="d-flex justify-content-between align-items-center transactionExtras">
 				<!-- <div class="d-flex flex-column">
@@ -64,6 +63,7 @@
 				<div class="d-flex flex-row gap-1">
 					{#if data.externalPrivateInvoiceID}
 						<Button text="Receipt" kind="primary round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID)} />
+						<Button text="Details" kind="default round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID, false)} />
 					{/if}
 					{#if data.lastError && data.confirmStatus != 2}
 						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => (modalOpen = true)} />

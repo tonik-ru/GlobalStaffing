@@ -225,7 +225,7 @@
 	<div class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:fade={{ duration: 150, easing: quartInOut }} />
 		{#if fullSize && $device.desktop}
-			<div class="OBClose c-p" on:click={() => close(true)}><SvgIcon icon="close-thin" size={33} /></div>
+			<div class="OBClose c-p" on:click={() => close(true)}><SvgIcon icon="close-thin" size={25} /></div>
 		{/if}
 		<div
 			in:fade={{ duration: 100 }}
@@ -446,13 +446,17 @@
 
 	.OBClose {
 		position: absolute;
+		right: 15px;
+		top: 0px;
 		z-index: 20;
-		top: 25px;
-		right: 35px;
+		padding: 25px;
 	}
 
 	/* DESKTOP */
 	@media (min-width: 992px) {
+		.OBClose:hover {
+			opacity: 0.6;
+		}
 		:global(.OBoxWrapper.full .OBFoot button.btn-primary) {
 			max-width: 250px;
 		}

@@ -12,7 +12,6 @@
 	import RecentTransaction from './RecentTransaction.svelte';
 	import { fly } from 'svelte/transition';
 	import { delegate } from 'tippy.js';
-	// import { accounts } from '../../services/utilities/stores';
 
 	export let open = false;
 	export let data = undefined;
@@ -36,9 +35,10 @@
 	let showingMore = false;
 	let modalOpen = false;
 
+	let tippyIntance = [];
 	onMount(async () => {
 		if (data && data.nfts && data.nfts.length > 0) {
-			delegate('body', {
+			tippyIntance = delegate('body', {
 				target: '[data-t]',
 				content: (reference) => {
 					return reference.getAttribute('data-t');
@@ -53,42 +53,20 @@
 	});
 
 	onDestroy(() => {
-		// let _NFTs = $NFTs;
-		$NFTs = [];
-		$MachinesData = [];
-		// if (_NFTs.length > 0) {
-		// let expandedNfts = _NFTs.filter((nft) => nft.expand);
-		// for (let enft of expandedNfts) {
-		// 	enft.expand = false;
-		// }
-		// }
+		if (tippyIntance.length > 0) {
+			tippyIntance[0].destroy();
+		}
 	});
 
 	console.log(data);
 
 	let promise = Promise.resolve(undefined);
 	const activity = async (walletAddress, days) => {
-		//let a = await core.accountDetailsGetTransactions(walletAddress, days);
 		promise = core.accountDetailsGetTransactions(walletAddress, days);
 		showingMore = false;
 	};
 
 	activity(walletAddress, activityDays);
-
-	// const showDetails = node => {
-	//     // prevent toggle of row on some contents click cases
-	//     if ( node.target && node.target.nodeName == "BUTTON" || node.target.closest("button") || node.target.classList.contains("gsContextMenu") || node.target.closest(".gsContextMenu")) return;
-
-	//     let row = node.currentTarget;
-	//     if (!row) return;
-
-	//     if (row.classList.contains("active")) {
-	//         row.classList.remove("active")
-	//     } else {
-	//         row.classList.add("active");
-	//     }
-
-	// }
 </script>
 
 {#if open && data}
@@ -116,9 +94,6 @@
 							</div>
 						{/if}
 						<div class="mw100 {$device.mobile ? 'd-flex flex-column align-items-center gap-1' : 'gap-1'}">
-							<Device type="desktop">
-								<Label text="Wallet Information" />
-							</Device>
 							<h5 class="mb-1">{data.displayName}</h5>
 
 							{#if !data.nftStore}
@@ -141,9 +116,19 @@
 								{#if data.coins.length > 1}
 									<!-- <span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Coin Balance:</span>  <span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span> -->
 								{:else}
-									<span class="d-flex gap-2 align-items-center"
-										><span class="fs90 text-muted jc-c">Coin Balance:</span>
+									<span class="d-flex gap-2 align-items-center">
+										<span class="fs90 text-muted jc-c">Coin Balance:</span>
 										<span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span>
+								{/if}
+
+								{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[data.coins[0].coinCode]}
+									<span class="d-flex gap-2 align-items-center">
+										<span class="fs90 text-muted jc-c">Pending Balance:</span>
+										<span class="t-6">
+											{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[data.coins[0].coinCode].pendingFiat)}
+											<span class="fs80 lh-1">{$AccountsInterface.objects.machinesPendingBalance[data.coins[0].coinCode].pendingCoin} {data.coins[0].coinCode}</span>
+										</span>
+									</span>
 								{/if}
 							{/if}
 						</div>
@@ -329,9 +314,6 @@
 																<Image src="{src}/content/icons/app/miner.png" />
 																<div class="d-flex flex-column gap-1">
 																	<span class="t-6 fs100 lh-1">{asset.name}</span>
-																	<!-- {#if asset.description}
-                                                                        <span class="fs90">{asset.description}</span>
-                                                                    {/if} -->
 																	<span class="fs90 lh-1 db w100 nowrap">
 																		<span class="text-muted-light ns t-6">S/N: </span>{asset.serialNumber}
 																	</span>

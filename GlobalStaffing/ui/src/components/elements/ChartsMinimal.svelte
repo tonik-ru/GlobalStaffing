@@ -19,6 +19,7 @@
 	export let lineSmooth: number = 2;
 
 	let ref;
+	let isFocused = false;
 
 	function ctPointLabels(options) {
 		return function ctPointLabels(chart) {
@@ -111,10 +112,19 @@
 			}, 1000);
 		}
 	});
+
+	const handleFocus = () => {
+		isFocused = true;
+	};
+	const handleBlur = () => {
+		isFocused = false;
+	};
 </script>
 
-<div bind:this={ref} class="bbChartsMin {size} {className}" style="width:{width}px;height:{height}px;">
+<div bind:this={ref} class="bbChartsMin {size} {className}" style="width:{width}px;height:{height}px;" on:mouseenter={handleFocus} on:mouseleave={handleBlur}>
 	<div class="bbChartsMin_ta d-flex flex-row gap-0" />
+	<!-- {#if isFocused}
+	{/if} -->
 </div>
 
 <style>

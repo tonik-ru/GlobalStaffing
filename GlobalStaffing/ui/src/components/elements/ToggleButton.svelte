@@ -243,7 +243,7 @@
 		background: var(--bg-white);
 		border: 1px solid var(--bg-primary);
 		color: var(--text-color);
-		height: 36px;
+		height: 40px;
 	}
 	.bbTB_b.sm {
 		height: 28px;
@@ -275,7 +275,7 @@
 	}
 	.bbToggleButton.nav .bbTB_w {
 		background: var(--bg-default);
-		padding: 6px;
+		padding: 4px;
 		overflow: hidden;
 	}
 	.bbToggleButton.nav .bbTB_b {
