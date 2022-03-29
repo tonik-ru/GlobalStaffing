@@ -100,20 +100,20 @@ Public Class Account
         End Get
     End Property
 
-    Public ReadOnly Property BlockchainURL(Type As eBlockChain) As String
+    Public ReadOnly Property BlockchainURL(Type As eBlockChain, Balance As Decimal) As String
         Get
             If Me.Type <> eAccountType.InterestWalet AndAlso Me.InvestType <> eInvestAccountType.SendWyre Then
                 If Me.CoinCode = "BTC" Then
                     If (Type = eBlockChain.External AndAlso Me.Address <> Me.bbWallet) OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() = "") Then
                         Return "https://www.blockchain.com/btc/address/" & Me.Address
                     ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() <> "") Then
-                        Return "http://144.168.49.239:4000/address/" & Me.bbWallet & "/token-transfers"
+                        Return "http://144.168.49.239:4000/address/" & Me.bbWallet & If(Balance > 0, "/token-transfers", "/transactions")
                     End If
                 Else
-                    If Type = eBlockChain.External OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                    If Type = eBlockChain.External OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() = "") Then
                         Return "https://etherscan.io/address/" & Me.Address
-                    ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                        Return "http://144.168.49.239:4000/address/" & Me.bbWallet & "/token-transfers"
+                    ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() <> "") Then
+                        Return "http://144.168.49.239:4000/address/" & Me.bbWallet & If(Balance > 0, "/token-transfers", "/transactions")
                     End If
                 End If
             End If
@@ -355,8 +355,8 @@ Public Class Account
             typeName = Source.TypeName
             displayName = Source.DisplayName
             displayNameShort = Source.DisplayNameShort
-            blockchainExternalURL = Source.BlockchainURL(eBlockChain.External)
-            blockchainInternalURL = Source.BlockchainURL(eBlockChain.Internal)
+            blockchainExternalURL = Source.BlockchainURL(eBlockChain.External, Me.balanceFiat)
+            blockchainInternalURL = Source.BlockchainURL(eBlockChain.Internal, Me.balanceFiat)
             isTransferAllowed = Source.IsTransferAllowed
             isPaymentAllowed = Source.IsPaymentAllowed
             isDepositAllowed = Source.IsDepositAllowed
