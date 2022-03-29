@@ -701,6 +701,7 @@ export class Login {
     requestPassResetCode = async () => {
         this.passObj['emailAddress'] = this.resetPassEmail;
         storage.remove("sid");
+        storage.deleteCookie("sid");
         const captcha = await runCaptcha();
         this.passObj['captcha'] = captcha;
         this.userLogin(this.passObj);
