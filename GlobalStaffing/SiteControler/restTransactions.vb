@@ -1343,14 +1343,13 @@ Public Class restTransactions
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim DS As DataSet = Invoice.LoadData(CN, SessionBasket.CurrentVisitor.ActiveCustomer.ID, req.invoiceID, InvoiceBase.eApproveStatus.None).GetAwaiter().GetResult()
-
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         If DS IsNot Nothing Then
             Dim inv As New Invoice
             If req.renderHTML Then
-                res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, Invoice.eRender.HTML))
+                res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, Invoice.eRender.HTML, req.groupItems))
             Else
-                res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, Invoice.eRender.Base64))
+                res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, Invoice.eRender.Base64, req.groupItems))
             End If
         Else
             res.Content = New StringContent("Recipt was not found.  ID: " & req.invoiceID)

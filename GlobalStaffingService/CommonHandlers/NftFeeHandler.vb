@@ -204,7 +204,7 @@ Public Class NftFeeHandler
                                                     Dim kwUsed = Math.Ceiling(hashrateTH * adjustedBase / 1000D)
 
                                                     D = New NFTFeeDetail With {
-                                                       .groupName = "hosting",
+                                                       .groupName = "hosting " & newdt.ToShortDateString,
                                                        .dt = newdt,
                                                        .hr = hour,
                                                        .Description = X.Description & " " & kwUsed & "kW",
@@ -216,7 +216,7 @@ Public Class NftFeeHandler
                                                     If cooling > 0 Then
                                                         Dim kwUsed2 = kwUsed * cooling
                                                         D = New NFTFeeDetail With {
-                                                       .groupName = "hosting",
+                                                       .groupName = "hosting " & newdt.ToShortDateString,
                                                        .dt = newdt,
                                                        .hr = hour,
                                                        .Description = "cooling",
@@ -229,7 +229,7 @@ Public Class NftFeeHandler
                                                     If power > 0 Then
                                                         Dim kwUsed2 = kwUsed * power
                                                         D = New NFTFeeDetail With {
-                                                       .groupName = "hosting",
+                                                       .groupName = "hosting " & newdt.ToShortDateString,
                                                        .dt = newdt,
                                                        .hr = hour,
                                                        .Description = "power loss",
@@ -241,7 +241,7 @@ Public Class NftFeeHandler
 
                                                 Else '"service"
                                                     D = New NFTFeeDetail With {
-                                                   .groupName = "management",
+                                                   .groupName = "management " & newdt.ToShortDateString,
                                                    .dt = newdt,
                                                    .hr = hour,
                                                    .Description = X.Description,

@@ -1053,7 +1053,7 @@ Public Class siteTransactions
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         If DS IsNot Nothing Then
             Dim inv As New Invoice
-            res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, Invoice.eRender.HTML))
+            res.Content = New StringContent(inv.RenderPDF(DS.Tables(0).Rows(0), Web.HttpContext.Current.Request.PhysicalApplicationPath, Invoice.eRender.HTML, False))
         Else
             res.Content = New StringContent("Invoice was not found.  ID: " & ReqParams("id"))
         End If

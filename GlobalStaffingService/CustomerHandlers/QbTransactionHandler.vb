@@ -61,7 +61,7 @@ Public Class QbTransactionHandler
                     Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
                                                                                , syncOrder.Customer.AccountingProxy)
 
-                    filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath(), GlobalStaffing.Invoice.eRender.File)
+                    filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath(), GlobalStaffing.Invoice.eRender.File, True)
 
                     Dim attachmentId As String = String.Empty
                     Dim qbOrderId As String = syncOrder.AccountingId
@@ -118,7 +118,7 @@ Public Class QbTransactionHandler
                     Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
                                                                                , syncOrder.Customer.AccountingProxy)
 
-                    filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath(), GlobalStaffing.Invoice.eRender.File)
+                    filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath(), GlobalStaffing.Invoice.eRender.File, True)
                     Dim attachmentId As String = String.Empty
                     Dim qbOrderId As String = syncOrder.AccountingId
                     If (qbOrderId > 0) Then

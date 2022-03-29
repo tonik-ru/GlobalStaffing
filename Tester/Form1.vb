@@ -360,7 +360,7 @@ Public Class Form1
         Dim X As New GlobalStaffing.Invoice
         X.items = New List(Of GlobalStaffing.InvoiceItem)
         X.items.Add(New GlobalStaffing.InvoiceItem With {.Item = "test item", .Description = "some desc", .Price = "10", .Qty = 1})
-        Dim filename As String = X.RenderPDF(R, "D:\Projects\GlobalStaffing\GlobalStaffing", Invoice.eRender.File)
+        Dim filename As String = X.RenderPDF(R, "D:\Projects\GlobalStaffing\GlobalStaffing", Invoice.eRender.File, False)
     End Sub
 
     Private Async Sub Button3_Click(sender As Object, e As EventArgs) Handles Button3.Click

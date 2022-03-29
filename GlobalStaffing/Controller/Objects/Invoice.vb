@@ -72,7 +72,7 @@ Public Class Invoice
 
     End Function
 
-    Public Function RenderPDF(R As DataRow, WebFolder As String, Output As eRender) As Object
+    Public Function RenderPDF(R As DataRow, WebFolder As String, Output As eRender, GroupItems As Boolean) As Object
 
         Dim InvoiceRaw As String
         Dim ItemRaw As String
@@ -89,6 +89,7 @@ Public Class Invoice
         Me.shipping = R("shipping")
         Me.tax = R("tax")
         Me.themeURL = R("url")
+        Me.groupNameExists = Common.ConvertBoolean(R("groupNameExists"))
         Me.items = New List(Of InvoiceItem)
 
         For Each rItem As DataRow In R.GetChildRows("Items")
@@ -98,6 +99,7 @@ Public Class Invoice
             item.Qty = rItem("qty")
             'item.Description = rItem("note")
             item.Price = rItem("amountFiat")
+            item.GroupName = rItem("groupName")
 
             Me.items.Add(item)
         Next
@@ -136,15 +138,32 @@ Public Class Invoice
 
 
         Dim fields As String = ""
-        For itemCount As Integer = 1 To Me.items.Count
-            Dim item As InvoiceItem = Me.items(itemCount - 1)
-            Dim field As String = ItemRaw.Replace("~itemName~", item.Item) _
-                .Replace("~itemPrice~", If(item.Price > 0, Math.Floor(item.Price * 100) / 100, "")) _
-                .Replace("~itemQty~", If(item.Qty > 0, item.Qty, "1")) _
-                .Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
+        If groupNameExists AndAlso GroupItems Then
+            Dim groupped = items.
+                    GroupBy(Function(x) x.GroupName,
+                            Function(y) y,
+                            Function(a, b) New With {.GroupName = a, .sumPrice = Math.Floor(b.Sum(Function(y) y.Price) * 100) / 100}).
+                    ToList
+            For Each g In groupped
+                Dim field As String = ItemRaw.Replace("~itemName~", g.GroupName) _
+                                    .Replace("~itemPrice~", g.sumPrice) _
+                                    .Replace("~itemQty~", 1) _
+                                    .Replace("~itemTotal~", FormatCurrency(g.sumPrice))
 
-            fields &= field
-        Next
+                fields &= field
+            Next
+        Else
+            For itemCount As Integer = 1 To Me.items.Count
+                Dim item As InvoiceItem = Me.items(itemCount - 1)
+                Dim field As String = ItemRaw.Replace("~itemName~", item.Item) _
+                    .Replace("~itemPrice~", If(item.Price > 0, Math.Floor(item.Price * 100) / 100, "")) _
+                    .Replace("~itemQty~", If(item.Qty > 0, item.Qty, "1")) _
+                    .Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
+
+                fields &= field
+            Next
+        End If
+
 
 
 

@@ -19,6 +19,7 @@ Public Class InvoiceBase
     Public Property invoiceDate As DateTime
     Public Property dueDate As DateTime
     Public Property expirationDate As DateTime
+    Public Property groupNameExists As Boolean
     Public Property themeURL As String 'to grab theme graphics
 
     Public Function SubTotal() As Decimal
@@ -93,6 +94,10 @@ Public Class InvoiceBase
         params.Add(New SqlParameter("@InvoiceType", InvoiceType))
         If AddressID > 0 Then params.Add(New SqlParameter("@addressID", AddressID))
         params.Add(New SqlParameter("@deleteItems", 1))  'clear all items before saving  items again
+
+        If items.FirstOrDefault(Function(x) x.GroupName <> "") IsNot Nothing Then
+            params.Add(New SqlParameter("@groupNameExists", 1))
+        End If
 
         DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
         Me.ID = DT.Rows(0).Item("id")
