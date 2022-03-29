@@ -174,7 +174,10 @@
 			}, 300);
 		}
 
-		passwordInput = ref ? ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']")[0] : undefined;
+		if (ref) {
+			let passFields = ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']");
+			passwordInput = passFields[passFields.length - 2];
+		}
 	});
 
 	const handleFormat = async () => {
