@@ -553,6 +553,7 @@
 					if (items.length > 8) {
 						if (selectedValue != undefined && selectedValue != '-1' && selectedValue != '') {
 							let scrollC = ref.querySelector('.scroll-content');
+							if (!scrollC) return;
 							let activeItem = scrollC.querySelector('.active');
 							if (activeItem && !scrollC.querySelector('.gs_cm_item').classList.contains('active')) {
 								scrollBar.scrollTo(0, activeItem.offsetTop, 0);

@@ -11,13 +11,13 @@
 	<div id="changePassword">
 		<h5 class="my-4">{_.GetLabel('Password')}</h5>
 		<div class="mb-3">
-			<Input type="password" label={_.GetLabel('Old Password')} bind:value={$SettingsInterface.data.passwordObj.passwordOld} required />
+			<Input type="password" label={_.GetLabel('Old Password')} bind:value={$SettingsInterface.data.passwordObj.passwordOld} required="ignorePattern" />
 		</div>
 		<div class="mb-3">
 			<Input type="password" label={_.GetLabel('New Password')} bind:value={$SettingsInterface.data.passwordObj.passwordNew} required />
 		</div>
 		<div class="mb-3">
-			<Input type="password" label={_.GetLabel('pConfirmPass')} bind:value={$SettingsInterface.data.passwordObj.confirmPassword} required />
+			<Input type="password-confirm" label={_.GetLabel('pConfirmPass')} bind:value={$SettingsInterface.data.passwordObj.confirmPassword} required />
 		</div>
 		<Button text={_.GetLabel('Change Password')} className="px-5 mt-3" validate="changePassword" onClick={() => coerSettings.changePassword()} />
 	</div>
@@ -45,7 +45,11 @@
 </div>
 
 {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication}
-	<AuthCheckModal bind:data={$SettingsInterface.data.authentication} bind:open={$SettingsInterface.states.authenticate} on:close={() => coerSettings.modalClose(true)} on:submit={() => coerSettings.reset2FA()} />
+	<AuthCheckModal
+		bind:data={$SettingsInterface.data.authentication}
+		bind:open={$SettingsInterface.states.authenticate}
+		on:close={() => coerSettings.modalClose(true)}
+		on:submit={() => coerSettings.reset2FA()} />
 {/if}
 
 {#if $SettingsInterface.states.saveSuccess}

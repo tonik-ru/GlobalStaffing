@@ -36,7 +36,7 @@
 	export let onKeyPress = undefined;
 	export let onKeyUp = undefined;
 	export let onKeyDown = undefined;
-	export let required = undefined; // checks if exist or "silent" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
+	export let required = undefined; // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
 	export let rejectPattern = undefined;
 	export let hideErrorMessage = undefined;
 	export let min = undefined; // will be used for min number, min date (for expiration date fields)
@@ -251,31 +251,39 @@
 	}
 
 	const errorHandler = () => {
-		if (!value && !rejectPattern && required != 'silent') {
+		if (!value && !rejectPattern && required != 'silent' && required != 'ignorePattern') {
 			error = true;
 		} else if (type == 'email') {
 			error = !Regex.Email().test(value);
 		} else if (type == 'pin') {
 			error = !Regex.Pin().test(value);
 		} else if (type == 'password') {
-			if (!isPasswordConfirmInput) {
-				error = !Regex.Password().test(value);
-				if (error) {
-					if (!hideErrorMessage) {
-						errorMessage = _.GetError('strongPassword');
-					}
-				} else {
-					errorMessage = '';
-				}
-			} else {
-				if (passwordInput && passwordInput.value != value) {
+			if (required == 'ignorePattern') {
+				if (!value) {
 					error = true;
-					if (!hideErrorMessage) {
-						errorMessage = 'Passwords must match';
-					}
 				} else {
 					error = false;
-					errorMessage = '';
+				}
+			} else {
+				if (!isPasswordConfirmInput) {
+					error = !Regex.Password().test(value);
+					if (error) {
+						if (!hideErrorMessage) {
+							errorMessage = _.GetError('strongPassword');
+						}
+					} else {
+						errorMessage = '';
+					}
+				} else {
+					if (passwordInput && passwordInput.value != value) {
+						error = true;
+						if (!hideErrorMessage) {
+							errorMessage = 'Passwords must match';
+						}
+					} else {
+						error = false;
+						errorMessage = '';
+					}
 				}
 			}
 		} else if (value && (max || min) && (type == 'date' || (ref && ref.getAttribute('aria-current') == 'date') || isDate)) {
@@ -374,7 +382,7 @@
 		bind:value
 		on:input={format != '' && ref != null ? formatFix : undefined}
 		on:input={(format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
-		on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' ? handlePassTyping : undefined}
+		on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 		on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 		on:input={onInput || undefined}
 		on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined}
