@@ -1281,7 +1281,7 @@ Public Class restUsers
         End If
 
         If errors.Count = 0 Then
-            If itself AndAlso Encryptor.EncryptString128Bit(SessionBasket.CurrentVisitor.User.Password, Common.Key) <> req.passwordOld Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old Password is not correct"})
+            If itself AndAlso Encryptor.EncryptString128Bit(req.passwordOld, Common.Key) <> SessionBasket.CurrentVisitor.User.Password Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old Password is not correct"})
             If String.IsNullOrEmpty(req.passwordNew) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password cannot be blank"})
             If req.passwordNew <> req.confirmPassword Then errors.Add(New DataItem With {.ID = "txtPasswordC", .Value = "Password don't match"})
             If Common.ValidatePassword(req.passwordNew) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})

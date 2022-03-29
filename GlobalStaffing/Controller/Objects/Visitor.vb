@@ -777,6 +777,10 @@ Public Class Visitor
             Throw New gsException("Request is not available")
         End Try
 
+        If userInfo Is Nothing AndAlso Me.User Is Nothing Then
+            Throw New gsException("User information not available")
+        End If
+
         Dim params As New List(Of SqlParameter)
         If userInfo Is Nothing Then
             'user sets new password
