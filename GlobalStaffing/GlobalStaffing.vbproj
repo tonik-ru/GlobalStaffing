@@ -298,8 +298,6 @@
     <Content Include="ui\ionic\src\assets\ContentTheme\1\logo.png" />
     <Content Include="ui\ionic\src\assets\ContentTheme\1\pdf\header.htm" />
     <Content Include="ui\ionic\src\assets\ContentTheme\1\pdf\header.png" />
-    <Content Include="ui\ionic\src\assets\ContentTheme\1\privacy.htm" />
-    <Content Include="ui\ionic\src\assets\ContentTheme\1\terms.htm" />
     <Content Include="ui\ionic\src\assets\ContentTheme\1\webapp-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\1\webapp_low-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\2\altStyle-1.jpg" />
@@ -333,8 +331,6 @@
     <Content Include="ui\ionic\src\assets\ContentTheme\2\logo-icon.svg" />
     <Content Include="ui\ionic\src\assets\ContentTheme\2\logo-white.png" />
     <Content Include="ui\ionic\src\assets\ContentTheme\2\logo.png" />
-    <Content Include="ui\ionic\src\assets\ContentTheme\2\privacy.htm" />
-    <Content Include="ui\ionic\src\assets\ContentTheme\2\terms.htm" />
     <Content Include="ui\ionic\src\assets\ContentTheme\2\webapp-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\2\webapp_low-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\5\altStyle-1.jpg" />
@@ -370,8 +366,6 @@
     <Content Include="ui\ionic\src\assets\ContentTheme\5\logo.png" />
     <Content Include="ui\ionic\src\assets\ContentTheme\5\pdf\header.htm" />
     <Content Include="ui\ionic\src\assets\ContentTheme\5\pdf\header.png" />
-    <Content Include="ui\ionic\src\assets\ContentTheme\5\privacy.htm" />
-    <Content Include="ui\ionic\src\assets\ContentTheme\5\terms.htm" />
     <Content Include="ui\ionic\src\assets\ContentTheme\5\webapp-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\5\webapp_low-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\Archive\3\altStyle-1.jpg" />
