@@ -40,6 +40,9 @@ export function Validate(parent) {
                                 valid = false;
                                 continue;
                             }
+                        } else if (el.getAttribute('aria-invalid') && el.getAttribute('aria-invalid') == "true") {
+                                valid = false;
+                                continue;
                         } else if (el['value'] != '' && el['type'] == 'password' && el.getAttribute('aria-required') != 'silent') {
                             // PASSWORD
                             if (!Regex.Password().test(el['value'])) {

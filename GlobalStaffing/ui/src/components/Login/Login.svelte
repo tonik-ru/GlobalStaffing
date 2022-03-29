@@ -79,9 +79,17 @@
 
 <!-- ##################### -->
 
-<main class="d-flex justify-content-center i-vc z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register ? 'register' : $LoginInterface.screens.kyc ? 'kyc' : 'login'}">
+<main
+	class="d-flex justify-content-center i-vc z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
+		? 'register'
+		: $LoginInterface.screens.kyc
+		? 'kyc'
+		: 'login'}">
 	<div class="logo_w z2 maxw100 d-flex flex-column align-items-center justify-content-center {$device.desktop ? '' : 'p-3'}">
-		<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo.png'}" alt="Logo" />
+		<img
+			class="logo {$device.mobile ? 'my-2' : 'my-4'}"
+			src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo.png'}"
+			alt="Logo" />
 	</div>
 	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 		<div class="loginPage_i maxw100 z2 w100 d-flex flex-column align-items-center justify-content-center">
@@ -91,7 +99,8 @@
 					<div class="bg-white w100 b-r p-4 ss">
 						<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
 						<span class="db w100 fs120 t-6 text-center mb-2">Invitation</span>
-						<span class="db text-center mb-4">You have been invited to access a customer account. Accept the invitation by either logging in with your existing account or register a new user account.</span>
+						<span class="db text-center mb-4"
+							>You have been invited to access a customer account. Accept the invitation by either logging in with your existing account or register a new user account.</span>
 						<hr class="mt-2 dt w100 fl cb" />
 						<div class="row my-3">
 							<div class="col-12 col-md-6">
@@ -128,6 +137,7 @@
 								<Input required="silent" rejectPattern={Regex.Email()} placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
 								<Input
 									required="silent"
+									hideErrorMessage
 									type="password"
 									placeholder="Password"
 									componentClass="btl0 btr0"
@@ -194,7 +204,9 @@
 				<div class="_2faCreate d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
 					<div class="w100 p30 text-center">
 						<h5 class="db text-center mb-3">Two-Factor Authentication</h5>
-						<p class="fs90 mb-0 text-center maxw70 AlignCenter mmaxw100">Your accounts needs a 2FA protection in order to login. Please scan the QR code generated, or enter key manually into your Google Authenticator application.</p>
+						<p class="fs90 mb-0 text-center maxw70 AlignCenter mmaxw100">
+							Your accounts needs a 2FA protection in order to login. Please scan the QR code generated, or enter key manually into your Google Authenticator application.
+						</p>
 					</div>
 					<hr class="w100 m0 p0" />
 					<div class="w100 p30">
@@ -255,7 +267,12 @@
 						<h6 class="mb0">Choose a Customer</h6>
 						<div class="d-flex gap-2 mt-3 w100">
 							{#if $LoginInterface.objects.companyList.groups.length > 0}
-								<Dropdown placeholder="Filter by Group" className="flex-1" forceDefault={[{ text: 'All', value: '' }]} items={$LoginInterface.objects.companyList.groups} bind:selectedValue={companyFilter} />
+								<Dropdown
+									placeholder="Filter by Group"
+									className="flex-1"
+									forceDefault={[{ text: 'All', value: '' }]}
+									items={$LoginInterface.objects.companyList.groups}
+									bind:selectedValue={companyFilter} />
 							{/if}
 							<Search element="companyList" size="lg" className="w100" child="company_btn" />
 						</div>
@@ -314,13 +331,34 @@
 					</div>
 					<hr class="w100 m0 p0" />
 					<div class="w100 p30">
-						<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={$LoginInterface.objects.loginObj['data'][1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={core.q1} />
+						<Dropdown
+							required
+							label="Security Question 1"
+							placeholder="Security Question 1"
+							className="mb-2"
+							items={$LoginInterface.objects.loginObj['data'][1]}
+							itemsConstructor="text:Value,value:ID"
+							bind:selectedValue={core.q1} />
 						<Input required label="Security Answer 1" placeholder="Answer 1" className="mb-4" bind:value={core.a1} />
 
-						<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={$LoginInterface.objects.loginObj['data'][2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={core.q2} />
+						<Dropdown
+							required
+							label="Security Question 2"
+							placeholder="Security Question 2"
+							className="mb-2"
+							items={$LoginInterface.objects.loginObj['data'][2]}
+							itemsConstructor="text:Value,value:ID"
+							bind:selectedValue={core.q2} />
 						<Input required label="Security Answer 2" placeholder="Answer 2" className="mb-4" bind:value={core.a2} />
 
-						<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={$LoginInterface.objects.loginObj['data'][3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={core.q3} />
+						<Dropdown
+							required
+							label="Security Question 3"
+							placeholder="Security Question 3"
+							className="mb-2"
+							items={$LoginInterface.objects.loginObj['data'][3]}
+							itemsConstructor="text:Value,value:ID"
+							bind:selectedValue={core.q3} />
 						<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4" bind:value={core.a3} />
 
 						<Button text="Continue" size="lg" className="w100" validate="_secQ" onClick={() => core.submitSecQ()} />
@@ -378,7 +416,9 @@
 
 			<!-- TEMP PASSWORD -->
 			{#if $LoginInterface.states.tempPassLink || $LoginInterface.states.tempPassConfirm}
-				<div in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }} class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
+				<div
+					in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }}
+					class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
 					{#if !$LoginInterface.states.tempPassConfirm}
 						<div class="w100">
 							<div class="w100 p30 text-center">

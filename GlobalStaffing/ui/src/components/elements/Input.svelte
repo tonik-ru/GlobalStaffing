@@ -37,6 +37,8 @@
 	export let onKeyUp = undefined;
 	export let onKeyDown = undefined;
 	export let required = undefined; // checks if exist or "silent" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
+	export let rejectPattern = undefined;
+	export let hideErrorMessage = undefined;
 	export let min = undefined; // will be used for min number, min date (for expiration date fields)
 	export let max = undefined; // will be used for max number, max date (for expiration date fields)
 	export let autoFocus = false;
@@ -51,6 +53,7 @@
 	let error = false;
 	let errorMessage;
 	let prevFormat = '';
+	let rejectPatternMatch = false;
 
 	if (disabled) required = false;
 
@@ -235,7 +238,7 @@
 	let fixTmr;
 	let time = 50;
 	let errorOnBlur = undefined;
-	if (required && required != 'silent') {
+	if (required && (required != 'silent' || rejectPattern)) {
 		errorOnBlur = () => {
 			if (type == 'data' || (ref != null && ref.getAttribute('aria-current') == 'date')) {
 				time = 300;
@@ -248,7 +251,7 @@
 	}
 
 	const errorHandler = () => {
-		if (!value) {
+		if (!value && !rejectPattern && required != 'silent') {
 			error = true;
 		} else if (type == 'email') {
 			error = !Regex.Email().test(value);
@@ -258,14 +261,18 @@
 			if (!isPasswordConfirmInput) {
 				error = !Regex.Password().test(value);
 				if (error) {
-					errorMessage = _.GetError('strongPassword');
+					if (!hideErrorMessage) {
+						errorMessage = _.GetError('strongPassword');
+					}
 				} else {
 					errorMessage = '';
 				}
 			} else {
 				if (passwordInput && passwordInput.value != value) {
 					error = true;
-					errorMessage = 'Passwords must match';
+					if (!hideErrorMessage) {
+						errorMessage = 'Passwords must match';
+					}
 				} else {
 					error = false;
 					errorMessage = '';
@@ -282,7 +289,18 @@
 				error = vDate < mDate ? true : false;
 			}
 		} else {
-			error = false;
+			if (value && rejectPattern) {
+				let re = new RegExp(rejectPattern);
+				if (re.test(value)) {
+					error = true;
+					rejectPatternMatch = true;
+				} else {
+					error = false;
+					rejectPatternMatch = false;
+				}
+			} else {
+				error = false;
+			}
 		}
 
 		return error;
@@ -370,6 +388,7 @@
 		aria-required={required}
 		aria-valuemax={max || undefined}
 		aria-valuemin={max || undefined}
+		aria-invalid={rejectPatternMatch || undefined}
 		autocomplete={disableAutocomplete ? 'off' : undefined}
 		{...$$restProps} />
 	{#if errorMessage && error}
