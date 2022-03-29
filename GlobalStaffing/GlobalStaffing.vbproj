@@ -363,8 +363,6 @@
     <Content Include="ui\ionic\src\assets\ContentTheme\5\logo-icon.svg" />
     <Content Include="ui\ionic\src\assets\ContentTheme\5\logo-white.png" />
     <Content Include="ui\ionic\src\assets\ContentTheme\5\logo.png" />
-    <Content Include="ui\ionic\src\assets\ContentTheme\5\pdf\header.htm" />
-    <Content Include="ui\ionic\src\assets\ContentTheme\5\pdf\header.png" />
     <Content Include="ui\ionic\src\assets\ContentTheme\5\webapp-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\5\webapp_low-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\Archive\3\altStyle-1.jpg" />
@@ -2232,6 +2230,7 @@
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Content\" />
+    <Folder Include="ui\ionic\src\assets\ContentTheme\5\pdf\" />
     <Folder Include="ui\ionic\src\utilities\" />
     <Folder Include="ui\public\build\" />
     <Folder Include="ui\src\content\giftcards\" />
