@@ -297,7 +297,6 @@
     <Content Include="ui\ionic\src\assets\ContentTheme\1\logo-white.png" />
     <Content Include="ui\ionic\src\assets\ContentTheme\1\logo.png" />
     <Content Include="ui\ionic\src\assets\ContentTheme\1\pdf\header.htm" />
-    <Content Include="ui\ionic\src\assets\ContentTheme\1\pdf\header.png" />
     <Content Include="ui\ionic\src\assets\ContentTheme\1\webapp-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\1\webapp_low-theme.css" />
     <Content Include="ui\ionic\src\assets\ContentTheme\2\altStyle-1.jpg" />
