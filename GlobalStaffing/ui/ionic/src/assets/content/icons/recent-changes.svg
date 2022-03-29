@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
+	 viewBox="0 0 512 512"  xml:space="preserve" >
+
+<path d="m352 112c-88 0-160 72-160 160c0 88 72 160 160 160c88 0 160-72 160-160c0-88-72-160-160-160z m0 288c-71 0-128-57-128-128c0-71 57-128 128-128c71 0 128 57 128 128c0 71-57 128-128 128z m16-224l-32 0l0 112l80 0l0-32l-48 0z m-208-144l-128 0l0 128l128 0z m-32 96l-64 0l0-64l64 0z m-96 64l0 128l128 0l0-128z m0 288l128 0l0-128l-128 0z"/>
+   
+</svg>
