@@ -223,6 +223,7 @@ Public Class restTransactions
                         params.Add(New SqlParameter("@qty", item.qty))
                         params.Add(New SqlParameter("@note", Common.ConvertString(item.description)))
                         params.Add(New SqlParameter("@amountFiat", Val(item.price) * item.qty))
+                        If item.groupName <> "" Then params.Add(New SqlParameter("@groupName", item.groupName))
 
                         Dim DT = DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
                         item.id = DT.Rows(0).Item("id")

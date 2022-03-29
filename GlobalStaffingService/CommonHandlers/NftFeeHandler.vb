@@ -51,7 +51,8 @@ Public Class NftFeeHandler
                     Dim customerID As Integer = rNFT("customerID")
 
                     Dim coin = Coins.FindCoin(coinCode, network)
-
+                    Dim serviceTransactionID As Integer
+                    Dim vendorTransactionID As Integer
 
                     Dim serviceFee As Decimal = Val(rNFT("serviceFee"))
                     If serviceFee > 0 AndAlso createDate > GlobalStaffing.Common.ConvertDate(rNFT("lastServiceBillDate")) AndAlso GlobalStaffing.Common.ConvertInteger(rNFT("extServiceFeeID")) = 0 Then
@@ -86,7 +87,7 @@ Public Class NftFeeHandler
                             pList.Add(New SqlParameter("@toWalletBB", rNFT("serviceWalletBB")))
                         End If
                         Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-                        Dim transactionID As Integer = dt.Rows(0)("id")
+                        serviceTransactionID = dt.Rows(0)("id")
 
                         Dim PrivateInvoice = New GlobalStaffing.Invoice With {.items = New List(Of GlobalStaffing.InvoiceItem)}
                         PrivateInvoice.addressID = Profile.addressID
@@ -96,7 +97,7 @@ Public Class NftFeeHandler
                         newItem.Qty = 1
                         newItem.Description = ""
                         PrivateInvoice.items.Add(newItem)
-                        PrivateInvoice.Save(CN, 1, transactionID, customerID)
+                        PrivateInvoice.Save(CN, 1, serviceTransactionID, customerID)
                     End If
 
 
@@ -194,8 +195,8 @@ Public Class NftFeeHandler
                                                     Dim allTH = assets.Sum(Function(z) z.OutputTH)
 
                                                     Dim adjustedBase = allWatts / allTH
-                                                    Dim cooling = adjustedBase * 0.025
-                                                    Dim power = adjustedBase * 0.02
+                                                    Dim cooling = CDec(Val(X.extras.FirstOrDefault(Function(z) z.name = "cooling")?.value))
+                                                    Dim power = CDec(Val(X.extras.FirstOrDefault(Function(z) z.name = "power")?.value))
 
                                                     Dim hashrateTH = (latestUnits.hashrate + 0.001) * 1000 +
                                                                        (latestUnits.rejectRate / 100 * allTH)
@@ -203,6 +204,7 @@ Public Class NftFeeHandler
                                                     Dim kwUsed = Math.Ceiling(hashrateTH * adjustedBase / 1000D)
 
                                                     D = New NFTFeeDetail With {
+                                                       .groupName = "hosting",
                                                        .dt = newdt,
                                                        .hr = hour,
                                                        .Description = X.Description & " " & kwUsed & "kW",
@@ -211,28 +213,35 @@ Public Class NftFeeHandler
                                                        .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed * 10000D) / 10000D}
                                                     output.Add(D)
 
-                                                    kwUsed = Math.Ceiling(hashrateTH * cooling / 1000D)
-                                                    D = New NFTFeeDetail With {
+                                                    If cooling > 0 Then
+                                                        Dim kwUsed2 = kwUsed * cooling
+                                                        D = New NFTFeeDetail With {
+                                                       .groupName = "hosting",
                                                        .dt = newdt,
                                                        .hr = hour,
                                                        .Description = "cooling",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
-                                                       .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed * 10000D) / 10000D}
-                                                    output.Add(D)
+                                                       .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed2 * 10000D) / 10000D}
+                                                        output.Add(D)
+                                                    End If
 
-                                                    kwUsed = Math.Ceiling(hashrateTH * power / 1000D)
-                                                    D = New NFTFeeDetail With {
+                                                    If power > 0 Then
+                                                        Dim kwUsed2 = kwUsed * power
+                                                        D = New NFTFeeDetail With {
+                                                       .groupName = "hosting",
                                                        .dt = newdt,
                                                        .hr = hour,
                                                        .Description = "power loss",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
-                                                       .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed * 10000D) / 10000D}
-                                                    output.Add(D)
+                                                       .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed2 * 10000D) / 10000D}
+                                                        output.Add(D)
+                                                    End If
 
                                                 Else '"service"
                                                     D = New NFTFeeDetail With {
+                                                   .groupName = "management",
                                                    .dt = newdt,
                                                    .hr = hour,
                                                    .Description = X.Description,
@@ -242,7 +251,9 @@ Public Class NftFeeHandler
                                                     output.Add(D)
                                                 End If
 
-                                                output.ForEach(Function(z) z.totalFiat = Math.Ceiling(z.valueF * z.units * 10000D) / 10000D)
+                                                For Each z In output
+                                                    z.totalFiat = Math.Ceiling(z.valueF * z.units * 10000D) / 10000D
+                                                Next
 
                                                 fees.AddRange(output)
                                             Next
@@ -299,7 +310,7 @@ Public Class NftFeeHandler
                                     pList.Add(New SqlParameter("@toWalletBB", rNFT("vendorWalletBB")))
                                 End If
                                 Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-                                Dim transactionID As Integer = dt.Rows(0)("id")
+                                vendorTransactionID = dt.Rows(0)("id")
 
                                 Dim PrivateInvoice = New GlobalStaffing.Invoice
                                 PrivateInvoice.addressID = Profile.addressID
@@ -314,16 +325,18 @@ Public Class NftFeeHandler
                                                                         .Item = x.Description & " " & x.dt.ToShortDateString & " " & x.hr & "hr",
                                                                         .Qty = Math.Max(x.units, 1),
                                                                         .Description = "",
-                                                                        .Price = price
+                                                                        .Price = price,
+                                                                        .GroupName = x.groupName
                                                                     }
                                                                    End Function).ToList
-                                PrivateInvoice.Save(CN, 1, transactionID, customerID)
+                                PrivateInvoice.Save(CN, 1, vendorTransactionID, customerID)
                             End If
                         End If
 
                     End If
 
-                    If GlobalStaffing.Common.ConvertInteger(rNFT("extServiceFeeID")) = 0 AndAlso GlobalStaffing.Common.ConvertInteger(rNFT("extHostingFeeID")) = 0 Then
+                    If (GlobalStaffing.Common.ConvertInteger(rNFT("extServiceFeeID")) > 0 OrElse serviceTransactionID > 0) AndAlso
+                        (GlobalStaffing.Common.ConvertInteger(rNFT("extHostingFeeID")) > 0 OrElse vendorTransactionID > 0) Then
                         'don't mark complete if service or hosting wasn't recorded yet
                         For Each r As DataRow In rNFT.GetChildRows("dists")
                             pList.Clear()

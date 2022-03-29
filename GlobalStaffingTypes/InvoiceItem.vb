@@ -5,6 +5,7 @@ Public Class InvoiceItem
     Public Property Price As Decimal
     Public Property Qty As Integer
     Public Property Description As String
+    Public Property GroupName As String
 
     Public Overrides Function ToString() As String
         Return Item & " - " & Qty & " - " & Price

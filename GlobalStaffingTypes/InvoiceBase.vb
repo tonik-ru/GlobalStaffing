@@ -105,6 +105,7 @@ Public Class InvoiceBase
             params.Add(New SqlParameter("@qty", item.Qty))
             params.Add(New SqlParameter("@note", item.Description))
             params.Add(New SqlParameter("@amountFiat", item.Price))
+            If item.GroupName <> "" Then params.Add(New SqlParameter("@groupName", item.GroupName))
 
             DT = DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
             item.ID = DT.Rows(0).Item("id")
@@ -142,6 +143,7 @@ Public Class InvoiceBase
             params.Add(New SqlParameter("@qty", item.Qty))
             params.Add(New SqlParameter("@note", item.Description))
             params.Add(New SqlParameter("@amountFiat", item.Price))
+            If item.GroupName <> "" Then params.Add(New SqlParameter("@groupName", item.GroupName))
 
             DT = Await DB.ExecuteDTAsync(CN, "spSaveInvoiceLine", params.ToArray).ConfigureAwait(False)
             item.ID = DT.Rows(0).Item("id")
