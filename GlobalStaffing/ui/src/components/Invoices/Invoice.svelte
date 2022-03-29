@@ -165,7 +165,6 @@
 														onInput={coreInvoices.calcTotalAll} />
 												</div>
 												<div class="col-md-2">
-													{item['price']}
 													<Input
 														required
 														label={_.GetLabel('Amount')}

@@ -213,7 +213,7 @@ export const generatePDFfromBlob = (blob, name?) => {
     if (name) {
         setTimeout(function() {
             w.document.title = name;
-        }, 20);
+        }, 30);
     }
     return fileURL;
 }

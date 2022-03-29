@@ -87,7 +87,7 @@
 			</div>
 		</div>
 	{:else}
-		<ActivityLoader />
+		<ActivityLoader height="160" />
 	{/if}
 	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Your Gas Account</span>
 
