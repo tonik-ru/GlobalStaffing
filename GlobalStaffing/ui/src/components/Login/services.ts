@@ -427,6 +427,7 @@ export const loginState = (state) => {
     LoginInterface.update((value) => {
         value.states = { ...LoginMethods.states };
         value.states[state] = true;
+        console.log("state " + state);
         return value;
     });
 };
@@ -536,6 +537,7 @@ export class Login {
             // RESET PASSWORD
             if (_LoginInterface.objects.loginObj.status == 30) {
                 loginState('reset');
+                console.log("loginState('reset');");
             }
 
             // KYC NEEDED
