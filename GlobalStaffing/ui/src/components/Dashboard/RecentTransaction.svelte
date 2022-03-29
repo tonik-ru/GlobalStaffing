@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { hover } from '../../services/utilities/general';
+	import { hoverClass } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
 	import { SvgIcon, Button, ModalHandler } from '../../services/elements';
 
@@ -7,13 +7,13 @@
 	export let core = undefined;
 	export let className = '';
 	export let expand = false;
-	// const core = new Transactions;
 
+	let ref;
 	let modalOpen = false;
 </script>
 
 {#if data}
-	<div class="trans_rec br-100 bg-default px-4 py-2 flex-column {className}" class:hover={expand} use:hover={expand}>
+	<div bind:this={ref} class="trans_rec br-100 bg-default px-3 py-2 p-r flex-column {className}" class:hover={expand} use:hoverClass={expand}>
 		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
@@ -55,15 +55,11 @@
 		</div>
 
 		{#if data.externalPrivateInvoiceID || (data.lastError && data.confirmStatus != 2)}
-			<div class="d-flex justify-content-between align-items-center transactionExtras">
-				<!-- <div class="d-flex flex-column">
-                    <span class="fs80 text-muted">From Wallet: <WalletAddress shorten address={data.fromAddress}/> </span>
-                    <span class="fs80 text-muted">To Wallet: <WalletAddress shorten address={data.toAddress}/> </span>
-                </div> -->
+			<div class="transactionExtras d-flex justify-content-end align-items-center">
 				<div class="d-flex flex-row gap-1">
 					{#if data.externalPrivateInvoiceID}
-						<Button text="Receipt" kind="primary round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID)} />
 						<Button text="Details" kind="default round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID, false)} />
+						<Button text="Receipt" kind="primary round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID)} />
 					{/if}
 					{#if data.lastError && data.confirmStatus != 2}
 						<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => (modalOpen = true)} />
@@ -84,7 +80,6 @@
 	}
 	:global(.trans_rec.hover) {
 		border-radius: 23px !important;
-		padding: 15px !important;
 	}
 	.transactionExtras {
 		visibility: hidden;
@@ -95,8 +90,8 @@
 	}
 	:global(.trans_rec.hover .transactionExtras) {
 		visibility: visible;
-		height: 40px;
-		margin-top: 5px;
+		height: 26px;
+		margin-top: 2px;
 	}
 
 	:global(.trans_p_prog) {

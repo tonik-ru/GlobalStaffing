@@ -4,6 +4,7 @@ import _ from './services/utilities/languages';
 import { sessionSettings, balanceChange } from './services/utilities/stores'
 import { refreshToken, startSessionExpireCountdown, getToken } from './services/utilities/fetch'
 import { clearSession, userLogoff } from './components/Login/services'
+import { isProduction } from './services/utilities/general';
 
 let firstLoad = true;
 let storage = new Storage();
@@ -19,7 +20,7 @@ export const getSessionSettings = async (type?) => {
 	let requestObj: object = { availableFunds: true, escrow: true, approvals:true }
 	// temporary check if dashboard // once we integrate router replace this logic to check for if dashboard component or something along these lines
 	if (location.pathname.toLowerCase().startsWith("/wallets")) {
-		requestObj = { availableFunds: true, escrow: true, gasPrices: true, approvals:true }
+		requestObj = { availableFunds: true, escrow: true, gasPrices: isProduction, approvals:true }
 	}
 	let set = await new Data().download("sessionSettings", requestObj);
 	

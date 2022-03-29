@@ -107,17 +107,17 @@ export function arraysEqual(a, b) {
 	return true;
 }
 
-let hTmr;
-export const hover = (node: HTMLElement, disabled: boolean = false) => {
+let hcTmr;
+export const hoverClass = (node: HTMLElement, disabled: boolean = false) => {
 	if (disabled) return;
 	node.onmouseenter = () => {
-		hTmr = setTimeout(() => {
+		hcTmr = setTimeout(() => {
 			node.classList.add('hover');
 		}, 80);
 	};
 	node.onmouseleave = () => {
-		clearTimeout(hTmr);
-		hTmr = setTimeout(() => {
+		clearTimeout(hcTmr);
+		hcTmr = setTimeout(() => {
 			node.classList.remove('hover');
 		}, 0);
 	};
