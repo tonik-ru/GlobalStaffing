@@ -99,7 +99,7 @@ Public Class Invoice
             item.Qty = rItem("qty")
             'item.Description = rItem("note")
             item.Price = rItem("amountFiat")
-            item.GroupName = rItem("groupName")
+            item.GroupName = rItem("groupName").ToString
 
             Me.items.Add(item)
         Next

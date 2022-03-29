@@ -8,6 +8,7 @@
     Public Property toCoinCode As String
     Public Property fromAmount As Decimal
     Public Property fromAmountFiat As Decimal
+    Public Property fromAmountCoinPrice As Decimal
     Public Property toAmount As Decimal
     Public Property toAmountFiat As Decimal
     Public Property txID As String
@@ -17,6 +18,7 @@
     Public Property createDate As Date
     Public Property notes As String
     Public Property externalPrivateInvoiceID As Integer
+    Public Property externalPrivateInvoiceDetails As Boolean
     Public Property name As String
     Public Property description As String
     Public Property invoice As String
@@ -84,6 +86,7 @@
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         notes = GlobalStaffing.Common.ConvertString(R("notes"))
         externalPrivateInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPrivateInvoiceID"))
+        externalPrivateInvoiceDetails = GlobalStaffing.Common.ConvertBoolean(R("groupNameExists"))
         If R.Table.Columns.Contains("name") Then
             name = GlobalStaffing.Common.ConvertString(R("name"))
         End If
@@ -271,7 +274,9 @@
             End If
         End If
 
-
+        If fromCoinCode <> ActiveCustomer.coinCode AndAlso fromCoinCode <> ActiveCustomer.fiatCode Then
+            fromAmountCoinPrice = Math.Round(fromAmountFiat / fromAmount, 2)
+        End If
 
         'externalPublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPublicInvoiceID"))
         'externalSalesInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalSalesInvoiceID"))

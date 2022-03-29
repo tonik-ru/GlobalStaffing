@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.Globalization
 Imports System.Xml.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffingCrypto
@@ -204,22 +205,22 @@ Public Class NftFeeHandler
                                                     Dim kwUsed = Math.Ceiling(hashrateTH * adjustedBase / 1000D)
 
                                                     D = New NFTFeeDetail With {
-                                                       .groupName = "hosting " & newdt.ToShortDateString,
+                                                       .groupName = "Hosting " & newdt.ToShortDateString,
                                                        .dt = newdt,
                                                        .hr = hour,
-                                                       .Description = X.Description & " " & kwUsed & "kW",
+                                                       .Description = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(X.Description) & " " & kwUsed & "kW",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
                                                        .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed * 10000D) / 10000D}
                                                     output.Add(D)
 
                                                     If cooling > 0 Then
-                                                        Dim kwUsed2 = kwUsed * cooling
+                                                        Dim kwUsed2 = Math.Round(kwUsed * cooling, 3)
                                                         D = New NFTFeeDetail With {
-                                                       .groupName = "hosting " & newdt.ToShortDateString,
+                                                       .groupName = "Hosting " & newdt.ToShortDateString,
                                                        .dt = newdt,
                                                        .hr = hour,
-                                                       .Description = "cooling",
+                                                       .Description = "Cooling " & kwUsed2 & "kW",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
                                                        .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed2 * 10000D) / 10000D}
@@ -227,12 +228,12 @@ Public Class NftFeeHandler
                                                     End If
 
                                                     If power > 0 Then
-                                                        Dim kwUsed2 = kwUsed * power
+                                                        Dim kwUsed2 = Math.Round(kwUsed * power, 3)
                                                         D = New NFTFeeDetail With {
-                                                       .groupName = "hosting " & newdt.ToShortDateString,
+                                                       .groupName = "Hosting " & newdt.ToShortDateString,
                                                        .dt = newdt,
                                                        .hr = hour,
-                                                       .Description = "power loss",
+                                                       .Description = "Transformer Loss " & kwUsed2 & "kW",
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
                                                        .valueF = Math.Ceiling(rNFT("locationCost") * kwUsed2 * 10000D) / 10000D}
@@ -241,10 +242,10 @@ Public Class NftFeeHandler
 
                                                 Else '"service"
                                                     D = New NFTFeeDetail With {
-                                                   .groupName = "management " & newdt.ToShortDateString,
+                                                   .groupName = "Management " & newdt.ToShortDateString,
                                                    .dt = newdt,
                                                    .hr = hour,
-                                                   .Description = X.Description,
+                                                   .Description = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(X.Description),
                                                    .flatHarvestDriven = X.flatHarvestDriven,
                                                    .units = If(X.flatHarvestDriven, latestUnits.active, latestUnits.total),
                                                    .valueF = Math.Ceiling((X.valueF / 24) * 10000D) / 10000D}
