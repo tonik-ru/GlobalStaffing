@@ -207,7 +207,9 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@toWallet", T.To))
                     End If
                     pList.Add(New SqlParameter("@amount", CoinAmount))
-                    pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
+                    If fromAmountFiat <> CoinAmount Then
+                        pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
+                    End If
                     'pList.Add(New SqlParameter("@type", 1))
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                     pList.Add(New SqlParameter("@createDate", T.BlockDate))
