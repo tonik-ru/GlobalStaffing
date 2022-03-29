@@ -45,7 +45,7 @@ export function Validate(parent) {
                                 continue;
                         } else if (el['value'] != '' && el['type'] == 'password' && el.getAttribute('aria-required') != 'silent') {
                             // PASSWORD
-                            if (!Regex.Password().test(el['value'])) {
+                            if ( el.getAttribute('aria-required') != "ignorePattern" && !Regex.Password().test(el['value'])) {
                                 el.classList.add('error');
                                 valid = false;
                                 continue;
@@ -53,8 +53,8 @@ export function Validate(parent) {
                             let pFields = parentWrap.querySelectorAll("[type='password']");
                             if (pFields.length > 1) {
                                 // CONFIRM PASSWORD INPUT + PASSWORD FIELD
-                                if (pFields[0]['value'] && pFields[1]['value'] && pFields[0]['value'] != pFields[1]['value']) {
-                                    pFields[1].classList.add('error');
+                                if (pFields[pFields.length -2]['value'] && pFields[pFields.length -1]['value'] && pFields[pFields.length -2]['value'] != pFields[pFields.length -1]['value']) {
+                                    pFields[pFields.length -1].classList.add('error');
                                     valid = false;
                                     continue;
                                 }
