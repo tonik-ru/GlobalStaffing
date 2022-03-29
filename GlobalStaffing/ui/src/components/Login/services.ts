@@ -115,12 +115,12 @@ export const loadState = async (query) => {
         loginScreen('login');
         let resetCode = query.split('reset=')[1];
         //updateLogin.states("passResetCode", resetCode);
-        loginState('recover');
         const _LoginInterface = get(LoginInterface);
         _LoginInterface.states.passResetCode = resetCode;
         updateStore.store = LoginInterface;
         updateStore.value = _LoginInterface;
         updateStore.update();
+        loginState('recover');
     } else if (query.indexOf('temp=') > -1) {
         let tempData = query.split('temp=')[1];
         loginScreen('login');
