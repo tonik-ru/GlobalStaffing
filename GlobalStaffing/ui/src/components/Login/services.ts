@@ -536,7 +536,12 @@ export class Login {
 
             // RESET PASSWORD
             if (_LoginInterface.objects.loginObj.status == 30) {
-                loginState('reset');
+                let query = window ? window.location.search : undefined;
+                if (query && query.indexOf('reset=') > -1) {
+                    loginState('recover');
+                } else {
+                    loginState('reset');
+                }
                 console.log("loginState('reset');");
             }
 
