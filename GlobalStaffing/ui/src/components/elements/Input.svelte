@@ -176,7 +176,7 @@
 
 		if (ref) {
 			let passFields = ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']");
-			passwordInput = passFields[passFields.length - 2];
+			passwordInput = passFields[passFields.length - 2]; // takes length - 1 field (2 in count) because sometimes there can be 3 password fields (old,new,confirm). Validate logic also checks the same
 		}
 	});
 
