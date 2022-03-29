@@ -389,7 +389,7 @@
 						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={() => core.requestPassResetCode()} />
 					</div>
 				</div>
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => loginState('login')} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 			{/if}
 			{#if $LoginInterface.states.recover}
 				<div class="_resetPass d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
@@ -411,7 +411,7 @@
 						<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
 					</div>
 				</div>
-				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => loginState('login')} />
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 			{/if}
 
 			<!-- TEMP PASSWORD -->

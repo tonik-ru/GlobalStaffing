@@ -629,6 +629,9 @@ export class Login {
         if (query.indexOf('temp=') > -1) {
             removeURLQuery('temp');
         }
+        if (query.indexOf('reset=') > -1) {
+            removeURLQuery('reset');
+        }
         
         updateStore.store = LoginInterface;
         updateStore.object = "objects"
