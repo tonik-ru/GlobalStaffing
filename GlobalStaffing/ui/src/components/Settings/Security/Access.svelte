@@ -50,6 +50,7 @@
 		bind:open={$SettingsInterface.states.authenticate}
 		on:close={() => coerSettings.modalClose(true)}
 		on:submit={() => ($SettingsInterface.modal.name == 'changePassword' ? coerSettings.changePassword() : undefined)}
+		on:submit={() => ($SettingsInterface.modal.name == 'changePin' ? coerSettings.changePin() : undefined)}
 		on:submit={() => ($SettingsInterface.modal.name == 'Reset2FA' ? coerSettings.reset2FA() : undefined)} />
 {/if}
 
