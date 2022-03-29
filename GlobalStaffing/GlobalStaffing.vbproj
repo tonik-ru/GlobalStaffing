@@ -2128,35 +2128,18 @@
     <Content Include="ui\ionic\src\components\common\KeypadButton.svelte" />
     <Content Include="ui\ionic\src\components\common\KeypadInput.svelte" />
     <Content Include="ui\ionic\src\components\common\KeypadInputs.svelte" />
-    <Content Include="ui\ionic\src\components\Dashboard\AccountDetails.svelte" />
-    <Content Include="ui\ionic\src\components\Dashboard\Accounts.svelte" />
-    <Content Include="ui\ionic\src\components\Dashboard\Dashboard.svelte" />
-    <Content Include="ui\ionic\src\components\Login\KYC.svelte" />
-    <Content Include="ui\ionic\src\components\Login\Login.svelte" />
-    <Content Include="ui\ionic\src\components\Login\Register.svelte" />
     <Content Include="ui\ionic\src\components\modals\TwoFactorVerifyModal.svelte" />
     <Content Include="ui\ionic\src\pages\login.svelte" />
-    <Content Include="ui\ionic\src\components\Dashboard\Activity.svelte" />
-    <Content Include="ui\ionic\src\components\Dashboard\NFTType.svelte" />
-    <Content Include="ui\ionic\src\components\Dashboard\GasStation.svelte" />
-    <Content Include="ui\ionic\src\components\Dashboard\HeatCharts.svelte" />
     <Content Include="ui\src\components\Header\Notifications.svelte" />
     <Content Include="ui\src\components\modals\AuthCheck.svelte" />
     <Content Include="ui\ionic\src\pages\wallets.svelte" />
     <Content Include="ui\src\components\elements\Alert.svelte" />
     <Content Include="ui\src\components\Dashboard\PendingTransaction.svelte" />
     <Content Include="ui\src\components\Dashboard\RecentTransaction.svelte" />
-    <Content Include="ui\ionic\src\components\Dashboard\PendingTransaction.svelte" />
-    <Content Include="ui\ionic\src\components\Dashboard\RecentTransaction.svelte" />
     <Content Include="ui\src\components\elements\Tip.svelte" />
     <Content Include="ui\src\components\elements\SectionReveal.svelte" />
     <Content Include="ui\src\components\elements\ToggleButton.svelte" />
     <Content Include="ui\src\components\Accounts\Wizard.svelte" />
-    <Content Include="ui\ionic\src\components\Header\CompanySwitch.svelte" />
-    <Content Include="ui\ionic\src\components\Header\CustomersList.svelte" />
-    <Content Include="ui\ionic\src\components\Header\Hamburger.svelte" />
-    <Content Include="ui\ionic\src\components\Header\Header.svelte" />
-    <Content Include="ui\ionic\src\components\Header\Notifications.svelte" />
     <Content Include="ui\ionic\src\pages\_layout.svelte" />
     <Content Include="ui\src\components\Settings\ApprovalsNew.svelte" />
     <Content Include="ui\src\components\elements\Charts.svelte" />
@@ -2231,6 +2214,10 @@
     <Folder Include="App_Data\" />
     <Folder Include="Content\" />
     <Folder Include="ui\ionic\src\assets\ContentTheme\5\pdf\" />
+    <Folder Include="ui\ionic\src\components\Dashboard\" />
+    <Folder Include="ui\ionic\src\components\Header\" />
+    <Folder Include="ui\ionic\src\components\Login\" />
+    <Folder Include="ui\ionic\src\services\utilities\" />
     <Folder Include="ui\ionic\src\utilities\" />
     <Folder Include="ui\public\build\" />
     <Folder Include="ui\src\content\giftcards\" />
@@ -2238,7 +2225,6 @@
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="ui\ionic\src\main.ts" />
-    <TypeScriptCompile Include="ui\ionic\src\services\utilities\storage.ts" />
     <TypeScriptCompile Include="ui\ionic\vite.config.ts" />
     <TypeScriptCompile Include="ui\src\components\Accounts\services.ts" />
     <TypeScriptCompile Include="ui\src\components\Dashboard\services.ts" />
