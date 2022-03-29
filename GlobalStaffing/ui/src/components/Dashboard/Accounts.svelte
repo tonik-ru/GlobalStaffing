@@ -581,7 +581,7 @@
 								</div>
 							</div>
 
-							{#if a.typeAccount == 'rewardswallet' && a.coins && a.coins[0].balanceFiat > 0}
+							{#if a.typeAccount == 'rewardswallet'}
 								<hr class="m0 p0" />
 								<div class="d-flex {$AccountsInterface.objects.largeList ? 'px20 py-2' : 'p20'} flex-wrap acc_psec">
 									{#if a.typeAccount == 'rewardswallet'}
