@@ -13,8 +13,8 @@
 	let systemError = false;
 	let bigError = false;
 	let securityError = false;
+	let replaceTitleWithText = false;
 	//let multiSEData = undefined;
-
 	if (data && data.length > 0 && data[0].ID) {
 		if (data[0].ID == 'info') {
 			// info error type doesn't show a error box to user, instead it's used by code to handle it uniquely
@@ -24,6 +24,9 @@
 			if (data[0].Value && data[0].Value.length > 200) {
 				width = 750;
 				bigError = true;
+			} else if (data[0].Value && data[0].Value.length < 100) {
+				title = data[0].Value;
+				replaceTitleWithText = true;
 			}
 		}
 	} else if (data && data['errors'].length > 0 && data['errors'][0].ID == 'info') {
@@ -49,9 +52,21 @@
 </script>
 
 {#if open}
-	<svelte:component this={Modal} bind:open {title} kind="error" {text} {...$$restProps} {width} on:close={() => dispatch('close')} on:clickclose={() => dispatch('clickclose')}>
+	<svelte:component
+		this={Modal}
+		bind:open
+		{title}
+		kind="error"
+		{text}
+		hideContent={replaceTitleWithText}
+		{...$$restProps}
+		{width}
+		on:close={() => dispatch('close')}
+		on:clickclose={() => dispatch('clickclose')}>
 		{#if systemError}
-			<span class="db mb-1 text-wrap text-break {bigError ? 'fs80' : 'text-center'} sysError">{data[0]['Value']}</span>
+			{#if !replaceTitleWithText}
+				<span class="db mb-1 text-wrap text-break {bigError ? 'fs80' : 'text-center'} sysError">{data[0]['Value']}</span>
+			{/if}
 		{:else if data['errors'] && data['errors'].length > 1}
 			{#each data['errors'] as error}
 				<span class="db mb-1 text-wrap text-break text-center">{error['Value']}</span>

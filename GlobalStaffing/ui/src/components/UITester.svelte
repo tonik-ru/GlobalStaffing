@@ -25,7 +25,6 @@
 	};
 
 	async function APIPost() {
-		debugger;
 		if (APIType == 'POSTJSON') {
 			let object = JSON.parse(APIParameters);
 			fetch.POSTJSON(APIUrl, object).then((res) => {
