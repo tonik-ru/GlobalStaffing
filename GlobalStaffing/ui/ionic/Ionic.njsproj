@@ -10,7 +10,7 @@
     <WorkingDirectory>.</WorkingDirectory>
     <OutputPath>.</OutputPath>
     <ProjectTypeGuids>{3AF33F2E-1136-4D97-BBB7-1795711AC8B8};{349c5851-65df-11da-9384-00065b846f21};{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}</ProjectTypeGuids>
-	<EnableTypeScript>true</EnableTypeScript>
+    <EnableTypeScript>true</EnableTypeScript>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">17.0</VisualStudioVersion>
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
     <StartWebBrowser>False</StartWebBrowser>
@@ -33,6 +33,14 @@
     <Content Include="resources\splash.png" />
     <Content Include="src\App.svelte" />
     <Content Include="src\assets\content\money.mp3" />
+    <Content Include="src\assets\css\animate.css" />
+    <Content Include="src\assets\css\bootstrap.css" />
+    <Content Include="src\assets\css\bootstrap_low.css" />
+    <Content Include="src\assets\css\bottomCSS.js" />
+    <Content Include="src\assets\css\tiny-date-picker.css" />
+    <Content Include="src\assets\css\topCSS.js" />
+    <Content Include="src\assets\css\webapp.css" />
+    <Content Include="src\assets\css\webapp_low.css" />
     <Content Include="src\assets\svelte_ionic_cap.png" />
     <Content Include="src\assets\css\global.css" />
     <Content Include="src\assets\imgs\lock.png" />
