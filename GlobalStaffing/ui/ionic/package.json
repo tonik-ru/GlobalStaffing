@@ -4,7 +4,7 @@
     "scripts": {
         "npm run dev:android": "npm run dev:android",
         "#Build: Core": "Thesee scripts build the core application (routing logic, and views)",
-        "build:app": "routify -b && vite build",
+        "build": "routify -b && vite build",
         "build:routify": "routify",
         "#Platform: Build": "These build the application for their specific platforms",
         "build:android": "run-s build:app cap-run:android",
