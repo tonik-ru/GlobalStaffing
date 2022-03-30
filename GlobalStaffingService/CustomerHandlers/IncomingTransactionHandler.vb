@@ -352,7 +352,7 @@ Public Class IncomingTransactionHandler
                         refreshsubject.Add(toWallet)
                     End If
 
-                    If T.To.ToLower = IncomingAddress.ToLower AndAlso Not dt.Rows(0).IsNull("id") Then
+                    If T.To.ToLower = IncomingAddress.ToLower AndAlso newID > 0 Then
                         'If Not T.Coin.isbbEthBlockchain Then
                         If oldID = -1 Then
                             Dim newInvoice As New GlobalStaffing.Invoice() With {
