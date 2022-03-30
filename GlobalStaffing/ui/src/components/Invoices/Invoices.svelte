@@ -145,7 +145,7 @@
 						<div class="grid-column action">
 							<div class="d-flex gap-1 justify-content-end">
 								<Device type="desktop">
-									<div class="d-flex gap-1 opacity0">
+									<div class="d-flex gap-1 opacity0 align-items-center">
 										<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={() => viewInvoice(invoice['publicURL'])} />
 										<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
 										{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6}
@@ -157,6 +157,7 @@
 									items={[
 										invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6 ? { text: 'Edit Invoice', onClick: () => invoices.loadInvoice(invoice['id']) } : undefined,
 										{ text: 'View Invoice', onClick: () => viewInvoice(invoice['publicURL']) },
+										{ text: 'Find Unclaimed Transaction', onClick: () => invoices.findUnclaimed(invoice['id']) },
 										{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) },
 									]} />
 							</div>

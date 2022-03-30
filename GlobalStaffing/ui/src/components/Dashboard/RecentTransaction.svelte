@@ -57,7 +57,7 @@
 		{#if data.externalPrivateInvoiceID || (data.lastError && data.confirmStatus != 2)}
 			<div class="transactionExtras d-flex justify-content-end align-items-center">
 				<div class="d-flex flex-row gap-1">
-					{#if data.externalPrivateInvoiceID}
+					{#if data.externalPrivateInvoiceID && !data.lastError}
 						{#if data.externalPrivateInvoiceDetails}
 							<Button text="Details" kind="default round" size="xs" onClick={() => core.getReceipt(data.externalPrivateInvoiceID, false)} />
 						{/if}

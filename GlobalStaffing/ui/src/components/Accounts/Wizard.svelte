@@ -79,8 +79,8 @@
 					}}
 					items={[
 						{ text: 'Create Wallet', value: 1 },
-						{ text: 'Import Wallet', value: 2 },
 						{ text: 'Monitor Wallet', value: 3 },
+						{ text: 'Import Wallet', value: 2, disabled: true },
 					]} />
 			</div>
 

@@ -16,12 +16,26 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		await getAccounts();
+		let accounts = await getAccounts();
 		let hasFilter = core.getFilters();
+		let autoHideZeroAccounts = false;
+
+		if (accounts.length > 30) {
+			autoHideZeroAccounts = true;
+		}
+
 		if (hasFilter) {
 			rememberFilter = true;
+			if (hasFilter.balanceFilter && hasFilter.balanceFilterAmount) {
+				autoHideZeroAccounts = false;
+			}
 			setAllFilters(hasFilter);
 		}
+
+		if (autoHideZeroAccounts) {
+			setAutoHideZeroAccounts();
+		}
+
 		isMounted = true;
 	});
 
@@ -134,6 +148,14 @@
 			if (balanceFilterRef) {
 				balanceFilterRef.value = balanceFilterAmount;
 			}
+		}
+	};
+
+	const setAutoHideZeroAccounts = () => {
+		balanceFilter = true;
+		balanceFilterAmount = 1;
+		if (balanceFilterRef) {
+			balanceFilterRef.value = balanceFilterAmount;
 		}
 	};
 

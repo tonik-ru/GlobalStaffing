@@ -2,11 +2,13 @@ import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore } from '../../services/utilities/stores'
-import {Unformat, FormatString} from '../../services/utilities/format';
+import { Unformat, FormatString } from '../../services/utilities/format';
+import { ModalCreate } from '../modals/modalHandler';
 
 export let itemsTotal : any = writable(FormatString.Currency(0));
 
 const updateStore = new UpdateStore;
+const modal = new ModalCreate();
 
 const InvoicesMethods = {
     states: {
@@ -55,7 +57,16 @@ export class Invoices {
 					_InvoicesInterface.objects.incomingInvoices.unshift(invoice);
 					_InvoicesInterface.states.hasIncoming = true;
 				}
-			}
+            }
+            
+            
+            _InvoicesInterface.objects.outgoingInvoices.sort(function (x, y) {
+                return y.createDate.localeCompare(x.createDate);
+            });
+            _InvoicesInterface.objects.incomingInvoices.sort(function (x, y) {
+                return y.createDate.localeCompare(x.createDate);
+            });
+
             updateStore.store = InvoicesInterface;
             updateStore.value = _InvoicesInterface;
             updateStore.update();
@@ -184,7 +195,22 @@ export class Invoices {
 
 		let calc = Number(Unformat.Currency(price)) * Number(qty);
 		return FormatString.Currency(calc)
-	}
+    }
+    
+    findUnclaimed = async (InvoiceId) => {
+        const response = await fetch.POSTJSON("findunclaimedtransactionsforinvoice", { InvoiceId })
+        
+        if (response.ok) {
+            let res = await response.json();
+
+            if (res && res.length == 0) { 
+                modal.modalTitle = "Invoice not found."
+                modal.modalText = `Invoice ID ${InvoiceId} was not found in our system.`
+                modal.modalOpen = true;
+                modal.create();
+            }
+        }
+    }
 
 }
 
