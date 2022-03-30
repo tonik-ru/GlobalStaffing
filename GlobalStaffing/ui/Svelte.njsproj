@@ -558,7 +558,6 @@
     <Folder Include="public\ContentTheme\5" />
     <Folder Include="public\ContentTheme\5\favicon" />
     <Folder Include="public\ContentTheme\5\pdf" />
-    <Folder Include="public\ContentTheme\Archive" />
     <Folder Include="public\css" />
     <Folder Include="src" />
     <Folder Include="src\components" />
