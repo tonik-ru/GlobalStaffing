@@ -2,6 +2,7 @@
     Public Shared Property LogPath As String
 
     Private Shared ReadOnly Rdm As Random = New Random()
+    Public Prefix As String
 
     Private Shared errorCache As DataTable
     Private Shared lock As New Object
@@ -9,17 +10,20 @@
     Shared Sub New()
         LogPath = "c:\Log\"
 
-        clearLogFiles()
-
         errorCache = New DataTable With {.TableName = "ErrorCache"}
         errorCache.Columns.AddRange({New DataColumn("loc", GetType(String)), New DataColumn("msg", GetType(String)), New DataColumn("dt", GetType(Date))})
 
     End Sub
 
-    Public Shared Sub Log(where As String, text As String)
+    Public Sub New()
+        Prefix = "GlobalStaffingService"
+        clearLogFiles()
+    End Sub
+
+    Public Sub Log(where As String, text As String)
         Log(where, New Exception(text))
     End Sub
-    Public Shared Sub Log(where As String, e As Exception)
+    Public Sub Log(where As String, e As Exception)
         Dim id As String = newID()
         Log(where, e.ToString(), id, True)
         If e.Message.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
@@ -83,11 +87,11 @@
         End If
     End Sub
 
-    Public Shared Sub SendEmailNotification(id As String, message As String)
+    Public Sub SendEmailNotification(id As String, message As String)
         Task.Run(Async Sub() Await SendEmailNotificationAsync(id, message).ConfigureAwait(False))
     End Sub
 
-    Public Shared Async Function SendEmailNotificationAsync(id As String, message As String) As Task
+    Public Async Function SendEmailNotificationAsync(id As String, message As String) As Task
         Dim smtp As New System.Net.Mail.SmtpClient()
         Dim msg As New System.Net.Mail.MailMessage()
         Try
@@ -115,7 +119,7 @@
     Private Shared syncQueue As New Threading.SemaphoreSlim(1, 1)
     Private Shared syncSender As New Threading.SemaphoreSlim(1, 1)
 
-    Public Shared Async Function Sender() As Task
+    Public Async Function Sender() As Task
         Await syncSender.WaitAsync().ConfigureAwait(False)
         Try
             Dim smtp As New System.Net.Mail.SmtpClient()
@@ -138,7 +142,7 @@
 
     Private Shared msgQueue As New Queue(Of System.Net.Mail.MailMessage)
 
-    Public Shared Sub Log(where As String, err As String, id As String, isError As Boolean)
+    Public Sub Log(where As String, err As String, id As String, isError As Boolean)
         Try
             Dim sendEmail As Boolean = False
             If String.IsNullOrEmpty(id) Then
@@ -153,12 +157,12 @@
         End Try
     End Sub
 
-    Public Shared Sub Info(where As String, err As String)
+    Public Sub Info(where As String, err As String)
         Log(where, err, newID(), False)
     End Sub
 
     Private Shared fileLock As New Object
-    Private Shared Sub WriteLog(rec As String, isError As Boolean)
+    Private Sub WriteLog(rec As String, isError As Boolean)
         Dim filepath As String = LogPath & "GlobalStaffingService" & If(isError, "-err", "-info") & "-" & Now.ToString("yyyy-MM-dd") & ".log"
 
         SyncLock fileLock
@@ -168,7 +172,7 @@
 
     Private Const AllowChars As String = "0123456789abcdefghijklmnopqrstuvwxyz"
 
-    Public Shared Function newID() As String
+    Public Function newID() As String
         Dim result As String = ""
         Dim allowChrs() As Char = AllowChars.ToCharArray()
         SyncLock Rdm
@@ -181,8 +185,8 @@
         Return result
     End Function
 
-    Public Shared Sub clearLogFiles()
-        For Each filename In IO.Directory.GetFiles(LogPath, "GlobalStaffingService*.log")
+    Public Sub clearLogFiles()
+        For Each filename In IO.Directory.GetFiles(LogPath, Prefix & "*.log")
             Dim dt = IO.File.GetLastWriteTime(filename)
             If dt.AddDays(5) < Today Then
                 IO.File.Delete(filename)

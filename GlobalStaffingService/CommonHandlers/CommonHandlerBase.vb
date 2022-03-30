@@ -3,6 +3,9 @@ Imports System.Data.SqlClient
 Imports GlobalStaffing
 
 Public MustInherit Class CommonHandlerBase
+
+    Protected Shared Logger As New Logger
+
     Public Shared Async Function RunAsync(Of T As {CommonHandlerBase, New})() As Task
         Await RunAsync(GetType(T)).ConfigureAwait(False)
     End Function

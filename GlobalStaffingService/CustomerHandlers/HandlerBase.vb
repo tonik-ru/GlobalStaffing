@@ -19,6 +19,7 @@ Public MustInherit Class HandlerBase
 
     Private Shared HandlerLockLock As New Threading.SemaphoreSlim(1, 1)
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
+    Protected Shared Logger As New Logger
 
     Public Shared Async Function CreateHandler(T As Type, CustomerID As Integer) As Task(Of HandlerBase)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

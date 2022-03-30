@@ -13,6 +13,11 @@ Public Class ConsistencyCheckingHandler
     Inherits HandlerBase
 
     Private Shared CustomerLocks As New Dictionary(Of Integer, SemaphoreSlim)
+    Private Shadows Logger As New Logger With {.Prefix = "ConsistencyChecking"}
+
+    Public Sub New()
+        Logger.clearLogFiles()
+    End Sub
 
     Protected Overrides Async Function RunAsync() As Task
         'Return
@@ -1140,7 +1145,7 @@ Public Class ConsistencyCheckingHandler
         End If
     End Function
 
-    Public Shared Sub Info(T As Transaction, message As String)
+    Public Sub Info(T As Transaction, message As String)
         Dim fr As New StackFrame(1, True)
         Logger.Info("Info id: " & T.id.ToString, message & " at " & IO.Path.GetFileName(fr.GetFileName()) & ":" & fr.GetFileLineNumber.ToString)
     End Sub
