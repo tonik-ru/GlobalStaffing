@@ -141,6 +141,7 @@ Public Class restAccounts
                     W.AppID = req.data.appID
                     W.GroupID = rows(0)("groupID")
                     W.PrivateKeyID = rows(0)("secretKeyID").ToString
+                    W.bbSecretKeyID = rows(0)("bbSecretKeyID").ToString
                     W.bbWallet = rows(0)("bbWallet").ToString
                     W.PlaidID = req.data.plaidID
                     exchangeID = Common.ConvertInteger(rows(0)("exchangeID"))
@@ -543,7 +544,6 @@ Public Class restAccounts
                     For Each A In ActiveCustomer.Accounts.Where(Function(x) x.AppID = app.id)
                         If String.IsNullOrEmpty(app.secretKey) = False AndAlso A.PrivateKeyID = "" Then
                             A.PrivateKeyID = app.secretKey
-
                             SessionBasket.Visitor.IsDirty = True
                             SessionBasket.Visitor = SessionBasket.Visitor
                         End If

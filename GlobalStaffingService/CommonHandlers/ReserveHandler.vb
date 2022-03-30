@@ -84,7 +84,7 @@ Public Class ReserveHandler
         'Catch ex As Exception
         '    Logger.Log("ReserveHandler.RunAsync", ex)
         'End Try
-
+        'Return
         Await ProcessConsolidation()
     End Function
 

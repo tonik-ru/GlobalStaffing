@@ -207,8 +207,10 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@toWallet", T.To))
                     End If
                     pList.Add(New SqlParameter("@amount", CoinAmount))
-                    If fromAmountFiat <> CoinAmount Then
+                    If fromAmountFiat <> CoinAmount OrElse Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) Then
                         pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
+                    Else
+                        pList.Add(New SqlParameter("@amountFiat", DBNull.Value))
                     End If
                     'pList.Add(New SqlParameter("@type", 1))
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))

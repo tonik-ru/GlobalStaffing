@@ -142,7 +142,7 @@ Public Class Invoice
             Dim groupped = items.
                     GroupBy(Function(x) x.GroupName,
                             Function(y) y,
-                            Function(a, b) New With {.GroupName = a, .sumPrice = Math.Floor(b.Sum(Function(y) y.Price) * 100) / 100}).
+                            Function(a, b) New With {.GroupName = a, .sumPrice = Math.Floor(b.Sum(Function(y) y.Price * y.Qty) * 100) / 100}).
                     ToList
             For Each g In groupped
                 Dim field As String = ItemRaw.Replace("~itemName~", g.GroupName) _

@@ -85,8 +85,10 @@
         type = GlobalStaffing.Common.ConvertInteger(R("type"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         notes = GlobalStaffing.Common.ConvertString(R("notes"))
-        externalPrivateInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPrivateInvoiceID"))
-        externalPrivateInvoiceDetails = GlobalStaffing.Common.ConvertBoolean(R("groupNameExists"))
+        If confirmStatus = eTransactionStatus.Complete Then
+            externalPrivateInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPrivateInvoiceID"))
+            externalPrivateInvoiceDetails = GlobalStaffing.Common.ConvertBoolean(R("groupNameExists"))
+        End If
         If R.Table.Columns.Contains("name") Then
             name = GlobalStaffing.Common.ConvertString(R("name"))
         End If

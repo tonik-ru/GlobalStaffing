@@ -1413,7 +1413,7 @@ Public Class restTransactions
         Dim txs = DB.ExecuteList(Of UnclaimedTransactionDto)(GetCN(), "spFindUnclaimedTransactionsForInvoice", pl)
 
         Dim tes = Biz.Services.ServiceFactory.GetTokensExchangeService()
-        Dim foundTxs = tes.FindUnclaimedTransactions(New ExchangeService.FindTransactionsRequest With {.InvoiceId = req.InvoiceId})
+        Dim foundTxs = tes.FindUnclaimedTransactions(New ExchangeService.FindTransactionsRequest With {.InvoiceId = If(SessionBasket.IsLocalAccess, "test", "") & req.InvoiceId})
 
         For Each ftx In foundTxs.Transactions
             txs.Add(New UnclaimedTransactionDto With

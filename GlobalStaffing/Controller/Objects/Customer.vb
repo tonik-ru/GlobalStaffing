@@ -252,6 +252,7 @@ Public Class Customer
                         .ID = rr("id"),
                         .Address = address,
                         .PrivateKeyID = rr("privateKeyID").ToString,
+                        .BBSecretKeyID = rr("bbSecretKeyID").ToString,
                         .InvestAPR = Val(rr("investAPR").ToString),
                         .InvestType = Val(rr("InvestTypeID").ToString),
                         .Name = rr("name").ToString,

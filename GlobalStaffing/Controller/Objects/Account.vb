@@ -10,6 +10,7 @@ Public Class Account
     Public Property Name As String
     Public Property Address As String
     Public Property PrivateKeyID As String
+    Public Property BBSecretKeyID As String
     Public Property Coins As List(Of AccountCoin)
     'Public Property CoinCode As String
     'Public Property Network As String
@@ -152,7 +153,7 @@ Public Class Account
                 Case eAccountType.IncomeWallet, eAccountType.InterestWalet
                     Return True
                 Case eAccountType.StorageWallet
-                    Return (PrivateKeyID <> "")
+                    Return (PrivateKeyID <> "" OrElse BBSecretKeyID <> "")
                 Case Else
                     Return False
             End Select
@@ -350,7 +351,7 @@ Public Class Account
             bbWallet = Source.bbWallet
 
             secretKeyExposed = Source.secretKeyExposed
-            isPrivateKeyExists = Not String.IsNullOrEmpty(Source.PrivateKeyID)
+            isPrivateKeyExists = (Not String.IsNullOrEmpty(Source.PrivateKeyID)) OrElse (Not String.IsNullOrEmpty(Source.BBSecretKeyID))
 
             typeName = Source.TypeName
             displayName = Source.DisplayName

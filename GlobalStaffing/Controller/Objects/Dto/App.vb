@@ -35,6 +35,7 @@
     Public Property status As eStatus
 
     Public Property secretKey As String 'write only
+    Public Property bbSecretKeyID As String 'write only
 
     Public Sub New()
     End Sub
@@ -44,7 +45,7 @@
         name = Common.ConvertString(R("name"))
         exchangeID = Common.ConvertInteger(R("exchangeID"))
         apiKey = Common.ConvertString(R("apiKey"))
-        isSecretKeyExists = Not String.IsNullOrEmpty(R("secretKeyID").ToString)
+        isSecretKeyExists = Not String.IsNullOrEmpty(R("secretKeyID").ToString) OrElse Not String.IsNullOrEmpty(R("bbSecretKeyID").ToString)
         isSignerKeyExists = Not String.IsNullOrEmpty(R("signerKeyID").ToString)
         bankID = Common.ConvertString(R("bankID"))
         bankName = Common.ConvertString(R("bankName"))
