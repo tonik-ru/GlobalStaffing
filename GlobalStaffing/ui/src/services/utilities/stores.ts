@@ -76,7 +76,7 @@ class MultiStoreObject {
 }
 export class UpdateStore extends StoreObject {
     update = () => {
-		if (this.store != undefined) {
+        if (this.store != undefined) {
             this.store.update(value => {
                 if (this.object) {
                     if (this.key) {

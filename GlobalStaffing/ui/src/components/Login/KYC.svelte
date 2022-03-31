@@ -32,6 +32,7 @@
 
 	const requestStates = async (country) => {
 		states = await getStates(country);
+		console.log(states);
 	};
 
 	//let documents = [];
@@ -311,17 +312,20 @@
 							<div class="col-12">
 								<Input id="kyc_city" required size="lg" label={_.GetLabel('City')} bind:value={$KYCInterface.objects.kycDataNew.city} />
 							</div>
-
+							<!-- states && states[0] && states[0].Value != 'XX' -->
 							<div class="col-12">
 								<Dropdown
 									id="kyc_state"
 									required
+									allowProgrammaticUpdate
+									preselectItem={states && states[0] && states[0].Value == 'XX' ? 0 : false}
 									label={_.GetLabel('State')}
 									search
 									items={states}
 									bind:selectedValue={$KYCInterface.objects.kycDataNew.state}
 									itemsConstructor="text:Value,value:ID" />
 							</div>
+
 							<div class="col-12">
 								<Input id="kyc_zip" required label={_.GetLabel('Zip')} bind:value={$KYCInterface.objects.kycDataNew.postalCode} />
 							</div>

@@ -42,7 +42,6 @@ export class Invoices {
         const response = await fetch.POSTJSON("transactionsGetInvoices", {id:0});
 		if (response.ok) {
 			let invoicesListData = await response.json();
-			
 			if (invoicesListData.invoices != undefined && invoicesListData.invoices.length == 0) {
                 _InvoicesInterface.states.missingData = true;
 			}
@@ -134,8 +133,8 @@ export class Invoices {
         
         if (response.ok) {
             let _response = await response.json();
-            _InvoicesInterface.data.workingData = _response;
-            _InvoicesInterface.data.initialData = JSON.parse(JSON.stringify(_response));
+            _InvoicesInterface.data.workingData = clone(_response);
+            _InvoicesInterface.data.initialData = clone(_response);
             if (_response.invoices[0].recipient) {
                 _InvoicesInterface.data.selectedClient = _response.invoices[0].recipient.id;
                 _RecipientClass.recipientSelect(_response.invoices[0].recipient.id);

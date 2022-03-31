@@ -5,17 +5,17 @@
   Developer: Nejc Fleimisch Bezlaj
   Example of use:
   Case 1:
-  <Dropdown id="appType" name="toType" label="To Account Type" bind:selectedValue={toType} addHiddenControl items={[
+  <Dropdown id="appType" name="toType" label="To Account Type" bind:selectedValue={toType} items={[
     {text: "Any", value: "0", selected: true},
     {text: "Gift Cards", value: "1" },
     {text: "Account", value: "2" },
     {text: "Profile", value: "3" }
   ]} />
   Case 2:
-  <Dropdown id="appTo" name="appTo" label="To Account" addHiddenControl items={toAccountsList}"/>
+  <Dropdown id="appTo" name="appTo" label="To Account" items={toAccountsList}"/>
   Case 3 & 4:
-  <Dropdown id="appFrom" name="appFrom" label="From Account" addHiddenControl items={data.accounts} forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
-  <Dropdown id="appTriggerUser" name="appTriggerUser" label="Trigger By" addHiddenControl items={data.users} placeholder="Select User" forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
+  <Dropdown id="appFrom" name="appFrom" label="From Account" items={data.accounts} forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
+  <Dropdown id="appTriggerUser" name="appTriggerUser" label="Trigger By" items={data.users} placeholder="Select User" forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
 -->
 <script context="module">
 	let sharedItemsGroup = undefined;
@@ -44,7 +44,6 @@
 	export let id = 'bbDD-' + randomN;
 	//export let name = "bbDD-" + randomN;
 	export const selected = false;
-	//export let addHiddenControl = false; // add a hidden control "input" that is used to serialize name and value in a string for server processing!
 	export let required = undefined;
 	export let label = '';
 	export let className: string = '';
@@ -60,6 +59,7 @@
 	export let selectedValue: string | number = undefined;
 	export let selectedValue2: string | number = undefined; // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
 	export let placeholder: string = '';
+	export let preselectItem: any = !placeholder ? 0 : false;
 
 	export let allowInitialRun = false; //
 
@@ -75,6 +75,7 @@
 	export const onclick: object = {};
 
 	export let ref = null; /** Obtain a reference to the button HTML element */
+
 	export let open = false;
 	export let search = false;
 
@@ -85,6 +86,26 @@
 		cityInputID: '',
 	};
 	let initPlaces = undefined;
+
+	export let allowProgrammaticUpdate = false; // used for programatically updating dropdown
+	export const updateProgrammaticValue = (ref_iID: string, value: string | number) => {
+		let ref_i: any = document.getElementById(ref_iID);
+		if (!ref_i) ref_i = document.getElementsByClassName(ref_iID);
+		if (!ref_i) return;
+		ref_i.value = value;
+		const ref_i_event = new Event('input', { bubbles: true, cancelable: true });
+		ref_i.dispatchEvent(ref_i_event);
+	};
+	let ref_i_selectedValue = undefined;
+	const handleRefiInput = () => {
+		// special address case
+		if (selectedValue === 'XX' && items && items.length == 1 && items[0][itemValueKey] && items[0][itemValueKey] === 'XX') return;
+		// special address case
+
+		if (ref_i_selectedValue !== selectedValue) {
+			selectedValue = ref_i_selectedValue;
+		}
+	};
 
 	if (disabled) required = false;
 
@@ -158,9 +179,10 @@
 		let change = new Event('input');
 		if (address_input) address_input.value = placesData.address.address1;
 		if (postcodeInputID) postcodeInputID.value = placesData.address.postcode;
-		if (stateSelectID) stateSelectID.dataset.selected = placesData.address.state;
-		if (stateSelectID.refreshValue) {
-			stateSelectID.refreshValue();
+		// if (stateSelectID) stateSelectID.dataset.selected = placesData.address.state;
+
+		if (stateSelectID) {
+			updateProgrammaticValue(addressAutocomplete.stateSelectID + '_i', placesData.address.state);
 		}
 
 		if (cityInputID) cityInputID.value = placesData.address.city;
@@ -198,11 +220,10 @@
 	};
 
 	$: {
-		// add refreshValue function to ref element for programatically changing selected value // example in google place autofill of state dropdown
-		if (ref && !ref.refreshValue) {
-			ref.refreshValue = () => {
-				selectedValue = ref.dataset.selected;
-			};
+		if (addressAutocomplete.addressInputID && ref) {
+			// ref.refreshValue = function () {
+			// 	selectedValue = ref.dataset.selected;
+			// };
 		}
 
 		if ((items.length == 0 && accounts.length > 0) || (items.length > 0 && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))) {
@@ -299,8 +320,8 @@
 			}
 
 			// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
-			if (selectedValue == undefined && placeholder == '' && items.length > 0) {
-				selectedValue = items[0][itemValueKey];
+			if (preselectItem !== false && (selectedValue == undefined || selectedValue === '') && placeholder == '' && items.length > 0) {
+				selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
 			}
 
 			// IF SELECTED IN ARRAY OF ITEMS
@@ -415,6 +436,12 @@
 				selectedValue2 = selectedItem[itemValue2Key];
 			} else {
 				selectedValue2 = undefined;
+			}
+
+			if (allowProgrammaticUpdate) {
+				if (ref_i_selectedValue !== selectedValue) {
+					ref_i_selectedValue = selectedValue;
+				}
 			}
 			/* Save previous items to compare if different to reset selected value */
 			prevItems = items;
@@ -751,9 +778,9 @@
 			</div>
 		{/if}
 	</div>
-	<!-- {#if addHiddenControl}
-  <input hidden id="{id}" name="{name}" bind:value="{selectedValue}" disabled={disabled != null}>
-  {/if} -->
+	{#if allowProgrammaticUpdate}
+		<input hidden id="{id}_i" bind:value={ref_i_selectedValue} readonly on:input={handleRefiInput} />
+	{/if}
 </div>
 
 <svelte:head>
