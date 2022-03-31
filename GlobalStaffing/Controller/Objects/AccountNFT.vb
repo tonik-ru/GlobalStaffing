@@ -25,15 +25,14 @@ Public Class AccountNFT
 
         assets = R.GetChildRows("details").Select(Function(x) New AccountNFTAsset With {.name = x("name").ToString, .serialNumber = x("serialnumber").ToString, .minerName = x("minerName").ToString, .power = Val(x("minerpower").ToString), .description = x("description").ToString, .outputTH = Val(x("outputTH").ToString)}).ToList
 
-        If R("harvestData").ToString <> "" Then
-            Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
-            Using temp = New IO.StringReader(R("harvestData").ToString)
-                harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
-            End Using
-            If harvestList.Count > 0 Then
-                poolMinWithdrawAmount = harvestList(0).minimalPaymentAmount
-            End If
+        Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
+        Using temp = New IO.StringReader(R("harvestData").ToString)
+            harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
+        End Using
+        If harvestList.Count > 0 Then
+            poolMinWithdrawAmount = harvestList(0).minimalPaymentAmount
         End If
+
         pendingBalance = Common.ConvertDecimal(R("pendingBalance"))
         pendingBalanceCheckDate = Common.ConvertDate(R("pendingBalanceCheckDt"))
 
