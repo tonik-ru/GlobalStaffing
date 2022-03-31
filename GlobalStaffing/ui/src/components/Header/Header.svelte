@@ -83,7 +83,9 @@
 </script>
 
 <div id="bbHeader" class="container-fluid p0 m0 w100">
-	<Notifications />
+	{#if $accountInformation.isLoggedIn}
+		<Notifications />
+	{/if}
 
 	{#if menus}
 		{#if scrollY > 90}
