@@ -35,6 +35,9 @@ export const forceuserLogoff = async () => {
 };
 
 export const userLogoff = async (auto = false, refresh = true, force = false) => {
+    let url = location.pathname;
+    if (url.startsWith("/invoice")) return;
+
     let account = get(accountInformation);
     if (account && account.loginStatus != 200 && !force) return;
 
