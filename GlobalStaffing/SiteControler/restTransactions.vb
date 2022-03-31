@@ -369,13 +369,13 @@ Public Class restTransactions
             Dim C = allCoins.FirstOrDefault(Function(z)
                                                 Select Case x.Asset.Asset
                                                     Case ExchangeService.Asset.BTC
-                                                        Return z.CoinCode = "BTC"
+                                                        Return z.CoinCode = "BTC" AndAlso z.Network = "BTC"
                                                     Case ExchangeService.Asset.ETH
-                                                        Return z.CoinCode = "ETH"
+                                                        Return z.CoinCode = "ETH" AndAlso z.Network = "ETH"
                                                     Case ExchangeService.Asset.USDC
-                                                        Return z.CoinCode = "USDC"
+                                                        Return z.CoinCode = "USDC" And z.Network = "ETH"
                                                     Case ExchangeService.Asset.USDT
-                                                        Return z.CoinCode = "USDT"
+                                                        Return z.CoinCode = "USDT" And z.Network = "ETH"
                                                     Case Else
                                                         Return 1 = 0
                                                 End Select
@@ -402,10 +402,15 @@ Public Class restTransactions
                                 .depositAddress = x.DepositAddress,
                                 .network = x.Network,
                                 .networkName = x.NetworkName,
-                                .expireInSeconds = 15 * 60
+                                .expireInSeconds = 15 * 60,
+                                .isDefault = (C.Network = x.Network)
                         })
         Next
 
+        output.ForEach(Function(x)
+                           x.currencies.Sort()
+                           Return True
+                       End Function)
         Return output
     End Function
 
