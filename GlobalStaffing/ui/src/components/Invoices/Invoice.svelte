@@ -96,7 +96,6 @@
 						itemsConstructor="text:name,value:id"
 						bind:selectedValue={$InvoicesInterface.data.selectedClient}
 						on:select={() => recipientSelect()} />
-					<span on:click={() => ($InvoicesInterface.data.selectedClient = 1491)}>select</span>
 					<div class="df gap-1">
 						{#if recipient != null}
 							<Button kind="default" icon="pencil-square-o" size="lg" text={_.GetLabel('Edit')} onClick={() => addNewRecipient(recipient.id)} />

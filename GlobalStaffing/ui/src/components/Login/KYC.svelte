@@ -322,6 +322,7 @@
 									label={_.GetLabel('State')}
 									search
 									items={states}
+									className={states && states[0] && states[0].Value == 'XX' ? 'dn-i' : ''}
 									bind:selectedValue={$KYCInterface.objects.kycDataNew.state}
 									itemsConstructor="text:Value,value:ID" />
 							</div>

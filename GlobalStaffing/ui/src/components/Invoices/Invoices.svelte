@@ -112,8 +112,6 @@
 		</div>
 	{/if}
 
-	{$InvoicesInterface.data.selectedClient}
-
 	{#if !$InvoicesInterface.states.editInvoice}
 		{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
 			<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
