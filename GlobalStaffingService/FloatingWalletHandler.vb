@@ -34,7 +34,7 @@ Public Class FloatingWalletHandler
 
                     Dim badWallets = Wallets.Where(Function(x) x.App Is Nothing).ToList
                     For Each W In badWallets
-                        Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Missing app. Wallet: " & W.ID & " appID: " & W.appID & " groupID: " & W.appGroupID))
+                        HandlerBase.Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Missing app. Wallet: " & W.ID & " appID: " & W.appID & " groupID: " & W.appGroupID))
                     Next
 
                     Dim Wal = Wallets.FirstOrDefault(Function(x) x.typeID = eAccountType.IncomeWallet)
@@ -61,11 +61,11 @@ Public Class FloatingWalletHandler
 
                                         Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, fromAddress, Wal.PrivateKey, Nothing, Wal.PrivateKeyID, Nothing, contract, coin, balance, Nothing, Nothing, False, True, "float" & Wal.App.ID & coin.CoinCode)
                                         If te.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te.TxID) Then
-                                            Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to send coins to Multisig. Customer: " + CustomerID.ToString() + ", appID: " + Wal.App.ID.ToString(), te.LastError))
+                                            HandlerBase.Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to send coins to Multisig. Customer: " + CustomerID.ToString() + ", appID: " + Wal.App.ID.ToString(), te.LastError))
                                         End If
                                     End If
                                 Catch ex As Exception
-                                    Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to switch to Multisig. Customer: " + CustomerID.ToString() + ", appID: " + Wal.App.ID.ToString(), ex))
+                                    HandlerBase.Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to switch to Multisig. Customer: " + CustomerID.ToString() + ", appID: " + Wal.App.ID.ToString(), ex))
                                 End Try
                             End If
                         ElseIf Not Wal.App.isMultisig AndAlso Not String.IsNullOrEmpty(Wal.App.signerKeyID) Then
@@ -80,7 +80,7 @@ Public Class FloatingWalletHandler
                                 Await Task.Delay(500)
                                 If (Now - start).TotalSeconds > 60 Then
                                     Dim logText = String.Join(vbCrLf & vbTab, HandlerBase.TaskList.ToArray.Where(Function(x) x.CustomerID = CustomerID AndAlso x.EndTime = DateTime.MinValue).Select(Function(y) y.TaskName + " started at " + y.StartTime.ToString("yyyy-MM-dd HH:mm:ss.fff") + ": " + y.SubTask.ToString()))
-                                    Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to pause customer " + CustomerID.ToString() + " " + logText))
+                                    HandlerBase.Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to pause customer " + CustomerID.ToString() + " " + logText))
                                     Service1.CustomerSetPause(CustomerID, False)
                                     Continue For
                                 End If
@@ -198,7 +198,7 @@ Public Class FloatingWalletHandler
                                 End If
                                 Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, newApp.bankID, coin, balance, "fastest", Nothing, False, True, "float" & newApp.ID).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                    Logger.Log("FloatingWalletHandler.RunAsync funds wallet: " & W.address, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
+                                    HandlerBase.Logger.Log("FloatingWalletHandler.RunAsync funds wallet: " & W.address, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
                                     Continue For
                                 End If
                                 Dim txID As String = te.TxID
@@ -241,7 +241,7 @@ Public Class FloatingWalletHandler
                                                 balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - GlobalStaffingCrypto.Crypto.RecommendedGasPrice("average") * GasMgr.GasMultipier(coin.CoinCode)
                                                 te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, newApp.bankID, coin, balance, "average", Nothing, True, True).ConfigureAwait(False)
                                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                                    Logger.Log("FloatingWalletHandler.RunAsync eth wallet: " & W.address & " / amount: " & balance, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
+                                                    HandlerBase.Logger.Log("FloatingWalletHandler.RunAsync eth wallet: " & W.address & " / amount: " & balance, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
                                                 End If
                                             End If
                                         End If
@@ -276,7 +276,7 @@ Public Class FloatingWalletHandler
 
             End If
         Catch ex As Exception
-            Logger.Log("FloatingWalletHandler.RunAsync", ex)
+            HandlerBase.Logger.Log("FloatingWalletHandler.RunAsync", ex)
         End Try
     End Function
 
