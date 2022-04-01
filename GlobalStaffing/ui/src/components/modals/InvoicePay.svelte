@@ -65,7 +65,18 @@
 </script>
 
 {#if open}
-	<svelte:component this={Modal} bind:open {text} title="" width="600" kind="full" actionText="Invoice Paid" {...$$restProps} on:submit={() => markPaid()} on:close={() => dispatch('close')}>
+	<svelte:component
+		this={Modal}
+		bind:open
+		{text}
+		title=""
+		width="600"
+		allowTopClose={false}
+		kind="full"
+		actionText="Invoice Paid"
+		{...$$restProps}
+		on:submit={() => markPaid()}
+		on:close={() => dispatch('close')}>
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 			<div class="d-flex i-vc justify-content-between gap-1">
 				<div class="d-flex i-vc justify-content-center gap-3">

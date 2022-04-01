@@ -45,6 +45,8 @@
 	export let message = false; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
 	export let hidePrimaryButton = false;
 
+	export let allowTopClose = true;
+
 	export let actionText: string = message ? 'Close' : 'Save';
 	export let closeButtonText: string = 'Cancel';
 	export let differentiateCloseClick = undefined; // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
@@ -224,7 +226,7 @@
 {#if open}
 	<div class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:fade={{ duration: 150, easing: quartInOut }} />
-		{#if fullSize && $device.desktop}
+		{#if allowTopClose && fullSize && $device.desktop}
 			<div class="OBClose c-p" on:click={() => close(true)}><SvgIcon icon="close-thin" size={25} /></div>
 		{/if}
 		<div
