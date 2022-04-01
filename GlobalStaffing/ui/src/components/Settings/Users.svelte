@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, SvgIcon, Table, Context, ModalHandler, Input } from '../../services/elements';
+	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown } from '../../services/elements';
 	import EditUserModal from './UserModals/EditUserModal.svelte';
 	import RestrictPayeesModal from './UserModals/RestrictPayeesModal.svelte';
 	import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
 	import { UserSettings, SettingsInterface } from './services';
 	import { FormatString } from '../../services/utilities/format';
+	import { accountInformation } from '../../services/utilities/stores';
 	import { CUSTOM_DOMAIN } from '../../services/utilities/urls';
 	import AuthCheckModal from '../modals/AuthCheck.svelte';
 
@@ -107,6 +108,27 @@
 	</Table>
 	<!-- </div> -->
 
+	{#if $accountInformation.isMasterUser}
+		<div class="container">
+			<div class="db p30 mp10 borderRadius bg-lightgrey" style="max-width: 430px;">
+				<h5 class="mb-3">Master User Settings</h5>
+				<p style="margin-bottom: 10px;">Change Master User to:</p>
+				<div class="input-group" style="max-width:400px;">
+					<Dropdown
+						bind:selectedValue={$SettingsInterface.data.changeMasterUserID}
+						forceDefault={[{ username: 'Select Master User', id: '-1' }]}
+						items={$SettingsInterface.data.users.users}
+						itemsConstructor="text:username,value:id" />
+					<!-- <div class="input-group-append">
+					<input type="button" value="Change" class="btn btn-primary" />
+				</div> -->
+					<Button text="Change" class="btn btn-primary" onClick={() => userSettings.changeMasterUser()} />
+				</div>
+			</div>
+		</div>
+	{/if}
+
+	<!-- Pending Users -->
 	{#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites.length}
 		<h5 class="p30">Pending User Invites</h5>
 		<Table tiny id="invitesTable" mobileColumnsIndex="0,1">
@@ -150,7 +172,12 @@
 
 	<!-- these are general modals used for all user actions -->
 	{#if $SettingsInterface && $SettingsInterface.modal.open && $SettingsInterface.modal.name && !['RemoveInvite', 'Reset2FA'].includes($SettingsInterface.modal.name)}
-		<ModalHandler title={$SettingsInterface.modal.title} type="Modal" on:close={() => userSettings.modalClose(false)} open={true} on:submit={() => userSettings.saveUser($SettingsInterface.modal.name)}>
+		<ModalHandler
+			title={$SettingsInterface.modal.title}
+			type="Modal"
+			on:close={() => userSettings.modalClose(false)}
+			open={true}
+			on:submit={() => userSettings.saveUser($SettingsInterface.modal.name)}>
 			{#if ['EditUserModal', 'inviteUserModal'].includes($SettingsInterface.modal.name)}
 				<EditUserModal />
 			{/if}
@@ -165,7 +192,11 @@
 
 	<!-- this is auth check modal, which will handle all types of required auth check -->
 	{#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication}
-		<AuthCheckModal on:close={() => userSettings.modalClose(true)} bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:submit={() => userSettings.saveUser($SettingsInterface.modal.name)} />
+		<AuthCheckModal
+			on:close={() => userSettings.modalClose(true)}
+			bind:open={$SettingsInterface.states.authenticate}
+			bind:data={$SettingsInterface.data.authentication}
+			on:submit={() => userSettings.saveUser($SettingsInterface.modal.name)} />
 	{/if}
 
 	<!-- this modal only for showing success message -->
@@ -178,7 +209,17 @@
 	{/if}
 
 	{#if $SettingsInterface.modal.ask}
-		<ModalHandler title={$SettingsInterface.modal.title} bind:open={$SettingsInterface.modal.ask} on:submit={() => $SettingsInterface.modal.onSubmit()} text={$SettingsInterface.modal.text} type="Modal" widget kind="" actionKind="danger" actionText="Remove" componentClass="text-center" />
+		<ModalHandler
+			title={$SettingsInterface.modal.title}
+			bind:open={$SettingsInterface.modal.ask}
+			on:submit={() => $SettingsInterface.modal.onSubmit()}
+			text={$SettingsInterface.modal.text}
+			type="Modal"
+			widget
+			kind=""
+			actionKind="danger"
+			actionText="Remove"
+			componentClass="text-center" />
 	{/if}
 
 	<!--  {#if $SettingsInterface.states.payeesRestrict && singleModalMessage}

@@ -60,6 +60,7 @@ const SettingsMethods = {
 		gateway: undefined,
 		singleTransaction: undefined,
 		transactionID: undefined,
+		changeMasterUserID: undefined,
 	},
 	modal: {
 		open: false,
@@ -546,7 +547,7 @@ export class UserSettings {
 			if (!res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
-				_SettingsInterface.modal.name = "changePassword"
+				_SettingsInterface.modal.name = 'changePassword';
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
@@ -579,7 +580,7 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.open = true;
-				_SettingsInterface.modal.name = "changePin";
+				_SettingsInterface.modal.name = 'changePin';
 			} else {
 				_SettingsInterface.data.authentication = undefined;
 				_SettingsInterface.states.authenticate = false;
@@ -639,6 +640,19 @@ export class UserSettings {
 			_updateStore(_SettingsInterface);
 		}
 		console.log(ids);
+	};
+
+	changeMasterUser = async () => {
+		const _SettingsInterface = get(SettingsInterface);
+		console.log(_SettingsInterface.data.changeMasterUserID);
+		if (_SettingsInterface.data.changeMasterUserID && _SettingsInterface.data.changeMasterUserID != -1) {
+			const response = await fetch.POSTJSON('saveCustomerMaster', _SettingsInterface.data.changeMasterUserID);
+			if (response.ok) {
+				let res = await response.json();
+				// _SettingsInterface.states.masterUser = true;
+				_updateStore(_SettingsInterface);
+			}
+		}
 	};
 }
 
