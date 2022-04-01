@@ -21,6 +21,7 @@
 	export let selectable = undefined; // will allow select by click / adds active class
 	export let group = ''; // will allow only one selected item // removes active class from instances with same group attribute
 	export let value = '';
+	export let selectedValue = undefined;
 
 	const dispatch = createEventDispatcher();
 
@@ -55,6 +56,7 @@
 					}
 				}
 			});
+			selectedValue = value;
 		}
 	};
 

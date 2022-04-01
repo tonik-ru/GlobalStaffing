@@ -178,6 +178,7 @@ export const refreshToken = async () => {
 
 let expireTmr;
 export const startSessionExpireCountdown = () => {
+    console.log("reset startSessionExpireCountdown");
     clearTimeout(expireTmr);
     expireTmr = setTimeout(() => {
         userLogoff(true);

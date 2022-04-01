@@ -814,19 +814,19 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function FindUnclaimedTransactionsForInvoice(<FromBody> req As FindUnclaimedTransactionsForInvoiceInput) As HttpResponseMessage
+    Public Function findUnclaimedTransactionsForInvoice(<FromBody> req As FindUnclaimedTransactionsForInvoiceInput) As HttpResponseMessage
         Return restTransactions.FindUnclaimedTransactionsForInvoice(Request, req)
     End Function
 
     <HttpGet> <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function MapTransactionToInvoice(Request As HttpRequestMessage, req As MapTransactionToInvoiceInput) As HttpResponseMessage
+    Public Function mapTransactionToInvoice(Request As HttpRequestMessage, req As MapTransactionToInvoiceInput) As HttpResponseMessage
         Return restTransactions.MapTransactionToInvoice(Request, req)
     End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function ConvertAmount(<FromBody> req As ConvertAmountInput) As HttpResponseMessage
+    Public Function convertAmount(<FromBody> req As ConvertAmountInput) As HttpResponseMessage
         Return restTransactions.ConvertAmount(Request, req)
     End Function
 

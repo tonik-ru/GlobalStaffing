@@ -47,7 +47,6 @@
 
 	let userInteraction = false;
 	const handleSelect = (value) => {
-		debugger;
 		userInteraction = true;
 		selectedValue = value;
 		if ((selectedValue || selectedValue === 0 || selectedValue === '0') && prevValue == selectedValue) {

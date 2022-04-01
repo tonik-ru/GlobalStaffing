@@ -129,8 +129,10 @@ export const handleInit = async () => {
 		if (document.visibilityState == "visible") {
 			getSessionSettings();
 			startSessionUpdate();
-		} else {
-			clearInterval(refreshTmr); 
+        } else {
+            if (isProduction) {
+                clearInterval(refreshTmr); 
+            }
 		}
 	}
 }

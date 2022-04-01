@@ -34,7 +34,12 @@ const InvoicesMethods = {
         recipient: null,
     },
     unclaimedTransactions: [],
-    unclaimedCurrentInvoice : undefined
+    unclaimedCurrentInvoice: undefined,
+    mapUnclaimed: {
+        invoiceId: undefined,
+        transactionId: undefined,
+        txId: undefined
+    }
 
 }
 export const InvoicesInterface = writable(clone(InvoicesMethods));
@@ -201,7 +206,7 @@ export class Invoices {
     
     findUnclaimed = async (InvoiceId) => {
         const _InvoicesInterface = get(InvoicesInterface);
-        const response = await fetch.POSTJSON("findunclaimedtransactionsforinvoice", { InvoiceId })
+        const response = await fetch.POSTJSON("findUnclaimedTransactionsForInvoice", { InvoiceId })
         
         if (response.ok) {
             let res = await response.json();
@@ -220,6 +225,25 @@ export class Invoices {
                 ]
                 multiUpdateStore.update();
             }
+        }
+    }
+
+    selectUnclaimedTransaction = async (transaction) => {
+        if (!transaction) return;
+        const _InvoicesInterface = get(InvoicesInterface);
+        _InvoicesInterface.mapUnclaimed.transactionId = transaction.id
+        _InvoicesInterface.mapUnclaimed.txId = transaction.txId
+        _InvoicesInterface.mapUnclaimed.invoiceId = _InvoicesInterface.unclaimedCurrentInvoice.id;
+        updateStore.store = InvoicesInterface
+        updateStore.object = "mapUnclaimed"
+        updateStore.value = _InvoicesInterface.mapUnclaimed;
+        updateStore.update();
+    }
+
+    mapUnclaimer = async () => {
+        const _InvoicesInterface = get(InvoicesInterface);
+        const response = await fetch.POSTJSON("mapTransactionToInvoice", _InvoicesInterface.mapUnclaimed)
+        if (response.ok) {
         }
     }
 
