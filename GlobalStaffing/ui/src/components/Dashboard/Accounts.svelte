@@ -547,7 +547,7 @@
 										{#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != 'USDC' && a.coins[0].coinCode != 'USDT'}
 											<span class="lh-1">{a.coins[0].balanceCoin + ' ' + a.coins[0].coinCode}</span>
 										{/if}
-										{#if (a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard') && a.balanceLastCheckDt}
+										{#if (a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard' || a.typeAccount == 'apiconnector') && a.balanceLastCheckDt && !a.balanceLastCheckDt.startsWith('00')}
 											<span class="lh-1 fs70">Updated on {FormatString.Date(a.balanceLastCheckDt)}</span>
 										{/if}
 									</div>

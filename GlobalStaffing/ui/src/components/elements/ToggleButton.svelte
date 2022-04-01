@@ -12,7 +12,6 @@
 	export let required = false;
 	export let disabled = false;
 	export let selectedValue = undefined;
-	export let preselectItem: boolean | number = undefined;
 	export let className = '';
 	export let buttonClass = '';
 	export let size = ''; //sm
@@ -23,6 +22,7 @@
 	export let pill = undefined;
 	export let nav = undefined;
 	export let ticket = undefined;
+	export let preselectItem: boolean | number = nav ? true : false;
 	export let coins = false;
 	export let iconPosition: string = nav ? 'left' : ''; //left
 	export let iconSize: number = nav ? 18 : 22;
@@ -41,27 +41,37 @@
 	let ref;
 	let isMounted = false;
 
+	let showNavSelected = true;
+
 	const dispatch = createEventDispatcher();
 
 	let userInteraction = false;
 	const handleSelect = (value) => {
 		userInteraction = true;
 		selectedValue = value;
-		if ((selectedValue || selectedValue === 0 || selectedValue === '0') && prevValue == selectedValue) return;
+		if ((selectedValue || selectedValue === 0 || selectedValue === '0') && prevValue == selectedValue) {
+			navBGSet(selectedValue);
+			return;
+		}
 		checked = selectedValue || selectedValue === 0 || selectedValue === '0' ? true : false;
 
 		if (checked) {
 			dispatch('select');
-			navBGSet();
+			navBGSet(selectedValue);
 		}
 	};
 
 	let preselected = undefined;
 	let currentItems: any = [];
 
-	const navBGSet = () => {
+	const navBGSet = (selValue?) => {
+		if (selValue == undefined || selValue === '' || selValue < 0) {
+			showNavSelected = false;
+			return;
+		}
 		setTimeout(() => {
 			if (!ref) return;
+			showNavSelected = true;
 			let navBG = ref.querySelector('.nav_active_bg');
 			let tab_active = ref.querySelector('.bbTB_b.active');
 			if (navBG && tab_active) {
@@ -121,7 +131,7 @@
 	const initSelect = (mount = false) => {
 		if ((selectedValue || selectedValue === 0 || selectedValue === '0') && prevValue == selectedValue) {
 			checked = true;
-			navBGSet();
+			navBGSet(selectedValue);
 			return;
 		}
 
@@ -145,7 +155,8 @@
 			prevValue = selectedValue;
 			dispatch('select');
 		}
-		navBGSet();
+
+		navBGSet(selectedValue);
 	};
 
 	const runItemsConstructor = () => {
@@ -237,21 +248,21 @@
 				{/if}
 			{/each}
 			{#if nav}
-				<span class="nav_active_bg" class:opacity-0={!isMounted} />
-			{/if}
-			{#if ticket && maxShowItems && items.length > maxShowItems}
-				<Button
-					text={!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}
-					kind="default round"
-					size="xs"
-					icon={!showingAllItems ? 'add-plus' : 'minus'}
-					onClick={() => (showingAllItems = !showingAllItems)} />
+				<span class="nav_active_bg" class:opacity-0={!isMounted || !showNavSelected} />
 			{/if}
 		</div>
+		{#if ticket && maxShowItems && items.length > maxShowItems}
+			<Button
+				text={!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}
+				kind="default round"
+				size="xs"
+				icon={!showingAllItems ? 'add-plus' : 'minus'}
+				onClick={() => (showingAllItems = !showingAllItems)} />
+		{/if}
 	</div>
 {/if}
 
-<svelte:window on:resize={nav ? () => navBGSet() : undefined} />
+<svelte:window on:resize={nav ? () => navBGSet(selectedValue) : undefined} />
 
 <style>
 	.bbTB_b {

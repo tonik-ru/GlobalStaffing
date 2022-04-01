@@ -134,7 +134,7 @@
 			<div class="d-flex gap-2 align-items-center mb-3">
 				<!-- <QR size="80" value="{depositInfo["depositAddress"]}?amount={depositInfo.amountFormatted}" title="Payment Address" text="Asset: <b>{depositInfo["coinCode"]}</b><br><div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {depositInfo["coinCode"]} to this wallet address!</div>"/> -->
 				<QR
-					size="80"
+					size="92"
 					value={depositInfo['depositAddress']}
 					title="Payment Address"
 					text="Asset: <b>{depositInfo['coinCode']}</b><br>Network: <b>{depositInfo['network']}</b></b><br>
