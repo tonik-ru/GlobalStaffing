@@ -97,6 +97,17 @@ export class UpdateStore extends StoreObject {
 	}
 }
 
+/* Example of multiUpdateStore use:
+
+    multiUpdateStore.store = HelpdeskInterface;
+    multiUpdateStore.set = [
+        { object: "ticket", value: _HelpdeskMethods.ticket },
+        {object: "objects", key:"ticketAttachment", value:_HelpdeskMethods.objects.ticketAttachment},
+        {object: "objects", key:"modal", value:_HelpdeskMethods.objects.modal}
+    ]
+multiUpdateStore.update();
+
+*/
 export class MultiUpdateStore extends MultiStoreObject {
     update = () => {
 		if (this.store != undefined) {

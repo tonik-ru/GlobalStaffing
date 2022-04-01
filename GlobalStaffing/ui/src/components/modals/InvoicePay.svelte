@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Dropdown, ToggleGroup, SvgIcon, Toggle, Label, Modal, Countdown, Button } from '../../services/elements';
+	import { Dropdown, ToggleGroup, SvgIcon, Toggle, Label, Modal, Countdown, Button, ToggleButton } from '../../services/elements';
 	import { FormatString } from './../../services/utilities/format';
 	import QR from './../Invoices/QR.svelte';
 	import { createEventDispatcher } from 'svelte';
@@ -109,6 +109,8 @@
 						}} />
 				{/each}
 			</ToggleGroup>
+
+			<ToggleButton items={networks} itemsConstructor="text:network,value:network,sub:networkName" preselectItem bind:selectedValue={network} on:select={generateDeposit} ticket />
 		{/if}
 
 		{#if asset != '' && network != '' && depositInfo}
@@ -136,7 +138,8 @@
 				<br />
 				Only transfer <b>{depositInfo['coinCode']}</b> using <b>{depositInfo['network']}</b> network to the address generated above!
 				<br />
-				After transferring, please click on <b>"Invoice Paid"</b> button to close the invoice.
+				<br />
+				After transfer is made, please click on <b>"Invoice Paid"</b> button to close the invoice.
 			</span>
 		{/if}
 	</svelte:component>

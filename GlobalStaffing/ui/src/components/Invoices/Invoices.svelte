@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import { FormatString } from '../../services/utilities/format';
 	import { Dates } from '../../services/utilities/Dates';
-	import { Button, Context, DataGrid, Label, Link, Device, ModalHandler } from './../../services/elements';
+	import { Button, Context, DataGrid, Label, Link, Device, ModalHandler, Ticket } from './../../services/elements';
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
@@ -197,6 +197,55 @@
 					<span class="db fs90">Due Date: {FormatString.Date($InvoicesInterface.objects.paymentMethods['dueDate'])}</span>
 				</div>
 			</div>
+		</ModalHandler>
+	{/if}
+
+	{#if $InvoicesInterface.unclaimedTransactions && $InvoicesInterface.unclaimedTransactions.length > 0}
+		<ModalHandler type="Modal" title="Map Transction to Invoice" width="800" open={true}>
+			{#if $InvoicesInterface.unclaimedCurrentInvoice}
+				<table class="styled wa tiny ss bg-white mb-5">
+					<tr>
+						<td>Invoice ID:</td>
+						<td>{$InvoicesInterface.unclaimedCurrentInvoice.id}</td>
+					</tr>
+					<tr>
+						<td>Invoice Amount:</td>
+						<td>{FormatString.Currency($InvoicesInterface.unclaimedCurrentInvoice.totalValue)}</td>
+					</tr>
+					<tr>
+						<td>Invoice Date:</td>
+						<td>{FormatString.Date($InvoicesInterface.unclaimedCurrentInvoice.invoiceDate)}</td>
+					</tr>
+					<tr>
+						<td>Recipient:</td>
+						<td
+							>{$InvoicesInterface.unclaimedCurrentInvoice.recipient.name}{$InvoicesInterface.unclaimedCurrentInvoice.recipient.email
+								? ` (${$InvoicesInterface.unclaimedCurrentInvoice.recipient.email})`
+								: ''}</td>
+					</tr>
+				</table>
+
+				<h6>Unclaimed Transactions:</h6>
+				<p>We found these unclaimed transactions that you can map to your invoice.</p>
+				<div class="d-flex flex-column gap-2 mt-4">
+					{#each $InvoicesInterface.unclaimedTransactions as transaction, i}
+						{#if i < 21}
+							<Ticket value={transaction.txId} selectable group="a1">
+								<div class="d-flex flex-column gap-1">
+									<span class="t-6 lh-1 ns {transaction.matchPercent > 80 ? 'fs120 text-success' : transaction.matchPercent > 50 ? 'fs110 text-warning' : 'fs100 text-danger'}">
+										<span>{transaction.matchPercent}%</span> match
+									</span>
+									<span class="lh-1 fs100 mb-1 ">
+										<span class="text-muted ns">Amount: </span>{FormatString.Currency(transaction.amountFiat)} ({transaction.amount + ' ' + transaction.coinCode})
+									</span>
+									<span class="lh-1 fs80 "><span class="text-muted ns">Network: </span>{transaction.network}</span>
+									<span class="lh-1 fs80 "><span class="text-muted ns">TXID: </span>{transaction.txId}</span>
+								</div>
+							</Ticket>
+						{/if}
+					{/each}
+				</div>
+			{/if}
 		</ModalHandler>
 	{/if}
 </div>

@@ -19,6 +19,7 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'" />
   <PropertyGroup Condition="'$(Configuration)' == 'Release'" />
   <ItemGroup>
+	  
     <Content Include=".routify\config.js" />
     <Content Include=".routify\routes.js" />
     <Content Include=".routify\urlIndex.json" />

@@ -12,6 +12,7 @@
 	export let required = false;
 	export let disabled = false;
 	export let selectedValue = undefined;
+	export let preselectItem: boolean | number = undefined;
 	export let className = '';
 	export let buttonClass = '';
 	export let size = ''; //sm
@@ -21,6 +22,7 @@
 	export let itemsConstructor = '';
 	export let pill = undefined;
 	export let nav = undefined;
+	export let ticket = undefined;
 	export let coins = false;
 	export let iconPosition: string = nav ? 'left' : ''; //left
 	export let iconSize: number = nav ? 18 : 22;
@@ -125,7 +127,7 @@
 
 		if (preselected || preselected === 0 || preselected === '0') selectedValue = preselected;
 
-		if (!selectedValue && selectedValue !== 0 && selectedValue !== '0') {
+		if (preselectItem && !selectedValue && selectedValue !== 0 && selectedValue !== '0') {
 			// select first item if selectedValue is undefined
 			selectedValue = items.length > 0 && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined;
 		}
@@ -171,9 +173,9 @@
 
 	onMount(() => {
 		runItemsConstructor();
-		initSelect(true);
 
 		setTimeout(() => {
+			initSelect(true);
 			isMounted = true;
 		}, 50);
 	});
@@ -192,11 +194,11 @@
 		{#if label}
 			<Label text={label} />
 		{/if}
-		<div class="bbTB_w d-flex flex-row gap-1 ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {componentClass}" {...$$restProps}>
+		<div class="bbTB_w d-flex flex-{ticket ? 'column' : 'row'} gap-1 ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket ? 'ticket' : ''} {componentClass}" {...$$restProps}>
 			{#each items as item, i}
 				{#if item[itemValueKey] || item[itemValueKey] === 0 || item[itemValueKey] === '0'}
 					<span
-						class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-column'} align-items-center justify-content-center lh-1 {spread
+						class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-column'} align-items-{ticket ? 'start' : 'center'} justify-content-center lh-1 {spread
 							? 'flex-grow-1 basis-0'
 							: ''} {size} {buttonClass}"
 						class:active={selectedValue == item[itemValueKey]}
@@ -218,7 +220,7 @@
 							<span class="lh-1 mfs90">
 								{item[itemTextKey]}
 								{#if item[itemSubKey]}
-									<span class="db w100 clear fs75 text-muted-light">{item[itemSubKey]}</span>
+									<span class="db w100 clear subtext t-4">{item[itemSubKey]}</span>
 								{/if}
 							</span>
 						{/if}
@@ -241,7 +243,7 @@
 		font-weight: 600;
 		border-radius: var(--border-radius);
 		background: var(--bg-white);
-		border: 1px solid var(--bg-primary);
+		border: 1px solid var(--border-color);
 		color: var(--text-color);
 		height: 40px;
 	}
@@ -255,12 +257,18 @@
 	}
 	.bbTB_b.pill {
 		border-radius: 25px;
+		height: 30px;
+	}
+
+	.bbTB_b.ticket {
+		padding: 5px 15px;
 	}
 	.bbTB_b.icon {
 		padding: 8px 15px;
 	}
 	.bbTB_b:not(.active):hover {
-		background: rgba(var(--bg-primary-rgb), 0.1);
+		/* background: rgba(var(--bg-primary-rgb), 0.1); */
+		background: var(--bg-default);
 	}
 	.bbTB_b.active {
 		background: var(--bg-primary);
@@ -314,16 +322,6 @@
 		left: 0;
 		z-index: 1;
 		transition: left 0.2s ease, width 0.15s ease;
-	}
-
-	.bbTB_b.sub {
-		padding: 4px;
-	}
-	.bbTB_b.sub > span {
-		text-align: left;
-	}
-	.bbTB_b.sub > span > span {
-		margin-top: 2px;
 	}
 
 	/* mobile only */

@@ -1,13 +1,14 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore } from '../../services/utilities/stores'
+import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores'
 import { Unformat, FormatString } from '../../services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 
 export let itemsTotal : any = writable(FormatString.Currency(0));
 
 const updateStore = new UpdateStore;
+const multiUpdateStore = new MultiUpdateStore;
 const modal = new ModalCreate();
 
 const InvoicesMethods = {
@@ -31,7 +32,9 @@ const InvoicesMethods = {
         passData: null,
         selectedClient: null,
         recipient: null,
-    }
+    },
+    unclaimedTransactions: [],
+    unclaimedCurrentInvoice : undefined
 
 }
 export const InvoicesInterface = writable(clone(InvoicesMethods));
@@ -197,16 +200,25 @@ export class Invoices {
     }
     
     findUnclaimed = async (InvoiceId) => {
+        const _InvoicesInterface = get(InvoicesInterface);
         const response = await fetch.POSTJSON("findunclaimedtransactionsforinvoice", { InvoiceId })
         
         if (response.ok) {
             let res = await response.json();
 
-            if (res && res.length == 0) { 
+            if (res && res.length == 0) {
                 modal.modalTitle = "Invoice not found."
                 modal.modalText = `Invoice ID ${InvoiceId} was not found in our system.`
                 modal.modalOpen = true;
                 modal.create();
+            } else if (res && res.length > 0) {
+                let currentInvoice = _InvoicesInterface.objects.outgoingInvoices.filter(i => i.id == InvoiceId);
+                multiUpdateStore.store = InvoicesInterface;
+                multiUpdateStore.set = [
+                    { object: "unclaimedTransactions", value: res },
+                    {object: "unclaimedCurrentInvoice", value: currentInvoice.length > 0 ? currentInvoice[0] : undefined}
+                ]
+                multiUpdateStore.update();
             }
         }
     }
