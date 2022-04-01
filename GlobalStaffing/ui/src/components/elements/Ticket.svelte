@@ -21,42 +21,48 @@
 	export let selectable = undefined; // will allow select by click / adds active class
 	export let group = ''; // will allow only one selected item // removes active class from instances with same group attribute
 	export let value = '';
-	export let selectedValue = undefined;
+	export let required = false;
+	// export let selectedValue = undefined;
 
 	const dispatch = createEventDispatcher();
 
 	let ref;
-	let active = false;
+	// let active = false;
 
 	const handleSelect = async () => {
 		if (group != '') {
 			if (sharedSelectedValue == value) {
-				active = false;
+				// active = false;
+				ref.classList.remove('active');
+				ref.setAttribute('aria-selected', '');
 				sharedSelectedValue = '';
-				elements.forEach((el) => {
-					let e: any = el;
-					if (e.getAttribute('aria-label') == group) {
-						el['dataset'].group = '';
-					}
-				});
-				dispatch('select', { selectedValue: '' });
+				// elements.forEach((el) => {
+				// 	let e: any = el;
+				// 	if (e.getAttribute('aria-label') == group) {
+				// 		el['dataset'].group = '';
+				// 	}
+				// });
+				// dispatch('select', { selectedValue: undefined });
+				dispatch('unselect');
 				return;
 			}
 			sharedSelectedValue = value;
-			active = false;
+			// active = false;
 			elements.forEach((el) => {
 				let e: any = el;
 				if (e.getAttribute('aria-label') == group) {
 					e.setAttribute('aria-selected', '');
-					e['dataset'].group = sharedSelectedValue;
+					// e['dataset'].group = sharedSelectedValue;
 					e['classList'].remove('active');
 					if (e.getAttribute('aria-valuetext') == sharedSelectedValue) {
-						active = true;
+						// active = true;
+						e['classList'].add('active');
+						e.setAttribute('aria-selected', true);
 						dispatch('select', { selectedValue: sharedSelectedValue });
 					}
 				}
 			});
-			selectedValue = value;
+			// selectedValue = value;
 		}
 	};
 
@@ -76,11 +82,11 @@
 	bind:this={ref}
 	class="bbTicket bg-white b-r p-3 ss w100 {className}"
 	{...$$restProps}
-	class:active
 	on:click={selectable != undefined ? handleSelect() : undefined}
 	on:click|preventDefault={onClick}
 	aria-valuetext={value}
-	aria-label={group != '' ? group : undefined}>
+	aria-label={group != '' ? group : undefined}
+	aria-required={required}>
 	<div class="bbTC">
 		{#if title != ''}
 			<span class="fs120 t-6 db">{title}</span>

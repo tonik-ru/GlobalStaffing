@@ -33,6 +33,7 @@ const InvoicesMethods = {
         selectedClient: null,
         recipient: null,
     },
+    unclaimedModal:false,
     unclaimedTransactions: [],
     unclaimedCurrentInvoice: undefined,
     mapUnclaimed: {
@@ -221,6 +222,7 @@ export class Invoices {
                 multiUpdateStore.store = InvoicesInterface;
                 multiUpdateStore.set = [
                     { object: "unclaimedTransactions", value: res },
+                    {object: "unclaimedModal", value: true},
                     {object: "unclaimedCurrentInvoice", value: currentInvoice.length > 0 ? currentInvoice[0] : undefined}
                 ]
                 multiUpdateStore.update();

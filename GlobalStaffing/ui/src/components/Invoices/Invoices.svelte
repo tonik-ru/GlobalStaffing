@@ -201,7 +201,7 @@
 	{/if}
 
 	{#if $InvoicesInterface.unclaimedTransactions && $InvoicesInterface.unclaimedTransactions.length > 0}
-		<ModalHandler type="Modal" title="Map Transction to Invoice" width="800" open={true} on:submit={() => invoices.mapUnclaimer()}>
+		<ModalHandler type="Modal" title="Map Transction to Invoice" validate="mapTransactionsList" width="800" bind:open={$InvoicesInterface.unclaimedModal} on:submit={() => invoices.mapUnclaimer()}>
 			{#if $InvoicesInterface.unclaimedCurrentInvoice}
 				<table class="styled wa tiny ss bg-white mb-5">
 					<tr>
@@ -227,7 +227,7 @@
 
 				<h6>Unclaimed Transactions:</h6>
 				<p>We found these unclaimed transactions that you can map to your invoice.</p>
-				<div class="d-flex flex-column gap-2 mt-4">
+				<div id="mapTransactionsList" class="d-flex flex-column gap-2 mt-4">
 					{#each $InvoicesInterface.unclaimedTransactions as transaction, i}
 						{#if i < 21}
 							<Ticket value={transaction.txId} selectable group="a1" on:select={() => invoices.selectUnclaimedTransaction(transaction)}>

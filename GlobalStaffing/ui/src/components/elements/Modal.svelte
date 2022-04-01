@@ -74,7 +74,7 @@
 	let modalBox = null;
 	let sizeSet = false;
 	let fullSize = false;
-	let rememberPositionTop = 0;
+	let rememberPositionTop = undefined;
 
 	const dispatch = createEventDispatcher();
 
@@ -86,14 +86,14 @@
 	const close = async (click = false) => {
 		closeRan = true;
 		modals -= 1;
+		if (modals == 0 && rememberPositionTop != undefined) {
+			scrollTo(rememberPositionTop, false);
+		}
 		open = false;
 		if (click && differentiateCloseClick) {
 			dispatch('clickclose');
 		} else {
 			dispatch('close');
-		}
-		if (modals == 1 && rememberPositionTop > 0) {
-			scrollTo(rememberPositionTop, false);
 		}
 	};
 

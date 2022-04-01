@@ -123,6 +123,16 @@ export function Validate(parent) {
                             valid = false;
                             continue;
                         }
+                    } else if (el.classList.contains("bbTicket")) {
+                        let allBBtickets = elParent.querySelectorAll(".bbTicket");
+                        if (allBBtickets.length > 1) {
+                            let selectedTicket = elParent.querySelector(".bbTicket.active");
+                            if (!selectedTicket) {
+                                el.classList.add('error');
+                                valid = false;
+                                continue;
+                            }
+                        }
                     } else if (
                         el.classList.contains('bbCustomValidator') &&
                         (!el.getAttribute('aria-disabled') || el.getAttribute('aria-disabled') == 'false')
