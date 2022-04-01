@@ -8,6 +8,9 @@
 	import { createEventDispatcher, onMount } from 'svelte';
 	import { SvgIcon, Label, Button } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
+	import { fly } from 'svelte/transition';
+	import { circOut } from 'svelte/easing';
+
 	export let items: any = []; // text, value, onClick
 	export let required = false;
 	export let disabled = false;
@@ -200,6 +203,8 @@
 			isMounted = true;
 		}, 50);
 	});
+
+	const animate = (node, args) => (args.animateCondition ? fly(node, args) : undefined);
 </script>
 
 {#if items.length > 0}
@@ -229,6 +234,7 @@
 							class:disabled={item.disabled}
 							class:ni={item.disabled}
 							class:sub={item[itemSubKey]}
+							in:animate={{ animateCondition: maxShowItems && showingAllItems ? true : false, duration: i < 10 ? 200 + i * 25 : 400, y: -20, easing: circOut }}
 							on:click={() => handleSelect(item[itemValueKey])}>
 							{#if item.icon && !coins && !hideIcons}
 								<SvgIcon
