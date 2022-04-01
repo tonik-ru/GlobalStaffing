@@ -87,7 +87,7 @@
 						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector' && !data.nftStore}
 							<div class="d-flex flex-column align-items-center {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
 								<QR value={data.address} size={$device.mobile ? '80' : '150'} title={data.name} text="Deposit {coins.join(', ')} only!" />
-								<span class="fs80 text-center w90"
+								<span class="fs80 text-center w90 nowrap"
 									>Deposit <span class="t-6">
 										{coins.join(', ')}
 									</span> only!</span>
