@@ -121,7 +121,7 @@
 			prevValue = selectedValue;
 		}
 
-		if (!userInteraction) {
+		if (!userInteraction && isMounted) {
 			// if items are updated it resets selectedValue and runs as on onMount
 			if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
 				selectedValue = undefined;
