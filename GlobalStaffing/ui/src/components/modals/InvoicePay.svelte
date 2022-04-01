@@ -96,7 +96,7 @@
 			on:select={() => selectAsset()} />
 
 		{#if asset}
-			<ToggleGroup label="Preffered Network" required group="payNetwork" className="mb-3">
+			<!-- <ToggleGroup label="Preffered Network" required group="payNetwork" className="mb-3">
 				{#each networks as n}
 					<Toggle
 						text={n['network']}
@@ -108,19 +108,30 @@
 							generateDeposit();
 						}} />
 				{/each}
-			</ToggleGroup>
+			</ToggleGroup> -->
 
-			<ToggleButton items={networks} itemsConstructor="text:network,value:network,sub:networkName" preselectItem bind:selectedValue={network} on:select={generateDeposit} ticket />
+			<ToggleButton
+				label="Preffered Network"
+				items={networks}
+				className="mb-4"
+				itemsConstructor="text:network,value:network,sub:networkName"
+				preselectItem
+				maxShowItems={2}
+				moreItemsText="Show More Networks"
+				lessItemsText="Show Less Networks"
+				bind:selectedValue={network}
+				on:select={generateDeposit}
+				ticket />
 		{/if}
 
 		{#if asset != '' && network != '' && depositInfo}
 			<Label text="Payment Amount" />
-			<h2 class="d-flex align-items-center gap-2">
+			<h2 class="d-flex align-items-center gap-2 mb-2">
 				{depositInfo.amountFormatted}<span class="muted fs50 ns pa">{asset}</span>
 				<Button icon="clipboard" size="sm" kind="default" clipboard={depositInfo.amountFormatted} />
 			</h2>
 			<Label text="Payment Address" />
-			<div class="d-flex gap-3 align-items-center mb-3">
+			<div class="d-flex gap-2 align-items-center mb-3">
 				<!-- <QR size="80" value="{depositInfo["depositAddress"]}?amount={depositInfo.amountFormatted}" title="Payment Address" text="Asset: <b>{depositInfo["coinCode"]}</b><br><div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {depositInfo["coinCode"]} to this wallet address!</div>"/> -->
 				<QR
 					size="80"

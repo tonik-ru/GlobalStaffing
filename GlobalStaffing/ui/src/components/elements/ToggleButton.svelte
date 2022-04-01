@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
 	import { createEventDispatcher, onMount } from 'svelte';
-	import { SvgIcon, Label } from '../../services/elements';
+	import { SvgIcon, Label, Button } from '../../services/elements';
 	import { device } from '../../services/utilities/general';
 	export let items: any = []; // text, value, onClick
 	export let required = false;
@@ -27,6 +27,11 @@
 	export let iconPosition: string = nav ? 'left' : ''; //left
 	export let iconSize: number = nav ? 18 : 22;
 	export let hideIcons: boolean = false;
+	export let maxShowItems: number = undefined;
+	export let moreItemsText: string = 'Show More';
+	export let lessItemsText: string = 'Show Less';
+
+	let showingAllItems = false;
 
 	let itemTextKey = 'text';
 	let itemValueKey = 'value';
@@ -79,6 +84,8 @@
 		for (var j in b) {
 			lookup[b[j]] = b[j];
 		}
+
+		if (a.length != b.length) return false;
 
 		for (var i in a) {
 			if (typeof lookup[a[i]] != 'undefined') {
@@ -194,41 +201,51 @@
 		{#if label}
 			<Label text={label} />
 		{/if}
-		<div class="bbTB_w d-flex flex-{ticket ? 'column' : 'row'} gap-1 ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket ? 'ticket' : ''} {componentClass}" {...$$restProps}>
+		<div class="bbTB_w d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket ? 'ticket' : ''} {componentClass}" {...$$restProps}>
 			{#each items as item, i}
-				{#if item[itemValueKey] || item[itemValueKey] === 0 || item[itemValueKey] === '0'}
-					<span
-						class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-column'} align-items-{ticket ? 'start' : 'center'} justify-content-center lh-1 {spread
-							? 'flex-grow-1 basis-0'
-							: ''} {size} {buttonClass}"
-						class:active={selectedValue == item[itemValueKey]}
-						class:icon={item.icon && !hideIcons}
-						class:pill
-						class:disabled={item.disabled}
-						class:ni={item.disabled}
-						class:sub={item[itemSubKey]}
-						on:click={() => handleSelect(item[itemValueKey])}>
-						{#if item.icon && !coins && !hideIcons}
-							<SvgIcon
-								icon={item.icon}
-								size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize}
-								className={iconPosition == 'left' ? '' : 'mb-2'} />
-						{/if}
-						{#if coins}
-							<SvgIcon coinCode={item[itemValueKey]} size={14} />
-						{:else}
-							<span class="lh-1 mfs90">
-								{item[itemTextKey]}
-								{#if item[itemSubKey]}
-									<span class="db w100 clear subtext t-4">{item[itemSubKey]}</span>
-								{/if}
-							</span>
-						{/if}
-					</span>
+				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}
+					{#if item[itemValueKey] || item[itemValueKey] === 0 || item[itemValueKey] === '0'}
+						<span
+							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-column'} align-items-{ticket ? 'start' : 'center'} justify-content-center lh-1 {spread
+								? 'flex-grow-1 basis-0'
+								: ''} {size} {buttonClass}"
+							class:active={selectedValue == item[itemValueKey]}
+							class:icon={item.icon && !hideIcons}
+							class:pill
+							class:disabled={item.disabled}
+							class:ni={item.disabled}
+							class:sub={item[itemSubKey]}
+							on:click={() => handleSelect(item[itemValueKey])}>
+							{#if item.icon && !coins && !hideIcons}
+								<SvgIcon
+									icon={item.icon}
+									size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize}
+									className={iconPosition == 'left' ? '' : 'mb-2'} />
+							{/if}
+							{#if coins}
+								<SvgIcon coinCode={item[itemValueKey]} size={14} />
+							{:else}
+								<span class="lh-1 mfs90">
+									<span class={ticket ? 'fs110' : ''}>{item[itemTextKey]}</span>
+									{#if item[itemSubKey]}
+										<span class="db w100 clear subtext t-4 fs90 mt-1">{item[itemSubKey]}</span>
+									{/if}
+								</span>
+							{/if}
+						</span>
+					{/if}
 				{/if}
 			{/each}
 			{#if nav}
 				<span class="nav_active_bg" class:opacity-0={!isMounted} />
+			{/if}
+			{#if ticket && maxShowItems && items.length > maxShowItems}
+				<Button
+					text={!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}
+					kind="default round"
+					size="xs"
+					icon={!showingAllItems ? 'add-plus' : 'minus'}
+					onClick={() => (showingAllItems = !showingAllItems)} />
 			{/if}
 		</div>
 	</div>
@@ -251,18 +268,7 @@
 		height: 28px;
 		padding: 6px 10px;
 	}
-	.bbTB_w.nav .bbTB_b.sm {
-		height: 31px;
-		padding: 6px 12px;
-	}
-	.bbTB_b.pill {
-		border-radius: 25px;
-		height: 30px;
-	}
 
-	.bbTB_b.ticket {
-		padding: 5px 15px;
-	}
 	.bbTB_b.icon {
 		padding: 8px 15px;
 	}
@@ -274,6 +280,24 @@
 		background: var(--bg-primary);
 		border: 1px solid var(--bg-primary);
 		color: var(--bg-primary-text);
+	}
+
+	/* TICKET MODE */
+	.bbTB_w.ticket .bbTB_b {
+		padding: 6px 15px;
+		height: 42px;
+	}
+
+	/* PILL MODE */
+	.bbTB_b.pill {
+		border-radius: 25px;
+		height: 30px;
+	}
+
+	/* NAV MODE */
+	.bbTB_w.nav .bbTB_b.sm {
+		height: 31px;
+		padding: 6px 12px;
 	}
 
 	.bbToggleButton.nav {
