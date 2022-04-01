@@ -81,11 +81,11 @@ export const isProduction: boolean = process.env.PRODUCTION ? true : false; // r
 const src = process.env.DEVICE === 'mobile' ? './src/assets' : isProduction ? '/ui/public' : location.host.startsWith('localhost') ? '' : '/ui/public';
 export { src };
 
-export const scrollTo = (top?) => {
+export const scrollTo = (top?, smooth:boolean = true) => {
 	window.scrollTo({
 		top: top ? top : 0,
 		left: 0,
-		behavior: 'smooth',
+		behavior: smooth ? 'smooth' : 'auto'
 	});
 };
 

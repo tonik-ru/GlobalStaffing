@@ -244,9 +244,25 @@ export class Invoices {
         const _InvoicesInterface = get(InvoicesInterface);
         const response = await fetch.POSTJSON("mapTransactionToInvoice", _InvoicesInterface.mapUnclaimed)
         if (response.ok) {
+            let res = await response.json();
+            console.log(res);
+            modal.modalTitle = "Transaction Mapped"
+            modal.modalType = "success"
+            modal.modalText = `Invoice ID ${_InvoicesInterface.mapUnclaimed.invoiceId} was successfully mapped to transaction txID ${_InvoicesInterface.mapUnclaimed.txId}.`
+            modal.modalOpen = true;
+            modal.create();
+    
+            _InvoicesInterface.mapUnclaimed = clone(InvoicesMethods.mapUnclaimed);
+            multiUpdateStore.store = InvoicesInterface
+            multiUpdateStore.set = [
+                { object: "mapUnclaimed", value: _InvoicesInterface.mapUnclaimed },
+                { object: "unclaimedTransactions", value: []}
+            ]
+            multiUpdateStore.update();
+    
+            this.loadInvoices();
         }
     }
-
 }
 
 export class Recipient {

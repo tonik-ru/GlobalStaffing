@@ -116,12 +116,13 @@
 		this={component}
 		bind:open={$modalHandler.modalOpen}
 		data={$modalHandler.modalData ? $modalHandler.modalData : undefined}
-		{...$modalHandler.modalProps ? $modalHandler.modalProps : undefined}
 		title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
 		text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
 		actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
 		caller="mh-c"
+		{...$modalHandler.modalProps}
 		{...$$restProps}
+		on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
 		on:close={() => handleClose('close')}
 		on:submit={() => dispatch('submit')}
 		on:clickclose={() => handleClose('clickclose')}

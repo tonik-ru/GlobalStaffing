@@ -27,7 +27,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { Button, SvgIcon } from './../../services/elements';
 	import { createEventDispatcher } from 'svelte';
-	import { device } from '../../services/utilities/general';
+	import { device, scrollTo } from '../../services/utilities/general';
 
 	/* Element options */
 	export let title: string = '';
@@ -74,6 +74,7 @@
 	let modalBox = null;
 	let sizeSet = false;
 	let fullSize = false;
+	let rememberPositionTop = 0;
 
 	const dispatch = createEventDispatcher();
 
@@ -91,6 +92,9 @@
 		} else {
 			dispatch('close');
 		}
+		if (modals == 1 && rememberPositionTop > 0) {
+			scrollTo(rememberPositionTop, false);
+		}
 	};
 
 	const submit = async () => {
@@ -105,6 +109,10 @@
 		}
 
 		dispatch('open');
+
+		if (modals == 1) {
+			rememberPositionTop = window.scrollY;
+		}
 	});
 
 	onDestroy(() => {
@@ -274,7 +282,7 @@
 					<div class="OBContent df w100 {contentClass}" class:flex-jc={widget} class:my-4={fullSize && !hideSubTitle} class:pt0={title || icon} class:bg-white={look == 'crystal'}>
 						<form class="w100">
 							{#if text != ''}
-								<div class="fs110" class:mb-3={hasSlots} class:text-center={widget}>
+								<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
 									{@html text}
 								</div>
 							{/if}
