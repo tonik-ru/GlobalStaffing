@@ -7,7 +7,6 @@ export const accountInformation = derived(sessionSettings, $sessionSettings => {
     const newObj = {
         uid: $sessionSettings.uid,
         cid: $sessionSettings.cid,
-        availableFunds: $sessionSettings.availableFunds,
         escrow: $sessionSettings.escrow,
         customerName: $sessionSettings.customerName,
         customerState: $sessionSettings.customerState,

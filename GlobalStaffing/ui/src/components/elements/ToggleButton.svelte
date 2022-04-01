@@ -47,9 +47,12 @@
 
 	let userInteraction = false;
 	const handleSelect = (value) => {
+		debugger;
 		userInteraction = true;
 		selectedValue = value;
 		if ((selectedValue || selectedValue === 0 || selectedValue === '0') && prevValue == selectedValue) {
+			checked = true;
+			dispatch('select');
 			navBGSet(selectedValue);
 			return;
 		}
@@ -65,6 +68,8 @@
 	let currentItems: any = [];
 
 	const navBGSet = (selValue?) => {
+		if (!nav) return;
+
 		if (selValue == undefined || selValue === '' || selValue < 0) {
 			showNavSelected = false;
 			return;
@@ -117,13 +122,12 @@
 		if (!userInteraction) {
 			// if items are updated it resets selectedValue and runs as on onMount
 			if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
-				// debugger
-				currentItems = items;
 				selectedValue = undefined;
 				initSelect();
 				console.log('updating toggles');
 			}
 		}
+		currentItems = items;
 		// reset userInteraction
 		if (userInteraction) userInteraction = false;
 	}
@@ -252,12 +256,12 @@
 			{/if}
 		</div>
 		{#if ticket && maxShowItems && items.length > maxShowItems}
-			<Button
-				text={!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}
-				kind="default round"
-				size="xs"
-				icon={!showingAllItems ? 'add-plus' : 'minus'}
-				onClick={() => (showingAllItems = !showingAllItems)} />
+			<span class="BBSR_trig c-p text-center ns p-r AlignCenter mt-2" on:click={() => (showingAllItems = !showingAllItems)} class:active={showingAllItems}>
+				<span class="AlignCenter br-100 p-r t-6 z2 lh-1 d-inline-flex align-self-center flex-row align-content-center justify-content-center gap-2">
+					<span>{!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}</span>
+					<SvgIcon icon="arrow-down" className={showingAllItems ? 'r180' : ''} size={13} />
+				</span>
+			</span>
 		{/if}
 	</div>
 {/if}

@@ -10,17 +10,17 @@ let firstLoad = true;
 let storage = new Storage();
 
 export const getSessionSettings = async (type?) => {
-	let prevSet = await new Data().get("sessionSettings");
-	let prevAvailableFunds;
-	await balanceChange.update(value => value = false);
-	if (prevSet && prevSet.availableFunds != undefined) {
-		prevAvailableFunds = prevSet.availableFunds;
-	}
+	// let prevSet = await new Data().get("sessionSettings");
+	// let prevAvailableFunds;
+	// await balanceChange.update(value => value = false);
+	// if (prevSet && prevSet.availableFunds != undefined) {
+	// 	prevAvailableFunds = prevSet.availableFunds;
+	// }
 
-	let requestObj: object = { availableFunds: true, escrow: true, approvals:true }
+	let requestObj: object = { escrow: true, approvals:true }
 	// temporary check if dashboard // once we integrate router replace this logic to check for if dashboard component or something along these lines
 	if (location.pathname.toLowerCase().startsWith("/wallets")) {
-		requestObj = { availableFunds: true, escrow: true, gasPrices: isProduction, approvals:true }
+		requestObj = {escrow: true, gasPrices: isProduction, approvals:true }
 	}
 	let set = await new Data().download("sessionSettings", requestObj);
 	
@@ -49,9 +49,9 @@ export const getSessionSettings = async (type?) => {
 				}
 			}
 	
-			if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
-				await balanceChange.update(value => value = true);
-			}
+			// if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
+			// 	await balanceChange.update(value => value = true);
+			// }
 		} else {
 			if (!location.pathname.toLowerCase().startsWith("/login")) {
 				userLogoff(true);

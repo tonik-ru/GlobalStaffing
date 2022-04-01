@@ -70,10 +70,6 @@
 						</div>
 						<Button icon="clipboard" size="sm" kind="white" clipboard={userClipboard} />
 					</span>
-					<div>
-						<span class="fs110 t-6 db w100 text-end lh-1 mb-1">{FormatString.Currency($accountInformation.availableFunds)}</span>
-						<span class="fs70 db w100 text-muted text-end lh-1">Available Balance</span>
-					</div>
 				</div>
 			</Device>
 

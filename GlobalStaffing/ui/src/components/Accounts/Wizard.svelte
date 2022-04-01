@@ -73,6 +73,7 @@
 				<ToggleButton
 					bind:selectedValue={$AccountsInterface.ui.createType}
 					className="mt-3"
+					preselectItem
 					on:select={() => {
 						accounts.handleType();
 						revealAdvanced = false;
@@ -105,6 +106,7 @@
 						label="Coin"
 						coins
 						required
+						preselectItem
 						items={$publicTokens}
 						itemsConstructor="text:coinCode,value:coinCode"
 						bind:selectedValue={$AccountsInterface.account.bankName}

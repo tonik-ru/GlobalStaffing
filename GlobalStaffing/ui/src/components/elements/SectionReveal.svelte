@@ -32,12 +32,12 @@
 </div>
 
 <style>
-	.BBSR_trig > span {
+	:global(.BBSR_trig > span) {
 		background: var(--bg-default);
 		font-size: 11px;
 		padding: 6px 12px;
 	}
-	.BBSR_trig:hover > span {
+	:global(.BBSR_trig:hover > span) {
 		background: var(--bg-default-hover);
 	}
 </style>

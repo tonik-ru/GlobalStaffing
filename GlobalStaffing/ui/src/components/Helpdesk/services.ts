@@ -91,8 +91,7 @@ export class Helpdesk {
 				customerName: _account.customerName,
 				firstName: _account.firstName,
 				escrow: _account.escrow,
-				kycApproved: _account.kycApproved,
-				availableFunds: _account.availableFunds,
+				kycApproved: _account.kycApproved
 			}
 			let mergedAddonData = Object.assign(addonData, _HelpdeskInterface.ticket.addonData);
 
