@@ -286,11 +286,6 @@ Public Class restTransactions
             Throw New gsException("Invalid Amount")
         End If
 
-        If inv.invoiceStatus = InvoiceV2.eInvoiceStatus.WaitingPayment Then
-            Throw New gsException("Waiting for payment")
-        End If
-
-
         Dim r As New ExchangeService.CreateExchangeTaskRequestV2 With {
             .Addresses = Nothing,
             .ClientId = inv.toCustomerID,
