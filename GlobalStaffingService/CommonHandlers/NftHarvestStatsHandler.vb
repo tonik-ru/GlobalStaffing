@@ -80,7 +80,7 @@ Public Class NftHarvestStatsHandler
                             'get hashrate stats
                             Dim viaBTCChartRes As viaBTCChartResponse
                             Using client = New Net.WebClient()
-                                Dim url = "https://www.viabtc.net/res/observer/hashrate/chart?coin=BTC&access_key=" & H.accessKey & "&interval=hour&utc=true" & "&user_id=" & H.userID
+                                Dim url = "https://www.viabtc.net/res/observer/hashrate/chart?coin=BTC&access_key=" & H.accessKey & "&interval=hour&utc=true&user_id=" & H.userID
                                 Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                                 viaBTCChartRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCChartResponse)(res)
                                 If viaBTCChartRes.message <> "OK" Then

@@ -277,6 +277,8 @@ Public Class Customer
                         Dim code As String
                         If rr("coinCode").ToString.ToUpper = "USD" Then
                             code = "USDC" & "-" & rr("network").ToString.ToUpper
+                        ElseIf Common.ConvertInteger(rr("exchangeID")) = ExchangeService.Exchange.SendWyre AndAlso rr("coinCode").ToString.Length > 6 Then 'wyre mapped to specific bank
+                            code = "USDC" & "-" & rr("network").ToString.ToUpper
                         Else
                             code = rr("coinCode").ToString.ToUpper & "-" & rr("network").ToString.ToUpper
                         End If

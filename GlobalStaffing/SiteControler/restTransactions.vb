@@ -290,6 +290,7 @@ Public Class restTransactions
             Throw New gsException("Waiting for payment")
         End If
 
+
         Dim r As New ExchangeService.CreateExchangeTaskRequestV2 With {
             .Addresses = Nothing,
             .ClientId = inv.toCustomerID,
@@ -315,7 +316,7 @@ Public Class restTransactions
                             .Network = inv.toNetwork,
                             .OutputAddress = inv.toWalletAddress,
                             .NominatedIn = New ExchangeService.AssetInfo With {
-                                    .Asset = ExchangeService.Asset.USDC,
+                                    .Asset = inv.toCoinCodeAsset,
                                     .ContractAddress = ""
                                 }
                      },
@@ -336,9 +337,9 @@ Public Class restTransactions
         }
 
         Dim coins As New List(Of ExchangeService.InvoiceCurrency)
-        coins.Add(New ExchangeService.InvoiceCurrency With {.Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.BTC, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddHours(2)})
+        coins.Add(New ExchangeService.InvoiceCurrency With {.Decimals = 8, .Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.BTC, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddHours(2)})
         coins.Add(New ExchangeService.InvoiceCurrency With {.Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.USDC, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 0.1, .ExpireDate = Now.AddMinutes(45)})
-        coins.Add(New ExchangeService.InvoiceCurrency With {.Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.ETH, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddMinutes(45)})
+        coins.Add(New ExchangeService.InvoiceCurrency With {.Decimals = 8, .Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.ETH, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 2, .ExpireDate = Now.AddMinutes(45)})
         coins.Add(New ExchangeService.InvoiceCurrency With {.Asset = New ExchangeService.AssetInfo With {.Asset = ExchangeService.Asset.USDT, .ContractAddress = ""}, .AmountSuffixDigits = 3, .ExtraChargePercent = 0.1, .ExpireDate = Now.AddMinutes(45)})
 
         Dim xx As New ExchangeService.CreateExchangeTaskForInvoiceRequest With {
@@ -395,6 +396,7 @@ Public Class restTransactions
                 output.Add(coin)
             End If
 
+            Dim fiat As Decimal = CoinRates.ConvertAmountAsync(C.CoinCode, inv.toCustonmerCoinCode, x.ExactAmount / CDec(Math.Pow(10, C.Decimals))).GetAwaiter.GetResult
             coin.currencies.Add(New InvoiceCurrency With {
                                 .coinCode = C.CoinCode,
                                 .amount = x.ExactAmount,
@@ -403,7 +405,9 @@ Public Class restTransactions
                                 .network = x.Network,
                                 .networkName = x.NetworkName,
                                 .expireInSeconds = 15 * 60,
-                                .isDefault = (C.Network = x.Network)
+                                .isDefault = (C.Network = x.Network),
+                                .amountFiat = fiat,
+                                .amountFiatFormatted = FormatCurrency(fiat)
                         })
         Next
 

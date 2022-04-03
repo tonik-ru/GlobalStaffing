@@ -8,76 +8,51 @@ Public Class InvoicePaymentMapper
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            'Return
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceForProcess", Nothing).ConfigureAwait(False)
             DS.Tables(0).TableName = "Invoice"
             DS.Tables(1).TableName = "Incoming"
+            DS.Tables(2).TableName = "Transaction"
             DS.Relations.Add(New DataRelation("Incoming", DS.Tables("Invoice").Columns("id"), DS.Tables("Incoming").Columns("invoiceID")))
+            DS.Relations.Add(New DataRelation("Transaction", DS.Tables("Invoice").Columns("id"), DS.Tables("Transaction").Columns("invoiceID")))
 
-            Dim simpleTransfers As New List(Of DataRow)
-            Dim convertTransfers As New List(Of DataRow)
+            Dim taskIDs As Integer() = DS.Tables("Invoice").Select.Select(Function(x) CInt(x("taskID"))).Distinct.ToArray
+            Dim r As New ExchangeService.GetTaskStatusListRequest With {.TaskIds = taskIDs}
+            Dim client As New ExchangeService.TokensExchangeServiceClient()
+            Dim rr = Await client.GetExchangeTaskStatusesAsync(r).ConfigureAwait(False)
+            For Each result In rr.Result
+                If result.State = ExchangeService.ExchangeTaskState.Completed Then
+                    Dim rInvoice = DS.Tables(0).Select("taskID=" & result.ExchangeTaskId)(0)
 
-            For Each rIncoming As DataRow In DS.Tables("Incoming").Rows
-                Dim rInvoice = rIncoming.GetParentRow("Incoming")
-                If rIncoming("coinCode") = rInvoice("toCoinCode") AndAlso rIncoming("network") = rInvoice("toNetwork") Then
-                    'check blockchain for exact amount
-                    simpleTransfers.Add(rIncoming)
-                Else
-                    'check tokenExchange task
-                    convertTransfers.Add(rIncoming)
+                    Dim coin = (Await GetCoinList.ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode = rInvoice("toCoinCode") AndAlso x.Network = rInvoice("toNetwork"))
+                    Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USDC", result.Withdrawals(0).Amount).ConfigureAwait(False)
+
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@invoiceID", rInvoice("id")))
+                    params.Add(New SqlParameter("@toWallet", rInvoice("toWallet")))
+                    params.Add(New SqlParameter("@txID", result.Withdrawals(0).TxId))
+                    params.Add(New SqlParameter("@amountFiat", amountFiat))
+
+                    Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveInvoicePaymentMapping", params.ToArray).ConfigureAwait(False)
                 End If
             Next
 
-            If convertTransfers.Count > 0 Then
-                Dim r As New ExchangeService.GetTaskStatusListRequest With {.TaskIds = convertTransfers.Select(Function(x) CInt(x.GetParentRow("Incoming")("taskID"))).Distinct.ToArray}
-                Dim client As New ExchangeService.TokensExchangeServiceClient()
-                Dim rr = Await client.GetExchangeTaskStatusesAsync(r).ConfigureAwait(False)
-                For Each result In rr.Result
-                    If result.State = ExchangeService.ExchangeTaskState.Completed Then
-                        Dim rInvoice = DS.Tables(0).Select("taskID=" & result.ExchangeTaskId)(0)
+            For Each rinvoice As DataRow In DS.Tables("Invoice").Rows
+                Dim rows = rinvoice.GetChildRows("Transaction")
+                If rows.Count = 0 Then
+                    Continue For
+                End If
 
-                        Dim coin = (Await GetCoinList.ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode = rInvoice("toCoinCode") AndAlso x.Network = rInvoice("toNetwork"))
-                        Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USDC", result.Withdrawals(0).Amount).ConfigureAwait(False)
+                Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(rows(0)("toCoinCode"), rinvoice("fiatCode"), rows(0)("toAmount")).ConfigureAwait(False)
 
-                        Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@invoiceID", rInvoice("id")))
-                        params.Add(New SqlParameter("@toWallet", rInvoice("toWallet")))
-                        params.Add(New SqlParameter("@txID", result.Withdrawals(0).TxId))
-                        params.Add(New SqlParameter("@amountFiat", amountFiat))
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@invoiceID", rinvoice("id")))
+                params.Add(New SqlParameter("@toWallet", rinvoice("toWallet")))
+                params.Add(New SqlParameter("@txID", rows(0)("txID")))
+                params.Add(New SqlParameter("@amountFiat", amountFiat))
 
-                        Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveInvoicePaymentMapping", params.ToArray).ConfigureAwait(False)
-                    End If
-                Next
-            End If
-
-            If simpleTransfers.Count > 0 Then
-                For Each rIncoming In simpleTransfers
-                    Dim rInvoice = rIncoming.GetParentRow("Incoming")
-                    Dim trans As List(Of TransferEvent) = Nothing
-                    Dim coins As New List(Of CryptoCoin)
-                    coins.Add((Await GetCoinList.ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode = rInvoice("toCoinCode") AndAlso x.Network = rInvoice("toNetwork")))
-                    Try
-                        trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(New String() {rInvoice("toWallet")}, coins, CDate(rInvoice("taskCreateDate")), 0, getOutgoing:=False).ConfigureAwait(False)
-
-                        If trans IsNot Nothing AndAlso trans.Count > 0 Then
-                            For Each T In trans
-                                If T.Amount = rIncoming("amount") Then
-                                    Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, "USDC", CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))).ConfigureAwait(False)
-
-                                    Dim params As New List(Of SqlParameter)
-                                    params.Add(New SqlParameter("@invoiceID", rInvoice("id")))
-                                    params.Add(New SqlParameter("@toWallet", rInvoice("toWallet")))
-                                    params.Add(New SqlParameter("@txID", T.TxID))
-                                    params.Add(New SqlParameter("@amountFiat", amountFiat))
-
-                                    Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveInvoicePaymentMapping", params.ToArray).ConfigureAwait(False)
-                                End If
-                            Next
-                        End If
-                    Catch ex As GlobalStaffingCrypto.NodeNotReadyException
-                        Return
-                    End Try
-                Next
-            End If
+                Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveInvoicePaymentMapping", params.ToArray).ConfigureAwait(False)
+            Next
 
         Catch ex As Exception
             Logger.Log("InvoicePaymentMapper.RunAsync", ex)

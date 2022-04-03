@@ -10,6 +10,8 @@
     Public Property depositAddress As String
     Public Property amount As Decimal
     Public Property amountFormatted As Decimal
+    Public Property amountFiat As Decimal
+    Public Property amountFiatFormatted As String
     Public Property isDefault As Boolean
 
     Public Overrides Function ToString() As String

@@ -19,10 +19,13 @@ Public Class InvoiceV2
     Public Property totalPaid As Decimal
     Public Property recipient As Address.AddressView1
     Public Property toCustomer As Address.AddressView1
+    Public Property toCustonmerCoinCode As String
+    Public Property toCustomerFiatCode As String
+    Public Property taskCreateDate As DateTime
 
-    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toWalletAddress As String
-    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toCoinCode As String
-    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toNetwork As String
+    Public Property toWalletAddress As String
+    Public Property toCoinCode As String
+    Public Property toNetwork As String
     Public Property markPaidDate As DateTime
 
     Public Sub New()
@@ -91,6 +94,10 @@ Public Class InvoiceV2
         Me.toAccountID = Common.ConvertInteger(R("toAccountID").ToString)
         Me.toCustomerID = Common.ConvertInteger(R("customerID").ToString)
         Me.fromCustomerID = Common.ConvertInteger(R("fromCustomerID").ToString)
+        taskCreateDate = Common.ConvertDate(R("taskCreateDate"))
+        toWalletAddress = R("bankID").ToString
+        toCoinCode = R("bankName").ToString
+        toNetwork = R("network").ToString
 
         isOwner = ActiveCustomer IsNot Nothing AndAlso ActiveCustomer?.ID = toCustomerID
 
@@ -115,9 +122,8 @@ Public Class InvoiceV2
                                                     .country = rC("country").ToString,
                                                     .company = rC("company").ToString,
                                                     .phone = rC("phone").ToString}
-        toWalletAddress = rC("bankID").ToString
-        toCoinCode = rC("bankName").ToString
-        toNetwork = rC("network").ToString
+        toCustonmerCoinCode = rC("coinCode").ToString
+        toCustomerFiatCode = rC("fiatCode").ToString
 
         Dim selectedPayment = R.GetChildRows("Methods").Where(Function(x) x("selectedByUser").ToString <> "").OrderByDescending(Function(x) x("selectedByUser")).FirstOrDefault
 
@@ -132,6 +138,9 @@ Public Class InvoiceV2
             End If
         ElseIf Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
             Me.invoiceStatus = eInvoiceStatus.Expired
+        ElseIf Me.taskCreateDate.AddHours(3) > now Then
+            Me.markPaidDate = taskCreateDate
+            Me.invoiceStatus = eInvoiceStatus.WaitingPayment
         ElseIf R("taskID").ToString <> "" AndAlso selectedPayment IsNot Nothing AndAlso Common.ConvertDate(selectedPayment("selectedByUser")).AddHours(3) > now Then
             Me.markPaidDate = selectedPayment("selectedByUser")
             Me.invoiceStatus = eInvoiceStatus.WaitingPayment
@@ -180,6 +189,20 @@ Public Class InvoiceV2
 
     End Sub
 
+    Public Function toCoinCodeAsset() As ExchangeService.Asset
+        Select Case toCoinCode.ToUpper
+            Case "USDC"
+                Return ExchangeService.Asset.USDC
+            Case "USDT"
+                Return ExchangeService.Asset.USDT
+            Case "BTC"
+                Return ExchangeService.Asset.BTC
+            Case "ETH"
+                Return ExchangeService.Asset.ETH
+            Case Else
+                Throw New Exception("Coincode not supported")
+        End Select
+    End Function
     Public Enum eInvoiceStatus As Integer
         None = 0
         Paid = 1
