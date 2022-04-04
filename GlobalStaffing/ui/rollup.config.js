@@ -1,7 +1,7 @@
 import svelte from 'rollup-plugin-svelte';
 import commonjs from '@rollup/plugin-commonjs';
 import resolve from '@rollup/plugin-node-resolve';
-// import livereload from 'rollup-plugin-livereload';
+import livereload from 'rollup-plugin-livereload';
 import { terser } from 'rollup-plugin-terser';
 import sveltePreprocess from 'svelte-preprocess';
 import typescript from '@rollup/plugin-typescript';
@@ -154,80 +154,80 @@ export default [
 			clearScreen: false,
 		},
 	},
-	{
-		input: 'src/iconsViewer.ts',
-		output: {
-			sourcemap: !production,
-			format: 'esm',
-			file: 'iconsViewer/build/bundle.js',
-		},
-		plugins: [
-			svelte({
-				preprocess: sveltePreprocess({
-					sourceMap: false,
-					postcss: true,
-				}), //!production
+	// {
+	// 	input: 'src/iconsViewer.ts',
+	// 	output: {
+	// 		sourcemap: !production,
+	// 		format: 'esm',
+	// 		file: 'iconsViewer/build/bundle.js',
+	// 	},
+	// 	plugins: [
+	// 		svelte({
+	// 			preprocess: sveltePreprocess({
+	// 				sourceMap: false,
+	// 				postcss: true,
+	// 			}), //!production
 
-				compilerOptions: {
-					// enable run-time checks when not in production
-					dev: !production,
-					customElement: false,
-				},
-				onwarn: (warning, handler) => {
-					const { code, frame } = warning;
-					if (code === 'css-unused-selector') return;
+	// 			compilerOptions: {
+	// 				// enable run-time checks when not in production
+	// 				dev: !production,
+	// 				customElement: false,
+	// 			},
+	// 			onwarn: (warning, handler) => {
+	// 				const { code, frame } = warning;
+	// 				if (code === 'css-unused-selector') return;
 
-					handler(warning);
-				},
-			}),
-			postcss({
-				extract: 'bundle.css',
-				sourceMap: false,
-				minimize: production,
-				inject: false,
-				plugins: [
-					production ? autoprefixer() : '',
-					cssnano({
-						preset: [
-							'default',
-							{
-								normalizeWhitespace: production,
-								minifyParams: production,
-								minifySelectors: production,
-								mergeLonghand: production,
-								uniqueSelectors: production,
-								discardComments: {
-									removeAll: production,
-								},
-							},
-						],
-					}),
-				],
-			}),
-			del({
-				targets: ['iconsViewer/build/*.js', 'iconsViewer/build/*.map'],
-				hook: 'buildStart',
-			}),
-			replace({
-				'process.env.ICON_FILES': JSON.stringify(ICON_FILES),
-			}),
-			resolve({
-				browser: true,
-				dedupe: ['svelte'],
-			}),
-			commonjs(),
-			typescript({
-				sourceMap: !production,
-				inlineSources: !production,
-			}),
-			!production && serve(),
-			!production && livereload('iconsViewer'),
-			production && terser(),
-		],
-		watch: {
-			clearScreen: false,
-		},
-	},
+	// 				handler(warning);
+	// 			},
+	// 		}),
+	// 		postcss({
+	// 			extract: 'bundle.css',
+	// 			sourceMap: false,
+	// 			minimize: production,
+	// 			inject: false,
+	// 			plugins: [
+	// 				production ? autoprefixer() : '',
+	// 				cssnano({
+	// 					preset: [
+	// 						'default',
+	// 						{
+	// 							normalizeWhitespace: production,
+	// 							minifyParams: production,
+	// 							minifySelectors: production,
+	// 							mergeLonghand: production,
+	// 							uniqueSelectors: production,
+	// 							discardComments: {
+	// 								removeAll: production,
+	// 							},
+	// 						},
+	// 					],
+	// 				}),
+	// 			],
+	// 		}),
+	// 		del({
+	// 			targets: ['iconsViewer/build/*.js', 'iconsViewer/build/*.map'],
+	// 			hook: 'buildStart',
+	// 		}),
+	// 		replace({
+	// 			'process.env.ICON_FILES': JSON.stringify(ICON_FILES),
+	// 		}),
+	// 		resolve({
+	// 			browser: true,
+	// 			dedupe: ['svelte'],
+	// 		}),
+	// 		commonjs(),
+	// 		typescript({
+	// 			sourceMap: !production,
+	// 			inlineSources: !production,
+	// 		}),
+	// 		!production && serve(),
+	// 		!production && livereload('iconsViewer'),
+	// 		production && terser(),
+	// 	],
+	// 	watch: {
+	// 		clearScreen: false,
+	// 	},
+	// },
 	{
 		input: 'public/css/topCSS.js',
 		output: {
