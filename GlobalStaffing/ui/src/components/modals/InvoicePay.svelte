@@ -87,51 +87,55 @@
 						<h6 class="fs90">Payment window</h6>
 					{/if}
 					<Countdown className="invoiceTimer" countdown={900} circle={false} on:done={() => (expired = true)} />
-					{#if expired}
-						<Button kind="default" text="Refresh" size="sm" onClick={() => location.reload()} />
-					{/if}
 				</div>
 			</div>
 			<div class="d-flex flex-wrap" />
 		</div>
 
-		<Dropdown
-			label="Paying Asset"
-			required
-			placeholder="Select Asset..."
-			bind:selectedValue={$InvoicesInterface.objects.paymentMethod.coinCode}
-			className="mb-3"
-			items={availableAssets}
-			itemsConstructor="text:coinCode,value:coinCode"
-			on:select={() => selectAsset()} />
+		{#if !expired}
+			<Dropdown
+				label="Paying Asset"
+				required
+				placeholder="Select Asset..."
+				bind:selectedValue={$InvoicesInterface.objects.paymentMethod.coinCode}
+				className="mb-3"
+				items={availableAssets}
+				itemsConstructor="text:coinCode,value:coinCode"
+				on:select={() => selectAsset()} />
 
-		{#if $InvoicesInterface.objects.paymentMethod.coinCode}
-			<!-- <ToggleGroup label="Preffered Network" required group="payNetwork" className="mb-3">
-				{#each networks as n}
-					<Toggle
-						text={n['network']}
-						kind="pill"
-						size="sm"
-						checked={network == n['network']}
-						onClick={() => {
-							network = n['network'];
-							generateDeposit();
-						}} />
-				{/each}
-			</ToggleGroup> -->
+			{#if $InvoicesInterface.objects.paymentMethod.coinCode}
+				<!-- <ToggleGroup label="Preffered Network" required group="payNetwork" className="mb-3">
+                    {#each networks as n}
+                        <Toggle
+                            text={n['network']}
+                            kind="pill"
+                            size="sm"
+                            checked={network == n['network']}
+                            onClick={() => {
+                                network = n['network'];
+                                generateDeposit();
+                            }} />
+                    {/each}
+                </ToggleGroup> -->
 
-			<ToggleButton
-				label="Preffered Network"
-				items={networks}
-				className="mb-4"
-				itemsConstructor="text:networkName,value:network,sub:network"
-				preselectItem
-				maxShowItems={2}
-				moreItemsText="Show More Networks"
-				lessItemsText="Show Less Networks"
-				bind:selectedValue={$InvoicesInterface.objects.paymentMethod.network}
-				on:select={generateDeposit}
-				ticket />
+				<ToggleButton
+					label="Preffered Network"
+					items={networks}
+					className="mb-4"
+					itemsConstructor="text:networkName,value:network,sub:network"
+					preselectItem
+					maxShowItems={2}
+					moreItemsText="Show More Networks"
+					lessItemsText="Show Less Networks"
+					bind:selectedValue={$InvoicesInterface.objects.paymentMethod.network}
+					on:select={generateDeposit}
+					ticket />
+			{/if}
+		{:else}
+			<h6>Invoice Expired.</h6>
+			{#if expired}
+				<Button kind="default" text="Refresh" size="sm" onClick={() => location.reload()} />
+			{/if}
 		{/if}
 
 		{#if !expired && $InvoicesInterface.objects.paymentMethod.coinCode != '' && $InvoicesInterface.objects.paymentMethod.network != '' && $InvoicesInterface.objects.depositInfo}

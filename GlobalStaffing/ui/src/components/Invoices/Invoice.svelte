@@ -64,6 +64,18 @@
 			};
 		});
 	};
+
+	const fillExpirationDate = () => {
+		let invoice = $InvoicesInterface.data.workingData['invoices'][0];
+		if (!invoice) return;
+
+		const dueDate = invoice.dueDate;
+		const expirationDate = invoice.expirationDate;
+
+		if (!expirationDate || expirationDate.startsWith('000') || new Date(dueDate).getTime() > new Date(expirationDate).getTime()) {
+			invoice.expirationDate = dueDate;
+		}
+	};
 </script>
 
 <!-- ##################### -->
@@ -118,7 +130,7 @@
 				{#each $InvoicesInterface.data.workingData['invoices'] as invoice}
 					<div class="d-flex gap-3 mb-4">
 						<Input required label={_.GetLabel('Invoice Date')} size="lg" type="date" placeholder="Invoice Date..." bind:value={invoice['invoiceDate']} />
-						<Input required label={_.GetLabel('Due Date')} size="lg" type="date" placeholder="Due Date..." bind:value={invoice['dueDate']} />
+						<Input required label={_.GetLabel('Due Date')} size="lg" type="date" placeholder="Due Date..." bind:value={invoice['dueDate']} onInput={fillExpirationDate} />
 						<Input
 							required
 							label={_.GetLabel('Expiration Date')}

@@ -141,6 +141,9 @@
 								let DD = d.getDate();
 								let YYYY = d.getFullYear();
 								value = `${MM}/${DD}/${YYYY}`;
+
+								let event_input = new Event('input');
+								ref.dispatchEvent(event_input);
 							});
 						},
 					});

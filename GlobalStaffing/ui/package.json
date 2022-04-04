@@ -9,7 +9,7 @@
         "dev": "run-p dev:start",
         "start": "sirv public --single --no-clear --port 5555",
         "check": "svelte-check --tsconfig ./tsconfig.json",
-        "icons:viewer": "sirv iconsViewer --port 5002"
+        "icons:viewer": "sirv iconsViewer --port 5556"
     },
     "devDependencies": {
         "@rollup/plugin-commonjs": "^17.0.0",

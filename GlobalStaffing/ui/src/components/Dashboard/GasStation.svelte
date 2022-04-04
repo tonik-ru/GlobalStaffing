@@ -97,7 +97,7 @@
 				<span class="muted fs80 lh-1">Balance: </span><span class="t-6"> &nbsp; {FormatString.Currency($accountInformation.escrow)}</span>
 			</span>
 			<span class="d-flex">
-				<a href="#" class="btn btn-xxxs round btn-default fr mmt--1" on:click={() => gotoBilling()}>Manage</a>
+				<span class="btn btn-xxxs round btn-default fr mmt--1" on:click={() => gotoBilling()}>Manage</span>
 			</span>
 		</div>
 	</div>
