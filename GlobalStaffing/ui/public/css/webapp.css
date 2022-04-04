@@ -920,7 +920,7 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 .gsContextMenu[data-dropdown].xl > span {height:55px;}
 .ghost .gsContextMenu[data-dropdown] > span {border-color:transparent;}
 html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
-.gsContextMenu[data-dropdown] > span:after {background: #fff;content: "";display: block;height: 96%;position: absolute;right: 1px;top: 1px;width: 26px;z-index: 1; }
+.gsContextMenu[data-dropdown] > span:after {background: #fff;content: "";display: block;height: 95%;position: absolute;right: 2px;top: 1px;width: 26px;z-index: 1; }
 .gsContextMenu[data-dropdown]:before {pointer-events: none; background: none; width: 0; height: 0; z-index: 10; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 3px); }
 .gsContextMenu[data-dropdown]:after { right: 7px; left: auto; z-index:11; width: 16px; height: 16px; top: calc(50% - 8px); }
 .gsContextMenu[data-dropdown] .gs_cmw, .gsContextMenu[data-search] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); position: absolute !important; width: 100%; min-width: 200px; max-height: 300px; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select: none; overflow: hidden !important; }

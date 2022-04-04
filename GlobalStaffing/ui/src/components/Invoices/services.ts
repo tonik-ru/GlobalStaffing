@@ -241,6 +241,7 @@ export class Invoices {
     closeInvoice = () => {
         let _InvoicesInterface = get(InvoicesInterface);
         _InvoicesInterface.states.editInvoice = false;
+        _InvoicesInterface.states.warnEditAwaitPayment = false;
         _InvoicesInterface.states.invoiceID = -1;
         _InvoicesInterface.data.workingData = null;
         _InvoicesInterface.data.initialData = null;

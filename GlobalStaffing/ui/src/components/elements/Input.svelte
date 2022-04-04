@@ -110,13 +110,13 @@
 				import('litepicker').then((res) => {
 					import('litepicker/dist/plugins/mobilefriendly');
 					let litepicker = res.default;
-					let _startDate = null;
+					let _startDate = value;
 					let _today = new Date();
 					let currentYear = _today.getFullYear();
 					let _maxYear = currentYear + maxYear,
 						_minYear = currentYear - 100;
 
-					if (_maxYear < currentYear) {
+					if (!_startDate && _maxYear < currentYear) {
 						_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
 					}
 					new litepicker({

@@ -202,6 +202,7 @@
 														kind="danger"
 														iconSize="xxxs"
 														icon="trash-o"
+														iconClass="text-danger"
 														text="Delete Item"
 														onClick={() => (invoice['items'][i]['status'] = 4)} />
 												{/if}
@@ -225,10 +226,10 @@
 			</div>
 
 			<div class="row">
-				<div class="col-3">
+				<div class="col-12 col-md-5">
 					<TextArea label={_.GetLabel('AddiNts')} multiline bind:value={$InvoicesInterface.data.workingData['invoices'][0]['memo']} />
 				</div>
-				<div class="col-9">
+				<div class="col-12 col-md-7">
 					<span class="fr cr t-6">{_.GetLabel('Total')}: {$itemsTotal}</span>
 					<span class="muted f-i fr cr fs80">Total excluding possible fees.</span>
 					{#if $InvoicesInterface.states.warnEditAwaitPayment}
