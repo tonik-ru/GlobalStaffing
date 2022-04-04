@@ -13,16 +13,18 @@
     <EnableTypeScript>true</EnableTypeScript>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">17.0</VisualStudioVersion>
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
-	  <StartWebBrowser>False</StartWebBrowser>
-	  <SaveNodeJsSettingsInProjectFile>False</SaveNodeJsSettingsInProjectFile>
+    <StartWebBrowser>False</StartWebBrowser>
+    <SaveNodeJsSettingsInProjectFile>False</SaveNodeJsSettingsInProjectFile>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'" />
   <PropertyGroup Condition="'$(Configuration)' == 'Release'" />
   <ItemGroup>
     <Content Include=".gitignore" />
     <Content Include=".prettierrc" />
+    <Content Include="iconsViewer\index.html" />
     <Content Include="package-lock.json" />
     <Content Include="package.json" />
+    <Content Include="src\components\IconsViewer.svelte" />
     <Content Include="src\pages\accounts.svelte" />
     <Content Include="src\pages\index.svelte" />
     <Content Include="src\pages\settings.svelte" />
@@ -540,6 +542,7 @@
     <None Include="src\services\utilities\validate.ts" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="iconsViewer\" />
     <Folder Include="public" />
     <Folder Include="public\build" />
     <Folder Include="public\content" />
@@ -586,6 +589,9 @@
     <Folder Include="src\services" />
     <Folder Include="src\services\misc" />
     <Folder Include="src\services\utilities" />
+  </ItemGroup>
+  <ItemGroup>
+    <TypeScriptCompile Include="src\iconsViewer.ts" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.Common.targets" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <Import Project="$(VSToolsPath)\Node.js Tools\Microsoft.NodejsToolsV2.targets" />
