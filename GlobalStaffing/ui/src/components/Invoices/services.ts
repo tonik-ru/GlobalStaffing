@@ -18,7 +18,8 @@ const InvoicesMethods = {
         missingData: false,
         invoiceID: -1,
         editInvoice : false,
-        warnEditAwaitPayment: false
+        warnEditAwaitPayment: false,
+        invoicePaid : false,
     },
     objects: {
         loadedInvoice: undefined,
@@ -93,6 +94,39 @@ export class Invoices {
 			// });
 		}
     };
+
+    closePayingInvoice = async () => {
+        const _InvoicesInterface = get(InvoicesInterface);
+        _InvoicesInterface.modal.modalOpen = false;
+        _InvoicesInterface.modal.invoice = undefined
+        _InvoicesInterface.modal.payment = undefined
+        _InvoicesInterface.objects.paymentMethods = []
+        _InvoicesInterface.objects.paymentMethod = {coinCode: undefined,network: undefined}
+        _InvoicesInterface.objects.depositInfo = undefined,
+
+        multiUpdateStore.store = InvoicesInterface;
+        multiUpdateStore.set = [
+            {object: "modal", value:_InvoicesInterface.modal},
+            {object: "objects", value:_InvoicesInterface.objects}
+        ];
+        multiUpdateStore.update();
+
+    }
+
+    checkPaidStatus = async (publicID) => {
+        const response = await fetch.POSTJSON("transactionsGetInvoices", {publicID});
+        if (response.ok) {
+            let res = await response.json();
+            let invoice = res.invoices[0];
+            if (invoice.invoiceStatus == 2) {
+                updateStore.store = InvoicesInterface;
+                updateStore.object = "states";
+                updateStore.key = "invoicePaid"
+                updateStore.value = true;
+                updateStore.update();
+            }
+        }
+    }
     
     sendSelectedPaymentMethod = async () => {
         const _InvoicesInterface = get(InvoicesInterface);

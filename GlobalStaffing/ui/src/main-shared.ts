@@ -125,7 +125,7 @@ export const handleInit = async () => {
 	if (document.visibilityState) {
 		document.addEventListener('visibilitychange', handleVisibilityChange, false);
 	}
-	function handleVisibilityChange() {
+    function handleVisibilityChange() {
 		if (document.visibilityState == "visible") {
 			getSessionSettings();
 			startSessionUpdate();

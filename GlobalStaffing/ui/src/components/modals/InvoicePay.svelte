@@ -1,10 +1,9 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Dropdown, ToggleGroup, SvgIcon, Toggle, Label, Modal, Countdown, Button, ToggleButton } from '../../services/elements';
+	import { Dropdown, SvgIcon, Label, Modal, Countdown, Button, ToggleButton } from '../../services/elements';
 	import { FormatString } from './../../services/utilities/format';
 	import QR from './../Invoices/QR.svelte';
-	import { createEventDispatcher } from 'svelte';
-	import fetch from '../../services/utilities/fetch';
+	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { InvoicesInterface } from '../Invoices/services';
 
 	export let open = false;
@@ -14,14 +13,12 @@
 	export let coreInvoices = undefined;
 	export let availableAssets = undefined;
 
+	const dispatch = createEventDispatcher();
 	let networks = [];
 	let expired = false;
-	// console.log(data);
 
 	if (invoice.length > 0) {
 		title = 'Pay Invoice #' + invoice[0]['id'];
-		// invoice = data['invoice'];
-		// availableAssets = data['payment'];
 	}
 
 	const selectAsset = () => {
@@ -53,7 +50,41 @@
 		}
 	};
 
-	const dispatch = createEventDispatcher();
+	let checkPaidStatusInterval;
+	onMount(async () => {
+		let invoice = $InvoicesInterface.objects.loadedInvoice.invoices[0];
+		let publicID = invoice.publicURL;
+		if (publicID) {
+			checkPaidStatusInterval = setInterval(async () => {
+				if (invoice.invoiceStatus != 2) {
+					await coreInvoices.checkPaidStatus(publicID);
+				} else {
+					clearInterval(checkPaidStatusInterval);
+				}
+			}, 120000); // 2 minutes interval
+		}
+
+		if (document.visibilityState) {
+			document.addEventListener('visibilitychange', handleVisibilityChange, false);
+		}
+	});
+
+	const handleVisibilityChange = async () => {
+		let invoice = $InvoicesInterface.objects.loadedInvoice.invoices[0];
+		if (document.visibilityState == 'visible') {
+			let publicID = invoice.publicURL;
+			if (publicID && $InvoicesInterface.objects.depositInfo && invoice.invoiceStatus != 2) {
+				await coreInvoices.checkPaidStatus(publicID);
+			} else if (invoice.invoiceStatus == 2) {
+				document.removeEventListener('visibilitychange', handleVisibilityChange);
+			}
+		}
+	};
+
+	onDestroy(() => {
+		clearInterval(checkPaidStatusInterval);
+		document.removeEventListener('visibilitychange', handleVisibilityChange);
+	});
 </script>
 
 {#if open}
@@ -75,7 +106,16 @@
 					<SvgIcon icon="/app/bill-animated" size="xl" />
 					<div>
 						<h5>{title}</h5>
-						<h6><span class="t-4">Invoice From:</span> {invoice[0].toCustomer.company}</h6>
+						<h6>
+							<span class="t-4">Invoice From: </span>
+							{#if invoice[0].toCustomer.company}
+								{invoice[0].toCustomer.company}
+							{:else if invoice[0].toCustomer.name}
+								{invoice[0].toCustomer.name}
+							{:else}
+								{invoice[0].toCustomer.email}
+							{/if}
+						</h6>
 						<h6><span class="t-4">Invoice Total:</span> {FormatString.Currency(invoice[0].totalValue)}</h6>
 					</div>
 				</div>
@@ -86,13 +126,19 @@
 					{:else}
 						<h6 class="fs90">Payment window</h6>
 					{/if}
-					<Countdown className="invoiceTimer" countdown={900} circle={false} on:done={() => (expired = true)} />
+					<Countdown
+						className="invoiceTimer"
+						countdown={900}
+						circle={false}
+						on:done={() => {
+							expired = true;
+						}} />
 				</div>
 			</div>
 			<div class="d-flex flex-wrap" />
 		</div>
 
-		{#if !expired}
+		{#if !expired && !$InvoicesInterface.states.invoicePaid}
 			<Dropdown
 				label="Paying Asset"
 				required
@@ -104,20 +150,6 @@
 				on:select={() => selectAsset()} />
 
 			{#if $InvoicesInterface.objects.paymentMethod.coinCode}
-				<!-- <ToggleGroup label="Preffered Network" required group="payNetwork" className="mb-3">
-                    {#each networks as n}
-                        <Toggle
-                            text={n['network']}
-                            kind="pill"
-                            size="sm"
-                            checked={network == n['network']}
-                            onClick={() => {
-                                network = n['network'];
-                                generateDeposit();
-                            }} />
-                    {/each}
-                </ToggleGroup> -->
-
 				<ToggleButton
 					label="Preffered Network"
 					items={networks}
@@ -132,10 +164,23 @@
 					ticket />
 			{/if}
 		{:else}
-			<h6>Invoice Expired.</h6>
-			{#if expired}
-				<Button kind="default" text="Refresh" size="sm" onClick={() => location.reload()} />
-			{/if}
+			<div class="d-flex flex-column align-items-center text-center">
+				{#if $InvoicesInterface.states.invoicePaid}
+					<SvgIcon icon="animated-success" className="mb-3" size={75} />
+					<h5>Invoice Paid Successfully</h5>
+				{:else}
+					<h6>Invoice Expired</h6>
+					<p>Payment window expired. Please refresh the invoice if you would like to make a payment now.</p>
+					<Button
+						kind="primary round"
+						text="Refresh"
+						size="lg"
+						onClick={async () => {
+							await coreInvoices.closePayingInvoice();
+							await coreInvoices.payInvoice();
+						}} />
+				{/if}
+			</div>
 		{/if}
 
 		{#if !expired && $InvoicesInterface.objects.paymentMethod.coinCode != '' && $InvoicesInterface.objects.paymentMethod.network != '' && $InvoicesInterface.objects.depositInfo}
