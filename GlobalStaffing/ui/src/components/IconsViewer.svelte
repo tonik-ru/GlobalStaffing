@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LOCAL_DOMAIN } from '../services/utilities/urls';
+	import { CUSTOM_DOMAIN } from '../services/utilities/urls';
 	const iconFiles = process.env.ICON_FILES;
 
 	function handleMouseOver(event) {
@@ -31,15 +31,15 @@
 
 <div class="content">
 	<div class="desc">
-		<h1>Beautiful our site icons</h1>
-		<p class="lead">You can find icon and click it to copy path to clipboard.</p>
+		<h1>BBA Icons Package</h1>
+		<p class="lead">Click on icons to copy path and name for use in BBA's "SvgIcon" components.</p>
 	</div>
 	<div class="icon-list">
 		<div class="icon-results">
 			{#each iconFiles as iconFile}
 				<!-- svelte-ignore a11y-mouse-events-have-key-events -->
 				<span class="icon-results__cell" on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave}>
-					<img src={`${LOCAL_DOMAIN}/ui/${iconFile}`} alt={`${iconFile.replace('public/content/icons/', '')}`} />
+					<img src={`${CUSTOM_DOMAIN}/ui/${iconFile}`} alt={`${iconFile.replace('public/content/icons/', '')}`} />
 				</span>
 			{/each}
 		</div>
