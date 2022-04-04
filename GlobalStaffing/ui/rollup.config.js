@@ -12,10 +12,8 @@ import postcss from 'rollup-plugin-postcss';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
 import replace from '@rollup/plugin-replace';
-import fg from 'fast-glob';
 
 const production = !process.env.ROLLUP_WATCH;
-const ICON_FILES = !production ? fg.sync(['public/content/icons/**/*.svg']) : undefined;
 
 function serve() {
 	let server;
@@ -219,79 +217,3 @@ export default [
 		],
 	},
 ];
-
-const iconsViewer = {
-	input: 'src/iconsViewer.ts',
-	output: {
-		sourcemap: !production,
-		format: 'esm',
-		file: 'iconsViewer/build/bundlesads.js',
-	},
-	plugins: [
-		svelte({
-			preprocess: sveltePreprocess({
-				sourceMap: false,
-				postcss: true,
-			}), //!production
-
-			compilerOptions: {
-				// enable run-time checks when not in production
-				dev: !production,
-				customElement: false,
-			},
-			onwarn: (warning, handler) => {
-				const { code, frame } = warning;
-				if (code === 'css-unused-selector') return;
-
-				handler(warning);
-			},
-		}),
-		postcss({
-			extract: 'bundle.css',
-			sourceMap: false,
-			minimize: production,
-			inject: false,
-			plugins: [
-				production ? autoprefixer() : '',
-				cssnano({
-					preset: [
-						'default',
-						{
-							normalizeWhitespace: production,
-							minifyParams: production,
-							minifySelectors: production,
-							mergeLonghand: production,
-							uniqueSelectors: production,
-							discardComments: {
-								removeAll: production,
-							},
-						},
-					],
-				}),
-			],
-		}),
-		del({
-			targets: ['iconsViewer/build/*.js', 'iconsViewer/build/*.map'],
-			hook: 'buildStart',
-		}),
-		replace({
-			'process.env.ICON_FILES': JSON.stringify(ICON_FILES),
-		}),
-		resolve({
-			browser: true,
-			dedupe: ['svelte'],
-		}),
-		commonjs(),
-		typescript({
-			sourceMap: !production,
-			inlineSources: !production,
-		}),
-		!production && serve(),
-		!production && livereload('iconsViewer'),
-		production && terser(),
-	],
-	watch: {
-		clearScreen: false,
-	},
-};
-export { iconsViewer };

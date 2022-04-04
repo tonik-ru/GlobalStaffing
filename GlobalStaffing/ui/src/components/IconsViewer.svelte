@@ -7,7 +7,7 @@
 		event.currentTarget.classList.add('mouseOver');
 	}
 
-	function handleMouseOut(event) {
+	function handleMouseLeave(event) {
 		event.currentTarget.classList.remove('mouseOver');
 		event.currentTarget.classList.add('mouseOff');
 	}
@@ -37,8 +37,9 @@
 	<div class="icon-list">
 		<div class="icon-results">
 			{#each iconFiles as iconFile}
-				<span class="icon-results__cell" on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseout={handleMouseOut}>
-					<img src={`${LOCAL_DOMAIN}/ui/${iconFile}`} />
+				<!-- svelte-ignore a11y-mouse-events-have-key-events -->
+				<span class="icon-results__cell" on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave}>
+					<img src={`${LOCAL_DOMAIN}/ui/${iconFile}`} alt={`${iconFile.replace('public/content/icons/', '')}`} />
 				</span>
 			{/each}
 		</div>
