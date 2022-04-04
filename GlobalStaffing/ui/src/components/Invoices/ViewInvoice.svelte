@@ -55,13 +55,6 @@
 				<span class="invoiceStatus t-6 fr cr clearfix mz8 mb-2 mb-lg-0">
 					<InvoiceStatus status={invoice.invoices[0].invoiceStatus} />
 				</span>
-				{#if invoice.invoices[0].invoiceStatus != 2 && invoice.invoices[0].toWalletAddress}
-					<Label text="Payment Address" className="mt-3 mb-1" />
-					<WalletAddress address={invoice.invoices[0].toWalletAddress} />
-					<span class="nowrap d-flex flex-row gap-1 mt-1">
-						<span class="fs90">Asset:</span><SvgIcon size={18} coinCode={invoice.invoices[0].toCoinCode} />
-						<span class="text-muted fs90">({invoice.invoices[0].toNetwork})</span></span>
-				{/if}
 			</div>
 		</div>
 
