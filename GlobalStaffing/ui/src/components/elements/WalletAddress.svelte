@@ -98,6 +98,8 @@
 	@media (min-width: 992px) {
 		.bbWA {
 			position: relative;
+			margin-left: -6px;
+			margin-right: -6px;
 		}
 		.bbWA > div {
 			transition: all 0.2s ease;
@@ -106,7 +108,6 @@
 			position: relative;
 			width: 100%;
 			top: 0;
-			left: -6px;
 			border-radius: 25px;
 		}
 		.bbWA:hover > div,

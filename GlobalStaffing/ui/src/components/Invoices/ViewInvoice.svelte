@@ -1,26 +1,20 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import fetch from '../../services/utilities/fetch';
-	import { Label, Button } from '../../services/elements';
+	import { Label, Button, WalletAddress, SvgIcon } from '../../services/elements';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import { Invoices, InvoicesInterface } from './services';
 	import { onMount } from 'svelte';
 	import { accountInformation, availableAssets } from '../../services/utilities/stores';
-	import { ModalCreate } from '../modals/modalHandler';
 	import InvoicePay from '../modals/InvoicePay.svelte';
 
 	let coreInvoices = new Invoices();
-	let modal = new ModalCreate();
 	let url = window.location.search;
 	if (url) {
 		url = url.split('url=')[1].split('id=')[0];
 	}
 
 	let invoice;
-	let modalComponent;
-	let modalOpen;
-	let passData;
 
 	onMount(async () => {
 		invoice = await coreInvoices.loadInvoiceByPublicID(url);
@@ -55,9 +49,20 @@
 
 <div class="container page_main clearfix">
 	{#if invoice}
-		<div class="d-flex d-md-table w100 mb-3 flex-column-reverse align-items-center">
+		<div class="d-flex mb-3 flex-column flex-md-row align-items-center justify-content-between">
 			<h5 class="t-6 fl cl">Invoice #{invoice.invoices[0].id}</h5>
-			<span class="invoiceStatus t-6 fr cr clearfix mz8 mb-2 mb-lg-0"><InvoiceStatus status={invoice.invoices[0].invoiceStatus} /></span>
+			<div class="d-flex flex-column align-items-center align-items-md-end">
+				<span class="invoiceStatus t-6 fr cr clearfix mz8 mb-2 mb-lg-0">
+					<InvoiceStatus status={invoice.invoices[0].invoiceStatus} />
+				</span>
+				{#if invoice.invoices[0].invoiceStatus != 2 && invoice.invoices[0].toWalletAddress}
+					<Label text="Payment Address" className="mt-3 mb-1" />
+					<WalletAddress address={invoice.invoices[0].toWalletAddress} />
+					<span class="nowrap d-flex flex-row gap-1 mt-1">
+						<span class="fs90">Asset:</span><SvgIcon size={18} coinCode={invoice.invoices[0].toCoinCode} />
+						<span class="text-muted fs90">({invoice.invoices[0].toNetwork})</span></span>
+				{/if}
+			</div>
 		</div>
 
 		<div class="w100 d-flex gap-5 justify-content-between mb-4">
