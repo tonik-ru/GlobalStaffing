@@ -21,10 +21,15 @@ const InvoicesMethods = {
         warnEditAwaitPayment: false
     },
     objects: {
-        loadedInvoice : undefined,
+        loadedInvoice: undefined,
         outgoingInvoices : [],
         incomingInvoices: [],
         paymentMethods: [],
+        paymentMethod: {
+            coinCode: undefined,
+            network: undefined
+        },
+        depositInfo: undefined,
         modal : undefined
     },
     data: {
@@ -87,7 +92,19 @@ export class Invoices {
 			// 	passData = { invoice: invoice.invoices[0], payment: response };
 			// });
 		}
-	};
+    };
+    
+    sendSelectedPaymentMethod = async () => {
+        const _InvoicesInterface = get(InvoicesInterface);
+
+        let passObj = {
+            publicID: _InvoicesInterface.objects.loadedInvoice.invoices[0].publicURL,
+            coinCode: _InvoicesInterface.objects.paymentMethod.coinCode,
+            network: _InvoicesInterface.objects.paymentMethod.network,
+            walletAddress: _InvoicesInterface.objects.depositInfo['depositAddress']
+        }
+        const response = await fetch.POSTJSON('SaveSelectedInvoicePayment', passObj );
+    }
 
     loadInvoices = async () => {
         const _InvoicesInterface = get(InvoicesInterface);

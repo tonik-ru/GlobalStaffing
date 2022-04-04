@@ -165,7 +165,7 @@
 {/if} -->
 
 {#if $InvoicesInterface.modal.modalOpen && $InvoicesInterface.modal.invoice}
-	<InvoicePay bind:open={$InvoicesInterface.modal.modalOpen} invoice={$InvoicesInterface.modal.invoice} availableAssets={$InvoicesInterface.modal.payment} />
+	<InvoicePay bind:open={$InvoicesInterface.modal.modalOpen} invoice={$InvoicesInterface.modal.invoice} availableAssets={$InvoicesInterface.modal.payment} {coreInvoices} />
 {/if}
 
 <!-- data={passData}

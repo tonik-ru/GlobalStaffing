@@ -5,18 +5,16 @@
 	import QR from './../Invoices/QR.svelte';
 	import { createEventDispatcher } from 'svelte';
 	import fetch from '../../services/utilities/fetch';
+	import { InvoicesInterface } from '../Invoices/services';
 
 	export let open = false;
 	export let title = 'Pay Invoice';
 	export let text = '';
 	export let invoice = [];
+	export let coreInvoices = undefined;
 	export let availableAssets = undefined;
 
-	let asset;
-	// let availableAssets;
 	let networks = [];
-	let network;
-	let depositInfo;
 	let expired = false;
 	// console.log(data);
 
@@ -27,8 +25,9 @@
 	}
 
 	const selectAsset = () => {
-		network = '';
-		depositInfo = undefined;
+		let asset = $InvoicesInterface.objects.paymentMethod.coinCode;
+		$InvoicesInterface.objects.depositInfo = undefined;
+		$InvoicesInterface.objects.paymentMethod.network = '';
 		for (let a of availableAssets) {
 			if (asset == a.coinCode) {
 				networks = a.currencies;
@@ -37,12 +36,15 @@
 		}
 	};
 
-	const generateDeposit = () => {
+	const generateDeposit = async () => {
+		let asset = $InvoicesInterface.objects.paymentMethod.coinCode;
+		let network = $InvoicesInterface.objects.paymentMethod.network;
 		for (let a of availableAssets) {
 			if (asset == a.coinCode) {
 				for (let n of a.currencies) {
 					if (n.network == network) {
-						depositInfo = n;
+						$InvoicesInterface.objects.depositInfo = n;
+						await coreInvoices.sendSelectedPaymentMethod();
 						break;
 					}
 				}
@@ -50,17 +52,6 @@
 			}
 		}
 	};
-
-	// const markPaid = async () => {
-	// 	if (depositInfo && depositInfo['depositAddress']) {
-	// 		const response = await fetch.POSTJSON('SaveSelectedInvoicePayment', { publicID: invoice.publicURL, coinCode: asset, network: network, walletAddress: depositInfo['depositAddress'] });
-	// 		if (response.ok) {
-	// 			location.reload();
-	// 		}
-	// 	} else {
-	// 		alert('Please select the asset you want to pay with.');
-	// 	}
-	// };
 
 	const dispatch = createEventDispatcher();
 </script>
@@ -108,13 +99,13 @@
 			label="Paying Asset"
 			required
 			placeholder="Select Asset..."
-			bind:selectedValue={asset}
+			bind:selectedValue={$InvoicesInterface.objects.paymentMethod.coinCode}
 			className="mb-3"
 			items={availableAssets}
 			itemsConstructor="text:coinCode,value:coinCode"
 			on:select={() => selectAsset()} />
 
-		{#if asset}
+		{#if $InvoicesInterface.objects.paymentMethod.coinCode}
 			<!-- <ToggleGroup label="Preffered Network" required group="payNetwork" className="mb-3">
 				{#each networks as n}
 					<Toggle
@@ -138,35 +129,37 @@
 				maxShowItems={2}
 				moreItemsText="Show More Networks"
 				lessItemsText="Show Less Networks"
-				bind:selectedValue={network}
+				bind:selectedValue={$InvoicesInterface.objects.paymentMethod.network}
 				on:select={generateDeposit}
 				ticket />
 		{/if}
 
-		{#if !expired && asset != '' && network != '' && depositInfo}
+		{#if !expired && $InvoicesInterface.objects.paymentMethod.coinCode != '' && $InvoicesInterface.objects.paymentMethod.network != '' && $InvoicesInterface.objects.depositInfo}
 			<Label text="Payment Amount" />
 			<h2 class="d-flex align-items-center gap-2 mb-3">
-				{depositInfo.amountFormatted}<span class="muted fs50 ns pa">{asset}</span>
-				<Button icon="clipboard" size="sm" kind="default" clipboard={depositInfo.amountFormatted} />
+				{$InvoicesInterface.objects.depositInfo.amountFormatted}<span class="muted fs50 ns pa">{$InvoicesInterface.objects.paymentMethod.coinCode}</span>
+				<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo.amountFormatted} />
 			</h2>
 			<Label text="Payment Address" />
 			<div class="d-flex gap-2 align-items-center mb-3 mt-3">
 				<!-- <QR size="80" value="{depositInfo["depositAddress"]}?amount={depositInfo.amountFormatted}" title="Payment Address" text="Asset: <b>{depositInfo["coinCode"]}</b><br><div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {depositInfo["coinCode"]} to this wallet address!</div>"/> -->
 				<QR
 					size="90"
-					value={depositInfo['depositAddress']}
+					value={$InvoicesInterface.objects.depositInfo['depositAddress']}
 					title="Payment Address"
-					text="Asset: <b>{depositInfo['coinCode']}</b><br>Network: <b>{depositInfo['network']}</b></b><br>
-                        <div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {depositInfo['coinCode']} ({depositInfo['network']} network) to this wallet address!</div>" />
+					text="Asset: <b>{$InvoicesInterface.objects.depositInfo['coinCode']}</b><br>Network: <b>{$InvoicesInterface.objects.depositInfo['network']}</b></b><br>
+                        <div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {$InvoicesInterface.objects.depositInfo['coinCode']} ({$InvoicesInterface.objects.depositInfo[
+						'network'
+					]} network) to this wallet address!</div>" />
 				<div class="d-flex gap-2 align-items-center">
-					<span class="walletAddress t-6 fs100 nowrap lh-1">{depositInfo['depositAddress']}</span>
-					<Button icon="clipboard" size="sm" kind="default" clipboard={depositInfo['depositAddress']} />
+					<span class="walletAddress t-6 fs100 nowrap lh-1">{$InvoicesInterface.objects.depositInfo['depositAddress']}</span>
+					<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo['depositAddress']} />
 				</div>
 			</div>
 			<span class="db fs90 text-center alert alert-warning p5 b-r">
-				<b>Transfer exact amount ({depositInfo.amountFormatted}), otherwise transfer might get lost!</b>
+				<b>Transfer exact amount ({$InvoicesInterface.objects.depositInfo.amountFormatted}), otherwise transfer might get lost!</b>
 				<br />
-				Only transfer <b>{depositInfo['coinCode']}</b> using <b>{depositInfo['network']}</b> network to the address generated above!
+				Only transfer <b>{$InvoicesInterface.objects.depositInfo['coinCode']}</b> using <b>{$InvoicesInterface.objects.depositInfo['network']}</b> network to the address generated above!
 				<br /><br />
 				After payment is made, you can close this window.
 			</span>
