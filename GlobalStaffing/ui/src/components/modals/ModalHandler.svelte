@@ -39,11 +39,11 @@
 
 	const dispatch = createEventDispatcher();
 
+	let propKind;
 	const importModule = async (type) => {
 		console.log('run type select');
 		component = undefined;
 		type = type.toLowerCase();
-
 		switch (type) {
 			case 'modal':
 				component = Modal;
@@ -66,6 +66,7 @@
 				break;
 			default:
 				component = Modal;
+				propKind = type; // send kind to modal component in case of no specific component case is called
 				break;
 		}
 	};
@@ -98,6 +99,7 @@
 		title={title ? title : undefined}
 		text={text ? text : undefined}
 		caller="mh-i"
+		kind={propKind ? propKind : undefined}
 		{...$$restProps}
 		on:submit={() => dispatch('submit')}
 		on:clickclose={() => {
@@ -120,10 +122,12 @@
 		text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
 		actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
 		caller="mh-c"
+		kind={propKind ? propKind : undefined}
 		{...$modalHandler.modalProps}
 		{...$$restProps}
 		on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
 		on:close={() => handleClose('close')}
+		on:submit={$modalHandler.modalOnSubmit ? $modalHandler.modalOnSubmit : undefined}
 		on:submit={() => dispatch('submit')}
 		on:clickclose={() => handleClose('clickclose')}
 		on:close={() => dispatch('close')} />

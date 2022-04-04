@@ -277,13 +277,17 @@
 	.bbTB_b {
 		padding: 12px;
 		font-size: 13px;
-		font-weight: 600;
+		font-weight: 400;
 		border-radius: var(--border-radius);
 		background: var(--bg-white);
-		border: 1px solid var(--border-color);
 		color: var(--text-color);
 		height: 40px;
 	}
+
+	.bbTB_w:not(.nav) .bbTB_b {
+		border: 1px solid var(--border-color);
+	}
+
 	.bbTB_b.sm {
 		height: 28px;
 		padding: 6px 10px;
@@ -297,9 +301,13 @@
 		background: var(--bg-default);
 	}
 	.bbTB_b.active {
-		background: var(--bg-primary);
-		border: 1px solid var(--bg-primary);
 		color: var(--bg-primary-text);
+	}
+	.bbTB_w:not(.nav) .bbTB_b.active {
+		background: rgba(var(--bg-primary-rgb), 0.1);
+		border: 1px solid var(--bg-primary);
+		outline: 2px solid var(--bg-primary);
+		outline-offset: -2px;
 	}
 
 	/* TICKET MODE */

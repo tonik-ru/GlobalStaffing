@@ -1,144 +1,133 @@
 <script>
-    import { createEventDispatcher, onDestroy } from 'svelte';
-    import { tweened } from 'svelte/motion';
-    import { linear as easing } from 'svelte/easing';
-    import { fly } from 'svelte/transition';
+	import { createEventDispatcher, onDestroy } from 'svelte';
+	import { tweened } from 'svelte/motion';
+	import { linear as easing } from 'svelte/easing';
+	import { fly } from 'svelte/transition';
 
-    const dispatch = createEventDispatcher();
+	const dispatch = createEventDispatcher();
 
-    export let countdown = 60;
-    export let className = "";
-    export let componentClass = "";
-    export let circle=true;
+	export let countdown = 60;
+	export let className = '';
+	export let componentClass = '';
+	export let circle = true;
 
-    let now = Date.now();
-    let end = now + countdown * 1000;
+	let now = Date.now();
+	let end = now + countdown * 1000;
 
-    $: count = Math.round((end - now) / 1000);
-    $: h = Math.floor(count / 3600);
-    $: m = Math.floor((count - h * 3600) / 60);
-    $: s = count - h * 3600 - m * 60;
+	$: count = Math.round((end - now) / 1000);
+	$: h = Math.floor(count / 3600);
+	$: m = Math.floor((count - h * 3600) / 60);
+	$: s = count - h * 3600 - m * 60;
 
-    function updateTimer() {
-        now = Date.now();
-    }
+	function updateTimer() {
+		now = Date.now();
+	}
 
-    let interval = setInterval(updateTimer, 1000);
-    $: if (count === 0) {
-        clearInterval(interval);
-        dispatch("done");
-    }
+	let interval = setInterval(updateTimer, 1000);
+	$: if (count === 0) {
+		clearInterval(interval);
+		dispatch('done');
+	}
 
-    let isPaused;
-    let isResetting;
-    const duration = 1000;
+	let isPaused;
+	let isResetting;
+	const duration = 1000;
 
-    let offset = tweened(1, { duration, easing });
-    let rotation = tweened(360, { duration, easing });
+	let offset = tweened(1, { duration, easing });
+	let rotation = tweened(360, { duration, easing });
 
-    $: offset.set(Math.max(count - 1, 0) / countdown);
-    $: rotation.set((Math.max(count - 1, 0) / countdown) * 360);
+	$: offset.set(Math.max(count - 1, 0) / countdown);
+	$: rotation.set((Math.max(count - 1, 0) / countdown) * 360);
 
-    //   function handleNew() {
-    //     clearInterval(interval);
-    //     dispatch('new');
-    //   }
-    //   function handleStart() {
-    //     now = Date.now();
-    //     end = now + count * 1000;
-    //     interval = setInterval(updateTimer, 1000);
-    //     offset.set(Math.max(count - 1, 0) / countdown);
-    //     rotation.set((Math.max(count - 1, 0) / countdown) * 360);
-    //     isPaused = false;
-    //   }
+	//   function handleNew() {
+	//     clearInterval(interval);
+	//     dispatch('new');
+	//   }
+	//   function handleStart() {
+	//     now = Date.now();
+	//     end = now + count * 1000;
+	//     interval = setInterval(updateTimer, 1000);
+	//     offset.set(Math.max(count - 1, 0) / countdown);
+	//     rotation.set((Math.max(count - 1, 0) / countdown) * 360);
+	//     isPaused = false;
+	//   }
 
-    //   function handlePause() {
-    //     offset.set(count / countdown);
-    //     rotation.set((count / countdown) * 360);
-    //     clearInterval(interval);
-    //     isPaused = true;
-    //   }
+	//   function handlePause() {
+	//     offset.set(count / countdown);
+	//     rotation.set((count / countdown) * 360);
+	//     clearInterval(interval);
+	//     isPaused = true;
+	//   }
 
-    //   function handleReset() {
-    //     clearInterval(interval);
-    //     isResetting = true;
-    //     isPaused = false;
-    //     Promise.all([offset.set(1), rotation.set(360)]).then(() => {
-    //       isResetting = false;
-    //       now = Date.now();
-    //       end = now + countdown * 1000;
-    //       interval = setInterval(updateTimer, 1000);
-    //     });
-    //   }
+	//   function handleReset() {
+	//     clearInterval(interval);
+	//     isResetting = true;
+	//     isPaused = false;
+	//     Promise.all([offset.set(1), rotation.set(360)]).then(() => {
+	//       isResetting = false;
+	//       now = Date.now();
+	//       end = now + countdown * 1000;
+	//       interval = setInterval(updateTimer, 1000);
+	//     });
+	//   }
 
-    function padValue(value, length = 2, char = '0') {
-        const { length: currentLength } = value.toString();
-        if (currentLength >= length) return value.toString();
-        return `${char.repeat(length - currentLength)}${value}`;
-    }
+	function padValue(value, length = 2, char = '0') {
+		const { length: currentLength } = value.toString();
+		if (currentLength >= length) return value.toString();
+		return `${char.repeat(length - currentLength)}${value}`;
+	}
 
-    onDestroy(() => {
-        clearInterval(interval);
-    });
+	onDestroy(() => {
+		clearInterval(interval);
+	});
 </script>
 
-<main class="{className} {circle ? "circle" : ""}">
-    {#if circle}
-        <svg in:fly={{ y: -5 }} viewBox="-50 -50 100 100" width="{circle ? 250 : 300}" height="{circle ? 250 : 80}" class="{componentClass}">
-            <title>Remaining: {count}</title>
-            {#if circle}
-                <g fill="none" stroke="currentColor" stroke-width="2">
-                    <circle stroke="currentColor" r="46" />
-                    <path
-                        stroke="hsl(208, 100%, 50%)"
-                        d="M 0 -46 a 46 46 0 0 0 0 92 46 46 0 0 0 0 -92"
-                        pathLength="1"
-                        stroke-dasharray="1"
-                        stroke-dashoffset={$offset}
-                    />
-                </g>
-                <g fill="hsl(208, 100%, 50%)" stroke="none">
-                    <g transform="rotate({$rotation})">
-                        <g transform="translate(0 -46)">
-                            <circle r="4" />
-                        </g>
-                    </g>
-                </g>
-            {/if}
-            
+<main class="{className} {circle ? 'circle' : ''}">
+	{#if circle}
+		<svg in:fly={{ y: -5 }} viewBox="-50 -50 100 100" width={circle ? 250 : 300} height={circle ? 250 : 80} class={componentClass}>
+			<title>Remaining: {count}</title>
+			{#if circle}
+				<g fill="none" stroke="currentColor" stroke-width="2">
+					<circle stroke="currentColor" r="46" />
+					<path stroke="hsl(208, 100%, 50%)" d="M 0 -46 a 46 46 0 0 0 0 92 46 46 0 0 0 0 -92" pathLength="1" stroke-dasharray="1" stroke-dashoffset={$offset} />
+				</g>
+				<g fill="hsl(208, 100%, 50%)" stroke="none">
+					<g transform="rotate({$rotation})">
+						<g transform="translate(0 -46)">
+							<circle r="4" />
+						</g>
+					</g>
+				</g>
+			{/if}
 
-            <g
-            fill="currentColor"
-            text-anchor="middle"
-            dominant-baseline="baseline"
-            font-size="{circle ? 13 : 80}"
-            >
-            <text x="-3" y="{circle ? 6.5 : 10}">
-                {#each Object.entries({ h, m, s }) as [key, value], i}
-                {#if countdown >= 60 ** (2 - i)}
-                    <tspan dx="3" font-weight="bold">{padValue(value)}</tspan><tspan
-                    dx="0.5"
-                    font-size="{circle ? 7 : 50}">{key}</tspan
-                    >
-                {/if}
-                {/each}
-            </text>
-            </g>
-        </svg>
-  {/if}
+			<g fill="currentColor" text-anchor="middle" dominant-baseline="baseline" font-size={circle ? 13 : 80}>
+				<text x="-3" y={circle ? 6.5 : 10}>
+					{#each Object.entries({ h, m, s }) as [key, value], i}
+						{#if countdown >= 60 ** (2 - i)}
+							<tspan dx="3" font-weight="bold">{padValue(value)}</tspan><tspan dx="0.5" font-size={circle ? 7 : 50}>{key}</tspan>
+						{/if}
+					{/each}
+				</text>
+			</g>
+		</svg>
+	{/if}
 
-{#if !circle}
-  <div class="countDownTimer d-flex gap-0 align-items-end h4">
-      {#each Object.entries({ h, m, s }) as [key, value], i}
-          {#if countdown >= 60 ** (2 - i)}
-              <span class="fs120 t-8" style="line-height:1em">{padValue(value)}</span>
-              <span class="fs80 t-4" style="line-height:1em; margin-right:1px; position:relative; bottom:1.5px;">{key}</span>
-          {/if}
-      {/each}
-  </div>
-{/if}
+	{#if !circle}
+		<div class="countDownTimer d-flex gap-0 align-items-end h4">
+			{#if count > 0}
+				{#each Object.entries({ h, m, s }) as [key, value], i}
+					{#if countdown >= 60 ** (2 - i)}
+						<span class="fs120 t-8" style="line-height:1em">{padValue(value)}</span>
+						<span class="fs80 t-4" style="line-height:1em; margin-right:1px; position:relative; bottom:1.5px;">{key}</span>
+					{/if}
+				{/each}
+			{:else}
+				EXPIRED
+			{/if}
+		</div>
+	{/if}
 
-  <!-- <div in:fly={{ y: -10, delay: 120 }}>
+	<!-- <div in:fly={{ y: -10, delay: 120 }}>
     <button on:click={handleNew}>New timer</button>
 
     {#if isPaused}
@@ -179,30 +168,29 @@
 </main>
 
 <style>
-  main.circle {
-    padding: 0rem 1rem;
-  }
+	main.circle {
+		padding: 0rem 1rem;
+	}
 
-  main > svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-  }
+	main > svg {
+		width: 100%;
+		height: auto;
+		display: block;
+		margin: 0 auto;
+	}
 
-  div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+	div {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
 
-  @supports (display: grid) {
-    div {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      justify-content: initial;
-      justify-items: center;
-    }
-  }
-
+	@supports (display: grid) {
+		div {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			justify-content: initial;
+			justify-items: center;
+		}
+	}
 </style>

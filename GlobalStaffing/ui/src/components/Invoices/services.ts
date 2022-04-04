@@ -21,6 +21,7 @@ const InvoicesMethods = {
         warnEditAwaitPayment: false
     },
     objects: {
+        loadedInvoice : undefined,
         outgoingInvoices : [],
         incomingInvoices: [],
         paymentMethods: [],
@@ -32,6 +33,11 @@ const InvoicesMethods = {
         passData: null,
         selectedClient: null,
         recipient: null,
+    },
+    modal: {
+        modalOpen: false,
+        invoice: undefined,
+        payment: undefined
     },
     unclaimedModal:false,
     unclaimedTransactions: [],
@@ -46,6 +52,43 @@ const InvoicesMethods = {
 export const InvoicesInterface = writable(clone(InvoicesMethods));
 
 export class Invoices {
+
+    invoiceInitiatedWarning = async (agreeFunction : any) => {
+			modal.modalTitle = 'Invoice already initiated!';
+			modal.modalText = 'Any unsettled payments of this invoice might not get settled.';
+			modal.modalOpen = true;
+            modal.modalType = 'warning';
+            modal.modalProps = { actionText: 'Proceed', keepOpen: false };
+            modal.modalOnSubmit = agreeFunction;
+			//proceed or cancel
+			modal.create();
+    }
+
+    payInvoice = async (confirmed: boolean = false) => {
+        const _InvoicesInterface = get(InvoicesInterface);
+
+		if (!confirmed && _InvoicesInterface.objects.loadedInvoice.invoices[0].markPaidDate && !_InvoicesInterface.objects.loadedInvoice.invoices[0].markPaidDate.startsWith('000')) {
+			this.invoiceInitiatedWarning(()=>this.payInvoice(true))
+			return;
+		}
+
+		const response = await this.payInvoicePayment(_InvoicesInterface.objects.loadedInvoice);
+        if (response) {
+            _InvoicesInterface.modal.modalOpen = true;
+            _InvoicesInterface.modal.invoice = _InvoicesInterface.objects.loadedInvoice.invoices;
+            _InvoicesInterface.modal.payment = response
+            updateStore.store = InvoicesInterface;
+            updateStore.object = "modal";
+            updateStore.value = _InvoicesInterface.modal;
+            updateStore.update();
+			// import('./../modals/InvoicePay.svelte').then((component) => {
+			// 	modalComponent = component.default;
+			// 	modalOpen = true;
+			// 	passData = { invoice: invoice.invoices[0], payment: response };
+			// });
+		}
+	};
+
     loadInvoices = async () => {
         const _InvoicesInterface = get(InvoicesInterface);
         const response = await fetch.POSTJSON("transactionsGetInvoices", {id:0});
@@ -81,11 +124,21 @@ export class Invoices {
 		}
     }
 
-    loadInvoice = (id?) => {
+    loadInvoice = async (invoice?:any, confirmed:boolean = false) => {
         const _InvoicesInterface = get(InvoicesInterface);
-        if (id) {
-            _InvoicesInterface.states.invoiceID = id;
+        
+        
+        debugger
+        if (invoice) {
+            _InvoicesInterface.states.invoiceID = invoice.id;
+            if (!confirmed && invoice.markPaidDate && !invoice.markPaidDate.startsWith('000')) {
+                await this.invoiceInitiatedWarning(()=>this.loadInvoice(invoice, true));
+                return;
+            }
+        } else {
+             _InvoicesInterface.states.invoiceID = -1;
         }
+        
         _InvoicesInterface.states.editInvoice = true;
         updateStore.store = InvoicesInterface;
         updateStore.object = "states"
@@ -96,9 +149,19 @@ export class Invoices {
     loadInvoiceByPublicID = async (url) => {
         const response = await fetch.POSTJSON("transactionsGetInvoices", {publicID:url});
         if (response.ok) {
-            let invoice = await response.json();  
+            let invoice = await response.json();
+            updateStore.store = InvoicesInterface;
+            updateStore.object = "objects";
+            updateStore.key = "loadedInvoice"
+            updateStore.value = invoice;
+            updateStore.update();
             return invoice;
         }
+        updateStore.store = InvoicesInterface;
+        updateStore.object = "objects";
+        updateStore.key = "loadedInvoice"
+        updateStore.value = undefined;
+        updateStore.update();
         return undefined        
     }
 

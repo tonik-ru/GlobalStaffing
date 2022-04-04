@@ -56,7 +56,7 @@
 		: 'Invoice #' + $InvoicesInterface.states.invoiceID}>
 	<svelte:fragment slot="button">
 		{#if !$InvoicesInterface.states.editInvoice}
-			<Button text="New Invoice" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => invoices.loadInvoice(-1)} />
+			<Button text="New Invoice" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => invoices.loadInvoice()} />
 		{/if}
 	</svelte:fragment>
 </PageTitle>
@@ -149,13 +149,13 @@
 										<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={() => viewInvoice(invoice['publicURL'])} />
 										<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice['publicURL']))} />
 										{#if invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6}
-											<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={() => invoices.loadInvoice(invoice['id'])} />
+											<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={() => invoices.loadInvoice(invoice)} />
 										{/if}
 									</div>
 								</Device>
 								<Context
 									items={[
-										invoice['invoiceStatus'] != 1 && invoice['invoiceStatus'] != 6 ? { text: 'Edit Invoice', onClick: () => invoices.loadInvoice(invoice['id']) } : undefined,
+										invoice['invoiceStatus'] != 1 ? { text: 'Edit Invoice', onClick: () => invoices.loadInvoice(invoice) } : undefined,
 										{ text: 'View Invoice', onClick: () => viewInvoice(invoice['publicURL']) },
 										{ text: 'Find Unclaimed Transaction', onClick: () => invoices.findUnclaimed(invoice['id']) },
 										{ text: 'Delete', onClick: () => invoices.deleteInvoice(invoice['id']) },

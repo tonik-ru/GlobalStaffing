@@ -9,20 +9,21 @@
 	export let open = false;
 	export let title = 'Pay Invoice';
 	export let text = '';
-	export let data = [];
+	export let invoice = [];
+	export let availableAssets = undefined;
 
 	let asset;
-	let availableAssets;
+	// let availableAssets;
 	let networks = [];
 	let network;
 	let depositInfo;
-	let invoice;
-	console.log(data);
+	let expired = false;
+	// console.log(data);
 
-	if (data) {
-		invoice = data['invoice'];
-		title = 'Pay Invoice #' + data['invoice']['id'];
-		availableAssets = data['payment'];
+	if (invoice.length > 0) {
+		title = 'Pay Invoice #' + invoice[0]['id'];
+		// invoice = data['invoice'];
+		// availableAssets = data['payment'];
 	}
 
 	const selectAsset = () => {
@@ -50,16 +51,16 @@
 		}
 	};
 
-	const markPaid = async () => {
-		if (depositInfo && depositInfo['depositAddress']) {
-			const response = await fetch.POSTJSON('SaveSelectedInvoicePayment', { publicID: invoice.publicURL, coinCode: asset, network: network, walletAddress: depositInfo['depositAddress'] });
-			if (response.ok) {
-				location.reload();
-			}
-		} else {
-			alert('Please select the asset you want to pay with.');
-		}
-	};
+	// const markPaid = async () => {
+	// 	if (depositInfo && depositInfo['depositAddress']) {
+	// 		const response = await fetch.POSTJSON('SaveSelectedInvoicePayment', { publicID: invoice.publicURL, coinCode: asset, network: network, walletAddress: depositInfo['depositAddress'] });
+	// 		if (response.ok) {
+	// 			location.reload();
+	// 		}
+	// 	} else {
+	// 		alert('Please select the asset you want to pay with.');
+	// 	}
+	// };
 
 	const dispatch = createEventDispatcher();
 </script>
@@ -73,9 +74,9 @@
 		width="600"
 		allowTopClose={false}
 		kind="full"
-		actionText="Invoice Paid"
+		closeButtonText="Close"
+		hidePrimaryButton
 		{...$$restProps}
-		on:submit={() => markPaid()}
 		on:close={() => dispatch('close')}>
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 			<div class="d-flex i-vc justify-content-between gap-1">
@@ -83,14 +84,21 @@
 					<SvgIcon icon="/app/bill-animated" size="xl" />
 					<div>
 						<h5>{title}</h5>
-						<h6><span class="t-4">Invoice From:</span> {invoice.toCustomer.company}</h6>
-						<h6><span class="t-4">Invoice Total:</span> {FormatString.Currency(invoice.totalValue)}</h6>
+						<h6><span class="t-4">Invoice From:</span> {invoice[0].toCustomer.company}</h6>
+						<h6><span class="t-4">Invoice Total:</span> {FormatString.Currency(invoice[0].totalValue)}</h6>
 					</div>
 				</div>
 
 				<div class="d-flex align-items-end flex-column">
-					<h6 class="fs90">Pay within 15 minutes</h6>
-					<Countdown className="invoiceTimer" countdown={900} circle={false} on:done={() => (open = false)} />
+					{#if !expired}
+						<h6 class="fs90">Pay within 15 minutes</h6>
+					{:else}
+						<h6 class="fs90">Payment window</h6>
+					{/if}
+					<Countdown className="invoiceTimer" countdown={900} circle={false} on:done={() => (expired = true)} />
+					{#if expired}
+						<Button kind="default" text="Refresh" size="sm" onClick={() => location.reload()} />
+					{/if}
 				</div>
 			</div>
 			<div class="d-flex flex-wrap" />
@@ -102,7 +110,7 @@
 			placeholder="Select Asset..."
 			bind:selectedValue={asset}
 			className="mb-3"
-			items={data['payment']}
+			items={availableAssets}
 			itemsConstructor="text:coinCode,value:coinCode"
 			on:select={() => selectAsset()} />
 
@@ -125,7 +133,7 @@
 				label="Preffered Network"
 				items={networks}
 				className="mb-4"
-				itemsConstructor="text:network,value:network,sub:networkName"
+				itemsConstructor="text:networkName,value:network,sub:network"
 				preselectItem
 				maxShowItems={2}
 				moreItemsText="Show More Networks"
@@ -135,14 +143,14 @@
 				ticket />
 		{/if}
 
-		{#if asset != '' && network != '' && depositInfo}
+		{#if !expired && asset != '' && network != '' && depositInfo}
 			<Label text="Payment Amount" />
 			<h2 class="d-flex align-items-center gap-2 mb-3">
 				{depositInfo.amountFormatted}<span class="muted fs50 ns pa">{asset}</span>
 				<Button icon="clipboard" size="sm" kind="default" clipboard={depositInfo.amountFormatted} />
 			</h2>
 			<Label text="Payment Address" />
-			<div class="d-flex gap-2 align-items-center mb-3">
+			<div class="d-flex gap-2 align-items-center mb-3 mt-3">
 				<!-- <QR size="80" value="{depositInfo["depositAddress"]}?amount={depositInfo.amountFormatted}" title="Payment Address" text="Asset: <b>{depositInfo["coinCode"]}</b><br><div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {depositInfo["coinCode"]} to this wallet address!</div>"/> -->
 				<QR
 					size="90"
@@ -159,9 +167,8 @@
 				<b>Transfer exact amount ({depositInfo.amountFormatted}), otherwise transfer might get lost!</b>
 				<br />
 				Only transfer <b>{depositInfo['coinCode']}</b> using <b>{depositInfo['network']}</b> network to the address generated above!
-				<br />
-				<br />
-				After transfer is made, please click on <b>"Invoice Paid"</b> button to close the invoice.
+				<br /><br />
+				After payment is made, you can close this window.
 			</span>
 		{/if}
 	</svelte:component>

@@ -98,8 +98,8 @@
 	};
 
 	const submit = async () => {
-		if (!keepOpen) close();
 		dispatch('submit');
+		if (!keepOpen) close();
 	};
 
 	onMount(async () => {
@@ -144,6 +144,12 @@
 		singleAction = true;
 		icon = icon != undefined ? icon : 'animated-error';
 		actionKind = 'danger round'; // resets kind into primary so action button is primary color
+		//actionText = "Close";
+	} else if (kind == 'warning') {
+		widget = true;
+		singleAction = false;
+		icon = icon != undefined ? icon : 'animated-warning';
+		actionKind = 'primary round';
 		//actionText = "Close";
 	} else if (kind == 'form') {
 		actionKind = 'primary'; // resets kind into primary so action button is primary color
