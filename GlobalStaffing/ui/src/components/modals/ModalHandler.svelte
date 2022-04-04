@@ -73,6 +73,8 @@
 
 	$: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {
 		console.log('modalhandler create');
+		console.log($modalHandler.modalType);
+		console.log(propKind);
 		importModule($modalHandler.modalType);
 	}
 
@@ -95,12 +97,12 @@
 	<svelte:component
 		this={component}
 		bind:open
+		{...$$restProps}
 		data={data ? data : undefined}
 		title={title ? title : undefined}
 		text={text ? text : undefined}
 		caller="mh-i"
-		kind={propKind ? propKind : undefined}
-		{...$$restProps}
+		kind={propKind || undefined}
 		on:submit={() => dispatch('submit')}
 		on:clickclose={() => {
 			dispatch('clickclose');
@@ -117,14 +119,14 @@
 	<svelte:component
 		this={component}
 		bind:open={$modalHandler.modalOpen}
+		{...$$restProps}
 		data={$modalHandler.modalData ? $modalHandler.modalData : undefined}
 		title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
 		text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
 		actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
 		caller="mh-c"
-		kind={propKind ? propKind : undefined}
+		kind={propKind || undefined}
 		{...$modalHandler.modalProps}
-		{...$$restProps}
 		on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
 		on:close={() => handleClose('close')}
 		on:submit={$modalHandler.modalOnSubmit ? $modalHandler.modalOnSubmit : undefined}

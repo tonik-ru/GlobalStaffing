@@ -48,12 +48,12 @@
 	<svelte:component
 		this={Modal}
 		bind:open
+		{...$$restProps}
 		{title}
 		widget
 		actionText="Submit a Ticket"
 		validate="sup_ticket"
 		{text}
-		{...$$restProps}
 		on:submit={() => {
 			core.submitTicket();
 			dispatch('submit');

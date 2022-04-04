@@ -60,6 +60,7 @@
 	<svelte:component
 		this={Modal}
 		bind:open
+		{...$$restProps}
 		{text}
 		title=""
 		width="600"
@@ -67,7 +68,6 @@
 		kind="full"
 		closeButtonText="Close"
 		hidePrimaryButton
-		{...$$restProps}
 		on:close={() => dispatch('close')}>
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 			<div class="d-flex i-vc justify-content-between gap-1">

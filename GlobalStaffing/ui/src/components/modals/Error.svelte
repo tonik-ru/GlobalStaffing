@@ -55,11 +55,11 @@
 	<svelte:component
 		this={Modal}
 		bind:open
+		{...$$restProps}
 		{title}
 		kind="error"
 		{text}
 		hideContent={replaceTitleWithText}
-		{...$$restProps}
 		{width}
 		on:close={() => dispatch('close')}
 		on:clickclose={() => dispatch('clickclose')}>
