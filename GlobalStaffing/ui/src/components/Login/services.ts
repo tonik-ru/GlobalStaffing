@@ -48,6 +48,7 @@ export const userLogoff = async (auto = false, refresh = true, force = false) =>
     passObj['switch'] = false;
     const response = await fetch.POSTJSON('usersLogoff', passObj);
     clearSession(auto);
+    storage.remove("switchCRecent")
 
     fullPageLoader(false);
 

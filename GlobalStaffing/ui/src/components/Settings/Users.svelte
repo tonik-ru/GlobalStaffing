@@ -113,20 +113,18 @@
 	<!-- </div> -->
 
 	{#if $accountInformation.isMasterUser}
-		<div class="container">
+		<div class="px-4">
 			<div class="db p30 mp10 borderRadius bg-lightgrey" style="max-width: 430px;">
 				<h5 class="mb-3">Master User Settings</h5>
 				<p style="margin-bottom: 10px;">Change Master User to:</p>
-				<div class="" style="max-width:400px;">
+				<div class="set_u_mstr d-flex flex-row gap-1" style="max-width:400px;">
 					<Dropdown
 						bind:selectedValue={$SettingsInterface.data.changeMasterUserID}
-						forceDefault={[{ username: 'Select Master User', id: '-1' }]}
+						placeholder="Select Master User"
 						items={usersWithoutLogged || []}
+						required
 						itemsConstructor="text:username,value:id" />
-					<!-- <div class="input-group-append">
-					<input type="button" value="Change" class="btn btn-primary" />
-				</div> -->
-					<Button text="Change" className="mt-1" onClick={() => userSettings.changeMasterUser(true)} />
+					<Button text="Change" validate="set_u_mstr" size="lg" onClick={() => userSettings.changeMasterUser(true)} />
 				</div>
 			</div>
 		</div>

@@ -3,9 +3,13 @@ import clone from 'just-clone';
 import fetch from '../../services/utilities/fetch';
 import { UpdateStore } from '../../services/utilities/stores';
 import { Fullpageloader } from '../../services/loaders';
-import { userLogoff, switchUser } from '../Login/services';
+import { switchUser } from '../Login/services';
+import { ModalCreate } from '../modals/modalHandler'
+import { getSessionSettings } from '../../main-shared';
 
 const updateStore = new UpdateStore();
+const modal = new ModalCreate();
+
 const SettingsMethods = {
 	states: {
 		authenticate: false,
@@ -655,14 +659,18 @@ export class UserSettings {
 		}
 
 		if (_SettingsInterface.data.changeMasterUserID && _SettingsInterface.data.changeMasterUserID != -1) {
-			const response = await fetch.POSTJSON('saveCustomerMaster', _SettingsInterface.data.changeMasterUserID);
+            const response = await fetch.POSTJSON('saveCustomerMaster', _SettingsInterface.data.changeMasterUserID);
+ 
 			if (response.ok) {
-				let res = await response.json();
+                modal.modalOpen = true
+                modal.modalType = "success"
+                modal.modalTitle = "Master User Changed Successfully"
+                modal.create();
 				// _SettingsInterface.states.masterUser = true;
 			}
 		}
-
-		_updateStore(_SettingsInterface);
+        _updateStore(_SettingsInterface);
+        await getSessionSettings();
 	};
 }
 
