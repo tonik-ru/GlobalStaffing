@@ -24,9 +24,13 @@
 		'Deposits',
 		// 'Invoices'
 	];
+	let usersWithoutLogged = null;
 
 	onMount(async () => {
 		await userSettings.getUsers();
+		if ($SettingsInterface.data.users.users) {
+			usersWithoutLogged = $SettingsInterface.data.users.users.filter((user) => user.id != $accountInformation.uid);
+		}
 	});
 
 	let singleModalMessage = null;
@@ -113,16 +117,16 @@
 			<div class="db p30 mp10 borderRadius bg-lightgrey" style="max-width: 430px;">
 				<h5 class="mb-3">Master User Settings</h5>
 				<p style="margin-bottom: 10px;">Change Master User to:</p>
-				<div class="input-group" style="max-width:400px;">
+				<div class="" style="max-width:400px;">
 					<Dropdown
 						bind:selectedValue={$SettingsInterface.data.changeMasterUserID}
 						forceDefault={[{ username: 'Select Master User', id: '-1' }]}
-						items={$SettingsInterface.data.users.users}
+						items={usersWithoutLogged || []}
 						itemsConstructor="text:username,value:id" />
 					<!-- <div class="input-group-append">
 					<input type="button" value="Change" class="btn btn-primary" />
 				</div> -->
-					<Button text="Change" class="btn btn-primary" onClick={() => userSettings.changeMasterUser()} />
+					<Button text="Change" className="mt-1" onClick={() => userSettings.changeMasterUser(true)} />
 				</div>
 			</div>
 		</div>
@@ -222,6 +226,19 @@
 			componentClass="text-center" />
 	{/if}
 
+	{#if $SettingsInterface.modal.changeMaster}
+		<ModalHandler
+			title="Change Master User"
+			bind:open={$SettingsInterface.modal.changeMaster}
+			on:submit={() => userSettings.changeMasterUser()}
+			text="Are you sure to change your master user?"
+			type="Modal"
+			widget
+			kind=""
+			actionKind="success"
+			actionText="Confirm"
+			componentClass="text-center" />
+	{/if}
 	<!--  {#if $SettingsInterface.states.payeesRestrict && singleModalMessage}
     	<ModalHandler title="Restrict Payees" type="Modal" kind="success" on:close={() => {singleModalMessage = null}} bind:open={$SettingsInterface.states.payeesRestrict} text={singleModalMessage}/>      
   	{/if} -->

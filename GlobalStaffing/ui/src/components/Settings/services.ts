@@ -71,6 +71,7 @@ const SettingsMethods = {
 		type: '',
 		ask: false,
 		onSubmit: null,
+		changeMaster: false,
 	},
 };
 
@@ -642,17 +643,26 @@ export class UserSettings {
 		console.log(ids);
 	};
 
-	changeMasterUser = async () => {
+	changeMasterUser = async (askModal = false) => {
 		const _SettingsInterface = get(SettingsInterface);
 		console.log(_SettingsInterface.data.changeMasterUserID);
+		if (askModal) {
+			_SettingsInterface.modal.changeMaster = true;
+			_updateStore(_SettingsInterface);
+			return;
+		} else {
+			_SettingsInterface.modal.changeMaster = false;
+		}
+
 		if (_SettingsInterface.data.changeMasterUserID && _SettingsInterface.data.changeMasterUserID != -1) {
 			const response = await fetch.POSTJSON('saveCustomerMaster', _SettingsInterface.data.changeMasterUserID);
 			if (response.ok) {
 				let res = await response.json();
 				// _SettingsInterface.states.masterUser = true;
-				_updateStore(_SettingsInterface);
 			}
 		}
+
+		_updateStore(_SettingsInterface);
 	};
 }
 
