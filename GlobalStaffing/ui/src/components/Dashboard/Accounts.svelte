@@ -361,8 +361,8 @@
 		<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 			<Device type="mobile">
 				<div class="d-flex flex-column justify-content-center align-items-center mb-4 mt-5">
-					<span class="db fs120 mfs160 t-bold lh-1 mb-1 mbg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-					<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start mbg-primary-text">Total Available Balance</span>
+					<span class="db fs120 mfs160 t-bold lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+					<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start">Total Available Balance</span>
 				</div>
 			</Device>
 			<div class="d-flex flex-row gap-2 dash_settings_tb justify-content-between justify-content-md-end px-3 px-md-0 mb-3 mb-md-0">
