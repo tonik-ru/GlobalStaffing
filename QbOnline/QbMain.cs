@@ -109,6 +109,20 @@ namespace QbOnline
             return provider.InsertSalesReceiptDestinationProfile(context, syncOrder);
         }
 
+        public List<QbInvoice> GetInvoiceList(QBOnlineClient qbOnlineClient, string docNumber, DateTime startDate, DateTime endDate)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            return provider.GetInvoiceList(context, docNumber, startDate, endDate);
+        }
+
+        public void UpdateInvoiceNote(QBOnlineClient qbOnlineClient, string docNumber, string note)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            provider.UpdateInvoiceNote(context, docNumber, note);
+        }
+        
         public string InsertPayment(QBOnlineClient qbOnlineClient, DataItems.SyncOrder syncOrder)
         {
             var provider = new QbHelper();

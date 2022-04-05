@@ -699,6 +699,108 @@ namespace QbOnline
 
         #endregion
 
+        #region Invoces
+
+
+        #region Get
+
+        public List<QbInvoice> GetInvoiceList(ServiceContext context, string docNumber, DateTime startDate, DateTime endDate)
+        {
+            var invoices = new List<QbInvoice>();
+
+            List<Invoice> qbInvoices = GetInvoices(context, docNumber, startDate, endDate);
+
+            foreach (Invoice qbItem in qbInvoices)
+            {
+                var item = new QbInvoice
+                {
+                    Id = qbItem.Id,
+                    DocNumber = qbItem.DocNumber,
+                    PrivateNote = qbItem.PrivateNote,
+                    TxnDate = qbItem.TxnDate,
+                    Amount = qbItem.TotalAmt
+                };
+
+                invoices.Add(item);
+            }
+
+            return invoices;
+        }
+
+        private List<Invoice> GetInvoices(ServiceContext context, string docNumber, DateTime startDate, DateTime endDate)
+        {
+            var invoices = new List<Invoice>();
+
+            string cmd;
+
+            cmd = $"SELECT * FROM Invoice";
+
+            if (!string.IsNullOrEmpty(docNumber))
+                cmd += $" WHERE DocNumber = '{docNumber}'";
+            else
+                cmd += $" WHERE TxnDate  >= '{startDate:yyyy-MM-dd}' AND TxnDate <= '{endDate:yyyy-MM-dd}'";
+
+            int countIteration = GetCountIteration<Invoice>(context, "Invoice");
+
+            for (int i = 1; i <= countIteration + 1; i++)
+            {
+                var cmdBld = BuildCmd(cmd, i);
+
+                QueryService<Invoice> entityQueryIntentory = new QueryService<Invoice>(context);
+                List<Invoice> items = entityQueryIntentory.ExecuteIdsQuery(cmdBld).ToList<Invoice>();
+                invoices.AddRange(items);
+            }
+
+            return invoices;
+        }
+
+        #endregion
+
+        #region Update
+
+        public void UpdateInvoiceNote(ServiceContext context, string docNumber, string note)
+        {
+            try
+            {
+                List<Invoice> items = GetInvoices(context, docNumber, DateTime.Now, DateTime.Now);
+
+                Invoice itemForUpdate = items.Find(i => string.Equals(i.DocNumber, docNumber));
+                if (itemForUpdate == null)
+                    throw new Exception($"Invoice [{docNumber}] not found");
+
+                DataService qbService = new DataService(context);
+                Invoice entity = new Invoice
+                {
+                    Id = itemForUpdate.Id,
+                    SyncToken = itemForUpdate.SyncToken,
+                    PrivateNote = string.IsNullOrEmpty(itemForUpdate.PrivateNote) ? note : $"{itemForUpdate.PrivateNote}\n{note}",
+                    sparse = true,
+                    sparseSpecified = true
+                };
+
+                qbService.Update(entity);
+            }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = string.Empty;
+                if (ex.InnerException != null)
+                    errorMsg += $"{ex.InnerException.Message} ";
+                else
+                    errorMsg += ex.Message;
+
+                throw new Exception(errorMsg, ex);
+            }
+        }
+
+        #endregion
+
+
+        #endregion
+
         #region Purchase
 
 
@@ -896,7 +998,7 @@ namespace QbOnline
                     CreditSpecified = true,
                     PrintStatus = PrintStatusEnum.NotSet,
                     PrintStatusSpecified = true,
-                    TxnDateSpecified =true,
+                    TxnDateSpecified = true,
                     TxnDate = syncOrder.OrderDate ?? DateTime.Today,
                     sparseSpecified = true,
                 };
@@ -1317,7 +1419,7 @@ namespace QbOnline
                     {
                         attachment.ContentType = "application/pdf";
                         attachment.FileName = file.Name;
-                        Attachable attachableUploaded = qbService.Upload(attachment, fs); 
+                        Attachable attachableUploaded = qbService.Upload(attachment, fs);
                         return attachableUploaded?.Id ?? null;
                     }
                 }

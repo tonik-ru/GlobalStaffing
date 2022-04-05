@@ -160,6 +160,7 @@
     <Compile Include="Extensions\RestClientExtensions.cs" />
     <Compile Include="Extensions\StringExtension.cs" />
     <Compile Include="Extensions\UnexpectedResponseException.cs" />
+    <Compile Include="DataItems\QBO\QbInvoice.cs" />
     <Compile Include="QbMain.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="QbHelper.cs" />
