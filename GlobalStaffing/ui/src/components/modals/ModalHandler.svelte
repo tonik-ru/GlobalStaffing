@@ -32,7 +32,6 @@
 	onMount(async () => {
 		isInsert = true;
 		await importModule(type);
-		console.log('modalhandler mount');
 		uniqueIDMount = uniqueID;
 		beforeMount = false;
 	});
@@ -41,7 +40,6 @@
 
 	let propKind;
 	const importModule = async (type) => {
-		console.log('run type select');
 		component = undefined;
 		type = type.toLowerCase();
 		switch (type) {

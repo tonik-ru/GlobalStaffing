@@ -36,13 +36,11 @@
 	let randomN = Math.floor(Math.random() * 10000);
 
 	/* Element options */
-	//export let items = [];
 	export let items = [];
 	export let forceDefault = []; // insert item on first position by adding forceDefault={[{name: "User", id: "0"}, {name: "User2", id: "1"}]}
 	export let itemsConstructor: string = ''; // adjust keys of response array keys if not matching the element construct
 	export let keepOpen = false; // if true it will keep context menu open when item is clicked
 	export let id = 'bbDD-' + randomN;
-	//export let name = "bbDD-" + randomN;
 	export const selected = false;
 	export let required = undefined;
 	export let label = '';
@@ -51,6 +49,7 @@
 	export let componentClass: string = '';
 	export let elementClass: string = '';
 	export let disabled = undefined;
+	if (disabled) required = false;
 	export let hideSelectedFromList = false;
 	export let sequential = '';
 	export let size: string = ''; //lg, xl
@@ -68,7 +67,6 @@
 	export let minimal = false;
 
 	export let coins = undefined; // will render asset type (coins) icon
-	// export let availableAssets = [];
 	export let accounts = [];
 
 	export const value: string | number = '';
@@ -79,35 +77,14 @@
 	export let open = false;
 	export let search = false;
 
-	export let addressAutocomplete = {
-		addressInputID: '',
-		postcodeInputID: '',
-		stateSelectID: '',
-		cityInputID: '',
-	};
-	let initPlaces = undefined;
-
-	export let allowProgrammaticUpdate = false; // used for programatically updating dropdown
-	export const updateProgrammaticValue = (ref_iID: string, value: string | number) => {
-		let ref_i: any = document.getElementById(ref_iID);
-		if (!ref_i) ref_i = document.getElementsByClassName(ref_iID);
-		if (!ref_i) return;
-		ref_i.value = value;
-		const ref_i_event = new Event('input', { bubbles: true, cancelable: true });
-		ref_i.dispatchEvent(ref_i_event);
-	};
-	let ref_i_selectedValue = undefined;
-	const handleRefiInput = () => {
-		// special address case
-		if (selectedValue === 'XX' && items && items.length == 1 && items[0][itemValueKey] && items[0][itemValueKey] === 'XX') return;
-		// special address case
-
-		if (ref_i_selectedValue !== selectedValue) {
-			selectedValue = ref_i_selectedValue;
-		}
-	};
-
-	if (disabled) required = false;
+	/* addon on items constructor */
+	export let itemAddonText = ''; //similar to itemsConstructor, set key name for text
+	export let itemAddonTextClass = '';
+	export let itemAddonSubText = ''; //similar to itemsConstructor, set key name for text
+	export let itemAddonSubTextClass = '';
+	export let addonTitle = ''; //similar to itemsConstructor, set key name for title/subtitle
+	export let addonTitleClass = '';
+	export let addonParentClass = ''; // set class name for
 
 	/* variables used in items/options loop */
 	let itemTextKey = 'text';
@@ -150,17 +127,34 @@
 
 	let body = document.body;
 
-	let mountRun = true;
-	onMount(async () => {
-		mountRun = false;
+	/* ///////// START ADDITIONAL GOOGLE PLACES LOGIC ///////// */
+	export let addressAutocomplete = {
+		addressInputID: '',
+		postcodeInputID: '',
+		stateSelectID: '',
+		cityInputID: '',
+	};
+	let initPlaces = undefined;
+	export let allowProgrammaticUpdate = false; // used for programatically updating dropdown
+	export const updateProgrammaticValue = (ref_iID: string, value: string | number) => {
+		let ref_i: any = document.getElementById(ref_iID);
+		if (!ref_i) ref_i = document.getElementsByClassName(ref_iID);
+		if (!ref_i) return;
+		ref_i.value = value;
+		const ref_i_event = new Event('input', { bubbles: true, cancelable: true });
+		ref_i.dispatchEvent(ref_i_event);
+	};
+	let ref_i_selectedValue = undefined;
+	const handleRefiInput = () => {
+		// special address case
+		if (selectedValue === 'XX' && items && items.length == 1 && items[0][itemValueKey] && items[0][itemValueKey] === 'XX') return;
+		// special address case
 
-		if (addressAutocomplete.addressInputID) {
-			await import('../../services/misc/placesAutocomplete').then((res) => {
-				initPlaces = res.default;
-				initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
-			});
+		if (ref_i_selectedValue !== selectedValue) {
+			selectedValue = ref_i_selectedValue;
 		}
-	});
+	};
+	/* ///////// END ADDITIONAL GOOGLE PLACES LOGIC ///////// */
 
 	const handleAutocomplete = async (placesData) => {
 		let address_input = window['address_input'] ? window['address_input'] : document.getElementById(addressAutocomplete.addressInputID);
@@ -604,6 +598,18 @@
 		if (search) searchString = ''; // resetting search value
 	}
 
+	let mountRun = true;
+	onMount(async () => {
+		mountRun = false;
+
+		if (addressAutocomplete.addressInputID) {
+			await import('../../services/misc/placesAutocomplete').then((res) => {
+				initPlaces = res.default;
+				initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
+			});
+		}
+	});
+
 	onDestroy(() => {
 		// RESEARCH IF THIS SHOULD EXIST OR NOT?
 		sharedItemsObj = [];
@@ -719,10 +725,6 @@
 		{/if}
 		{#if open}
 			<div class="gs_cmw wfc" class:search={search && items.length > 10} bind:this={dd} in:ddAnimate use:createScrollBar>
-				<!-- {#if availableAssets.length > 0}
-      coins
-      {/if} -->
-
 				{#if search && items.length > 5}
 					<div class="p-3">
 						<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
@@ -774,6 +776,27 @@
 
 						{#if flags && codes && item['phoneCode']}
 							<span class="muted-light ms-2">+{item['phoneCode']}</span>
+						{/if}
+
+						<!-- ADDON -->
+						{#if itemAddonText && item[itemAddonText]}
+							<div class="BBdd_addon ms-auto text-end d-flex flex-column {addonParentClass}">
+								{#if item[itemAddonText]}
+									<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
+										{item[itemAddonText]}
+									</span>
+								{/if}
+								{#if itemAddonSubText && item[itemAddonSubText]}
+									<span class="BBdd_addon_subtitle fs80 {item[itemAddonSubTextClass] || undefined}">
+										{item[itemAddonSubText]}
+									</span>
+								{/if}
+								{#if addonTitle}
+									<span class="BBdd_addon_title fs70 {addonTitleClass || undefined}">
+										{addonTitle}
+									</span>
+								{/if}
+							</div>
 						{/if}
 					</span>
 				{/each}

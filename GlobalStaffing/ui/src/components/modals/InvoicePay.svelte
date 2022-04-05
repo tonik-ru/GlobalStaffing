@@ -56,7 +56,7 @@
 		let publicID = invoice.publicURL;
 		if (publicID) {
 			checkPaidStatusInterval = setInterval(async () => {
-				if (invoice.invoiceStatus != 2) {
+				if (invoice.invoiceStatus != 1) {
 					await coreInvoices.checkPaidStatus(publicID);
 				} else {
 					clearInterval(checkPaidStatusInterval);
@@ -73,9 +73,9 @@
 		let invoice = $InvoicesInterface.objects.loadedInvoice.invoices[0];
 		if (document.visibilityState == 'visible') {
 			let publicID = invoice.publicURL;
-			if (publicID && $InvoicesInterface.objects.depositInfo && invoice.invoiceStatus != 2) {
+			if (publicID && $InvoicesInterface.objects.depositInfo && invoice.invoiceStatus != 1) {
 				await coreInvoices.checkPaidStatus(publicID);
-			} else if (invoice.invoiceStatus == 2) {
+			} else if (invoice.invoiceStatus == 1) {
 				document.removeEventListener('visibilitychange', handleVisibilityChange);
 			}
 		}
@@ -140,6 +140,7 @@
 
 		{#if !expired && !$InvoicesInterface.states.invoicePaid}
 			<Dropdown
+				coins
 				label="Paying Asset"
 				required
 				placeholder="Select Asset..."
@@ -147,6 +148,8 @@
 				className="mb-3"
 				items={availableAssets}
 				itemsConstructor="text:coinCode,value:coinCode"
+				itemAddonText="minPrice"
+				addonTitle="Estimate from"
 				on:select={() => selectAsset()} />
 
 			{#if $InvoicesInterface.objects.paymentMethod.coinCode}
@@ -159,6 +162,8 @@
 					maxShowItems={2}
 					moreItemsText="Show More Networks"
 					lessItemsText="Show Less Networks"
+					itemAddonText="amountFiatFormatted"
+					addonTitle="Estimate Incl. Fees"
 					bind:selectedValue={$InvoicesInterface.objects.paymentMethod.network}
 					on:select={generateDeposit}
 					ticket />

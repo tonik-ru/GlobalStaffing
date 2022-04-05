@@ -80,18 +80,27 @@ export class Invoices {
 
 		const response = await this.payInvoicePayment(_InvoicesInterface.objects.loadedInvoice);
         if (response) {
+            console.log(response);
+            if (!response || response.length == 0) return;
+
+            let availableAssets = [];
+            for (let asset of response) {
+                let minPrice = asset.currencies[0].amountFiat;
+                for (let network of asset.currencies) {
+                    if (network.amountFiat < minPrice) minPrice= network.amountFiat
+                }
+                asset["minPrice"] = FormatString.Currency(minPrice)
+                availableAssets.push(asset)
+            }
+            console.log(availableAssets);
             _InvoicesInterface.modal.modalOpen = true;
             _InvoicesInterface.modal.invoice = _InvoicesInterface.objects.loadedInvoice.invoices;
-            _InvoicesInterface.modal.payment = response
+            _InvoicesInterface.modal.payment = availableAssets
+
             updateStore.store = InvoicesInterface;
             updateStore.object = "modal";
             updateStore.value = _InvoicesInterface.modal;
             updateStore.update();
-			// import('./../modals/InvoicePay.svelte').then((component) => {
-			// 	modalComponent = component.default;
-			// 	modalOpen = true;
-			// 	passData = { invoice: invoice.invoices[0], payment: response };
-			// });
 		}
     };
 
@@ -118,7 +127,7 @@ export class Invoices {
         if (response.ok) {
             let res = await response.json();
             let invoice = res.invoices[0];
-            if (invoice.invoiceStatus == 2) {
+            if (invoice.invoiceStatus == 1) {
                 updateStore.store = InvoicesInterface;
                 updateStore.object = "states";
                 updateStore.key = "invoicePaid"

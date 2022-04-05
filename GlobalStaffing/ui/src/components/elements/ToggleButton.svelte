@@ -34,6 +34,15 @@
 	export let moreItemsText: string = 'Show More';
 	export let lessItemsText: string = 'Show Less';
 
+	/* addon on items constructor */
+	export let itemAddonText = ''; //similar to itemsConstructor, set key name for text
+	export let itemAddonTextClass = '';
+	export let itemAddonSubText = ''; //similar to itemsConstructor, set key name for text
+	export let itemAddonSubTextClass = '';
+	export let addonTitle = ''; //similar to itemsConstructor, set key name for title/subtitle
+	export let addonTitleClass = '';
+	export let addonParentClass = ''; // set class name for
+
 	let showingAllItems = false;
 
 	let itemTextKey = 'text';
@@ -127,6 +136,9 @@
 				selectedValue = undefined;
 				initSelect();
 				console.log('updating toggles');
+			} else if (preselectItem && !selectedValue && selectedValue !== '0' && selectedValue !== 0) {
+				initSelect();
+				console.log('updating toggles2');
 			}
 		}
 		currentItems = items;
@@ -149,7 +161,6 @@
 		}
 
 		if (preselected || preselected === 0 || preselected === '0') selectedValue = preselected;
-
 		if (preselectItem && !selectedValue && selectedValue !== 0 && selectedValue !== '0') {
 			// select first item if selectedValue is undefined
 			selectedValue = items.length > 0 && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined;
@@ -225,7 +236,7 @@
 				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}
 					{#if item[itemValueKey] || item[itemValueKey] === 0 || item[itemValueKey] === '0'}
 						<span
-							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-column'} align-items-{ticket ? 'start' : 'center'} justify-content-center lh-1 {spread
+							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-row'} align-items-center justify-content-{ticket ? 'start' : 'center'} lh-1 {spread
 								? 'flex-grow-1 basis-0'
 								: ''} {size} {buttonClass}"
 							class:active={selectedValue == item[itemValueKey]}
@@ -251,6 +262,27 @@
 										<span class="db w100 clear subtext t-4 fs90 mt-1">{item[itemSubKey]}</span>
 									{/if}
 								</span>
+							{/if}
+
+							<!-- ADDON -->
+							{#if itemAddonText && item[itemAddonText]}
+								<div class="bbTB_addon ms-auto text-end d-flex flex-column {addonParentClass}">
+									{#if item[itemAddonText]}
+										<span class="bbTB_addon_title fs90 {item[itemAddonTextClass] || undefined}">
+											{item[itemAddonText]}
+										</span>
+									{/if}
+									{#if itemAddonSubText && item[itemAddonSubText]}
+										<span class="bbTB_addon_subtitle fs80 {item[itemAddonSubTextClass] || undefined}">
+											{item[itemAddonSubText]}
+										</span>
+									{/if}
+									{#if addonTitle}
+										<span class="bbTB_addon_title fs70 {addonTitleClass || undefined}">
+											{addonTitle}
+										</span>
+									{/if}
+								</div>
 							{/if}
 						</span>
 					{/if}
