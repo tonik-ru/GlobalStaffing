@@ -122,7 +122,7 @@
 						bind:selectedValue={$SettingsInterface.data.changeMasterUserID}
 						placeholder="Select Master User"
 						items={usersWithoutLogged || []}
-						required
+						required="silent"
 						itemsConstructor="text:username,value:id" />
 					<Button text="Change" validate="set_u_mstr" size="lg" onClick={() => userSettings.changeMasterUser(true)} />
 				</div>
