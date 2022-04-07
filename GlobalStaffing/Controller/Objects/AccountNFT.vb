@@ -46,10 +46,15 @@ Public Class AccountNFT
                                                       }
                                                   End Function).ToList
 
-        Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
-        Using temp = New IO.StringReader(R("harvestData").ToString)
-            harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
-        End Using
+        If R("harvestData").ToString = "" Then
+            harvestList = New List(Of NFTHarvestData)
+        Else
+            Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
+            Using temp = New IO.StringReader(R("harvestData").ToString)
+                harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
+            End Using
+        End If
+
         If harvestList.Count > 0 Then
             poolMinWithdrawAmount = harvestList(0).minimalPaymentAmount
         End If
