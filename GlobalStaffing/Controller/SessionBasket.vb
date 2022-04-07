@@ -613,6 +613,31 @@ Public Class SessionBasket
             Return output
         End If
     End Function
+
+    Public Shared Function LoadNFTs(CustomerAppID As Integer) As DataSet
+        Dim params As New List(Of SqlParameter)
+
+        If CustomerAppID > 0 Then params.Add(New SqlParameter("@appID", CustomerAppID))
+
+        Dim CN As SqlConnection = SessionBasket.CN
+        Using CN
+            Dim DS = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
+            DS.Tables(0).TableName = "nft"
+            DS.Tables(1).TableName = "details"
+            DS.Tables(2).TableName = "customer"
+            DS.Tables(3).TableName = "vendorFee"
+            DS.Tables(4).TableName = "vendorFeeDetail"
+            DS.Tables(5).TableName = "tag"
+            DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
+            DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))
+            DS.Relations.Add(New DataRelation("vendorFeeDetails", DS.Tables("nft").Columns("id"), DS.Tables("vendorFeeDetail").Columns("id")))
+            DS.Relations.Add(New DataRelation("tags", DS.Tables("details").Columns("assetID"), DS.Tables("tag").Columns("assetID")))
+            DS.RemotingFormat = SerializationFormat.Binary
+
+            Return DS
+        End Using
+    End Function
+
     Public Shared Property NFTs() As List(Of AccountNFT)
         Get
             Dim key As String = "nft" & CurrentVisitor.ActiveCustomer.ID
@@ -627,21 +652,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            Dim params As New List(Of SqlParameter)
-                            params.Add(New SqlParameter("@appID", r("id")))
-                            Dim CN As SqlConnection = SessionBasket.CN
-                            Using CN
-                                DS = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
-                                DS.Tables(0).TableName = "nft"
-                                DS.Tables(1).TableName = "details"
-                                DS.Tables(2).TableName = "customer"
-                                DS.Tables(3).TableName = "vendorFee"
-                                DS.Tables(4).TableName = "vendorFeeDetail"
-                                DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
-                                DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))
-                                DS.Relations.Add(New DataRelation("vendorFeeDetails", DS.Tables("nft").Columns("id"), DS.Tables("vendorFeeDetail").Columns("id")))
-                                DS.RemotingFormat = SerializationFormat.Binary
-                            End Using
+                            DS = LoadNFTs(r("id"))
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
@@ -669,6 +680,49 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property NFTTags() As List(Of LookupItemEx)
+        Get
+            Dim key As String = "nfttags"
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim DT = CType(cache.Retrieve(key, False), DataTable)
+
+            If DT Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DT = DB.ExecuteDT(CN, "spGetNFTTags", Nothing)
+                            DT.TableName = "tags"
+                            DT.RemotingFormat = SerializationFormat.Binary
+                        End Using
+
+                        cache.Insert(key, DT, New CreatePolicy(60, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DS = CType(PollForCachedObj(key), DataSet)
+                Catch ex As Exception
+                    Throw New Exception("Error getting NFT tags", ex)
+                End Try
+            End If
+
+            Return DT.Select().Select(Function(x) New LookupItemEx() With {.ID = x("id"), .Value = x("tag"), .Data1 = x("count")}).ToList
+        End Get
+        Set(value As List(Of LookupItemEx))
+            If value Is Nothing Then
+                Dim key As String = "nfttags"
+                Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+                cache.Remove(key)
+            End If
+        End Set
+    End Property
 
     Public Shared Property Plaids() As DataSet
         Get

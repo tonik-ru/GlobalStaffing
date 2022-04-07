@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -462,6 +459,7 @@
     <Compile Include="Controller\Biz\Services\Nft\NftTokenService.vb" />
     <Compile Include="Controller\Objects\AccountCoin.vb" />
     <Compile Include="Controller\Objects\AccountNFT.vb" />
+    <Compile Include="Controller\Objects\AccountNFTAsset.vb" />
     <Compile Include="Controller\Objects\CoinFeeRate.vb" />
     <Compile Include="Controller\Objects\Dto\App.vb" />
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
@@ -500,6 +498,9 @@
     <Compile Include="Controller\Objects\Dto\GenerateMerchantAPIResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetKycResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetMerchantSettingsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTAssetInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTAssetResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTAssetTagsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTDocumentInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsResult.vb" />
@@ -512,6 +513,7 @@
     <Compile Include="Controller\Objects\Dto\NFTHarvestData.vb" />
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveNFTAssetInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTWithdrawAmountInput.vb" />
@@ -710,6 +712,7 @@
     <Compile Include="SiteControler\restAccounts.vb" />
     <Compile Include="SiteControler\restBilling.vb" />
     <Compile Include="SiteControler\restCommon.vb" />
+    <Compile Include="SiteControler\restNFT.vb" />
     <Compile Include="SiteControler\restProfiles.vb" />
     <Compile Include="SiteControler\restRecipients.vb" />
     <Compile Include="SiteControler\restSettings.vb" />

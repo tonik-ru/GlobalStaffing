@@ -1,0 +1,24 @@
+﻿Public Class AccountNFTAsset
+    Public Property id As Integer
+    Public Property nftID As Integer
+    Public Property serialNumber As String
+    Public Property minerName As String
+    Public Property power As Decimal
+    Public Property brand As String
+    Public Property name As String
+    Public Property description As String
+    Public Property OutputTH As Decimal
+    Public Property tags As List(Of LookupItem)
+    Public Property images As List(Of String)
+
+    Public Property imagesData() As List(Of String) 'to upload new images
+
+    Public Property address As String
+    Public Property createDate As DateTime
+    Public Property internalName As String
+    Public Property ipAddress As String
+    Public Property macAddress As String
+    Public Property psuSerialNumber As String
+
+    Public Property status As eStatus
+End Class

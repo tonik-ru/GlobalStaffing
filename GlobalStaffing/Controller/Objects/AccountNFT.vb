@@ -23,7 +23,28 @@ Public Class AccountNFT
         ownershipPercent = Ownership
         coinCode = "BTC"
 
-        assets = R.GetChildRows("details").Select(Function(x) New AccountNFTAsset With {.name = x("name").ToString, .serialNumber = x("serialnumber").ToString, .minerName = x("minerName").ToString, .power = Val(x("minerpower").ToString), .description = x("description").ToString, .outputTH = Val(x("outputTH").ToString)}).ToList
+        assets = R.GetChildRows("details").Select(Function(x)
+
+                                                      Return New AccountNFTAsset With {.id = x("assetID"),
+                                                                            .nftID = x("nftID"),
+                                                                            .name = x("name").ToString,
+                                                                            .brand = x("brand").ToString,
+                                                                            .serialNumber = x("serialnumber").ToString,
+                                                                            .minerName = x("minerName").ToString,
+                                                                            .power = Val(x("minerpower").ToString),
+                                                                            .description = x("description").ToString,
+                                                                            .OutputTH = Val(x("outputTH").ToString),
+                                                                            .address = x("address").ToString,
+                                                                            .createDate = Common.ConvertDate(x("createDate")),
+                                                                            .internalName = x("internalName").ToString,
+                                                                            .ipAddress = x("ipAddress").ToString,
+                                                                            .macAddress = x("macAddress").ToString,
+                                                                            .psuSerialNumber = x("psuSerialNumber").ToString,
+                                                                            .tags = x.GetChildRows("tags").Select(Function(z) New LookupItem() With {.ID = z("tagid")}).ToList,
+                                                                            .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), x("serialnumber").ToString & "*.png").Select(Function(z) IO.Path.GetFileName(z)).ToList,
+                                                                            .status = eStatus.Existing
+                                                      }
+                                                  End Function).ToList
 
         Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
         Using temp = New IO.StringReader(R("harvestData").ToString)
@@ -42,11 +63,4 @@ Public Class AccountNFT
     End Sub
 End Class
 
-Public Class AccountNFTAsset
-    Public Property serialNumber As String
-    Public Property minerName As String
-    Public Property power As Decimal
-    Public Property name As String
-    Public Property description As String
-    Public Property OutputTH As Decimal
-End Class
+

@@ -383,12 +383,6 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getNFTStats(<FromBody> req As GetNFTStatsInput) As HttpResponseMessage
-        Return restAccounts.GetNFTStats(Request, req)
-    End Function
-
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function wyreBankPaymentMethod(<FromBody> req As WyreBankPaymentMethodInput) As HttpResponseMessage
         Return restAccounts.WyreBankPaymentMethod(Request, req)
     End Function
@@ -883,6 +877,67 @@ Public Class SiteController
 
 #End Region
 
+#Region "NFT"
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getNFTDocument(<FromBody> req As GetNFTDocumentInput) As HttpResponseMessage
+        Return restNFT.GetNFTDocument(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function mintNFT(<FromBody> req As MintNFTInput) As HttpResponseMessage
+        'Throw New Exception("not available through json")
+        restNFT.MintNFT(req)
+        Return Nothing
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFT(<FromBody> req As SaveNFTInput) As HttpResponseMessage
+        'Throw New Exception("not available through json")
+        restNFT.SaveNFT(req)
+        Return Nothing
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getNFTStats(<FromBody> req As GetNFTStatsInput) As HttpResponseMessage
+        Return restNFT.GetNFTStats(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTWithdrawAmount(<FromBody> req As SaveNFTWithdrawAmountInput) As HttpResponseMessage
+        Return restNFT.SaveNFTWithdrawAmount(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getNFTAsset(<FromBody> req As GetNFTAssetInput) As HttpResponseMessage
+        Return restNFT.GetNFTAsset(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTAsset(<FromBody> req As SaveNFTAssetInput) As HttpResponseMessage
+        Return restNFT.SaveNFTAsset(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getNFTAssetTags() As HttpResponseMessage
+        Return restNFT.GetNFTAssetTags(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTAssetTag(<FromBody> req As LookupItemEx) As HttpResponseMessage
+        Return restNFT.SaveNFTAssetTag(Request, req)
+    End Function
+
+#End Region
+
 
 #Region "Users"
     <HttpPost>
@@ -998,27 +1053,7 @@ Public Class SiteController
         Return restUsers.SaveUserProfiles(Request, req)
     End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getNFTDocument(<FromBody> req As GetNFTDocumentInput) As HttpResponseMessage
-        Return restUsers.GetNFTDocument(Request, req)
-    End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function mintNFT(<FromBody> req As MintNFTInput) As HttpResponseMessage
-        'Throw New Exception("not available through json")
-        restUsers.MintNFT(req)
-        Return Nothing
-    End Function
-
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function saveNFT(<FromBody> req As SaveNFTInput) As HttpResponseMessage
-        'Throw New Exception("not available through json")
-        restUsers.SaveNFT(req)
-        Return Nothing
-    End Function
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function GetCustomersByEmail(<FromBody> emailAddress As String) As HttpResponseMessage
@@ -1031,12 +1066,6 @@ Public Class SiteController
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function verifyPhoneEmail(<FromBody> req As VerifyPhoneEmailInput) As HttpResponseMessage
         Return restUsers.VerifyPhoneEmail(Request, req)
-    End Function
-
-    <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function saveNFTWithdrawAmount(<FromBody> req As SaveNFTWithdrawAmountInput) As HttpResponseMessage
-        Return restUsers.SaveNFTWithdrawAmount(Request, req)
     End Function
 
     <HttpPost>

@@ -17,6 +17,7 @@ Public Class NFTOwner
 End Class
 Public Class NFTAsset
     Public Property SerialNumber As String
+    Public Property Brand As String
     Public Property Name As String
     Public Property Description As String
     Public Property MinerName As String
@@ -24,7 +25,7 @@ Public Class NFTAsset
     Public Property OutputTH As Decimal
 
     Public Overrides Function ToString() As String
-        Return Name & " " & MinerPower & "kW " & OutputTH & "TH"
+        Return (Brand & " " & Name & " " & MinerPower & "kW " & OutputTH & "TH").Trim
     End Function
 End Class
 
