@@ -52,6 +52,7 @@ export const balanceChange = writable(false);
 
 export const accounts = writable([]);
 export const availableAssets = writable(undefined);
+export const documentTitle = writable(undefined);
 export const publicTokens = derived(sessionSettings, $sessionSettings => {
     if ($sessionSettings == undefined) { return undefined; }
     let publicTokens = $sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0 ? $sessionSettings.publicTokens : undefined;

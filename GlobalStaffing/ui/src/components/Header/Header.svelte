@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { themeID, accountInformation } from '../../services/utilities/stores';
+	import { themeID, accountInformation, documentTitle } from '../../services/utilities/stores';
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
 	import CompanySwitch from './CompanySwitch.svelte';
@@ -10,6 +10,7 @@
 	import { device, mobilesearch, src, isProduction } from '../../services/utilities/general';
 	import Notifications from './Notifications.svelte';
 	import Wizard from '../Payments/Wizard.svelte';
+	import { onDestroy } from 'svelte';
 
 	let menus;
 	let data = new Data();
@@ -79,7 +80,17 @@
   if ($accountInformation.systemState == 3) => show hello bar error saying their account is view only // aka annoying error
 
   */
+	let pageTitle = '';
+
+	const documentTitleUnsubscribe = documentTitle.subscribe((value) => {
+		pageTitle = value;
+	});
+
 	$: pageTitle = document.title ? document.title.split('-')[0].trim() : '';
+
+	onDestroy(() => {
+		documentTitleUnsubscribe();
+	});
 </script>
 
 <div id="bbHeader" class="container-fluid p0 m0 w100">
