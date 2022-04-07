@@ -707,7 +707,7 @@ Public Class SessionBasket
                         cache.Remove("lock-" & key)
                     End Try
                 Catch ex As Soss.Client.ObjectExistsException
-                    DS = CType(PollForCachedObj(key), DataSet)
+                    DT = CType(PollForCachedObj(key), DataTable)
                 Catch ex As Exception
                     Throw New Exception("Error getting NFT tags", ex)
                 End Try

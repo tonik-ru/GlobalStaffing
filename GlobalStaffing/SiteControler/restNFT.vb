@@ -511,7 +511,7 @@ Public Class restNFT
 
         Dim output As New GetNFTAssetResult
         output.nfts = DS.Tables("nft").Select().Select(Function(x)
-                                                           Dim rowC As DataRow = DS.Tables("customer").Select("nftID=" & x("nftID"))(0)
+                                                           Dim rowC As DataRow = DS.Tables("customer").Select("nftID=" & x("id"))(0)
                                                            Return New AccountNFT(x, rowC("ownership"), rowC("fiatCode"))
                                                        End Function).ToList
 

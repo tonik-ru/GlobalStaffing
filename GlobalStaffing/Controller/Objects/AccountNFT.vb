@@ -26,7 +26,7 @@ Public Class AccountNFT
         assets = R.GetChildRows("details").Select(Function(x)
 
                                                       Return New AccountNFTAsset With {.id = x("assetID"),
-                                                                            .nftID = x("nftID"),
+                                                                            .nftID = x("id"),
                                                                             .name = x("name").ToString,
                                                                             .brand = x("brand").ToString,
                                                                             .serialNumber = x("serialnumber").ToString,
