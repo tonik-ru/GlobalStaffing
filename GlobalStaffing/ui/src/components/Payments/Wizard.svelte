@@ -60,7 +60,6 @@
 		<div class="wiz_sbar w100 z2 d-flex flex-row align-items-center justify-content-center">
 			{#if $PaymentsInterface.ui.wizardStep == 1}
 				<ToggleButton
-					pill
 					nav
 					className="AlignCenter"
 					iconPosition="left"
@@ -70,7 +69,6 @@
 					on:select={() => payments.handleType()} />
 			{:else if $PaymentsInterface.ui.wizardStep == 2}
 				<ToggleButton
-					pill
 					nav
 					className="AlignCenter"
 					iconPosition="left"
@@ -94,13 +92,6 @@
 	{#if $PaymentsInterface.ui.wizardType == 0}
 		<Transfer {PaymentsInterface} {payments} />
 	{/if}
-
-	<!-- <Steps activeStep={$PaymentsInterface.ui.wizardStep}>
-		{#if $PaymentsInterface.ui.wizardType == 0}
-			{#if $PaymentsInterface.ui.wizardStep == 1}
-			{/if}
-		{/if}
-	</Steps> -->
 </svelte:component>
 
 {#if $PaymentsInterface.objects.modal.open}

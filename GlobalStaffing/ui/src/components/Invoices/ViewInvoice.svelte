@@ -96,11 +96,11 @@
 							</div>
 							<div class="col-12 col-md-6 mt-2 mt-md-0">
 								<div class="d-flex justify-content-md-end justify-content-between gap-5">
-									<div class="minw20">
+									<div class="minW20">
 										<Label text="Quantity" />
 										<span>{item['qty']}</span>
 									</div>
-									<div class="minw20">
+									<div class="minW20">
 										<Label text="Price/Unit" />
 										<span>{FormatString.Currency(Number(item['price']))}</span>
 									</div>

@@ -208,9 +208,9 @@
 						} else {
 							new res.default().Currency(ref, t_format);
 							//if (valueUnmasked && !value) {
-							if (value) {
-								value = FormatString.Currency(valueUnmasked, t_format);
-							}
+							// if (value) {
+							// 	value = FormatString.Currency(valueUnmasked, t_format);
+							// }
 						}
 					}
 				}
@@ -321,16 +321,20 @@
 	};
 
 	function formatFix() {
+		if (!ref) return;
 		clearTimeout(fixTmr);
 		fixTmr = setTimeout(() => {
+			if (!ref) return;
 			value = ref.value;
 		}, 300);
 	}
 
 	let unmaskTmr;
 	const bindUnmasked = () => {
+		if (!ref) return;
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
+			if (!ref) return;
 			valueUnmasked = ref.getAttribute('value-nomask');
 		}, 10);
 	};
@@ -338,6 +342,17 @@
 	const handleDateInputKeyPress = (node) => {
 		node.stopPropagation();
 		node.preventDefault();
+	};
+
+	const handleKeypress = (node) => {
+		if (!node) return;
+
+		if (!onKeyUp && !onKeyDown && !onKeyPress) {
+			if (node.key == 'Enter') {
+				node.stopPropagation();
+				node.preventDefault();
+			}
+		}
 	};
 
 	const handlePassTyping = () => {
@@ -391,7 +406,7 @@
 		on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 		on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 		on:input={onInput || undefined}
-		on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined}
+		on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : (node) => handleKeypress(node)}
 		on:keypress={onKeyPress || undefined}
 		on:keyup={onKeyUp || undefined}
 		on:keydown={onKeyDown || undefined}

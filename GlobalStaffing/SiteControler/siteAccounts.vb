@@ -228,7 +228,7 @@ Public Class siteAccounts
         Dim name As String = "<span class='dib dt_cl_name'>" & nakedName & "</span>"
         If R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString)).Count > 0 Then
             nakedName = R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5))
-            name = "<span class='dib dt_cl_name w_arch_incl p-r'>" & nakedName & "<a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='dib dt_cl_name_a btn btn-default btn-xs minwa p-a' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Address Archive") & "'><svg class='icon-wallet-money svg-14'><use xlink:href='/ui/public/content/icons/icons.svg#icon-wallet-money'></use></svg></a></span>"
+            name = "<span class='dib dt_cl_name w_arch_incl p-r'>" & nakedName & "<a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='dib dt_cl_name_a btn btn-default btn-xs minWa p-a' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Address Archive") & "'><svg class='icon-wallet-money svg-14'><use xlink:href='/ui/public/content/icons/icons.svg#icon-wallet-money'></use></svg></a></span>"
         End If
         Dim network As String = ""
 

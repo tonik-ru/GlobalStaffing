@@ -733,7 +733,7 @@
 
 				{#each items as item, i}
 					<span
-						class="gs_cm_item wfc minw100 d-flex gap-2 flex-row justify-content-start align-items-center"
+						class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center"
 						class:active={selectedItem == item}
 						class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
 						value={item[itemValueKey]}

@@ -3,11 +3,13 @@ import fetch, { refreshToken } from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accounts, publicTokens, accountLocale } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
-import { round } from '../../services/utilities/format';
+import { FormatString, round } from '../../services/utilities/format';
 import { getAccounts} from '../Dashboard/services'
+import { ModalCreate } from '../modals/modalHandler';
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
+const modal = new ModalCreate;
 
 const PaymentsMethods = {
   ui: {
@@ -61,23 +63,27 @@ const PaymentsMethods = {
     executeDate     : undefined,
     invoiceNumber   : ""
   },
-  objects: {
-    estimate: {
-      includeETA      : false,
-      includeNetworks : false
-    },
-    accounts: [],
-    fromAccounts: [],
-    fromAccount : undefined,
-    toAccounts: [],
-    toAccount : undefined,
-    availableAssets: [],
-    modal: {
-      open    : false,
-      title   : "",
-      text    : "",
-      type    : "success"
-    }
+    objects: {
+        transferSettings: {
+            transferEstimate: undefined,
+            fromAccount : undefined,
+            toAccount : undefined,
+
+        },
+        estimate: {
+            includeETA      : false,
+            includeNetworks : false
+        },
+        accounts: [],
+        fromAccounts: [],
+        toAccounts: [],
+        availableAssets: [],
+        modal: {
+            open    : false,
+            title   : "",
+            text    : "",
+            type    : "success"
+        }
   }
 }
 export const PaymentsInterface = writable(clone(PaymentsMethods));
@@ -139,17 +145,22 @@ export class Payments {
     navigate = async (next: boolean = true) => {
         const _PaymentsInterface = get(PaymentsInterface);
         const wizardType = _PaymentsInterface.ui.wizardType;
-        const activeStep = _PaymentsInterface.ui.wizardStep;
-
-        if (next) {
-            _PaymentsInterface.ui.wizardStep += 1;
-        } else {
-            _PaymentsInterface.ui.wizardStep -= 1;
-            if (_PaymentsInterface.ui.wizardStep < 1) _PaymentsInterface.ui.wizardStep = 1;
-        }
+        let activeStep = _PaymentsInterface.ui.wizardStep;
         
-        switch (wizardType) {
-            case 0:
+        let proceed = true;
+        let estimate = _PaymentsInterface.objects.transferSettings.transferEstimate 
+
+        if (!next) {
+            activeStep -= 1;
+            if (activeStep < 1) activeStep = 1;
+        }
+
+        
+        if (next) {
+            
+            switch (wizardType) {
+                case 0:
+                _PaymentsInterface.ui.wizardActionText = "Continue"
                 if (activeStep == 1) {
                     //_PaymentsInterface.ui.wizardStep = 2;
                     let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
@@ -158,14 +169,45 @@ export class Payments {
                     }
                     _PaymentsInterface.objects.availableAssets = await this.extractAssets();
                 } else if (activeStep == 2) {
-                    this.estimateAmount()
+                    estimate = await this.estimateAmount();
+                    if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "fail") {
+                        proceed = false;
+                        modal.modalType = "Error";
+                        modal.modalOpen = true
+                        modal.modalTitle = estimate.feeConfirmations.message
+                        modal.create();
+                        return;
+                    }
+                    _PaymentsInterface.ui.wizardActionText = "Transfer"
+                } else if (activeStep == 3) {
+                    if (!estimate) {
+                        return;
+                    };
+                    if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm") {
+                        proceed = false;
+                        modal.modalType = "Warning";
+                        modal.modalOpen = true
+                        modal.modalTitle = "Fee Charge Confirmation"
+                        modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`
+                        modal.modalOnSubmit = () => this.confirmFees()
+                        modal.modalProps = {width:450, actionText: "Confirm & Transfer"}
+                        modal.create();
+                        return;
+                    }
+                    let transfer = await this.createTransfer();
+                    if (!transfer) return;
                 }
                 break;
+            }
+            if (!proceed) return;
+            activeStep += 1;
         }
-        
+        _PaymentsInterface.ui.wizardStep = activeStep;
+
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "ui", value: _PaymentsInterface.ui },
+            { object: "objects", value: _PaymentsInterface.objects },
         ];
         multiUpdateStore.update();
     }
@@ -173,15 +215,43 @@ export class Payments {
     estimateAmount = async () => {
         const _PaymentsInterface = get(PaymentsInterface);
         const response = await fetch.POSTJSON("EstimateTransaction", { transaction: _PaymentsInterface.transactionInput });
+        let res;
         if (response.ok) {
-            let res = await response.json();
+            res = await response.json();
             console.log(res);
-            
+            _PaymentsInterface.objects.transferSettings.transferEstimate = res;
         }
+        return res;
+    }
+
+    confirmFees = async () => { 
+        alert("confirmed, pay!")
+    }
+
+    createTransfer = async () => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        
+        const response = await fetch.POSTJSON("CreateTransaction",  _PaymentsInterface.transactionInput );
+        let success = false;
+        if (response.ok) {
+            let res = response.json();
+            success = true;
+            multiUpdateStore.store = PaymentsInterface;
+            multiUpdateStore.set = [
+                { object: "transactionInput", value: clone(PaymentsMethods.transactionInput) },
+                { object: "objects", key:"transferSettings", value: clone(PaymentsMethods.objects.transferSettings) },
+            ];
+            multiUpdateStore.update();
+        }
+
+        return success;
+
     }
 
     resetWizard = async () => {
-        
+        updateStore.store = PaymentsInterface;
+        updateStore.value = clone(PaymentsMethods)
+        updateStore.update();
     }
 
     wizardAccounts = async (type?) => {
@@ -197,10 +267,10 @@ export class Payments {
 
         if (type != 1) {
             _PaymentsInterface.objects.fromAccounts = [];
-            _PaymentsInterface.objects.fromAccount = undefined;
+            _PaymentsInterface.objects.transferSettings.fromAccount = undefined;
         }
         _PaymentsInterface.objects.toAccounts = [];
-        _PaymentsInterface.objects.toAccount = undefined;
+        _PaymentsInterface.objects.transferSettings.toAccount = undefined;
 
         for (let a of _accounts) {
             let isPush = false;
@@ -225,7 +295,7 @@ export class Payments {
 
             // set coin currency
             if (_PaymentsInterface.transactionInput.fromAccountID == a.id) {
-                _PaymentsInterface.objects.fromAccount = a;
+                _PaymentsInterface.objects.transferSettings.fromAccount = a;
                 console.log(a);
                 
                 _PaymentsInterface.transactionInput.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
@@ -241,7 +311,7 @@ export class Payments {
             }
 
             if (type == 2 && _PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == a.id) {
-                _PaymentsInterface.objects.toAccount = a;
+                _PaymentsInterface.objects.transferSettings.toAccount = a;
                 _PaymentsInterface.transactionInput.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
                 _PaymentsInterface.transactionInput.toCoin.network = a.coins[0] ? a.coins[0].network : "";
             }
@@ -257,7 +327,7 @@ export class Payments {
 
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
-            { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.fromAccount },
+            { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.transferSettings.fromAccount },
             { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
             type != 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
             { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts },

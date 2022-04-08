@@ -65,7 +65,7 @@ Public Class siteProxy
                         html.Append("
                             <tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                 <td>
-                                    <span class='fl cn db me-4 minw5'><span class='muted db fl cb fs80'>Zone</span><span class='db fl cb'>" & R("zone") & "</span></span>")
+                                    <span class='fl cn db me-4 minW5'><span class='muted db fl cb fs80'>Zone</span><span class='db fl cb'>" & R("zone") & "</span></span>")
                         If R("customers").ToString <> "" Then
                             html.Append("<span class='fl cn db me-4'><span class='muted db fl cb fs80'>Customer</span><span class='db fl cb'>" & R("customers") & "</span></span>")
                         End If

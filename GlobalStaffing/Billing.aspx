@@ -60,7 +60,7 @@
                                                 <a href='javascript:void(0)' onclick='prepareReplenishSettings(this)' class='btn btn-primary btn-sm round'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fund Manually") %></a>
                                             </div>
                                         </div>
-                                        <div Class="form_regular w100 maxw100 borderRadius shadow-normal mb-0 mp0 mshadow-0 mmb-2">
+                                        <div Class="form_regular w100 maxW100 borderRadius shadow-normal mb-0 mp0 mshadow-0 mmb-2">
                                             <div style="float:right">
                                                 <button type="button" value="Download" onclick="historySelect()" class="btn btn-default btn-xxs round mt-2 mmt-0"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Download") %></button>
                                             </div>

@@ -3818,7 +3818,7 @@ function showAddressQR(address, url, displayname) {
         '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/ui/public/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
         '</div></div>' +
-        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address + '" class="btn btn-primary minw40">' + langdict.gl_AccountActivity + '</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">' + langdict.gl_Cancel +'</a> </div>';
+        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address + '" class="btn btn-primary minW40">' + langdict.gl_AccountActivity + '</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">' + langdict.gl_Cancel +'</a> </div>';
 
     overlayBox.setup({
         content: content,

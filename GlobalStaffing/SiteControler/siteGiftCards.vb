@@ -79,7 +79,7 @@ Public Class siteGiftCards
             End If
         Next
         'dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode) & "' onclick='tc(""giftcard"", ""switch"", this)'>" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "</a>"
-        dd = "<div class='gsContextMenu transAssetsMenu hasTitle minwa' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
+        dd = "<div class='gsContextMenu transAssetsMenu hasTitle minWa' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
                 <span>" & fromCurrency & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast transAssetsOpt'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "

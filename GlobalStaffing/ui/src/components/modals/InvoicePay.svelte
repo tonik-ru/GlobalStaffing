@@ -215,7 +215,7 @@
 				<br />
 				Only transfer <b>{$InvoicesInterface.objects.depositInfo['coinCode']}</b> using <b>{$InvoicesInterface.objects.depositInfo['network']}</b> network to the address generated above!
 				<br /><br />
-				After payment is made, you can close this window.
+				After payment is made, you can close this page.
 			</span>
 		{/if}
 	</svelte:component>

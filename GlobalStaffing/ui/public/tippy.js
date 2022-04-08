@@ -10,9 +10,9 @@ delegate('body', {
 	content: (reference) => {
 		return reference.getAttribute('data-tip');
 	},
-	animation: 'fade',
+	animation: false,
 	theme: 'translucent',
-	interactive: true,
+	interactive: false,
 	allowHTML: false,
 	appendTo: document.body,
 	onMount(instance, reference) {

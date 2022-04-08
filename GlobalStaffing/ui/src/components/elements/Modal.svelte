@@ -47,7 +47,7 @@
 
 	export let allowTopClose = true;
 
-	export let actionText: string = message ? 'Close' : 'Save';
+	export let actionText: string = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save';
 	export let closeButtonText: string = 'Cancel';
 	export let differentiateCloseClick = undefined; // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
 	export let validate: string = ''; // ID or Class or parent to validate elements in

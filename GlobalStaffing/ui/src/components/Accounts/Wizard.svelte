@@ -174,48 +174,50 @@
 					items={$AccountsInterface.ui.apiConnectors} />
 			</div>
 
-			{#if $AccountsInterface.objects.proxyList.length > 0}
-				<div class="col-12">
-					<Dropdown
-						label="Proxy"
-						items={$AccountsInterface.objects.proxyList}
-						forceDefault={[{ name: 'Default', id: 0 }]}
-						itemsConstructor="text:name,value:id"
-						bind:selectedValue={$AccountsInterface.account.proxyID}
-						on:select={() => accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
-				</div>
-			{/if}
-
-			<div class="col-12">
-				<Input label="API Key" required bind:value={$AccountsInterface.account.apiKey} onInput={() => accounts.handleAPIInput()} />
-			</div>
-
-			<div class="col-12">
-				<Input label="Secret Key:" bind:value={$AccountsInterface.account.secretKey} onInput={() => accounts.handleAPIInput()} required />
-			</div>
-
-			{#if $AccountsInterface.objects.bankAccounts.length > 0}
-				<div class="col-12">
-					<Dropdown label="Bank Account" items={$AccountsInterface.objects.bankAccounts} itemsConstructor="text:Value,value:ID" bind:selectedValue={$AccountsInterface.account.bankID} />
-				</div>
-			{/if}
-
-			<div class="col-12">
-				<Input label="Connector Name" bind:value={$AccountsInterface.account.name} required />
-			</div>
-
-			<SectionReveal bind:reveal={revealAdvanced}>
-				<div class="row g-3">
-					{#if $accountInformation.isSuperUser}
-						<div class="col-12">
-							<Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={$AccountsInterface.account.lockedType} />
-						</div>
-					{/if}
+			{#if $AccountsInterface.account.exchangeID}
+				{#if $AccountsInterface.objects.proxyList.length > 0}
 					<div class="col-12">
-						<Input label="Tag" bind:value={$AccountsInterface.account.tag} />
+						<Dropdown
+							label="Proxy"
+							items={$AccountsInterface.objects.proxyList}
+							forceDefault={[{ name: 'Default', id: 0 }]}
+							itemsConstructor="text:name,value:id"
+							bind:selectedValue={$AccountsInterface.account.proxyID}
+							on:select={() => accounts.extractProxyName($AccountsInterface.account.proxyID, $AccountsInterface.objects.proxyList)} />
 					</div>
+				{/if}
+
+				<div class="col-12">
+					<Input label="API Key" required bind:value={$AccountsInterface.account.apiKey} onInput={() => accounts.handleAPIInput()} />
 				</div>
-			</SectionReveal>
+
+				<div class="col-12">
+					<Input label="Secret Key:" bind:value={$AccountsInterface.account.secretKey} onInput={() => accounts.handleAPIInput()} required />
+				</div>
+
+				{#if $AccountsInterface.objects.bankAccounts.length > 0}
+					<div class="col-12">
+						<Dropdown label="Bank Account" items={$AccountsInterface.objects.bankAccounts} itemsConstructor="text:Value,value:ID" bind:selectedValue={$AccountsInterface.account.bankID} />
+					</div>
+				{/if}
+
+				<div class="col-12">
+					<Input label="Connector Name" bind:value={$AccountsInterface.account.name} required />
+				</div>
+
+				<SectionReveal bind:reveal={revealAdvanced}>
+					<div class="row g-3">
+						{#if $accountInformation.isSuperUser}
+							<div class="col-12">
+								<Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={$AccountsInterface.account.lockedType} />
+							</div>
+						{/if}
+						<div class="col-12">
+							<Input label="Tag" bind:value={$AccountsInterface.account.tag} />
+						</div>
+					</div>
+				</SectionReveal>
+			{/if}
 		{/if}
 
 		<!--$$$$$$$ BANK CONNECTOR $$$$$$$-->

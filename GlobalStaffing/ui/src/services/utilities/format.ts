@@ -18,9 +18,17 @@ export const truncate = (fullStr, strLen = 15, separator = "...") => {
 
 }
 
+export const isStableCoin = (currency: string) => {
+    let isStableCoin = false;
+    if (currency.toLowerCase().startsWith("usd") || currency.toLowerCase().startsWith("eur")) {
+        isStableCoin = true;
+    }
+    return isStableCoin;
+}
+
 const handleForceCurrency = (currency) => {
     let c = currency.split("-")[currency.toLowerCase().startsWith("currency") ? 1 : 0]; // two cases exist: currency-USDC and USDC-ETH (coin-network)
-    if (c && !c.startsWith("USD") && !c.startsWith("EUR")) {
+    if (c && !isStableCoin(currency)) {
         return "x " + c; // x ETH, x BTC...
     } else {
         return undefined;
@@ -136,8 +144,10 @@ export default class Format {
 const imaskCurrencyFormat = (ref,currency?) => {
     const accLocale = get(accountLocale);
     let forcedCurrency = "";
+    let isStable = true;
     if (currency) {
         forcedCurrency = handleForceCurrency(currency);
+        isStable = isStableCoin(currency);
     }
 
     let format = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
@@ -184,13 +194,16 @@ export class FormatString {
         if (string == undefined || string == null) return "";
         const accLocale = get(accountLocale);
         let forcedCurrency = "";
+        let isStable = true;
         if (currency) {
             forcedCurrency = handleForceCurrency(currency)
+            isStable = isStableCoin(currency);
         }
         let format = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : "$x";
         let locale = accLocale.locale ? accLocale.locale : "en-US";
         let decimal = accLocale.decimals ? accLocale.decimals : ".";
-        string = string.toLocaleString(locale, { minimumFractionDigits: getCoinDecimalLength(currency), maximumFractionDigits: getCoinDecimalLength(currency) });
+        string = string.toLocaleString(locale, { minimumFractionDigits:isStable ? 2 : 0, maximumFractionDigits: getCoinDecimalLength(currency) });
+        
         let negative = false;
         if (string.startsWith("-")) {
             negative = true;

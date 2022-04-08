@@ -241,7 +241,7 @@
 								: ''} {size} {buttonClass}"
 							class:active={selectedValue == item[itemValueKey]}
 							class:icon={item.icon && !hideIcons}
-							class:pill
+							class:pill={pill || undefined}
 							class:disabled={item.disabled}
 							class:ni={item.disabled}
 							class:sub={item[itemSubKey]}
@@ -355,6 +355,9 @@
 	}
 
 	/* NAV MODE */
+	.bbTB_w.nav .bbTB_b {
+		font-weight: 600;
+	}
 	.bbTB_w.nav .bbTB_b.sm {
 		height: 31px;
 		padding: 6px 12px;
@@ -399,7 +402,7 @@
 		box-shadow: var(--shadow-menu);
 		display: block;
 		width: 100px;
-		height: 20px;
+		height: 0;
 		border-radius: 25px;
 		position: absolute;
 		top: 0;

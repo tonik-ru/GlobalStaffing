@@ -85,14 +85,14 @@
 		: $LoginInterface.screens.kyc
 		? 'kyc'
 		: 'login'}">
-	<div class="logo_w z2 maxw100 d-flex flex-column align-items-center justify-content-center {$device.desktop ? '' : 'p-3'}">
+	<div class="logo_w z2 maxW100 d-flex flex-column align-items-center justify-content-center {$device.desktop ? '' : 'p-3'}">
 		<img
 			class="logo {$device.mobile ? 'my-2' : 'my-4'}"
 			src="{src}/ContentTheme/{$themeID}/{$LoginInterface.screens.register || $LoginInterface.screens.kyc ? 'logo-white.png' : 'logo.png'}"
 			alt="Logo" />
 	</div>
 	{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
-		<div class="loginPage_i maxw100 z2 w100 d-flex flex-column align-items-center justify-content-center">
+		<div class="loginPage_i maxW100 z2 w100 d-flex flex-column align-items-center justify-content-center">
 			<!-- INVITE ENTRY -->
 			{#if $LoginInterface.screens.invite && $accountInformation.loginStatus == 0}
 				<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_invite d-flex flex-column align-content-center align-items-center w100 shadow-normal">
@@ -204,7 +204,7 @@
 				<div class="_2faCreate d-flex flex-column align-content-center align-items-center w100 bg-white b-r shadow-normal">
 					<div class="w100 p30 text-center">
 						<h5 class="db text-center mb-3">Two-Factor Authentication</h5>
-						<p class="fs90 mb-0 text-center maxw70 AlignCenter mmaxw100">
+						<p class="fs90 mb-0 text-center maxW70 AlignCenter mmaxW100">
 							Your accounts needs a 2FA protection in order to login. Please scan the QR code generated, or enter key manually into your Google Authenticator application.
 						</p>
 					</div>
@@ -457,8 +457,8 @@
 		</div>
 	{/if}
 	{#if $LoginInterface.screens.register || $LoginInterface.screens.kyc}
-		<div class="_fullpage maxw100 align-items-center justify-content-center b-r d-flex z2">
-			<div class="_fullpage_r maxw100 b-r shadow-menu bg-white {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column align-items-center justify-content-center">
+		<div class="_fullpage maxW100 align-items-center justify-content-center b-r d-flex z2">
+			<div class="_fullpage_r maxW100 b-r shadow-menu bg-white {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column align-items-center justify-content-center">
 				{#if $LoginInterface.screens.register}
 					<Register
 						query={getURL}

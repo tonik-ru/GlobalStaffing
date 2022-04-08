@@ -8,6 +8,7 @@
 <script lang="ts">
 	//import { onDestroy } from "svelte";
 	import { Tip } from '../../services/elements';
+	import { createEventDispatcher } from 'svelte';
 
 	export let label: string = '';
 	export let checked: boolean = false;
@@ -15,8 +16,18 @@
 	export let className = '';
 	export let tip = undefined;
 
+	let ref;
 	let randomN = Math.floor(Math.random() * 10000);
+	const dispatch = createEventDispatcher();
 
+	const handleChange = () => {
+		if (!ref) return;
+		if (ref.checked) {
+			dispatch('check');
+		} else {
+			dispatch('uncheck');
+		}
+	};
 	// onDestroy(() => {
 	// 	value = false;
 	// });
@@ -24,7 +35,7 @@
 
 <div class="bbToggleSwitch checkbox switcher {className}" class:c-p={!disabled}>
 	<label for="switch{randomN}" class="d-flex flex-row gap-2 align-items-center" class:c-p={!disabled} class:disabled>
-		<input type="checkbox" id="switch{randomN}" on:change bind:checked {disabled} />
+		<input type="checkbox" bind:this={ref} id="switch{randomN}" bind:checked {disabled} on:change={handleChange} />
 		<span><small /></span>
 		{#if label}
 			<span class={tip ? 'd-flex flex-row gap-1 align-items-center' : ''}>
