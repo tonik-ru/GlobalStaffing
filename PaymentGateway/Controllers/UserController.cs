@@ -120,7 +120,7 @@ namespace PaymentGateway.Controllers
         {
             try
             {
-                var res = GS.restUsers.MintNFT(req.MintNFTInput);
+                var res = GS.restNFT.MintNFT(req.MintNFTInput);
                 return new MintNFTResponse { IsSuccessful = true, MintNFTResult = res };
             }
             catch (GS.gsException e)
@@ -142,7 +142,7 @@ namespace PaymentGateway.Controllers
         {
             try
             {
-                var res = GS.restUsers.SaveNFT(req.SaveNFTInput);
+                var res = GS.restNFT.SaveNFT(req.SaveNFTInput);
                 return new SaveNFTResponse { IsSuccessful = true, SaveNFTResult = res };
             }
             catch (GS.gsException e)

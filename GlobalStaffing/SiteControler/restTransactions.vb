@@ -750,7 +750,7 @@ Public Class restTransactions
                 Else
                     C = ActiveCustomer.Coin("BTC", "BTC")
                 End If
-                Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
+                Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(WalletFrom.IsBB, WalletFrom.bbWallet, WalletFrom.Address), C)).GetAwaiter.GetResult())
                 Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                 Dim neededAmount As Decimal
                 If CoinCurrency.CoinCode.ToLower <> "btc" Then

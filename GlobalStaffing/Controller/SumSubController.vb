@@ -23,6 +23,7 @@ Public Class SumSubController
             Dim rejectType As String = ""
             Dim rejectLabels As String = ""
             Dim moderationComment As String = ""
+            Dim rejectMessage As String = ""
 
             If res.ReviewResult IsNot Nothing Then
                 reviewAnswer = res.ReviewResult.ReviewAnswer
@@ -33,14 +34,14 @@ Public Class SumSubController
                     rejectLabels = Join(res.ReviewResult.RejectLabels.ToArray, ",")
                 End If
                 If String.IsNullOrEmpty(res.ReviewResult.moderationComment) = False Then
-                    rejectLabels &= " " & res.ReviewResult.moderationComment
+                    rejectMessage &= " " & res.ReviewResult.moderationComment
                 End If
 
                 Select Case reviewAnswer.ToLower
                     Case "green"
                         Notifications.SendUserKYCNotification(res.ExternalUserId.Replace("uid", ""), "approve")
                     Case "red"
-                        If rejectLabels <> "" AndAlso SessionBasket.KYCRejectReasons.Select("id in (" & rejectLabels & ") and lockAccount=1").Count > 0 Then
+                        If rejectLabels <> "" AndAlso SessionBasket.KYCRejectReasons.Select("lockAccount=1").Where(Function(x) ("," & rejectLabels & ",").ToUpper.Contains(("," & x("name").ToString & ",").ToUpper)).Count > 0 Then
                             Notifications.SendUserKYCNotification(res.ExternalUserId.Replace("uid", ""), "block")
                         Else
                             Notifications.SendUserKYCNotification(res.ExternalUserId.Replace("uid", ""), "reject")
@@ -58,6 +59,7 @@ Public Class SumSubController
             params.Add(New SqlClient.SqlParameter("@answer", reviewAnswer))
             params.Add(New SqlClient.SqlParameter("@rejectType", rejectType))
             params.Add(New SqlClient.SqlParameter("@rejectLabels", rejectLabels))
+            params.Add(New SqlClient.SqlParameter("@rejectMessage", rejectMessage))
             Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveKYCStatus", params.ToArray)
 
             If dt.Rows.Count > 0 Then
