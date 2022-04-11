@@ -336,10 +336,12 @@
 		color: var(--bg-primary-text);
 	}
 	.bbTB_w:not(.nav) .bbTB_b.active {
-		background: rgba(var(--bg-primary-rgb), 0.1);
+		background: rgba(var(--bg-primary-rgb), 0.02);
 		border: 1px solid var(--bg-primary);
 		outline: 2px solid var(--bg-primary);
 		outline-offset: -2px;
+		color: var(--text-color);
+		font-weight: 600;
 	}
 
 	/* TICKET MODE */

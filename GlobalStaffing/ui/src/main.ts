@@ -46,3 +46,23 @@ const runApp = async () => {
 runApp();
 
 export default exportApps;
+
+
+
+///// ROUTER VERSIONS FROM HERE DOWN-----
+// import BBA from './components/BBA.svelte';
+// import { get } from 'svelte/store';
+// import { handleInit } from './main-shared'
+// import {device} from './services/utilities/general'
+
+// let app;
+// const runApp = async () => {
+//     await handleInit();
+//     app= new BBA({
+//        target: document.body
+//    });
+// }
+
+// runApp();
+
+// export default app;
