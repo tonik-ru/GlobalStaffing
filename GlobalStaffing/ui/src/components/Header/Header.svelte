@@ -120,7 +120,7 @@
 									<!-- MENUS-->
 									<a href="/wallets">Dashboard</a>
 
-									{#if !isProduction}
+									{#if !isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37}
 										<span class="link" on:click={() => (openWizard = true)}>Wizard</span>
 									{/if}
 
