@@ -1,11 +1,11 @@
 
 /**
  * @roxi/routify 2.18.3
- * File generated Fri Apr 08 2022 10:31:44 GMT-0700 (Pacific Daylight Time)
+ * File generated Mon Apr 11 2022 08:41:29 GMT-0700 (Pacific Daylight Time)
  */
 
 export const __version = "2.18.3"
-export const __timestamp = "2022-04-08T17:31:44.465Z"
+export const __timestamp = "2022-04-11T15:41:29.661Z"
 
 //buildRoutes
 import { buildClientTree } from "@roxi/routify/runtime/buildRoutes"
@@ -73,6 +73,31 @@ export const _tree = {
       "path": "/accounts",
       "id": "_accounts",
       "component": () => import('../src/pages/accounts.svelte').then(m => m.default)
+    },
+    {
+      "isFile": true,
+      "isDir": false,
+      "file": "helpdesk.svelte",
+      "filepath": "/helpdesk.svelte",
+      "name": "helpdesk",
+      "ext": "svelte",
+      "badExt": false,
+      "absolutePath": "C:/globalStaffing/GlobalStaffing/ui/ionic/src/pages/helpdesk.svelte",
+      "importPath": "../src/pages/helpdesk.svelte",
+      "isLayout": false,
+      "isReset": false,
+      "isIndex": false,
+      "isFallback": false,
+      "isPage": true,
+      "ownMeta": {},
+      "meta": {
+        "recursive": true,
+        "preload": false,
+        "prerender": true
+      },
+      "path": "/helpdesk",
+      "id": "_helpdesk",
+      "component": () => import('../src/pages/helpdesk.svelte').then(m => m.default)
     },
     {
       "isFile": true,

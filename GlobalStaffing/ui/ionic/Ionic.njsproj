@@ -19,7 +19,6 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'" />
   <PropertyGroup Condition="'$(Configuration)' == 'Release'" />
   <ItemGroup>
-	  
     <Content Include=".routify\config.js" />
     <Content Include=".routify\routes.js" />
     <Content Include=".routify\urlIndex.json" />
@@ -362,6 +361,7 @@
     <Content Include="src\components\common\KeypadInput.svelte" />
     <Content Include="src\components\common\KeypadInputs.svelte" />
     <Content Include="src\pages\accounts.svelte" />
+    <Content Include="src\pages\helpdesk.svelte" />
     <Content Include="src\pages\index.svelte" />
     <Content Include="src\pages\invoices.svelte" />
     <Content Include="src\pages\login.svelte" />
