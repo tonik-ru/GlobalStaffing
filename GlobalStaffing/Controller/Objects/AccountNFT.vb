@@ -50,7 +50,20 @@ Public Class AccountNFT
                                                       If rows.Count > 0 Then
                                                           a.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
                                                           a.hashrateValues = rows.Select(Function(z) CDec(Math.Round(CLng(z("hashrate")) / Math.Pow(10, 12), 3))).ToList
+
+                                                          If a.hashrateValues.Last = 0 Then
+                                                              a.activeStatus = AccountNFTAsset.eActiveStatus.Inactive
+                                                          Else
+                                                              If Common.ConvertDecimal(rows.Last.Item("minHashrate")) = 0 Then
+                                                                  a.activeStatus = AccountNFTAsset.eActiveStatus.PartialActive
+                                                              Else
+                                                                  a.activeStatus = AccountNFTAsset.eActiveStatus.Active
+                                                              End If
+                                                          End If
+                                                      Else
+                                                          a.activeStatus = AccountNFTAsset.eActiveStatus.None
                                                       End If
+
 
                                                       Return a
                                                   End Function).ToList

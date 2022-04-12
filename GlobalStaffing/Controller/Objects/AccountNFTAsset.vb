@@ -22,6 +22,15 @@
 
     Public Property hashrateLabels As List(Of String)
     Public Property hashrateValues As List(Of Decimal)
+    Public Property activeStatus As eActiveStatus
 
     Public Property status As eStatus
+
+    Public Enum eActiveStatus
+        None = 0
+        Active = 1
+        PartialActive = 2
+        Inactive = 3
+    End Enum
 End Class
+
