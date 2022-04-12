@@ -12,6 +12,7 @@
 	import Empty from './Empty.svelte';
 	import Error from './Error.svelte';
 	import HelpdeskModal from './HelpdeskModal.svelte';
+	import AuthCheck from './AuthCheck.svelte';
 	import Modal from '../elements/Modal.svelte';
 	import PageEmpty from './PageEmpty.svelte';
 	import Success from './Success.svelte';

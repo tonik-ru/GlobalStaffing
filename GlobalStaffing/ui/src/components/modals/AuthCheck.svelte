@@ -38,14 +38,33 @@
 </script>
 
 {#if data && open}
-	<ModalHandler type="Modal" widget icon="/app/2fa-icon.svg" iconSize={45} title="Authentication Needed" {width} componentClass="text-center" on:close on:submit={handleAuthReturn} bind:open actionText="Confirm">
+	<ModalHandler
+		bind:open
+		actionText="Confirm"
+		type="Modal"
+		widget
+		icon="/app/2fa-icon.svg"
+		iconSize={45}
+		title="Authentication Needed"
+		{width}
+		componentClass="text-center"
+		keepOpen={false}
+		validate
+		on:close
+		on:submit={handleAuthReturn}>
 		<p>{message || ''}</p>
 		{#if data.question}
 			{#if data.questionList}
 				{#each data.questionList as question, index}
 					<div class="mb-2">
 						<p>{question}</p>
-						<Input type="text" placeholder="Answer" autocomplete="off" bind:value={answers['q' + (index + 1)]} componentClass=" s__2 mx-auto text-center border-round mb-2" />
+						<Input
+							type="text"
+							required="silent"
+							placeholder="Answer"
+							autocomplete="off"
+							bind:value={answers['q' + (index + 1)]}
+							componentClass=" s__2 mx-auto text-center border-round mb-2" />
 					</div>
 				{/each}
 				<hr />
@@ -53,22 +72,22 @@
 		{/if}
 
 		{#if data.pin}
-			<Input type="text" placeholder="PIN Code" autocomplete="off" bind:value={authentication.pin} componentClass=" s__2 mx-auto text-center border-round mb-2" />
+			<Input type="text" required="silent" placeholder="PIN Code" autocomplete="off" bind:value={authentication.pin} componentClass=" s__2 mx-auto text-center border-round mb-2" />
 		{/if}
 
 		{#if data.sms}
-			<Input type="text" placeholder="SMS Code" autocomplete="off" bind:value={authentication.sms} componentClass=" s__2 mx-auto text-center border-round mb-2" />
+			<Input type="text" required="silent" placeholder="SMS Code" autocomplete="off" bind:value={authentication.sms} componentClass=" s__2 mx-auto text-center border-round mb-2" />
 		{/if}
 
 		{#if data.email}
-			<Input type="text" placeholder="Email Code" autocomplete="off" bind:value={authentication.email} componentClass=" s__2 mx-auto text-center border-round mb-2" />
+			<Input type="text" required="silent" placeholder="Email Code" autocomplete="off" bind:value={authentication.email} componentClass=" s__2 mx-auto text-center border-round mb-2" />
 		{/if}
 		{#if data.pass}
-			<Input type="password" placeholder="Password" autocomplete="off" bind:value={authentication.pass} componentClass=" s__2 mx-auto text-center border-round mb-2" />
+			<Input type="password" required="silent" placeholder="Password" autocomplete="off" bind:value={authentication.pass} componentClass=" s__2 mx-auto text-center border-round mb-2" />
 		{/if}
 
 		{#if data.twoFA}
-			<Input type="text" placeholder="2FA Code" autocomplete="off" bind:value={authentication.twoFA} componentClass=" s__2 mx-auto text-center border-round mb-2" />
+			<Input type="text" required="silent" placeholder="2FA Code" autocomplete="off" bind:value={authentication.twoFA} componentClass=" s__2 mx-auto text-center border-round mb-2" />
 		{/if}
 	</ModalHandler>
 {/if}

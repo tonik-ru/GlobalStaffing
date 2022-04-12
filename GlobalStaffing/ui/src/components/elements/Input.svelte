@@ -11,7 +11,7 @@
 <script lang="ts">
 	import { accountLocale } from '../../services/utilities/stores';
 	import _ from '../../services/utilities/languages';
-	import { afterUpdate, beforeUpdate, onDestroy, onMount } from 'svelte';
+	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
 	import { Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
@@ -42,18 +42,23 @@
 	export let min = undefined; // will be used for min number, min date (for expiration date fields)
 	export let max = undefined; // will be used for max number, max date (for expiration date fields)
 	export let autoFocus = false;
-	export let disableAutocomplete = false;
+	export let nativeAutocomplete = true;
 	export let disabled = false;
 	export let maxYear: number = 0;
+	export let autoComplete = []; // array to search for auto complete
+	export let acSelect = undefined;
+	let acResults = [];
 
 	// export let rejectPattern = undefined;
 	/* End element options */
 
 	let ref = undefined;
+	let acRef = undefined;
 	let error = false;
 	let errorMessage;
 	let prevFormat = '';
 	let rejectPatternMatch = false;
+	const dispatch = createEventDispatcher();
 
 	if (disabled) required = false;
 
@@ -344,7 +349,7 @@
 		node.preventDefault();
 	};
 
-	const handleKeypress = (node) => {
+	const handleKepUp = (node) => {
 		if (!node) return;
 
 		if (!onKeyUp && !onKeyDown && !onKeyPress) {
@@ -352,6 +357,14 @@
 				node.stopPropagation();
 				node.preventDefault();
 			}
+		}
+
+		if (autoComplete.length > 0 && value !== '') {
+			acResults = autoComplete;
+			if (acResults.length > 0) {
+			}
+		} else {
+			acResults = [];
 		}
 	};
 
@@ -383,9 +396,18 @@
 			}
 		}, 300);
 	};
+
+	const handleAutoCompleteSelect = (selectedValue) => {
+		if (!selectedValue) return;
+
+		acSelect = selectedValue;
+		acResults = [];
+		value = '';
+		dispatch('select', { selectedValue });
+	};
 </script>
 
-<div class="bbInput {className != '' ? ' ' + className : ''}">
+<div class="bbInput {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0}>
 	{#if label != ''}
 		<Label text={label} />
 	{/if}
@@ -406,8 +428,9 @@
 		on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 		on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 		on:input={onInput || undefined}
-		on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : (node) => handleKeypress(node)}
+		on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined || undefined}
 		on:keypress={onKeyPress || undefined}
+		on:keyup={autoComplete.length > 0 ? (node) => handleKepUp(node) : undefined || undefined}
 		on:keyup={onKeyUp || undefined}
 		on:keydown={onKeyDown || undefined}
 		disabled={disabled || undefined}
@@ -418,10 +441,18 @@
 		aria-valuemax={max || undefined}
 		aria-valuemin={max || undefined}
 		aria-invalid={rejectPatternMatch || undefined}
-		autocomplete={disableAutocomplete ? 'off' : undefined}
+		autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off-${randomN}` : undefined}
 		{...$$restProps} />
 	{#if errorMessage && error}
 		<span class="db w100 text-danger fs80">{errorMessage}</span>
+	{/if}
+
+	{#if autoComplete.length > 0 && acResults.length > 0}
+		<div bind:this={acRef} class="bbInput_ac gs_cmw">
+			{#each acResults as acItem}
+				<span class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)}>{acItem}</span>
+			{/each}
+		</div>
 	{/if}
 </div>
 
@@ -450,5 +481,15 @@
 	:global(input.form-control.xxl::placeholder) {
 		font-weight: 400 !important;
 		color: var(--text-muted-light);
+	}
+
+	/* autocomplete feature */
+	.bbInput.isAC {
+		position: relative;
+	}
+	.bbInput_ac.gs_cmw {
+		display: block !important;
+		left: 0;
+		top: calc(100% + 2px);
 	}
 </style>

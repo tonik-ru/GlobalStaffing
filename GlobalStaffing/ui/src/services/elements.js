@@ -47,6 +47,8 @@ import ChartsMinimal from './../components/elements/ChartsMinimal.svelte';
 // HELPERS
 import Device from './../components/helpers/Device.svelte';
 
+import AuthCheck from './../components/modals/AuthCheck.svelte';
+
 export {
 	Action,
 	Button,
@@ -91,4 +93,5 @@ export {
 	ChartsMinimal,
 	ColorCircle,
 	Tags,
+	AuthCheck,
 };

@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -255,6 +258,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Helpdesk.aspx" />
+    <Content Include="miners.aspx" />
     <Content Include="Login.aspx" />
     <Content Include="UITestWrapped.aspx" />
     <Content Include="invoice.aspx" />
@@ -661,6 +665,13 @@
     <Compile Include="Helpdesk.aspx.vb">
       <DependentUpon>Helpdesk.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="miners.aspx.designer.vb">
+      <DependentUpon>miners.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="miners.aspx.vb">
+      <DependentUpon>miners.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="invoice.aspx.designer.vb">
       <DependentUpon>invoice.aspx</DependentUpon>

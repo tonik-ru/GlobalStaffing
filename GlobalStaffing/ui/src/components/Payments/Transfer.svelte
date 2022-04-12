@@ -58,7 +58,7 @@
 					size="xxl"
 					autofocus
 					placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency.coinCode}"
-					disableAutocomplete
+					nativeAutocomplete={false}
 					bind:valueUnmasked={$PaymentsInterface.transactionInput.amount}
 					format={$PaymentsInterface.ui.amountFormat} />
 

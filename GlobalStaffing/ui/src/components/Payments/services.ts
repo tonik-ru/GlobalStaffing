@@ -12,57 +12,58 @@ const multiUpdateStore = new MultiUpdateStore;
 const modal = new ModalCreate;
 
 const PaymentsMethods = {
-  ui: {
-    wizardType: 0,
-    wizardStep : 1,
-    wizardTitle: "Transfer",
-    wizardActionText: "Continue",
-    wizardStepsBar: {
-        initial: [
-            {text:"Transfer", value:0, icon: "exchange"},
-            {text:"Pay Someone", value:1, icon:"bolt"}
-        ],
-        transfer: [
-            {text:"Sending Amount", value:1},
-            {text:"Receiving Amount", value:2}
-            // {text:"Sending Amount", value:1, sub: "Approx. amount to destination"},
-            // {text:"Receiving Amount", value:2, sub: "Exact amount to destination"}
-        ]
+    ui: {
+        wizardType: 0,
+        wizardStep : 1,
+        wizardTitle: "Transfer",
+        wizardActionText: "Continue",
+        wizardStepsBar: {
+            initial: [
+                {text:"Transfer", value:0, icon: "exchange"},
+                {text:"Pay Someone", value:1, icon:"bolt"}
+            ],
+            transfer: [
+                {text:"Sending Amount", value:1},
+                {text:"Receiving Amount", value:2}
+                // {text:"Sending Amount", value:1, sub: "Approx. amount to destination"},
+                // {text:"Receiving Amount", value:2, sub: "Exact amount to destination"}
+            ]
+        },
+        amountFormat: undefined,
+        allowDust : false
     },
-    amountFormat: undefined,
-    allowDust : false
-  },
-  transactionInput: {
-    fromAccountID   : undefined,
-    toAccountID     : undefined,
-    toProfileID     : undefined,
-    toAddress       : "",
-    toNetwork       : "", // alternative networks (override in case of destination wallets)
-    coinCurrency    : {
-        coinCode    : "",
-        network     : ""
+    transactionInput: {
+        authentication  : {},
+        fromAccountID   : undefined,
+        toAccountID     : undefined,
+        toProfileID     : undefined,
+        toAddress       : "",
+        toNetwork       : "", // alternative networks (override in case of destination wallets)
+        coinCurrency    : {
+            coinCode    : "",
+            network     : ""
+        },
+        fromCoin        : {
+            coinCode: "",
+            network: ""
+        },
+        toCoin          : {
+            coinCode  : "",
+            network   : ""
+        },
+        direction       : undefined,
+        gurantee        : false,
+        amount          : undefined,
+        prefill         : undefined,
+        speed           : 3,
+        fees            : 0,
+        feeType         : undefined,
+        receipt         : undefined,
+        wireNote        : "",
+        frequency       : undefined,
+        executeDate     : undefined,
+        invoiceNumber   : ""
     },
-    fromCoin        : {
-          coinCode: "",
-          network: ""
-    },
-    toCoin          : {
-          coinCode  : "",
-          network   : ""
-    },
-    direction       : undefined,
-    gurantee        : false,
-    amount          : undefined,
-    prefill         : undefined,
-    speed           : 3,
-    fees            : 0,
-    feeType         : undefined,
-    receipt         : undefined,
-    wireNote        : "",
-    frequency       : undefined,
-    executeDate     : undefined,
-    invoiceNumber   : ""
-  },
     objects: {
         transferSettings: {
             transferEstimate: undefined,
@@ -83,7 +84,8 @@ const PaymentsMethods = {
             title   : "",
             text    : "",
             type    : "success"
-        }
+        },
+        authOpen : false
   }
 }
 export const PaymentsInterface = writable(clone(PaymentsMethods));
@@ -230,23 +232,30 @@ export class Payments {
 
     createTransfer = async () => {
         const _PaymentsInterface = get(PaymentsInterface);
-        
+        debugger
         const response = await fetch.POSTJSON("CreateTransaction",  _PaymentsInterface.transactionInput );
         let success = false;
         if (response.ok) {
-            let res = response.json();
-            success = true;
+            let res = await response.json();
+
+            if (res && res.authentication && res.authentication.success) {
+                success = true;
+            } else {
+                success = false;
+            }
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
-                { object: "transactionInput", value: clone(PaymentsMethods.transactionInput) },
-                { object: "objects", key:"transferSettings", value: clone(PaymentsMethods.objects.transferSettings) },
+                success ? { object: "transactionInput", value: clone(PaymentsMethods.transactionInput) } : null,
+                success ? { object: "objects", key: "transferSettings", value: clone(PaymentsMethods.objects.transferSettings) } : null,
+                !success && res.authentication ? { object: "transactionInput", key: "authentication", value: res.authentication } : null,
+                !success && res.authentication ? { object: "objects", key: "authOpen", value: true } : null
             ];
             multiUpdateStore.update();
         }
-
         return success;
-
     }
+
+    
 
     resetWizard = async () => {
         updateStore.store = PaymentsInterface;

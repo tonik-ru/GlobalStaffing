@@ -30,6 +30,9 @@
 	import { device, scrollTo } from '../../services/utilities/general';
 
 	/* Element options */
+	export let id = '';
+	let randomN = Math.floor(Math.random() * 10000);
+	if (!id) id = 'bbModal' + randomN;
 	export let title: string = '';
 	export let text: string = '';
 	export let kind: any = '';
@@ -50,8 +53,7 @@
 	export let actionText: string = message ? 'Close' : kind.toLowerCase() == 'warning' ? 'Confirm' : 'Save';
 	export let closeButtonText: string = 'Cancel';
 	export let differentiateCloseClick = undefined; // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
-	export let validate: string = ''; // ID or Class or parent to validate elements in
-
+	export let validate: any = ''; // ID or Class or parent to validate elements in OR true/false to detect parent automatically
 	export let keepOpen = true;
 	export let className: string = '';
 	export let componentClass: string = '';
@@ -238,7 +240,7 @@
 </script>
 
 {#if open}
-	<div class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
+	<div {id} class="bbModal {fullSize ? 'full' : ''} kind-{kind}" bind:this={ref} data-count={modals} data-caller={caller || undefined}>
 		<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:fade={{ duration: 150, easing: quartInOut }} />
 		{#if allowTopClose && fullSize && $device.desktop}
 			<div class="OBClose c-p" on:click={() => close(true)}><SvgIcon icon="close-thin" size={25} /></div>
@@ -310,7 +312,7 @@
 							onClick={postURL == '' && !validate ? (singleAction != false && (message || singleAction) ? () => close(false) : submit) : undefined}
 							postURL={postURL || undefined}
 							postData={postData || undefined}
-							validate={validate || undefined}
+							validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
 							on:submit={submit} />
 					{/if}
 					{#if !singleAction || hidePrimaryButton}

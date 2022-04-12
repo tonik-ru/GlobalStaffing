@@ -179,7 +179,7 @@
 			display: flex;
 			width: auto;
 			flex: 1;
-			padding: 12px 5px !important;
+			padding: 12px 10px !important;
 		}
 		:global(.dataGrid.flex .grid-column.action) {
 			display: flex;

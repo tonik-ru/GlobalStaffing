@@ -27,10 +27,13 @@
     <Content Include="rollup.config.iconsViewer.js" />
     <Content Include="src\components\elements\Tags.svelte" />
     <Content Include="src\components\IconsViewer.svelte" />
+    <Content Include="src\components\NFT\MinersDashboard\MinersDashboard.svelte" />
     <Content Include="src\pages\accounts.svelte" />
     <Content Include="src\pages\index.svelte" />
+    <Content Include="src\pages\login.svelte" />
     <Content Include="src\pages\settings.svelte" />
     <Content Include="src\pages\_fallback.svelte" />
+    <Content Include="src\pages\_layout.svelte" />
     <Content Include="src\services\approvals.js" />
     <Content Include="src\services\elements.js" />
     <Content Include="src\services\listComponents.js" />
@@ -578,6 +581,8 @@
     <Folder Include="src\components\loaders" />
     <Folder Include="src\components\Login" />
     <Folder Include="src\components\modals" />
+    <Folder Include="src\components\NFT\" />
+    <Folder Include="src\components\NFT\MinersDashboard\" />
     <Folder Include="src\components\Payments" />
     <Folder Include="src\components\routed" />
     <Folder Include="src\components\Settings" />
@@ -593,6 +598,7 @@
     <Folder Include="src\services\utilities" />
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="src\components\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\iconsViewer.ts" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.Common.targets" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />

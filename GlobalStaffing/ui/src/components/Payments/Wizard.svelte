@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ModalHandler, Label } from '../../services/elements';
+	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ModalHandler, Label, AuthCheck } from '../../services/elements';
 	import { accountInformation, publicTokens } from '../../services/utilities/stores';
 	import { Payments, PaymentsInterface } from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
@@ -108,6 +108,10 @@
 			payments.init();
 		}}
 		on:clickclose={() => (open = false)} />
+{/if}
+
+{#if $PaymentsInterface.objects.authOpen}
+	<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={() => payments.createTransfer()} />
 {/if}
 
 <style>

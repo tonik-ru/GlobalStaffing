@@ -2,10 +2,16 @@ import { Selectors } from './general';
 import { Unformat } from './format';
 import { Regex } from './regex';
 
-export function Validate(parent) {
+export function Validate(parent: string | object) {
     let valid = true;
-    let parentWrap = document.getElementById(parent);
-    if (!parentWrap) parentWrap = document.querySelector('.' + parent);
+    let parentWrap;
+
+    if (typeof parent == "string") {
+        parentWrap = document.getElementById(parent);
+        if (!parentWrap) parentWrap = document.getElementsByClassName(parent)[0];
+    } else {
+        parentWrap = parent
+    }
     if (parentWrap) {
         let s = Selectors;
         let sObj = Object.values(s);
