@@ -797,7 +797,7 @@ Public Class restTransactions
 
             If WalletTo IsNot Nothing AndAlso WalletTo.Type = eAccountType.InterestWalet AndAlso WalletTo.InvestType = eInvestAccountType.SendWyre Then
                 If req.authentication.agreement = False Then
-                    If SessionBasket.Apps.Select("id=" & WalletTo.AppID)("investAccountID").ToString = "" Then
+                    If SessionBasket.Apps.Select("id=" & WalletTo.AppID)(0)("investAccountID").ToString = "" Then
                         output.authentication.success = False
                         output.authentication.agreementContent = "By proceeding you agree to the Wyre+ Rewards User Terms <a href='terms.htm' target='_blank'>Terms of Use</a> and Wyre may use account assets pursuant to those terms and some risk and (ii) you agree to Wyre’s Privacy Policy <a href='privacy.htm' target='_blank'>Privacy Policy</a> and authorize Wyre to share your program account information with Cochain.io."
                     End If
