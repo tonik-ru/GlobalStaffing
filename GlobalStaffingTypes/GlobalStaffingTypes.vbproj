@@ -113,6 +113,7 @@
     <Compile Include="Common.vb" />
     <Compile Include="CustomerAccount.vb" />
     <Compile Include="CustomerApp.vb" />
+    <Compile Include="CustomerWalletInfo.vb" />
     <Compile Include="DB.vb" />
     <Compile Include="DbAccess\ParametersList.vb" />
     <Compile Include="DepositSchedule.vb" />
@@ -156,6 +157,7 @@
     <Compile Include="InvestTransaction.vb" />
     <Compile Include="InvoiceBase.vb" />
     <Compile Include="InvoiceItem.vb" />
+    <Compile Include="KnownTxInfo.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -194,6 +196,7 @@
     <Compile Include="TransactionDetail.vb" />
     <Compile Include="TransactionPath.vb" />
     <Compile Include="WalletBasket.vb" />
+    <Compile Include="WalletBlockInfo.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">
