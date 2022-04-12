@@ -15,6 +15,9 @@ Public Class AccountNFT
     Public Property coinCode As String
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public harvestList As List(Of NFTHarvestData)
 
+    Public Property hashrateLabels As List(Of String)
+    Public Property hashrateValues As List(Of Decimal)
+
     Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String)
         id = R("id")
         name = R("name").ToString
@@ -64,6 +67,12 @@ Public Class AccountNFT
 
         If pendingBalance > 0 AndAlso nftType = Models.eNftContractType.WattumMiningMachine Then
             pendingBalanceFiat = CoinRates.ConvertAmountAsync("BTC", FiatCode, pendingBalance).GetAwaiter.GetResult
+        End If
+
+        Dim rows = R.GetChildRows("charts")
+        If rows.Count > 0 Then
+            hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
+            hashrateValues = rows.Select(Function(z) CDec(Math.Round(CLng(z("hashrate")) / Math.Pow(10, 12), 3))).ToList
         End If
     End Sub
 End Class

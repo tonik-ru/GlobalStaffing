@@ -507,7 +507,7 @@ Public Class restNFT
 
     Public Shared Function GetNFTAsset(Request As HttpRequestMessage, req As GetNFTAssetInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DS = SessionBasket.LoadNFTs(0)
+        Dim DS = SessionBasket.LoadNFTs(0, True)
 
         Dim output As New GetNFTAssetResult
         output.nfts = DS.Tables("nft").Select().Select(Function(x)

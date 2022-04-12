@@ -614,10 +614,11 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function LoadNFTs(CustomerAppID As Integer) As DataSet
+    Public Shared Function LoadNFTs(CustomerAppID As Integer, IncludeCharts As Boolean) As DataSet
         Dim params As New List(Of SqlParameter)
 
         If CustomerAppID > 0 Then params.Add(New SqlParameter("@appID", CustomerAppID))
+        If IncludeCharts Then params.Add(New SqlParameter("@includeHashrate", 1))
 
         Dim CN As SqlConnection = SessionBasket.CN
         Using CN
@@ -628,10 +629,12 @@ Public Class SessionBasket
             DS.Tables(3).TableName = "vendorFee"
             DS.Tables(4).TableName = "vendorFeeDetail"
             DS.Tables(5).TableName = "tag"
+            DS.Tables(6).TableName = "chart"
             DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
             DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))
             DS.Relations.Add(New DataRelation("vendorFeeDetails", DS.Tables("nft").Columns("id"), DS.Tables("vendorFeeDetail").Columns("id")))
             DS.Relations.Add(New DataRelation("tags", DS.Tables("details").Columns("assetID"), DS.Tables("tag").Columns("assetID")))
+            DS.Relations.Add(New DataRelation("charts", DS.Tables("details").Columns("assetID"), DS.Tables("chart").Columns("id")))
             DS.RemotingFormat = SerializationFormat.Binary
 
             Return DS
@@ -652,7 +655,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(r("id"))
+                            DS = LoadNFTs(r("id"), False)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
