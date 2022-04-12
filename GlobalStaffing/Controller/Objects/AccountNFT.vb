@@ -46,7 +46,7 @@ Public Class AccountNFT
                                                                             .status = eStatus.Existing
                                                       }
 
-                                                      Dim rows = R.GetChildRows("charts")
+                                                      Dim rows = x.GetChildRows("charts")
                                                       If rows.Count > 0 Then
                                                           a.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
                                                           a.hashrateValues = rows.Select(Function(z) CDec(Math.Round(CLng(z("hashrate")) / Math.Pow(10, 12), 3))).ToList
