@@ -54,3 +54,14 @@
 .d-flex.gap-5:not(.flex-column).flex-row > * + *, .df.gap-5:not(.flex-column).flex-row > * + * {
     margin-left: var(--gap-5) !important;
 }
+
+.mor1 {order: 0 !important;}
+.mor2 {order: 0 !important;}
+.mor3 {order: 0 !important;}
+.mor4 {order: 0 !important;}
+.mor5 {order: 0 !important;}
+.mor6 {order: 0 !important;}
+.mor7 {order: 0 !important;}
+.mor8 {order: 0 !important;}
+.mor9 {order: 0 !important;}
+.mor10 {order: 0 !important;}
