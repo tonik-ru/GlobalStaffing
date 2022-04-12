@@ -20,5 +20,8 @@
     Public Property macAddress As String
     Public Property psuSerialNumber As String
 
+    Public Property hashrateLabels As List(Of String)
+    Public Property hashrateValues As List(Of Decimal)
+
     Public Property status As eStatus
 End Class
