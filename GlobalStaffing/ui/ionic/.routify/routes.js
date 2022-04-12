@@ -1,11 +1,11 @@
 
 /**
  * @roxi/routify 2.18.3
- * File generated Mon Apr 11 2022 09:31:42 GMT-0700 (Pacific Daylight Time)
+ * File generated Tue Apr 12 2022 08:37:50 GMT-0700 (Pacific Daylight Time)
  */
 
 export const __version = "2.18.3"
-export const __timestamp = "2022-04-11T16:31:42.588Z"
+export const __timestamp = "2022-04-12T15:37:50.629Z"
 
 //buildRoutes
 import { buildClientTree } from "@roxi/routify/runtime/buildRoutes"
