@@ -108,6 +108,7 @@ const handlePlaceAutocomplete = (place) => {
 };
 
 export const loadState = async (query) => {
+    debugger
     if (query.indexOf('invite=') > -1) {
         invitationKey = query.split('invite=')[1];
         await userLogoff(false, false);

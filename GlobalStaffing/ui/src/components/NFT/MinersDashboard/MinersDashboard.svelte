@@ -6,20 +6,25 @@
 
 	const core = new Miners();
 
+	let editTags = false;
+	let newTag = '';
+
 	onMount(async () => {
 		let assets = await core.loadAssets();
 	});
 
-	const handleTagsInput = (node) => {
-		if (node && node.key == 'Enter') {
-			// core.saveTags
-		}
+	let tagUpdateTmr;
+	const handleTagUpdate = async (tag) => {
+		clearTimeout(tagUpdateTmr);
+		tagUpdateTmr = setTimeout(() => {
+			core.updateTag(tag);
+		}, 300);
 	};
 </script>
 
 <PageTitle title="Wattum Workers">
 	<svelte:fragment slot="button">
-		<Button text="Edit Tags" size="lg" className="btn-glow btn-w2" icon="add-plus" />
+		<Button text="Edit Tags" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => (editTags = !editTags)} />
 	</svelte:fragment>
 </PageTitle>
 
@@ -57,7 +62,7 @@
 </div>
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit}
-	<Modal bind:open={$MinersInterface.miners.edit.edit} title="Edit Worker">
+	<Modal bind:open={$MinersInterface.miners.edit.edit} title="Edit Worker" on:submit={() => core.saveMiner()}>
 		<div class="row g-3">
 			<div class="col-12">
 				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
@@ -79,12 +84,32 @@
 			</div>
 			<div class="col-12">
 				<Label text="Tags:" />
-				<div class="d-flex flex-row gap-2">
-					<div id="m_tags" class="d-flex flex-row gap-1" />
-					<!-- <Input placeholder="New Tag..." size="sm" onKeyPress={handleTagsInput} /> -->
-					<Tags />
-				</div>
+				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.miners.tags} tagsConstructor="text:Value" />
 			</div>
+		</div>
+	</Modal>
+{/if}
+
+{#if editTags}
+	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets()}>
+		<div class="d-flex flex-row gap-2 mb-3">
+			<Input placeholder="New tag..." bind:value={newTag} />
+			<Button
+				text="Add Tag"
+				onClick={() => {
+					core.addNewTag(newTag);
+					newTag = '';
+				}} />
+		</div>
+
+		<div class="d-flex flex-column gap-1">
+			{#each $MinersInterface.miners.tags as tag}
+				<div class="d-flex flex-row gap-1">
+					<Input bind:value={tag.Value} size="sm" className="flex-1" onKeyPress={() => handleTagUpdate(tag)} />
+					<Button icon="trash-o" size="sm" kind="default" className="btn-w1" iconClass="text-danger" onClick={() => core.deleteTag(tag)} />
+					<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
+				</div>
+			{/each}
 		</div>
 	</Modal>
 {/if}

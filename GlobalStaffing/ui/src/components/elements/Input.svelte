@@ -16,7 +16,6 @@
 	import { Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import { dataF } from '../../services/utilities/execute';
-	import { debug } from 'svelte/internal';
 
 	/* Element options */
 	let randomN = Math.floor(Math.random() * 10000);
@@ -47,7 +46,9 @@
 	export let maxYear: number = 0;
 	export let autoComplete = []; // array to search for auto complete
 	export let acSelect = undefined;
+	export let acConstructor = '';
 	let acResults = [];
+	let acTextKey = 'text';
 
 	// export let rejectPattern = undefined;
 	/* End element options */
@@ -185,6 +186,10 @@
 		if (ref) {
 			let passFields = ref.parentElement.parentElement.parentElement.querySelectorAll("input[type='password']");
 			passwordInput = passFields[passFields.length - 2]; // takes length - 1 field (2 in count) because sometimes there can be 3 password fields (old,new,confirm). Validate logic also checks the same
+		}
+
+		if (autoComplete.length > 0) {
+			initAutoComplete();
 		}
 	});
 
@@ -405,6 +410,30 @@
 		value = '';
 		dispatch('select', { selectedValue });
 	};
+
+	const initAutoComplete = () => {
+		if (acConstructor != '') {
+			let icArr = acConstructor.split(',');
+			for (let c of icArr) {
+				let cRepl = c.split(':')[1];
+				c = c.split(':')[0];
+				switch (c) {
+					case 'text':
+						acTextKey = cRepl;
+						if (autoComplete.length > 0 && autoComplete[0][acTextKey] == undefined) {
+							acTextKey = 'text';
+						}
+						break;
+					// case 'value':
+					// 	itemValueKey = cRepl;
+					// 	if (items.length > 0 && items[0][itemValueKey] == undefined) {
+					// 		itemValueKey = 'value';
+					// 	}
+					// 	break;
+				}
+			}
+		}
+	};
 </script>
 
 <div class="bbInput {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0}>
@@ -450,7 +479,13 @@
 	{#if autoComplete.length > 0 && acResults.length > 0}
 		<div bind:this={acRef} class="bbInput_ac gs_cmw">
 			{#each acResults as acItem}
-				<span class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)}>{acItem}</span>
+				<span class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)}>
+					{#if acConstructor}
+						{acItem[acTextKey]}
+					{:else}
+						{acItem}
+					{/if}
+				</span>
 			{/each}
 		</div>
 	{/if}

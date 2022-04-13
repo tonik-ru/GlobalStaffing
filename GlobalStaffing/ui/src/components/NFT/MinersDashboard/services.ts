@@ -14,12 +14,13 @@ const MinersMethods = {
     ui: {
     },
     miners: {
-        assets: [],
-        nfts: [],
-        edit: {
+        assets  : [],
+        nfts    : [],
+        edit    : {
             edit: false,
             data: undefined
-        }
+        },
+        tags        : []
     },
     objects: {
   }
@@ -27,6 +28,8 @@ const MinersMethods = {
 export const MinersInterface = writable(clone(MinersMethods));
 
 export class Miners {
+
+    loadedTags = [];
 
     loadAssets = async () => {
         const response = await fetch.POSTJSON("getNFTAsset", {});
@@ -37,6 +40,8 @@ export class Miners {
             updateStore.value = res;
             updateStore.update();
         }
+
+        await this.loadTags();
     }
 
     editMiner = async (miner) => {
@@ -52,7 +57,68 @@ export class Miners {
 
     }
 
+    saveMiner = async () => {
+        const _MinersInterface = get(MinersInterface);
+        const response = await fetch.POSTJSON("saveNFTAsset", { assets: { ..._MinersInterface.miners.edit.data, status: 3 } });
+        
+    }
 
+    // openTags = async () => {
+    //     const _MinersInterface = get(MinersInterface);
+    //     _MinersInterface.miners.newTags = [..._MinersInterface.miners.tags] ;
+    //     _MinersInterface.ui.editTags = true;
+    //     multiUpdateStore.store = MinersInterface;
+    //     multiUpdateStore.set = [
+    //         {object: "miners", value: _MinersInterface.miners},
+    //         {object: "ui", value: _MinersInterface.ui}
+    //     ];
+    //     multiUpdateStore.update();
+    // }
+
+    loadTags = async () => {
+        const tags = await fetch.POSTJSONSILENT("getNFTAssetTags", {});
+        if (tags.ok) {
+            let resTags = await tags.json();
+            updateStore.store = MinersInterface;
+            updateStore.object = "miners"
+            updateStore.key = "tags"
+            updateStore.value = resTags;
+            updateStore.update();
+            this.loadedTags = clone(resTags)
+            return resTags;
+        }
+    }
+
+    addNewTag = async (tag) => {
+        if (!tag) return;
+        const _MinersInterface = get(MinersInterface);
+        let existingTags = _MinersInterface.miners.tags;
+        if (existingTags.filter(t => t === tag).length > 0) return;
+        let newTag = {ID:-1, Value: tag, status: 2};
+
+        const tags = await fetch.POSTJSON("saveNFTAssetTag", newTag);
+        if (tags.ok) {
+            await this.loadTags();
+        }
+    }
+
+    deleteTag = async tag => {
+        let deleteTag = {ID:tag.ID, Value:"", status: 4};
+        const tags = await fetch.POSTJSON("saveNFTAssetTag", deleteTag);
+        if (tags.ok) {
+            await this.loadTags();
+        }
+    }
+
+    updateTag = async tag => {
+        if (!tag) return;
+        if (this.loadedTags.length > 0 && this.loadedTags.filter(t => t.Value === tag.Value).length > 0) return;
+
+        let updateTag = {...tag, status: 3};
+        const tags = await fetch.POSTJSON("saveNFTAssetTag", updateTag);
+        if (tags.ok) 
+            await this.loadTags();
+    }
 
    
 }

@@ -24,7 +24,6 @@
 	onMount(async () => {
 		if (window) getURL = window.location.search;
 		await loadState(getURL);
-
 		/* LOAD STATES */
 
 		if ($accountInformation.loginStatus === 200) {
