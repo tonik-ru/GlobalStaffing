@@ -37,6 +37,7 @@ import Tip from './../components/elements/Tip.svelte';
 import SectionReveal from './../components/elements/SectionReveal.svelte';
 import ColorCircle from './../components/elements/ColorCircle.svelte';
 import Tags from './../components/elements/Tags.svelte';
+import Dropzone from './../components/elements/Dropzone.svelte';
 
 import Table from './../components/elements/Table.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
@@ -94,4 +95,5 @@ export {
 	ColorCircle,
 	Tags,
 	AuthCheck,
+	Dropzone,
 };

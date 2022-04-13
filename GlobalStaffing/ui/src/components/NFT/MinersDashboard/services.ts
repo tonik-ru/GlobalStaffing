@@ -18,7 +18,8 @@ const MinersMethods = {
         nfts    : [],
         edit    : {
             edit: false,
-            data: undefined
+            data: undefined,
+            newImages: []
         },
         tags        : []
     },
@@ -59,7 +60,17 @@ export class Miners {
 
     saveMiner = async () => {
         const _MinersInterface = get(MinersInterface);
-        const response = await fetch.POSTJSON("saveNFTAsset", { assets: [{ ..._MinersInterface.miners.edit.data, status: 3 }] });
+
+        let images = _MinersInterface.miners.edit.newImages;
+        let imagesData = []
+        if (images.length > 0) {
+            for (let i of images) {
+                let img = i.blob.split(",")[1];
+                imagesData.push(encodeURIComponent(img))
+            }
+        }
+
+        const response = await fetch.POSTJSON("saveNFTAsset", { assets: [{ ..._MinersInterface.miners.edit.data, imagesData:imagesData, status: 3 }] });
         if (response.ok) {
              let minerEdit = {
                 edit: false,

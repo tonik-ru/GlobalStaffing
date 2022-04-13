@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, ChartsMinimal, Tags, Step, Label, Button, ModalHandler, Context, DataGrid } from '../../../services/elements';
+	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ModalHandler, Context, DataGrid } from '../../../services/elements';
 	import { Miners, MinersInterface } from './services';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
@@ -127,6 +127,11 @@
 			<div class="col-12">
 				<Label text="Tags:" />
 				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.miners.tags} tagsConstructor="text:Value" />
+			</div>
+			<div class="col-12">
+				<Label text="Images:" />
+				{$MinersInterface.miners.edit.data.images}
+				<Dropzone maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} />
 			</div>
 		</div>
 	</Modal>
