@@ -41,7 +41,7 @@ Public Class AccountNFT
                                                                             .ipAddress = x("ipAddress").ToString,
                                                                             .macAddress = x("macAddress").ToString,
                                                                             .psuSerialNumber = x("psuSerialNumber").ToString,
-                                                                            .tags = x.GetChildRows("tags").Select(Function(z) New LookupItem() With {.ID = z("tagid")}).ToList,
+                                                                            .tags = x.GetChildRows("tags").Select(Function(z) New LookupItem() With {.ID = z("tagid"), .Value = z("tag").ToString}).ToList,
                                                                             .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), x("serialnumber").ToString & "*.png").Select(Function(z) IO.Path.GetFileName(z)).ToList,
                                                                             .status = eStatus.Existing
                                                       }
