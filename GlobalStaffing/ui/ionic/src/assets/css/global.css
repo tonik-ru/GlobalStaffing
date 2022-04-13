@@ -7,6 +7,30 @@
     --gap-5: 3rem !important;
 }
 
+.d-flex.gap-0 > * + * {
+    margin-left: var(--gap-0) !important;
+}
+
+.d-flex.gap-1 > * + * {
+    margin-left: var(--gap-1) !important;
+}
+
+.d-flex.gap-2 > * + * {
+    margin-left: var(--gap-2) !important;
+}
+
+.d-flex.gap-3 > * + * {
+    margin-left: var(--gap-3) !important;
+}
+
+.d-flex.gap-4 > * + * {
+    margin-left: var(--gap-4) !important;
+}
+
+.d-flex.gap-5 > * + * {
+    margin-left: var(--gap-5) !important;
+}
+
 .d-flex.gap-0:not(.flex-row).flex-column > * + *, .df.gap-0:not(.flex-row).flex-column > * + * {
     margin-top: var(--gap-0) !important;
 }
