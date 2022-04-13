@@ -65,3 +65,11 @@
 .mor8 {order: 0 !important;}
 .mor9 {order: 0 !important;}
 .mor10 {order: 0 !important;}
+
+.dashScope .gs_cm_item:before {
+    background: url('./src/assets/content/icons/checkbox-empty.svg') center center no-repeat !important;
+}
+
+.dashScope .gs_cm_item.active:before {
+    background: url('./src/assets/content/icons/checkbox-full.svg') center center no-repeat !important;
+}
