@@ -539,7 +539,7 @@ Public Class restNFT
         Dim params As List(Of SqlParameter)
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", req.ID))
-        params.Add(New SqlParameter("@id", req.Value))
+        params.Add(New SqlParameter("@tag", req.Value))
 
         DB.ExecuteDT(CN, "spSaveNFTTag", params.ToArray)
 
