@@ -59,7 +59,24 @@ export class Miners {
 
     saveMiner = async () => {
         const _MinersInterface = get(MinersInterface);
-        const response = await fetch.POSTJSON("saveNFTAsset", { assets: { ..._MinersInterface.miners.edit.data, status: 3 } });
+        const response = await fetch.POSTJSON("saveNFTAsset", { assets: [{ ..._MinersInterface.miners.edit.data, status: 3 }] });
+        if (response.ok) {
+             let minerEdit = {
+                edit: false,
+                data: undefined
+            }
+            multiUpdateStore.store = MinersInterface;
+            multiUpdateStore.set = [
+                {object: "miners", key:"edit", value: minerEdit}
+            ];
+            multiUpdateStore.update();
+
+            modal.modalType = "success"
+            modal.modalTitle = "Worker Updated"
+            modal.modalOpen = true
+            modal.create();
+
+        }
         
     }
 

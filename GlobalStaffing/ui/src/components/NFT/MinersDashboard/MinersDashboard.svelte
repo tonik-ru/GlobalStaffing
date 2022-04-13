@@ -61,7 +61,7 @@
 	{/if}
 </div>
 
-{#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit}
+{#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && $MinersInterface.miners.edit.data}
 	<Modal bind:open={$MinersInterface.miners.edit.edit} title="Edit Worker" on:submit={() => core.saveMiner()}>
 		<div class="row g-3">
 			<div class="col-12">
