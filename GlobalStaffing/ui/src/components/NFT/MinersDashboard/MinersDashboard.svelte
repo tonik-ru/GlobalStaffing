@@ -1,16 +1,36 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, Tags, Step, Label, Button, ModalHandler, Context, DataGrid } from '../../../services/elements';
+	import { SvgIcon, Modal, ToggleButton, Input, ChartsMinimal, Tags, Step, Label, Button, ModalHandler, Context, DataGrid } from '../../../services/elements';
 	import { Miners, MinersInterface } from './services';
 	import PageTitle from '../../PageTitle.svelte';
+	import { delegate } from 'tippy.js';
 
 	const core = new Miners();
 
 	let editTags = false;
 	let newTag = '';
+	let tippyIntance = [];
 
 	onMount(async () => {
 		let assets = await core.loadAssets();
+
+		tippyIntance = delegate('body', {
+			target: '[data-t]',
+			content: (reference) => {
+				return reference.getAttribute('data-t');
+			},
+			theme: 'translucent',
+			animation: false,
+			interactive: true,
+			allowHTML: true,
+			appendTo: document.body,
+		});
+	});
+
+	onDestroy(() => {
+		if (tippyIntance.length > 0) {
+			tippyIntance[0].destroy();
+		}
 	});
 
 	let tagUpdateTmr;
@@ -37,18 +57,40 @@
 				<div class="grid-column">Hash Rate</div>
 				<div class="grid-column">Power</div>
 				<div class="grid-column">Status</div>
+				<div class="grid-column">Activity</div>
 				<div class="grid-column action" />
 			</div>
 			{#each $MinersInterface.miners.assets as miner}
 				<div class="grid-row flex-wrap">
-					<div class="grid-column flex-1 align-vm"><span class="db fs90">{miner.name}</span><span class="db fs80">{miner.serialNumber}</span></div>
-					<div class="grid-column flex-1 fs90 align-vm">{miner.minerName}</div>
+					<div class="grid-column flex-1 align-vm">
+						<span class="db fs90"> {miner.name}</span>
+						<span class="db fs80">{miner.serialNumber}</span>
+						{#each miner.tags as tag}
+							<span class="dn-i">{tag.Value}</span>
+						{/each}
+					</div>
+					<div class="grid-column flex-1 fs90 align-vm">
+						{miner.minerName}
+					</div>
 					<div class="grid-column flex-1 align-vm">{miner.OutputTH} TH/s</div>
 					<div class="grid-column flex-1 align-vm">{miner.power} kW</div>
-					<div class="grid-column flex-1 align-vm">
-						{miner.status}
-						<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
-						<SvgIcon icon="warning-red" data-tip="Machine is down" />
+					<div class="grid-column flex-1 align-vm text-center">
+						{#if miner.activeStatus == 0}
+							--
+						{:else if miner.activeStatus == 1}
+							<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
+						{:else if miner.activeStatus == 2}
+							<SvgIcon icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+						{:else}
+							<SvgIcon icon="warning-red" data-tip="Machine is down" />
+						{/if}
+					</div>
+					<div class="grid-column flex-1 align-vm text-center">
+						{#if miner.hashrateValues}
+							<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={0} categories={miner.hashrateLabels} series={miner.hashrateValues} />
+						{:else}
+							--
+						{/if}
 					</div>
 					<div class="grid-column action align-vm">
 						<div class="d-flex gap-1 justify-content-end">

@@ -2,7 +2,6 @@
 	import Chartist from 'chartist';
 	import 'chartist/dist/chartist.min.css';
 	import { onMount } from 'svelte';
-	import Charts from './Charts.svelte';
 
 	export let categories = [];
 	export let series = [];
