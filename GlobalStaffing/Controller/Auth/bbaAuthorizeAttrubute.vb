@@ -216,7 +216,7 @@ Namespace Controller.Auth
                         End If
                     Case "gettickets", "getticketboards", "addticket", "createwyreuser", "getcustomersbyemail"
                         Return True
-                    Case "mintnft", "savenft", "savenftwithdrawamount", "getnftdocument", "getnftstats", "getnftasset", "savnftasset", "getnftassettags", "savenftassettag", "savenftasset"
+                    Case "mintnft", "savenft", "savenftwithdrawamount", "getnftdocument", "getnftstats", "getnftasset", "savenftasset", "getnftassettags", "savenftassettag"
                         Return True
                     Case Else
                         errText = "unexpected route"

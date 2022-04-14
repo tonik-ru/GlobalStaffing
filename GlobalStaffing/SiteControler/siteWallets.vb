@@ -573,6 +573,7 @@ Public Class siteWallets
                 WalletTo = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
             ElseIf ReqParams("hProfileID") <> "" Then 'coming from quickpay
                 Dim pR As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
+                WalletTo = New Account
                 WalletTo.Coins.Add(New AccountCoin() With {.CoinCode = pR("toCoinCode")})
             End If
 

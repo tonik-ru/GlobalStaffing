@@ -2575,6 +2575,7 @@ Public Class SessionBasket
         End If
 
         Dim reserveWallet As ReserveAmount = Nothing
+        Dim reservePoolExists As Boolean = False
 
         If ProfileID > 0 Then
             Dim Profile As DestinationProfile
@@ -2590,7 +2591,7 @@ Public Class SessionBasket
             NeedWalletTransfer = True
             toAddress = Profile.toAddress
             reserveWallet = Task.Run(Async Function() Await ReservePoolMgr.GetEstimatedReserve(Customer.ReserveID, OutputCoin.CoinCode, OutputCoin.Network, usdAmount, Speed)).GetAwaiter().GetResult()
-            Dim reservePoolExists = reserveWallet IsNot Nothing
+            reservePoolExists = reserveWallet IsNot Nothing
 
             If NeedSameAssetExchange OrElse ((OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode) AndAlso
                 Not (FromAccount.IsBB AndAlso reservePoolExists)) Then
@@ -2853,8 +2854,11 @@ Public Class SessionBasket
             Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
             'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
-            If network Is Nothing Then
+            If network Is Nothing AndAlso (RequestRequired = True OrElse reservePoolExists = False) Then
                 Throw New Exception("Output coin network wasn't found")
+            End If
+            If network Is Nothing Then
+                response.Results = New ExchangeService.EstimateTransferResponse() {}
             End If
             For Each res In response.Results
                 Dim gasFee = res.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.Network)
@@ -2903,7 +2907,7 @@ Public Class SessionBasket
                 out.Network = res.Network
                 out.Type = feetype
 
-                If network.ID = res.Network Then
+                If network?.ID = res.Network Then
                     out.Choosen = True
                 End If
 
@@ -3053,8 +3057,7 @@ Public Class SessionBasket
                             'List.Insert(0, New DataItem With {.ID = "BB", .Value = "BB", .Value2 = "^(0x)[0-9A-Fa-f]{40}$", .Value3 = "True"})
 
                     End Select
-
-                    cache.Insert(key, List, New CreatePolicy(1440, True), True, False)
+                    cache.Insert(key, List, New CreatePolicy(If(List?.Count > 0, 60, 5), True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)

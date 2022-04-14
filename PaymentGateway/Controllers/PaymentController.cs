@@ -10,7 +10,7 @@ using System.Net.Http;
 using System.Security.Claims;
 using System.Threading;
 using System.Web.Http;
-using Common.Extensions;
+//using Common.Extensions;
 using WyreApi.Model;
 using PaymentGateway.Enums;
 using PaymentGateway.Helpers;
@@ -74,8 +74,8 @@ namespace PaymentGateway.Controllers
                 #region Bin
 
                 int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
-                string ccFirst8 = req.Card.Number.GetFirst(8);
-                string ccLast4 = req.Card.Number.GetLast(4);
+                string ccFirst8 = new string(req.Card.Number.Take(8).ToArray()); 
+                string ccLast4 = new string(req.Card.Number.Take(4).ToArray());
                 if (req.Card != null)
                 {
                     var merchantDt = DbManager.GetMerchantCC(customerId, req.FirstName,
@@ -403,8 +403,8 @@ namespace PaymentGateway.Controllers
                 #region Bin
 
                 int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
-                string ccFirst8 = req.Card.Number.GetFirst(8);
-                string ccLast4 = req.Card.Number.GetLast(4);
+                string ccFirst8 = new string(req.Card.Number.Take(8).ToArray());
+                string ccLast4 = new string(req.Card.Number.Take(4).ToArray());
                 if (req.Card != null)
                 {
                     var merchantDt = DbManager.GetMerchantCC(customerId, req.FirstName,

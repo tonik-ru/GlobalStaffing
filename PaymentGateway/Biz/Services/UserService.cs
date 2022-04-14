@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using Common.Services;
+//using Common.Services;
 
 #endregion
 
@@ -23,7 +23,7 @@ namespace PaymentGateway.Biz.Services
             sqlParams.Add(new SqlParameter("@ipAddess", ipAddress));
 
             var CN = new SqlConnection(ConfigurationManager.ConnectionStrings["db"].ConnectionString);
-            var ds = DB.ExecuteDS(CN, "spLoginAPI", sqlParams.ToArray());
+            var ds = GlobalStaffing.DB.ExecuteDS(CN, "spLoginAPI", sqlParams.ToArray());
 
             switch (ds.Tables[0].Rows[0].Field<int>("code"))
             {

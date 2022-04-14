@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using Common.Services;
+//using Common.Services;
 
 #endregion
 
@@ -59,8 +59,7 @@ namespace PaymentGateway.Helpers
             if (!string.IsNullOrEmpty(ccLast4)) sqlParams.Add(new SqlParameter("@ccLast4", ccLast4));
             if (ccExpDt != null) sqlParams.Add(new SqlParameter("@ccExpDt", ccExpDt));
             if (!string.IsNullOrEmpty(cc)) sqlParams.Add(new SqlParameter("@cc", cc));
-
-            return DB.ExecuteDT(CN, "spSaveMerchantOrder", sqlParams.ToArray());
+            return GlobalStaffing.DB.ExecuteDT(CN, "spSaveMerchantOrder", sqlParams.ToArray());
         }
 
         public static DataTable SaveMerchantTransaction(int id, int customerId, int typeId, int orderId, int? refundParentId = null,
@@ -83,7 +82,7 @@ namespace PaymentGateway.Helpers
             if (!string.IsNullOrEmpty(status)) sqlParams.Add(new SqlParameter("@status", status));
             if (dueDate != null) sqlParams.Add(new SqlParameter("@dueDate", dueDate));
 
-            return DB.ExecuteDT(CN, "spSaveMerchantTransaction", sqlParams.ToArray());
+            return GlobalStaffing.DB.ExecuteDT(CN, "spSaveMerchantTransaction", sqlParams.ToArray());
         }
 
         public static DataTable GetMerchantCC(int customerId, string firstName, string lastName, string postalCode, string countryCode, string bin, string ccLast4)
@@ -97,7 +96,7 @@ namespace PaymentGateway.Helpers
             sqlParams.Add(new SqlParameter("@bin", bin));
             sqlParams.Add(new SqlParameter("@ccLast4", ccLast4));
 
-            return DB.ExecuteDT(CN, "spGetMerchantCC", sqlParams.ToArray());
+            return GlobalStaffing.DB.ExecuteDT(CN, "spGetMerchantCC", sqlParams.ToArray());
         }
 
         public static DataTable GetClientCCOrder(int id)
@@ -105,7 +104,7 @@ namespace PaymentGateway.Helpers
             var sqlParams = new List<SqlParameter>();
             sqlParams.Add(new SqlParameter("@id", id));
 
-            return DB.ExecuteDT(CN, "spGetClientCCOrder", sqlParams.ToArray());
+            return GlobalStaffing.DB.ExecuteDT(CN, "spGetClientCCOrder", sqlParams.ToArray());
         }
 
         public static DataTable GetMerchantData(int customerId, int clientID, int ccId)
@@ -115,7 +114,7 @@ namespace PaymentGateway.Helpers
             sqlParams.Add(new SqlParameter("@clientID", clientID));
             sqlParams.Add(new SqlParameter("@ccId", ccId));
 
-            return DB.ExecuteDT(CN, "spGetMerchantData", sqlParams.ToArray());
+            return GlobalStaffing.DB.ExecuteDT(CN, "spGetMerchantData", sqlParams.ToArray());
         }
 
         public static DataTable SaveMerchantData(int customerId, int? clientId = null, string email = null, string firstName = null,
@@ -156,7 +155,7 @@ namespace PaymentGateway.Helpers
             if (ccExpDt != null) sqlParams.Add(new SqlParameter("@ccExpDt", ccExpDt));
             if (!string.IsNullOrEmpty(cc)) sqlParams.Add(new SqlParameter("@cc", cc));
 
-            return DB.ExecuteDT(CN, "SpSaveMerchantData", sqlParams.ToArray());
+            return GlobalStaffing.DB.ExecuteDT(CN, "SpSaveMerchantData", sqlParams.ToArray());
         }
 
         public static DataTable GetAddresses(int customerId)
@@ -164,7 +163,7 @@ namespace PaymentGateway.Helpers
             var sqlParams = new List<SqlParameter>();
             sqlParams.Add(new SqlParameter("@customerID", customerId));
 
-            return DB.ExecuteDT(CN, "spGetAddresses", sqlParams.ToArray());
+            return GlobalStaffing.DB.ExecuteDT(CN, "spGetAddresses", sqlParams.ToArray());
         }
 
         public static DataTable SaveAddress(int id, int customerId, int type, string name = null, string phone = null, string emailAddress = null, string address1 = null, string address2 = null,
@@ -185,7 +184,7 @@ namespace PaymentGateway.Helpers
             if (state != null) sqlParams.Add(new SqlParameter("@state", state));
             if (zip != null) sqlParams.Add(new SqlParameter("@zip", zip));
             
-            return DB.ExecuteDT(CN, "spSaveAddress", sqlParams.ToArray());
+            return GlobalStaffing.DB.ExecuteDT(CN, "spSaveAddress", sqlParams.ToArray());
         }
     }
 }

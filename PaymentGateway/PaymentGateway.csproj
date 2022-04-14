@@ -167,10 +167,6 @@
     <Folder Include="App_Data\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Common\Common.csproj">
-      <Project>{201fdc64-6369-4555-a3af-a115fb196065}</Project>
-      <Name>Common</Name>
-    </ProjectReference>
     <ProjectReference Include="..\GlobalStaffingCrypto\GlobalStaffingCrypto.vbproj">
       <Project>{fe0c44e2-d944-4a6f-8e8a-d63759cdf301}</Project>
       <Name>GlobalStaffingCrypto</Name>
