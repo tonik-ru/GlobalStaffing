@@ -103,15 +103,7 @@
 						<SvgIcon icon="search-find" fill="grey" className="svg-16" />
 					{/if}
 				</span>
-				<input
-					type="text"
-					id="recSearchA"
-					class="recSearch form-control pl40 pr40"
-					bind:value={searchString}
-					on:keyup={searchTable}
-					on:paste={searchTable}
-					placeholder="Search..."
-					autocomplete="off" />
+				<input type="text" id="recSearchA" class="recSearch form-control pl40 pr40" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 				{#if searchString != ''}
 					<span class="p-a z3 top-50 translate-middle-y " style="right: 15px; cursor: pointer;" on:click={clearSearch}>
