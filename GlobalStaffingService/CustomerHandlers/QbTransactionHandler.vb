@@ -8,6 +8,19 @@ Public Class QbTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
         Try
+            Await ProcessOutgoingOrders()
+            Await ProcessIncomingOrders()
+        Catch ex As Exception
+            Logger.Log("QbTransactionHandler.RunAsync CustomerID: " & CustomerID, ex)
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+#Region "Outgoing Transactions"
+    Private Async Function ProcessOutgoingOrders() As Task
+        SubTask.Enter("ProcessOutgoingOrders")
+        Try
             Dim ds As DataSet = Await GlobalStaffing.Invoice.LoadData(CN, CustomerID, 0, GlobalStaffing.InvoiceBase.eApproveStatus.Approved).ConfigureAwait(False)
 
             If ds Is Nothing OrElse ds.Tables(0).Rows.Count = 0 Then
@@ -203,6 +216,261 @@ Public Class QbTransactionHandler
         End Try
 
     End Function
+#End Region
+
+#Region "Incoming Transactions"
+    Private Async Function ProcessIncomingOrders() As Task
+        SubTask.Enter("ProcessIncomingOrders")
+        Try
+            Await ImportInvoices()
+            'CheckInvoicePayment
+        Catch ex As Exception
+            Logger.Log("QbTransactionHandler.ProcessIncomingOrders CustomerID: " & CustomerID, ex)
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+    Private Async Function ImportInvoices() As Task
+        SubTask.Enter("ImportInvoices")
+        Try
+            If Service1.isPaused(CustomerID) Then Return
+
+            Try
+                Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
+                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPublic, Customer.AccountingTokenPublic _
+                                                                            , Customer.AccountingProxyPublic)
+
+                Dim qbInvoices = qbOnline.GetInvoices(qbClient, Nothing, DateTime.Now.AddDays(-7), DateTime.Now)
+                For Each invoice As Intuit.Ipp.Data.Invoice In qbInvoices
+                    Try
+                        If Not String.IsNullOrEmpty(invoice.PrivateNote) AndAlso invoice.PrivateNote.ToLower().Contains("need to be paid by bba") Then
+                            Dim qboInvoiceId As Integer = 0
+                            If Not Integer.TryParse(invoice.Id, qboInvoiceId) Then Throw New Exception($"Can't parse Qb InvoiceId: [{invoice.Id}]. CustomerID: [{CustomerID}]")
+
+                            Dim importedOrderDt = Await GetQboOrder(CustomerID, qboInvoiceId)
+                            If importedOrderDt.Rows.Count > 0 Then
+                                ' Check if no errors And Update Note
+                                If Not String.IsNullOrEmpty(importedOrderDt.Rows(0).Field(Of String)("accountingError")) Then
+                                    If Not Unauthorized(importedOrderDt.Rows(0).Field(Of String)("accountingError")) Then
+                                        Throw New Exception($"BBA Invoice: [{importedOrderDt.Rows(0).Field(Of Integer)("id")}] unexpected error. Error [{importedOrderDt.Rows(0).Field(Of String)("accountingError")}]")
+                                    Else
+                                        Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, importedOrderDt.Rows(0).Field(Of String)("emailAddress"), importedOrderDt.Rows(0).Field(Of Integer)("id"),
+                                                                        Global.GlobalStaffing.Common.Encrypt(importedOrderDt.Rows(0).Field(Of String)("publicInvoiceID"))).ConfigureAwait(False)
+                                    End If
+                                End If
+
+                                ' Invoice already imported
+                                Continue For
+                            End If
+
+                            'ValidateAddress
+                            Dim countryState = FindCountryState(invoice.ShipAddr?.Country, invoice.ShipAddr?.CountrySubDivisionCode)
+                            If countryState Is Nothing Then
+                                Throw New Exception($"Not found Country. InvoiceId: [{invoice.Id}] CustomerID: [{CustomerID}]")
+                            End If
+
+                            qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPublic, Customer.AccountingTokenPublic _
+                                                                            , Customer.AccountingProxyPublic)
+                            Dim qbCustomer = qbOnline.GetCustomers(qbClient, invoice.CustomerRef?.Value)
+                            If qbCustomer IsNot Nothing AndAlso Not qbCustomer.Any() Then Throw New Exception($"Customer not found in QB. InvoiceId: [{invoice.Id}] CustomerID: [{CustomerID}]")
+                            If String.IsNullOrEmpty(qbCustomer(0).PrimaryEmailAddr?.Address) Then Throw New Exception($"QB Email is empty. InvoiceId: [{invoice.Id}] CustomerID: [{CustomerID}]")
+
+                            Dim addressDt = Global.GlobalStaffing.SessionBasket.Addresses(CustomerID)
+
+                            Dim address = Global.GlobalStaffing.SessionBasket.Addresses(CustomerID).AsEnumerable().FirstOrDefault(Function(a) String.Equals(a.Field(Of String)("name"), invoice.CustomerRef?.name) _
+                                    AndAlso String.Equals(a.Field(Of String)("address1"), invoice.ShipAddr?.Line1) _
+                                    AndAlso String.Equals(a.Field(Of String)("address2"), invoice.ShipAddr?.Line2) _
+                                    AndAlso String.Equals(a.Field(Of String)("country"), countryState.Country) _
+                                    AndAlso String.Equals(a.Field(Of String)("city"), invoice.ShipAddr?.City) _
+                                    AndAlso String.Equals(a.Field(Of String)("state"), countryState.State) _
+                                    AndAlso String.Equals(a.Field(Of String)("zip"), invoice.ShipAddr?.PostalCode)
+                                    )
+
+                            Dim addressId As Integer = 0
+                            If address Is Nothing Then
+                                Dim dbAddress As DataTable = Await SaveAddress(-1, CustomerID, 1, invoice.CustomerRef?.name, qbCustomer(0).PrimaryPhone?.FreeFormNumber _
+                                                    , qbCustomer(0).PrimaryEmailAddr?.Address, invoice.ShipAddr?.Line1, invoice.ShipAddr?.Line2 _
+                                                    , countryState.Country, invoice.ShipAddr?.City, countryState.State, invoice.ShipAddr?.PostalCode).ConfigureAwait(False)
+
+                                Global.GlobalStaffing.SessionBasket.Addresses(CustomerID) = Nothing
+                                addressId = dbAddress.Rows(0).Field(Of Integer)("id")
+                            Else
+                                addressId = address.Field(Of Integer)("id")
+                            End If
+
+                            ' need to check (expirationDate) 
+                            ' need to check (status) 
+                            Dim invoiceItems As List(Of GlobalStaffing.InvoiceV2Item) = New List(Of GlobalStaffing.InvoiceV2Item)
+                            For Each line As Intuit.Ipp.Data.Line In invoice.Line
+                                If TypeOf line.AnyIntuitObject Is Intuit.Ipp.Data.SalesItemLineDetail Then
+                                    invoiceItems.Add(New GlobalStaffing.InvoiceV2Item With {
+                                             .price = line.Amount,
+                                             .item = line.AnyIntuitObject.ItemRef.name,
+                                             .description = line.Description,
+                                             .qty = line.AnyIntuitObject.Qty,
+                                             .status = GlobalStaffing.eStatus.NewAdded
+                                             })
+                                End If
+                            Next
+
+                            Dim invoiceV2 As Global.GlobalStaffing.InvoiceV2 = New GlobalStaffing.InvoiceV2() With {.id = -1,
+                                                                        .toAccountID = 1, ' "hardcoded"
+                                                                        .invoiceDate = invoice.TxnDate,
+                                                                        .expirationDate = DateTime.Now.AddDays(7), 'Setting?
+                                                                        .dueDate = invoice.DueDate,
+                                                                        .status = GlobalStaffing.eStatus.NewAdded,
+                                                                        .addressID = addressId,
+                                                                        .toCustomerID = CustomerID,
+                                                                        .items = invoiceItems
+                                                                        }
+
+                            Dim invoiceRes = Global.GlobalStaffing.restTransactions.SaveInvoice(invoiceV2)
+                            If Not invoiceRes.errors.Any() Then
+                                Dim updateParams As New List(Of SqlParameter)
+                                updateParams.Add(New SqlParameter("@id", invoiceRes.invoice.id))
+                                updateParams.Add(New SqlParameter("@customerID", CustomerID))
+                                updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
+                                updateParams.Add(New SqlParameter("@accountingID", invoice.Id))
+
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)
+                                Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, qbCustomer(0).PrimaryEmailAddr?.Address, invoiceRes.invoice.id, invoiceRes.invoice.publicURL).ConfigureAwait(False)
+                            Else Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", invoiceRes.errors)}]")
+                            End If
+                        End If
+                    Catch ex As Exception
+                        Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} QboInvoiceId: {invoice.Id}", ex) 'Do we need this error?
+                        Throw
+                    End Try
+                Next
+            Catch ex As Exception
+                If Not Unauthorized(ex.Message) Then
+                    Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
+                    Throw New Exception($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
+                End If
+            End Try
+        Finally
+            SubTask.Exit()
+        End Try
+
+    End Function
+
+    Private Async Function UpdateInvoiceAndSendEmail(qbOnline As Global.QbOnline.QbMain, qbClient As QbOnline.Client.Impl.QBOnlineClient, invoice As Intuit.Ipp.Data.Invoice,
+                                                    qbEmailAddress As String, bbaInvoiceID As Integer, bbaInvoicePublicUrl As String) As Task
+        SubTask.Enter("UpdateInvoiceAndSendEmail")
+        Try
+            Dim errorMsg As String = String.Empty
+            Dim updateParams = New List(Of SqlParameter)
+            updateParams.Add(New SqlParameter("@id", bbaInvoiceID))
+            updateParams.Add(New SqlParameter("@customerID", CustomerID))
+
+            Dim customerMemo As String = If(String.IsNullOrEmpty(invoice.CustomerMemo?.Value) _
+                    , $"Please issue a payment using URL below{vbCrLf}{ThemeURL}/invoice?url={bbaInvoicePublicUrl}" _
+                    , $"{invoice.CustomerMemo.Value}{vbCrLf}Please issue a payment using URL below{vbCrLf}{ThemeURL}/invoice?url={bbaInvoicePublicUrl}")
+
+            Dim privateNote As String = If(String.IsNullOrEmpty(invoice.PrivateNote) _
+                , $"Synced date {DateTime.Now:MM/dd/yyyy HH:mm}" _
+                , $"{invoice.PrivateNote}{vbCrLf}Synced date {DateTime.Now:MM/dd/yyyy HH:mm}")
+            Try
+                qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPublic, Customer.AccountingTokenPublic _
+                                                        , Customer.AccountingProxyPublic)
+                qbOnline.UpdateInvoiceNote(qbClient, invoice.DocNumber, customerMemo, privateNote)
+
+                Dim attachmentFilePath As String = ""
+                Dim ds = Await Global.GlobalStaffing.Invoice.LoadData(CN, CustomerID, bbaInvoiceID, GlobalStaffing.InvoiceBase.eApproveStatus.None).ConfigureAwait(False)
+                If ds IsNot Nothing Then
+                    Dim inv As New Global.GlobalStaffing.Invoice
+                    attachmentFilePath = inv.RenderPDF(ds.Tables(0).Rows(0), GetWebFolderPath(), GlobalStaffing.Invoice.eRender.File, True)
+                End If
+
+                Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(ThemeURL)
+                Dim attachments As String() = {attachmentFilePath}
+                theme.SendEmail(qbEmailAddress, "Invoice Due", "Find Attached invoice to pay", "", attachments)
+                updateParams.Add(New SqlParameter("@accountingError", ""))
+
+            Catch ex As Exception
+                errorMsg = ex.Message
+                updateParams.Add(New SqlParameter("@accountingError", ex.Message))
+            End Try
+
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+
+    Private Function FindCountryState(country As String, state As String) As CountryState
+        SubTask.Enter("FindCountryState")
+        Try
+            Dim countryState = New CountryState
+            Dim countryDr As DataRow = GlobalStaffing.SessionBasket.Countries.Tables(0).Select($"countryCode='{country}'").FirstOrDefault()
+            If countryDr Is Nothing Then
+                countryDr = GlobalStaffing.SessionBasket.Countries.Tables(0).Select($"countryName='{country}'").FirstOrDefault()
+                If countryDr Is Nothing Then
+                    countryDr = GlobalStaffing.SessionBasket.Countries.Tables(0).Select($"countryCode3='{country}'").FirstOrDefault()
+                    If countryDr Is Nothing Then Return Nothing
+                End If
+            End If
+
+            countryState.Country = countryDr("countryCode")
+
+            Dim stateDr As DataRow = countryDr.GetChildRows("States").Where(Function(Row) String.Equals(Row("Country"), countryState.Country, StringComparison.OrdinalIgnoreCase) AndAlso String.Equals(Row("State"), state, StringComparison.OrdinalIgnoreCase)).FirstOrDefault()
+            If stateDr Is Nothing Then
+                stateDr = countryDr.GetChildRows("States").Where(Function(Row) String.Equals(Row("Country"), countryState.Country, StringComparison.OrdinalIgnoreCase) AndAlso String.Equals(Row("Abbr"), state, StringComparison.OrdinalIgnoreCase)).FirstOrDefault()
+                If stateDr Is Nothing Then Return Nothing
+            End If
+
+            countryState.State = stateDr("Abbr")
+
+            Return countryState
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+    Private Async Function GetAddresses(customerId As Integer) As Task(Of DataTable)
+        SubTask.Enter("GetAddresses")
+        Try
+
+            Dim sqlParams As New List(Of SqlParameter)
+            sqlParams.Add(New SqlParameter("@customerID", customerId))
+
+            Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAddresses", sqlParams.ToArray()).ConfigureAwait(False)
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+    Private Async Function SaveAddress(id As Integer, customerId As Integer, type As Integer, Optional name As String = Nothing, Optional phone As String = Nothing,
+                                       Optional emailAddress As String = Nothing, Optional address1 As String = Nothing, Optional address2 As String = Nothing,
+                                       Optional country As String = Nothing, Optional city As String = Nothing, Optional state As String = Nothing,
+                                       Optional zip As String = Nothing) As Task(Of DataTable)
+        SubTask.Enter("SaveAddress")
+        Try
+
+            Dim sqlParams As New List(Of SqlParameter)
+            sqlParams.Add(New SqlParameter("@id", id))
+            sqlParams.Add(New SqlParameter("@customerID", customerId))
+            sqlParams.Add(New SqlParameter("@type", type))
+
+            If name <> Nothing Then sqlParams.Add(New SqlClient.SqlParameter("@name", name))
+            If phone <> Nothing Then sqlParams.Add(New SqlClient.SqlParameter("@phone", phone))
+            If emailAddress <> Nothing Then sqlParams.Add(New SqlClient.SqlParameter("@emailAddress", emailAddress))
+            If address1 <> Nothing Then sqlParams.Add(New SqlClient.SqlParameter("@address1", address1))
+            If address2 <> Nothing Then sqlParams.Add(New SqlClient.SqlParameter("@address2", address2))
+            If country <> Nothing Then sqlParams.Add(New SqlClient.SqlParameter("@country", country))
+            If city <> Nothing Then sqlParams.Add(New SqlClient.SqlParameter("@city", city))
+            If state <> Nothing Then sqlParams.Add(New SqlClient.SqlParameter("@state", state))
+            If zip <> Nothing Then sqlParams.Add(New SqlClient.SqlParameter("@zip", zip))
+
+            Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAddress", sqlParams.ToArray()).ConfigureAwait(False)
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+#End Region
 
     Private Function Unauthorized(message As String) As Boolean
         SubTask.Enter("Unauthorized")
@@ -212,6 +480,19 @@ Public Class QbTransactionHandler
             Else
                 Return False
             End If
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+    Public Async Function GetQboOrder(customerId As Integer, qboOrderId As Integer) As Task(Of DataTable)
+        SubTask.Enter("GetQboOrder")
+        Try
+            Dim sqlParams As New List(Of SqlParameter)
+            sqlParams.Add(New SqlParameter("@customerID", customerId))
+            sqlParams.Add(New SqlParameter("@qboOrderID", qboOrderId))
+
+            Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetQboOrder", sqlParams.ToArray()).ConfigureAwait(False)
         Finally
             SubTask.Exit()
         End Try
@@ -246,4 +527,8 @@ Public Class QbTransactionHandler
         End Try
     End Function
 
+    Public Class CountryState
+        Public Country As String
+        Public State As String
+    End Class
 End Class

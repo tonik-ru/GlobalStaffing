@@ -109,18 +109,25 @@ namespace QbOnline
             return provider.InsertSalesReceiptDestinationProfile(context, syncOrder);
         }
 
-        public List<QbInvoice> GetInvoiceList(QBOnlineClient qbOnlineClient, string docNumber, DateTime startDate, DateTime endDate)
+        public List<Invoice> GetInvoices(QBOnlineClient qbOnlineClient, string docNumber, DateTime startDate, DateTime endDate)
         {
             var provider = new QbHelper();
             var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
-            return provider.GetInvoiceList(context, docNumber, startDate, endDate);
+            return provider.GetInvoices(context, docNumber, startDate, endDate);
         }
 
-        public void UpdateInvoiceNote(QBOnlineClient qbOnlineClient, string docNumber, string note)
+        public List<Customer> GetCustomers(QBOnlineClient qbOnlineClient, int customerId = 0, string name = "")
         {
             var provider = new QbHelper();
             var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
-            provider.UpdateInvoiceNote(context, docNumber, note);
+            return provider.GetCustomers(context, customerId, name);
+        }
+
+        public void UpdateInvoiceNote(QBOnlineClient qbOnlineClient, string docNumber, string customerMemo, string privateNote)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            provider.UpdateInvoiceNote(context, docNumber, customerMemo, privateNote);
         }
         
         public string InsertPayment(QBOnlineClient qbOnlineClient, DataItems.SyncOrder syncOrder)

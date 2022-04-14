@@ -117,7 +117,7 @@ Public Class Theme
         End Try
     End Function
 
-    Public Function SendEmail(ToAddress As String, Subject As String, Body As String, SecurityCode As String) As Boolean
+    Public Function SendEmail(ToAddress As String, Subject As String, Body As String, SecurityCode As String, Optional attachments As String() = Nothing) As Boolean
         Try
             If ToAddress.Trim = "" Then
                 Return False
@@ -133,7 +133,13 @@ Public Class Theme
             Email.IsBodyHtml = True
             Email.Body = Body
             Email.From = New Net.Mail.MailAddress(Me.emailAddress)
-
+            If attachments IsNot Nothing Then
+                For Each attachment As String In attachments
+                    If String.IsNullOrEmpty(attachment) Then Continue For
+                    Dim a = New System.Net.Mail.Attachment(attachment)
+                    Email.Attachments.Add(a)
+                Next
+            End If
             Dim mailClient As New System.Net.Mail.SmtpClient()
             Dim basicAuthenticationInfo As System.Net.NetworkCredential = New System.Net.NetworkCredential(Me.emailUsername, Me.emailPassword)
             mailClient.Host = Me.emailServer

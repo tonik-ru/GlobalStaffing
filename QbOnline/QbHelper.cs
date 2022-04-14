@@ -276,13 +276,15 @@ namespace QbOnline
 
         #region Get
 
-        public List<QbCustomer> GetCustomersList(ServiceContext context, string name = "")
+        public List<Customer> GetCustomers(ServiceContext context, int customerId = 0, string name = "")
         {
-            var customers = new List<QbCustomer>();
+            var customers = new List<Customer>();
 
             var cmd = "SELECT * FROM Customer";
 
-            if (!string.IsNullOrEmpty(name))
+            if(customerId > 0)
+                cmd += $" WHERE Id = '{customerId}'";
+            else if (!string.IsNullOrEmpty(name))
                 cmd += $" WHERE DisplayName = '{name.PrepareForSql()}'";
 
             int countIteration = GetCountIteration<Customer>(context, "Customer");
@@ -294,15 +296,26 @@ namespace QbOnline
                 QueryService<Customer> entityQuery = new QueryService<Customer>(context);
                 List<Customer> qbCustomers = entityQuery.ExecuteIdsQuery(cmdBld).ToList<Customer>();
 
-                foreach (Customer qbItem in qbCustomers)
+                customers.AddRange(qbCustomers);
+            }
+
+            return customers;
+        }
+
+        public List<QbCustomer> GetCustomersList(ServiceContext context, int customerId = 0, string name = "")
+        {
+            var customers = new List<QbCustomer>();
+
+            List<Customer> qbInvoices = GetCustomers(context, customerId, name);
+
+            foreach (Customer qbItem in qbInvoices)
+            {
+                var item = new QbCustomer
                 {
-                    var item = new QbCustomer
-                    {
-                        Id = qbItem.Id,
-                        DisplayName = qbItem.DisplayName
-                    };
-                    customers.Add(item);
-                }
+                    Id = qbItem.Id,
+                    DisplayName = qbItem.DisplayName
+                };
+                customers.Add(item);
             }
 
             return customers;
@@ -528,7 +541,7 @@ namespace QbOnline
                 string customerId = string.Empty;
                 if (string.IsNullOrEmpty(syncOrder.Customer.AccountingCustomer))
                 {
-                    var customers = GetCustomersList(context, syncOrder.Coin);
+                    var customers = GetCustomersList(context, name: syncOrder.Coin);
                     customerId = customers.Find(i => string.Equals(i.DisplayName, syncOrder.Coin))?.Id;
                     if (string.IsNullOrEmpty(customerId))
                     {
@@ -624,7 +637,7 @@ namespace QbOnline
                     salesAccountId = InsertAccount(context, AccountTypeEnum.Income, SaleAccount, AccountClassificationEnum.Asset, SalesOfProductIncomeSubType);
                 }
 
-                var customers = GetCustomersList(context, syncOrder.Customer.Name);
+                var customers = GetCustomersList(context, name: syncOrder.Customer.Name);
                 string customerId = customers.Find(i => string.Equals(i.DisplayName, syncOrder.Customer.Name))?.Id;
                 if (string.IsNullOrEmpty(customerId))
                 {
@@ -704,30 +717,7 @@ namespace QbOnline
 
         #region Get
 
-        public List<QbInvoice> GetInvoiceList(ServiceContext context, string docNumber, DateTime startDate, DateTime endDate)
-        {
-            var invoices = new List<QbInvoice>();
-
-            List<Invoice> qbInvoices = GetInvoices(context, docNumber, startDate, endDate);
-
-            foreach (Invoice qbItem in qbInvoices)
-            {
-                var item = new QbInvoice
-                {
-                    Id = qbItem.Id,
-                    DocNumber = qbItem.DocNumber,
-                    PrivateNote = qbItem.PrivateNote,
-                    TxnDate = qbItem.TxnDate,
-                    Amount = qbItem.TotalAmt
-                };
-
-                invoices.Add(item);
-            }
-
-            return invoices;
-        }
-
-        private List<Invoice> GetInvoices(ServiceContext context, string docNumber, DateTime startDate, DateTime endDate)
+        public List<Invoice> GetInvoices(ServiceContext context, string docNumber, DateTime startDate, DateTime endDate)
         {
             var invoices = new List<Invoice>();
 
@@ -758,7 +748,7 @@ namespace QbOnline
 
         #region Update
 
-        public void UpdateInvoiceNote(ServiceContext context, string docNumber, string note)
+        public void UpdateInvoiceNote(ServiceContext context, string docNumber, string customerMemo, string privateNote)
         {
             try
             {
@@ -773,7 +763,11 @@ namespace QbOnline
                 {
                     Id = itemForUpdate.Id,
                     SyncToken = itemForUpdate.SyncToken,
-                    PrivateNote = string.IsNullOrEmpty(itemForUpdate.PrivateNote) ? note : $"{itemForUpdate.PrivateNote}\n{note}",
+                    PrivateNote = privateNote,
+                    CustomerMemo = new MemoRef()
+                    {
+                        Value = customerMemo
+                    },
                     sparse = true,
                     sparseSpecified = true
                 };
@@ -1318,7 +1312,7 @@ namespace QbOnline
                 string customerId = string.Empty;
                 if (string.IsNullOrEmpty(syncOrder.Customer.AccountingCustomer))
                 {
-                    var customers = GetCustomersList(context, syncOrder.Coin);
+                    var customers = GetCustomersList(context, name: syncOrder.Coin);
                     customerId = customers.Find(i => string.Equals(i.DisplayName, syncOrder.Coin))?.Id;
                     if (string.IsNullOrEmpty(customerId))
                     {

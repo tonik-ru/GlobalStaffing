@@ -3686,7 +3686,7 @@ Public Class SessionBasket
 
             Dim output As DataSet
 
-            output = CType(Web.HttpContext.Current.Items(key), DataSet)
+            output = CType(Web.HttpContext.Current?.Items(key), DataSet)
             If output IsNot Nothing Then
                 Return output
             End If
@@ -3724,7 +3724,10 @@ Public Class SessionBasket
                 End Try
             End If
 
-            Web.HttpContext.Current.Items(key) = output
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items(key) = output
+            End If
+
             Return output
         End Get
     End Property
