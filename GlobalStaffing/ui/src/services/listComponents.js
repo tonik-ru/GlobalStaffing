@@ -43,6 +43,9 @@ class Components {
 			case 'MinersDashboard':
 				LoadComponent = (await import('../components/NFT/MinersDashboard/MinersDashboard.svelte')).default;
 				break;
+			case 'Reports':
+				LoadComponent = (await import('../components/Reports/Reports.svelte')).default;
+				break;
 			case 'UITester':
 				LoadComponent = (await import('../components/UITester.svelte')).default;
 				break;

@@ -258,6 +258,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Helpdesk.aspx" />
+    <Content Include="reports.aspx" />
     <Content Include="miners.aspx" />
     <Content Include="Login.aspx" />
     <Content Include="UITestWrapped.aspx" />
@@ -665,6 +666,13 @@
     <Compile Include="Helpdesk.aspx.vb">
       <DependentUpon>Helpdesk.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="reports.aspx.designer.vb">
+      <DependentUpon>reports.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="reports.aspx.vb">
+      <DependentUpon>reports.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="miners.aspx.designer.vb">
       <DependentUpon>miners.aspx</DependentUpon>

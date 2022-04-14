@@ -29,6 +29,7 @@
     <Content Include="src\components\elements\Tags.svelte" />
     <Content Include="src\components\IconsViewer.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\MinersDashboard.svelte" />
+    <Content Include="src\components\Reports\Reports.svelte" />
     <Content Include="src\pages\accounts.svelte" />
     <Content Include="src\pages\index.svelte" />
     <Content Include="src\pages\login.svelte" />
@@ -585,6 +586,7 @@
     <Folder Include="src\components\NFT\" />
     <Folder Include="src\components\NFT\MinersDashboard\" />
     <Folder Include="src\components\Payments" />
+    <Folder Include="src\components\Reports\" />
     <Folder Include="src\components\routed" />
     <Folder Include="src\components\Settings" />
     <Folder Include="src\components\Settings\CustomerInfo" />
