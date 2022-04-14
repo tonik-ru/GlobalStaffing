@@ -233,6 +233,15 @@
 						<span class="t-6 fs90">New Customer</span>
 					</div>
 				{/if}
+				{#if menus['Accounts']}
+					<div
+						in:fly={{ y: 15, delay: 260, duration: 200, easing: quadInOut }}
+						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
+						on:click={() => location.replace('/reports')}>
+						<SvgIcon icon="/app/multicolor/mc-scheduledpay" className="mb-3" size="sm" />
+						<span class="t-6 fs90">Reports</span>
+					</div>
+				{/if}
 			</div>
 
 			<Label text="Help" className="w100" />
