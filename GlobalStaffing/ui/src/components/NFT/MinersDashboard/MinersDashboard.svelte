@@ -87,7 +87,7 @@
 					</div>
 					<div class="grid-column flex-1 align-vm text-center">
 						{#if miner.hashrateValues}
-							<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={0} categories={miner.hashrateLabels} series={miner.hashrateValues} />
+							<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={miner.hashrateLabels} series={miner.hashrateValues} />
 						{:else}
 							--
 						{/if}

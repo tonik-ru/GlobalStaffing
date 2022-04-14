@@ -94,7 +94,7 @@
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1">
-			<Dropdown className="wfc minW20" forceDefault={[{ text: 'All', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
+			<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
 			<div class="flex-1 p-r z2 d-flex">
 				<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
 					{#if isSearching}
