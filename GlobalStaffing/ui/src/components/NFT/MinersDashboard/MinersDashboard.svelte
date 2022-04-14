@@ -50,7 +50,7 @@
 
 <div class="container">
 	{#if $MinersInterface.miners.assets.length > 0}
-		<DataGrid search kind="minimal">
+		<DataGrid search={[0, 1, 2, 3]} kind="minimal">
 			<div class="grid-header">
 				<div class="grid-column">Name</div>
 				<div class="grid-column">Miner</div>

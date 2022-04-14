@@ -1,18 +1,43 @@
 ﻿<script lang="ts">
-	import { Table, Device, SvgIcon } from './../../services/elements';
+	import { onMount } from 'svelte';
+	import { Table, Device, SvgIcon, Dropdown } from './../../services/elements';
 	import { device } from './../../services/utilities/general';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN;
-	export let search: boolean = false;
+	export let search: boolean | Array<number> = false; // [0,1,2] will only allow to search TD indexes from this array
 	export let className: string = '';
 	export let componentClass: string = '';
 	export let kind = ''; // minimal
 	export let flex = false;
 
+	let ref;
+	let THs = [];
+	onMount(() => {
+		collectTHs();
+	});
+
+	const collectTHs = () => {
+		if (!ref) return;
+		let el_THs = ref.querySelector('.grid-header').querySelectorAll('.grid-column');
+
+		for (let i = 0; i < el_THs.length; i++) {
+			if (search && typeof search == 'object' && search.length > 0) {
+				if (!search.includes(i)) continue;
+			}
+
+			let tc = el_THs[i].textContent;
+			if (!tc) continue;
+			THs.push({ text: tc, value: i });
+		}
+		THs = THs;
+		console.log(THs);
+	};
+
 	let searchString = '';
 	let isSearching = false;
 	let recSearchTmr;
+	let searchIsolate;
 	function searchTable() {
 		clearTimeout(recSearchTmr);
 		recSearchTmr = setTimeout(function () {
@@ -25,7 +50,15 @@
 
 			// Loop through all table rows, and hide those who don't match the search query
 			for (i = 0; i < tr.length; i++) {
-				td = tr[i].querySelectorAll('.grid-column');
+				if (filter === '') {
+					tr[i]['style'].display = '';
+					continue;
+				}
+				if (searchIsolate && searchIsolate !== -100) {
+					td = [tr[i].querySelectorAll('.grid-column')[searchIsolate]];
+				} else {
+					td = tr[i].querySelectorAll('.grid-column');
+				}
 				var found = false;
 				tdsearch: for (let a = 0; a < td.length; a++) {
 					if (td[a]) {
@@ -57,34 +90,37 @@
 	};
 </script>
 
-<div {id} class="{!$device.mobile ? 'grid_regular borderRadius' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''}" class:shadow-normal={!$device.mobile && kind != 'minimal'}>
+<div {id} bind:this={ref} class="{!$device.mobile ? 'grid_regular borderRadius' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''}" class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
-		<div class="dgSearch mt-4 mt-md-0 p-r z2 p-0 p-md-3 mb-4 mb-md-0">
-			<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
-				{#if isSearching}
-					<SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
-				{:else}
-					<SvgIcon icon="search-find" fill="grey" className="svg-16" />
-				{/if}
-			</span>
-			<input
-				type="text"
-				id="recSearchA"
-				class="recSearch form-control pl40 pr40"
-				bind:value={searchString}
-				on:keyup={searchTable}
-				on:paste={searchTable}
-				placeholder="Search..."
-				autocomplete="off" />
-
-			{#if searchString != ''}
-				<span class="p-a z3 top-50 translate-middle-y " style="right: 25px; cursor: pointer;" on:click={clearSearch}>
-					<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
-						<SvgIcon icon="close" className="svg-10 p0 m0" />
-					</span>
+		<div class="dgSearch d-flex flex-row gap-1">
+			<Dropdown className="wfc minW20" forceDefault={[{ text: 'All', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
+			<div class="flex-1 p-r z2 d-flex">
+				<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
+					{#if isSearching}
+						<SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
+					{:else}
+						<SvgIcon icon="search-find" fill="grey" className="svg-16" />
+					{/if}
 				</span>
-			{/if}
+				<input
+					type="text"
+					id="recSearchA"
+					class="recSearch form-control pl40 pr40"
+					bind:value={searchString}
+					on:keyup={searchTable}
+					on:paste={searchTable}
+					placeholder="Search..."
+					autocomplete="off" />
+
+				{#if searchString != ''}
+					<span class="p-a z3 top-50 translate-middle-y " style="right: 15px; cursor: pointer;" on:click={clearSearch}>
+						<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+							<SvgIcon icon="close" className="svg-10 p0 m0" />
+						</span>
+					</span>
+				{/if}
+			</div>
 		</div>
 	{/if}
 	<div class="dataGrid {componentClass}" class:flex>

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Components from '../services/listComponents';
 	import { ModalHandler } from '../services/elements';
+	import 'external-svg-loader';
 
 	export let component = '';
 

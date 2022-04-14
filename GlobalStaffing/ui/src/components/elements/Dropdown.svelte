@@ -374,7 +374,7 @@
 
 			if (required && (selectedValue == undefined || selectedValue == '-1' || selectedValue == '')) {
 				if (forceDefault.length > 0) {
-					let hasValueof0 = forceDefault[0][itemValueKey] == '0' && selectedValue == '0' ? true : false;
+					let hasValueof0 = (forceDefault[0][itemValueKey] === '0' && selectedValue === '0') || (forceDefault[0][itemValueKey] === 0 && selectedValue === 0) ? true : false;
 					pass = hasValueof0;
 				} else {
 					pass = false;
