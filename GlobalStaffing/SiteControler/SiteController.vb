@@ -938,6 +938,20 @@ Public Class SiteController
 
 #End Region
 
+#Region "Reports"
+    <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getReports() As HttpResponseMessage
+        Return restReports.GetReports(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function runReport(<FromBody> req As RunReportInput) As HttpResponseMessage
+        Return restReports.RunReport(Request, req)
+    End Function
+
+#End Region
 
 #Region "Users"
     <HttpPost>

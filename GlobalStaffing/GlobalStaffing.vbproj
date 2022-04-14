@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -516,6 +513,7 @@
     <Compile Include="Controller\Objects\Dto\MintNFTInput.vb" />
     <Compile Include="Controller\Objects\Dto\MintNFTResult.vb" />
     <Compile Include="Controller\Objects\Dto\NFTHarvestData.vb" />
+    <Compile Include="Controller\Objects\Dto\RunReportInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetInput.vb" />
@@ -638,6 +636,7 @@
     <Compile Include="Controller\Objects\NFTMapping.vb" />
     <Compile Include="Controller\Objects\PDFGenerator.vb" />
     <Compile Include="Controller\Objects\ReCaptchaClassGS.vb" />
+    <Compile Include="Controller\Objects\Report.vb" />
     <Compile Include="Controller\Objects\ReserveConversionAmount.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />
@@ -734,6 +733,7 @@
     <Compile Include="SiteControler\restNFT.vb" />
     <Compile Include="SiteControler\restProfiles.vb" />
     <Compile Include="SiteControler\restRecipients.vb" />
+    <Compile Include="SiteControler\restReports.vb" />
     <Compile Include="SiteControler\restSettings.vb" />
     <Compile Include="SiteControler\restTickets.vb" />
     <Compile Include="SiteControler\restTransactions.vb" />

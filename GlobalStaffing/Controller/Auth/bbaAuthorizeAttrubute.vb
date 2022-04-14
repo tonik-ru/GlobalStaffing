@@ -218,6 +218,8 @@ Namespace Controller.Auth
                         Return True
                     Case "mintnft", "savenft", "savenftwithdrawamount", "getnftdocument", "getnftstats", "getnftasset", "savenftasset", "getnftassettags", "savenftassettag"
                         Return True
+                    Case "getreports", "runreport"
+                        Return True
                     Case Else
                         errText = "unexpected route"
                 End Select

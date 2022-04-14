@@ -23,6 +23,7 @@ Public Class NFTAsset
     Public Property MinerName As String
     Public Property MinerPower As Decimal
     Public Property OutputTH As Decimal
+    Public Property Images As List(Of Byte())
 
     Public Overrides Function ToString() As String
         Return (Brand & " " & Name & " " & MinerPower & "kW " & OutputTH & "TH").Trim
