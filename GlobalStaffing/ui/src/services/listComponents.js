@@ -46,6 +46,9 @@ class Components {
 			case 'Reports':
 				LoadComponent = (await import('../components/Reports/Reports.svelte')).default;
 				break;
+			case 'Transactions':
+				LoadComponent = (await import('../components/Transactions/Transactions.svelte')).default;
+				break;
 			case 'UITester':
 				LoadComponent = (await import('../components/UITester.svelte')).default;
 				break;

@@ -1,8 +1,7 @@
 import { writable, get } from 'svelte/store';
-import fetch, { refreshToken } from '../../../services/utilities/fetch';
+import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accounts, publicTokens, accountLocale } from '../../../services/utilities/stores';
-import { FormatString, round } from '../../../services/utilities/format';
+import { MultiUpdateStore, UpdateStore } from '../../../services/utilities/stores';
 
 import { ModalCreate } from '../../modals/modalHandler';
 
