@@ -121,15 +121,15 @@ Public Class restNFT
                     A.MinerName = Split(A.MinerName, ".")(1) 'remove Username
 
                     If A.Images IsNot Nothing AndAlso A.Images.Count > 0 Then
-                        Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.SerialNumber & "*.png").Count + 1
+                        Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.SerialNumber & "*.jpg").Count + 1
                         For Each d In A.Images
                             Dim ms = New IO.MemoryStream(d)
                             Dim img = Drawing.Image.FromStream(ms)
-                            Dim imgFile As String = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".png"
+                            Dim imgFile As String = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".jpg"
                             If IO.File.Exists(imgFile) Then
                                 IO.File.Delete(imgFile)
                             End If
-                            img.Save(imgFile, Drawing.Imaging.ImageFormat.Png)
+                            img.Save(imgFile, Drawing.Imaging.ImageFormat.Jpeg)
 
                             counter += 1
                         Next
@@ -502,11 +502,11 @@ Public Class restNFT
             DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
 
             If A.imagesData IsNot Nothing Then
-                Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.serialNumber & "*.png").Count + 1
+                Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.serialNumber & "*.jpg").Count + 1
                 For Each d In A.imagesData
                     Dim ms = New IO.MemoryStream(Convert.FromBase64String(HttpUtility.UrlDecode(d)).ToArray)
                     Dim img = Drawing.Image.FromStream(ms)
-                    img.Save(ConfigurationManager.AppSettings.Item("nftAssetPath") & A.serialNumber & "-" & counter & ".png", Drawing.Imaging.ImageFormat.Png)
+                    img.Save(ConfigurationManager.AppSettings.Item("nftAssetPath") & A.serialNumber & "-" & counter & ".jpg", Drawing.Imaging.ImageFormat.Jpeg)
 
                     counter += 1
                 Next
