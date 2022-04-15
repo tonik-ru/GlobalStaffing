@@ -42,7 +42,7 @@ Public Class AccountNFT
                                                                             .macAddress = x("macAddress").ToString,
                                                                             .psuSerialNumber = x("psuSerialNumber").ToString,
                                                                             .tags = x.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString}).ToList,
-                                                                            .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), x("serialnumber").ToString & "*.png").Select(Function(z) IO.Path.GetFileName(z)).ToList,
+                                                                            .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), x("serialnumber").ToString & "*.jpg").Select(Function(z) IO.Path.GetFileName(z)).ToList,
                                                                             .currentHashrate = CDec(Math.Round(Common.ConvertLong(x("currentHashrate")) / Math.Pow(10, 12), 3)),
                                                                             .avgHashrate = CDec(Math.Round(Common.ConvertLong(x("avgHashrate")) / Math.Pow(10, 12), 3)),
                                                                             .activeStatus = x("activeStatus"),

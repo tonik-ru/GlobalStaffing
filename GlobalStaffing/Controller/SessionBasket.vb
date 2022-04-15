@@ -2583,6 +2583,7 @@ Public Class SessionBasket
         Dim ExchangeInfo2 As ExchangeService.ExchangeAccountAuth = Nothing
         Dim BankInfo As ExchangeService.WithdrawToBankInfo = Nothing
         Dim SendAnonymously As Boolean = False
+        Dim SendAnonymouslyPrivate As Boolean = False
         Dim ReserveExists As Boolean = False
         Dim splits As Integer = 0
         Dim taskDestination As ExchangeService.TaskDestination = 0
@@ -2653,6 +2654,7 @@ Public Class SessionBasket
             End If
             If Profile.Anonymous <> eAnonymousType.None Then
                 SendAnonymously = Profile.Anonymous <> eAnonymousType.None
+                SendAnonymouslyPrivate = Profile.Anonymous = eAnonymousType.Monero
                 RequestRequired = True
             End If
             If Profile.Type = eDestinationProfileType.Exchange Then
@@ -2899,7 +2901,7 @@ Public Class SessionBasket
                 .WithdrawToBankExchangeInfo = BankInfo,
                 .EnoughReserve = ReserveExists AndAlso usdAmount < 10000,
                 .ReserveExists = ReserveExists,
-                .SendAnonymously = SendAnonymously,
+                .SendAnonymously = SendAnonymouslyPrivate,
                 .IntermediateWallets = splits,
                 .TaskDestination = taskDestination,
                 .CardProvider = cardProvider
