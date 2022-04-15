@@ -39,7 +39,7 @@
 			dynamicEl: dynamicGallery ? dynamicArray : [],
 			plugins: [lgZoom, lgThumbnail],
 			speed: 500,
-			// get license https://www.lightgalleryjs.com/license/
+			licenseKey: 'B42DF53C-B4564257-80A81D2F-2A74F9DA',
 		});
 	});
 
