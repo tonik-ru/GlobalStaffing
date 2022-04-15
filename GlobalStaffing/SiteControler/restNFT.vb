@@ -612,11 +612,8 @@ Public Class restNFT
     End Function
 
     Public Shared Function GetNFTAssetTags(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim output = New GetNFTAssetTagsResult
-        output.tags = SessionBasket.NFTTags
-
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(SessionBasket.NFTTags), Encoding.UTF8, "application/json")
         Return res
     End Function
 
