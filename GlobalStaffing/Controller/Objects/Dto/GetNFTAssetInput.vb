@@ -1,5 +1,5 @@
 ﻿Public Class GetNFTAssetInput
-    Public searchID As String
+    Public Property searchID As String
 
     Public Property searchType As eSearchType
     Public Property searchPhrase As String

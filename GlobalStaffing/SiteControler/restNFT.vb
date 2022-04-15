@@ -603,6 +603,9 @@ Public Class restNFT
                             End Function)
 
 
+        output.totalPages = Math.Ceiling(CDec(assets.Count) / CDec(req.itemPerPage))
+        output.currentPage = req.pageNumber
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res

@@ -747,15 +747,15 @@ Public Class SessionBasket
 
             output.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Brands",
-                                            .Tags = DS.Tables("brands").Select.Select(Function(x) New AccountNFTAssetTag() With {.tag = x("brand").ToString}).ToList}
+                                            .Tags = DS.Tables("brands").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("brand").ToString, .tag = x("brand").ToString}).ToList}
                       )
             output.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Models",
-                                            .Tags = DS.Tables("models").Select.Select(Function(x) New AccountNFTAssetTag() With {.tag = x("name").ToString}).ToList}
+                                            .Tags = DS.Tables("models").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("name").ToString, .tag = x("name").ToString}).ToList}
                       )
             output.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Location",
-                                            .Tags = DS.Tables("locations").Select.Select(Function(x) New AccountNFTAssetTag() With {.tag = x("locationName").ToString}).ToList}
+                                            .Name = "Locations",
+                                            .Tags = DS.Tables("locations").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("locationName").ToString, .tag = x("locationName").ToString}).ToList}
                       )
             output.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Clients",
