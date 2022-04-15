@@ -1,6 +1,6 @@
 <script lang="ts">
 	import PageEmpty from '../modals/PageEmpty.svelte';
-	import { SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ToggleButton, Charts, ChartsMinimal, Link, ModalHandler } from '../../services/elements';
+	import { SvgIcon, Label, Button, WalletAddress, Device, Image, DataGrid, Dropdown, ToggleButton, Charts, ChartsMinimal, Link, ModalHandler, ImageGallery } from '../../services/elements';
 	import { device, src } from '../../services/utilities/general';
 	import { FormatString, round } from '../../services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
@@ -45,7 +45,7 @@
 				},
 				theme: 'translucent',
 				animation: false,
-				interactive: true,
+				interactive: false,
 				allowHTML: true,
 				appendTo: document.body,
 			});
@@ -311,7 +311,21 @@
 													<div class="row g-2">
 														<div class="col-12 col-md-8">
 															<div class="d-flex flex-row gap-2 align-items-center">
-																<Image src="{src}/content/icons/app/miner.png" />
+																<div class="p-r">
+																	{#if asset.images && asset.images.length > 0}
+																		<ImageGallery
+																			images={asset.images}
+																			pathPrefix="/asset/"
+																			dynamicGallery={true}
+																			className=""
+																			buttonText=""
+																			buttonIcon="image-full"
+																			buttonIconSize={24}
+																			buttonClass="btn-circle" />
+																	{:else}
+																		<Image src="{src}/content/icons/app/miner.png" />
+																	{/if}
+																</div>
 																<div class="d-flex flex-column gap-1">
 																	<span class="t-6 fs100 lh-1">{asset.name}</span>
 																	<span class="fs90 lh-1 db w100 nowrap">

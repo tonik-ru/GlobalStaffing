@@ -14,7 +14,7 @@
 	export let accept: object = ['image/png', 'image/jpeg', 'image/heic', 'image/heif'];
 	export let containerClasses: string = '';
 	export let optimizeImage: boolean = true;
-	export let imageFormat: string = 'png'; // file format: png, jpeg, bmp, gif, webp
+	export let imageFormat: string = 'jpeg'; // file format: png, jpeg, bmp, gif, webp
 	export let acceptedFiles = [];
 	let rejectedFiles = [];
 
@@ -54,7 +54,7 @@
 
 	const handleBlob = async (blobFile) => {
 		// quality value for webp and jpeg formats.
-		const quality = 70;
+		const quality = 80;
 		// output width. 0 will keep its original width and 'auto' will calculate its scale from height.
 		const width = 1500;
 		// output height. 0 will keep its original height and 'auto' will calculate its scale from width.

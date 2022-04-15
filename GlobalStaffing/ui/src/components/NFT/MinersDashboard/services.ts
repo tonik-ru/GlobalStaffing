@@ -32,10 +32,18 @@ export class Miners {
 
     loadedTags = [];
 
+    searchID = undefined;
+
     loadAssets = async () => {
-        const response = await fetch.POSTJSON("getNFTAsset", {});
+
+        let passOBJ = {};
+        passOBJ["searchID"] = this.searchID;
+        passOBJ["itemPerPage"] = 299;
+
+        const response = await fetch.POSTJSON("getNFTAsset", passOBJ);
         if (response.ok) {
             let res = await response.json();
+            this.searchID = res.searchID;
             updateStore.store = MinersInterface;
             updateStore.object = "miners"
             updateStore.value = res;
@@ -104,6 +112,7 @@ export class Miners {
     // }
 
     loadTags = async () => {
+
         const tags = await fetch.POSTJSONSILENT("getNFTAssetTags", {});
         if (tags.ok) {
             let resTags = await tags.json();
@@ -122,7 +131,7 @@ export class Miners {
         const _MinersInterface = get(MinersInterface);
         let existingTags = _MinersInterface.miners.tags;
         if (existingTags.filter(t => t === tag).length > 0) return;
-        let newTag = {ID:-1, Value: tag, status: 2};
+        let newTag = {id:-1, tag: tag, status: 2};
 
         const tags = await fetch.POSTJSON("saveNFTAssetTag", newTag);
         if (tags.ok) {

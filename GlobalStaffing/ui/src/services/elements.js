@@ -45,6 +45,7 @@ import DataGrid from './../components/elements/DataGrid.svelte';
 import Charts from './../components/elements/Charts.svelte';
 import ChartsMinimal from './../components/elements/ChartsMinimal.svelte';
 
+import ImageGallery from './../components/elements/ImageGallery.svelte';
 // HELPERS
 import Device from './../components/helpers/Device.svelte';
 
@@ -96,4 +97,5 @@ export {
 	Tags,
 	AuthCheck,
 	Dropzone,
+	ImageGallery,
 };

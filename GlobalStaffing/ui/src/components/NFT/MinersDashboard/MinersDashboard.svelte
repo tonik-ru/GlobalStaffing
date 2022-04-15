@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ModalHandler, Context, DataGrid } from '../../../services/elements';
+	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ImageGallery, Context, DataGrid } from '../../../services/elements';
 	import { Miners, MinersInterface } from './services';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
@@ -21,7 +21,7 @@
 			},
 			theme: 'translucent',
 			animation: false,
-			interactive: true,
+			interactive: false,
 			allowHTML: true,
 			appendTo: document.body,
 		});
@@ -66,7 +66,7 @@
 						<span class="db fs90"> {miner.name}</span>
 						<span class="db fs80">{miner.serialNumber}</span>
 						{#each miner.tags as tag}
-							<span class="dn-i">{tag.Value}</span>
+							<span class="dn-i">{tag.tag}</span>
 						{/each}
 					</div>
 					<div class="grid-column flex-1 fs90 align-vm">
@@ -104,7 +104,7 @@
 </div>
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && $MinersInterface.miners.edit.data}
-	<Modal bind:open={$MinersInterface.miners.edit.edit} title="Edit Worker" on:submit={() => core.saveMiner()}>
+	<Modal bind:open={$MinersInterface.miners.edit.edit} title="Edit Worker" on:submit={() => core.saveMiner()} on:close={() => core.loadAssets()}>
 		<div class="row g-3">
 			<div class="col-12">
 				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
@@ -126,12 +126,12 @@
 			</div>
 			<div class="col-12">
 				<Label text="Tags:" />
-				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.miners.tags} tagsConstructor="text:Value" />
+				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
 			</div>
 			<div class="col-12">
 				<Label text="Images:" />
-				{$MinersInterface.miners.edit.data.images}
-				<Dropzone maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} />
+				<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" className="mb-3" />
+				<Dropzone maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
 			</div>
 		</div>
 	</Modal>
@@ -150,9 +150,9 @@
 		</div>
 
 		<div class="d-flex flex-column gap-1">
-			{#each $MinersInterface.miners.tags as tag}
+			{#each $MinersInterface.miners.tags[0].Tags as tag}
 				<div class="d-flex flex-row gap-1">
-					<Input bind:value={tag.Value} size="sm" className="flex-1" onKeyPress={() => handleTagUpdate(tag)} />
+					<Input bind:value={tag.tag} size="sm" className="flex-1" onKeyPress={() => handleTagUpdate(tag)} />
 					<Button icon="trash-o" size="sm" kind="default" className="btn-w1" iconClass="text-danger" onClick={() => core.deleteTag(tag)} />
 					<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
 				</div>
