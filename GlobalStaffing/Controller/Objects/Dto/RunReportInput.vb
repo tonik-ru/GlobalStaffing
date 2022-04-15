@@ -1,4 +1,12 @@
 ﻿Public Class RunReportInput
     Public Property Report As Report
-    Public Property fileDownload As Boolean
+    Public Property responseType As eResponseType
+
+    Public Enum eResponseType
+        None = 0
+        RawData = 1
+        Pdf = 2
+        CSV = 3
+        Tab = 4
+    End Enum
 End Class

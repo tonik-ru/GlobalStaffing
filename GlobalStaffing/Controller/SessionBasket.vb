@@ -614,11 +614,25 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function LoadNFTs(CustomerAppID As Integer, IncludeCharts As Boolean) As DataSet
+    Public Shared Function LoadNFTs(CustomerAppID As Integer, IncludeCharts As Boolean, searchType As GetNFTAssetInput.eSearchType, searchPhrase As String, tagIDs As List(Of Integer), logicalOperator As GetNFTAssetInput.eLogicalOperator,
+         locations As List(Of String), brands As List(Of String), models As List(Of String), client As List(Of Integer), activeStatus As List(Of Integer)) As DataSet
         Dim params As New List(Of SqlParameter)
 
         If CustomerAppID > 0 Then params.Add(New SqlParameter("@appID", CustomerAppID))
         If IncludeCharts Then params.Add(New SqlParameter("@includeHashrate", 1))
+        If tagIDs IsNot Nothing AndAlso tagIDs.Count > 0 Then
+            params.Add(New SqlParameter("@tagIDs", Join(tagIDs.Cast(Of String).ToArray, ",")))
+            params.Add(New SqlParameter("@logicalOperator", logicalOperator))
+        End If
+        If locations IsNot Nothing AndAlso locations.Count > 0 Then params.Add(New SqlParameter("@locations", Join(locations.ToArray, ",")))
+        If brands IsNot Nothing AndAlso brands.Count > 0 Then params.Add(New SqlParameter("@brands", Join(brands.ToArray, ",")))
+        If models IsNot Nothing AndAlso models.Count > 0 Then params.Add(New SqlParameter("@models", Join(models.ToArray, ",")))
+        If client IsNot Nothing AndAlso client.Count > 0 Then params.Add(New SqlParameter("@clientApps", Join(client.Cast(Of String).ToArray, ",")))
+        If activeStatus IsNot Nothing AndAlso activeStatus.Count > 0 Then params.Add(New SqlParameter("@activeStatus", Join(activeStatus.Cast(Of String).ToArray, ",")))
+        If searchPhrase <> "" Then
+            params.Add(New SqlParameter("@searchPhrase", searchPhrase))
+            params.Add(New SqlParameter("@searchType", searchType))
+        End If
 
         Dim CN As SqlConnection = SessionBasket.CN
         Using CN
@@ -655,7 +669,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(r("id"), False)
+                            DS = LoadNFTs(r("id"), False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
@@ -683,26 +697,30 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Property NFTTags() As List(Of LookupItemEx)
+    Public Shared Property NFTTags() As List(Of AccountNFTAssetTagCategory)
         Get
             Dim key As String = "nfttags"
 
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            Dim DT = CType(cache.Retrieve(key, False), DataTable)
+            Dim DS = CType(cache.Retrieve(key, False), DataSet)
 
-            If DT Is Nothing Then
+            If DS Is Nothing Then
                 Try
                     cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                     Try
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
-                            DT = DB.ExecuteDT(CN, "spGetNFTTags", Nothing)
-                            DT.TableName = "tags"
-                            DT.RemotingFormat = SerializationFormat.Binary
+                            DS = DB.ExecuteDS(CN, "spGetNFTTags", Nothing)
+                            DS.Tables(0).TableName = "tags"
+                            DS.Tables(1).TableName = "brands"
+                            DS.Tables(2).TableName = "models"
+                            DS.Tables(3).TableName = "locations"
+                            DS.Tables(4).TableName = "clients"
+                            DS.RemotingFormat = SerializationFormat.Binary
                         End Using
 
-                        cache.Insert(key, DT, New CreatePolicy(60, True), True, False)
+                        cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
 
                     Catch ex As Exception
                         Throw New Exception("Populate Cache Error", ex)
@@ -710,15 +728,51 @@ Public Class SessionBasket
                         cache.Remove("lock-" & key)
                     End Try
                 Catch ex As Soss.Client.ObjectExistsException
-                    DT = CType(PollForCachedObj(key), DataTable)
+                    DS = CType(PollForCachedObj(key), DataSet)
                 Catch ex As Exception
                     Throw New Exception("Error getting NFT tags", ex)
                 End Try
             End If
 
-            Return DT.Select().Select(Function(x) New LookupItemEx() With {.ID = x("id"), .Value = x("tag"), .Data1 = x("count")}).ToList
+            Dim output = New List(Of AccountNFTAssetTagCategory)
+            output.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Tags",
+                                            .Tags = DS.Tables("tags").Select().Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"),
+                                                                .tag = x("tag"),
+                                                                .usedCount = x("count"),
+                                                                .color = x("color").ToString,
+                                                                .icon = x("icon").ToString,
+                                                                .displayOrder = Common.ConvertInteger(x("displayOrder"))}).ToList}
+                      )
+
+            output.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Brands",
+                                            .Tags = DS.Tables("brands").Select.Select(Function(x) New AccountNFTAssetTag() With {.tag = x("brand").ToString}).ToList}
+                      )
+            output.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Models",
+                                            .Tags = DS.Tables("models").Select.Select(Function(x) New AccountNFTAssetTag() With {.tag = x("name").ToString}).ToList}
+                      )
+            output.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Location",
+                                            .Tags = DS.Tables("locations").Select.Select(Function(x) New AccountNFTAssetTag() With {.tag = x("locationName").ToString}).ToList}
+                      )
+            output.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Clients",
+                                            .Tags = DS.Tables("clients").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"), .tag = x("name").ToString}).ToList}
+                      )
+
+            output.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Status",
+                                            .Tags = (New AccountNFTAssetTag() {New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.Active, .tag = AccountNFTAsset.eActiveStatus.Active.ToString},
+                                                                               New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.Inactive, .tag = AccountNFTAsset.eActiveStatus.Inactive.ToString},
+                                                                               New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.PartialActive, .tag = AccountNFTAsset.eActiveStatus.PartialActive.ToString}
+                                                    }).ToList
+                                            }
+                      )
+            Return output
         End Get
-        Set(value As List(Of LookupItemEx))
+        Set(value As List(Of AccountNFTAssetTagCategory))
             If value Is Nothing Then
                 Dim key As String = "nfttags"
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)

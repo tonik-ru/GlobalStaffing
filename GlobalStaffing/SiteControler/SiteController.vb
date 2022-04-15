@@ -932,9 +932,16 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function saveNFTAssetTag(<FromBody> req As LookupItemEx) As HttpResponseMessage
+    Public Function saveNFTAssetTag(<FromBody> req As AccountNFTAssetTag) As HttpResponseMessage
         Return restNFT.SaveNFTAssetTag(Request, req)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTAssetTagOrder(<FromBody> req As SaveNFTAssetTagOrderInput) As HttpResponseMessage
+        Return restNFT.SaveNFTAssetTagOrder(Request, req)
+    End Function
+
 
 #End Region
 

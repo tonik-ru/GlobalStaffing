@@ -8,7 +8,7 @@
     Public Property name As String
     Public Property description As String
     Public Property OutputTH As Decimal
-    Public Property tags As List(Of LookupItem)
+    Public Property tags As List(Of AccountNFTAssetTag)
     Public Property images As List(Of String)
 
     Public Property imagesData() As List(Of String) 'to upload new images
@@ -23,6 +23,8 @@
     Public Property hashrateLabels As List(Of String)
     Public Property hashrateValues As List(Of Decimal)
     Public Property activeStatus As eActiveStatus
+    Public Property currentHashrate As Decimal
+    Public Property avgHashrate As Decimal
 
     Public Property status As eStatus
 

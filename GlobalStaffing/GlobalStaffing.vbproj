@@ -462,6 +462,9 @@
     <Compile Include="Controller\Objects\AccountCoin.vb" />
     <Compile Include="Controller\Objects\AccountNFT.vb" />
     <Compile Include="Controller\Objects\AccountNFTAsset.vb" />
+    <Compile Include="Controller\Objects\AccountNFTAssetTag.vb" />
+    <Compile Include="Controller\Objects\AccountNFTAssetTagCategory.vb" />
+    <Compile Include="Controller\Objects\AccountNFTBasket.vb" />
     <Compile Include="Controller\Objects\CoinFeeRate.vb" />
     <Compile Include="Controller\Objects\Dto\App.vb" />
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
@@ -517,6 +520,7 @@
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveNFTAssetTagOrderInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTWithdrawAmountInput.vb" />

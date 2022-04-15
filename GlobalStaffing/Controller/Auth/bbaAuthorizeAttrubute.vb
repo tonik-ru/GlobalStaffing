@@ -216,7 +216,7 @@ Namespace Controller.Auth
                         End If
                     Case "gettickets", "getticketboards", "addticket", "createwyreuser", "getcustomersbyemail"
                         Return True
-                    Case "mintnft", "savenft", "savenftwithdrawamount", "getnftdocument", "getnftstats", "getnftasset", "savenftasset", "getnftassettags", "savenftassettag"
+                    Case "mintnft", "savenft", "savenftwithdrawamount", "getnftdocument", "getnftstats", "getnftasset", "savenftasset", "getnftassettags", "savenftassettag", "savenftassettagorder"
                         Return True
                     Case "getreports", "runreport"
                         Return True

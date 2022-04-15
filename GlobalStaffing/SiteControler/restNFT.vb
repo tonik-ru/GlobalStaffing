@@ -119,6 +119,21 @@ Public Class restNFT
             If dsNFT.Tables("nft").Rows.Count = 0 OrElse dsNFT.Tables("nft")(0)("bankID").ToString = "" Then
                 For Each A In req.assets.Where(Function(x) x.MinerName <> "" AndAlso x.MinerName.IndexOf(".") > 0)
                     A.MinerName = Split(A.MinerName, ".")(1) 'remove Username
+
+                    If A.Images IsNot Nothing AndAlso A.Images.Count > 0 Then
+                        Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.SerialNumber & "*.png").Count + 1
+                        For Each d In A.Images
+                            Dim ms = New IO.MemoryStream(d)
+                            Dim img = Drawing.Image.FromStream(ms)
+                            Dim imgFile As String = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".png"
+                            If IO.File.Exists(imgFile) Then
+                                IO.File.Delete(imgFile)
+                            End If
+                            img.Save(imgFile, Drawing.Imaging.ImageFormat.Png)
+
+                            counter += 1
+                        Next
+                    End If
                 Next
 
                 Dim xmlserializerA = New XmlSerializer(GetType(List(Of NFTAsset)))
@@ -506,21 +521,87 @@ Public Class restNFT
     End Function
 
     Public Shared Function GetNFTAsset(Request As HttpRequestMessage, req As GetNFTAssetInput) As HttpResponseMessage
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DS = SessionBasket.LoadNFTs(0, True)
+        Dim DS As DataSet
+        Dim basket As AccountNFTBasket = Nothing
+        Dim output As New GetNFTAssetResult With {.searchID = If(req.searchID <> "", req.searchID, Guid.NewGuid.ToString)}
 
-        Dim output As New GetNFTAssetResult
-        output.nfts = DS.Tables("nft").Select().Select(Function(x)
-                                                           Dim rowC As DataRow = DS.Tables("customer").Select("nftID=" & x("id"))(0)
-                                                           Return New AccountNFT(x, rowC("ownership"), rowC("fiatCode"))
-                                                       End Function).ToList
+        If req.itemPerPage = 0 Then
+            req.itemPerPage = 1000
+        End If
+        If req.pageNumber = 0 Then
+            req.pageNumber = 1
+        End If
 
-        output.assets = output.nfts.SelectMany(Function(x) x.assets).ToList
+        If req.searchID <> "" Then
+            basket = SessionBasket.SessionData(req.searchID)
+            If basket.reqCode <> req.CompareCode Then
+                basket = Nothing
+            End If
+        End If
+        If basket Is Nothing Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            DS = SessionBasket.LoadNFTs(0, (req.itemPerPage < 300), req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.client, req.activeStatus)
+
+            basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
+            SessionBasket.SessionData(output.searchID) = basket
+        Else
+            DS = basket.DS
+            If req.sortColumn <> basket.sortColumn Then
+                req.pageNumber = 1
+            End If
+        End If
+
+        Dim nfts = DS.Tables("nft").Select().Select(Function(x)
+                                                        Dim rowC As DataRow = DS.Tables("customer").Select("nftID=" & x("id"))(0)
+                                                        Return New AccountNFT(x, rowC("ownership"), rowC("fiatCode"))
+                                                    End Function).ToList
+
+        Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
+        If req.sortDecending = False Then
+            assets = assets.OrderBy(Function(x)
+                                        Select Case req.sortColumn
+                                            Case GetNFTAssetInput.eSearchType.Address
+                                                Return x.address
+                                            Case GetNFTAssetInput.eSearchType.InternalName
+                                                Return x.internalName
+                                            Case GetNFTAssetInput.eSearchType.IP
+                                                Return x.ipAddress
+                                            Case GetNFTAssetInput.eSearchType.Name
+                                                Return x.name
+                                            Case GetNFTAssetInput.eSearchType.OutputTH
+                                                Return x.OutputTH
+                                            Case Else
+                                                Return x.address
+                                        End Select
+                                    End Function).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
+        Else
+            assets = assets.OrderByDescending(Function(x)
+                                                  Select Case req.sortColumn
+                                                      Case GetNFTAssetInput.eSearchType.Address
+                                                          Return x.address
+                                                      Case GetNFTAssetInput.eSearchType.InternalName
+                                                          Return x.internalName
+                                                      Case GetNFTAssetInput.eSearchType.IP
+                                                          Return x.ipAddress
+                                                      Case GetNFTAssetInput.eSearchType.Name
+                                                          Return x.name
+                                                      Case GetNFTAssetInput.eSearchType.OutputTH
+                                                          Return x.OutputTH
+                                                      Case Else
+                                                          Return x.address
+                                                  End Select
+                                              End Function).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
+        End If
+
+
+        output.assets = assets
+        output.nfts = nfts.Where(Function(x) output.assets.FirstOrDefault(Function(z) z.nftID = x.id) IsNot Nothing).ToList
 
         output.nfts.ForEach(Function(x)
                                 x.assets.Clear()
                                 Return Nothing
                             End Function)
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
@@ -533,17 +614,51 @@ Public Class restNFT
         Return res
     End Function
 
-    Public Shared Function SaveNFTAssetTag(Request As HttpRequestMessage, req As LookupItemEx) As HttpResponseMessage
+    Public Shared Function SaveNFTAssetTag(Request As HttpRequestMessage, req As AccountNFTAssetTag) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim params As List(Of SqlParameter)
         params = New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", req.ID))
-        params.Add(New SqlParameter("@tag", req.Value))
+        params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@tag", req.tag))
+        'params.Add(New SqlParameter("@displayOrder", req.displayOrder))
+        params.Add(New SqlParameter("@color", req.color))
+        params.Add(New SqlParameter("@icon", req.icon))
 
         DB.ExecuteDT(CN, "spSaveNFTTag", params.ToArray)
 
         SessionBasket.NFTTags = Nothing
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function SaveNFTAssetTagOrder(Request As HttpRequestMessage, req As SaveNFTAssetTagOrderInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim changed As Boolean = False
+        Dim prevOrder As Integer = 0
+
+        Dim list = SessionBasket.NFTTags.Item(0).Tags
+        For counter As Integer = 0 To req.IDs.Count - 1
+            Dim T As AccountNFTAssetTag = list(counter)
+            If T.id <> req.IDs(counter) Then
+                Dim z As Integer = counter
+                T = list.FirstOrDefault(Function(x) x.id = req.IDs(z))
+                T.displayOrder = prevOrder + 1
+                changed = True
+
+                Dim params As List(Of SqlParameter)
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", T.id))
+                params.Add(New SqlParameter("@displayOrder", T.displayOrder))
+                DB.ExecuteDT(CN, "spSaveNFTTag", params.ToArray)
+            End If
+            prevOrder = T.displayOrder
+        Next
+
+        If changed Then
+            SessionBasket.NFTTags = Nothing
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
