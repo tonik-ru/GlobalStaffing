@@ -1,0 +1,62 @@
+﻿using System.ServiceModel;
+using System.ServiceModel.Web;
+
+namespace SCE.ViaBtc.Common.Interfaces
+{
+    [ServiceContract]
+    interface IViaBtcContractService
+    {
+        [OperationContract]
+        SubAccountResponse CreateSubAccount(SubAccountRequest request);      
+        
+        [OperationContract]
+        [WebInvoke(Method = "POST", BodyStyle = WebMessageBodyStyle.WrappedRequest, UriTemplate = "UpdateToken")]
+        string UpdateToken(UpdateTokenRequest request);
+
+        [OperationContract]
+        [WebInvoke(Method = "POST", BodyStyle = WebMessageBodyStyle.WrappedRequest, UriTemplate = "GetAccountBalance")]
+        string GetAccountBalance(GetAccountBalanceRequest request);
+
+        [OperationContract]
+        [WebInvoke(Method = "POST", BodyStyle = WebMessageBodyStyle.WrappedRequest, UriTemplate = "UpdateMinimalPayment")]
+        string UpdateMinimalPayment(UpdateMinimalPaymentRequest request);
+    }
+
+    public class UpdateTokenRequest
+    {
+        public string ApiKey { get; set; }
+        public string Token { get; set; }
+    }
+
+    public class GetAccountBalanceRequest
+    {
+        public string ApiKey { get; set; }
+        public int SubAccountId { get; set; }
+        public string CoinCode { get; set; }
+    }
+
+    public class UpdateMinimalPaymentRequest
+    {
+        public string ApiKey { get; set; }
+        public int SubAccountId { get; set; }
+        public string MinimalPaymentAmount { get; set; }
+    }
+
+    public class SubAccountRequest
+    {
+        public string ApiKey { get; set; }
+        public string SubAccountName { get; set; }
+        public string Wallet { get; set; }
+        public string MinimalPaymentAmount { get; set; }
+        public int SubAccountId { get; set; }
+        public int NftId { get; set; }
+    }
+
+    public class SubAccountResponse
+    {
+        public int SubAccountId { get; set; }
+        public string WatcherLink { get; set; }
+        public string Message { get; set; }
+        public string Error { get; set; }
+    }
+}

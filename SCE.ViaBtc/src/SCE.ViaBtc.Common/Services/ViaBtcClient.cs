@@ -1,0 +1,154 @@
+﻿#region using
+
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using SCE.ViaBtc.Common.Models.ViaBtc;
+
+#endregion
+
+namespace SCE.ViaBtc.Common.Services
+{
+    public class ViaBtcClient
+    {
+        private const string BaseUrl = "https://www.viabtc.com";
+        private readonly string _token;
+        public ViaBtcClient(string token)
+        {
+            _token = token;
+        }
+
+        public async Task<CreateSubAccountResponse> CreateSubAccount(string subAccountName)
+        {
+            var body = new
+            {
+                account = subAccountName
+            };
+
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("POST"),
+                Content = new StringContent(
+                    JsonConvert.SerializeObject(body, Formatting.None,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }),
+                    Encoding.UTF8, "application/json"
+                )
+            };
+
+            var response = await SendRequest("/res/account/user/manage", httpRequestMessage)
+                .ConfigureAwait(false);
+            var subAccount = JsonConvert.DeserializeObject<CreateSubAccountResponse>(ContentToString(response.Content));
+            return subAccount;
+
+        }
+
+        public async Task<BaseResponse> WithdrawAddress(WithdrawAddressRequest req)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("POST"),
+                Content = new StringContent(
+                    JsonConvert.SerializeObject(req, Formatting.None,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }),
+                    Encoding.UTF8, "application/json"
+                )
+            };
+
+            var response = await SendRequest("/res/wallet/v1/withdraw/address", httpRequestMessage)
+                .ConfigureAwait(false);
+            var withdrawAddress = JsonConvert.DeserializeObject<BaseResponse>(ContentToString(response.Content));
+            return withdrawAddress;
+        }
+
+        public async Task<BaseResponse> SetMinimalPayment(SetMinimalPaymentRequest req)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("PUT"),
+                Content = new StringContent(
+                    JsonConvert.SerializeObject(req, Formatting.None,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }),
+                    Encoding.UTF8, "application/json"
+                )
+            };
+
+            var response = await SendRequest("/res/wallet/withdraw/minimal/payment", httpRequestMessage).ConfigureAwait(false);
+            var setMinimalPayment = JsonConvert.DeserializeObject<BaseResponse>(ContentToString(response.Content));
+            return setMinimalPayment;
+
+        }
+
+        public async Task<BaseResponse> SetUserId(SetUserIdRequest req)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("PUT"),
+                Content = new StringContent(
+                        JsonConvert.SerializeObject(req, Formatting.None,
+                            new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }),
+                        Encoding.UTF8, "application/json"
+                    )
+            };
+
+            var response = await SendRequest("/res/account/user", httpRequestMessage)
+                .ConfigureAwait(false);
+            var setUserId = JsonConvert.DeserializeObject<BaseResponse>(ContentToString(response.Content));
+            return setUserId;
+        }
+
+        public async Task<BaseResponse> RequestEmailCode()
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("GET"),
+            };
+
+            var response = await SendRequest("/res/common/email/code?business=change_withdraw_address", httpRequestMessage)
+                .ConfigureAwait(false);
+            var requestEmailCode = JsonConvert.DeserializeObject<BaseResponse>(ContentToString(response.Content));
+            return requestEmailCode;
+        }
+
+        public async Task<GetAccountBalanceResponse> GetAccountBalance()
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("GET"),
+            };
+
+            var response = await SendRequest("/res/wallet/balance", httpRequestMessage).ConfigureAwait(false);
+            var getAccountBalance = JsonConvert.DeserializeObject<GetAccountBalanceResponse>(ContentToString(response.Content));
+            return getAccountBalance;
+        }
+
+        #region Help Methods
+
+        private async Task<HttpResponseMessage> SendRequest(string url, HttpRequestMessage requestBody)
+        {
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Add("Authorization", _token);
+                requestBody.RequestUri = new Uri(BaseUrl + url);
+                var response = await client.SendAsync(requestBody).ConfigureAwait(false);
+                return response;
+            }
+        }
+
+
+        private static string ContentToString(HttpContent httpContent)
+        {
+            return httpContent == null ? "" : httpContent.ReadAsStringAsync().Result;
+        }
+
+        private static byte[] RequestBodyToBytes(HttpRequestMessage requestBody)
+        {
+            return requestBody.Content == null ?
+                new byte[] { } : requestBody.Content.ReadAsByteArrayAsync().Result;
+        }
+
+        #endregion
+    }
+}
