@@ -40,12 +40,17 @@
 	export let clickable: boolean = false;
 	export let onClickWeb: any = undefined;
 	export let clearStoreWeb: any = undefined;
+	export let sortableColumnsIndex = undefined;
 
 	//mobileColumnsIndex is those column index show on mobile view
 
 	if (mobileColumnsIndex && mobileColumnsIndex.indexOf(',') > -1) {
 		mobileColumnsIndex = mobileColumnsIndex.split(',');
 	}
+	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
+		sortableColumnsIndex = sortableColumnsIndex.split(',');
+	}
+
 	let mobileColumnsClass = '';
 
 	let ref;
@@ -59,12 +64,86 @@
 		}
 	}
 
+	let THs;
+	const sort = (event) => {
+		if (ref && event.target && (event.target.classList.contains('sort-asc') || event.target.classList.contains('sort-desc'))) {
+			console.log('click happend');
+			changeSortIcon(event);
+		}
+	};
+
 	onMount(() => {
-		// if (ref) {
-		//   ref.querySelectorAll("thead > th").classList.add("dn")
-		//   console.log(mobileColumnsIndex);
-		// }
+		if (ref) {
+			//   ref.querySelectorAll("thead > th").classList.add("dn")
+			THs = ref.querySelectorAll('thead > tr> th');
+			if (sortableColumnsIndex && sortableColumnsIndex.length) {
+				document.addEventListener('click', sort);
+				addSortIcons();
+			}
+		}
 	});
+
+	const addSortIcons = () => {
+		if (THs) {
+			for (let i = 0; i < THs.length; i++) {
+				if (sortableColumnsIndex.includes(i.toString())) {
+					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='/ui/public/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
+				}
+			}
+		}
+	};
+
+	const changeSortIcon = (event) => {
+		if (event && event.target) {
+			let th = event.target.closest('th');
+			if (th.querySelector('img').classList.contains('sort-asc')) {
+				th.querySelector('img').setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
+				th.querySelector('img').classList.remove('sort-asc');
+				th.querySelector('img').classList.add('sort-desc');
+				// sort that column ascending
+				sortTable(th.cellIndex + 1);
+			} else {
+				th.querySelector('img').setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
+				th.querySelector('img').classList.add('sort-asc');
+				th.querySelector('img').classList.remove('sort-desc');
+				// sort that column descending
+				sortTable(th.cellIndex + 1, true);
+			}
+			return;
+		}
+	};
+
+	function compareValues(a, b) {
+		return a < b ? -1 : a > b ? 1 : 0;
+	}
+
+	function compareValuesDesc(a, b) {
+		return a > b ? -1 : a < b ? 1 : 0;
+	}
+
+	function sortTable(column, desc = false) {
+		// get all the rows in this table:
+		let rows = Array.from(ref.querySelectorAll(`tr.gridRow`));
+		// but ignore the heading row:
+		// rows = rows.slice(1);
+
+		// set up the queryselector for getting the indicated
+		// column from a row, so we can compare using its value:
+		let qs = `td:nth-child(${column})`;
+		// and then just... sort the rows:
+		rows.sort((r1, r2) => {
+			// get each row's relevant column
+			let t1 = r1.querySelector(qs);
+			let t2 = r2.querySelector(qs);
+			// and then effect sorting by comparing their content:
+			if (desc) {
+				return compareValuesDesc(t1.textContent, t2.textContent);
+			}
+			return compareValues(t1.textContent, t2.textContent);
+		});
+
+		rows.forEach((row) => ref.appendChild(row));
+	}
 
 	const searchTable = () => {
 		clearTimeout(recSearchTmr);
@@ -159,10 +238,10 @@
 	const handleTableClickWeb = (event) => {
 		if (!clickable || typeof onClickWeb != 'function') return; // not processing if clickable is false
 		let target = event.target;
-
 		if (target) {
 			let mTable = target.closest('table');
 			let parentTR = target.closest('tr');
+			if (!parentTR.classList.contains('clickable')) return;
 
 			if (!parentTR.classList.contains('toggled')) {
 				// so its dont call api on closing the toggle
@@ -222,6 +301,12 @@
 </div>
 
 <style>
+	:global(span.sort-icon > img) {
+		width: 15px;
+		height: 15px;
+		margin: 0px 5px;
+		cursor: pointer;
+	}
 	:global(tr.gridRowToggled, .tempWeb) {
 		background: white;
 	}
