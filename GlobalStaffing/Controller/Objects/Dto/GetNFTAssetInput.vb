@@ -68,6 +68,8 @@
         Address = 3
         IP = 4
         InternalName = 5
+        CurrentTH = 6
+        DailyTH = 7
     End Enum
 
     Public Enum eLogicalOperator

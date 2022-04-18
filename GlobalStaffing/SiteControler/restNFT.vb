@@ -571,6 +571,10 @@ Public Class restNFT
                                                 Return x.name
                                             Case GetNFTAssetInput.eSearchType.OutputTH
                                                 Return x.OutputTH
+                                            Case GetNFTAssetInput.eSearchType.CurrentTH
+                                                Return x.currentHashrate
+                                            Case GetNFTAssetInput.eSearchType.DailyTH
+                                                Return x.avgHashrate
                                             Case Else
                                                 Return x.address
                                         End Select
@@ -588,6 +592,10 @@ Public Class restNFT
                                                           Return x.name
                                                       Case GetNFTAssetInput.eSearchType.OutputTH
                                                           Return x.OutputTH
+                                                      Case GetNFTAssetInput.eSearchType.CurrentTH
+                                                          Return x.currentHashrate
+                                                      Case GetNFTAssetInput.eSearchType.DailyTH
+                                                          Return x.avgHashrate
                                                       Case Else
                                                           Return x.address
                                                   End Select
