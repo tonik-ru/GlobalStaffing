@@ -28,6 +28,27 @@
 
     Public Property status As eStatus
 
+    Public Function CompareValue(sortColumn As GetNFTAssetInput.eSearchType) As Object
+        Select Case sortColumn
+            Case GetNFTAssetInput.eSearchType.Address
+                Return Me.address
+            Case GetNFTAssetInput.eSearchType.InternalName
+                Return Me.internalName
+            Case GetNFTAssetInput.eSearchType.IP
+                Return Me.ipAddress
+            Case GetNFTAssetInput.eSearchType.Name
+                Return Me.name
+            Case GetNFTAssetInput.eSearchType.OutputTH
+                Return Me.OutputTH
+            Case GetNFTAssetInput.eSearchType.CurrentTH
+                Return Me.currentHashrate
+            Case GetNFTAssetInput.eSearchType.DailyTH
+                Return Me.avgHashrate
+            Case Else
+                Return Me.address
+        End Select
+    End Function
+
     Public Enum eActiveStatus
         None = 0
         Active = 1

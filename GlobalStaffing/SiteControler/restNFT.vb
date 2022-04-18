@@ -559,52 +559,14 @@ Public Class restNFT
 
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
         If req.sortDecending = False Then
-            assets = assets.OrderBy(Function(x)
-                                        Select Case req.sortColumn
-                                            Case GetNFTAssetInput.eSearchType.Address
-                                                Return x.address
-                                            Case GetNFTAssetInput.eSearchType.InternalName
-                                                Return x.internalName
-                                            Case GetNFTAssetInput.eSearchType.IP
-                                                Return x.ipAddress
-                                            Case GetNFTAssetInput.eSearchType.Name
-                                                Return x.name
-                                            Case GetNFTAssetInput.eSearchType.OutputTH
-                                                Return x.OutputTH
-                                            Case GetNFTAssetInput.eSearchType.CurrentTH
-                                                Return x.currentHashrate
-                                            Case GetNFTAssetInput.eSearchType.DailyTH
-                                                Return x.avgHashrate
-                                            Case Else
-                                                Return x.address
-                                        End Select
-                                    End Function).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
+            assets = assets.OrderBy(Function(x) x.CompareValue(req.sortColumn)).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
         Else
-            assets = assets.OrderByDescending(Function(x)
-                                                  Select Case req.sortColumn
-                                                      Case GetNFTAssetInput.eSearchType.Address
-                                                          Return x.address
-                                                      Case GetNFTAssetInput.eSearchType.InternalName
-                                                          Return x.internalName
-                                                      Case GetNFTAssetInput.eSearchType.IP
-                                                          Return x.ipAddress
-                                                      Case GetNFTAssetInput.eSearchType.Name
-                                                          Return x.name
-                                                      Case GetNFTAssetInput.eSearchType.OutputTH
-                                                          Return x.OutputTH
-                                                      Case GetNFTAssetInput.eSearchType.CurrentTH
-                                                          Return x.currentHashrate
-                                                      Case GetNFTAssetInput.eSearchType.DailyTH
-                                                          Return x.avgHashrate
-                                                      Case Else
-                                                          Return x.address
-                                                  End Select
-                                              End Function).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
+            assets = assets.OrderByDescending(Function(x) x.CompareValue(req.sortColumn)).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
         End If
-
+        Dim nftIDs = assets.Select(Function(x) x.nftID).Distinct.ToList
 
         output.assets = assets
-        output.nfts = nfts.Where(Function(x) output.assets.FirstOrDefault(Function(z) z.nftID = x.id) IsNot Nothing).ToList
+        output.nfts = nfts.Where(Function(x) nftIDs.Contains(x.id)).ToList
 
         output.nfts.ForEach(Function(x)
                                 x.assets.Clear()
