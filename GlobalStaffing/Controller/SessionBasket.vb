@@ -614,10 +614,13 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function LoadNFTs(CustomerAppID As Integer, IncludeCharts As Boolean, searchType As GetNFTAssetInput.eSearchType, searchPhrase As String, tagIDs As List(Of Integer), logicalOperator As GetNFTAssetInput.eLogicalOperator,
-         locations As List(Of String), brands As List(Of String), models As List(Of String), client As List(Of Integer), activeStatus As List(Of Integer)) As DataSet
+    Public Shared Function LoadNFTs(ownerCustomerID As Integer, depositCustomerID As Integer, CustomerAppID As Integer, IncludeCharts As Boolean,
+                                    searchType As GetNFTAssetInput.eSearchType, searchPhrase As String, tagIDs As List(Of Integer), logicalOperator As GetNFTAssetInput.eLogicalOperator,
+                                    locations As List(Of String), brands As List(Of String), models As List(Of String), client As List(Of Integer), activeStatus As List(Of Integer)) As DataSet
         Dim params As New List(Of SqlParameter)
 
+        If ownerCustomerID > 0 Then params.Add(New SqlParameter("@ownerCustomerID", ownerCustomerID))
+        If depositCustomerID > 0 Then params.Add(New SqlParameter("@depositCustomerID", depositCustomerID))
         If CustomerAppID > 0 Then params.Add(New SqlParameter("@appID", CustomerAppID))
         If IncludeCharts Then params.Add(New SqlParameter("@includeHashrate", 1))
         If tagIDs IsNot Nothing AndAlso tagIDs.Count > 0 Then
@@ -669,7 +672,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(r("id"), False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing)
+                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
@@ -699,7 +702,7 @@ Public Class SessionBasket
 
     Public Shared Property NFTTags() As List(Of AccountNFTAssetTagCategory)
         Get
-            Dim key As String = "nfttags"
+            Dim key As String = "nfttags" & CurrentVisitor.ActiveCustomer.ID
 
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Dim DS = CType(cache.Retrieve(key, False), DataSet)
@@ -711,7 +714,10 @@ Public Class SessionBasket
                     Try
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
-                            DS = DB.ExecuteDS(CN, "spGetNFTTags", Nothing)
+                            Dim params As New List(Of SqlParameter)
+
+                            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                            DS = DB.ExecuteDS(CN, "spGetNFTTags", params.ToArray)
                             DS.Tables(0).TableName = "tags"
                             DS.Tables(1).TableName = "brands"
                             DS.Tables(2).TableName = "models"

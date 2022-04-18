@@ -498,6 +498,7 @@ Public Class restNFT
             If A.tags IsNot Nothing AndAlso A.tags.Count > 0 Then
                 params.Add(New SqlParameter("@tagIDs", Join(A.tags.Select(Function(x) x.ID.ToString).ToArray, ",")))
             End If
+            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
 
             DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
 
@@ -540,7 +541,7 @@ Public Class restNFT
         End If
         If basket Is Nothing Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            DS = SessionBasket.LoadNFTs(0, (req.itemPerPage < 300), req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.client, req.activeStatus)
+            DS = SessionBasket.LoadNFTs(0, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0, (req.itemPerPage < 300), req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.client, req.activeStatus)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
             SessionBasket.SessionData(output.searchID) = basket
@@ -623,6 +624,7 @@ Public Class restNFT
         Dim params As List(Of SqlParameter)
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@tag", req.tag))
         'params.Add(New SqlParameter("@displayOrder", req.displayOrder))
         params.Add(New SqlParameter("@color", req.color))

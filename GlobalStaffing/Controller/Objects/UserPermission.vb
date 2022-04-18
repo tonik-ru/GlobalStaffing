@@ -7,4 +7,11 @@ Public Class UserPermission
     Public Property AllowInternalInvoices As Boolean
     Public Property AllowUsers As Boolean
     Public Property AllowDepositSchedule As Boolean
+    Public Property AllowNftAssets As Boolean
+    Public Property AllowReportPL As Boolean
+    Public Property AllowReportTransactions As Boolean
+
+    Public Function AllowReports() As Boolean
+        Return AllowReportPL OrElse AllowReportTransactions
+    End Function
 End Class

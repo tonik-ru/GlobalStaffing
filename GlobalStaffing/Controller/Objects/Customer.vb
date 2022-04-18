@@ -218,7 +218,10 @@ Public Class Customer
                     .AllowTransfer = Common.ConvertBoolean(R.Item("AllowTransfer")),
                     .AllowInternalInvoices = Common.ConvertBoolean(R.Item("allowInternalInvoices")),
                     .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers")),
-                    .AllowDepositSchedule = Common.ConvertBoolean(R.Item("allowDepositSchedule"))
+                    .AllowDepositSchedule = Common.ConvertBoolean(R.Item("allowDepositSchedule")),
+                    .AllowNftAssets = Common.ConvertBoolean(R.Item("allowNftAssets")),
+                    .allowReportPL = Common.ConvertBoolean(R.Item("allowReportPL")),
+                    .allowReportTransactions = Common.ConvertBoolean(R.Item("allowReportTransactions"))
                 }
             End If
 

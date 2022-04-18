@@ -540,6 +540,9 @@ Public Class restUsers
                                 params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(R("AllowInvoices"))))
                                 params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(R("AllowUsers"))))
                                 params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(R("AllowDepositSchedule"))))
+                                params.Add(New SqlParameter("@allowNftAssets", Convert.ToInt16(R("allowNftAssets"))))
+                                params.Add(New SqlParameter("@allowReportPL", Convert.ToInt16(R("allowReportPL"))))
+                                params.Add(New SqlParameter("@allowReportTransactions", Convert.ToInt16(R("allowReportTransactions"))))
 
                                 params.Add(New SqlParameter("@username", req.username))
                                 params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(req.password, Common.Key)))
@@ -1194,6 +1197,9 @@ Public Class restUsers
                 params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(U.allowInvoices)))
                 params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(U.allowUsers)))
                 params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(U.allowDepositSchedule)))
+                params.Add(New SqlParameter("@allowNftAssets", Convert.ToInt16(U.allowNftAssets)))
+                params.Add(New SqlParameter("@allowReportPL", Convert.ToInt16(U.allowReportPL)))
+                params.Add(New SqlParameter("@allowReportTransactions", Convert.ToInt16(U.allowReportTransactions)))
 
                 DT = DB.ExecuteDT(CN, "spSaveUserInvite", params.ToArray)
                 U.inviteID = DT.Rows(0).Item("id") 'refresh if new record
@@ -1221,6 +1227,9 @@ Public Class restUsers
                 params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(U.allowUsers)))
                 params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(U.allowDepositSchedule)))
                 params.Add(New SqlParameter("@allowInternalInvoices", Convert.ToInt16(U.allowInternalInvoices)))
+                params.Add(New SqlParameter("@allowNftAssets", Convert.ToInt16(U.allowNftAssets)))
+                params.Add(New SqlParameter("@allowReportPL", Convert.ToInt16(U.allowReportPL)))
+                params.Add(New SqlParameter("@allowReportTransactions", Convert.ToInt16(U.allowReportTransactions)))
 
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))

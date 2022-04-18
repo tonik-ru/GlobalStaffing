@@ -108,7 +108,9 @@
             reserveCount = Common.ConvertInteger(R("reserveCount"))
         End If
         cancelBy = Common.ConvertInteger(R("cancelBy"))
-        lastError = Left(R("lastError").ToString, 200)
+        If Common.ConvertDate(R("lastErrorDate")) > Common.ConvertDate(R("confirmDate")) Then
+            lastError = Left(R("lastError").ToString, 200)
+        End If
         detailError = Left(R("detailError").ToString, 200)
         withdrawBankName = R("withdrawBankName").ToString
         exchangeData = R("exchangeData").ToString

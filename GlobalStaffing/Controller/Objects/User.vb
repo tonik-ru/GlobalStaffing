@@ -234,6 +234,9 @@ Public Class User
         Public Property allowUsers As Boolean
         Public Property allowDepositSchedule As Boolean
         Public Property allowInternalInvoices As Boolean
+        Public Property allowNftAssets As Boolean
+        Public Property allowReportPL As Boolean
+        Public Property allowReportTransactions As Boolean
 
         'invitation data -write only
         Public Property inviteExpireMin As Integer
@@ -264,6 +267,9 @@ Public Class User
             allowUsers = Common.ConvertBoolean(R("allowUsers"))
             allowDepositSchedule = Common.ConvertBoolean(R("allowDepositSchedule"))
             allowInternalInvoices = Common.ConvertBoolean(R("allowInternalInvoices"))
+            allowNftAssets = Common.ConvertBoolean(R("allowNftAssets"))
+            allowReportPL = Common.ConvertBoolean(R("allowReportPL"))
+            allowReportTransactions = Common.ConvertBoolean(R("allowReportTransactions"))
 
             status = eStatus.Existing
         End Sub

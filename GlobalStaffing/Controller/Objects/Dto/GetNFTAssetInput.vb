@@ -15,7 +15,6 @@
 
     Public Property sortColumn As eSearchType
     Public Property sortDecending As Boolean
-
     Public Property itemPerPage As Integer
     Public Property pageNumber As Integer
 

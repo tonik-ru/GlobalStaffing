@@ -13,6 +13,9 @@
     Public Property allowInternalInvoices As Boolean
     Public Property allowUsers As Boolean
     Public Property allowDepositSchedule As Boolean
+    Public Property allowNftAssets As Boolean
+    Public Property allowReportPL As Boolean
+    Public Property allowReportTransactions As Boolean
 
     Public Sub New()
     End Sub
@@ -32,5 +35,8 @@
         allowInternalInvoices = Common.ConvertBoolean(R("allowInternalInvoices"))
         allowUsers = Common.ConvertBoolean(R("allowUsers"))
         allowDepositSchedule = Common.ConvertBoolean(R("allowDepositSchedule"))
+        allowNftAssets = Common.ConvertBoolean(R("allowNftAssets"))
+        allowReportPL = Common.ConvertBoolean(R("allowReportPL"))
+        allowReportTransactions = Common.ConvertBoolean(R("allowReportTransactions"))
     End Sub
 End Class

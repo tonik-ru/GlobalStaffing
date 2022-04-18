@@ -339,16 +339,18 @@ Public Class restCommon
         output.Add("Recurring Deposits", If(superUser OrElse UP.AllowDepositSchedule, "/DepositSchedule", ""))
         output.Add("Recipients", If(superUser OrElse UP.AllowRecipient, "/Recipient", ""))
         output.Add("Accounts", If(superUser OrElse UP.AllowTransfer, "/Accounts", ""))
-        output.Add("Gift Cards", If(superUser OrElse UP.AllowTransfer AndAlso UP.AllowProfiles, "/GiftCards", ""))
+        output.Add("Gift Cards", If(superUser OrElse (UP.AllowTransfer AndAlso UP.AllowProfiles), "/GiftCards", ""))
         output.Add("Users", If(superUser OrElse UP.AllowUsers, "/Users", ""))
+        output.Add("Reports", If(superUser OrElse UP.AllowReports, "/Reports", ""))
 
+        output.Add("NFT Assets", If(superUser OrElse UP.AllowNftAssets, "/miners", ""))
         output.Add("New Customer", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowUsers), "/NewCustomer", ""))
         output.Add("Compliance", If(ActiveCustomer.IsMasterCustomer, "/KYC", ""))
         output.Add("Reserves", If(ActiveCustomer.IsMasterCustomer AndAlso superUser, "/Reserves", ""))
         output.Add("Exchanges", If(ActiveCustomer.IsMasterCustomer AndAlso superUser, "/Exchanges", ""))
         output.Add("Proxies", If(ActiveCustomer.IsMasterCustomer, "/Proxies", ""))
         output.Add("Blocked IPs", If(ActiveCustomer.IsMasterCustomer, "/blockedips", ""))
-        output.Add("Reports", If(ActiveCustomer.IsMasterCustomer, "/ReportAdhoc", ""))
+        output.Add("Adhoc Reports", If(ActiveCustomer.IsMasterCustomer, "/ReportAdhoc", ""))
         output.Add("Cashflow", If(ActiveCustomer.IsMasterCustomer, "/Cashflow", ""))
 
         Return output
