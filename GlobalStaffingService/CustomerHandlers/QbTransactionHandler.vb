@@ -237,7 +237,7 @@ Public Class QbTransactionHandler
             If Service1.isPaused(CustomerID) Then Return
 
             Try
-                If String.IsNullOrEmpty(Customer.AccountingCompanyPrivate) Then Return
+                If String.IsNullOrEmpty(Customer.AccountingCompanyPrivate) OrElse String.IsNullOrEmpty(Customer.AccountingTokenPrivate) Then Return
 
                 Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate _
@@ -322,7 +322,7 @@ Public Class QbTransactionHandler
                                                                         .expirationDate = DateTime.Now.AddDays(7), ' Setting?
                                                                         .dueDate = invoice.DueDate,
                                                                         .status = GlobalStaffing.eStatus.NewAdded,
-                                                                        .addressId = addressId,
+                                                                        .addressID = addressId,
                                                                         .toCustomerID = CustomerID,
                                                                         .items = invoiceItems
                                                                         }

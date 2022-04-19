@@ -222,8 +222,8 @@ Public Class Customer
                     .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers")),
                     .AllowDepositSchedule = Common.ConvertBoolean(R.Item("allowDepositSchedule")),
                     .AllowNftAssets = Common.ConvertBoolean(R.Item("allowNftAssets")),
-                    .allowReportPL = Common.ConvertBoolean(R.Item("allowReportPL")),
-                    .allowReportTransactions = Common.ConvertBoolean(R.Item("allowReportTransactions"))
+                    .AllowReportPL = Common.ConvertBoolean(R.Item("allowReportPL")),
+                    .AllowReportTransactions = Common.ConvertBoolean(R.Item("allowReportTransactions"))
                 }
             End If
 
@@ -231,7 +231,7 @@ Public Class Customer
                 For Each rr As DataRow In coinsRows
                     Me.AllCoins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString & "-" & rr("network").ToString,
                     New GlobalStaffingCrypto.CryptoCoin With {
-                                .coinCode = rr("coinCode").ToString.ToUpper,
+                                .CoinCode = rr("coinCode").ToString.ToUpper,
                                 .Decimals = Val(rr("decimals").ToString),
                                 .ContractAddress = rr("contractAddress").ToString,
                                 .bbCoinCode = GlobalStaffing.Common.ConvertString(rr("bbCoinCode")),
@@ -255,7 +255,7 @@ Public Class Customer
                     Dim a = New Account With {
                         .Type = rr("Typeid"),
                         .ID = rr("id"),
-                        .address = address,
+                        .Address = address,
                         .PrivateKeyID = rr("privateKeyID").ToString,
                         .BBSecretKeyID = rr("bbSecretKeyID").ToString,
                         .InvestAPR = Val(rr("investAPR").ToString),
