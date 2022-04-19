@@ -359,7 +359,7 @@ Public Class restNFT
         Catch ex As gsException
             Throw
         Catch ex As Exception
-            Throw New Exception(ex.ToString & " - " & Newtonsoft.Json.JsonConvert.SerializeObject(req))
+            Throw New Exception(ex.ToString & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(req))
         End Try
     End Function
 
