@@ -1,25 +1,212 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ImageGallery, Context, DataGrid } from '../../services/elements';
+	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ImageGallery, Context, DataGrid, Checkbox, Device } from '../../services/elements';
 	import { Transactions, TransactionsInterface } from './services';
 	import PageTitle from '../PageTitle.svelte';
 	import { isProduction } from '../../services/utilities/general';
+	import _ from '../../services/utilities/languages';
+	import Tabs from '../elements/Tabs.svelte';
+import Dropdown from '../elements/Dropdown.svelte';
 
 	const core = new Transactions();
 
 	onMount(async () => {});
 
+	const checkQueryStringAid = () => {
+		const query = window ? window.location.search : undefined;
+		if (query && query.indexOf('aid') !== -1) {
+			return true;
+		}
+		return false;
+	};
+
+	const hasQueryStringAid = checkQueryStringAid();
+	let activeComponent = hasQueryStringAid ? 'Debit' : 'Transactions';
+
 	onDestroy(() => {});
 </script>
 
-{#if !isProduction}
-	<!-- TEMPORARY REMOVE ONCE COMPONENT IS FINISHED-->
+<!-- TEMPORARY REMOVE ONCE COMPONENT IS FINISHED-->
 
-	<PageTitle title="Transactions">
-		<!-- <svelte:fragment slot="button">
-            <Button text="Edit Tags" size="lg" className="btn-glow btn-w2" onClick={() => (editTags = !editTags)} />
-        </svelte:fragment> -->
-	</PageTitle>
+<PageTitle title="Transactions">
+	<!-- <svelte:fragment slot="button">
+		<Button text="Edit Tags" size="lg" className="btn-glow btn-w2" onClick={() => (editTags = !editTags)} />
+	</svelte:fragment> -->
+</PageTitle>
 
-	<div class="container">TEST 123</div>
-{/if}
+<div class="container">
+	<div class="page_top_wTabs">
+		<div class="container">
+			<div class="content_title wMod">
+				<div class="fl cl">
+					<h2 class="fl cl">{_.GetLabel('Transactions')}</h2>
+				</div>
+			</div>
+			<div class="switch_tabs w100">
+				{#if hasQueryStringAid}
+					<Tabs
+						sub
+						tabs={[
+							{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
+							{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
+							{ name: 'Financial', title: _.GetLabel('Financial'), icon: 'payees' },
+						]}
+						bind:activeComponent />
+				{:else}
+					<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent />
+				{/if}
+			</div>
+		</div>
+	</div>
+	<div class="container page_main clearfix">
+		<div class="switch_tabs_component">
+			<div class="switch_tabs_content">
+				<div id="sw_schedule" class="switch_tab_box {activeComponent === 'Schedule' ? 'active' : ''}">
+					<div class="row tight scheduleBoxWrp">
+						<div class="col col-sm-4">
+							<div class="fg mb-3">
+								<Input label={_.GetLabel('From')} size="lg" type="date" id="txtScheduleFromDate" autocomplete="off" />
+							</div>
+						</div>
+						<div class="col col-sm-4">
+							<div class="fg mb-3">
+								<Input label={_.GetLabel('To')} size="lg" type="date" id="txtScheduleToDate" autocomplete="off" />
+							</div>
+						</div>
+						<div class="col col-sm-4">
+							<div class="fg mb-3">
+								<Input label={_.GetLabel('Recipient')} size="lg" type="date" id="choScheduleProfile" autocomplete="off" />
+							</div>
+						</div>
+					</div>
+					<!-- search(1); -->
+					<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
+					<div id="divResultScheduled" class="trans_results"></div>
+				</div>
+				<div id="sw_qb" class="switch_tab_box {activeComponent === 'QB' ? 'active' : ''}">
+					<div class="row tight scheduleBoxWrp">
+						<div class="col col-sm-3">
+							<div class="fg mb-3">
+								<Dropdown 
+									search
+									label="{_.GetLabel('Status')}" 
+									id="cboQBStatus"
+								/>
+							</div>
+						</div>
+					</div>
+					<!-- search(3); -->
+					<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
+					<div id="divResultQB" class="trans_results"></div>
+				</div>
+				<div id="sw_financial" class="switch_tab_box {activeComponent === 'Financial' ? 'active' : ''}">
+					<div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
+						<div class="row med p25">
+							<div class="col col-12 col-md-3 mb-3 dmb0">
+								<Input label={_.GetLabel('From')} size="lg" type="date" id="txtFfromDate" autocomplete="off" />
+							</div>
+							<div class="col col-12 col-md-3 mb-3 dmb0">
+								<Input label={_.GetLabel('To')} size="lg" type="date" id="txtFtoDate" autocomplete="off" />
+							</div>
+							<div class="col col-12 col-md-4 mb-3 dmb0">
+								<label for="" class="muted t-6 db form-label">{_.GetLabel('Monthly')}:</label>
+								<div class="modCheckBox mt-1_5">
+									<Checkbox 
+										id="chkMonthly"
+										text="{_.GetLabel('Monthly')}" 
+									/>
+									<!-- checked -->
+								</div>
+							</div>
+							<div class="col col-12 col-md-12 col-lg-2">
+								<div class="w100">
+									<label for="" class="dn ddb form-label">&nbsp;</label>
+									<span class="df flex-vm mdt tdt w100 d-grid gap-2">
+										<!-- search(4); -->
+										<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
+									</span>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div id="divResultFinancial" class="trans_results"></div>
+				</div>
+
+				<div id="sw_debit" class="switch_tab_box {activeComponent === 'Debit' ? 'active' : ''}">
+					<div class="row tight scheduleBoxWrp">
+						<div class="col col-sm-3">
+							<div class="fg mb-3">
+								<Dropdown 
+									search
+									label="{_.GetLabel('Type')}" 
+									id="cboType"
+								/>
+							</div>
+						</div>
+						<div class="{process.env.DEVICE === 'mobile' ? 'row' : 'col col-sm-6'}">
+							<div class="col col-sm-3">
+								<div class="fg mb-3">
+									<Input label={_.GetLabel('From')} size="lg" type="date" id="txtFromDate" autocomplete="off" />
+								</div>
+							</div>
+							<div class="col col-sm-3">
+								<div class="fg mb-3">
+									<Input label={_.GetLabel('To')} size="lg" type="date" id="txtToDate" autocomplete="off" />
+								</div>
+							</div>
+						</div>
+
+						<Device type="desktop,tablet">
+							<div class="col col-sm-3">
+								<div class="fg mb-3">
+									<Input label={_.GetLabel('ID')} size="lg" type="number" id="txtID" autocomplete="off" />
+								</div>
+							</div>
+						</Device>
+					</div>
+					
+					<div class="row tight scheduleBoxWrp" id="trans_advtfilters1">
+						<Device type="mobile">
+							<div class="col col-sm-3">
+								<div class="fg mb-3">
+									<Input label={_.GetLabel('ID')} size="lg" type="number" id="txtIDMobile" autocomplete="off" />
+								</div>
+							</div>
+						</Device>
+						<div class="col col-sm-3">
+							<div class="fg mb-3">
+								<Input label={_.GetLabel('Vendor')} size="lg" id="cboProfile" autocomplete="off" />
+							</div>
+						</div>
+						<div class="col col-sm-3">
+							<div class="fg mb-3">
+								<Dropdown 
+									search
+									label="{_.GetLabel('Status')}" 
+									id="cboStatus"
+								/>
+							</div>
+						</div>
+						<div class="col col-sm-3">
+							<div class="fg mb-3">
+								<Dropdown 
+									search
+									label="{_.GetLabel('Invoice')}" 
+									id="cboInvoice"
+								/>
+							</div>
+						</div>
+					</div>
+					<Device type="mobile">
+						<!-- toggleActive(this, 'trans_advtfilters1') -->
+						<Button size="sm" className="round AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" icon="icons" onClick={() => {}}>Advanced Filters</Button>
+					</Device>
+
+					<!-- search(2); -->
+					<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
+					<div id="divResultDebit" class="trans_results"></div>    
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

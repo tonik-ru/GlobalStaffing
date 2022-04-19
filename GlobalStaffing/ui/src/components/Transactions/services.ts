@@ -14,7 +14,17 @@ const TransactionsMethods = {
     ui: {
     },
     objects: {
-  }
+    },
+    data: {
+        availableFunds: 0,
+        walletFunds: 0,
+        targetWalletAddress: '',
+        targetWallet: '',
+        entryWallet: ''
+    },
+    states: {
+        qbExists: false
+    }
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
 
