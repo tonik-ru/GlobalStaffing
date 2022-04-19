@@ -101,7 +101,15 @@
 					<div class="row tight scheduleBoxWrp">
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Dropdown search label={_.GetLabel('Status')} id="cboQBStatus" />
+								<Dropdown
+									search
+									label={_.GetLabel('Status')}
+									id="cboQBStatus"
+									items={[
+										{ text: 'Pending', value: '0' },
+										{ text: 'Approved', value: '1' },
+										{ text: 'Synced', value: '2' },
+									]} />
 							</div>
 						</div>
 					</div>
@@ -183,12 +191,42 @@
 						</div>
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Dropdown search label={_.GetLabel('Status')} id="cboStatus" />
+								<Dropdown
+									search
+									label={_.GetLabel('Status')}
+									id="cboStatus"
+									items={[
+										{ text: '< any >', value: '' },
+										{ text: 'waiting admin confirmation', value: '-1' },
+										{ text: 'unknown', value: '0' },
+										{ text: 'Pending', value: '1' },
+										{ text: 'Complete', value: '2' },
+										{ text: 'Cancelled', value: '3' },
+										{ text: 'Processing', value: '4' },
+										{ text: 'Processing Int', value: '5' },
+										{ text: 'Preparing Reserve', value: '6' },
+										{ text: 'Processing', value: '7' },
+										{ text: 'Almost Complete', value: '8' },
+										{ text: 'Cleanup', value: '9' },
+									]} />
 							</div>
 						</div>
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Dropdown search label={_.GetLabel('Invoice')} id="cboInvoice" />
+								<Dropdown
+									search
+									label={_.GetLabel('Invoice')}
+									id="cboInvoice"
+									items={[
+										{ text: '< any >', value: '' },
+										{ text: 'Attached All', value: '1' },
+										{ text: 'Attached Internal', value: '2' },
+										{ text: 'Attached Public', value: '3' },
+										{ text: 'Attached Private', value: '4' },
+										{ text: 'Pending Internal', value: '5' },
+										{ text: 'Pending Public', value: '6' },
+										{ text: 'Pending Private', value: '7' },
+									]} />
 							</div>
 						</div>
 					</div>

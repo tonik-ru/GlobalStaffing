@@ -12,6 +12,14 @@ const modal = new ModalCreate;
 
 const TransactionsMethods = {
     ui: {
+        cboType: '',
+        txtFromDate: '',
+        txtToDate: '',
+        txtID: '',
+        cboProfile: '',
+        cboStatus: '',
+        cboInvoice: '',
+        hWallet: ''
     },
     objects: {
     },
@@ -72,6 +80,19 @@ export class Transactions {
 
         //  reading store in a method
         //const _TransactionsInterface = get(TransactionsInterface);
-    }
+    };
 
+    download = (type) => {
+        const {cboType, txtFromDate, txtToDate, txtID, cboProfile, cboStatus, cboInvoice, hWallet} = get(TransactionsInterface).ui;
+        window.open('/Transactions?action=download&type=' + encodeURI(type)
+            + '&cboType=' + encodeURI(cboType)
+            + '&txtFromDate=' + encodeURI(txtFromDate)
+            + '&txtToDate=' + encodeURI(txtToDate)
+            + '&txtID=' + encodeURI(txtID)
+            + '&cboProfile=' + encodeURI(cboProfile)
+            + '&cboStatus=' + encodeURI(cboStatus)
+            + '&cboInvoice=' + encodeURI(cboInvoice)
+            + '&w=' + hWallet
+        );
+    }
 }
