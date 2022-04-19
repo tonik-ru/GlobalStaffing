@@ -22,6 +22,7 @@
 	export let maxWidth = undefined;
 
 	export let searchCategories = [];
+	export let selectedCategory = undefined;
 	export let api = '';
 	export let apiPayload = undefined;
 	export let apiResponse = undefined;
@@ -119,7 +120,7 @@
 <div class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''}>
 	<div class="p-r d-flex w100">
 		{#if searchCategories.length > 0}
-			<Dropdown forceDefault={[{ text: 'Any', value: 0 }]} items={searchCategories} />
+			<Dropdown forceDefault={[{ text: 'Any', value: 0 }]} items={searchCategories} bind:selectedValue={selectedCategory} />
 		{/if}
 
 		<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">

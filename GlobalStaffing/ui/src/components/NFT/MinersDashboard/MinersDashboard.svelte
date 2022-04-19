@@ -57,6 +57,7 @@
 			<Search
 				searchCategories={$MinersInterface.search.categories}
 				bind:searchString={$MinersInterface.search.apiParameters.searchPhrase}
+				bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
 				api="getNFTAsset"
 				apiPayload={$MinersInterface.search.apiParameters}
 				apiResponse={$MinersInterface.search.apiResponse} />

@@ -233,11 +233,11 @@
 						<span class="t-6 fs90">New Customer</span>
 					</div>
 				{/if}
-				{#if menus['Accounts']}
+				{#if menus['Reports']}
 					<div
 						in:fly={{ y: 15, delay: 260, duration: 200, easing: quadInOut }}
 						class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-						on:click={() => location.replace('/reports')}>
+						on:click={() => location.replace(menus['Reports'])}>
 						<SvgIcon icon="/app/multicolor/mc-scheduledpay" className="mb-3" size="sm" />
 						<span class="t-6 fs90">Reports</span>
 					</div>
@@ -256,7 +256,7 @@
 				</div>
 			</div>
 
-			{#if menus['Exchanges'] || menus['Proxies'] || menus['Compliance'] || menus['Blocked IPs'] || menus['Reserves'] || menus['Cashflow'] || menus['Reports']}
+			{#if menus['Exchanges'] || menus['Proxies'] || menus['Compliance'] || menus['Blocked IPs'] || menus['Reserves'] || menus['Cashflow'] || menus['Adhoc Reports']}
 				<Label text="Admin" className="w100 mt-4 dti" />
 
 				<div class="hamMenuGrid">
@@ -314,11 +314,11 @@
 							<span class="t-6 fs90">Blocked IPs</span>
 						</div>
 					{/if}
-					{#if menus['Reports']}
+					{#if menus['Adhoc Reports']}
 						<div
 							in:fly={{ y: 15, delay: 330, duration: 200, easing: quadInOut }}
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
-							on:click={() => location.replace(menus['Reports'])}>
+							on:click={() => location.replace(menus['Adhoc Reports'])}>
 							<SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" size="sm" />
 							<span class="t-6 fs90">Adhoc Reports</span>
 						</div>
