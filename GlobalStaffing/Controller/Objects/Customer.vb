@@ -17,7 +17,7 @@ Public Class Customer
     Public Property AccountingTokenPrivate As String
     Public Property AccountingProxyPublicID As Integer
     Public Property AccountingProxyPrivateID As Integer
-    Public Propery AccountingPrivateToAccountID As Integer
+    Public Property AccountingPrivateToAccountID As Integer
     Public Property APIKey As String
     Public Property SecretKeyID As String
     Public Property Proxy As String

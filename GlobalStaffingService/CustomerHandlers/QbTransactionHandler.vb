@@ -317,7 +317,7 @@ Public Class QbTransactionHandler
                             Next
 
                             Dim invoiceV2 As Global.GlobalStaffing.InvoiceV2 = New GlobalStaffing.InvoiceV2() With {.id = -1,
-                                                                        .toAccountID = CustomerCompanyPrivateToAccountID,
+                                                                        .toAccountID = Customer.AccountingPrivateToAccountID,
                                                                         .invoiceDate = invoice.TxnDate,
                                                                         .expirationDate = DateTime.Now.AddDays(7), 'Setting?
                                                                         .dueDate = invoice.DueDate,
