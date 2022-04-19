@@ -23,6 +23,7 @@
 		loadingTickets = true;
 		await core.loadTickets();
 		loadingTickets = false;
+		// await core.zammadGroups();
 	});
 
 	if (isModal && taskID) {

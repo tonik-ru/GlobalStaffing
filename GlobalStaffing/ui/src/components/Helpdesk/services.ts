@@ -1,85 +1,83 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores'
-import {accountInformation} from '../../services/utilities/stores'
+import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores';
+import { accountInformation } from '../../services/utilities/stores';
 
-const updateStore = new UpdateStore;
-const multiUpdateStore = new MultiUpdateStore;
+const updateStore = new UpdateStore();
+const multiUpdateStore = new MultiUpdateStore();
 
 const HelpdeskMethods = {
 	ticket: {
 		id: -1,
-		summary: "",
+		summary: '',
 		BoardID: 1,
 		TaskID: 1,
 		PriorityID: 3,
 		isClosed: false, // pass true when resolving a ticket
 		notes: [
 			{
-				note: "",
-				subject: "",
-				createBy: "",
-				type: 3 // message type
-			}
+				note: '',
+				subject: '',
+				createBy: '',
+				type: 3, // message type
+			},
 		],
 		attachments: [],
 		addonData: undefined,
-		status: 2
+		status: 2,
 	},
-    states: {
-        loadingTickets: false
-    },
-    objects: {
+	states: {
+		loadingTickets: false,
+	},
+	objects: {
 		tickets: [],
 		boards: [],
-        modal : undefined,
-        ticketAttachment: undefined
-    }
-}
+		modal: undefined,
+		ticketAttachment: undefined,
+	},
+};
 
 export const HelpdeskInterface = writable(clone(HelpdeskMethods));
 
 export class Helpdesk {
-
-    loadTickets = async (getBoards:boolean = true) => {
-        const _HelpdeskInterface = get(HelpdeskInterface);
-		const response = await fetch.POSTJSONSILENT("gettickets", {});
+	loadTickets = async (getBoards: boolean = true) => {
+		const _HelpdeskInterface = get(HelpdeskInterface);
+		const response = await fetch.POSTJSONSILENT('gettickets', {});
 		let tickets;
-		let _boards
-        if (response.ok) {
+		let _boards;
+		if (response.ok) {
 			tickets = await response.json();
 			if (tickets) {
 				tickets = tickets.sort().reverse();
 				//console.log(tickets);
 				updateStore.store = HelpdeskInterface;
-				updateStore.object = "objects";
-				updateStore.key = "tickets";
+				updateStore.object = 'objects';
+				updateStore.key = 'tickets';
 				updateStore.value = tickets == null ? [] : tickets;
 				updateStore.update();
 			}
-        }
+		}
 		if (getBoards) {
-			const boards = await fetch.POSTJSONSILENT("getTicketBoards", {});
+			const boards = await fetch.POSTJSONSILENT('getTicketBoards', {});
 			if (boards.ok) {
 				_boards = await boards.json();
 				if (_boards) {
 					updateStore.store = HelpdeskInterface;
-					updateStore.object = "objects";
-					updateStore.key = "boards";
+					updateStore.object = 'objects';
+					updateStore.key = 'boards';
 					updateStore.value = _boards;
 					updateStore.update();
 				}
 			}
 		}
-		
 
-		return {boards: _boards, tickets: tickets}
-    }
+		return { boards: _boards, tickets: tickets };
+	};
 
-    submitTicket = async (ticketObj?) => {
+	submitTicket = async (ticketObj?) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
-		
+
 		let passObj;
 		if (!ticketObj) {
 			let addonData;
@@ -91,18 +89,18 @@ export class Helpdesk {
 				customerName: _account.customerName,
 				firstName: _account.firstName,
 				escrow: _account.escrow,
-				kycApproved: _account.kycApproved
-			}
+				kycApproved: _account.kycApproved,
+			};
 			let mergedAddonData = Object.assign(addonData, _HelpdeskInterface.ticket.addonData);
 
 			if (mergedAddonData) {
 				let addonDataString = JSON.stringify(mergedAddonData, null, '\t');
 				addonDataString = addonDataString.replace(/[{}]/g, '');
 				addonDataString = addonDataString.replace(/\s\s+/g, ' ');
-		
+
 				_HelpdeskInterface.ticket.notes[0].note = addonDataString.trim();
-				_HelpdeskInterface.ticket.notes[0].subject = "Customer Information";
-				_HelpdeskInterface.ticket.notes[0].type = 2 // private note only admin sees
+				_HelpdeskInterface.ticket.notes[0].subject = 'Customer Information';
+				_HelpdeskInterface.ticket.notes[0].type = 2; // private note only admin sees
 			}
 
 			_HelpdeskInterface.ticket.status = 2;
@@ -110,47 +108,45 @@ export class Helpdesk {
 			passObj = _HelpdeskInterface.ticket;
 		} else {
 			let _account = get(accountInformation);
-			_HelpdeskInterface.ticket.notes[0].subject = _account.customerName + " " + _account.firstName; // use subject key for createby user (for now)
+			_HelpdeskInterface.ticket.notes[0].subject = _account.customerName + ' ' + _account.firstName; // use subject key for createby user (for now)
 			passObj = clone(ticketObj); // clone because status key is binded as data bind required by api, will cause issues with status key as update parameter
 			passObj.notes.push(_HelpdeskInterface.ticket.notes[0]); // binded to textarea on edit
 			passObj.status = 3;
-
 		}
 
-		if (_HelpdeskInterface.objects.ticketAttachment  && _HelpdeskInterface.objects.ticketAttachment.accepted.FILES) {
+		if (_HelpdeskInterface.objects.ticketAttachment && _HelpdeskInterface.objects.ticketAttachment.accepted.FILES) {
 			for (let f in _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles) {
 				let file = _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles[f];
 				let fileBuffer: any = await this.readFileAsync(file);
-				let cleanfileBuffer = fileBuffer.split(",")[1];
+				let cleanfileBuffer = fileBuffer.split(',')[1];
 				passObj.attachments.push({
 					id: -1,
 					filename: file.name,
 					name: file.name,
-					notes: "",
-					data: encodeURIComponent(cleanfileBuffer) //blob
-				})
+					notes: '',
+					data: encodeURIComponent(cleanfileBuffer), //blob
+				});
 			}
-			
 		}
 
 		// console.log(passObj);
-		
-		const response = await fetch.POSTJSON("addTicket", passObj);
+
+		const response = await fetch.POSTJSON('addTicket', passObj);
 		if (response.ok) {
 			let modalData = {
 				id: 1,
 				open: true,
-				type: "success",
-				title: "Ticket Submitted Successfully"
-			}
+				type: 'success',
+				title: 'Ticket Submitted Successfully',
+			};
 			updateStore.store = HelpdeskInterface;
-			updateStore.object = "objects";
-			updateStore.key = "modal";
+			updateStore.object = 'objects';
+			updateStore.key = 'modal';
 			updateStore.value = modalData;
 			updateStore.update();
 		}
 		//returns ticketID
-	}
+	};
 
 	resolveTicket = async (ticketObj) => {
 		let passObj = clone(ticketObj);
@@ -159,35 +155,35 @@ export class Helpdesk {
 			passObj.status = 3;
 			passObj.attachments = [];
 			passObj.notes = [];
-			const response = await fetch.POSTJSON("addTicket", passObj);
+			const response = await fetch.POSTJSON('addTicket', passObj);
 			if (response.ok) {
 				let modalData = {
 					id: 1,
 					open: true,
-					type: "success",
-					title: "Ticket is now resolved"
-				}
+					type: 'success',
+					title: 'Ticket is now resolved',
+				};
 				updateStore.store = HelpdeskInterface;
-				updateStore.object = "objects";
-				updateStore.key = "modal";
+				updateStore.object = 'objects';
+				updateStore.key = 'modal';
 				updateStore.value = modalData;
 				updateStore.update();
 			}
 		}
-	}
+	};
 
 	handleFilesSelect = async (event) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		let ev = event.detail;
 		const { acceptedFiles, fileRejections } = event.detail;
-		
+
 		let files = {
 			accepted: undefined,
-			rejected: undefined
-		}
-	
-		if (_HelpdeskInterface.objects.ticketAttachment &&  _HelpdeskInterface.objects.ticketAttachment.accepted) {
-			files.accepted = _HelpdeskInterface.objects.ticketAttachment.accepted
+			rejected: undefined,
+		};
+
+		if (_HelpdeskInterface.objects.ticketAttachment && _HelpdeskInterface.objects.ticketAttachment.accepted) {
+			files.accepted = _HelpdeskInterface.objects.ticketAttachment.accepted;
 		}
 
 		if (files && files.accepted) {
@@ -197,8 +193,8 @@ export class Helpdesk {
 		}
 		if (files.accepted) {
 			let f;
-			if (ev.event.target.nodeName != "INPUT") {
-				f = ev.event.target.querySelector("INPUT").files;
+			if (ev.event.target.nodeName != 'INPUT') {
+				f = ev.event.target.querySelector('INPUT').files;
 			} else {
 				f = ev.event.target.files;
 			}
@@ -207,18 +203,17 @@ export class Helpdesk {
 
 		if (files && files.rejected) {
 			files.rejected = [...files.rejected, ...fileRejections];
-		} else { 
+		} else {
 			files.rejected = [...fileRejections];
 		}
-		
+
 		_HelpdeskInterface.objects.ticketAttachment = files;
 
 		//console.log(_HelpdeskInterface);
-		HelpdeskInterface.update(value => value = _HelpdeskInterface);
-		
-	}
+		HelpdeskInterface.update((value) => (value = _HelpdeskInterface));
+	};
 
-    handleRemoveFile = (e, index) => {
+	handleRemoveFile = (e, index) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		let files = _HelpdeskInterface.objects.ticketAttachment;
 
@@ -226,9 +221,9 @@ export class Helpdesk {
 		files.accepted = [...files.accepted];
 
 		_HelpdeskInterface.objects.ticketAttachment = files;
-		HelpdeskInterface.update(value => value = _HelpdeskInterface);
-	}
-	
+		HelpdeskInterface.update((value) => (value = _HelpdeskInterface));
+	};
+
 	exitTicket = async () => {
 		const _HelpdeskMethods = clone(HelpdeskMethods);
 
@@ -236,24 +231,40 @@ export class Helpdesk {
 
 		multiUpdateStore.store = HelpdeskInterface;
 		multiUpdateStore.set = [
-			{ object: "ticket", value: _HelpdeskMethods.ticket },
-			{object: "objects", key:"ticketAttachment", value:_HelpdeskMethods.objects.ticketAttachment},
-			{object: "objects", key:"modal", value:_HelpdeskMethods.objects.modal}
-		]
+			{ object: 'ticket', value: _HelpdeskMethods.ticket },
+			{ object: 'objects', key: 'ticketAttachment', value: _HelpdeskMethods.objects.ticketAttachment },
+			{ object: 'objects', key: 'modal', value: _HelpdeskMethods.objects.modal },
+		];
 		multiUpdateStore.update();
-	}
+	};
 
- 	readFileAsync = async (file) => {
+	readFileAsync = async (file) => {
 		return new Promise((resolve, reject) => {
 			let reader = new FileReader();
 
 			reader.onload = () => {
-			resolve(reader.result);
+				resolve(reader.result);
 			};
 
 			reader.onerror = reject;
 
 			reader.readAsDataURL(file);
-		})
-	}
+		});
+	};
+
+	// Zammad API
+
+	zammadGroups = async () => {
+		const response = await fetch.fetch('https://zammad-staging.wattum.pro/api/v1/groups', {
+			method: 'GET',
+			headers: {
+				Authorization: 'Token token=zPqzvbXqZoQScPj1acxWibQPLFVK9K1goIU_PdHLoKHYpAlHcuxgVB_BmjGYq8XR',
+			},
+		});
+
+		if (response.ok) {
+			let groups = await response.json();
+			console.log(groups);
+		}
+	};
 }
