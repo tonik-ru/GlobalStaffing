@@ -3,7 +3,7 @@ import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore } from '../../services/utilities/stores';
 import { FormatString, round } from '../../services/utilities/format';
-
+import { accounts } from '../../services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 
 const updateStore = new UpdateStore;
@@ -19,14 +19,46 @@ const TransactionsMethods = {
         availableFunds: 0,
         walletFunds: 0,
         targetWalletAddress: '',
+        targetDisplayName: '',
         targetWallet: '',
-        entryWallet: ''
+        entryWallet: '',
+        hasAid: false
     },
-    states: {
-        qbExists: false
-    }
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
+
+export const initData = () => {
+    const _TransactionsInterface = get(TransactionsInterface);
+    const _accounts = get(accounts);
+
+    const query = window ? window.location.search : undefined;
+    if (query) {
+        const params = new URLSearchParams(query)
+        if (query.indexOf('aid') !== -1) {
+            _TransactionsInterface.data.hasAid = true;
+        }
+
+        let targetWalletAddress = '';
+        if (query.indexOf('w') !== -1) {
+            targetWalletAddress = params.get('w');
+        } else if (query.indexOf('hWallet') !== -1) {
+            targetWalletAddress = params.get('hWallet');
+        }
+
+        if (targetWalletAddress) {
+            _TransactionsInterface.data.targetWalletAddress = targetWalletAddress;
+            _accounts.forEach(_account => {
+                if (targetWalletAddress === _account.Address) {
+                    _TransactionsInterface.data.targetDisplayName = _account.DisplayName;
+                }
+            });
+        }
+    }
+
+    updateStore.store = TransactionsInterface;
+    updateStore.value = _TransactionsInterface;
+    updateStore.update();
+};
 
 export class Transactions {
 

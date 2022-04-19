@@ -1,27 +1,24 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ImageGallery, Context, DataGrid, Checkbox, Device } from '../../services/elements';
-	import { Transactions, TransactionsInterface } from './services';
 	import PageTitle from '../PageTitle.svelte';
 	import { isProduction } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
+	import { accounts } from '../../services/utilities/stores';
+	import { getAccounts } from '../Dashboard/services';
+	import Dropdown from '../elements/Dropdown.svelte';
 	import Tabs from '../elements/Tabs.svelte';
-import Dropdown from '../elements/Dropdown.svelte';
+	import { Transactions, TransactionsInterface, initData } from './services';
 
 	const core = new Transactions();
 
-	onMount(async () => {});
+	onMount(async () => {
+		await getAccounts();
+		initData();
+	});
 
-	const checkQueryStringAid = () => {
-		const query = window ? window.location.search : undefined;
-		if (query && query.indexOf('aid') !== -1) {
-			return true;
-		}
-		return false;
-	};
-
-	const hasQueryStringAid = checkQueryStringAid();
-	let activeComponent = hasQueryStringAid ? 'Debit' : 'Transactions';
+	let activeComponent = '';
+	$: activeComponent = $TransactionsInterface.data.hasAid ? 'Debit' : 'Transactions';
 
 	onDestroy(() => {});
 </script>
@@ -40,10 +37,27 @@ import Dropdown from '../elements/Dropdown.svelte';
 			<div class="content_title wMod">
 				<div class="fl cl">
 					<h2 class="fl cl">{_.GetLabel('Transactions')}</h2>
+					<div id="divAccounts">
+						<!-- gsContextMenu(this,event) -->
+						<div class="gsContextMenu transAccount fl cn wa" on:click={() => {}} data-dropdown>
+							<span id="transAccountLabel">{$TransactionsInterface.data.targetDisplayName ? $TransactionsInterface.data.targetDisplayName : '~label~'}</span>
+							<div class="gs_cmw animated fadeIn m-slideInUp animated-fast">
+								{#each $accounts as account}
+									{#if account.Type === 1 || account.Type === 2}
+										<!-- transSwitchAcc(this) -->
+										<span
+											class="gs_cm_item {account.Address === $TransactionsInterface.data.targetWalletAddress ? 'active' : ''}"
+											data-address={account.Address}
+											on:click={() => {}}>{account.DisplayName}</span>
+									{/if}
+								{/each}
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 			<div class="switch_tabs w100">
-				{#if hasQueryStringAid}
+				{#if !$TransactionsInterface.data.hasAid}
 					<Tabs
 						sub
 						tabs={[
@@ -81,23 +95,19 @@ import Dropdown from '../elements/Dropdown.svelte';
 					</div>
 					<!-- search(1); -->
 					<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
-					<div id="divResultScheduled" class="trans_results"></div>
+					<div id="divResultScheduled" class="trans_results" />
 				</div>
 				<div id="sw_qb" class="switch_tab_box {activeComponent === 'QB' ? 'active' : ''}">
 					<div class="row tight scheduleBoxWrp">
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Dropdown 
-									search
-									label="{_.GetLabel('Status')}" 
-									id="cboQBStatus"
-								/>
+								<Dropdown search label={_.GetLabel('Status')} id="cboQBStatus" />
 							</div>
 						</div>
 					</div>
 					<!-- search(3); -->
 					<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
-					<div id="divResultQB" class="trans_results"></div>
+					<div id="divResultQB" class="trans_results" />
 				</div>
 				<div id="sw_financial" class="switch_tab_box {activeComponent === 'Financial' ? 'active' : ''}">
 					<div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
@@ -111,10 +121,7 @@ import Dropdown from '../elements/Dropdown.svelte';
 							<div class="col col-12 col-md-4 mb-3 dmb0">
 								<label for="" class="muted t-6 db form-label">{_.GetLabel('Monthly')}:</label>
 								<div class="modCheckBox mt-1_5">
-									<Checkbox 
-										id="chkMonthly"
-										text="{_.GetLabel('Monthly')}" 
-									/>
+									<Checkbox id="chkMonthly" text={_.GetLabel('Monthly')} />
 									<!-- checked -->
 								</div>
 							</div>
@@ -129,21 +136,17 @@ import Dropdown from '../elements/Dropdown.svelte';
 							</div>
 						</div>
 					</div>
-					<div id="divResultFinancial" class="trans_results"></div>
+					<div id="divResultFinancial" class="trans_results" />
 				</div>
 
 				<div id="sw_debit" class="switch_tab_box {activeComponent === 'Debit' ? 'active' : ''}">
 					<div class="row tight scheduleBoxWrp">
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Dropdown 
-									search
-									label="{_.GetLabel('Type')}" 
-									id="cboType"
-								/>
+								<Dropdown search label={_.GetLabel('Type')} id="cboType" />
 							</div>
 						</div>
-						<div class="{process.env.DEVICE === 'mobile' ? 'row' : 'col col-sm-6'}">
+						<div class={process.env.DEVICE === 'mobile' ? 'row' : 'col col-sm-6'}>
 							<div class="col col-sm-3">
 								<div class="fg mb-3">
 									<Input label={_.GetLabel('From')} size="lg" type="date" id="txtFromDate" autocomplete="off" />
@@ -164,7 +167,7 @@ import Dropdown from '../elements/Dropdown.svelte';
 							</div>
 						</Device>
 					</div>
-					
+
 					<div class="row tight scheduleBoxWrp" id="trans_advtfilters1">
 						<Device type="mobile">
 							<div class="col col-sm-3">
@@ -180,20 +183,12 @@ import Dropdown from '../elements/Dropdown.svelte';
 						</div>
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Dropdown 
-									search
-									label="{_.GetLabel('Status')}" 
-									id="cboStatus"
-								/>
+								<Dropdown search label={_.GetLabel('Status')} id="cboStatus" />
 							</div>
 						</div>
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Dropdown 
-									search
-									label="{_.GetLabel('Invoice')}" 
-									id="cboInvoice"
-								/>
+								<Dropdown search label={_.GetLabel('Invoice')} id="cboInvoice" />
 							</div>
 						</div>
 					</div>
@@ -204,9 +199,10 @@ import Dropdown from '../elements/Dropdown.svelte';
 
 					<!-- search(2); -->
 					<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
-					<div id="divResultDebit" class="trans_results"></div>    
+					<div id="divResultDebit" class="trans_results" />
 				</div>
 			</div>
 		</div>
 	</div>
+	<div id="divResult" />
 </div>
