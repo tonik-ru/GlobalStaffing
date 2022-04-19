@@ -237,9 +237,11 @@ Public Class QbTransactionHandler
             If Service1.isPaused(CustomerID) Then Return
 
             Try
+                If String.IsNullOrEmpty(Customer.AccountingCompanyPrivate) OrElse String.IsNullOrEmpty(Customer.AccountingCompanyPrivate) Then Return
+
                 Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
-                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPublic, Customer.AccountingTokenPublic _
-                                                                            , Customer.AccountingProxyPublic)
+                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate _
+                                                                            , Customer.AccountingProxyPrivate)
 
                 Dim qbInvoices = qbOnline.GetInvoices(qbClient, Nothing, DateTime.Now.AddDays(-7), DateTime.Now)
                 For Each invoice As Intuit.Ipp.Data.Invoice In qbInvoices
@@ -270,8 +272,8 @@ Public Class QbTransactionHandler
                                 Throw New Exception($"Not found Country. InvoiceId: [{invoice.Id}] CustomerID: [{CustomerID}]")
                             End If
 
-                            qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPublic, Customer.AccountingTokenPublic _
-                                                                            , Customer.AccountingProxyPublic)
+                            qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate _
+                                                                            , Customer.AccountingProxyPrivate)
                             Dim qbCustomer = qbOnline.GetCustomers(qbClient, invoice.CustomerRef?.Value)
                             If qbCustomer IsNot Nothing AndAlso Not qbCustomer.Any() Then Throw New Exception($"Customer not found in QB. InvoiceId: [{invoice.Id}] CustomerID: [{CustomerID}]")
                             If String.IsNullOrEmpty(qbCustomer(0).PrimaryEmailAddr?.Address) Then Throw New Exception($"QB Email is empty. InvoiceId: [{invoice.Id}] CustomerID: [{CustomerID}]")
@@ -315,7 +317,7 @@ Public Class QbTransactionHandler
                             Next
 
                             Dim invoiceV2 As Global.GlobalStaffing.InvoiceV2 = New GlobalStaffing.InvoiceV2() With {.id = -1,
-                                                                        .toAccountID = 1, ' "hardcoded"
+                                                                        .toAccountID = ToAccountID,
                                                                         .invoiceDate = invoice.TxnDate,
                                                                         .expirationDate = DateTime.Now.AddDays(7), 'Setting?
                                                                         .dueDate = invoice.DueDate,
@@ -372,8 +374,8 @@ Public Class QbTransactionHandler
                 , $"Synced date {DateTime.Now:MM/dd/yyyy HH:mm}" _
                 , $"{invoice.PrivateNote}{vbCrLf}Synced date {DateTime.Now:MM/dd/yyyy HH:mm}")
             Try
-                qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPublic, Customer.AccountingTokenPublic _
-                                                        , Customer.AccountingProxyPublic)
+                qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate _
+                                                                            , Customer.AccountingProxyPrivate)
                 qbOnline.UpdateInvoiceNote(qbClient, invoice.DocNumber, customerMemo, privateNote)
 
                 Dim attachmentFilePath As String = ""
