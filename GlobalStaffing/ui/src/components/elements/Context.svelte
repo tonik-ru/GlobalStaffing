@@ -26,6 +26,7 @@
 	export let icon = 'menu-dots';
 	export let iconSize = 'xxs';
 	export let kind = ''; // white
+	export let size = ''; //sm
 	/* End element options */
 
 	export const text: string = '';
@@ -130,7 +131,7 @@
 
 <div
 	bind:this={ref}
-	class="gsContextMenu{className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''}"
+	class="gsContextMenu{className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
 	class:active={open}
 	on:click|self={({ target }) => {
 		handleOpen(target);
@@ -188,6 +189,11 @@
 		}
 		.gsContextMenu.kind-white:hover {
 			background-color: var(--menu-button-bg-hover);
+		}
+
+		:global(.gsContextMenu.sm) {
+			height: 30px;
+			border-radius: var(--border-radius);
 		}
 	}
 	.gsContextMenu:after {

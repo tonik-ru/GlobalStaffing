@@ -20,6 +20,11 @@
 	export let isExpanded = true; // for SearchExpand
 	export let maxWidth = undefined;
 
+	export let searchCategories = undefined;
+	export let api = '';
+	export let apiPayload = undefined;
+	export let apiResponse = undefined;
+
 	let isSearching = false;
 	let hasResult = [];
 	let recSearchTmr;

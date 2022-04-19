@@ -320,7 +320,7 @@
 							class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center "
 							on:click={() => location.replace(menus['Reports'])}>
 							<SvgIcon icon="/app/multicolor/mc-proxies" className="mb-3" size="sm" />
-							<span class="t-6 fs90">Reports</span>
+							<span class="t-6 fs90">Adhoc Reports</span>
 						</div>
 					{/if}
 				</div>

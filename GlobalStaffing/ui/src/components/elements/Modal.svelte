@@ -223,6 +223,7 @@
 		mTmr = setTimeout(() => {
 			mounted = true;
 		}, 500);
+		setSize();
 	});
 
 	let body = window ? window['body'] : undefined;
@@ -231,7 +232,10 @@
 		body.classList.add('hideScrollBar');
 		bodyScroll = false;
 	}
-
+	const setSize = () => {
+		modalWidth = modalBox.offsetWidth;
+		setTopPosition = window.scrollY;
+	};
 	/* End Modal Size Logic */
 
 	const animate = (node, args) => {
@@ -287,7 +291,12 @@
 				{/if}
 				<!-- OB CONTENT -->
 				{#if text != '' || (hasSlots && !hideContent)}
-					<div class="OBContent df w100 {contentClass}" class:flex-jc={widget} class:my-4={fullSize && !hideSubTitle} class:pt0={title || icon} class:bg-white={look == 'crystal'}>
+					<div
+						class="OBContent df w100 {contentClass}"
+						class:flex-jc={widget}
+						class:my-4={fullSize && !hideSubTitle}
+						class:pt0={(title || icon) && !fullSize}
+						class:bg-white={look == 'crystal'}>
 						<form class="w100">
 							{#if text != ''}
 								<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
@@ -328,8 +337,7 @@
 	bind:innerHeight={windowHeight}
 	bind:innerWidth={windowWidth}
 	on:resize={() => {
-		modalWidth = modalBox.offsetWidth;
-		setTopPosition = window.scrollY;
+		setSize();
 	}} />
 
 <style>

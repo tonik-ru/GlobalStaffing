@@ -10,6 +10,7 @@
 	export let componentClass: string = '';
 	export let kind = ''; // minimal
 	export let flex = false;
+	export let compact = false;
 
 	let ref;
 	let THs = [];
@@ -90,7 +91,11 @@
 	};
 </script>
 
-<div {id} bind:this={ref} class="{!$device.mobile ? 'grid_regular borderRadius' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''}" class:shadow-normal={!$device.mobile && kind != 'minimal'}>
+<div
+	{id}
+	bind:this={ref}
+	class="bbDG {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''}"
+	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1">
@@ -113,6 +118,7 @@
 					</span>
 				{/if}
 			</div>
+			<slot name="additionalToolbar" />
 		</div>
 	{/if}
 	<div class="dataGrid {componentClass}" class:flex>
@@ -256,6 +262,21 @@
 		:global(.kind-minimal .grid-row .grid-column:last-of-type) {
 			border-top-right-radius: var(--border-radius);
 			border-bottom-right-radius: var(--border-radius);
+		}
+
+		/* compact */
+		:global(.bbDG.compact .grid-column) {
+			padding: 2px 3px;
+		}
+		:global(.bbDG.compact .dataGrid > .grid-row:hover .grid-column) {
+			background: var(--table-th-bg) !important;
+		}
+		:global(.bbDG.compact .grid-row .grid-column:first-of-type) {
+			padding-left: 5px;
+		}
+		:global(.bbDG.compact .dataGrid) {
+			border-collapse: separate;
+			border-spacing: 0 1px;
 		}
 	}
 
