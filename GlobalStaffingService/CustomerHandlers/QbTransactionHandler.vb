@@ -237,7 +237,7 @@ Public Class QbTransactionHandler
             If Service1.isPaused(CustomerID) Then Return
 
             Try
-                If String.IsNullOrEmpty(Customer.AccountingCompanyPrivate) OrElse String.IsNullOrEmpty(Customer.AccountingCompanyPrivate) Then Return
+                If String.IsNullOrEmpty(Customer.AccountingCompanyPrivate) Then Return
 
                 Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate _
@@ -317,12 +317,12 @@ Public Class QbTransactionHandler
                             Next
 
                             Dim invoiceV2 As Global.GlobalStaffing.InvoiceV2 = New GlobalStaffing.InvoiceV2() With {.id = -1,
-                                                                        .toAccountID = Customer.AccountingPrivateToAccountID,
+                                                                        .toAccountID = Customer.AccountingInvoiceToAccountID,
                                                                         .invoiceDate = invoice.TxnDate,
-                                                                        .expirationDate = DateTime.Now.AddDays(7), 'Setting?
+                                                                        .expirationDate = DateTime.Now.AddDays(7), ' Setting?
                                                                         .dueDate = invoice.DueDate,
                                                                         .status = GlobalStaffing.eStatus.NewAdded,
-                                                                        .addressID = addressId,
+                                                                        .addressId = addressId,
                                                                         .toCustomerID = CustomerID,
                                                                         .items = invoiceItems
                                                                         }
@@ -366,16 +366,15 @@ Public Class QbTransactionHandler
             updateParams.Add(New SqlParameter("@id", bbaInvoiceID))
             updateParams.Add(New SqlParameter("@customerID", CustomerID))
 
-            Dim customerMemo As String = If(String.IsNullOrEmpty(invoice.CustomerMemo?.Value) _
-                    , $"Please issue a payment using URL below{vbCrLf}{ThemeURL}/invoice?url={bbaInvoicePublicUrl}" _
-                    , $"{invoice.CustomerMemo.Value}{vbCrLf}Please issue a payment using URL below{vbCrLf}{ThemeURL}/invoice?url={bbaInvoicePublicUrl}")
+            Dim customerMemo As String = If(String.IsNullOrEmpty(invoice.CustomerMemo?.Value),
+                     $"Please issue a payment using URL below{vbCrLf}{ThemeURL}/invoice?url={bbaInvoicePublicUrl}",
+                     $"{invoice.CustomerMemo.Value}{vbCrLf}Please issue a payment using URL below{vbCrLf}{ThemeURL}/invoice?url={bbaInvoicePublicUrl}")
 
-            Dim privateNote As String = If(String.IsNullOrEmpty(invoice.PrivateNote) _
-                , $"Synced date {DateTime.Now:MM/dd/yyyy HH:mm}" _
-                , $"{invoice.PrivateNote}{vbCrLf}Synced date {DateTime.Now:MM/dd/yyyy HH:mm}")
+            Dim privateNote As String = If(String.IsNullOrEmpty(invoice.PrivateNote),
+                 $"Synced date {DateTime.Now:MM/dd/yyyy HH:mm}",
+                 $"{invoice.PrivateNote}{vbCrLf}Synced date {DateTime.Now:MM/dd/yyyy HH:mm}")
             Try
-                qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate _
-                                                                            , Customer.AccountingProxyPrivate)
+                qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate, Customer.AccountingProxyPrivate)
                 qbOnline.UpdateInvoiceNote(qbClient, invoice.DocNumber, customerMemo, privateNote)
 
                 Dim attachmentFilePath As String = ""

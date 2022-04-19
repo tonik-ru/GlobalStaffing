@@ -17,7 +17,7 @@ Public Class Customer
     Public Property AccountingTokenPrivate As String
     Public Property AccountingProxyPublicID As Integer
     Public Property AccountingProxyPrivateID As Integer
-    Public Property AccountingPrivateToAccountID As Integer
+    Public Property AccountingInvoiceToAccountID As Integer
     Public Property APIKey As String
     Public Property SecretKeyID As String
     Public Property Proxy As String
@@ -166,7 +166,7 @@ Public Class Customer
             .AccountingCompanyPrivate = R.Item("accountingCompanyPrivate").ToString
             .AccountingProxyPublicID = Val(R.Item("accountingProxyPublicID").ToString)
             .AccountingProxyPrivateID = Val(R.Item("accountingProxyPrivateID").ToString)
-            .AccountingPrivateToAccountID = Val(R.Item("accountingPrivateToAccountID").ToString)
+            .AccountingInvoiceToAccountID = Val(R.Item("accountingInvoiceToAccountID").ToString)
             .APIKey = R.Item("apiKey").ToString
             .SecretKeyID = R.Item("secretKeyID").ToString
             .Proxy = R.Item("proxy").ToString
@@ -231,7 +231,7 @@ Public Class Customer
                 For Each rr As DataRow In coinsRows
                     Me.AllCoins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString & "-" & rr("network").ToString,
                     New GlobalStaffingCrypto.CryptoCoin With {
-                                .CoinCode = rr("coinCode").ToString.ToUpper,
+                                .coinCode = rr("coinCode").ToString.ToUpper,
                                 .Decimals = Val(rr("decimals").ToString),
                                 .ContractAddress = rr("contractAddress").ToString,
                                 .bbCoinCode = GlobalStaffing.Common.ConvertString(rr("bbCoinCode")),
@@ -255,7 +255,7 @@ Public Class Customer
                     Dim a = New Account With {
                         .Type = rr("Typeid"),
                         .ID = rr("id"),
-                        .Address = address,
+                        .address = address,
                         .PrivateKeyID = rr("privateKeyID").ToString,
                         .BBSecretKeyID = rr("bbSecretKeyID").ToString,
                         .InvestAPR = Val(rr("investAPR").ToString),
@@ -289,13 +289,13 @@ Public Class Customer
                         End If
 
                         a.Coins = AllCoins.Where(Function(x) x.Key = code).Select(Function(x) New AccountCoin() With {
-                                                                                                            .CoinCode = x.Value.CoinCode.ToUpper,
-                                                                                                            .Network = x.Value.Network.ToUpper,
+                                                                                                            .coinCode = x.Value.CoinCode.ToUpper,
+                                                                                                            .network = x.Value.Network.ToUpper,
                                                                                                             .bbCoinCode = x.Value.bbCoinCode.ToUpper}).ToList
                     Else
                         a.Coins = AllCoins.Select(Function(x) New AccountCoin() With {
-                                                                                                            .CoinCode = x.Value.CoinCode.ToUpper,
-                                                                                                            .Network = x.Value.Network.ToUpper,
+                                                                                                            .coinCode = x.Value.CoinCode.ToUpper,
+                                                                                                            .network = x.Value.Network.ToUpper,
                                                                                                             .bbCoinCode = x.Value.bbCoinCode.ToUpper}).ToList
                     End If
 
@@ -360,7 +360,7 @@ Public Class Customer
     Public ReadOnly Property Coin As CryptoCoin
         Get
             Dim A = Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.IncomeWallet)
-            Return AllCoins.Select(Function(x) x.Value).ToList.FindCoin(A.Coins(0).CoinCode, A.Coins(0).Network)
+            Return AllCoins.Select(Function(x) x.Value).ToList.FindCoin(A.Coins(0).coinCode, A.Coins(0).network)
         End Get
     End Property
 
@@ -561,10 +561,10 @@ Public Class Customer
 
         Public Sub New(R As DataRow)
             With Me
-                .ID = R.Item("id")
-                .Name = R.Item("name").ToString
-                .Tag = R.Item("tag").ToString
-                .ActiveStatus = Val(R.Item("ActiveStatus"))
+                .id = R.Item("id")
+                .name = R.Item("name").ToString
+                .tag = R.Item("tag").ToString
+                .activeStatus = Val(R.Item("ActiveStatus"))
                 .fiatCode = R.Item("fiatCode").ToString
                 .coinCode = R.Item("coinCode").ToString
                 .company = R("Company").ToString
@@ -616,6 +616,7 @@ Public Class Customer
         Public Property accountingTokenPrivate As String
         Public Property accountingProxyPublicID As Integer
         Public Property accountingProxyPrivateID As Integer
+        Public Property accountingInvoiceToAccountID As Integer
         Public Property signerName As String
         Public Property signerEmail As String
         Public Property company As String
@@ -696,6 +697,7 @@ Public Class Customer
             Me.accountingTokenPrivate = C.AccountingTokenPrivate
             Me.accountingProxyPublicID = C.AccountingProxyPublicID
             Me.accountingProxyPrivateID = C.AccountingProxyPrivateID
+            Me.accountingInvoiceToAccountID = C.AccountingInvoiceToAccountID
             Me.signerName = C.SignerName
             Me.signerEmail = C.SignerEmail
             Me.company = C.company

@@ -410,8 +410,9 @@ Public Class restSettings
         params.Add(New SqlParameter("@accountingCompanyPublic", Customer.AccountingCompanyPublic.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingCompanyPrivate", Customer.AccountingCompanyPrivate.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingProxyPrivateID", Customer.AccountingProxyPrivateID))
-        params.Add(New SqlParameter("@accountingProxyPublicID", Customer.AccountingProxyPublicID))
-        params.Add(New SqlParameter("@backupWalletETH", Customer.BackupWalletETH))
+        params.Add(New SqlParameter("@accountingProxyPublicID", customer.accountingProxyPublicID))
+        params.Add(New SqlParameter("@accountingInvoiceToAccountID", customer.accountingInvoiceToAccountID))
+        params.Add(New SqlParameter("@backupWalletETH", customer.backupWalletETH))
         params.Add(New SqlParameter("@backupWalletBTC", Customer.BackupWalletBTC))
         params.Add(New SqlParameter("@feeReplenishMin", Customer.feeReplenishMin))
         params.Add(New SqlParameter("@feeExchange", Customer.feeExchange))
@@ -474,8 +475,9 @@ Public Class restSettings
         C.SignerName = Customer.SignerName
         C.SignerEmail = Customer.SignerEmail
         C.OutgoingAgreements = Customer.OutgoingAgreements
-        C.BackupWalletETH = Customer.BackupWalletETH
-        C.BackupWalletBTC = Customer.BackupWalletBTC
+        C.BackupWalletETH = Customer.backupWalletETH
+        C.BackupWalletBTC = customer.backupWalletBTC
+        C.AccountingInvoiceToAccountID = customer.accountingInvoiceToAccountID
 
         C.FeeServiceWallet = Customer.FeeServiceWallet
         C.feeReplenishMin = Customer.feeReplenishMin
