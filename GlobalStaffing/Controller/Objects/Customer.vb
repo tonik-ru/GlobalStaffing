@@ -17,6 +17,7 @@ Public Class Customer
     Public Property AccountingTokenPrivate As String
     Public Property AccountingProxyPublicID As Integer
     Public Property AccountingProxyPrivateID As Integer
+    Public Propery AccountingPrivateToAccountID As Integer
     Public Property APIKey As String
     Public Property SecretKeyID As String
     Public Property Proxy As String
@@ -165,6 +166,7 @@ Public Class Customer
             .AccountingCompanyPrivate = R.Item("accountingCompanyPrivate").ToString
             .AccountingProxyPublicID = Val(R.Item("accountingProxyPublicID").ToString)
             .AccountingProxyPrivateID = Val(R.Item("accountingProxyPrivateID").ToString)
+            .AccountingPrivateToAccountID = Val(R.Item("accountingPrivateToAccountID").ToString)
             .APIKey = R.Item("apiKey").ToString
             .SecretKeyID = R.Item("secretKeyID").ToString
             .Proxy = R.Item("proxy").ToString

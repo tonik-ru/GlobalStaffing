@@ -227,7 +227,6 @@ Public MustInherit Class HandlerBase
         reserveID = GlobalStaffing.Common.ConvertLong(R("reserveID"))
         ThemeURL = GlobalStaffing.Common.ConvertString(R("themeURL"))
         Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
-        ToAccountID = GlobalStaffing.Common.ConvertInteger(R("toAccountID"))
         Dim ds = GlobalStaffing.SessionBasket.Plaids(CustomerID)
         Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
         PlaidTokens = ds.Tables(0).Select.Select(Function(x) New PlaidToken(x, Plaids)).ToList()
@@ -297,7 +296,6 @@ Public MustInherit Class HandlerBase
     Property Plaids As List(Of PlaidAccount)
     Property PlaidTokens As List(Of PlaidToken)
     Property CustomerID As Integer
-    Property ToAccountID As Integer
     Property ThemeURL As String
     Property IntermediateSegmentID As Integer
     'Property Name As String
