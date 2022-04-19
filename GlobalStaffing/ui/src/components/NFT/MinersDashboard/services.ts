@@ -47,7 +47,7 @@ const MinersMethods = {
             activeStatus: [],
             sortColumn: 0,
             sortDecending: true,
-            itemPerPage: undefined,
+            itemPerPage: 300,
             pageNumber: undefined
 
             
@@ -63,11 +63,11 @@ export class Miners {
 
     loadAssets = async () => {
         let _MinersInterface = get(MinersInterface);
-        let passOBJ = {};
-        passOBJ["searchID"] = _MinersInterface.search.apiParameters.searchID;
-        passOBJ["itemPerPage"] = 299;
+        // let passOBJ = {};
+        // passOBJ["searchID"] = _MinersInterface.search.apiParameters.searchID;
+        // passOBJ["itemPerPage"] = 299;
 
-        const response = await fetch.POSTJSON("getNFTAsset", passOBJ);
+        const response = await fetch.POSTJSON("getNFTAsset", _MinersInterface.search.apiParameters);
         if (response.ok) {
             let res = await response.json();
             _MinersInterface.search.apiParameters.searchID = res.searchID;

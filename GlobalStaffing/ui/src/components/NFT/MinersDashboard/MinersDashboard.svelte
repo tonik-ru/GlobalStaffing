@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ImageGallery, Context, DataGrid, Search } from '../../../services/elements';
+	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Dropdown, Label, Button, ImageGallery, Context, DataGrid, Search } from '../../../services/elements';
 	import { Miners, MinersInterface } from './services';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
@@ -60,8 +60,20 @@
 			api="getNFTAsset"
 			apiPayload={$MinersInterface.search.apiParameters}
 			bind:apiResponse={$MinersInterface.miners.data} />
-		<Button text="Tags" kind="default" />
-		<Button icon="minimize" kind="default" iconSize={22} onClick={() => (compactView = !compactView)} />
+		<div class="d-flex ms-auto gap-1">
+			<Dropdown
+				className="wfc"
+				items={[
+					{ text: 50, value: 50 },
+					{ text: 100, value: 100 },
+					{ text: 300, value: 300 },
+					{ text: 1000, value: 1000 },
+				]}
+				bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
+				on:select={() => core.loadAssets()} />
+			<Button text="Tags" kind="default" />
+			<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
+		</div>
 	</span>
 	<DataGrid kind="minimal" compact={compactView}>
 		<div class="grid-header">
