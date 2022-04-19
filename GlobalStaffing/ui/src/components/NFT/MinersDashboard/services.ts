@@ -13,8 +13,10 @@ const MinersMethods = {
     ui: {
     },
     miners: {
-        assets  : [],
-        nfts    : [],
+        data: {
+            assets  : [],
+            nfts    : []
+        },
         edit    : {
             edit: false,
             data: undefined,
@@ -30,9 +32,7 @@ const MinersMethods = {
             { text:"OutputTH", value: 2, },
             { text:"Address", value: 3 },
             { text:"IP", value: 4 },
-            { text:"InternalName", value: 5 },
-            { text:"CurrentTH", value: 6 },
-            {text:"DailyTH" , value: 7}
+            { text:"InternalName", value: 5 }
         ],
         apiParameters: {
             searchID: undefined,
@@ -73,7 +73,7 @@ export class Miners {
             _MinersInterface.search.apiParameters.searchID = res.searchID;
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
-                {object: "miners", value: res},
+                {object: "miners", key:"data", value: res},
                 {object: "search", key: "apiParameters", value: _MinersInterface.search.apiParameters}
             ];
             multiUpdateStore.update();

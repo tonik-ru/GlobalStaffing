@@ -51,72 +51,70 @@
 </PageTitle>
 
 <div class="container">
-	{#if $MinersInterface.miners.assets.length > 0}
-		<!-- <DataGrid search={[0, 1, 2, 3]} kind="minimal" compact={compactView}> -->
-		<span class="d-flex gap-1">
-			<Search
-				searchCategories={$MinersInterface.search.categories}
-				bind:searchString={$MinersInterface.search.apiParameters.searchPhrase}
-				bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
-				api="getNFTAsset"
-				apiPayload={$MinersInterface.search.apiParameters}
-				apiResponse={$MinersInterface.search.apiResponse} />
-			<Button text="Tags" kind="default" />
-			<Button icon="minimize" kind="default" iconSize={22} onClick={() => (compactView = !compactView)} />
-		</span>
-		<DataGrid kind="minimal" compact={compactView}>
-			<div class="grid-header">
-				<div class="grid-column">Name</div>
-				<div class="grid-column">Miner</div>
-				<div class="grid-column">Hash Rate</div>
-				<div class="grid-column">Power</div>
-				<div class="grid-column">Status</div>
-				<div class="grid-column">Activity</div>
-				<div class="grid-column action" />
-			</div>
-			{#each $MinersInterface.miners.assets as miner}
-				<div class="grid-row flex-wrap">
-					<div class="grid-column flex-1 align-vm">
-						<span class="db fs90"> {miner.name}</span>
-						<span class="db fs80">{miner.serialNumber}</span>
-						{#each miner.tags as tag}
-							<span class="dn-i">{tag.tag}</span>
-						{/each}
-					</div>
-					<div class="grid-column flex-1 fs90 align-vm">
-						{miner.minerName}
-					</div>
-					<div class="grid-column flex-1 align-vm">{miner.OutputTH} TH/s</div>
-					<div class="grid-column flex-1 align-vm">{miner.power} kW</div>
-					<div class="grid-column flex-1 align-vm text-center">
-						{#if miner.activeStatus == 0}
-							--
-						{:else if miner.activeStatus == 1}
-							<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
-						{:else if miner.activeStatus == 2}
-							<SvgIcon icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
-						{:else}
-							<SvgIcon icon="warning-red" data-tip="Machine is down" />
-						{/if}
-					</div>
-					<div class="grid-column flex-1 align-vm text-center">
-						{#if !compactView && miner.hashrateValues}
-							<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={miner.hashrateLabels} series={miner.hashrateValues} />
-						{:else if compactView}
-							sdsds
-						{:else}
-							--
-						{/if}
-					</div>
-					<div class="grid-column action align-vm">
-						<div class="d-flex gap-1 justify-content-end">
-							<Context kind="white" size="sm" items={[{ text: 'Edit Miner', onClick: () => core.editMiner(miner) }]} />
-						</div>
+	<!-- <DataGrid search={[0, 1, 2, 3]} kind="minimal" compact={compactView}> -->
+	<span class="d-flex gap-1">
+		<Search
+			searchCategories={$MinersInterface.search.categories}
+			bind:searchString={$MinersInterface.search.apiParameters.searchPhrase}
+			bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
+			api="getNFTAsset"
+			apiPayload={$MinersInterface.search.apiParameters}
+			bind:apiResponse={$MinersInterface.miners.data} />
+		<Button text="Tags" kind="default" />
+		<Button icon="minimize" kind="default" iconSize={22} onClick={() => (compactView = !compactView)} />
+	</span>
+	<DataGrid kind="minimal" compact={compactView}>
+		<div class="grid-header">
+			<div class="grid-column">Name</div>
+			<div class="grid-column">Miner</div>
+			<div class="grid-column">Hash Rate</div>
+			<div class="grid-column">Power</div>
+			<div class="grid-column">Status</div>
+			<div class="grid-column">Activity</div>
+			<div class="grid-column action" />
+		</div>
+		{#each $MinersInterface.miners.data.assets as miner}
+			<div class="grid-row flex-wrap">
+				<div class="grid-column flex-1 align-vm">
+					<span class="db fs90"> {miner.name}</span>
+					<span class="db fs80">{miner.serialNumber}</span>
+					{#each miner.tags as tag}
+						<span class="dn-i">{tag.tag}</span>
+					{/each}
+				</div>
+				<div class="grid-column flex-1 fs90 align-vm">
+					{miner.minerName}
+				</div>
+				<div class="grid-column flex-1 align-vm">{miner.OutputTH} TH/s</div>
+				<div class="grid-column flex-1 align-vm">{miner.power} kW</div>
+				<div class="grid-column flex-1 align-vm text-center">
+					{#if miner.activeStatus == 0}
+						--
+					{:else if miner.activeStatus == 1}
+						<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
+					{:else if miner.activeStatus == 2}
+						<SvgIcon icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+					{:else}
+						<SvgIcon icon="warning-red" data-tip="Machine is down" />
+					{/if}
+				</div>
+				<div class="grid-column flex-1 align-vm text-center">
+					{#if !compactView && miner.hashrateValues}
+						<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={miner.hashrateLabels} series={miner.hashrateValues} />
+					{:else if compactView}
+						sdsds
+					{:else}
+						--
+					{/if}
+				</div>
+				<div class="grid-column action align-vm">
+					<div class="d-flex gap-1 justify-content-end">
+						<Context kind="white" size="sm" items={[{ text: 'Edit Miner', onClick: () => core.editMiner(miner) }]} />
 					</div>
 				</div>
-			{/each}
-		</DataGrid>
-	{/if}
+			</div>
+		{/each}
+	</DataGrid>
 </div>
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && $MinersInterface.miners.edit.data}

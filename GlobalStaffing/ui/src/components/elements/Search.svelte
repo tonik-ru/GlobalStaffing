@@ -73,16 +73,18 @@
 
 	const handleAPISearch = async () => {
 		clearTimeout(recSearchTmr);
+		isSearching = true;
 		recSearchTmr = setTimeout(async () => {
-			isSearching = true;
 			let request = await Fetch.POSTJSONSILENT(api, apiPayload);
 			if (request.ok) {
 				let res = await request.json();
+				apiResponse = res;
 				isSearching = false;
+				return res;
 			} else {
 				isSearching = false;
 			}
-		}, 500);
+		}, 350);
 	};
 
 	const clearSearch = () => {
@@ -118,11 +120,10 @@
 </script>
 
 <div class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''}>
+	{#if searchCategories.length > 0}
+		<Dropdown forceDefault={[{ text: 'Any', value: 0 }]} items={searchCategories} bind:selectedValue={selectedCategory} on:select={() => (searchString ? handleSearch() : null)} />
+	{/if}
 	<div class="p-r d-flex w100">
-		{#if searchCategories.length > 0}
-			<Dropdown forceDefault={[{ text: 'Any', value: 0 }]} items={searchCategories} bind:selectedValue={selectedCategory} />
-		{/if}
-
 		<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
 			{#if isSearching}
 				<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
