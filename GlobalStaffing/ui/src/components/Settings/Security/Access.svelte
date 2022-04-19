@@ -55,9 +55,9 @@
 {/if}
 
 {#if $SettingsInterface.states.saveSuccess}
-	<ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
+	<ModalHandler title="Success" type="success" bind:open={$SettingsInterface.states.saveSuccess} />
 {/if}
 
 {#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error'}
-	<ModalHandler text={$SettingsInterface.modal.text} type="Modal" kind="error" bind:open={$SettingsInterface.modal.error} />
+	<ModalHandler text={$SettingsInterface.modal.text} type="error" bind:open={$SettingsInterface.modal.error} />
 {/if}

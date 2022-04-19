@@ -203,11 +203,11 @@
 
 	<!-- this modal only for showing success message -->
 	{#if $SettingsInterface.states.saveSuccess}
-		<ModalHandler title="Save Successful" type="Modal" kind="success" bind:open={$SettingsInterface.states.saveSuccess} />
+		<ModalHandler title="Success" type="success" bind:open={$SettingsInterface.states.saveSuccess} />
 	{/if}
 
 	{#if $SettingsInterface.states.emailInvite}
-		<ModalHandler title="User Invite" type="Modal" kind="success" on:close bind:open={$SettingsInterface.states.emailInvite} text="User invite was created and sent" />
+		<ModalHandler title="User Invite" type="success" on:close bind:open={$SettingsInterface.states.emailInvite} text="User invite was created and sent" />
 	{/if}
 
 	{#if $SettingsInterface.modal.ask}
@@ -237,11 +237,4 @@
 			actionText="Confirm"
 			componentClass="text-center" />
 	{/if}
-	<!--  {#if $SettingsInterface.states.payeesRestrict && singleModalMessage}
-    	<ModalHandler title="Restrict Payees" type="Modal" kind="success" on:close={() => {singleModalMessage = null}} bind:open={$SettingsInterface.states.payeesRestrict} text={singleModalMessage}/>      
-  	{/if} -->
-
-	<!-- {#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error' }
-		<ModalHandler text={$SettingsInterface.modal.text} type="Modal" kind="error" bind:open={$SettingsInterface.modal.error} />
-	{/if} -->
 </div>

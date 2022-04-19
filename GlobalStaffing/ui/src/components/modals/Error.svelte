@@ -9,6 +9,7 @@
 	export let text = '';
 	export let data = [];
 	export let width = 600;
+	export let kind = 'error';
 
 	let systemError = false;
 	let bigError = false;
@@ -57,7 +58,7 @@
 		bind:open
 		{...$$restProps}
 		{title}
-		kind="error"
+		{kind}
 		{text}
 		hideContent={replaceTitleWithText}
 		{width}

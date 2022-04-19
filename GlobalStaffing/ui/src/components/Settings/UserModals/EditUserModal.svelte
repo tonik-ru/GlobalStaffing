@@ -102,6 +102,14 @@
 			<ToggleSwitch bind:checked={$SettingsInterface.data.userData.allowDepositSchedule} />
 		</div>
 	</div>
+	<div class="row mb-4">
+		<div class="col-4">
+			<Label text="Allow NFT Assets:" className="align-middle" />
+		</div>
+		<div class="col-8">
+			<ToggleSwitch bind:checked={$SettingsInterface.data.userData.allowNftAssets} />
+		</div>
+	</div>
 	<!-- <div class="row mb-4">
     <div class="col-4">
       <Label text="Allow Internal:" className="align-middle" />

@@ -256,6 +256,15 @@ const sessionErrorsHandler = (error) => {
             redirectToLogin();
         } else if (error.Message.toLowerCase() == 'account kyc block') {
             redirectToLogin();
+        } else if (error.Message.toLowerCase() == "not allowed") {
+            modal.modalType = '';
+            modal.modalOpen = true;
+            modal.modalTitle = "Missing Permissions";
+            modal.modalText = "Your user is missing permissions to view this page. Please check with your account manager or contact our support team.";
+            modal.modalProps = { kind: "full", actionText: "Contact Support", icon: "animated-error", allowTopClose: false }
+            modal.modalOnSubmit = () => location.replace("/helpdesk")
+            modal.modalOnClose = () => location.replace("/wallets") 
+            modal.create();
         }
     } else {
         if (error.errors && error.errors.length > 0) {
