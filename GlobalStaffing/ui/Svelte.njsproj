@@ -605,6 +605,7 @@
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="src\components\NFT\MinersDashboard\services.ts" />
+    <TypeScriptCompile Include="src\components\Reports\services.ts" />
     <TypeScriptCompile Include="src\components\Transactions\services.ts" />
     <TypeScriptCompile Include="src\iconsViewer.ts" />
   </ItemGroup>
