@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ImageGallery, Context, DataGrid } from '../../../services/elements';
+	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ImageGallery, Context, DataGrid, Search } from '../../../services/elements';
 	import { Miners, MinersInterface } from './services';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
@@ -40,6 +40,8 @@
 			core.updateTag(tag);
 		}, 300);
 	};
+
+	let compactView = true;
 </script>
 
 <PageTitle title="Wattum Workers">
@@ -50,7 +52,18 @@
 
 <div class="container">
 	{#if $MinersInterface.miners.assets.length > 0}
-		<DataGrid search={[0, 1, 2, 3]} kind="minimal">
+		<!-- <DataGrid search={[0, 1, 2, 3]} kind="minimal" compact={compactView}> -->
+		<span class="d-flex gap-1">
+			<Search
+				searchCategories={$MinersInterface.search.categories}
+				bind:searchString={$MinersInterface.search.apiParameters.searchPhrase}
+				api="getNFTAsset"
+				apiPayload={$MinersInterface.search.apiParameters}
+				apiResponse={$MinersInterface.search.apiResponse} />
+			<Button text="Tags" kind="default" />
+			<Button icon="minimize" kind="default" iconSize={22} onClick={() => (compactView = !compactView)} />
+		</span>
+		<DataGrid kind="minimal" compact={compactView}>
 			<div class="grid-header">
 				<div class="grid-column">Name</div>
 				<div class="grid-column">Miner</div>
@@ -86,15 +99,17 @@
 						{/if}
 					</div>
 					<div class="grid-column flex-1 align-vm text-center">
-						{#if miner.hashrateValues}
+						{#if !compactView && miner.hashrateValues}
 							<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={miner.hashrateLabels} series={miner.hashrateValues} />
+						{:else if compactView}
+							sdsds
 						{:else}
 							--
 						{/if}
 					</div>
 					<div class="grid-column action align-vm">
 						<div class="d-flex gap-1 justify-content-end">
-							<Context items={[{ text: 'Edit Miner', onClick: () => core.editMiner(miner) }]} />
+							<Context kind="white" size="sm" items={[{ text: 'Edit Miner', onClick: () => core.editMiner(miner) }]} />
 						</div>
 					</div>
 				</div>
@@ -138,7 +153,7 @@
 {/if}
 
 {#if editTags}
-	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets()}>
+	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets()} kind="crystal" centerAlign={false} width={700}>
 		<div class="d-flex flex-row gap-2 mb-3">
 			<Input placeholder="New tag..." bind:value={newTag} />
 			<Button

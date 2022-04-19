@@ -6,8 +6,9 @@
 
 -->
 <script lang="ts">
-	import { SvgIcon, Input } from '../../services/elements';
+	import { SvgIcon, Input, Dropdown } from '../../services/elements';
 	import { mobilesearch } from '../../services/utilities/general';
+	import Fetch from '../../services/utilities/fetch';
 	import { createEventDispatcher, onMount } from 'svelte';
 
 	export let className = '';
@@ -20,7 +21,7 @@
 	export let isExpanded = true; // for SearchExpand
 	export let maxWidth = undefined;
 
-	export let searchCategories = undefined;
+	export let searchCategories = [];
 	export let api = '';
 	export let apiPayload = undefined;
 	export let apiResponse = undefined;
@@ -37,6 +38,11 @@
 	};
 
 	const handleSearch = () => {
+		if (api) {
+			handleAPISearch();
+			return;
+		}
+
 		clearTimeout(recSearchTmr);
 
 		recSearchTmr = setTimeout(() => {
@@ -62,6 +68,20 @@
 				dispatch('complete');
 			}, 150);
 		}, 1);
+	};
+
+	const handleAPISearch = async () => {
+		clearTimeout(recSearchTmr);
+		recSearchTmr = setTimeout(async () => {
+			isSearching = true;
+			let request = await Fetch.POSTJSONSILENT(api, apiPayload);
+			if (request.ok) {
+				let res = await request.json();
+				isSearching = false;
+			} else {
+				isSearching = false;
+			}
+		}, 500);
 	};
 
 	const clearSearch = () => {
@@ -98,6 +118,10 @@
 
 <div class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''}>
 	<div class="p-r d-flex w100">
+		{#if searchCategories.length > 0}
+			<Dropdown forceDefault={[{ text: 'Any', value: 0 }]} items={searchCategories} />
+		{/if}
+
 		<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
 			{#if isSearching}
 				<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
@@ -113,7 +137,7 @@
 			className="d-flex w100"
 			componentClass="pl40 {componentClass}"
 			bind:value={searchString}
-			onKeyDown={handleSearch}
+			onKeyUp={handleSearch}
 			placeholder="Search..."
 			autocomplete="off" />
 

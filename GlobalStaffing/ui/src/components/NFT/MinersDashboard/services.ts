@@ -23,7 +23,37 @@ const MinersMethods = {
         tags        : []
     },
     objects: {
-  }
+    },
+    search: {
+        categories: [
+            { text:"Name", value: 1 },
+            { text:"OutputTH", value: 2, },
+            { text:"Address", value: 3 },
+            { text:"IP", value: 4 },
+            { text:"InternalName", value: 5 },
+            { text:"CurrentTH", value: 6 },
+            {text:"DailyTH" , value: 7}
+        ],
+        apiParameters: {
+            searchID: undefined,
+            searchType: 0,
+            searchPhrase: "",
+            tagIDs: [],
+            logicalOperator: 0,
+            locations: [],
+            brands: [],
+            models: [],
+            client: [],
+            activeStatus: [],
+            sortColumn: 0,
+            sortDecending: true,
+            itemPerPage: undefined,
+            pageNumber: undefined
+
+            
+        },
+        apiResponse : undefined
+    }
 }
 export const MinersInterface = writable(clone(MinersMethods));
 
@@ -31,22 +61,22 @@ export class Miners {
 
     loadedTags = [];
 
-    searchID = undefined;
-
     loadAssets = async () => {
-
+        let _MinersInterface = get(MinersInterface);
         let passOBJ = {};
-        passOBJ["searchID"] = this.searchID;
+        passOBJ["searchID"] = _MinersInterface.search.apiParameters.searchID;
         passOBJ["itemPerPage"] = 299;
 
         const response = await fetch.POSTJSON("getNFTAsset", passOBJ);
         if (response.ok) {
             let res = await response.json();
-            this.searchID = res.searchID;
-            updateStore.store = MinersInterface;
-            updateStore.object = "miners"
-            updateStore.value = res;
-            updateStore.update();
+            _MinersInterface.search.apiParameters.searchID = res.searchID;
+            multiUpdateStore.store = MinersInterface;
+            multiUpdateStore.set = [
+                {object: "miners", value: res},
+                {object: "search", key: "apiParameters", value: _MinersInterface.search.apiParameters}
+            ];
+            multiUpdateStore.update();
         }
 
         await this.loadTags();

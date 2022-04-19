@@ -2,8 +2,13 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Dropdown, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ModalHandler, Context, DataGrid } from '../../services/elements';
 	import PageTitle from '../PageTitle.svelte';
+	import { Reports } from './services';
 
-	onMount(async () => {});
+	const core = new Reports();
+
+	onMount(async () => {
+		core.init();
+	});
 
 	onDestroy(() => {});
 </script>

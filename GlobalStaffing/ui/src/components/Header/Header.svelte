@@ -138,7 +138,12 @@
                     {/if} -->
 									<!-- {#if menus["Gift Cards"]}
                         <a href="{menus["Gift Cards"]}">Gift Cards</a>
-                    {/if} -->
+                        {/if} -->
+
+									{#if menus['NFT Assets']}
+										<span class="link" on:click={() => location.replace(menus['NFT Assets'])}>Workers</span>
+									{/if}
+
 									{#if menus['New Customer'] || menus['Compliance'] || menus['Reserves'] || menus['Exchanges'] || menus['Blocked IPs'] || menus['Reports'] || menus['Cashflow']}
 										<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
 									{/if}
