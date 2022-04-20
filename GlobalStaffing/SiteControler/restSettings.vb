@@ -648,6 +648,30 @@ Public Class restSettings
         Return res
     End Function
 
+    Public Shared Function SaveAccountingInvoiceToAccountID(Request As HttpRequestMessage, req As SaveAccountingInvoiceToAccountIDInput) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim U As User = SessionBasket.CurrentVisitor.User
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", C.ID))
+        params.Add(New SqlParameter("@activeStatus", C.ActiveStatus))
+        params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+        params.Add(New SqlParameter("@accountingInvoiceToAccountID", req.accountID))
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        C.TimeStamp = DT.Rows(0).Item("timeStamp")
+        C.AccountingInvoiceToAccountID = req.accountID
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
     Public Shared Function GetMerchantSettings(Request As HttpRequestMessage) As HttpResponseMessage
         Dim output As New GetMerchantSettingsResult
         output.apiKey = SessionBasket.CurrentVisitor.ActiveCustomer.MerchantApiKey

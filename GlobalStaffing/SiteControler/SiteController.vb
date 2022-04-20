@@ -1343,6 +1343,13 @@ Public Class SiteController
         Return restSettings.SaveMerchantSettings(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function SaveAccountingInvoiceToAccountID(<FromBody> req As SaveAccountingInvoiceToAccountIDInput) As HttpResponseMessage
+        Return restSettings.SaveAccountingInvoiceToAccountID(Request, req)
+    End Function
+
+
 
 #End Region
 
