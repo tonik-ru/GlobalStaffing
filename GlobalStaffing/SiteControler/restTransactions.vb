@@ -681,13 +681,6 @@ Public Class restTransactions
             End If
         End If
 
-        Dim holdPayment As TransactionsApprovalRule = Nothing
-        If Profile Is Nothing Then
-            Profile = New DestinationProfile(SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0))
-        Else
-            holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, fiatAmount)
-        End If
-
         Dim usdcAmount As Decimal
         Dim fromAmount As Decimal
         Dim fiatAmount As Decimal
@@ -703,6 +696,14 @@ Public Class restTransactions
             fiatAmount = req.amount
         Else
             fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, req.amount).GetAwaiter.GetResult())
+        End If
+
+
+        Dim holdPayment As TransactionsApprovalRule = Nothing
+        If Profile Is Nothing Then
+            Profile = New DestinationProfile(SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0))
+        Else
+            holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, fiatAmount)
         End If
 
 
