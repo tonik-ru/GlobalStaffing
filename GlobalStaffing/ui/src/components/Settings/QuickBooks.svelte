@@ -13,6 +13,7 @@
 	let categoryName = '';
 	let proxyZones = [{ ID: -1, Value: 'Default Proxy' }];
 	let accounts = [];
+	let initialCustomerData: any = $SettingsInterface.data.customer;
 
 	onMount(async () => {
 		await coreSettings.getLookupData();
@@ -76,12 +77,8 @@
 				<p>Accounting Company ID:</p>
 
 				{#if $SettingsInterface.data.customer}
-					<div class="d-flex">
-						{#if $SettingsInterface.data.customer.accountingCompanyPrivate == ''}
-							<Input bind:value={$SettingsInterface.data.customer.accountingCompanyPrivate} className="me-1" style="height:44px" />
-						{:else}
-							<Input placeholder={$SettingsInterface.data.customer.accountingCompanyPrivate} disabled className="me-1" style="height:44px" />
-						{/if}
+					<div class="d-flex gap-1">
+						<Input nativeAutocomplete={false} bind:value={$SettingsInterface.data.customer.accountingCompanyPrivate} disabled={initialCustomerData.accountingCompanyPrivate != ''} />
 						{#if $SettingsInterface.data.lookup}
 							<Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" />
 						{/if}
