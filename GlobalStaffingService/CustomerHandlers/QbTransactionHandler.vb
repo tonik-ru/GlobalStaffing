@@ -243,7 +243,7 @@ Public Class QbTransactionHandler
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate _
                                                                             , Customer.AccountingProxyPrivate)
 
-                Dim qbInvoices = qbOnline.GetInvoices(qbClient, Nothing, DateTime.Now.AddDays(-7), DateTime.Now)
+                Dim qbInvoices = qbOnline.GetInvoices(qbClient, Nothing, DateTime.Now.AddDays(-2), DateTime.Now)
                 For Each invoice As Intuit.Ipp.Data.Invoice In qbInvoices
                     Try
                         If Not String.IsNullOrEmpty(invoice.PrivateNote) AndAlso invoice.PrivateNote.ToLower().Contains("need to be paid by bba") Then
@@ -341,12 +341,14 @@ Public Class QbTransactionHandler
                             End If
                         End If
                     Catch ex As Exception
-                        Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} QboInvoiceId: {invoice.Id}", ex) 'Do we need this error?
-                        Throw
+                        If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
+                            Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} QboInvoiceId: {invoice.Id}", ex) 'Do we need this error?
+                            Throw
+                        End If
                     End Try
                 Next
             Catch ex As Exception
-                If Not Unauthorized(ex.Message) Then
+                If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
                     Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
                     Throw New Exception($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
                 End If
@@ -477,6 +479,19 @@ Public Class QbTransactionHandler
         SubTask.Enter("Unauthorized")
         Try
             If String.Equals("Unauthorized-401", message, StringComparison.InvariantCulture) Then
+                Return True
+            Else
+                Return False
+            End If
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+    Private Function CommunicationError(message As String) As Boolean
+        SubTask.Enter("CommunicationError")
+        Try
+            If String.Equals("There was an error while communicating with the Ids Server.", message, StringComparison.InvariantCulture) Then
                 Return True
             Else
                 Return False
