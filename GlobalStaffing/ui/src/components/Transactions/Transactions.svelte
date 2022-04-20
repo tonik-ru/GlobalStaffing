@@ -8,12 +8,13 @@
 	import { getAccounts } from '../Dashboard/services';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Tabs from '../elements/Tabs.svelte';
-	import { Transactions, TransactionsInterface, initData } from './services';
+	import { Transactions, TransactionsInterface, initData, getUserProfiles } from './services';
 
 	const core = new Transactions();
 
 	onMount(async () => {
 		await getAccounts();
+		await getUserProfiles();
 		initData();
 	});
 
@@ -74,7 +75,7 @@
 						</div>
 						<div class="col col-sm-4">
 							<div class="fg mb-3">
-								<Input label={_.GetLabel('Recipient')} size="lg" type="date" id="choScheduleProfile" autocomplete="off" />
+								<Dropdown search label={_.GetLabel('Recipient')} id="choScheduleProfile" itemsConstructor="text:name,value:id" items={$TransactionsInterface.data.profiles} />
 							</div>
 						</div>
 					</div>
@@ -187,7 +188,7 @@
 						</Device>
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Dropdown search label={_.GetLabel('Vendor')} id="cboProfile" />
+								<Dropdown search label={_.GetLabel('Vendor')} id="cboProfile" itemsConstructor="text:name,value:id" items={$TransactionsInterface.data.profiles} />
 							</div>
 						</div>
 						<div class="col col-sm-3">

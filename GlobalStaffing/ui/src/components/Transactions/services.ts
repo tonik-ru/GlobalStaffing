@@ -46,6 +46,7 @@ const TransactionsMethods = {
         targetWallet: '',
         entryWallet: '',
         hasAid: false,
+        profiles: []
     },
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
@@ -85,6 +86,19 @@ export const initData = () => {
     updateStore.update();
 };
 
+export const getUserProfiles = async () => {
+    const response = await fetch.POSTJSON('getUserProfiles');
+    if (response.ok) {
+        const res = await response.json();
+        
+        const _TransactionsInterface = get(TransactionsInterface);
+        _TransactionsInterface.data.profiles = res;
+        updateStore.store = TransactionsInterface;
+        updateStore.value = _TransactionsInterface;
+        updateStore.update();
+    }
+};
+
 export class Transactions {
     search = async (type, manualSearch = 1) => {
         const _TransactionsInterface = get(TransactionsInterface);
@@ -117,18 +131,18 @@ export class Transactions {
 
         const response = await fetch.POSTJSON('transactionsSearch', passObj);
         if (response.ok) {
-            const data = await response.json();
+            const res = await response.json();
             if (type == 1) {
-                document.getElementById("divResultScheduled").innerHTML = data;
+                document.getElementById("divResultScheduled").innerHTML = res;
                 document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 2) {
-                document.getElementById("divResultDebit").innerHTML = data;
+                document.getElementById("divResultDebit").innerHTML = res;
                 document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 3) {
-                document.getElementById("divResultQB").innerHTML = data;
+                document.getElementById("divResultQB").innerHTML = res;
                 document.getElementById("divResultQB").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 4) {
-                document.getElementById("divResultFinancial").innerHTML = data;
+                document.getElementById("divResultFinancial").innerHTML = res;
                 document.getElementById("divResultFinancial").scrollIntoView({ behavior: 'smooth' });
             }
         }
