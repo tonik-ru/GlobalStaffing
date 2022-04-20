@@ -1,8 +1,10 @@
 <script lang="ts">
+	import _ from '../../services/utilities/languages';
 	import { Button, Tabs, Input, Dropdown, ModalHandler } from '../../services/elements';
 	import { Settings, SettingsInterface } from './services';
 	import { onMount } from 'svelte';
 	import { device } from '../../services/utilities/general';
+	import { getAccounts } from '../Dashboard/services';
 
 	const coreSettings = new Settings();
 
@@ -10,9 +12,11 @@
 	let addCategoryModal = false;
 	let categoryName = '';
 	let proxyZones = [{ ID: -1, Value: 'Default Proxy' }];
+	let accounts = [];
 
 	onMount(async () => {
 		await coreSettings.getLookupData();
+		accounts = await getAccounts();
 		proxyZones.push(...$SettingsInterface.data.lookup.proxyZones);
 	});
 </script>
@@ -94,6 +98,18 @@
 							<Button kind="secondary" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
 						{/if}
 					</div>
+					<hr />
+
+					{#if accounts.length > 0}
+						<Dropdown
+							required
+							placeholder="Select Receiving Account"
+							items={accounts}
+							label={_.GetLabel('RecAcc')}
+							itemsConstructor="text:name,value:id"
+							bind:selectedValue={$SettingsInterface.data.customer.accountingInvoiceToAccountID} />
+					{/if}
+
 					<hr />
 
 					<div class="d-flex justify-content-between">

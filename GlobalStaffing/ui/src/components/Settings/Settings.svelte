@@ -10,7 +10,7 @@
 	import { device } from '../../services/utilities/general';
 	import Storage from '../../services/utilities/storage';
 	import Data from '../../services/utilities/data';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { Settings } from './services';
 	import { accountInformation } from '../../services/utilities/stores';
 
@@ -26,6 +26,11 @@
 		menus = await data.get('bbMenus');
 		activeComponent = storage.getCookie('settingsActiveTab') != null ? storage.getCookie('settingsActiveTab') : 'Security';
 	});
+
+	onDestroy(async () => {
+		storage.deleteCookie('settingsActiveTab');
+	});
+
 	$: {
 		if (storage.getCookie('settingsActiveTab') != activeComponent && activeComponent != '') {
 			storage.setCookie('settingsActiveTab', activeComponent, 0.5);
