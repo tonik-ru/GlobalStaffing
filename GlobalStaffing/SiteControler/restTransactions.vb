@@ -681,6 +681,13 @@ Public Class restTransactions
             End If
         End If
 
+        Dim holdPayment As TransactionsApprovalRule = Nothing
+        If Profile Is Nothing Then
+            Profile = New DestinationProfile(SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0))
+        Else
+            holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, fiatAmount)
+        End If
+
         Dim usdcAmount As Decimal
         Dim fromAmount As Decimal
         Dim fiatAmount As Decimal
@@ -703,8 +710,17 @@ Public Class restTransactions
             output.errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
         ElseIf usdcAmount = 0 Then
             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
-        ElseIf usdcAmount <= 20 Then
-            output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
+        ElseIf usdcAmount <= 50 Then
+            If (CoinFrom.isBBNetwork AndAlso CoinTo.isBBNetwork) OrElse
+                (CoinFrom.CoinCode = CoinTo.CoinCode AndAlso
+                    CoinFrom.Network = CoinTo.Network AndAlso
+                    (Profile Is Nothing OrElse Profile.Anonymous = eAnonymousType.None)) OrElse
+                (CoinTo.Network <> "ETH" AndAlso CoinTo.Network <> "BTC") Then
+
+                'no limit if bypassing binance exchange
+            Else
+                output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
+            End If
         Else
             If Profile IsNot Nothing Then
                 If Profile.fiatLimit7Day > 0 OrElse Profile.fiatLimit30Day > 0 Then
@@ -782,13 +798,6 @@ Public Class restTransactions
                     output.errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & LabelMgr.GetText(LabelMgr.eType.Err, tierDT.Rows(0).Item(0).ToString) & requestLimit})
                 End If
             End If
-        End If
-
-        Dim holdPayment As TransactionsApprovalRule = Nothing
-        If Profile Is Nothing Then
-            Profile = New DestinationProfile(SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0))
-        Else
-            holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, fiatAmount)
         End If
 
         If output.errors.Count = 0 Then

@@ -1100,7 +1100,7 @@ Public Class siteWallets
                 Dim usdcAmount As Decimal
                 usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", fromAmount).GetAwaiter.GetResult())
 
-                If usdcAmount <= 20 Then
+                If usdcAmount <= 50 Then
                     If WalletTo IsNot Nothing AndAlso (WalletFrom.CoinCode <> WalletTo.CoinCode OrElse WalletTo.Type = eAccountType.Exchange) Then
                         errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                     ElseIf ReqParams("hProfileID") <> "" Then

@@ -139,7 +139,7 @@ Public Class siteTransfer
             If errors.Count = 0 Then
                 If T.Amount = 0 Then
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
-                ElseIf T.Amount <= 20 AndAlso ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, T.DestinationWallet, T.FromCoinCode, Profile.toCoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
+                ElseIf T.Amount <= 50 AndAlso ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, T.DestinationWallet, T.FromCoinCode, Profile.toCoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                 Else
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, T.Amount, T.EstimatedFees)
@@ -592,7 +592,7 @@ Public Class siteTransfer
             errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
         ElseIf usdcAmount = 0 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
-        ElseIf usdcAmount <= 20 Then
+        ElseIf usdcAmount <= 50 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

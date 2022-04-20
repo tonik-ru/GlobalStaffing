@@ -13,7 +13,7 @@ Transaction Limit exceeded	Transaction Limit exceeded
 adminMustConfirm	Admin must confirm previous transcation before new transaction can be initiated
 transferToItself	Cannot tfransfer money to itself
 tranferBetweenEx	Cannot transfer money between Exchanges
-amountMustBeMin	Amount must be greater than $20
+amountMustBeMin	Amount must be greater than $50
 amountMustBeMin2	Transfer Amount must be greater than 20 or Minimum Balance must be defined
 coinmissing	Coin wasn't found
 exchangeDirection	Exchange fee cannot be covered when source of funds is 'exchange' type

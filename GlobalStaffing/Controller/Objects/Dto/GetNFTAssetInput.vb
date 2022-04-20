@@ -12,6 +12,7 @@
     Public Property models As List(Of String)
     Public Property client As List(Of Integer)
     Public Property activeStatus As List(Of Integer)
+    Public Property includeStats As Boolean
 
     Public Property sortColumn As eSearchType
     Public Property sortDecending As Boolean
@@ -27,7 +28,8 @@
             If(brands Is Nothing, "", Join(brands.ToArray, ",")) & "~" &
             If(models Is Nothing, "", Join(models.ToArray, ",")) & "~" &
             If(client Is Nothing, "", Join(client.Cast(Of String).ToArray, ",")) & "~" &
-            If(activeStatus Is Nothing, "", Join(activeStatus.Cast(Of String).ToArray, ",")) & "~"
+            If(activeStatus Is Nothing, "", Join(activeStatus.Cast(Of String).ToArray, ",")) & "~" &
+            includeStats
     End Function
     Public Function ShallowCompare(x As GetNFTAssetInput) As Boolean
         If x.searchType <> searchType Then
