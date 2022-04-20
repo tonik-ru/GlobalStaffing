@@ -106,10 +106,10 @@ namespace Tron.Api.Model
         public Contract[] contract { get; set; }
         public string ref_block_bytes { get; set; }
         public string ref_block_hash { get; set; }
-        [JsonConverter(typeof(MillisecondsEpochConverter))]
-        public DateTime expiration { get; set; }
-        [JsonConverter(typeof(MillisecondsEpochConverter))]
-        public DateTime timestamp { get; set; }
+        //[JsonConverter(typeof(MillisecondsEpochConverter))]
+        //public DateTime expiration { get; set; }
+        //[JsonConverter(typeof(MillisecondsEpochConverter))]
+        //public DateTime timestamp { get; set; }
     }
 
     public class Contract
