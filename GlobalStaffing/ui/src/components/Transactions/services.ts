@@ -5,6 +5,7 @@ import { MultiUpdateStore, UpdateStore } from '../../services/utilities/stores';
 import { FormatString, round } from '../../services/utilities/format';
 import { accounts } from '../../services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
+import fullPageLoader from '../loaders/FullpageLoader';
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -12,6 +13,14 @@ const modal = new ModalCreate;
 
 const TransactionsMethods = {
     ui: {
+        hTabActive: 'Debit',
+        hWallet: '',
+        hAccount: '',
+        hAction: '',
+        hActionValue: '',
+        hTransactionID: '',
+        hInvoiceType: '',
+
         cboType: '',
         txtFromDate: '',
         txtToDate: '',
@@ -19,7 +28,13 @@ const TransactionsMethods = {
         cboProfile: '',
         cboStatus: '',
         cboInvoice: '',
-        hWallet: ''
+        txtScheduleFromDate: '',
+        txtScheduleToDate: '',
+        choScheduleProfile: '',
+        cboQBStatus: '',
+        txtFfromDate: '',
+        txtFtoDate: '',
+        chkMonthly: 'on',
     },
     objects: {
     },
@@ -30,7 +45,7 @@ const TransactionsMethods = {
         targetDisplayName: '',
         targetWallet: '',
         entryWallet: '',
-        hasAid: false
+        hasAid: false,
     },
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
@@ -44,6 +59,7 @@ export const initData = () => {
         const params = new URLSearchParams(query)
         if (query.indexOf('aid') !== -1) {
             _TransactionsInterface.data.hasAid = true;
+            _TransactionsInterface.ui.hAccount = params.get('aid');
         }
 
         let targetWalletAddress = '';
@@ -55,6 +71,7 @@ export const initData = () => {
 
         if (targetWalletAddress) {
             _TransactionsInterface.data.targetWalletAddress = targetWalletAddress;
+            _TransactionsInterface.ui.hWallet  = targetWalletAddress;
             _accounts.forEach(_account => {
                 if (targetWalletAddress === _account.Address) {
                     _TransactionsInterface.data.targetDisplayName = _account.DisplayName;
@@ -69,17 +86,54 @@ export const initData = () => {
 };
 
 export class Transactions {
+    search = async (type, manualSearch = 1) => {
+        const _TransactionsInterface = get(TransactionsInterface);
 
-    search = async () => {
-        // const response = await fetch.POSTJSON("getNFTAsset", passOBJ);
-        // if (response.ok) {
-        //     let res = await response.json();
-        //     ...
-        // }
+        fullPageLoader();
 
+        let passObj = {};
+        passObj['hWallet'] = _TransactionsInterface.ui.hWallet;
+        passObj['hAccount'] = _TransactionsInterface.ui.hAccount;
+        passObj['hAction'] = _TransactionsInterface.ui.hAction;
+        passObj['hActionValue'] = _TransactionsInterface.ui.hActionValue;
+        passObj['hTransactionID'] = _TransactionsInterface.ui.hTransactionID;
+        passObj['hInvoiceType'] = _TransactionsInterface.ui.hInvoiceType;
+        passObj['txtScheduleFromDate'] = _TransactionsInterface.ui.txtScheduleFromDate;
+        passObj['txtScheduleToDate'] = _TransactionsInterface.ui.txtScheduleToDate;
+        passObj['choScheduleProfile'] = _TransactionsInterface.ui.choScheduleProfile;
+        passObj['cboQBStatus'] = _TransactionsInterface.ui.cboQBStatus;
+        passObj['txtFfromDate'] = _TransactionsInterface.ui.txtFfromDate;
+        passObj['txtFtoDate'] = _TransactionsInterface.ui.txtFtoDate;
+        passObj['chkMonthly'] = _TransactionsInterface.ui.chkMonthly;
+        passObj['cboType'] = _TransactionsInterface.ui.cboType;
+        passObj['txtFromDate'] = _TransactionsInterface.ui.txtFromDate;
+        passObj['txtToDate'] = _TransactionsInterface.ui.txtToDate;
+        passObj['txtID'] = _TransactionsInterface.ui.txtID;
+        passObj['cboProfile'] = _TransactionsInterface.ui.cboProfile;
+        passObj['cboStatus'] = _TransactionsInterface.ui.cboStatus;
+        passObj['cboInvoice'] = _TransactionsInterface.ui.cboInvoice;
+        passObj['type'] = type;
+        passObj['manualSearch'] = manualSearch;
 
-        //  reading store in a method
-        //const _TransactionsInterface = get(TransactionsInterface);
+        const response = await fetch.POSTJSON('transactionsSearch', passObj);
+        if (response.ok) {
+            const data = await response.json();
+            if (type == 1) {
+                document.getElementById("divResultScheduled").innerHTML = data;
+                document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
+            } else if (type == 2) {
+                document.getElementById("divResultDebit").innerHTML = data;
+                document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
+            } else if (type == 3) {
+                document.getElementById("divResultQB").innerHTML = data;
+                document.getElementById("divResultQB").scrollIntoView({ behavior: 'smooth' });
+            } else if (type == 4) {
+                document.getElementById("divResultFinancial").innerHTML = data;
+                document.getElementById("divResultFinancial").scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        fullPageLoader(false);
     };
 
     download = (type) => {
@@ -94,5 +148,9 @@ export class Transactions {
             + '&cboInvoice=' + encodeURI(cboInvoice)
             + '&w=' + hWallet
         );
-    }
+    };
+
+    transSwitchAcc = (address) => {
+        window.location.href = `/Transactions?w=${address}`;
+    };
 }

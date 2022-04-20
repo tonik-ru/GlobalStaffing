@@ -17,8 +17,7 @@
 		initData();
 	});
 
-	let activeComponent = '';
-	$: activeComponent = $TransactionsInterface.data.hasAid ? 'Debit' : 'Transactions';
+	let activeComponent = 'Debit';
 
 	onDestroy(() => {});
 </script>
@@ -38,21 +37,7 @@
 				<div class="fl cl">
 					<h2 class="fl cl">{_.GetLabel('Transactions')}</h2>
 					<div id="divAccounts">
-						<!-- gsContextMenu(this,event) -->
-						<div class="gsContextMenu transAccount fl cn wa" on:click={() => {}} data-dropdown>
-							<span id="transAccountLabel">{$TransactionsInterface.data.targetDisplayName ? $TransactionsInterface.data.targetDisplayName : '~label~'}</span>
-							<div class="gs_cmw animated fadeIn m-slideInUp animated-fast">
-								{#each $accounts as account}
-									{#if account.Type === 1 || account.Type === 2}
-										<!-- transSwitchAcc(this) -->
-										<span
-											class="gs_cm_item {account.Address === $TransactionsInterface.data.targetWalletAddress ? 'active' : ''}"
-											data-address={account.Address}
-											on:click={() => {}}>{account.DisplayName}</span>
-									{/if}
-								{/each}
-							</div>
-						</div>
+						<Dropdown search items={$accounts.filter((account) => account.Type === 1 || account.Type === 2)} itemsConstructor="text:DisplayName,value:Address" />
 					</div>
 				</div>
 			</div>
@@ -151,7 +136,23 @@
 					<div class="row tight scheduleBoxWrp">
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Dropdown search label={_.GetLabel('Type')} id="cboType" />
+								<Dropdown
+									search
+									label={_.GetLabel('Type')}
+									id="cboType"
+									items={[
+										{ text: '< any >', value: '' },
+										{ text: 'Unknown', value: '0' },
+										{ text: 'Incoming', value: '1' },
+										{ text: 'Service Fee', value: '2' },
+										{ text: 'Service Tax', value: '3' },
+										{ text: 'System Fee', value: '4' },
+										{ text: 'Vendor', value: '5' },
+										{ text: 'Taxable', value: '6' },
+										{ text: 'Non Taxable', value: '7' },
+										{ text: 'Refund', value: '8' },
+										{ text: 'Transfer', value: '9' },
+									]} />
 							</div>
 						</div>
 						<div class={process.env.DEVICE === 'mobile' ? 'row' : 'col col-sm-6'}>
@@ -186,7 +187,7 @@
 						</Device>
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Input label={_.GetLabel('Vendor')} size="lg" id="cboProfile" autocomplete="off" />
+								<Dropdown search label={_.GetLabel('Vendor')} id="cboProfile" />
 							</div>
 						</div>
 						<div class="col col-sm-3">
