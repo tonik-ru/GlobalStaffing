@@ -8,5 +8,6 @@
         Pdf = 2
         CSV = 3
         Tab = 4
+        Excel = 5
     End Enum
 End Class

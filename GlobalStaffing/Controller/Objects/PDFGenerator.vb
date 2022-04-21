@@ -5,7 +5,7 @@ Public Class PDFGenerator
     Shared Sub New()
         HtmlToPdfConverter.PdfConverterConcurrencyLevel = 6 '6 threads
     End Sub
-    Public Shared Function Generate(ContentHTML As String, HeaderHTML As String, FooterHTML As String, FooterPages As Boolean) As Byte()
+    Public Shared Function Generate(ContentHTML As String, HeaderHTML As String, FooterHTML As String, FooterPages As Boolean, Optional Orientation As PdfPageOrientation = PdfPageOrientation.Portrait) As Byte()
         Dim htmlToPdfConverter As New HtmlToPdfConverter()
 
         htmlToPdfConverter.LicenseKey = "yUdXRlVVRlJSX1VGXkhWRlVXSFdUSF9fX19GVg=="
@@ -15,7 +15,7 @@ Public Class PDFGenerator
         htmlToPdfConverter.PdfDocumentOptions.TableHeaderRepeatEnabled = True
         htmlToPdfConverter.PdfDocumentOptions.TableFooterRepeatEnabled = True
 
-        htmlToPdfConverter.PdfDocumentOptions.PdfPageOrientation = PdfPageOrientation.Portrait
+        htmlToPdfConverter.PdfDocumentOptions.PdfPageOrientation = Orientation
         htmlToPdfConverter.PdfDocumentOptions.PdfPageSize = PdfPageSize.A4
         htmlToPdfConverter.PdfDocumentOptions.PdfCompressionLevel = PdfCompressionLevel.Normal
 

@@ -164,9 +164,14 @@ Public Class NftFeeHandler
                                                         Dim startDate = GlobalStaffing.Common.ConvertDate(rNFT("startDate"))
                                                         startDate = New DateTime(startDate.Year, startDate.Month, startDate.Day)
 
-                                                        If startDate = newdt Then
+                                                        If startDate.AddDays(1) >= newdt Then
                                                             'very first distribution. and units turned on later in a day
-                                                            If units.First(Function(x) x.dt = newdt).hr > hour Then
+                                                            Dim u = units.FirstOrDefault(Function(x) x.dt = newdt)
+                                                            If u Is Nothing AndAlso units.Min(Function(X) X.dt) > newdt Then
+                                                                'units didn't turned on on this date yet
+                                                                Continue For
+                                                            ElseIf u.hr > hour Then
+                                                                'units didn't turned on on this hour yet
                                                                 Continue For
                                                             Else
                                                                 Throw New gsException("Active units are not available for calculation of " & newdt.ToShortDateString & " hour: " & countH)

@@ -44,7 +44,7 @@
 	let compactView = true;
 </script>
 
-<PageTitle title="Wattum Workers">
+<PageTitle title="Mining Workers">
 	<svelte:fragment slot="button">
 		<Button text="Edit Tags" size="lg" className="btn-glow btn-w2" onClick={() => (editTags = !editTags)} />
 	</svelte:fragment>
