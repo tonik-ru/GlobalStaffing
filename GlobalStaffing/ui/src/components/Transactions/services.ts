@@ -39,6 +39,7 @@ const TransactionsMethods = {
     objects: {
     },
     data: {
+        selectedAccount: '',
         availableFunds: 0,
         walletFunds: 0,
         targetWalletAddress: '',
@@ -46,60 +47,60 @@ const TransactionsMethods = {
         targetWallet: '',
         entryWallet: '',
         hasAid: false,
-        profiles: []
+        profiles: [],
     },
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
 
-export const initData = () => {
-    const _TransactionsInterface = get(TransactionsInterface);
-    const _accounts = get(accounts);
-
-    const query = window ? window.location.search : undefined;
-    if (query) {
-        const params = new URLSearchParams(query)
-        if (query.indexOf('aid') !== -1) {
-            _TransactionsInterface.data.hasAid = true;
-            _TransactionsInterface.ui.hAccount = params.get('aid');
-        }
-
-        let targetWalletAddress = '';
-        if (query.indexOf('w') !== -1) {
-            targetWalletAddress = params.get('w');
-        } else if (query.indexOf('hWallet') !== -1) {
-            targetWalletAddress = params.get('hWallet');
-        }
-
-        if (targetWalletAddress) {
-            _TransactionsInterface.data.targetWalletAddress = targetWalletAddress;
-            _TransactionsInterface.ui.hWallet  = targetWalletAddress;
-            _accounts.forEach(_account => {
-                if (targetWalletAddress === _account.Address) {
-                    _TransactionsInterface.data.targetDisplayName = _account.DisplayName;
-                }
-            });
-        }
-    }
-
-    updateStore.store = TransactionsInterface;
-    updateStore.value = _TransactionsInterface;
-    updateStore.update();
-};
-
-export const getUserProfiles = async () => {
-    const response = await fetch.POSTJSON('getUserProfiles');
-    if (response.ok) {
-        const res = await response.json();
-        
+export class Transactions {
+    initData = () => {
         const _TransactionsInterface = get(TransactionsInterface);
-        _TransactionsInterface.data.profiles = res;
+        const _accounts = get(accounts);
+    
+        const query = window ? window.location.search : undefined;
+        if (query) {
+            const params = new URLSearchParams(query)
+            if (query.indexOf('aid') !== -1) {
+                _TransactionsInterface.data.hasAid = true;
+                _TransactionsInterface.ui.hAccount = params.get('aid');
+            }
+    
+            let targetWalletAddress = '';
+            if (query.indexOf('w') !== -1) {
+                targetWalletAddress = params.get('w');
+            } else if (query.indexOf('hWallet') !== -1) {
+                targetWalletAddress = params.get('hWallet');
+            }
+    
+            if (targetWalletAddress) {
+                _TransactionsInterface.data.targetWalletAddress = targetWalletAddress;
+                _TransactionsInterface.ui.hWallet  = targetWalletAddress;
+                _accounts.forEach(_account => {
+                    if (targetWalletAddress === _account.Address) {
+                        _TransactionsInterface.data.targetDisplayName = _account.DisplayName;
+                    }
+                });
+            }
+        }
+    
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
         updateStore.update();
-    }
-};
+    };
 
-export class Transactions {
+    getUserProfiles = async () => {
+        const response = await fetch.POSTJSON('getUserProfiles');
+        if (response.ok) {
+            const res = await response.json();
+    
+            const _TransactionsInterface = get(TransactionsInterface);
+            _TransactionsInterface.data.profiles = res;
+            updateStore.store = TransactionsInterface;
+            updateStore.value = _TransactionsInterface;
+            updateStore.update();
+        }
+    };
+
     search = async (type, manualSearch = 1) => {
         const _TransactionsInterface = get(TransactionsInterface);
 
