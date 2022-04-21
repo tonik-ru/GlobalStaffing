@@ -61,17 +61,22 @@
 						<div class="row tight scheduleBoxWrp">
 							<div class="col col-sm-4">
 								<div class="fg mb-3">
-									<Input label={_.GetLabel('From')} size="lg" type="date" id="txtScheduleFromDate" autocomplete="off" />
+									<Input label={_.GetLabel('From')} size="lg" type="date" id="txtScheduleFromDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtScheduleFromDate} />
 								</div>
 							</div>
 							<div class="col col-sm-4">
 								<div class="fg mb-3">
-									<Input label={_.GetLabel('To')} size="lg" type="date" id="txtScheduleToDate" autocomplete="off" />
+									<Input label={_.GetLabel('To')} size="lg" type="date" id="txtScheduleToDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtScheduleToDate} />
 								</div>
 							</div>
 							<div class="col col-sm-4">
 								<div class="fg mb-3">
-									<Dropdown label={_.GetLabel('Recipient')} id="choScheduleProfile" itemsConstructor="text:name,value:id" items={$TransactionsInterface.data.profiles} />
+									<Dropdown
+										label={_.GetLabel('Recipient')}
+										id="choScheduleProfile"
+										itemsConstructor="text:name,value:id"
+										items={$TransactionsInterface.data.profiles}
+										bind:selectedValue={$TransactionsInterface.ui.choScheduleProfile} />
 								</div>
 							</div>
 						</div>
@@ -89,7 +94,8 @@
 											{ text: 'Pending', value: '0' },
 											{ text: 'Approved', value: '1' },
 											{ text: 'Synced', value: '2' },
-										]} />
+										]}
+										bind:selectedValue={$TransactionsInterface.ui.cboQBStatus} />
 								</div>
 							</div>
 						</div>
@@ -100,10 +106,10 @@
 						<div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
 							<div class="row med p25">
 								<div class="col col-12 col-md-3 mb-3 dmb0">
-									<Input label={_.GetLabel('From')} size="lg" type="date" id="txtFfromDate" autocomplete="off" />
+									<Input label={_.GetLabel('From')} size="lg" type="date" id="txtFfromDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtFfromDate} />
 								</div>
 								<div class="col col-12 col-md-3 mb-3 dmb0">
-									<Input label={_.GetLabel('To')} size="lg" type="date" id="txtFtoDate" autocomplete="off" />
+									<Input label={_.GetLabel('To')} size="lg" type="date" id="txtFtoDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtFtoDate} />
 								</div>
 								<div class="col col-12 col-md-4 mb-3 dmb0">
 									<label for="" class="muted t-6 db form-label">{_.GetLabel('Monthly')}:</label>
