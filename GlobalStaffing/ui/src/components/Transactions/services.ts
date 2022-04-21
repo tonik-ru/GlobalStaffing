@@ -34,7 +34,7 @@ const TransactionsMethods = {
         cboQBStatus: '',
         txtFfromDate: '',
         txtFtoDate: '',
-        chkMonthly: 'on',
+        chkMonthly: true,
         txtIDMobile: ''
     },
     objects: {

@@ -69,14 +69,13 @@
 									<Input label={_.GetLabel('To')} size="lg" type="date" id="txtScheduleToDate" autocomplete="off" />
 								</div>
 							</div>
-						</div>
-						<div class="col col-sm-4">
-							<div class="fg mb-3">
-								<Dropdown label={_.GetLabel('Recipient')} id="choScheduleProfile" itemsConstructor="text:name,value:id" items={$TransactionsInterface.data.profiles} />
+							<div class="col col-sm-4">
+								<div class="fg mb-3">
+									<Dropdown label={_.GetLabel('Recipient')} id="choScheduleProfile" itemsConstructor="text:name,value:id" items={$TransactionsInterface.data.profiles} />
+								</div>
 							</div>
 						</div>
-						<!-- search(1); -->
-						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
+						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(1)} />
 						<div id="divResultScheduled" class="trans_results" />
 					</div>
 					<div id="sw_qb" class="switch_tab_box {activeComponent === 'QB' ? 'active' : ''}">
@@ -93,12 +92,8 @@
 										]} />
 								</div>
 							</div>
-							<!-- search(3); -->
-							<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
-							<div id="divResultQB" class="trans_results" />
 						</div>
-						<!-- search(3); -->
-						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
+						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(3)} />
 						<div id="divResultQB" class="trans_results" />
 					</div>
 					<div id="sw_financial" class="switch_tab_box {activeComponent === 'Financial' ? 'active' : ''}">
@@ -113,33 +108,20 @@
 								<div class="col col-12 col-md-4 mb-3 dmb0">
 									<label for="" class="muted t-6 db form-label">{_.GetLabel('Monthly')}:</label>
 									<div class="modCheckBox mt-1_5">
-										<ToggleSwitch />
-										<!-- checked -->
-										<!-- bind:checked={$SettingsInterface.data.notifications.NotifyPaymentEmail} -->
+										<ToggleSwitch bind:checked={$TransactionsInterface.ui.chkMonthly} />
 									</div>
-									<div class="col col-12 col-md-3 mb-3 dmb0">
-										<Input label={_.GetLabel('To')} size="lg" type="date" id="txtFtoDate" autocomplete="off" />
-									</div>
-									<div class="col col-12 col-md-4 mb-3 dmb0">
-										<label for="" class="muted t-6 db form-label">{_.GetLabel('Monthly')}:</label>
-										<div class="modCheckBox mt-1_5">
-											<Checkbox id="chkMonthly" text={_.GetLabel('Monthly')} />
-											<!-- checked -->
-										</div>
-									</div>
-									<div class="col col-12 col-md-12 col-lg-2">
-										<div class="w100">
-											<label for="" class="dn ddb form-label">&nbsp;</label>
-											<span class="df flex-vm mdt tdt w100 d-grid gap-2">
-												<!-- search(4); -->
-												<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
-											</span>
-										</div>
+								</div>
+								<div class="col col-12 col-md-12 col-lg-2">
+									<div class="w100">
+										<label for="" class="dn ddb form-label">&nbsp;</label>
+										<span class="df flex-vm mdt tdt w100 d-grid gap-2">
+											<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(4)} />
+										</span>
 									</div>
 								</div>
 							</div>
-							<div id="divResultFinancial" class="trans_results" />
 						</div>
+						<div id="divResultFinancial" class="trans_results" />
 					</div>
 					<div id="sw_debit" class="switch_tab_box {activeComponent === 'Debit' ? 'active' : ''}">
 						<div class="row tight scheduleBoxWrp">
@@ -246,8 +228,7 @@
 							<Button size="sm" className="round AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" icon="icons" onClick={() => {}}>Advanced Filters</Button>
 						</Device>
 
-						<!-- search(2); -->
-						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => {}} />
+						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(2)} />
 						<div id="divResultDebit" class="trans_results" />
 					</div>
 				</div>
