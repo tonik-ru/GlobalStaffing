@@ -94,7 +94,7 @@ Public Class QbTransactionHandler
                     updateParams.Add(New SqlParameter("@approveStatus", 2))
                 Catch ex As Exception
                     errorMsg = ex.Message
-                    If Not Unauthorized(ex.Message) Then
+                    If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
                         updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                     End If
                 Finally
@@ -147,7 +147,7 @@ Public Class QbTransactionHandler
                     updateParams.Add(New SqlParameter("@approveStatus", 2))
                 Catch ex As Exception
                     errorMsg = ex.Message
-                    If Not Unauthorized(ex.Message) Then
+                    If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
                         updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                     End If
                 Finally
@@ -191,14 +191,14 @@ Public Class QbTransactionHandler
                         accountingId += $"000{expenceId}"
                     Catch ex As Exception
                         errorMsg = ex.Message
-                        If Not Unauthorized(ex.Message) Then
+                        If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
                             updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                         End If
                     End Try
 
                 Catch ex As Exception
                     errorMsg = ex.Message
-                    If Not Unauthorized(ex.Message) Then
+                    If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
                         updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                     End If
                 End Try
@@ -491,7 +491,8 @@ Public Class QbTransactionHandler
     Private Function CommunicationError(message As String) As Boolean
         SubTask.Enter("CommunicationError")
         Try
-            If String.Equals("There was an error while communicating with the Ids Server.", message, StringComparison.InvariantCulture) Then
+            If String.Equals("There was an error while communicating with the Ids Server.", message, StringComparison.InvariantCulture) OrElse
+               String.Equals("The remote server returned an error: (502) Bad Gateway.", message, StringComparison.InvariantCulture) Then
                 Return True
             Else
                 Return False
