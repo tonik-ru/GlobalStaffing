@@ -98,7 +98,7 @@
 	/* items data constructor if server object has different keys that don't match Dropdown element */
 
 	let selectedItem = undefined;
-	let selectedIndex = undefined;
+	export let selectedIndex = undefined;
 	let isArray = false;
 
 	let error = false;

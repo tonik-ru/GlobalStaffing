@@ -12,6 +12,7 @@
 
 	export let label: string = '';
 	export let checked: boolean = false;
+	export let value: number = 0; // 0 or 1
 	export let disabled: boolean = false;
 	export let className = '';
 	export let tip = undefined;
@@ -23,8 +24,10 @@
 	const handleChange = () => {
 		if (!ref) return;
 		if (ref.checked) {
+			value = 1;
 			dispatch('check');
 		} else {
+			value = 0;
 			dispatch('uncheck');
 		}
 	};

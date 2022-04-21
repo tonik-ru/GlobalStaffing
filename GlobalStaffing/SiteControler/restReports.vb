@@ -8,7 +8,7 @@ Public Class restReports
 
         If P.AllowReportTransactions Then
             Dim R = New Report With {.ID = 1, .Name = "Transaction Details"}
-            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Type", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Type", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = -1, .dataValues = New List(Of LookupItem)})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = 1, .Value = "First-In First-Out"})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = 2, .Value = "Last-In First-Out"})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = 3, .Value = "Highest-Price First-Out"})
