@@ -179,4 +179,13 @@ export class Transactions {
         }
         fullPageLoader(false);
     };
+
+    transStatusCancel = async (id, ticketID) => {
+        fullPageLoader();
+        const response = await fetch.POSTJSON('transactionsCancelInvoiceID', {id, ticketID});
+        if (response.ok) {
+            const res = await response.json();
+        }
+        fullPageLoader(false);
+    }
 }
