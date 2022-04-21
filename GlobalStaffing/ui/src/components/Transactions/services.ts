@@ -169,7 +169,6 @@ export class Transactions {
     transSwitchAcc = (address) => {
         window.location.href = `/Transactions?w=${address}`;
     };
-
     
     transStatusReset = async (id) => {
         fullPageLoader();
