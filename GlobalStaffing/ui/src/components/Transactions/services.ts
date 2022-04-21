@@ -169,4 +169,15 @@ export class Transactions {
     transSwitchAcc = (address) => {
         window.location.href = `/Transactions?w=${address}`;
     };
+
+    
+    transStatusReset = async (id) => {
+        fullPageLoader();
+        const response = await fetch.POSTJSON('transactionsResetInvoiceID', {tID: id});
+        if (response.ok) {
+            const res = await response.json();
+            this.search(2);
+        }
+        fullPageLoader(false);
+    };
 }
