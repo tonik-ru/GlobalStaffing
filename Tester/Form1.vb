@@ -58,6 +58,7 @@ Public Class Form1
         Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
         Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
+        Dim am = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDT", "USD", 1, #2022-04-05 12:59:38 PM#).ConfigureAwait(False)
         'Try
         '    'Dim trList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"0xCaCC0db3D349f47Ca0a3743c81E12a07512f9813"}, New List(Of CryptoCoin)({usdcCoin}), #1/1/2000#, 13798380, 13798386).ConfigureAwait(False)
         '    Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync("0x0F1F7858D296E54675B138e8613d210e0B03fa81", New List(Of CryptoCoin)({usdcCoin}), #1/1/2000#, 13812167).ConfigureAwait(False)
@@ -66,8 +67,8 @@ Public Class Form1
         '    ex.ToString()
         'End Try
         'Await Bitcoin.FindStartBlock(#2021-12-10 19:30#).ConfigureAwait(False)
-        'Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(18720).ConfigureAwait(False)
-        'Result.ToString()
+        'Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(10260).ConfigureAwait(False)
+        'result.ToString()
         'Dim det = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync("0x4acf2d4f23e6ca34d23933be7f87ce1514e34455be618f03e0f1522d0911ace5", usdcRopsten)
         'Await EthBase.TestNew().ConfigureAwait(False)
         'Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync("0x6b519f5bb39df71185367ef082450a3ad934fce8c2547ebeb84ffa566f9e9081", usdcCoin).ConfigureAwait(False)
@@ -179,7 +180,9 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 13)
 
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 163)
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.FiatAmountHandler)).ConfigureAwait(False)
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftHarvestStatsHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftIncomeHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
@@ -197,7 +200,21 @@ Public Class Form1
         'Await CheckFees().ConfigureAwait(False)
         'Await CheckFeesIntermediate().ConfigureAwait(False)
         'Await CheckSendwyre().ConfigureAwait(False)
+        'Await CheckTx().ConfigureAwait(False)
+
     End Sub
+    Private Async Function CheckTx() As Task
+        Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim dtBook = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from bbCoinBook  where customerid=33 and address = '0xE0a4C097a3c82baB66e90aad29559245F84FD36E' and opcode=1 and opTxId is not null", Nothing, False).ConfigureAwait(False)
+        Dim dtTx = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from transactions where customerID=33 and (fromWallet = '0xE0a4C097a3c82baB66e90aad29559245F84FD36E' or toWallet ='0xE0a4C097a3c82baB66e90aad29559245F84FD36E') and txIDBB is not null", Nothing, False).ConfigureAwait(False)
+        Dim teList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"0xE0a4C097a3c82baB66e90aad29559245F84FD36E"}, New List(Of CryptoCoin)({bbUsdcCoin}), #1/1/2000#).ConfigureAwait(False)
+        Dim txIDs = teList.Select(Function(x) x.TxID).ToList
+        txIDs.RemoveAll(Function(x) dtBook.Select().Select(Function(y) y("opTxID").tolower).Contains(x.ToLower))
+        txIDs.RemoveAll(Function(x) dtTx.Select().Select(Function(y) y("TxIDBB").tolower).Contains(x.ToLower))
+        txIDs.ToString()
+
+    End Function
 
     Private Async Function CheckSendwyre() As Task
         Dim accKey = "AK-RZVAU8H9-JPHT3ZAB-TGWTLQLC-YBGUL6BT"
