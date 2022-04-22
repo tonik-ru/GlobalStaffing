@@ -616,7 +616,7 @@ Public Class SessionBasket
 
     Public Shared Function LoadNFTs(ownerCustomerID As Integer, depositCustomerID As Integer, CustomerAppID As Integer, IncludeCharts As Boolean,
                                     searchType As GetNFTAssetInput.eSearchType, searchPhrase As String, tagIDs As List(Of Integer), logicalOperator As GetNFTAssetInput.eLogicalOperator,
-                                    locations As List(Of String), brands As List(Of String), models As List(Of String), client As List(Of Integer), activeStatus As List(Of Integer)) As DataSet
+                                    locations As List(Of String), brands As List(Of String), models As List(Of String), client As List(Of Integer), activeStatus As List(Of Integer), lockState As GetNFTAssetInput.eLock) As DataSet
         Dim params As New List(Of SqlParameter)
 
         If ownerCustomerID > 0 Then params.Add(New SqlParameter("@ownerCustomerID", ownerCustomerID))
@@ -632,6 +632,9 @@ Public Class SessionBasket
         If models IsNot Nothing AndAlso models.Count > 0 Then params.Add(New SqlParameter("@models", Join(models.ToArray, ",")))
         If client IsNot Nothing AndAlso client.Count > 0 Then params.Add(New SqlParameter("@clientApps", Join(client.Cast(Of String).ToArray, ",")))
         If activeStatus IsNot Nothing AndAlso activeStatus.Count > 0 Then params.Add(New SqlParameter("@activeStatus", Join(activeStatus.Cast(Of String).ToArray, ",")))
+        If lockState > GetNFTAssetInput.eLock.None Then params.Add(New SqlParameter("@lockState", lockState))
+        params.Add(New SqlParameter("@operatorUerId", CurrentVisitor.User.ID))
+
         If searchPhrase <> "" Then
             params.Add(New SqlParameter("@searchPhrase", searchPhrase))
             params.Add(New SqlParameter("@searchType", searchType))
@@ -672,7 +675,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing)
+                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)

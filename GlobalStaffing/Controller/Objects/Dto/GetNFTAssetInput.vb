@@ -4,6 +4,7 @@
 
     Public Property searchType As eSearchType
     Public Property searchPhrase As String
+    Public Property lockState As eLock
 
     Public Property tagIDs As List(Of Integer)
     Public Property logicalOperator As eLogicalOperator
@@ -30,6 +31,7 @@
             If(models Is Nothing, "", Join(models.ToArray, ",")) & "~" &
             If(client Is Nothing, "", Join(client.Cast(Of String).ToArray, ",")) & "~" &
             If(activeStatus Is Nothing, "", Join(activeStatus.Cast(Of String).ToArray, ",")) & "~" &
+            lockState & "~" &
             includeStats
     End Function
     Public Function ShallowCompare(x As GetNFTAssetInput) As Boolean
@@ -60,6 +62,12 @@
         If x.activeStatus Is Nothing AndAlso activeStatus IsNot Nothing OrElse x.activeStatus IsNot Nothing AndAlso activeStatus Is Nothing OrElse Join(x.activeStatus.Cast(Of String).ToArray, ",") <> Join(activeStatus.Cast(Of String).ToArray, "") Then
             Return False
         End If
+        If x.lockState <> lockState Then
+            Return False
+        End If
+        If x.includeStats <> includeStats Then
+            Return False
+        End If
 
         Return True
     End Function
@@ -80,6 +88,13 @@
         [And] = 1
         [Or] = 2
         [Not] = 3
+    End Enum
+
+    Public Enum eLock
+        None = 0
+        NotLocked = 1
+        LockedByMe = 2
+        LockedByAny = 3
     End Enum
 End Class
 

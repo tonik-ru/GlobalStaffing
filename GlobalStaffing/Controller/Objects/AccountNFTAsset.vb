@@ -10,7 +10,7 @@
     Public Property OutputTH As Decimal
     Public Property tags As List(Of AccountNFTAssetTag)
     Public Property images As List(Of String)
-    Public Property detail As AccountNFTAssetDetail
+    Public Property lock As AccountNFTAssetLock
 
     Public Property imagesData() As List(Of String) 'to upload new images
 

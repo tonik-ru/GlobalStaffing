@@ -1,4 +1,4 @@
-﻿Public Class AccountNFTAssetDetail
+﻿Public Class AccountNFTAssetLock
     Public Property LockBy As LookupItem
     Public Property LockDate As DateTime
 

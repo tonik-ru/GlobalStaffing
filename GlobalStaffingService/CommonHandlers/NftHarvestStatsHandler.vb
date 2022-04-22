@@ -104,8 +104,28 @@ Public Class NftHarvestStatsHandler
                                 .Add("@workers", jsonWorkers)
                             If downUnits <> "" Then pList.Add("@inactiveWorkers", downUnits)
                             Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray).ConfigureAwait(False)
-                            If GlobalStaffing.Common.ConvertBoolean(DTStat.Rows(0)("newInactiveWorker")) Then
-                                'alert operator about unit down
+
+                            'alert operator about unit down
+                            If DTStat.Rows.Count > 0 Then
+                                'chatID -655563338
+                                'chatTitle "Wattum Alerts"
+
+                                Dim Msg As New Text.StringBuilder
+                                Msg.AppendLine("The follwoing issues detected:" & vbCrLf)
+                                For Each rr As DataRow In DTStat.Rows
+                                    Dim status As String
+                                    Select Case Val(rr("activeStatus").ToString)
+                                        Case 1 : status = "active"
+                                        Case 2 : status = "partial"
+                                        Case 3 : status = "interrupt"
+                                        Case 4 : status = "down"
+                                        Case Else : status = "unknown"
+                                    End Select
+                                    Msg.AppendLine(status & " - " & rr("internalName").ToString)
+                                Next
+
+                                Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
+                                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Msg.ToString).ConfigureAwait(False)
                             End If
 
                             Await Task.Delay(1000).ConfigureAwait(False)

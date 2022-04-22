@@ -517,15 +517,20 @@ Public Class restNFT
             resetCache = True
         Next
 
-        For Each A In req.assets.Where(Function(x) x.detail.status <> eStatus.Existing)
+        Dim errors As New List(Of DataItem)
+        For Each A In req.assets.Where(Function(x) x.lock.status <> eStatus.Existing)
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@assetID", A.id))
-            params.Add(New SqlParameter("@versionStamp", A.detail.VersionStamp))
-            If A.detail.LockBy.ID > 0 Then params.Add(New SqlParameter("@lockBy", A.detail.LockBy.ID))
+            params.Add(New SqlParameter("@versionStamp", A.lock.VersionStamp))
+            If A.lock.LockBy.ID > 0 Then params.Add(New SqlParameter("@lockBy", A.lock.LockBy.ID))
 
-            Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetDetail", params.ToArray)
-            A.detail.VersionStamp = DT.Rows(0)("timeStamp")
+            Try
+                Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetLock", params.ToArray)
+                A.lock.VersionStamp = DT.Rows(0)("timeStamp")
+            Catch ex As Exception When ex.ToString.Contains("is outdated")
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Lock cannot be obtained for asset id:  " & A.id})
+            End Try
 
             resetCache = True
         Next
@@ -534,7 +539,8 @@ Public Class restNFT
             SessionBasket.SessionData(req.searchID) = Nothing
         End If
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -558,7 +564,7 @@ Public Class restNFT
         End If
         If basket Is Nothing Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            DS = SessionBasket.LoadNFTs(0, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0, req.includeStats, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.client, req.activeStatus)
+            DS = SessionBasket.LoadNFTs(0, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0, req.includeStats, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.client, req.activeStatus, req.lockState)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
             SessionBasket.SessionData(output.searchID) = basket
