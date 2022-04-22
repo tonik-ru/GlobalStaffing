@@ -164,27 +164,16 @@ namespace SCE.ViaBtc.Service
                 }
         }
 
-        private void tmrViaBtcTokenPush_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
-        {
-            lock (_lockObject)
-                if (processingPushViaBtcToken == null || !processingPushViaBtcToken.IsAlive)
-                {
-                    StartPushViaBtcToken();
-                }
-        }
-
         private void EnableTimers()
         {
             tmrMain.Enabled = true;
             tmrTelegramUsers.Enabled = true;
-            tmrViaBtcTokenPush.Enabled = true;
         }
 
         private void DisableTimers()
         {
             tmrMain.Enabled = false;
             tmrTelegramUsers.Enabled = false;
-            tmrViaBtcTokenPush.Enabled = false;
         }
 
         #endregion
@@ -249,57 +238,6 @@ namespace SCE.ViaBtc.Service
                 });
 
             processingTelegramNotifications.Start();
-        }
-
-        private void StartPushViaBtcToken()
-        {
-            processingPushViaBtcToken = new Thread(() =>
-                {
-                    try
-                    {
-                        var sett = LocalConfig.Instance.GetSettings();
-                        foreach (var viaBtcUser in sett?.ViaBtcUsers)
-                        {
-                            try
-                            {
-                                if (!viaBtcUser.IsBusy && viaBtcUser.ViaBtcSomeAccToPushApis > 0 && viaBtcUser.ViaBtcTokenInfo.ViaBtcTokenIsActive)
-                                {
-                                    viaBtcUser.IsBusy = true;
-                                    ViaBtcClient client = new ViaBtcClient(viaBtcUser.ViaBtcTokenInfo.ViaBtcToken);
-                                    var response = client.SetUserId(new SetUserIdRequest { id = viaBtcUser.ViaBtcSomeAccToPushApis }).GetAwaiter().GetResult();
-
-                                    if (response.Code == 401)
-                                        viaBtcUser.ViaBtcTokenInfo.ViaBtcTokenIsActive = false;
-                                    else if (response.Code != 0)
-                                    {
-                                        _logger.LogError($"Unexpected error with push token for account [{viaBtcUser.Email}]." +
-                                                         $" AccountId [{viaBtcUser.ViaBtcSomeAccToPushApis}]. " +
-                                                         $"Code [{response.Code}]. Message [{response.Message}]",
-                                            null);
-                                    }
-                                }
-                            }
-                            catch (Exception exc)
-                            {
-                                EventLog.WriteEntry($"StartPushViaBtcToken Error - [{exc.Message}]. User - [{viaBtcUser.Email}]", EventLogEntryType.Error);
-                                _logger?.LogError($"{SERVICE_NAME}[StartPushViaBtcToken] Unexpected error!. User - [{viaBtcUser.Email}]", exc);
-                                processingPushViaBtcToken = null;
-                            }
-                            finally
-                            {
-                                viaBtcUser.IsBusy = false;
-                            }
-                        }
-                    }
-                    catch (Exception exc)
-                    {
-                        EventLog.WriteEntry($"StartPushViaBtcToken Error - [{exc.Message}]", EventLogEntryType.Error);
-                        _logger?.LogError($"{SERVICE_NAME}[StartPushViaBtcToken] Unexpected error!.", exc);
-                        processingPushViaBtcToken = null;
-                    }
-                });
-
-            processingPushViaBtcToken.Start();
         }
 
         #endregion

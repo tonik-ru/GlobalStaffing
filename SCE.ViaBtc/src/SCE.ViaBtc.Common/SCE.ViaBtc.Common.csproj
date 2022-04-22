@@ -113,6 +113,7 @@
     <Compile Include="Models\ViaBtc\BaseResponse.cs" />
     <Compile Include="Models\ViaBtc\CreateSubAccountResponse.cs" />
     <Compile Include="Models\ViaBtc\GetAccountBalanceResponse.cs" />
+    <Compile Include="Models\ViaBtc\GetUserInfoResponse.cs" />
     <Compile Include="Models\ViaBtc\SetMinimalPaymentRequest.cs" />
     <Compile Include="Models\ViaBtc\SetUserIdRequest.cs" />
     <Compile Include="Models\ViaBtcTokenInfo.cs" />

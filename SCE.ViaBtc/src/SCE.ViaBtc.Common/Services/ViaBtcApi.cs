@@ -14,6 +14,8 @@ namespace SCE.ViaBtc.Common.Services
     internal class ViaBtcApi : IViaBtcContractService
     {
         private readonly ILogger _logger;
+        private static object _lockObject = new object();
+
         public ViaBtcApi()
         {
             _logger = new FileLogger();
@@ -73,16 +75,19 @@ namespace SCE.ViaBtc.Common.Services
             ViaBtcUser user = null;
             try
             {
-                if(string.IsNullOrEmpty(request.SubAccountName))
+                if (string.IsNullOrEmpty(request.SubAccountName))
                     throw new ServiceException("SubAccountName Can't be empty!");
 
                 user = CheckUser(setting, request.ApiKey);
                 if (!user.ViaBtcTokenInfo.ViaBtcTokenIsActive)
                     throw new ServiceException("Token is not valid. Please come back later");
 
-                CheckUserBusyThreeTimes(user);                            
+                lock (_lockObject)
+                {
+                    CheckUserBusyThreeTimes(user);
+                    user.IsBusy = true;
+                }
 
-                user.IsBusy = true;
                 var viaBtc = new ViaBtcClient(user.ViaBtcTokenInfo.ViaBtcToken);
                 var emailService = new EmailService(_logger);
                 var bbaClient = new BBAClient(setting.BBAGatewayUrl, user.BBASettings.BBAGatewayApiKey, user.BBASettings.BBAGatewaySecret);
@@ -116,6 +121,20 @@ namespace SCE.ViaBtc.Common.Services
                 var emailCode = emailService.GetEmailCode(user.EmailConfig, DateTime.Today, DateTime.Now, user.CheckEmailsFrom);
                 if (!string.IsNullOrEmpty(emailCode))
                 {
+                    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Get Additional User Info");
+
+                    var getUserInfo = viaBtc.GetUserInfo().GetAwaiter().GetResult();
+                    CheckResponseError("GetUserInfo", getUserInfo, user);
+                    if (getUserInfo.Data.id != newAcc.Data.Id)
+                    {
+                        setUserId = viaBtc.SetUserId(new SetUserIdRequest { id = newAcc.Data.Id }).GetAwaiter().GetResult();
+                        CheckResponseError("SetUserId", setUserId, user);
+
+                        getUserInfo = viaBtc.GetUserInfo().GetAwaiter().GetResult();
+                        CheckResponseError("GetUserInfo", getUserInfo, user);
+                        if (getUserInfo.Data.id != newAcc.Data.Id) throw new ServiceException($"Can't change userID on website! Please repeat [CreateSubAccount] later with userId: [{newAcc.Data.Id}]");
+                    }
+
                     _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Email Code Found");
                     var withdrawAddress = viaBtc.WithdrawAddress(new WithdrawAddressRequest
                     {
@@ -152,7 +171,9 @@ namespace SCE.ViaBtc.Common.Services
                     throw new ServiceException("Email Code not found!");
                 }
 
-                return new SubAccountResponse { SubAccountId = newAcc.Data.Id,
+                return new SubAccountResponse
+                {
+                    SubAccountId = newAcc.Data.Id,
                     Message = "Success!",
                     WatcherLink = $"https://www.viabtc.net/observer/worker?access_key={user.BBASettings.HarvestDataAccessKey}&coin=BTC&type=active&userid={newAcc.Data.Id}"
                 };
@@ -172,7 +193,7 @@ namespace SCE.ViaBtc.Common.Services
                 if (user != null) user.IsBusy = false;
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Ended");
             }
-        }   
+        }
 
         public string UpdateToken(UpdateTokenRequest request)
         {
@@ -183,9 +204,12 @@ namespace SCE.ViaBtc.Common.Services
                 var setting = LocalConfig.Instance.GetSettings();
 
                 user = CheckUser(setting, request.ApiKey);
-                CheckUserBusyThreeTimes(user);
 
-                user.IsBusy = true;
+                lock (_lockObject)
+                {
+                    CheckUserBusyThreeTimes(user);
+                    user.IsBusy = true;
+                }
 
                 user.ViaBtcTokenInfo.ViaBtcToken = request.Token;
                 user.ViaBtcTokenInfo.UpdatedDate = DateTime.Now;
@@ -223,8 +247,11 @@ namespace SCE.ViaBtc.Common.Services
                 if (!user.ViaBtcTokenInfo.ViaBtcTokenIsActive)
                     throw new ServiceException("Token is not valid. Please come back later");
 
-                CheckUserBusyThreeTimes(user);
-                user.IsBusy = true;
+                lock (_lockObject)
+                {
+                    CheckUserBusyThreeTimes(user);
+                    user.IsBusy = true;
+                }
 
                 var viaBtc = new ViaBtcClient(user.ViaBtcTokenInfo.ViaBtcToken);
 
@@ -273,8 +300,11 @@ namespace SCE.ViaBtc.Common.Services
                 if (!user.ViaBtcTokenInfo.ViaBtcTokenIsActive)
                     throw new ServiceException("Token is not valid. Please come back later");
 
-                CheckUserBusyThreeTimes(user);
-                user.IsBusy = true;
+                lock (_lockObject)
+                {
+                    CheckUserBusyThreeTimes(user);
+                    user.IsBusy = true;
+                }
 
                 var viaBtc = new ViaBtcClient(user.ViaBtcTokenInfo.ViaBtcToken);
 

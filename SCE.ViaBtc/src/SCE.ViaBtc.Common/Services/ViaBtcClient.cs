@@ -99,6 +99,19 @@ namespace SCE.ViaBtc.Common.Services
             return setUserId;
         }
 
+        public async Task<GetUserInfoResponse> GetUserInfo()
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("GET"),
+            };
+
+            var response = await SendRequest("/res/account/user/info", httpRequestMessage)
+                .ConfigureAwait(false);
+            var getUserInfo = JsonConvert.DeserializeObject<GetUserInfoResponse>(ContentToString(response.Content));
+            return getUserInfo;
+        }
+
         public async Task<BaseResponse> RequestEmailCode()
         {
             var httpRequestMessage = new HttpRequestMessage()
