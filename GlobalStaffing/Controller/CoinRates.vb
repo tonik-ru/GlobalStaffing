@@ -248,6 +248,61 @@ Public Class CoinRates
         Return Await ConvertAmountAsync(coinCode, fiatCode, Amount).ConfigureAwait(False)
     End Function
 
+    Public Shared Async Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal, dt As Date) As Task(Of Decimal)
+        If Amount = 0 Then Return 0
+
+        If coinCode.ToLower = "bbusdc" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
+
+        If coinCode.ToLower = "usdc" AndAlso fiatCode.ToLower = "usd" Then Return Amount
+        If coinCode.ToLower = "usd" AndAlso fiatCode.ToLower = "usd" Then Return Amount
+        If String.Compare(coinCode, fiatCode, True) = 0 Then Return Amount
+
+        If fiatCode.ToLower = "usd" Then fiatCode = "USDC"
+        'Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
+        'Return Math.Floor(Amount * rate * 100) / 100
+        Return Await GetHistoryCoinRate(coinCode, fiatCode, Amount, dt).ConfigureAwait(False) * Amount
+    End Function
+
+    Private Shared Async Function GetHistoryCoinRate(coinCode As String, fiatCode As String, amount As Decimal, dt As Date) As Task(Of Decimal)
+        Dim udt As DateTime = Date.SpecifyKind(TimeZoneInfo.ConvertTimeToUtc(dt), DateTimeKind.Utc)
+        udt = udt.AddMilliseconds(-udt.Millisecond).AddSeconds(-udt.Second)
+
+        Dim url As String
+        If coinCode.ToLower = "usdt" Then
+            url = "https://api.binance.com/api/v3/klines?symbol=" & fiatCode & coinCode & "&interval=1m&startTime=" & (udt - #1970/1/1#).TotalMilliseconds & "&limit=1"
+        Else
+            url = "https://api.binance.com/api/v3/klines?symbol=" & coinCode & fiatCode & "&interval=1m&startTime=" & (udt - #1970/1/1#).TotalMilliseconds & "&limit=1"
+        End If
+        Dim oldprot = Net.ServicePointManager.SecurityProtocol
+        Try
+            Using client = New Http.HttpClient()
+                Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+
+                Dim lookup = client.GetStringAsync(url)
+                Dim delay = Task.Delay(30000)
+
+                If Await Task.WhenAny(delay, lookup).ConfigureAwait(False) Is delay Then
+                    Throw New System.TimeoutException("Timeout")
+                End If
+                Dim strResp = lookup.Result
+                Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
+                If jo IsNot Nothing Then
+                    If coinCode.ToLower = "usdt" Then
+                        Return 1 / Convert.ToDecimal(jo(0)(1), Globalization.CultureInfo.GetCultureInfo("en-US"))
+                    Else
+                        Return Convert.ToDecimal(jo(0)(1), Globalization.CultureInfo.GetCultureInfo("en-US"))
+                    End If
+                End If
+            End Using
+        Catch ex As Exception
+            Throw New Exception("Network Error", ex)
+        Finally
+            Net.ServicePointManager.SecurityProtocol = oldprot
+        End Try
+        Return 0
+    End Function
+
     Public Shared Async Function ConvertAmountAsync(fromCoinCode As String, toCoinCode As String, fromAmount As Decimal) As Task(Of Decimal)
         If fromAmount = 0 Then Return 0
 

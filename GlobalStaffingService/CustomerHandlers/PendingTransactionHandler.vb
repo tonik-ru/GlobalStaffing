@@ -2870,14 +2870,14 @@ Public Class PendingTransactionHandler
                     End If
                 End If
 
-                Dim completedLst = T.Details.Where(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True)).ToList
+                Dim completedLst = T.Details.Where(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.intermediateID = 0).ToList
                 If completedLst.Count > 1 Then
                     completedLst.ForEach(Async Sub(x)
                                              Dim teTest = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, x.txID).ConfigureAwait(False)
                                              If teTest IsNot Nothing AndAlso teTest.BlockNumber > 0 Then
-                                                 x.Status = 2
+                                                 x.Status = True
                                              Else
-                                                 x.Status = 1
+                                                 x.Status = False
                                                  Await SaveTransactionDetailStatus(CN, eTransactionStatus.Cancelled, x).ConfigureAwait(False)
                                              End If
                                          End Sub)

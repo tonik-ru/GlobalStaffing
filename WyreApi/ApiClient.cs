@@ -20,6 +20,7 @@ namespace WyreApi
         private IRestSerializer serializer;
 
         public string AccountId { get; set; }
+        public string MasqueradeAs { get; set; }
 
         public ApiClient(string apiKey, string apiSecret, ApiEnvironment env = ApiEnvironment.Production)
         {
@@ -53,11 +54,11 @@ namespace WyreApi
             return ExecuteRequest<List<string>>(req, null, EndpointSecurityType.Signed);
         }
 
-        public async Task<AccountInfo> GetAccount(string accountId, bool masquerade = false)
+        public async Task<AccountInfo> GetAccount(string accountId)
         {
             var req = new RestRequest($"/v3/accounts/{accountId}?masqueradeAs={accountId}", Method.GET);
-            if (masquerade)
-                req.AddQueryParameter("masqueradeAs", accountId);
+            if (!string.IsNullOrEmpty(MasqueradeAs))
+                req.AddQueryParameter("masqueradeAs", MasqueradeAs);
             var res = await ExecuteRequest<AccountInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
@@ -77,40 +78,40 @@ namespace WyreApi
             return res;
         }
 
-        public async Task<AccountInfo> UpdateAccount(string accountId, CreateAccountRequest reqDto, bool masquerade = false)
+        public async Task<AccountInfo> UpdateAccount(string accountId, CreateAccountRequest reqDto)
         {
             var req = new RestRequest($"/v3/accounts/{accountId}", Method.POST);
-            if (masquerade)
-                req.AddQueryParameter("masqueradeAs", accountId);
+            if (!string.IsNullOrEmpty(MasqueradeAs))
+                req.AddQueryParameter("masqueradeAs", MasqueradeAs);
             var r1 = new { profileFields = reqDto.ProfileFields };
             var res = await ExecuteRequest<AccountInfo>(req, r1, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
-        public async Task<CreateApiKeyResponse> CreateApiKey(string masqueradeAs = null)
+        public async Task<CreateApiKeyResponse> CreateApiKey()
         {
             var req = new RestRequest($"/v2/apiKeys", Method.POST);
-            if (!string.IsNullOrEmpty(masqueradeAs))
-                req.AddQueryParameter("masqueradeAs", masqueradeAs);
+            if (!string.IsNullOrEmpty(MasqueradeAs))
+                req.AddQueryParameter("masqueradeAs", MasqueradeAs);
             var res = await ExecuteRequest<CreateApiKeyResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
-        public async Task<object> UploadDocument(string accountId, string fieldId, string filePath, string contentType, bool masquerade = false)
+        public async Task<object> UploadDocument(string accountId, string fieldId, string filePath, string contentType)
         {
             byte[] bytes = System.IO.File.ReadAllBytes(filePath);
             var req = new RestRequest($"/v3/accounts/{accountId}/{fieldId}", Method.POST);
-            if (masquerade)
-                req.AddQueryParameter("masqueradeAs", accountId);
+            if (!string.IsNullOrEmpty(MasqueradeAs))
+                req.AddQueryParameter("masqueradeAs", MasqueradeAs);
             req.AddParameter(contentType, bytes, ParameterType.RequestBody);
             return await ExecuteRequest<object>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
         }
 
-        public async Task<object> CreatePaymentMethod(string accountId, string publicToken, bool masquerade = false)
+        public async Task<object> CreatePaymentMethod(string accountId, string publicToken)
         {
             var req = new RestRequest($"/v2/paymentMethods", Method.POST);
-            if (masquerade)
-                req.AddQueryParameter("masqueradeAs", accountId);
+            if (!string.IsNullOrEmpty(MasqueradeAs))
+                req.AddQueryParameter("masqueradeAs", MasqueradeAs);
             var r = new { publicToken, paymentMethodType = "LOCAL_TRANSFER", country = "US" };
             var res = await ExecuteRequest<object>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
@@ -189,6 +190,8 @@ namespace WyreApi
         public async Task<TransferResponse> Transfer(TransferRequest r)
         {
             var req = new RestRequest($"/v2/transfers", Method.POST);
+            if (!string.IsNullOrEmpty(MasqueradeAs))
+                req.AddQueryParameter("masqueradeAs", MasqueradeAs);
             var res = await ExecuteRequest<TransferResponse>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
@@ -220,11 +223,11 @@ namespace WyreApi
             return res;
         }
 
-        public Task<CreatePaymentMethodResponse> CreatePaymentMethodUsingProcessorToken(string plaidProcessorToken, string accountId, bool masquerade = false)
+        public Task<CreatePaymentMethodResponse> CreatePaymentMethodUsingProcessorToken(string plaidProcessorToken, string accountId)
         {
             var req = new RestRequest($"/v2/paymentMethods", Method.POST);
-            if (masquerade)
-                req.AddQueryParameter("masqueradeAs", accountId);
+            if (!string.IsNullOrEmpty(MasqueradeAs))
+                req.AddQueryParameter("masqueradeAs", MasqueradeAs);
 
             var r = new CreatePaymentMethodRequestV2
             {
@@ -235,11 +238,11 @@ namespace WyreApi
             return ExecuteRequest<CreatePaymentMethodResponse>(req, r, EndpointSecurityType.Signed);
         }
 
-        public async Task<ListPaymentMethodsResponse> ListPaymentMethods(string accountId = null)
+        public async Task<ListPaymentMethodsResponse> ListPaymentMethods()
         {
             var req = new RestRequest($"/v2/paymentMethods", Method.GET);
-            if (!string.IsNullOrEmpty(accountId))
-                req.AddQueryParameter("masqueradeAs", accountId);
+            if (!string.IsNullOrEmpty(MasqueradeAs))
+                req.AddQueryParameter("masqueradeAs", MasqueradeAs);
 
             var res = await ExecuteRequest<ListPaymentMethodsResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;

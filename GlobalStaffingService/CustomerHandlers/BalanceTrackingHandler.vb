@@ -11,17 +11,19 @@ Public Class BalanceTrackingHandler
     'Protected PlaidAccounts As IEnumerable(Of PlaidAccount)
     'Protected PlaidTokens As IEnumerable(Of PlaidToken)
     'Protected Deposits As IEnumerable(Of SendWyreDeposit)
+    Private profileID As Integer
 
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
         Try
+            profileID = 0
             For Each W In Wallets
                 If Service1.isPaused(CustomerID) Then Return
                 Select Case W.typeID
-                    Case GlobalStaffing.eAccountType.StorageWallet ', GlobalStaffing.eAccountType.InterestWalet
-                        ' code is implemented in StorageBalance handler
-                        Continue For
-                        'Await ProcessWallet(CustomerID, W, Coins.FirstOrDefault(Function(x) x.CoinCode = W.CoinCode), CN).ConfigureAwait(False)
+                    'Case GlobalStaffing.eAccountType.StorageWallet ', GlobalStaffing.eAccountType.InterestWalet
+                    '    ' code is implemented in StorageBalance handler
+                    '    Continue For
+                    '    'Await ProcessWallet(CustomerID, W, Coins.FirstOrDefault(Function(x) x.CoinCode = W.CoinCode), CN).ConfigureAwait(False)
                     Case GlobalStaffing.eAccountType.Bank
                         If W.balanceLastCheckDt.AddDays(1) < Now Then
                             Await ProcessBank(CustomerID, W, CN).ConfigureAwait(False)
@@ -33,6 +35,11 @@ Public Class BalanceTrackingHandler
                     Case GlobalStaffing.eAccountType.DebitCard
                         If W.balanceLastCheckDt.AddMinutes(30) < Now Then
                             Await ProcessDebitCard(CustomerID, W, CN).ConfigureAwait(False)
+                        End If
+                    Case eAccountType.IncomeWallet, eAccountType.StorageWallet
+                        If (Not String.IsNullOrEmpty(W.App.secretKeyID) AndAlso Not String.IsNullOrEmpty(W.address)) OrElse
+                            (Not String.IsNullOrEmpty(W.App.bbSecretKeyID) AndAlso Not String.IsNullOrEmpty(W.bbAddress)) Then
+                            Await CheckWalletBalance(W).ConfigureAwait(False)
                         End If
                 End Select
             Next
@@ -58,6 +65,59 @@ Public Class BalanceTrackingHandler
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Async Function CheckWalletBalance(W As CustomerAccount) As Task
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@g", W.appGroupID))
+        Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT isnull(max(id),0) FROM transactions where fromGroupID=@g or toGroupID=@g", pList.ToArray, False).ConfigureAwait(False)
+        Dim lastTxID = CInt(DT.Rows(0)(0))
+        pList.Clear()
+        pList.Add(New SqlParameter("@cid", CustomerID))
+        pList.Add(New SqlParameter("@a", W.address))
+        pList.Add(New SqlParameter("@u", 0))
+        pList.Add(New SqlParameter("@c", W.CoinCode))
+        DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanace (@cid,@a,@u,@c)", pList.ToArray, False).ConfigureAwait(False)
+        Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin")) + GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending"))
+
+        Dim address As String = W.address
+        Dim coinCode As String = W.CoinCode
+        Dim network As String = W.network
+        If Not String.IsNullOrEmpty(W.bbAddress) Then
+            address = W.bbAddress
+            coinCode = W.bbCoinCode
+            network = "BB"
+        End If
+        Dim coin = Coins.FindCoin(coinCode, network)
+        Dim bcAmount As Decimal
+        If coin IsNot Nothing Then
+
+            For i = 1 To 5
+                Try
+                    bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    Exit For
+                Catch ex As Exception
+                    If i = 5 Then
+                        Throw
+                    End If
+                End Try
+                Await Task.Delay(500).ConfigureAwait(False)
+            Next
+            Dim lastBlockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
+
+            pList.Clear()
+            pList.Add(New SqlParameter("@id", -1))
+            pList.Add(New SqlParameter("@accountID", W.ID))
+            pList.Add(New SqlParameter("@blockchainBalance", bcAmount))
+            pList.Add(New SqlParameter("@dbBalance", DT.Rows(0)("amountCoin")))
+            pList.Add(New SqlParameter("@dbPending", DT.Rows(0)("amountCoinPending")))
+            pList.Add(New SqlParameter("@lastTxID", lastTxID))
+            pList.Add(New SqlParameter("@lastBlockNumber", CLng(lastBlockNumber)))
+            Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
+
+
+        End If
+
     End Function
 
     Friend Shared Async Function ProcessWallet(CustomerID As Integer, W As CustomerAccount, Coin As GlobalStaffingCrypto.CryptoCoin, CN As SqlConnection) As Task
