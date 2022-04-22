@@ -744,12 +744,14 @@ Public Class EthBase
         Return "0x" & address.Substring(26)
     End Function
 
-    Private Function GetAbiObjectForContractFromLogs(t As TransactionX, contractAddress As String, ByRef fromAddress As String) As AbiFunc
+    Private Function GetAbiObjectForContractFromLogs(t As TransactionX, contractAddress As String, addressList As IEnumerable(Of String), ByRef fromAddress As String) As AbiFunc
         If t.Logs Is Nothing Then
             Return Nothing
         End If
 
-        Dim res = t.Logs.Where(Function(x) String.Compare(x.address, contractAddress, True) = 0 AndAlso x.topics(0) = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef").FirstOrDefault()
+        'check only logs where _to is in our address list
+        Dim res = t.Logs.Where(Function(x) String.Compare(x.address, contractAddress, True) = 0 AndAlso x.topics(0) = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef") _
+            .Where(Function(x) addressList.Any(Function(a) String.Compare(a, NormalizeAddress(x.topics(2)), True) = 0)).LastOrDefault()
         If res Is Nothing Then Return Nothing
 
         Dim p = New List(Of AbiFuncParam)(2)
@@ -814,9 +816,18 @@ Public Class EthBase
                 Continue For
             End If
 
-            If String.IsNullOrEmpty(T.AbiType?.Type) Then
+            Dim toAddress = T.ToAddress
+            If T.AbiType?.Type = "ERC20" Then
+                toAddress = If(T.AbiType.Params.FirstOrDefault(Function(x) x.Name = "_to")?.Value, "")
+            End If
+            Dim isOutgoing = AddressList.Any(Function(x) x.ToLower() = T.FromAddress.ToLower())
+            Dim isIncoming = AddressList.Any(Function(x) x.ToLower() = toAddress.ToLower())
+
+            'T.AbiType?.Type - check for some unknown contract
+            'if tx Not isOutgoing AndAlso Not isIncoming - this means that real receiver is in logs. for ex UniSwap router
+            If String.IsNullOrEmpty(T.AbiType?.Type) OrElse (Not isOutgoing AndAlso Not isIncoming) Then
                 Dim tmpFromAddress As String = Nothing
-                Dim tmpAbi = GetAbiObjectForContractFromLogs(T, coinContractAddress, tmpFromAddress)
+                Dim tmpAbi = GetAbiObjectForContractFromLogs(T, coinContractAddress, AddressList, tmpFromAddress)
                 If tmpAbi IsNot Nothing Then
                     T.AbiType = tmpAbi
                     T.FromAddress = tmpFromAddress
@@ -893,6 +904,7 @@ Public Class EthBase
         Next
         Return list
     End Function
+
     Private Async Function GetAllTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim chkSumAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(incomingAddress)
