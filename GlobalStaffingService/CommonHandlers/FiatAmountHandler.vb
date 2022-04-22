@@ -25,18 +25,18 @@ where ((abs(t.fromamount-t.fromamountfiat)<0.001 and t.fromcoincode!='usdc' and 
                 Dim toAmount = GlobalStaffing.Common.ConvertDecimal(R("toAmount"))
                 Dim toAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("toAmountFiat"))
                 Dim fiatCode = GlobalStaffing.Common.ConvertString(R("FiatCode"))
-                If Math.Abs(fromAmount - fromAmountFiat) < 0.001 AndAlso
+                If (fromAmountFiat = 0 AndAlso fromAmount > 0) OrElse (Math.Abs(fromAmount - fromAmountFiat) < 0.001 AndAlso
                     Not fromCoinCode.Equals("usdc", StringComparison.InvariantCultureIgnoreCase) AndAlso
-                    Not fromCoinCode.Equals("usdt", StringComparison.InvariantCultureIgnoreCase) Then
+                    Not fromCoinCode.Equals("usdt", StringComparison.InvariantCultureIgnoreCase)) Then
                     Dim newValue = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, fiatCode, fromAmount, createDate).ConfigureAwait(False), 2)
                     If newValue <> fromAmountFiat Then
                         pLst.Add(New SqlParameter("@fromAmountFiat", newValue))
                     End If
                 End If
-                If Math.Abs(toAmount - toAmountFiat) < 0.001 AndAlso
+                If (toAmountFiat = 0 AndAlso toAmount > 0) OrElse (Math.Abs(toAmount - toAmountFiat) < 0.001 AndAlso
                     Not toCoinCode.Equals("usdc", StringComparison.InvariantCultureIgnoreCase) AndAlso
-                    Not toCoinCode.Equals("usdt", StringComparison.InvariantCultureIgnoreCase) Then
-                    Dim newValue = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, fiatCode, fromAmount, createDate).ConfigureAwait(False), 2)
+                    Not toCoinCode.Equals("usdt", StringComparison.InvariantCultureIgnoreCase)) Then
+                    Dim newValue = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, fiatCode, toAmount, createDate).ConfigureAwait(False), 2)
                     If newValue <> toAmountFiat Then
                         pLst.Add(New SqlParameter("@toAmountFiat", newValue))
                     End If
