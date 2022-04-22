@@ -152,7 +152,7 @@ export class Transactions {
             + `&cboStatus=${cboStatus}`
             + `&cboInvoice=${cboInvoice}`);
         if (response.ok) {
-            const res = await response.json();
+            const res = await response.text();
             if (type == 1) {
                 document.getElementById("divResultScheduled").innerHTML = res;
                 document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
@@ -186,7 +186,7 @@ export class Transactions {
     };
 
     transSwitchAcc = (address) => {
-        // window.location.href = `/Transactions?w=${address}`;
+        window.location.href = `/Transactions?w=${address}`;
     };
     
     transStatusReset = async (id) => {
