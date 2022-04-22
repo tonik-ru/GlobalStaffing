@@ -45,7 +45,7 @@ Public Class AccountNFT
                                                                             .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), x("serialnumber").ToString & "*.jpg").Select(Function(z) IO.Path.GetFileName(z)).ToList,
                                                                             .currentHashrate = CDec(Math.Round(Common.ConvertLong(x("currentHashrate")) / Math.Pow(10, 12), 3)),
                                                                             .avgHashrate = CDec(Math.Round(Common.ConvertLong(x("avgHashrate")) / Math.Pow(10, 12), 3)),
-                                                                            .activeStatus = x("activeStatus"),
+                                                                            .activeStatus = Common.ConvertInteger(x("activeStatus")),
                                                                             .lock = New AccountNFTAssetLock With {.status = eStatus.Existing},
                                                                             .status = eStatus.Existing
                                                       }
