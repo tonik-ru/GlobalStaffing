@@ -46,8 +46,14 @@ Public Class AccountNFT
                                                                             .currentHashrate = CDec(Math.Round(Common.ConvertLong(x("currentHashrate")) / Math.Pow(10, 12), 3)),
                                                                             .avgHashrate = CDec(Math.Round(Common.ConvertLong(x("avgHashrate")) / Math.Pow(10, 12), 3)),
                                                                             .activeStatus = x("activeStatus"),
+                                                                            .detail = New AccountNFTAssetDetail With {.status = eStatus.Existing},
                                                                             .status = eStatus.Existing
                                                       }
+
+                                                      If x("lockBy").ToString <> "" Then
+                                                          a.detail.LockBy = New LookupItem() With {.ID = x("lockBy"), .Value = x("lockByName")}
+                                                          a.detail.LockDate = x("lockByDate")
+                                                      End If
 
                                                       Dim rows = x.GetChildRows("charts")
                                                       If rows.Count > 0 Then

@@ -10,6 +10,7 @@
     Public Property OutputTH As Decimal
     Public Property tags As List(Of AccountNFTAssetTag)
     Public Property images As List(Of String)
+    Public Property detail As AccountNFTAssetDetail
 
     Public Property imagesData() As List(Of String) 'to upload new images
 
@@ -53,7 +54,8 @@
         None = 0
         Active = 1
         PartialActive = 2
-        Inactive = 3
+        Interruption = 3
+        Inactive = 4
     End Enum
 End Class
 

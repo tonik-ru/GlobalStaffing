@@ -477,6 +477,7 @@
     <Compile Include="Controller\Objects\AccountCoin.vb" />
     <Compile Include="Controller\Objects\AccountNFT.vb" />
     <Compile Include="Controller\Objects\AccountNFTAsset.vb" />
+    <Compile Include="Controller\Objects\AccountNFTAssetDetail.vb" />
     <Compile Include="Controller\Objects\AccountNFTAssetTag.vb" />
     <Compile Include="Controller\Objects\AccountNFTAssetTagCategory.vb" />
     <Compile Include="Controller\Objects\AccountNFTBasket.vb" />

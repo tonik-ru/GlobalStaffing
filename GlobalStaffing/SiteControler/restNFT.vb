@@ -478,6 +478,7 @@ Public Class restNFT
 
     Public Shared Function SaveNFTAsset(Request As HttpRequestMessage, req As SaveNFTAssetInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim resetCache As Boolean = False
 
         For Each A In req.assets.Where(Function(x) x.status <> eStatus.Existing)
             Dim params As List(Of SqlParameter)
@@ -513,9 +514,25 @@ Public Class restNFT
                 Next
             End If
 
+            resetCache = True
         Next
 
-        SessionBasket.NFTs = Nothing
+        For Each A In req.assets.Where(Function(x) x.detail.status <> eStatus.Existing)
+            Dim params As List(Of SqlParameter)
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@assetID", A.id))
+            params.Add(New SqlParameter("@versionStamp", A.detail.VersionStamp))
+            If A.detail.LockBy.ID > 0 Then params.Add(New SqlParameter("@lockBy", A.detail.LockBy.ID))
+
+            Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetDetail", params.ToArray)
+            A.detail.VersionStamp = DT.Rows(0)("timeStamp")
+
+            resetCache = True
+        Next
+
+        If resetCache AndAlso req.searchID <> "" Then
+            SessionBasket.SessionData(req.searchID) = Nothing
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -535,7 +552,7 @@ Public Class restNFT
 
         If req.searchID <> "" Then
             basket = SessionBasket.SessionData(req.searchID)
-            If basket.reqCode <> req.CompareCode Then
+            If req.refresh OrElse basket.reqCode <> req.CompareCode Then
                 basket = Nothing
             End If
         End If
