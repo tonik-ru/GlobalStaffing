@@ -21,19 +21,19 @@ const TransactionsMethods = {
         hTransactionID: '',
         hInvoiceType: '',
 
-        cboType: null,
-        txtFromDate: null,
-        txtToDate: null,
-        txtID: null,
-        cboProfile: null,
-        cboStatus: null,
-        cboInvoice: null,
-        txtScheduleFromDate: null,
-        txtScheduleToDate: null,
-        choScheduleProfile: null,
-        cboQBStatus: null,
-        txtFfromDate: null,
-        txtFtoDate: null,
+        cboType: '',
+        txtFromDate: '',
+        txtToDate: '',
+        txtID: '',
+        cboProfile: '',
+        cboStatus: '',
+        cboInvoice: '',
+        txtScheduleFromDate: '',
+        txtScheduleToDate: '',
+        choScheduleProfile: '',
+        cboQBStatus: '',
+        txtFfromDate: '',
+        txtFtoDate: '',
         chkMonthly: true,
         txtIDMobile: ''
     },
@@ -106,32 +106,51 @@ export class Transactions {
         const _TransactionsInterface = get(TransactionsInterface);
 
         fullPageLoader();
+        const {
+            hWallet, 
+            hAccount, 
+            hAction, 
+            hActionValue, 
+            hTransactionID, 
+            hInvoiceType, 
+            txtScheduleFromDate, 
+            txtScheduleToDate, 
+            choScheduleProfile, 
+            cboQBStatus, 
+            txtFfromDate,
+            txtFtoDate,
+            cboType,
+            txtFromDate,
+            txtToDate,
+            txtID,
+            cboProfile,
+            cboStatus,
+            cboInvoice
+        } = _TransactionsInterface.ui;
+        const chkMonthly = _TransactionsInterface.ui.chkMonthly ? 'on' : '';
 
-        let passObj = {};
-        passObj['hWallet'] = _TransactionsInterface.ui.hWallet;
-        passObj['hAccount'] = _TransactionsInterface.ui.hAccount;
-        passObj['hAction'] = _TransactionsInterface.ui.hAction;
-        passObj['hActionValue'] = _TransactionsInterface.ui.hActionValue;
-        passObj['hTransactionID'] = _TransactionsInterface.ui.hTransactionID;
-        passObj['hInvoiceType'] = _TransactionsInterface.ui.hInvoiceType;
-        passObj['txtScheduleFromDate'] = _TransactionsInterface.ui.txtScheduleFromDate;
-        passObj['txtScheduleToDate'] = _TransactionsInterface.ui.txtScheduleToDate;
-        passObj['choScheduleProfile'] = _TransactionsInterface.ui.choScheduleProfile;
-        passObj['cboQBStatus'] = _TransactionsInterface.ui.cboQBStatus;
-        passObj['txtFfromDate'] = _TransactionsInterface.ui.txtFfromDate;
-        passObj['txtFtoDate'] = _TransactionsInterface.ui.txtFtoDate;
-        passObj['chkMonthly'] = _TransactionsInterface.ui.chkMonthly;
-        passObj['cboType'] = _TransactionsInterface.ui.cboType;
-        passObj['txtFromDate'] = _TransactionsInterface.ui.txtFromDate;
-        passObj['txtToDate'] = _TransactionsInterface.ui.txtToDate;
-        passObj['txtID'] = _TransactionsInterface.ui.txtID;
-        passObj['cboProfile'] = _TransactionsInterface.ui.cboProfile;
-        passObj['cboStatus'] = _TransactionsInterface.ui.cboStatus;
-        passObj['cboInvoice'] = _TransactionsInterface.ui.cboInvoice;
-        passObj['type'] = type;
-        passObj['manualSearch'] = manualSearch;
-
-        const response = await fetch.POSTJSON('transactionsSearch', passObj);
+        const response = await fetch.POSTJSON(`transactionsSearch?type=${type}`
+            + `&manualSearch=${manualSearch}`
+            + `&hWallet=${hWallet}`
+            + `&hAccount=${hAccount}`
+            + `&hAction=${hAction}`
+            + `&hActionValue=${hActionValue}`
+            + `&hTransactionID=${hTransactionID}`
+            + `&hInvoiceType=${hInvoiceType}`
+            + `&txtScheduleFromDate=${txtScheduleFromDate}`
+            + `&txtScheduleToDate=${txtScheduleToDate}`
+            + `&choScheduleProfile=${choScheduleProfile}`
+            + `&cboQBStatus=${cboQBStatus}`
+            + `&txtFfromDate=${txtFfromDate}`
+            + `&txtFtoDate=${txtFtoDate}`
+            + `&chkMonthly=${chkMonthly}`
+            + `&cboType=${cboType}`
+            + `&txtFromDate=${txtFromDate}`
+            + `&txtToDate=${txtToDate}`
+            + `&txtID=${txtID}`
+            + `&cboProfile=${cboProfile}`
+            + `&cboStatus=${cboStatus}`
+            + `&cboInvoice=${cboInvoice}`);
         if (response.ok) {
             const res = await response.json();
             if (type == 1) {
@@ -167,7 +186,7 @@ export class Transactions {
     };
 
     transSwitchAcc = (address) => {
-        window.location.href = `/Transactions?w=${address}`;
+        // window.location.href = `/Transactions?w=${address}`;
     };
     
     transStatusReset = async (id) => {
