@@ -508,8 +508,6 @@
     <Content Include="src\components\PageTitle.svelte" />
     <Content Include="src\components\Payments\Transfer.svelte" />
     <Content Include="src\components\Payments\Wizard.svelte" />
-    <Content Include="src\components\routed\NotFound.svelte" />
-    <Content Include="src\components\routed\Settings.svelte" />
     <Content Include="src\components\Settings\Approvals.svelte" />
     <Content Include="src\components\Settings\ApprovalsNew.svelte" />
     <Content Include="src\components\Settings\Billing.svelte" />
@@ -589,7 +587,6 @@
     <Folder Include="src\components\NFT\MinersDashboard\" />
     <Folder Include="src\components\Payments" />
     <Folder Include="src\components\Reports\" />
-    <Folder Include="src\components\routed" />
     <Folder Include="src\components\Settings" />
     <Folder Include="src\components\Settings\CustomerInfo" />
     <Folder Include="src\components\Settings\Gateway" />
