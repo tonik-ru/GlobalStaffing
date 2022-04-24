@@ -4,7 +4,7 @@ import fetch from '../../services/utilities/fetch';
 import { UpdateStore } from '../../services/utilities/stores';
 import { Fullpageloader } from '../../services/loaders';
 import { switchUser } from '../Login/services';
-import { ModalCreate } from '../modals/modalHandler'
+import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
 
 const updateStore = new UpdateStore();
@@ -277,6 +277,18 @@ export class Settings {
 		}
 	};
 
+	saveAccountingID = async () => {
+		const _SettingsInterface = get(SettingsInterface);
+		if (_SettingsInterface.data.customer.accountingInvoiceToAccountID) {
+			const response = await fetch.POST('SaveAccountingInvoiceToAccountID', {
+				accountID: _SettingsInterface.data.customer.accountingInvoiceToAccountID,
+			});
+			if (response.ok) {
+				let res = await response.json();
+				console.log(res);
+			}
+		}
+	};
 	modalClose = () => {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.modal = clone(SettingsMethods.modal);
@@ -659,18 +671,18 @@ export class UserSettings {
 		}
 
 		if (_SettingsInterface.data.changeMasterUserID && _SettingsInterface.data.changeMasterUserID != -1) {
-            const response = await fetch.POSTJSON('saveCustomerMaster', _SettingsInterface.data.changeMasterUserID);
- 
+			const response = await fetch.POSTJSON('saveCustomerMaster', _SettingsInterface.data.changeMasterUserID);
+
 			if (response.ok) {
-                modal.modalOpen = true
-                modal.modalType = "success"
-                modal.modalTitle = "Master User Changed Successfully"
-                modal.create();
+				modal.modalOpen = true;
+				modal.modalType = 'success';
+				modal.modalTitle = 'Master User Changed Successfully';
+				modal.create();
 				// _SettingsInterface.states.masterUser = true;
 			}
 		}
-        _updateStore(_SettingsInterface);
-        await getSessionSettings();
+		_updateStore(_SettingsInterface);
+		await getSessionSettings();
 	};
 }
 

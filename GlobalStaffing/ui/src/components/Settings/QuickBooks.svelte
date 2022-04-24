@@ -83,17 +83,26 @@
 							<Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" />
 						{/if}
 					</div>
-					<div class="d-flex mt-2">
-						{#if $SettingsInterface.data.customer.accountingCompanyPrivate == ''}
-							<Button className="me-2 {$device.mobile ? 'p5' : ''}" kind="secondary" text="Get Token" />
-						{:else}
-							<Button
-								className="me-2 {$device.mobile ? 'p5' : ''}"
-								kind="secondary"
-								text="Refreash Token"
-								onClick={() => window.open($SettingsInterface.objects.qburl.qbPublicURL, '_blank')} />
-							<Button kind="secondary" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
-						{/if}
+					<div class="d-flex justify-content-between mt-2">
+						<div>
+							{#if $SettingsInterface.data.customer.accountingCompanyPrivate == ''}
+								<Button className="me-2 {$device.mobile ? 'p5' : ''}" kind="secondary" text="Get Token" />
+							{:else}
+								<Button
+									className="me-2 {$device.mobile ? 'p5' : ''}"
+									kind="secondary"
+									text="Refreash Token"
+									onClick={() => window.open($SettingsInterface.objects.qburl.qbPublicURL, '_blank')} />
+								<Button kind="secondary" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
+							{/if}
+						</div>
+						<div>
+							<Button kind="default" text="Reset Quickbooks Cache" className="mb-1" onClick={() => coreSettings.resetQBCache()} />
+							<br />
+							<div class="d-flex justify-content-end">
+								<Button kind="default" text="Remove" onClick={() => coreSettings.remvoveQB()} />
+							</div>
+						</div>
 					</div>
 					<hr />
 
@@ -109,17 +118,12 @@
 
 					<hr />
 
-					<div class="d-flex justify-content-between">
-						<div>
-							<Button text="Save" className={$device.mobile ? '' : 'px-5'} />
-						</div>
-						<div>
-							<Button kind="default" text="Reset Quickbooks Cache" className="mb-1" onClick={() => coreSettings.resetQBCache()} />
-							<br />
-							<div class="d-flex justify-content-end">
-								<Button kind="default" text="Remove" onClick={() => coreSettings.remvoveQB()} />
-							</div>
-						</div>
+					<div class="d-flex">
+						<Button
+							text="Save"
+							onClick={() => coreSettings.saveAccountingID()}
+							disabled={!$SettingsInterface.data.customer.accountingInvoiceToAccountID}
+							className={$device.mobile ? '' : 'px-5'} />
 					</div>
 				{/if}
 			</div>
