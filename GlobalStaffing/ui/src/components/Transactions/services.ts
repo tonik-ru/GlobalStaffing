@@ -191,7 +191,7 @@ export class Transactions {
     
     transStatusReset = async (id) => {
         fullPageLoader();
-        const response = await fetch.POSTJSON('transactionsResetInvoiceID', {tID: id});
+        const response = await fetch.POSTJSON(`transactionsResetInvoiceID?tID=${id}`);
         if (response.ok) {
             const res = await response.json();
             this.search(2);
@@ -215,6 +215,10 @@ export class Transactions {
         if (aID != "") {
             fullPageLoader();
             const response = await fetch.POSTJSON(`recipientsEdit?id=${aID}`);
+            if (response.ok) {
+                const data = await response.text();
+                // const content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + langdict.gl_Edit  + "</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transFinRecSave(\'"+ aID +"\')' class='btn btn-primary'>" + langdict.gl_Save + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel +"</a> </div>";
+            }
             fullPageLoader(false);
             return;
         }
