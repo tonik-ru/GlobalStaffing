@@ -77,44 +77,44 @@
 		</div>
 	</span>
 	<DataGrid kind="minimal" compact={compactView}>
-		<div class="grid-header">
-			<div class="grid-column w25">Name</div>
-			<div class="grid-column w5 nowrap">Output TH/s</div>
-			<div class="grid-column">Address</div>
-			<div class="grid-column">IP/MAC</div>
-			<div class="grid-column w20">Internal</div>
-			<div class="grid-column w10 nowrap">Current TH/s / Avg</div>
+		<div class="g-h">
+			<div class="g-c w25">Name</div>
+			<div class="g-c w5 nowrap">Output TH/s</div>
+			<div class="g-c">Address</div>
+			<div class="g-c">IP/MAC</div>
+			<div class="g-c w20">Internal</div>
+			<div class="g-c w10 nowrap">Current TH/s / Avg</div>
 			{#if !compactView}
-				<div class="grid-column" />
+				<div class="g-c" />
 			{/if}
-			<div class="grid-column w3" />
-			<div class="grid-column w3 action" />
+			<div class="g-c w3" />
+			<div class="g-c w3 action" />
 		</div>
 		{#each $MinersInterface.miners.data.assets as miner}
-			<div class="grid-row flex-wrap" use:hoverClass>
-				<div class="grid-column flex-1 align-vm">
+			<div class="g-r flex-wrap" use:hoverClass>
+				<div class="g-c flex-1 align-vm">
 					<span class="db fs90">{miner.name}</span>
 					<span class="asset_details fs80 {!compactView ? 'db-i' : ''}">{miner.serialNumber}</span>
 					{#each miner.tags as tag}
 						<span class="dn-i">{tag.tag}</span>
 					{/each}
 				</div>
-				<div class="grid-column flex-1 align-vm fs90">{miner.OutputTH}</div>
-				<div class="grid-column flex-1 align-vm fs90">{miner.address}</div>
-				<div class="grid-column flex-1 align-vm fs90">
+				<div class="g-c flex-1 align-vm fs90">{miner.OutputTH}</div>
+				<div class="g-c flex-1 align-vm fs90">{miner.address}</div>
+				<div class="g-c flex-1 align-vm fs90">
 					<span>{miner.ipAddress}</span>
-					<span class="asset_details {!compactView ? 'db-i' : ''}">{miner.macAddress}</span>
+					<span class="asset_details fs80 {!compactView ? 'db-i' : ''}">{miner.macAddress}</span>
 				</div>
-				<div class="grid-column flex-1 fs80 align-vm">{miner.internalName}</div>
-				<div class="grid-column flex-1 align-vm fs90">{miner.currentHashrate} / {miner.avgHashrate}</div>
+				<div class="g-c flex-1 fs80 align-vm">{miner.internalName}</div>
+				<div class="g-c flex-1 align-vm fs90">{miner.currentHashrate} / {miner.avgHashrate}</div>
 				{#if !compactView}
-					<div class="grid-column flex-1 align-vm text-center">
+					<div class="g-c flex-1 align-vm text-center">
 						{#if miner.hashrateValues}
 							<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={miner.hashrateLabels} series={miner.hashrateValues} />
 						{/if}
 					</div>
 				{/if}
-				<div class="grid-column flex-1 align-vm text-center">
+				<div class="g-c flex-1 align-vm text-center">
 					{#if miner.activeStatus == 0}
 						--
 					{:else if miner.activeStatus == 1}
@@ -127,7 +127,7 @@
 						<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
 					{/if}
 				</div>
-				<div class="grid-column action align-vm">
+				<div class="g-c action align-vm">
 					<div class="d-flex gap-1 justify-content-end">
 						<Context
 							kind="white"
@@ -212,7 +212,7 @@
 	.asset_details {
 		display: none;
 	}
-	:global(.grid-row.hover .asset_details) {
+	:global(.g-r.hover .asset_details) {
 		display: block;
 	}
 </style>

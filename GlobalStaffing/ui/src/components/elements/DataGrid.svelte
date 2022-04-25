@@ -20,7 +20,7 @@
 
 	const collectTHs = () => {
 		if (!ref) return;
-		let el_THs = ref.querySelector('.grid-header').querySelectorAll('.grid-column');
+		let el_THs = ref.querySelector('.g-h').querySelectorAll('.g-c');
 
 		for (let i = 0; i < el_THs.length; i++) {
 			if (search && typeof search == 'object' && search.length > 0) {
@@ -47,7 +47,7 @@
 			var filter, table, tr, td, i, txtValue;
 			filter = searchString.toUpperCase();
 			table = document.getElementById(id);
-			tr = table.querySelectorAll('.grid-row');
+			tr = table.querySelectorAll('.g-r');
 
 			// Loop through all table rows, and hide those who don't match the search query
 			for (i = 0; i < tr.length; i++) {
@@ -56,9 +56,9 @@
 					continue;
 				}
 				if (searchIsolate && searchIsolate !== -100) {
-					td = [tr[i].querySelectorAll('.grid-column')[searchIsolate]];
+					td = [tr[i].querySelectorAll('.g-c')[searchIsolate]];
 				} else {
-					td = tr[i].querySelectorAll('.grid-column');
+					td = tr[i].querySelectorAll('.g-c');
 				}
 				var found = false;
 				tdsearch: for (let a = 0; a < td.length; a++) {
@@ -132,7 +132,7 @@
 			display: table;
 			width: 100%;
 		}
-		:global(.grid-header) {
+		:global(.g-h) {
 			width: 100%;
 			display: table-row;
 			vertical-align: middle;
@@ -144,49 +144,49 @@
 			font-size: 14px;
 			font-weight: bold;
 		}
-		:global(.grid-header .grid-column:first-child) {
+		:global(.g-h .g-c:first-child) {
 			padding-left: 20px;
 		}
-		:global(.grid-header .flex-column:last-child) {
+		:global(.g-h .flex-column:last-child) {
 			padding-right: 20px;
 		}
-		:global(.grid-row) {
+		:global(.g-r) {
 			width: 100%;
 			display: table-row;
 		}
-		:global(.grid-row:hover) {
+		:global(.g-r:hover) {
 			box-shadow: 0 0 26px -8px rgb(16 61 138 / 13%);
 		}
-		:global(.grid-row:nth-child(2n + 1)) {
+		:global(.g-r:nth-child(2n + 1)) {
 			background: #fcfcfc;
 		}
-		:global(.grid-row .grid-column:first-child) {
+		:global(.g-r .g-c:first-child) {
 			padding-left: 20px;
 		}
-		:global(.grid-row .grid-column:last-child) {
+		:global(.g-r .g-c:last-child) {
 			padding-right: 20px;
 		}
-		:global(.grid-row .grid-column.action) {
+		:global(.g-r .g-c.action) {
 			padding-right: 5px;
 		}
-		:global(.grid-column) {
+		:global(.g-c) {
 			display: table-cell;
 			padding: 17px 9px;
 		}
-		:global(.grid-row .grid-column) {
+		:global(.g-r .g-c) {
 			border-bottom: 1px solid var(--border-color-light);
 			vertical-align: top;
 		}
-		:global(.grid-header .grid-column) {
+		:global(.g-h .g-c) {
 			padding: 0 9px;
 			height: auto;
 			vertical-align: middle;
 		}
-		:global(.grid-header .action) {
+		:global(.g-h .action) {
 			width: 5%;
 			white-space: nowrap;
 		}
-		:global(.grid-row .action) {
+		:global(.g-r .action) {
 			padding: 0 5px;
 			vertical-align: middle;
 		}
@@ -197,25 +197,25 @@
 			width: 100%;
 			flex-direction: column;
 		}
-		:global(.dataGrid.flex .grid-header) {
+		:global(.dataGrid.flex .g-h) {
 			display: flex;
 			width: 100%;
 			padding: 0 !important;
 			margin-bottom: 8px;
 		}
-		:global(.dataGrid.flex .grid-row) {
+		:global(.dataGrid.flex .g-r) {
 			display: flex;
 			width: 100%;
 			flex-direction: row;
 			padding: 0 !important;
 		}
-		:global(.dataGrid.flex .grid-column) {
+		:global(.dataGrid.flex .g-c) {
 			display: flex;
 			width: auto;
 			flex: 1;
 			padding: 12px 10px !important;
 		}
-		:global(.dataGrid.flex .grid-column.action) {
+		:global(.dataGrid.flex .g-c.action) {
 			display: flex;
 			width: 50px;
 			max-width: 50px;
@@ -235,7 +235,7 @@
 			border-collapse: separate;
 			border-spacing: 0 5px;
 		}
-		:global(.kind-minimal .grid-header) {
+		:global(.kind-minimal .g-h) {
 			background: none;
 			border: none;
 			font-weight: 600;
@@ -243,7 +243,7 @@
 			color: var(--text-muted-light);
 			font-size: 11px;
 		}
-		:global(.kind-minimal .grid-row) {
+		:global(.kind-minimal .g-r) {
 			border: none;
 			background: none !important;
 			box-shadow: var(--shadow-ticket);
@@ -251,27 +251,27 @@
 			margin-bottom: 0.5em;
 			border-radius: var(--border-radius);
 		}
-		:global(.kind-minimal .grid-row .grid-column) {
+		:global(.kind-minimal .g-r .g-c) {
 			border: none;
 			background: var(--bg-white);
 		}
-		:global(.kind-minimal .grid-row .grid-column:first-of-type) {
+		:global(.kind-minimal .g-r .g-c:first-of-type) {
 			border-top-left-radius: var(--border-radius);
 			border-bottom-left-radius: var(--border-radius);
 		}
-		:global(.kind-minimal .grid-row .grid-column:last-of-type) {
+		:global(.kind-minimal .g-r .g-c:last-of-type) {
 			border-top-right-radius: var(--border-radius);
 			border-bottom-right-radius: var(--border-radius);
 		}
 
 		/* compact */
-		:global(.bbDG.compact .grid-column) {
+		:global(.bbDG.compact .g-c) {
 			padding: 2px 3px;
 		}
-		:global(.bbDG.compact .dataGrid > .grid-row:hover .grid-column) {
+		:global(.bbDG.compact .dataGrid > .g-r:hover .g-c) {
 			background: var(--table-th-bg) !important;
 		}
-		:global(.bbDG.compact .grid-row .grid-column:first-of-type) {
+		:global(.bbDG.compact .g-r .g-c:first-of-type) {
 			padding-left: 5px;
 		}
 		:global(.bbDG.compact .dataGrid) {
@@ -281,7 +281,7 @@
 	}
 
 	@media (max-width: 767px) {
-		:global(.grid-row) {
+		:global(.g-r) {
 			background: white;
 			border-radius: var(--border-radius);
 			padding: 20px;
@@ -289,16 +289,16 @@
 			position: relative;
 			display: flex;
 		}
-		:global(.grid-row:not(:last-of-type)) {
+		:global(.g-r:not(:last-of-type)) {
 			margin-bottom: 10px;
 		}
-		:global(.grid-column.title) {
+		:global(.g-c.title) {
 			order: 1;
 		}
-		:global(.grid-row > div:not(.title)) {
+		:global(.g-r > div:not(.title)) {
 			order: 2;
 		}
-		:global(.grid-column.action) {
+		:global(.g-c.action) {
 			position: absolute;
 			top: 10px;
 			right: 10px;

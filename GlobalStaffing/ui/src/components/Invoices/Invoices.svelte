@@ -67,33 +67,33 @@
 		<div class="mb-4 dt w100">
 			<DataGrid search>
 				<Device type="desktop,tablet">
-					<div class="grid-header">
-						<div class="grid-column">Invoice Date</div>
-						<div class="grid-column">ID</div>
-						<div class="grid-column">From</div>
-						<div class="grid-column">Amount</div>
-						<div class="grid-column">Status</div>
-						<div class="grid-column action" />
+					<div class="g-h">
+						<div class="g-c">Invoice Date</div>
+						<div class="g-c">ID</div>
+						<div class="g-c">From</div>
+						<div class="g-c">Amount</div>
+						<div class="g-c">Status</div>
+						<div class="g-c action" />
 					</div>
 				</Device>
 				{#each $InvoicesInterface.objects.incomingInvoices as invoice}
-					<div class="grid-row flex-wrap" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
-						<div class="grid-column mor3 flex-1">
+					<div class="g-r flex-wrap" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
+						<div class="g-c mor3 flex-1">
 							<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1" /></Device>
 							<span class="db lh-1 dmt--1">{FormatString.Date(invoice['invoiceDate'])}</span>
 							<span class="fs80 muted db lh-1">{Dates.DueDays(invoice['invoiceDate'], invoice['dueDate'])}</span>
 						</div>
-						<div class="grid-column mor1 mfs80 mw100"><Link text={invoice['id']} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
-						<div class="grid-column mor2 mfs110 mt-6 mw100">{invoice['toCustomer']['company']}</div>
-						<div class="grid-column mor4 flex-1">
+						<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id']} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
+						<div class="g-c mor2 mfs110 mt-6 mw100">{invoice['toCustomer']['company']}</div>
+						<div class="g-c mor4 flex-1">
 							<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1" /></Device>
 							{FormatString.Currency(invoice['totalValue'])}
 						</div>
-						<div class="grid-column mor5 flex-1">
+						<div class="g-c mor5 flex-1">
 							<Device type="mobile"><Label text="Status" className="fs80 my-1" /></Device>
 							<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
 						</div>
-						<div class="grid-column action">
+						<div class="g-c action">
 							<div class="d-flex gap-1 justify-content-end">
 								<div class="d-flex gap-1 {$device.mobile ? '' : 'opacity0'} align-items-center">
 									<Button
@@ -117,32 +117,32 @@
 			<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
 			<DataGrid search>
 				<Device type="desktop,tablet">
-					<div class="grid-header">
-						<div class="grid-column">Invoice Date</div>
-						<div class="grid-column">ID</div>
-						<div class="grid-column">Client</div>
-						<div class="grid-column">Amount</div>
-						<div class="grid-column">Status</div>
-						<div class="grid-column action" />
+					<div class="g-h">
+						<div class="g-c">Invoice Date</div>
+						<div class="g-c">ID</div>
+						<div class="g-c">Client</div>
+						<div class="g-c">Amount</div>
+						<div class="g-c">Status</div>
+						<div class="g-c action" />
 					</div>
 				</Device>
 				{#each $InvoicesInterface.objects.outgoingInvoices as invoice}
-					<div class="grid-row flex-wrap" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
-						<div class="grid-column mor3 flex-1">
+					<div class="g-r flex-wrap" on:mouseenter={(event) => rowActions(event, true)} on:mouseleave={(event) => rowActions(event, false)}>
+						<div class="g-c mor3 flex-1">
 							<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1" /></Device>
 							{FormatString.Date(invoice['invoiceDate'])}
 						</div>
-						<div class="grid-column mor1 mfs80 mw100"><Link text={invoice['id']} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
-						<div class="grid-column mor2 mfs110 mt-6 mw100">{invoice['recipient']['company']}</div>
-						<div class="grid-column mor4 flex-1">
+						<div class="g-c mor1 mfs80 mw100"><Link text={invoice['id']} onClick={() => viewInvoice(invoice['publicURL'])} /></div>
+						<div class="g-c mor2 mfs110 mt-6 mw100">{invoice['recipient']['company']}</div>
+						<div class="g-c mor4 flex-1">
 							<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1" /></Device>
 							{FormatString.Currency(invoice['totalValue'])}
 						</div>
-						<div class="grid-column mor5 flex-1">
+						<div class="g-c mor5 flex-1">
 							<Device type="mobile"><Label text="Status" className="fs80 my-1" /></Device>
 							<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
 						</div>
-						<div class="grid-column action">
+						<div class="g-c action">
 							<div class="d-flex gap-1 justify-content-end">
 								<Device type="desktop">
 									<div class="d-flex gap-1 opacity0 align-items-center">
