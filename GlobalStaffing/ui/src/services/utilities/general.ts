@@ -111,8 +111,14 @@ export function arraysEqual(a, b) {
 let hcTmr;
 interface hcOptions { disabled?: boolean, setMaxWidth?: boolean }
 export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false }) => {
-    node.onmouseenter = () => {
-        if (options.disabled) return;    
+    node.onmouseover = (event) => {
+        if (options.disabled) return;
+        if (event && event.target) {
+            let target:any = event.target;
+            if (target.classList.contains("hc_ignore") || target.closest(".hc_ignore")) {
+                return;
+            }
+        }
         hcTmr = setTimeout(() => {
             if (options.setMaxWidth) {
                 node.style.maxWidth = node.clientWidth + "px";

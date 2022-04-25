@@ -23,7 +23,7 @@
 		if (selectable && !dynamicData) {
 			setTimeout(() => {
 				slotSelectable();
-			}, 1000); // temp change to async
+			}, 2000); // temp change to async
 		}
 
 		collectTHs();
@@ -106,9 +106,9 @@
 		let el_Head = ref.querySelector('.g-h');
 		let el_Rows = ref.querySelectorAll('.g-r');
 		let checkbox = "<input type='checkbox' />";
-		el_Head.insertAdjacentHTML('afterbegin', '<div class="g-c w1">' + checkbox + '</div>');
+		el_Head.insertAdjacentHTML('afterbegin', '<div class="g-c hc_ignore align-vm w1">' + checkbox + '</div>');
 		for (let row of el_Rows) {
-			row.innerHTML = '<div class="g-c w1 align-vm">' + checkbox + '</div>' + row.innerHTML;
+			row.insertAdjacentHTML('afterbegin', '<div class="g-c hc_ignore align-vm w1">' + checkbox + '</div>');
 		}
 	};
 </script>

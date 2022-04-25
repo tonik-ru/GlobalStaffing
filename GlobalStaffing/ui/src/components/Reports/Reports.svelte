@@ -78,6 +78,7 @@
 							{ text: 'PDF', value: 2 },
 							{ text: 'Tab', value: 4 },
 							{ text: 'Raw Data', value: 1 },
+							{ text: 'Excel', value: 5 },
 						]} />
 					<Button text="Generate" size="lg" className={$device.desktop ? '' : 'flex-1'} validate="bbReport" on:submit={() => core.generate()} />
 				</div>
