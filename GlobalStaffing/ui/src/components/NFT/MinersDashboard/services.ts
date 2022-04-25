@@ -30,10 +30,10 @@ const MinersMethods = {
     search: {
         categories: [
             { text:"Name", value: 1 },
-            { text:"OutputTH", value: 2, },
+            { text:"Output TH", value: 2, },
             { text:"Address", value: 3 },
             { text:"IP", value: 4 },
-            { text:"InternalName", value: 5 }
+            { text:"Internal Name", value: 5 }
         ],
         apiParameters: {
             searchID: undefined,

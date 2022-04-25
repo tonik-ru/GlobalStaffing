@@ -664,7 +664,7 @@
 		class="gsContextMenu{componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
 		class:disabled={disabled != undefined && disabled != false}
 		class:active={open}
-		class:bordered={accounts.length > 0}
+		class:bordered={accounts.length > 0 || search}
 		class:error
 		aria-required={required}
 		aria-selected={pass}
