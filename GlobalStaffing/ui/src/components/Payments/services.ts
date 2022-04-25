@@ -281,12 +281,33 @@ export class Payments {
         _PaymentsInterface.objects.toAccounts = [];
         _PaymentsInterface.objects.transferSettings.toAccount = undefined;
 
+        // extract subaccounts and push to list
+        const with_subAccounts = _accounts.filter(a => a.subAccounts && a.subAccounts.length > 0);
+        if (with_subAccounts.length > 0) {
+            for (let sub of with_subAccounts) {
+                _accounts.push(sub);
+            }
+            _accounts = _accounts;
+        }
+
         for (let a of _accounts) {
             let isPush = false;
-            if (a.isTransferAllowed && !a.nftStore && a.typeAccount != "apiconnector") {
+            if (a.isTransferAllowed && (!a.nftStore || a.subAccount) && a.typeAccount != "apiconnector") {
                 pAccounts.push(a);
                 isPush = true;
             }
+
+            // // // get sub accounts
+            // if (a.subAccounts && a.subAccounts.length > 0) {
+            //     for (let sub of a.subAccounts) {
+            //         if (sub.isTransferAllowed || sub.isPaymentAllowed) {
+            //             a = sub;
+            //             pAccounts.push(a);
+            //             isPush = true;
+            //         }
+            //     }
+            // }
+
 
             if (!isPush) continue;
 

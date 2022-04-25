@@ -6,13 +6,12 @@
 	export let data = undefined;
 	export let core = undefined;
 	export let className = '';
-	export let expand = false;
 
 	let modalOpen = false;
 </script>
 
 {#if data}
-	<div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column {className}" class:hover={expand} use:hoverClass={expand}>
+	<div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column {className}" use:hoverClass>
 		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">

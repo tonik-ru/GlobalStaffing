@@ -109,16 +109,32 @@ export function arraysEqual(a, b) {
 }
 
 let hcTmr;
-export const hoverClass = (node: HTMLElement, disabled: boolean = false) => {
-	if (disabled) return;
-	node.onmouseenter = () => {
-		hcTmr = setTimeout(() => {
-			node.classList.add('hover');
-		}, 80);
+interface hcOptions { disabled?: boolean, setMaxWidth?: boolean }
+export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false }) => {
+    node.onmouseenter = () => {
+        if (options.disabled) return;    
+        hcTmr = setTimeout(() => {
+            if (options.setMaxWidth) {
+                node.style.maxWidth = node.clientWidth + "px";
+                for (let i = 0; i < node.children.length; i++) {
+                    let el :any = node.children[i]
+                    el.style.maxWidth = el.clientWidth + "px";
+                }
+            }
+            node.classList.add('hover');
+		}, 0);
 	};
-	node.onmouseleave = () => {
+    node.onmouseleave = () => {
+        if (options.disabled) return;   
 		clearTimeout(hcTmr);
-		hcTmr = setTimeout(() => {
+        hcTmr = setTimeout(() => {
+            if (options.setMaxWidth) {
+                node.style.maxWidth = "";
+                for (let i = 0; i < node.children.length; i++) {
+                    let el :any = node.children[i]
+                    el.style.maxWidth = ""
+                }
+            }
 			node.classList.remove('hover');
 		}, 0);
 	};

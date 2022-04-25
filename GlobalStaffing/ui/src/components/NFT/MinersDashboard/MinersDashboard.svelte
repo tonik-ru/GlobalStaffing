@@ -4,6 +4,7 @@
 	import { Miners, MinersInterface } from './services';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
+	import { hoverClass } from '../../../services/utilities/general';
 
 	const core = new Miners();
 
@@ -77,51 +78,64 @@
 	</span>
 	<DataGrid kind="minimal" compact={compactView}>
 		<div class="grid-header">
-			<div class="grid-column">Name</div>
-			<div class="grid-column">Miner</div>
-			<div class="grid-column">Hash Rate</div>
-			<div class="grid-column">Power</div>
-			<div class="grid-column">Status</div>
-			<div class="grid-column">Activity</div>
-			<div class="grid-column action" />
+			<div class="grid-column w25">Name</div>
+			<div class="grid-column w5 nowrap">Output TH/s</div>
+			<div class="grid-column">Address</div>
+			<div class="grid-column">IP/MAC</div>
+			<div class="grid-column w20">Internal</div>
+			<div class="grid-column w10 nowrap">Current TH/s / Avg</div>
+			{#if !compactView}
+				<div class="grid-column" />
+			{/if}
+			<div class="grid-column w3" />
+			<div class="grid-column w3 action" />
 		</div>
 		{#each $MinersInterface.miners.data.assets as miner}
-			<div class="grid-row flex-wrap">
+			<div class="grid-row flex-wrap" use:hoverClass>
 				<div class="grid-column flex-1 align-vm">
-					<span class="db fs90"> {miner.name}</span>
-					<span class="db fs80">{miner.serialNumber}</span>
+					<span class="db fs90">{miner.name}</span>
+					<span class="asset_details fs80 {!compactView ? 'db-i' : ''}">{miner.serialNumber}</span>
 					{#each miner.tags as tag}
 						<span class="dn-i">{tag.tag}</span>
 					{/each}
 				</div>
-				<div class="grid-column flex-1 fs90 align-vm">
-					{miner.minerName}
+				<div class="grid-column flex-1 align-vm fs90">{miner.OutputTH}</div>
+				<div class="grid-column flex-1 align-vm fs90">{miner.address}</div>
+				<div class="grid-column flex-1 align-vm fs90">
+					<span>{miner.ipAddress}</span>
+					<span class="asset_details {!compactView ? 'db-i' : ''}">{miner.macAddress}</span>
 				</div>
-				<div class="grid-column flex-1 align-vm">{miner.OutputTH} TH/s</div>
-				<div class="grid-column flex-1 align-vm">{miner.power} kW</div>
+				<div class="grid-column flex-1 fs80 align-vm">{miner.internalName}</div>
+				<div class="grid-column flex-1 align-vm fs90">{miner.currentHashrate} / {miner.avgHashrate}</div>
+				{#if !compactView}
+					<div class="grid-column flex-1 align-vm text-center">
+						{#if miner.hashrateValues}
+							<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={miner.hashrateLabels} series={miner.hashrateValues} />
+						{/if}
+					</div>
+				{/if}
 				<div class="grid-column flex-1 align-vm text-center">
 					{#if miner.activeStatus == 0}
 						--
 					{:else if miner.activeStatus == 1}
-						<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
+						<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
 					{:else if miner.activeStatus == 2}
-						<SvgIcon icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+						<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+					{:else if miner.activeStatus == 3}
+						<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
 					{:else}
-						<SvgIcon icon="warning-red" data-tip="Machine is down" />
-					{/if}
-				</div>
-				<div class="grid-column flex-1 align-vm text-center">
-					{#if !compactView && miner.hashrateValues}
-						<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={miner.hashrateLabels} series={miner.hashrateValues} />
-					{:else if compactView}
-						sdsds
-					{:else}
-						--
+						<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
 					{/if}
 				</div>
 				<div class="grid-column action align-vm">
 					<div class="d-flex gap-1 justify-content-end">
-						<Context kind="white" size="sm" items={[{ text: 'Edit Miner', onClick: () => core.editMiner(miner) }]} />
+						<Context
+							kind="white"
+							size="xs"
+							items={[
+								{ text: 'Edit Miner', onClick: () => core.editMiner(miner) },
+								{ text: 'Edit Tags', onClick: () => core.editMinerTags(miner) },
+							]} />
 					</div>
 				</div>
 			</div>
@@ -151,13 +165,20 @@
 				<Input label="PSU Serial Number:" bind:value={$MinersInterface.miners.edit.data.psuSerialNumber} />
 			</div>
 			<div class="col-12">
-				<Label text="Tags:" />
-				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
-			</div>
-			<div class="col-12">
 				<Label text="Images:" />
 				<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" className="mb-3" />
 				<Dropzone maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
+			</div>
+		</div>
+	</Modal>
+{/if}
+
+{#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.editTags && $MinersInterface.miners.edit.data}
+	<Modal bind:open={$MinersInterface.miners.edit.editTags} title="Edit Worker Tags" on:submit={() => core.saveMiner()} on:close={() => core.loadAssets()}>
+		<div class="row g-3">
+			<div class="col-12">
+				<Label text="Tags:" />
+				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
 			</div>
 		</div>
 	</Modal>
@@ -186,3 +207,12 @@
 		</div>
 	</Modal>
 {/if}
+
+<style>
+	.asset_details {
+		display: none;
+	}
+	:global(.grid-row.hover .asset_details) {
+		display: block;
+	}
+</style>

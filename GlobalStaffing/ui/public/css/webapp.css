@@ -169,6 +169,10 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .w15 { width: 15% !important; }
 .w10 { width: 10% !important; }
 .w5 { width: 5% !important; }
+.w4 { width: 4% !important; }
+.w3 { width: 3% !important; }
+.w2 { width: 2% !important; }
+.w1 { width: 1% !important; }
 
 .maxW100 {max-width:100% !important;}
 .maxW95 { max-width: 95% !important; }

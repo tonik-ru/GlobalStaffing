@@ -195,6 +195,13 @@
 			height: 30px;
 			border-radius: var(--border-radius);
 		}
+
+		:global(.gsContextMenu.xs) {
+			height: 24px !important;
+			border-radius: var(--border-radius);
+			width: 32px !important;
+			min-width: 32px !important;
+		}
 	}
 	.gsContextMenu:after {
 		background: none !important;

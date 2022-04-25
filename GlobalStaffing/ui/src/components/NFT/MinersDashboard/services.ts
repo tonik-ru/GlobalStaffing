@@ -19,6 +19,7 @@ const MinersMethods = {
         },
         edit    : {
             edit: false,
+            editTags: false,
             data: undefined,
             newImages: []
         },
@@ -92,7 +93,18 @@ export class Miners {
             {object: "miners", key:"edit", value: minerEdit}
         ];
         multiUpdateStore.update();
+    }
 
+    editMinerTags = async (miner) => {
+        let minerEdit = {
+            editTags: true,
+            data: miner
+        }
+        multiUpdateStore.store = MinersInterface;
+        multiUpdateStore.set = [
+            {object: "miners", key:"edit", value: minerEdit}
+        ];
+        multiUpdateStore.update();
     }
 
     saveMiner = async () => {
