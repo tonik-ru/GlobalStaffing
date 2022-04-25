@@ -92,28 +92,46 @@
     End Sub
 
     Public Async Function SendEmailNotificationAsync(id As String, message As String) As Task
-        Dim smtp As New System.Net.Mail.SmtpClient()
-        Dim msg As New System.Net.Mail.MailMessage()
+        If String.IsNullOrEmpty(id) = False Then
+            message = id & vbCrLf & message
+        End If
+
+        Dim sendEmail As String = False
+
         Try
-            Dim sendTo As String = System.Configuration.ConfigurationManager.AppSettings("notificationEmail")
-            If String.IsNullOrEmpty(sendTo) Then
-                sendTo = "nick@shoppingcartelite.com"
-            End If
-            msg.To.Add(sendTo)
-            msg.Subject = "Global Staffing notification " + id
-            msg.SubjectEncoding = System.Text.Encoding.UTF8
-            msg.Body = id + " " + message
-            'msg.BodyEncoding = System.Text.Encoding.UTF8
-            Await syncQueue.WaitAsync().ConfigureAwait(False)
-            Try
-                msgQueue.Enqueue(msg)
-            Finally
-                syncQueue.Release()
-            End Try
-            Task.Run(Async Sub() Await Sender().ConfigureAwait(False))
+            'chat "id": -722276097, "title" "BBA Alerts",
+            Dim Bot = New Telegram.Bot.TelegramBotClient("5376639834:AAFcFz1J1P9Xltg-aXt1_d_ETnKCyNVTMJ0") 't.me/BbbaAlertsBot
+            Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-722276097), message).ConfigureAwait(False)
+
         Catch ex As Exception
-            ex.ToString()
+            sendEmail = True
         End Try
+
+        If sendEmail Then
+            Dim smtp As New System.Net.Mail.SmtpClient()
+            Dim msg As New System.Net.Mail.MailMessage()
+            Try
+                Dim sendTo As String = System.Configuration.ConfigurationManager.AppSettings("notificationEmail")
+                If String.IsNullOrEmpty(sendTo) Then
+                    sendTo = "nick@shoppingcartelite.com"
+                End If
+                msg.To.Add(sendTo)
+                msg.Subject = "Global Staffing notification " + id
+                msg.SubjectEncoding = System.Text.Encoding.UTF8
+                msg.Body = id + " " + message
+                'msg.BodyEncoding = System.Text.Encoding.UTF8
+                Await syncQueue.WaitAsync().ConfigureAwait(False)
+                Try
+                    msgQueue.Enqueue(msg)
+                Finally
+                    syncQueue.Release()
+                End Try
+                Task.Run(Async Sub() Await Sender().ConfigureAwait(False))
+            Catch ex As Exception
+                ex.ToString()
+            End Try
+        End If
+
     End Function
 
     Private Shared syncQueue As New Threading.SemaphoreSlim(1, 1)

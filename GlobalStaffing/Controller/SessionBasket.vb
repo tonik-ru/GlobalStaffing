@@ -616,7 +616,8 @@ Public Class SessionBasket
 
     Public Shared Function LoadNFTs(ownerCustomerID As Integer, depositCustomerID As Integer, CustomerAppID As Integer, IncludeCharts As Boolean,
                                     searchType As GetNFTAssetInput.eSearchType, searchPhrase As String, tagIDs As List(Of Integer), logicalOperator As GetNFTAssetInput.eLogicalOperator,
-                                    locations As List(Of String), brands As List(Of String), models As List(Of String), client As List(Of Integer), activeStatus As List(Of Integer), lockState As GetNFTAssetInput.eLock) As DataSet
+                                    locations As List(Of String), brands As List(Of String), models As List(Of String), clients As List(Of Integer), assets As List(Of Integer),
+                                    activeStatus As List(Of Integer), lockState As GetNFTAssetInput.eLock) As DataSet
         Dim params As New List(Of SqlParameter)
 
         If ownerCustomerID > 0 Then params.Add(New SqlParameter("@ownerCustomerID", ownerCustomerID))
@@ -630,7 +631,8 @@ Public Class SessionBasket
         If locations IsNot Nothing AndAlso locations.Count > 0 Then params.Add(New SqlParameter("@locations", Join(locations.ToArray, ",")))
         If brands IsNot Nothing AndAlso brands.Count > 0 Then params.Add(New SqlParameter("@brands", Join(brands.ToArray, ",")))
         If models IsNot Nothing AndAlso models.Count > 0 Then params.Add(New SqlParameter("@models", Join(models.ToArray, ",")))
-        If client IsNot Nothing AndAlso client.Count > 0 Then params.Add(New SqlParameter("@clientApps", Join(client.Cast(Of String).ToArray, ",")))
+        If clients IsNot Nothing AndAlso clients.Count > 0 Then params.Add(New SqlParameter("@clientApps", Join(clients.Cast(Of String).ToArray, ",")))
+        If assets IsNot Nothing AndAlso assets.Count > 0 Then params.Add(New SqlParameter("@assets", Join(assets.Cast(Of String).ToArray, ",")))
         If activeStatus IsNot Nothing AndAlso activeStatus.Count > 0 Then params.Add(New SqlParameter("@activeStatus", Join(activeStatus.Cast(Of String).ToArray, ",")))
         If lockState > GetNFTAssetInput.eLock.None Then params.Add(New SqlParameter("@lockState", lockState))
         params.Add(New SqlParameter("@operatorUerId", CurrentVisitor.User.ID))

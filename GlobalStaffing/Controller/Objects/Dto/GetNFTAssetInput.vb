@@ -13,6 +13,7 @@
     Public Property brands As List(Of String)
     Public Property models As List(Of String)
     Public Property client As List(Of Integer)
+    Public Property assets As List(Of Integer)
     Public Property activeStatus As List(Of Integer)
     Public Property includeStats As Boolean
 
@@ -95,6 +96,7 @@
         NotLocked = 1
         LockedByMe = 2
         LockedByAny = 3
+        LockedByNotMe = 4
     End Enum
 End Class
 
