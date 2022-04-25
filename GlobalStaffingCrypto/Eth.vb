@@ -2,6 +2,7 @@
 Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto
+Imports GlobalStaffingCrypto.Core
 Imports Nethereum.ABI.FunctionEncoding.Attributes
 Imports Nethereum.Contracts
 Imports Nethereum.Contracts.MessageEncodingServices
@@ -89,7 +90,7 @@ Public Class EthBase
         network = "ETH"
     End Sub
 
-    Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
+    Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
         If coin.CoinCode.ToLower = "btc" Then Return 0
         'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
 
@@ -101,10 +102,10 @@ Public Class EthBase
         Try
             Debug.Print(incomingAddress & " " & coin.CoinCode)
             If coin.CoinCode.ToLower = "eth" Then
-                result = (Await web3.Eth.GetBalance.SendRequestAsync(incomingAddress).ConfigureAwait(False)).Value
+                result = (Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.GetBalance.SendRequestAsync(incomingAddress, New BlockParameter(blockNumber)), 3).ConfigureAwait(False)).Value
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
-                result = Await service.BalanceOfQueryAsync(incomingAddress).ConfigureAwait(False)
+                result = Await Executor.ExecuteWithRetryAsync(Function() service.BalanceOfQueryAsync(incomingAddress, New BlockParameter(blockNumber)), 3).ConfigureAwait(False)
             End If
         Finally
             NodeAccessLimit.Release(1)
@@ -116,7 +117,7 @@ Public Class EthBase
         'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-            Dim T = Await web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID).ConfigureAwait(False)
+            Dim T = Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID), 3).ConfigureAwait(False)
             Return T
         Finally
             NodeAccessLimit.Release(1)
@@ -134,7 +135,7 @@ Public Class EthBase
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             web3.Eth.Transactions.SetDefaultBlock(BlockParameter.CreatePending())
-            T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(TE.TxID).ConfigureAwait(False)
+            T = Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(TE.TxID), 3).ConfigureAwait(False)
         Finally
             NodeAccessLimit.Release(1)
         End Try
@@ -562,7 +563,7 @@ Public Class EthBase
             Dim timestamp = Stopwatch.GetTimestamp()
             Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                data = Await wc.DownloadStringTaskAsync(NodeURL & "api/ETH/mainnet/block/tip").ConfigureAwait(False)
+                data = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(NodeURL & "api/ETH/mainnet/block/tip"), 5).ConfigureAwait(False)
             Catch ex As Exception
                 Throw New Exception("Error in GetParityLastBlockAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & " /  payload: none", ex)
             Finally
@@ -788,7 +789,7 @@ Public Class EthBase
         wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-            data = Await wc.UploadStringTaskAsync(url, body).ConfigureAwait(False)
+            data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(url, body), 3).ConfigureAwait(False)
         Catch ex As Exception
             Throw New Exception("Error in GetAllTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}{vbTab}payload: {body}", ex)
         Finally
@@ -904,7 +905,6 @@ Public Class EthBase
         Next
         Return list
     End Function
-
     Private Async Function GetAllTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim chkSumAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(incomingAddress)
@@ -919,7 +919,7 @@ Public Class EthBase
         Dim data As String
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-            data = Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
+            data = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
@@ -1012,7 +1012,7 @@ Public Class EthBase
         Dim data As String
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-            data = Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
+            data = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try

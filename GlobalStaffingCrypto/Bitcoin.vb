@@ -51,13 +51,15 @@ Public Class Bitcoin
         End Get
     End Property
 
-    Public Shared Async Function GetBalanceAsync(Address As String, coin As CryptoCoin) As Task(Of BigInteger)
+    Public Shared Async Function GetBalanceAsync(Address As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
         If coin.CoinCode.ToLower <> "btc" Then Return 0
         Using wc As New WebClient()
             Dim json As String
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                json = Await wc.DownloadStringTaskAsync(InsightUrl + "address/" + Address + "/balance").ConfigureAwait(False)
+                Dim url = InsightUrl + "address/" + Address + "/balance"
+                If blockNumber > 0 Then url = url + $"?blockId={blockNumber}"
+                json = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
             Finally
                 NodeAccessLimit.Release(1)
             End Try
@@ -84,7 +86,7 @@ Public Class Bitcoin
         Using wc As New HttpClient()
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                jsonUtxo = Await wc.GetStringAsync(url).ConfigureAwait(False)
+                jsonUtxo = Await Executor.ExecuteWithRetryAsync(Function() wc.GetStringAsync(url), 3).ConfigureAwait(False)
             Finally
                 NodeAccessLimit.Release(1)
             End Try
@@ -326,7 +328,7 @@ Public Class Bitcoin
         Using wc As New WebClient()
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                Return Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                Return Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
             Finally
                 NodeAccessLimit.Release(1)
             End Try
@@ -644,7 +646,7 @@ Public Class Bitcoin
         url = "http://144.168.49.242:3000/api/BTC/mainnet/address/transactions?fromBlock=" & startBlock.ToString & "&toBlock=" & endBlock.ToString()
         Dim data As String
         wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
-        data = Await wc.UploadStringTaskAsync(url, body).ConfigureAwait(False)
+        data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(url, body), 3).ConfigureAwait(False)
 
         Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
 

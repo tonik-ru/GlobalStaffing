@@ -235,6 +235,7 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
     <Compile Include="Core\AsyncLock.vb" />
+    <Compile Include="Core\Executor.vb" />
     <Compile Include="Crypto.vb" />
     <Compile Include="CryptoCoin.vb" />
     <Compile Include="Eth.vb" />
