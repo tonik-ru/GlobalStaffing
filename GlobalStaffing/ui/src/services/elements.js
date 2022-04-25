@@ -11,6 +11,7 @@ import Toggle from './../components/elements/Toggle.svelte';
 import ToggleSwitch from './../components/elements/ToggleSwitch.svelte';
 import ToggleGroup from './../components/elements/ToggleGroup.svelte';
 import Checkbox from './../components/elements/Checkbox.svelte';
+import CheckboxBasic from './../components/elements/CheckboxBasic.svelte';
 import SvgIcon from '../components/elements/SvgIcon.svelte';
 import Link from '../components/elements/Link.svelte';
 import Modal from './../components/elements/Modal.svelte';
@@ -66,6 +67,7 @@ export {
 	ToggleSwitch,
 	ToggleGroup,
 	Checkbox,
+	CheckboxBasic,
 	SvgIcon,
 	Link,
 	Table,

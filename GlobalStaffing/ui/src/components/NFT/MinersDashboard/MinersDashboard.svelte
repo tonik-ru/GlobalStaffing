@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Dropdown, Label, Button, ImageGallery, Context, DataGrid, Search } from '../../../services/elements';
+	import { SvgIcon, Modal, Dropzone, CheckboxBasic, Input, ChartsMinimal, Tags, Dropdown, Label, Button, ImageGallery, Context, DataGrid, Search } from '../../../services/elements';
 	import { Miners, MinersInterface } from './services';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
@@ -48,6 +48,7 @@
 <PageTitle title="Mining Workers">
 	<svelte:fragment slot="button">
 		<Button text="Edit Tags" size="lg" className="btn-glow btn-w2" onClick={() => (editTags = !editTags)} />
+		<CheckboxBasic />
 	</svelte:fragment>
 </PageTitle>
 
@@ -55,6 +56,7 @@
 	<!-- <DataGrid search={[0, 1, 2, 3]} kind="minimal" compact={compactView}> -->
 	<span class="d-flex gap-1">
 		<Search
+			className="w25"
 			searchCategories={$MinersInterface.search.categories}
 			bind:searchString={$MinersInterface.search.apiParameters.searchPhrase}
 			bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
@@ -76,6 +78,7 @@
 			<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
 		</div>
 	</span>
+
 	<DataGrid kind="minimal" compact={compactView} selectable>
 		<div class="g-h">
 			<div class="g-c w25">Name</div>

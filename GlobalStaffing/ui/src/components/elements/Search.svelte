@@ -121,42 +121,58 @@
 
 <div class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''}>
 	{#if searchCategories.length > 0}
-		<Dropdown forceDefault={[{ text: 'Any', value: 0 }]} items={searchCategories} bind:selectedValue={selectedCategory} on:select={() => (searchString ? handleSearch() : null)} />
+		<Dropdown
+			className="wfc"
+			elementClass="br-0 btr0 bbr0"
+			forceDefault={[{ text: 'Any', value: 0 }]}
+			items={searchCategories}
+			bind:selectedValue={selectedCategory}
+			on:select={() => (searchString ? handleSearch() : null)} />
 	{/if}
 	<div class="p-r d-flex w100">
-		<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
-			{#if isSearching}
-				<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
-			{:else}
-				<SvgIcon icon="search-find" className="svg-16 align-vt" />
-			{/if}
-		</div>
+		{#if searchCategories.length == 0}
+			<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
+				{#if isSearching}
+					<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
+				{:else}
+					<SvgIcon icon="search-find" className="svg-16 align-vt" />
+				{/if}
+			</div>
+		{/if}
 		<Input
 			type="text"
 			{autoFocus}
 			{size}
 			id="recSearchA"
 			className="d-flex w100"
-			componentClass="pl40 {componentClass}"
+			componentClass="{searchCategories.length == 0 ? 'pl40' : 'bl-0 bbl0 btl0'} {componentClass}"
 			bind:value={searchString}
 			onKeyUp={handleSearch}
 			placeholder="Search..."
 			autocomplete="off" />
 
-		{#if searchString != '' && isExpanded}
+		{#if isSearching}
 			<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
 				<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
-					<SvgIcon icon="close" className="svg-10 p0 m0" />
+					<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
 				</span>
 			</span>
-		{/if}
+		{:else}
+			{#if searchString != '' && isExpanded}
+				<span class="p-a z3 top-50 translate-middle-y " style="right: 10px; cursor: pointer;" on:click={clearSearch}>
+					<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+						<SvgIcon icon="close" className="svg-10 p0 m0" />
+					</span>
+				</span>
+			{/if}
 
-		{#if searchString == '' && $mobilesearch.search}
-			<span class="p-a z3 top-50 translate-middle-y " style="top:28%; right: 5px; cursor: pointer;" on:click={closeMobileSearch}>
-				<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
-					<SvgIcon icon="close" className="svg-13 p0 m0" />
+			{#if searchString == '' && $mobilesearch.search}
+				<span class="p-a z3 top-50 translate-middle-y " style="top:28%; right: 5px; cursor: pointer;" on:click={closeMobileSearch}>
+					<span class="bg-default p5 br-100 d-flex justify-content-center align-items-center" style="width:24px; height:24px;">
+						<SvgIcon icon="close" className="svg-13 p0 m0" />
+					</span>
 				</span>
-			</span>
+			{/if}
 		{/if}
 	</div>
 </div>
