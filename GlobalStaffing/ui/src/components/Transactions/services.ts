@@ -152,18 +152,18 @@ export class Transactions {
             + `&cboStatus=${cboStatus}`
             + `&cboInvoice=${cboInvoice}`);
         if (response.ok) {
-            const res = await response.text();
+            const data = await response.text();
             if (type == 1) {
-                document.getElementById("divResultScheduled").innerHTML = res;
+                document.getElementById("divResultScheduled").innerHTML = data;
                 document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 2) {
-                document.getElementById("divResultDebit").innerHTML = res;
+                document.getElementById("divResultDebit").innerHTML = data;
                 document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 3) {
-                document.getElementById("divResultQB").innerHTML = res;
+                document.getElementById("divResultQB").innerHTML = data;
                 document.getElementById("divResultQB").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 4) {
-                document.getElementById("divResultFinancial").innerHTML = res;
+                document.getElementById("divResultFinancial").innerHTML = data;
                 document.getElementById("divResultFinancial").scrollIntoView({ behavior: 'smooth' });
             }
         }
@@ -206,5 +206,57 @@ export class Transactions {
             const res = await response.json();
         }
         fullPageLoader(false);
-    }
+    };
+
+    transFinOpenDet = async (element) => {
+        const pID = element.getAttribute("data-pid") || "";
+        const aID = element.getAttribute("data-aid") || "";
+
+        if (aID != "") {
+            fullPageLoader();
+            const response = await fetch.POSTJSON(`recipientsEdit?id=${aID}`);
+            fullPageLoader(false);
+            return;
+        }
+
+        // TODO - webapp.js
+        // switchTabsClick("sw_debit");
+
+        const _TransactionsInterface = get(TransactionsInterface);
+        _TransactionsInterface.ui.txtFromDate = _TransactionsInterface.ui.txtFfromDate;
+        _TransactionsInterface.ui.txtToDate = _TransactionsInterface.ui.txtFtoDate;
+        updateStore.store = TransactionsInterface;
+        updateStore.value = _TransactionsInterface;
+        updateStore.update();
+
+        // TODO - webapp.js
+        // selectOptionByValue(el_cboProfile, pID);
+        this.search(2);
+    };
+
+    missingTransactions = async () => {
+        fullPageLoader();
+        const response = await fetch.POSTJSON(`transactionsMissingTransactions`);
+        if (response.ok) {
+            const data = await response.text();
+            const content = "<div class='editModuleBody'><h2 class='mSleek_title'>Missing Transactions</h2><form id='frmEdit' name='frmEdit' autocomplete='off'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
+
+            modal.modalType = 'Success';
+			modal.modalText = content;
+			modal.modalTitle = 'Missing Records';
+			modal.modalOnSubmit = () => {
+                // TODO
+                // qTipLoad();
+            }
+			modal.modalOnClose = () =>{};
+        } else {
+            modal.modalType = 'Error';
+            modal.modalText = "Error occurred";
+        }
+        modal.modalOpen = true;
+        modal.create();
+        fullPageLoader(false);
+
+        return false;
+    };
 }
