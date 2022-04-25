@@ -9,361 +9,360 @@ const storage = new Storage();
 const modal = new ModalCreate();
 
 function handleURL(actionName = '') {
-    actionName = actionName.startsWith('/api/Site/') ? actionName : '/api/Site/' + (actionName.startsWith('/') ? actionName.split('/')[1] : actionName);
+	actionName = actionName.startsWith('/api/Site/') ? actionName : '/api/Site/' + (actionName.startsWith('/') ? actionName.split('/')[1] : actionName);
 
-    if (window.location.origin.toLowerCase().indexOf('localhost:5555') > -1 && actionName.indexOf('globaltest') == -1) {
-        actionName = CUSTOM_DOMAIN + actionName;
-    }
-    if (window.location.origin.toLowerCase().indexOf('10.0.2.2:5001') > -1 && actionName.indexOf('globaltest') == -1) {
-        actionName = LOCAL_DOMAIN + actionName;
-    }
+	if (window.location.origin.toLowerCase().indexOf('localhost:5555') > -1 && actionName.indexOf('globaltest') == -1) {
+		actionName = CUSTOM_DOMAIN + actionName;
+	}
+	if (window.location.origin.toLowerCase().indexOf('10.0.2.2:5001') > -1 && actionName.indexOf('globaltest') == -1) {
+		actionName = LOCAL_DOMAIN + actionName;
+	}
 
-    return actionName;
+	return actionName;
 }
 
 export const getToken = async () => {
-    let coreFetch = new Fetch();
-    let sid = '';
-    let res = await coreFetch.GETTOKEN('getToken');
-    let token;
-    if (res.ok) {
-        token = await res.text();
-        sid = token;
-        storage.set('sid', sid);
-        storage.setCookie('sid', sid, 1);
-        storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
-        window['sid'] = sid;
-    }
-    return sid;
+	let coreFetch = new Fetch();
+	let sid = '';
+	let res = await coreFetch.GETTOKEN('getToken');
+	let token;
+	if (res.ok) {
+		token = await res.text();
+		sid = token;
+		storage.set('sid', sid);
+		storage.setCookie('sid', sid, 1);
+		storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+		window['sid'] = sid;
+	}
+	return sid;
 };
 
 class Fetch {
-    async handleSessionID() {
-        let sid;
-        let forceGetSid = false;
-        let sidDt = storage.get('sidDt');
-        let dateSid = sidDt && sidDt != 'undefined' ? new Date(sidDt).getTime() : new Date(Date.UTC(0, 0, 0, 0, 0, 0)).getTime();
-        let dateNow = new Date().getTime();
-        let resultInMinutes = Math.round((dateSid - dateNow) / 60000);
-        if (resultInMinutes < 0) forceGetSid = true;
+	async handleSessionID() {
+		let sid;
+		let forceGetSid = false;
+		let sidDt = storage.get('sidDt');
+		let dateSid = sidDt && sidDt != 'undefined' ? new Date(sidDt).getTime() : new Date(Date.UTC(0, 0, 0, 0, 0, 0)).getTime();
+		let dateNow = new Date().getTime();
+		let resultInMinutes = Math.round((dateSid - dateNow) / 60000);
+		if (resultInMinutes < 0) forceGetSid = true;
 
-        if (!forceGetSid && window['sid']) {
-            return;
-        } else if (!forceGetSid && storage.get('sid')) {
-            sid = storage.get('sid');
-            window['sid'] = sid;
-            return;
-        } else {
-            return await getToken();
-        }
-    }
+		if (!forceGetSid && window['sid']) {
+			return;
+		} else if (!forceGetSid && storage.get('sid')) {
+			sid = storage.get('sid');
+			window['sid'] = sid;
+			return;
+		} else {
+			return await getToken();
+		}
+	}
 
-    static _config(config: RequestInit = {}) {
-        let sid = '';
-        if (window['sid']) {
-            sid = window['sid'];
-        }
-        let _config: RequestInit = {
-            // setting default values here
-            method: 'POST', // *GET, POST, PUT, DELETE, etc.
-            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-            credentials: 'same-origin', // include, *same-origin, omit
-            headers: sid ? { 'Content-Type': 'application/json', sid: sid } : { 'Content-Type': 'application/json' },
-            redirect: 'follow', // manual, *follow, error
-            referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
-            //body: "" // body data type must match "Content-Type" header
-        };
-        let final = { ..._config, ...config };
-        return final;
-    }
+	static _config(config: RequestInit = {}) {
+		let sid = '';
+		if (window['sid']) {
+			sid = window['sid'];
+		}
+		let _config: RequestInit = {
+			// setting default values here
+			method: 'POST', // *GET, POST, PUT, DELETE, etc.
+			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+			credentials: 'same-origin', // include, *same-origin, omit
+			headers: sid ? { 'Content-Type': 'application/json', sid: sid } : { 'Content-Type': 'application/json' },
+			redirect: 'follow', // manual, *follow, error
+			referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
+			//body: "" // body data type must match "Content-Type" header
+		};
+		let final = { ..._config, ...config };
+		return final;
+	}
 
-    public async GETTOKEN(actionName = '') {
-        actionName = handleURL(actionName);
-        // return runFetch(fetch(actionName, Fetch._config()));
-        return runFetch(actionName, Fetch._config());
-    }
+	public async GETTOKEN(actionName = '') {
+		actionName = handleURL(actionName);
+		// return runFetch(fetch(actionName, Fetch._config()));
+		return runFetch(actionName, Fetch._config());
+	}
 
-    public async POST(actionName = '', data = null, stringify = false) {
-        await this.handleSessionID();
-        // example of url: /api/Site/usersTransactionApprovalRules
-        actionName = handleURL(actionName);
-        if (stringify) data = JSON.stringify(data);
-        let config = Fetch._config();
-        config.headers['X-Requested-With'] = 'XMLHttpRequest';
-        config.headers['Content-Type'] = 'application/x-www-form-urlencoded';
-        config.body = mapData(data);
+	public async POST(actionName = '', data = null, stringify = false) {
+		await this.handleSessionID();
+		// example of url: /api/Site/usersTransactionApprovalRules
+		actionName = handleURL(actionName);
+		if (stringify) data = JSON.stringify(data);
+		let config = Fetch._config();
+		config.headers['X-Requested-With'] = 'XMLHttpRequest';
+		config.headers['Content-Type'] = 'application/x-www-form-urlencoded';
+		config.body = mapData(data);
 
-        return runFetch(actionName, config);
-    }
+		return runFetch(actionName, config);
+	}
 
-    public async SAVEJSON(actionName = '', data = null, initialObject = null) {
-        await this.handleSessionID();
-        actionName = handleURL(actionName);
-        if (Array.isArray(data) && data.length == 2) {
-            initialObject = data[1]; // sometimes data is sent as one array (example on Button postJson prop), take first object in array as data and second as initialdata
-            data = data[0];
-        }
-        if (initialObject != null) {
-            // initialObject is the object that was first loaded before editing and will be used to compare and find changes to assign update statuses
-            data = compareObjects(data, initialObject);
-        }
-        data = JSON.stringify(data);
+	public async SAVEJSON(actionName = '', data = null, initialObject = null) {
+		await this.handleSessionID();
+		actionName = handleURL(actionName);
+		if (Array.isArray(data) && data.length == 2) {
+			initialObject = data[1]; // sometimes data is sent as one array (example on Button postJson prop), take first object in array as data and second as initialdata
+			data = data[0];
+		}
+		if (initialObject != null) {
+			// initialObject is the object that was first loaded before editing and will be used to compare and find changes to assign update statuses
+			data = compareObjects(data, initialObject);
+		}
+		data = JSON.stringify(data);
 
-        return runFetch(actionName, Fetch._config({ body: data }));
-    }
+		return runFetch(actionName, Fetch._config({ body: data }));
+	}
 
-    public async POSTJSON(actionName = '', data = null, stringify = true) {
-        await this.handleSessionID();
-        actionName = handleURL(actionName);
-        if (stringify) data = JSON.stringify(data);
+	public async POSTJSON(actionName = '', data = null, stringify = true) {
+		await this.handleSessionID();
+		actionName = handleURL(actionName);
+		if (stringify) data = JSON.stringify(data);
 
-        return runFetch(actionName, Fetch._config({ body: data }));
-    }
-    public async POSTJSONSILENT(actionName = '', data = null, stringify = true) {
-        await this.handleSessionID();
-        actionName = handleURL(actionName);
-        if (stringify) data = JSON.stringify(data);
+		return runFetch(actionName, Fetch._config({ body: data }));
+	}
+	public async POSTJSONSILENT(actionName = '', data = null, stringify = true) {
+		await this.handleSessionID();
+		actionName = handleURL(actionName);
+		if (stringify) data = JSON.stringify(data);
 
-        return runFetch(actionName, Fetch._config({ body: data }), true);
-    }
+		return runFetch(actionName, Fetch._config({ body: data }), true);
+	}
 
-    public async POSTFILE(actionName = '', data = null) {
-        await this.handleSessionID();
-        actionName = handleURL(actionName);
+	public async POSTFILE(actionName = '', data = null) {
+		await this.handleSessionID();
+		actionName = handleURL(actionName);
 
-        return runFetch(actionName, { method: 'POST', body: data });
-    }
+		return runFetch(actionName, { method: 'POST', body: data });
+	}
 
-    public async GET(actionName = '') {
-        await this.handleSessionID();
-        actionName = handleURL(actionName);
+	public async GET(actionName = '') {
+		await this.handleSessionID();
+		actionName = handleURL(actionName);
 
-        return runFetch(actionName, Fetch._config({ method: 'GET' }));
-    }
+		return runFetch(actionName, Fetch._config({ method: 'GET' }));
+	}
 
-    // native fetch (regular)
-    public async fetch(actionName = '', config = {}) {
-        return fetch(actionName, config);
-    }
+	// native fetch (regular)
+	public async fetch(actionName = '', config = {}) {
+		return fetch(actionName, config);
+	}
 }
 
 export const refreshToken = async () => {
-    try {
-        let url = handleURL('refreshToken');
-        let currentSid;
-        if (window['sid']) {
-            currentSid = window['sid'];
-        } else if (storage.get('sid')) {
-            currentSid = storage.get('sid');
-        }
-        // get refreshed sid
-        let res = await fetch(url, { method: 'POST', headers: { sid: currentSid } });
-        let token;
-        let sid;
-        if (res.ok) {
-            token = await res.text();
-            sid = token;
-            storage.set('sid', sid);
-            storage.setCookie('sid', sid, 1);
-            storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
-            window['sid'] = sid;
-            return sid;
-        } else {
-            return undefined;
-        }
-    } catch (ex) {
-        return undefined;
-    }
+	try {
+		let url = handleURL('refreshToken');
+		let currentSid;
+		if (window['sid']) {
+			currentSid = window['sid'];
+		} else if (storage.get('sid')) {
+			currentSid = storage.get('sid');
+		}
+		// get refreshed sid
+		let res = await fetch(url, { method: 'POST', headers: { sid: currentSid } });
+		let token;
+		let sid;
+		if (res.ok) {
+			token = await res.text();
+			sid = token;
+			storage.set('sid', sid);
+			storage.setCookie('sid', sid, 1);
+			storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+			window['sid'] = sid;
+			return sid;
+		} else {
+			return undefined;
+		}
+	} catch (ex) {
+		return undefined;
+	}
 };
 
 let expireTmr;
 export const startSessionExpireCountdown = () => {
-    clearTimeout(expireTmr);
-    expireTmr = setTimeout(() => {
-        userLogoff(true);
-    }, 1140000);
-    //19 minutes // 1140000
+	clearTimeout(expireTmr);
+	expireTmr = setTimeout(() => {
+		userLogoff(true);
+	}, 1140000);
+	//19 minutes // 1140000
 
-    // let wait = ms => new Promise(r => setTimeout(r, ms));
-    // let repeat =
-    // 	(ms, func) => new Promise(
-    // 		r => (
-    // 			expireTmr = setInterval(func, ms),
-    // 			wait(ms).then(r)
-    // 		)
-    //     );
-    // //19 minutes // 1140000
-    // repeat(1140000, () => {
-    // 	Promise.all([userLogoff(true)]);
-    // });
+	// let wait = ms => new Promise(r => setTimeout(r, ms));
+	// let repeat =
+	// 	(ms, func) => new Promise(
+	// 		r => (
+	// 			expireTmr = setInterval(func, ms),
+	// 			wait(ms).then(r)
+	// 		)
+	//     );
+	// //19 minutes // 1140000
+	// repeat(1140000, () => {
+	// 	Promise.all([userLogoff(true)]);
+	// });
 };
 
 const runFetch = async (actionName, config, silent: boolean = false) => {
-    if (
-        !isProduction ||
-        (!actionName.toLowerCase().endsWith('sessionsettings') &&
-            !actionName.toLowerCase().endsWith('refreshtoken') &&
-            !actionName.toLowerCase().endsWith('gettoken') &&
-            !location.pathname.toLowerCase().startsWith('/login'))
-    ) {
-        // clearInterval(expireTmr);
-        startSessionExpireCountdown();
-    }
+	if (
+		!isProduction ||
+		(!actionName.toLowerCase().endsWith('sessionsettings') &&
+			!actionName.toLowerCase().endsWith('refreshtoken') &&
+			!actionName.toLowerCase().endsWith('gettoken') &&
+			!location.pathname.toLowerCase().startsWith('/login'))
+	) {
+		// clearInterval(expireTmr);
+		startSessionExpireCountdown();
+	}
 
-    if (!silent) {
-        fullPageLoader();
-    }
-    let run = await fetch(actionName, config);
-    if (!run.ok) {
-        if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
-            console.error('Server did not return application/json object');
-            fullPageLoader(false);
-            return;
-        }
+	if (!silent) {
+		fullPageLoader();
+	}
+	let run = await fetch(actionName, config);
+	if (!run.ok) {
+		if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
+			console.error('Server did not return application/json object');
+			fullPageLoader(false);
+			return;
+		}
 
-        let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
-        if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
-            let rt = await refreshToken();
-            if (rt) {
-                storage.set('sid', rt);
-                storage.setCookie('sid', rt, 1);
-                storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
-                window['sid'] = rt;
-                // update config with new sid
-                if (config && config.headers) {
-                    config.headers.sid = rt;
-                } else {
-                    config = { headers: { sid: rt } };
-                }
-                // rerun initial fetch with new sid
-                run = await runFetch(actionName, config, silent);
-            }
-        } else if (error) {
-            sessionErrorsHandler(error);
-        }
-    }
-    if (!silent) {
-        fullPageLoader(false);
-    }
-    return run;
+		let error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
+		if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
+			let rt = await refreshToken();
+			if (rt) {
+				storage.set('sid', rt);
+				storage.setCookie('sid', rt, 1);
+				storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
+				window['sid'] = rt;
+				// update config with new sid
+				if (config && config.headers) {
+					config.headers.sid = rt;
+				} else {
+					config = { headers: { sid: rt } };
+				}
+				// rerun initial fetch with new sid
+				run = await runFetch(actionName, config, silent);
+			}
+		} else if (error) {
+			sessionErrorsHandler(error);
+		}
+	}
+	if (!silent) {
+		fullPageLoader(false);
+	}
+	return run;
 };
 
 const sessionErrorsHandler = (error) => {
-    if (!error) return;
+	if (!error) return;
 
-    if (error.Message) {
-        if (error.Message.toLowerCase() == 'session expired') {
-            redirectToLogin();
-        } else if (error.Message.toLowerCase() == 'account kyc block') {
-            redirectToLogin();
-        } else if (error.Message.toLowerCase() == "not allowed") {
-            modal.modalType = '';
-            modal.modalOpen = true;
-            modal.modalTitle = "Missing Permissions";
-            modal.modalText = "Your user is missing permissions to view this page. Please check with your account manager or contact our support team.";
-            modal.modalProps = { kind: "full", actionText: "Contact Support", icon: "animated-error", allowTopClose: false }
-            modal.modalOnSubmit = () => location.replace("/helpdesk")
-            modal.modalOnClose = () => location.replace("/wallets") 
-            modal.create();
-        }
-    } else {
-        if (error.errors && error.errors.length > 0) {
-            modal.modalType = 'Error';
-            modal.modalOpen = true;
-            modal.modalData = error;
-            modal.create();
-        } else if (error && error[0] && error[0].ID == 'abort') {
-            modal.modalType = 'Error';
-            modal.modalOpen = true;
-            modal.modalData = error;
-            modal.create();
-        } else if (error && error[0] && error[0].ID == 'critical') {
-            modal.modalType = 'Error';
-            modal.modalOpen = true;
-            modal.modalData = error;
-            modal.create();
-        }
-    }
+	if (error.Message) {
+		if (error.Message.toLowerCase() == 'session expired') {
+			redirectToLogin();
+		} else if (error.Message.toLowerCase() == 'account kyc block') {
+			redirectToLogin();
+		} else if (error.Message.toLowerCase() == 'not allowed') {
+			modal.modalType = '';
+			modal.modalOpen = true;
+			modal.modalTitle = 'Missing Permissions';
+			modal.modalText = 'Your user is missing permissions to view this page. Please check with your account manager or contact our support team.';
+			modal.modalProps = { kind: 'full', actionText: 'Contact Support', icon: 'animated-error', allowTopClose: false };
+			modal.modalOnSubmit = () => location.replace('/helpdesk');
+			modal.modalOnClose = () => location.replace('/wallets');
+			modal.create();
+		}
+	} else {
+		if (error.errors && error.errors.length > 0) {
+			modal.modalType = 'Error';
+			modal.modalOpen = true;
+			modal.modalData = error;
+			modal.create();
+		} else if (error && error[0] && error[0].ID == 'abort') {
+			modal.modalType = 'Error';
+			modal.modalOpen = true;
+			modal.modalData = error;
+			modal.create();
+		} else if (error && error[0] && error[0].ID == 'critical') {
+			modal.modalType = 'Error';
+			modal.modalOpen = true;
+			modal.modalData = error;
+			modal.create();
+		}
+	}
 };
 
 const redirectToLogin = () => {
-    if (!location.pathname.toLowerCase().startsWith('/login')) {
-        location.replace('/login');
-    }
+	if (!location.pathname.toLowerCase().startsWith('/login')) {
+		location.replace('/login');
+	}
 };
 
 function compareObjects(newArray, initialArray) {
-    /* Public Enum eStatus
+	/* Public Enum eStatus
         Invalid = 0
         Existing = 1
         NewAdded = 2
         Updated = 3
         Deleted = 4
     End Enum*/
-    let a = initialArray;
-    let b = newArray;
-    let isDictionary = initialArray.constructor == Object ? true : false;
-    if (isDictionary) {
-        a = Object.entries(initialArray);
-        b = Object.entries(newArray);
-    }
-    for (let i in a) {
-        if (a[i][1] != null && typeof a[i][1] == 'object') {
-            findObjectByType(a[i][1], b[i][1]);
-        } else if (a[i][1] != null && typeof a[i][1] != 'object') {
-            if (newArray['status'] == undefined) break;
-            if (b[i] != undefined && b[i][1] != undefined) {
-                if (a[i][1] !== b[i][1] || a.length != b.length) {
-                    if (newArray['status'] != 4 && newArray['status'] != 2) {
-                        // not deleted and not new
-                        newArray['status'] = 3;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    return newArray;
+	let a = initialArray;
+	let b = newArray;
+	let isDictionary = initialArray.constructor == Object ? true : false;
+	if (isDictionary) {
+		a = Object.entries(initialArray);
+		b = Object.entries(newArray);
+	}
+	for (let i in a) {
+		if (a[i][1] != null && typeof a[i][1] == 'object') {
+			findObjectByType(a[i][1], b[i][1]);
+		} else if (a[i][1] != null && typeof a[i][1] != 'object') {
+			if (newArray['status'] == undefined) break;
+			if (b[i] != undefined && b[i][1] != undefined) {
+				if (a[i][1] !== b[i][1] || a.length != b.length) {
+					if (newArray['status'] != 4 && newArray['status'] != 2) {
+						// not deleted and not new
+						newArray['status'] = 3;
+						break;
+					}
+				}
+			}
+		}
+	}
+	return newArray;
 }
 function findObjectByType(obj, newObj) {
-    if (obj == null) return;
-    let a = Object.entries(obj);
-    let b = newObj != undefined ? Object.entries(newObj) : [];
-    for (let i in a) {
-        if (a[i][1] != null && typeof a[i][1] == 'object') {
-            findObjectByType(a[i][1], b[i][1]);
-        } else if (a[i][1] != null && typeof a[i][1] != 'object') {
-            if (obj['status'] == undefined) break;
-            if (b[i] != undefined && b[i][1] != undefined) {
-                if (a[i][1] !== b[i][1] || a.length != b.length) {
-                    if (newObj['status'] != 4 && newObj['status'] != 2) {
-                        // not deleted and not new
-                        newObj['status'] = 3;
-                        break;
-                    }
-                }
-            }
-        }
-    }
+	if (obj == null) return;
+	let a = Object.entries(obj);
+	let b = newObj != undefined ? Object.entries(newObj) : [];
+	for (let i in a) {
+		if (a[i][1] != null && typeof a[i][1] == 'object') {
+			findObjectByType(a[i][1], b[i][1]);
+		} else if (a[i][1] != null && typeof a[i][1] != 'object') {
+			if (obj['status'] == undefined) break;
+			if (b[i] != undefined && b[i][1] != undefined) {
+				if (a[i][1] !== b[i][1] || a.length != b.length) {
+					if (newObj['status'] != 4 && newObj['status'] != 2) {
+						// not deleted and not new
+						newObj['status'] = 3;
+						break;
+					}
+				}
+			}
+		}
+	}
 }
 function mapData(data) {
-    if (data) {
-        let params =
-            typeof data == 'string'
-                ? data
-                : Object.keys(data)
-                      .map(function (k) {
-                          return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]);
-                      })
-                      .join('&');
-        return params;
-    } else {
-        return '';
-    }
+	if (data) {
+		let params =
+			typeof data == 'string'
+				? data
+				: Object.keys(data)
+						.map(function (k) {
+							return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]);
+						})
+						.join('&');
+		return params;
+	} else {
+		return '';
+	}
 }
 
 export default new Fetch();
-
 
 /*
 Public Enum eStatus

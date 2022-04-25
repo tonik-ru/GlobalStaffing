@@ -27,6 +27,7 @@
     <Content Include="rollup.config.iconsViewer.js" />
     <Content Include="src\components\elements\DropZone.svelte" />
     <Content Include="src\components\elements\ImageGallery.svelte" />
+    <Content Include="src\components\elements\TableExtend.svelte" />
     <Content Include="src\components\elements\Tags.svelte" />
     <Content Include="src\components\IconsViewer.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\MinersDashboard.svelte" />

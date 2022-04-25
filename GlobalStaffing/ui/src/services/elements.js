@@ -40,6 +40,7 @@ import Tags from './../components/elements/Tags.svelte';
 import Dropzone from './../components/elements/Dropzone.svelte';
 
 import Table from './../components/elements/Table.svelte';
+import TableExtend from './../components/elements/TableExtend.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
 
 import Charts from './../components/elements/Charts.svelte';
@@ -98,4 +99,5 @@ export {
 	AuthCheck,
 	Dropzone,
 	ImageGallery,
+	TableExtend,
 };
