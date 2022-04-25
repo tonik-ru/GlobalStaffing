@@ -102,10 +102,10 @@ Public Class EthBase
         Try
             Debug.Print(incomingAddress & " " & coin.CoinCode)
             If coin.CoinCode.ToLower = "eth" Then
-                result = (Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.GetBalance.SendRequestAsync(incomingAddress, New BlockParameter(blockNumber)), 3).ConfigureAwait(False)).Value
+                result = (Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.GetBalance.SendRequestAsync(incomingAddress), 3).ConfigureAwait(False)).Value
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
-                result = Await Executor.ExecuteWithRetryAsync(Function() service.BalanceOfQueryAsync(incomingAddress, New BlockParameter(blockNumber)), 3).ConfigureAwait(False)
+                result = Await Executor.ExecuteWithRetryAsync(Function() service.BalanceOfQueryAsync(incomingAddress), 3).ConfigureAwait(False)
             End If
         Finally
             NodeAccessLimit.Release(1)
