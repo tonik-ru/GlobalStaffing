@@ -11,10 +11,21 @@
 	export let kind = ''; // minimal
 	export let flex = false;
 	export let compact = false;
+	export let selectable = false;
+
+	// dynamic tables
+	export let dynamicData = undefined;
+	export let dynamicHeaders = undefined;
 
 	let ref;
 	let THs = [];
 	onMount(() => {
+		if (selectable && !dynamicData) {
+			setTimeout(() => {
+				slotSelectable();
+			}, 1000); // temp change to async
+		}
+
 		collectTHs();
 	});
 
@@ -88,6 +99,17 @@
 	const clearSearch = () => {
 		searchString = '';
 		searchTable();
+	};
+
+	const slotSelectable = () => {
+		if (!ref) return;
+		let el_Head = ref.querySelector('.g-h');
+		let el_Rows = ref.querySelectorAll('.g-r');
+		let checkbox = "<input type='checkbox' />";
+		el_Head.insertAdjacentHTML('afterbegin', '<div class="g-c w1">' + checkbox + '</div>');
+		for (let row of el_Rows) {
+			row.innerHTML = '<div class="g-c w1 align-vm">' + checkbox + '</div>' + row.innerHTML;
+		}
 	};
 </script>
 

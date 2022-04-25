@@ -76,7 +76,7 @@
 			<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
 		</div>
 	</span>
-	<DataGrid kind="minimal" compact={compactView}>
+	<DataGrid kind="minimal" compact={compactView} selectable>
 		<div class="g-h">
 			<div class="g-c w25">Name</div>
 			<div class="g-c w5 nowrap">Output TH/s</div>
