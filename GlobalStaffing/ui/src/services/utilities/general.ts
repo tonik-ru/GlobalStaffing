@@ -306,7 +306,7 @@ export class sortTable {
 		// rows = rows.slice(1);
 
 		let qs = `td:nth-child(${column})`;
-		rows.sort((r1, r2) => {
+		rows.sort((r1:any, r2:any) => {
 			let t1 = r1.querySelector(qs);
 			let t2 = r2.querySelector(qs);
 			if (desc) {
