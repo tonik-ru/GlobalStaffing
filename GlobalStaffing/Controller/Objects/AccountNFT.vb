@@ -4,7 +4,8 @@ Public Class AccountNFT
     Public Property assets As List(Of AccountNFTAsset)
     Public Property name As String
     Public Property nftType As Models.eNftContractType
-    Public Property ownershipPercent As Integer
+    Public Property owners As List(Of NFTOwner)
+    Public Property ownerName As String
     Public Property id As Integer
     Public Property location As String
 
@@ -16,12 +17,11 @@ Public Class AccountNFT
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public harvestList As List(Of NFTHarvestData)
 
 
-    Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String)
+    Public Sub New(R As DataRow, FiatCode As String)
         id = R("id")
         name = R("name").ToString
         location = R("locationName").ToString
         nftType = Models.eNftContractType.WattumMiningMachine
-        ownershipPercent = Ownership
         coinCode = "BTC"
 
         assets = R.GetChildRows("details").Select(Function(x)
@@ -83,6 +83,15 @@ Public Class AccountNFT
         If pendingBalance > 0 AndAlso nftType = Models.eNftContractType.WattumMiningMachine Then
             pendingBalanceFiat = CoinRates.ConvertAmountAsync("BTC", FiatCode, pendingBalance).GetAwaiter.GetResult
         End If
+    End Sub
+    Public Sub New(R As DataRow, Owners As List(Of DataRow))
+        Me.New(R, Owners(0)("fiatCode").ToString)
+        Me.owners = Owners.Select(Function(x) New NFTOwner With {.customerID = x("customerID"), .ownershipPercent = x("ownership"), .name = x("Name")}).ToList
+    End Sub
+    Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String, CustomerName As String)
+        Me.New(R, FiatCode)
+        owners = New List(Of NFTOwner)
+        owners.Add(New NFTOwner With {.ownershipPercent = Ownership})
     End Sub
 End Class
 

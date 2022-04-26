@@ -79,9 +79,12 @@ Public Class Invoice
         Dim html As String = ""
 
         Dim profileR As DataRow = R.GetParentRow("Profiles")
-        Dim profileAddR As DataRow = profileR.GetParentRow(If(Common.ConvertBoolean(R("hasPublicInvoice")), "AddressesPu", "AddressesPr"))
+        Dim profileAddR As DataRow = Nothing
         Dim customerR As DataRow = R.GetParentRow("Customers")
 
+        If profileR IsNot Nothing Then
+            profileAddR = profileR.GetParentRow(If(Common.ConvertBoolean(R("hasPublicInvoice")), "AddressesPu", "AddressesPr"))
+        End If
 
         Me.exchangeFee = R("exchangeFee")
         Me.networkFee = R("networkFee")
@@ -110,7 +113,7 @@ Public Class Invoice
         ItemRaw = IO.File.ReadAllText(WebFolder & "\invoicePDFitemtemplate.html")
 
         Dim billerAddress As String = ""
-        If profileAddR("address1").ToString <> "" Then
+        If profileAddR IsNot Nothing AndAlso profileAddR("address1").ToString <> "" Then
             billerAddress = profileAddR("address1").ToString & " " & profileAddR("address2").ToString
             If profileAddR("city").ToString <> "" Then
                 billerAddress &= "<br/>" & profileAddR("city").ToString
@@ -122,7 +125,7 @@ Public Class Invoice
                 billerAddress &= "<br/>" & profileAddR("country").ToString
             End If
         End If
-        If profileAddR("emailAddress").ToString <> "" Then
+        If profileAddR IsNot Nothing AndAlso profileAddR("emailAddress").ToString <> "" Then
             If billerAddress <> "" Then
                 billerAddress &= "<br/>" & profileAddR("emailAddress").ToString
             Else
@@ -165,9 +168,12 @@ Public Class Invoice
         End If
 
 
+        Dim company = ""
+        If profileAddR IsNot Nothing Then
+            company = profileAddR("company").ToString
+        End If
 
-
-        html = InvoiceRaw.Replace("~billerName~", profileAddR("company").ToString) _
+        html = InvoiceRaw.Replace("~billerName~", company) _
             .Replace("~billerAddress~", billerAddress) _
             .Replace("~invoiceNum~", R("id").ToString) _
             .Replace("~invoiceDate~", CDate(R("invoiceDate")).ToShortDateString) _

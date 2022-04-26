@@ -1,6 +1,7 @@
 ﻿Public Class GetNFTAssetInput
     Public Property searchID As String
     Public Property refresh As Boolean
+    Public Property noCache As Boolean
 
     Public Property searchType As eSearchType
     Public Property searchPhrase As String
@@ -31,6 +32,7 @@
             If(brands Is Nothing, "", Join(brands.ToArray, ",")) & "~" &
             If(models Is Nothing, "", Join(models.ToArray, ",")) & "~" &
             If(client Is Nothing, "", Join(client.Cast(Of String).ToArray, ",")) & "~" &
+            If(assets Is Nothing, "", Join(assets.Cast(Of String).ToArray, ",")) & "~" &
             If(activeStatus Is Nothing, "", Join(activeStatus.Cast(Of String).ToArray, ",")) & "~" &
             lockState & "~" &
             includeStats

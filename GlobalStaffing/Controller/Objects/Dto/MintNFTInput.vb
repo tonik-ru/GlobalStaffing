@@ -14,6 +14,7 @@ Public Class NFTOwner
     Public Property emailAddress As String
     Public Property customerID As Integer
     Public Property ownershipPercent As Integer
+    Public Property name As String
 End Class
 Public Class NFTAsset
     Public Property SerialNumber As String

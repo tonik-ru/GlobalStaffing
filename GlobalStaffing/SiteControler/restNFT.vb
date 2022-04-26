@@ -557,9 +557,11 @@ Public Class restNFT
         End If
 
         If req.searchID <> "" Then
-            basket = SessionBasket.SessionData(req.searchID)
-            If req.refresh OrElse basket.reqCode <> req.CompareCode Then
-                basket = Nothing
+            If req.refresh = False Then
+                basket = SessionBasket.SessionData(req.searchID)
+                If basket.reqCode <> req.CompareCode Then
+                    basket = Nothing
+                End If
             End If
         End If
         If basket Is Nothing Then
@@ -567,7 +569,9 @@ Public Class restNFT
             DS = SessionBasket.LoadNFTs(0, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0, req.includeStats, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.client, req.assets, req.activeStatus, req.lockState)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
-            SessionBasket.SessionData(output.searchID) = basket
+            If req.noCache = False Then
+                SessionBasket.SessionData(output.searchID) = basket
+            End If
         Else
             DS = basket.DS
             If req.sortColumn <> basket.sortColumn Then
@@ -576,8 +580,7 @@ Public Class restNFT
         End If
 
         Dim nfts = DS.Tables("nft").Select().Select(Function(x)
-                                                        Dim rowC As DataRow = DS.Tables("customer").Select("nftID=" & x("id"))(0)
-                                                        Return New AccountNFT(x, rowC("ownership"), rowC("fiatCode"))
+                                                        Return New AccountNFT(x, DS.Tables("customer").Select("nftID=" & x("id")).ToList)
                                                     End Function).ToList
 
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList

@@ -8,8 +8,8 @@ Public Class QbTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
         Try
-            Await ProcessOutgoingOrders()
-            Await ProcessIncomingOrders()
+            Await ProcessOutgoingOrders().ConfigureAwait(False)
+            Await ProcessIncomingOrders().ConfigureAwait(False)
         Catch ex As Exception
             Logger.Log("QbTransactionHandler.RunAsync CustomerID: " & CustomerID, ex)
         Finally
@@ -222,7 +222,7 @@ Public Class QbTransactionHandler
     Private Async Function ProcessIncomingOrders() As Task
         SubTask.Enter("ProcessIncomingOrders")
         Try
-            Await ImportInvoices()
+            Await ImportInvoices().ConfigureAwait(False)
             'CheckInvoicePayment
         Catch ex As Exception
             Logger.Log("QbTransactionHandler.ProcessIncomingOrders CustomerID: " & CustomerID, ex)
@@ -250,7 +250,7 @@ Public Class QbTransactionHandler
                             Dim qboInvoiceId As Integer = 0
                             If Not Integer.TryParse(invoice.Id, qboInvoiceId) Then Throw New Exception($"Can't parse Qb InvoiceId: [{invoice.Id}]. CustomerID: [{CustomerID}]")
 
-                            Dim importedOrderDt = Await GetQboOrder(CustomerID, qboInvoiceId)
+                            Dim importedOrderDt = Await GetQboOrder(CustomerID, qboInvoiceId).ConfigureAwait(False)
                             If importedOrderDt.Rows.Count > 0 Then
                                 ' Check if no errors And Update Note
                                 If Not String.IsNullOrEmpty(importedOrderDt.Rows(0).Field(Of String)("accountingError")) Then

@@ -694,7 +694,7 @@ Public Class SessionBasket
                 End Try
             End If
 
-            Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, DS.Tables("customer").Rows(0)("ownership"), CurrentVisitor.ActiveCustomer.fiatCode)).ToList
+            Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, DS.Tables("customer").Rows(0)("ownership"), CurrentVisitor.ActiveCustomer.fiatCode, "")).ToList
         End Get
         Set(value As List(Of AccountNFT))
             If value Is Nothing Then
@@ -785,7 +785,7 @@ Public Class SessionBasket
         End Get
         Set(value As List(Of AccountNFTAssetTagCategory))
             If value Is Nothing Then
-                Dim key As String = "nfttags"
+                Dim key As String = "nfttags" & CurrentVisitor.ActiveCustomer.ID
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
                 cache.Remove(key)
             End If

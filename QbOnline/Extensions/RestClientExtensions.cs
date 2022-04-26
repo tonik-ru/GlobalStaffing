@@ -8,12 +8,26 @@ namespace QbOnline.Extensions
     {
         public static IRestResponse ExecuteAndVerify(this IRestClient client, IRestRequest request)
         {
-            var response = client.Execute(request);
+            IRestResponse response = null;
+            try
+            {
+                response = client.Execute(request);
+            }
+            catch (System.Net.WebException e) 
+            {
+                var sr = new System.IO.StreamReader(e.Response.GetResponseStream());
+                var inner = sr.ReadToEnd();
+
+                throw new Exception(e.Message + " - " + inner);
+            }
+
             if (response.Content.IsEmpty() ||
                 (response.StatusCode != HttpStatusCode.OK && response.StatusCode != HttpStatusCode.Created))
             {
-                //throw new UnexpectedResponseException(response.Content);
-                throw new Exception(response.Content);
+                if (String.IsNullOrEmpty (response.ErrorMessage))
+                    throw new Exception(response.Content);
+                else
+                    throw new Exception(response.ErrorMessage);
             }
             return response;
         }

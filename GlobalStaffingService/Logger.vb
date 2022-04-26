@@ -99,9 +99,15 @@
         Dim sendEmail As String = False
 
         Try
-            'chat "id": -722276097, "title" "BBA Alerts",
-            Dim Bot = New Telegram.Bot.TelegramBotClient("5376639834:AAFcFz1J1P9Xltg-aXt1_d_ETnKCyNVTMJ0") 't.me/BbbaAlertsBot
-            Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-722276097), message).ConfigureAwait(False)
+            If message.Contains("SqlError") Then
+                Dim Bot = New Telegram.Bot.TelegramBotClient("5355323607:AAFY1TBJIyNCfoN2n1UXJ8eB0T2q7Erpvqk") 't.me/BbaAlertsSqlBot
+                'chat "id":-708102622, "title" "BBA Alerts SQL",
+                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-708102622), message).ConfigureAwait(False)
+            Else
+                Dim Bot = New Telegram.Bot.TelegramBotClient("5376639834:AAFcFz1J1P9Xltg-aXt1_d_ETnKCyNVTMJ0") 't.me/BbbaAlertsBot
+                'chat "id": -722276097, "title" "BBA Alerts",
+                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-722276097), message).ConfigureAwait(False)
+            End If
 
         Catch ex As Exception
             sendEmail = True
