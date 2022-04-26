@@ -16,6 +16,7 @@
 	// dynamic tables
 	export let dynamicData = undefined;
 	export let dynamicHeaders = undefined;
+	export let dynamicRows = undefined;
 
 	let ref;
 	let THs = [];
@@ -144,7 +145,32 @@
 		</div>
 	{/if}
 	<div class="dataGrid {componentClass}" class:flex>
-		<slot />
+		{#if dynamicData}
+			{#if dynamicHeaders}
+				<div class="g-h">
+					{#each dynamicHeaders as header}
+						{#if header.toLowerCase() == 'action'}
+							<div class="g-c action" />
+						{:else}
+							<div class="g-c">{header}</div>
+						{/if}
+					{/each}
+				</div>
+			{/if}
+			<!-- Data processing here -->
+			{#each dynamicData as data}
+				<div class="g-r flex-wrap">
+					{#if typeof data == 'object' && dynamicRows.length}
+						<!-- We Will not Show all Columns of a Object, that's why dynamicRows Array -->
+						{#each dynamicRows as name}
+							<div class="g-c">{data[name]}</div>
+						{/each}
+					{/if}
+				</div>
+			{/each}
+		{:else}
+			<slot />
+		{/if}
 	</div>
 </div>
 
