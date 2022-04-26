@@ -85,9 +85,9 @@
 			{ text: '', component: 'CheckboxBasic', class: 'w2' },
 			{ text: '', class: 'w1' },
 			{ text: 'Name', class: 'w25' },
-			{ text: 'Output TH/s', class: 'w5 nowrap' },
+			{ text: 'Output', class: 'w5 nowrap text-center' },
 			{ text: 'Address', class: '' },
-			{ text: 'IP/MAC', class: 'w25' },
+			{ text: 'IP/MAC', class: 'w5' },
 			{ text: 'Internal', class: 'w20' },
 			{ text: 'Current TH/s / Avg', class: 'w10 nowrap' },
 			!compactView ? { text: '', class: '' } : null,
@@ -101,7 +101,7 @@
 				<div class="g-c align-vm">
 					<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[i].checked} size={18} />
 				</div>
-				<div class="g-c align-vm">
+				<div class="g-c align-vm" data-tip={miner.lock.LockBy ? 'Locked by: ' + miner.lock.LockBy : undefined}>
 					<SvgIcon className={miner.lock.LockBy ? 'text-danger' : 'text-muted-light'} icon={miner.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
 				</div>
 				<div class="g-c align-vm">
@@ -111,7 +111,7 @@
 						<span class="dn-i">{tag.tag}</span>
 					{/each}
 				</div>
-				<div class="g-c align-vm fs90">{miner.OutputTH}</div>
+				<div class="g-c align-vm fs90 text-center">{miner.OutputTH} TH/s</div>
 				<div class="g-c align-vm fs90">{miner.address}</div>
 				<div class="g-c align-vm fs90">
 					<span>{miner.ipAddress}</span>
