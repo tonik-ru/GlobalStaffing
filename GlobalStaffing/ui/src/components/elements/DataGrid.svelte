@@ -15,8 +15,17 @@
 
 	// dynamic tables
 	export let dynamicData = undefined;
-	export let dynamicHeaders = undefined;
-	export let dynamicRows = undefined;
+	interface header {
+		text: string;
+		class?: string;
+	}
+	interface column {
+		key: string;
+		component?: any;
+		class?: string;
+	}
+	export let dynamicHeaders: Array<header> = [];
+	export let dynamicColumns: Array<column> = []; // must match desired key names from data object to create columns of the grid
 
 	let ref;
 	let THs = [];
@@ -149,10 +158,10 @@
 			{#if dynamicHeaders}
 				<div class="g-h">
 					{#each dynamicHeaders as header}
-						{#if header.toLowerCase() == 'action'}
-							<div class="g-c action" />
+						{#if header.text.toLowerCase() == 'action'}
+							<div class="g-c action {header.class ? header.class : ''}" />
 						{:else}
-							<div class="g-c">{header}</div>
+							<div class="g-c {header.class ? header.class : ''}">{header}</div>
 						{/if}
 					{/each}
 				</div>
@@ -160,10 +169,16 @@
 			<!-- Data processing here -->
 			{#each dynamicData as data}
 				<div class="g-r flex-wrap">
-					{#if typeof data == 'object' && dynamicRows.length}
+					{#if typeof data == 'object' && dynamicColumns.length}
 						<!-- We Will not Show all Columns of a Object, that's why dynamicRows Array -->
-						{#each dynamicRows as name}
-							<div class="g-c">{data[name]}</div>
+						{#each dynamicColumns as column}
+							<div class="g-c {column.class ? column.class : ''}">
+								{#if column.component}
+									<!-- <slot/> -->
+								{:else}
+									{data[column.key]}
+								{/if}
+							</div>
 						{/each}
 					{/if}
 				</div>
