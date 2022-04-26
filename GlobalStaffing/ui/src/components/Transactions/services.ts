@@ -369,4 +369,80 @@ export class Transactions {
             fullPageLoader(false);
         }
     };
+
+    refreshTransactions = async () => {
+        const table = document.querySelector("#transactionsView");
+        if (table) {
+            let rowIDs = [];
+            table.querySelectorAll("tr[data-id]").forEach(function (tr) {
+                rowIDs.push(tr.getAttribute("data-id"));
+            });
+            if (rowIDs.length > 0) {
+                fullPageLoader();
+                const response = await fetch.POSTJSON(`transactionsTransactionState?ids=${rowIDs.join(",")}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const array = [];
+                    for (const [key, value] of Object.entries(data)) {
+                        array.push([`${key}`, `${value}`]);
+                    }
+                    if (array.length > 0) {
+                        let loadLine = document.querySelector<HTMLElement>(".progress-line");
+                        loadLine.style.display = "flex";
+                        for (let i = 0; i < array.length; i++) {
+                            const tid = array[i].ID || "";
+                            const tv1 = array[i].Value || "";
+                            const tv2 = array[i].Value2 || "";
+                            if (tid != "") {
+                                let trow = table.querySelector("tr[data-id='" + tid + "']");
+                                if (trow) {
+                                    let tstat = trow.querySelector(".tStatus");
+                                    if (tstat) {
+                                        // TODO - webapp.js
+                                        // tstat.innerHTML = hClean(tv2);
+                                    }
+                                }
+                            }
+                        }
+                        setTimeout(function () {
+                            loadLine.style.display = "none";
+                        }, 2000);
+                    }
+                    setTimeout(function () {
+                        this.refreshTransactions();
+                    }, 30000);
+                }
+                fullPageLoader(false);
+            }
+        }
+    };
+
+    popupSaveInvoice = async () => {
+        const form = document.forms['frmEdit'];
+
+        if (form) {
+            fullPageLoader();
+            const params = serializeFormJSON(form);
+            const query = Object.keys(params)
+                .map(key => `${key}=${params[key]}`)
+                .join('&');
+            const response = await fetch.POSTJSON(`transactionsSaveInvoice?${query}`);
+            if (response.ok) {
+                const cRow = document.querySelector(".gridRow.editing");
+                if (cRow) {
+                    cRow.scrollIntoView({ behavior: 'smooth' });
+                    cRow.classList.add("invoiceEditing");
+                }
+                setTimeout(function () {
+                    // TODO - webapp.js
+                    // flashRow(cRow); 
+                }, 500);
+                setTimeout(function () {
+                    cRow.classList.remove("invoiceEditing");
+                }, 2500);
+            }
+            fullPageLoader(false);
+        }
+        return false;
+    }
 }
