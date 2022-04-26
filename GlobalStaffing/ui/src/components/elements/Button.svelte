@@ -18,6 +18,7 @@
 	export let icon: string = '';
 	export let iconAlign: string = 'left';
 	export let iconSize: string | number = 'sm';
+	export let iconSizeH: number = undefined;
 	export let iconOnly = undefined;
 	export let iconClass: string = '';
 	export let coinCode: string = '';
@@ -205,11 +206,25 @@
 	on:click|preventDefault={clipboard != '' ? () => handleClipboard() : undefined}
 	{...$$restProps}>
 	{#if (icon != '' || coinCode != '') && (iconAlign == 'left' || iconAlign == 'center' || iconOnly != undefined)}
-		<SvgIcon {icon} size={iconSize} {coinCode} {showCoinCode} {iconAlign} className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
+		<SvgIcon
+			{icon}
+			size={iconSize}
+			sizeH={iconSizeH || undefined}
+			{coinCode}
+			{showCoinCode}
+			{iconAlign}
+			className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
 	{/if}
 	{#if icon == '' || ((icon != '' || coinCode != '') && iconOnly == undefined)}{text}{/if}
 	{#if (icon != '' || coinCode != '') && iconAlign == 'right'}
-		<SvgIcon {icon} size={iconSize} {coinCode} {showCoinCode} {iconAlign} className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
+		<SvgIcon
+			{icon}
+			size={iconSize}
+			sizeH={iconSizeH || undefined}
+			{coinCode}
+			{showCoinCode}
+			{iconAlign}
+			className="{iconSize != 'sm' ? '' : 'button-' + size}{text == '' ? ' iconOnly' : ''} {iconClass}" />
 	{/if}
 	<slot />
 </button>

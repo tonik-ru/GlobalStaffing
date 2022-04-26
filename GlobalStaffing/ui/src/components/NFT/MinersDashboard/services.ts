@@ -191,7 +191,7 @@ export class Miners {
 
     updateTag = async tag => {
         if (!tag) return;
-        if (this.loadedTags.length > 0 && this.loadedTags.filter(t => t.Value === tag.Value).length > 0) return;
+        // if (this.loadedTags.length > 0 && this.loadedTags.filter(t => t.Value === tag.Value).length > 0) return;
 
         let updateTag = {...tag, status: 3};
         const tags = await fetch.POSTJSON("saveNFTAssetTag", updateTag);

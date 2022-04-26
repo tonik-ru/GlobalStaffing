@@ -77,7 +77,7 @@
 			<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
 		</div>
 	</span>
-	<ColorSelector />
+
 	<DataGrid
 		kind="minimal"
 		compact={compactView}
@@ -210,9 +210,12 @@
 
 		<div class="d-flex flex-column gap-1">
 			{#each $MinersInterface.miners.tags[0].Tags as tag}
-				<div class="d-flex flex-row gap-1">
+				<div class="d-flex flex-row gap-1 align-items-center">
+					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.tag} size="sm" className="flex-1" onKeyPress={() => handleTagUpdate(tag)} />
-					<Button icon="trash-o" size="sm" kind="default" className="btn-w1" iconClass="text-danger" onClick={() => core.deleteTag(tag)} />
+					<span class="c-p p-2" on:click={() => core.deleteTag(tag)}>
+						<SvgIcon icon="trash-o" size={18} />
+					</span>
 					<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
 				</div>
 			{/each}

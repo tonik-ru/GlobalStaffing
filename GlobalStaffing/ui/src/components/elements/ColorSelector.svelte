@@ -6,10 +6,13 @@
 
 -->
 <script lang="ts">
+	import { createEventDispatcher } from 'svelte';
 	import { SvgIcon } from '../../services/elements';
 	export let className: string = '';
 	export let size: number = 20;
 	export let selectedColor: string = '';
+
+	const dispatch = createEventDispatcher();
 
 	let open = false;
 	let colors = [
@@ -36,6 +39,8 @@
 	const selectColor = (color) => {
 		selectedColor = color;
 		open = false;
+
+		dispatch('select');
 	};
 </script>
 
