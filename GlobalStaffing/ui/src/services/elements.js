@@ -52,6 +52,7 @@ import ImageGallery from './../components/elements/ImageGallery.svelte';
 import Device from './../components/helpers/Device.svelte';
 
 import AuthCheck from './../components/modals/AuthCheck.svelte';
+import ColorSelector from './../components/elements/ColorSelector.svelte';
 
 export {
 	Action,
@@ -102,4 +103,5 @@ export {
 	Dropzone,
 	ImageGallery,
 	TableExtend,
+	ColorSelector,
 };
