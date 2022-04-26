@@ -111,7 +111,7 @@ export function arraysEqual(a, b) {
 let hcTmr;
 interface hcOptions {
 	disabled?: boolean;
-	setMaxWidth?: boolean;
+    setMaxWidth?: boolean;
 }
 export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false }) => {
 	node.onmouseover = (event) => {
@@ -129,7 +129,7 @@ export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: f
 					let el: any = node.children[i];
 					el.style.maxWidth = el.clientWidth + 'px';
 				}
-			}
+            }
 			node.classList.add('hover');
 		}, 0);
 	};

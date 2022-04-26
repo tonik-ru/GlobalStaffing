@@ -98,10 +98,10 @@
 		on:uncheck={() => core.checkAllRows(false)}>
 		{#each $MinersInterface.miners.data.assets as miner, i}
 			<div class="g-r flex-wrap" use:hoverClass>
-				<div class="g-c align-vm">
+				<div class="g-c hc_ignore align-vm">
 					<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[i].checked} size={18} />
 				</div>
-				<div class="g-c align-vm" data-tip={miner.lock.LockBy ? 'Locked by: ' + miner.lock.LockBy : undefined}>
+				<div class="g-c hc_ignore align-vm" data-tip={miner.lock.LockBy ? 'Locked by: ' + miner.lock.LockBy : undefined}>
 					<SvgIcon className={miner.lock.LockBy ? 'text-danger' : 'text-muted-light'} icon={miner.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
 				</div>
 				<div class="g-c align-vm">
@@ -111,7 +111,7 @@
 						<span class="dn-i">{tag.tag}</span>
 					{/each}
 				</div>
-				<div class="g-c align-vm fs90 text-center">{miner.OutputTH} TH/s</div>
+				<div class="g-c align-vm fs90 text-center nowrap">{miner.OutputTH} TH/s</div>
 				<div class="g-c align-vm fs90">{miner.address}</div>
 				<div class="g-c align-vm fs90">
 					<span>{miner.ipAddress}</span>
