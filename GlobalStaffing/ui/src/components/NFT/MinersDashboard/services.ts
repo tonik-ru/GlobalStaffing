@@ -11,21 +11,20 @@ const modal = new ModalCreate;
 
 const MinersMethods = {
     ui: {
+        checkedRows: []
     },
     miners: {
         data: {
-            assets  : [],
-            nfts    : []
+            assets: [],
+            nfts: []
         },
-        edit    : {
+        edit: {
             edit: false,
             editTags: false,
             data: undefined,
             newImages: []
         },
-        tags        : []
-    },
-    objects: {
+        tags: []
     },
     search: {
         categories: [
@@ -72,8 +71,10 @@ export class Miners {
         if (response.ok) {
             let res = await response.json();
             _MinersInterface.search.apiParameters.searchID = res.searchID;
+            _MinersInterface.ui.checkedRows = res.assets.map( item => Object.assign({id: item["id"], checked: false}));
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
+                {object:"ui", key:"checkedRows", value : _MinersInterface.ui.checkedRows},
                 {object: "miners", key:"data", value: res},
                 {object: "search", key: "apiParameters", value: _MinersInterface.search.apiParameters}
             ];
@@ -198,5 +199,15 @@ export class Miners {
             await this.loadTags();
     }
 
+    checkAllRows = checked => {
+        const _MinersInterface = get(MinersInterface);
+        let checkboxes: any = _MinersInterface.ui.checkedRows;
+        let newArray = checkboxes.map(item => Object.assign({ id: item["id"], checked: checked }));
+        updateStore.store = MinersInterface
+        updateStore.object = "ui"
+        updateStore.key = "checkedRows"
+        updateStore.value = newArray
+        updateStore.update();
+    }
    
 }

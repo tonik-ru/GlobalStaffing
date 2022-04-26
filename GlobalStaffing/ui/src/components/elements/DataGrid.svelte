@@ -1,6 +1,7 @@
 ﻿<script lang="ts">
-	import { onMount } from 'svelte';
-	import { Table, Device, SvgIcon, Dropdown } from './../../services/elements';
+	import { onMount, createEventDispatcher } from 'svelte';
+	import Header from '../Header/Header.svelte';
+	import { Table, Device, SvgIcon, Dropdown, CheckboxBasic } from './../../services/elements';
 	import { device } from './../../services/utilities/general';
 
 	let randomN = Math.floor(Math.random() * 10000);
@@ -13,10 +14,13 @@
 	export let compact = false;
 	export let selectable = false;
 
+	export let headerCheckboxChecked = false;
+
 	// dynamic tables
 	export let dynamicData = undefined;
 	interface header {
 		text: string;
+		component?: any;
 		class?: string;
 	}
 	interface column {
@@ -27,8 +31,11 @@
 	export let dynamicHeaders: Array<header> = [];
 	export let dynamicColumns: Array<column> = []; // must match desired key names from data object to create columns of the grid
 
+	const dispatch = createEventDispatcher();
+
 	let ref;
 	let THs = [];
+
 	onMount(() => {
 		if (selectable && !dynamicData) {
 			setTimeout(() => {
@@ -121,6 +128,15 @@
 			row.insertAdjacentHTML('afterbegin', '<div class="g-c hc_ignore align-vm w1">' + checkbox + '</div>');
 		}
 	};
+
+	/* header checkbox */
+	const headerCheckboxHandle = (checked) => {
+		if (checked) {
+			dispatch('check');
+		} else {
+			dispatch('uncheck');
+		}
+	};
 </script>
 
 <div
@@ -157,10 +173,17 @@
 		{#if dynamicHeaders}
 			<div class="g-h">
 				{#each dynamicHeaders as header}
-					{#if header.text.toLowerCase() == 'action'}
-						<div class="g-c action {header.class ? header.class : ''}" />
-					{:else}
-						<div class="g-c {header.class ? header.class : ''}">{header.text}</div>
+					{#if header}
+						<div class="g-c {header.text.toLowerCase() == 'action' ? 'action' : ''} {header.class ? header.class : ''}">
+							{#if header.component}
+								{#if header.component == 'CheckboxBasic'}
+									<CheckboxBasic bind:checked={headerCheckboxChecked} on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />
+								{/if}
+							{/if}
+							{#if header.text.toLowerCase() != 'action'}
+								{header.text}
+							{/if}
+						</div>
 					{/if}
 				{/each}
 			</div>

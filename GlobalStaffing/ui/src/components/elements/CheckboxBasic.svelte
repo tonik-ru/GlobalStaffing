@@ -11,11 +11,21 @@
 	export let id = 'bbCB-' + randomN;
 	export let text = '';
 	export let checked = false;
+
+	const dispatch = createEventDispatcher();
+
+	const handleSelect = () => {
+		if (checked) {
+			dispatch('check');
+		} else {
+			dispatch('uncheck');
+		}
+	};
 </script>
 
 <label {id} class="bbCB_b"
 	>{text}
-	<input type="checkbox" bind:checked />
+	<input type="checkbox" bind:checked on:change={handleSelect} />
 	<span class="checkmark" />
 </label>
 
