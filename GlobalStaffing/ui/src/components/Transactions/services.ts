@@ -201,7 +201,7 @@ export class Transactions {
 
     transStatusCancel = async (id, ticketID) => {
         fullPageLoader();
-        const response = await fetch.POSTJSON('transactionsCancelInvoiceID', {id, ticketID});
+        const response = await fetch.POSTJSON(`transactionsCancelInvoiceID?ID=${id}&ticketID=${ticketID}`);
         if (response.ok) {
             const res = await response.json();
         }
