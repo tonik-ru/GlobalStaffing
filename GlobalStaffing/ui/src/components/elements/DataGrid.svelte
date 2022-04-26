@@ -154,18 +154,18 @@
 		</div>
 	{/if}
 	<div class="dataGrid {componentClass}" class:flex>
+		{#if dynamicHeaders}
+			<div class="g-h">
+				{#each dynamicHeaders as header}
+					{#if header.text.toLowerCase() == 'action'}
+						<div class="g-c action {header.class ? header.class : ''}" />
+					{:else}
+						<div class="g-c {header.class ? header.class : ''}">{header.text}</div>
+					{/if}
+				{/each}
+			</div>
+		{/if}
 		{#if dynamicData}
-			{#if dynamicHeaders}
-				<div class="g-h">
-					{#each dynamicHeaders as header}
-						{#if header.text.toLowerCase() == 'action'}
-							<div class="g-c action {header.class ? header.class : ''}" />
-						{:else}
-							<div class="g-c {header.class ? header.class : ''}">{header.text}</div>
-						{/if}
-					{/each}
-				</div>
-			{/if}
 			<!-- Data processing here -->
 			{#each dynamicData as data}
 				<div class="g-r flex-wrap">
