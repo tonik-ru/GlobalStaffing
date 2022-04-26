@@ -444,5 +444,49 @@ export class Transactions {
             fullPageLoader(false);
         }
         return false;
-    }
+    };
+
+    saveNote = async type => {
+        const newNote = (document.getElementById("txtNote") as HTMLInputElement).value;
+        (document.getElementById("hActionValue") as HTMLInputElement).value = newNote;
+
+        const cEl = document.querySelector(".gridRow.editing");
+        if (cEl) {
+            cEl.classList.add("noteEditing");
+            // TODO - webapp.js
+            // cEl.querySelector(".tdTransNote").innerHTML = hClean(newNote);
+        }
+        const form = document.forms[0];
+        if (form) {
+            fullPageLoader();
+            const params = serializeFormJSON(form);
+            const query = Object.keys(params)
+                .map(key => `${key}=${params[key]}`)
+                .join('&');
+            const response = await fetch.POSTJSON(`transactionsSavenote?${query}`);
+            if (response.ok) {
+                if (cEl) {
+                    cEl.scrollIntoView({ behavior: 'smooth' });
+                    setTimeout(function () {
+                        // TODO - webapp.js
+                        // flashRow(cEl);
+                    }, 500);
+                    setTimeout(function () {
+                        cEl.classList.remove("noteEditing");
+                    }, 2500);
+                }
+            }
+            fullPageLoader(false);
+        }
+    };
+
+    transferStatus = async (transferID, id, el) => {
+        fullPageLoader();
+        const response = await fetch.POSTJSON(`transactionsTransferStatus?transferID=${transferID}&id=${id}`);
+        if (response.ok) {
+            const data = await response.text();
+            window.open(data);
+        }
+        fullPageLoader(false);
+    };
 }
