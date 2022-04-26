@@ -1,14 +1,15 @@
 <!--
     BBA Color Selector | Predefined Colors
-    Developer: Kawsar Ahmed
+    Developer: Kawsar Ahmed, Nejc Fleimisch Bezlaj
     Example of use:
     <ColorSelector bind:selectedColor  />
 
 -->
 <script lang="ts">
+	import { SvgIcon } from '../../services/elements';
 	export let className: string = '';
 	export let size: number = 20;
-	export let selectedColor: string = '#ec407a';
+	export let selectedColor: string = '';
 
 	let open = false;
 	let colors = [
@@ -38,9 +39,16 @@
 	};
 </script>
 
-<div on:click={() => (open = !open)} class="color m-1 br-100" style="background-color:{selectedColor}; width:{size}px; height:{size}px;" />
+<div
+	on:click={() => (open = !open)}
+	class="color m-1 br-100"
+	style="{selectedColor ? `background-color:${selectedColor};` : 'border:1px solid var(--border-color);'} width:{size}px; height:{size}px;" />
 {#if open}
 	<div class="bbCS d-flex flex-wrap">
+		<div on:click={() => selectColor('')} class="color m-1 br-100 d-flex align-items-center justify-content-center {className}" style="border:1px solid #a1a1a1; width:{size}px; height:{size}px;">
+			<SvgIcon icon="close" size={size - 10} fill="#fff" />
+		</div>
+
 		{#each colors as color}
 			<div on:click={() => selectColor(color)} class="color m-1 br-100 {className}" style="background-color:{color}; width:{size}px; height:{size}px;" />
 		{/each}
