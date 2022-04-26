@@ -305,5 +305,43 @@ export class Transactions {
         modal.modalOpen = true;
         modal.create();
         return false;
-    }
+    };
+    
+    trackDBCheckbox = checkbox => {
+        const dbFloatHdr = document.querySelector(".trans_db_floatHdr");
+        const dbCkhCntr = document.querySelector("#dbCkhCntr");
+        const dbChecked = document.querySelectorAll(".trans_db_check:checked").length;
+
+        if (dbChecked > 0) {
+            dbFloatHdr.classList.remove("d-none");
+            if (dbCkhCntr) {
+                let s = "";
+                if (dbChecked > 1) {
+                    s = "s";
+                }
+                dbCkhCntr.innerHTML = `${dbChecked} item${s} selected`;
+            }
+            window.addEventListener('scroll', this.dbBoxScrolling, false);
+        } else {
+            dbFloatHdr.classList.add("d-none");
+            window.removeEventListener('scroll', this.dbBoxScrolling, false);
+        }
+    };
+
+    dbBoxScrolling = () => {
+        const dbTblHdr = document.querySelector<HTMLElement>(".trans_resultsHead");
+        const dbFloatHdr = document.querySelector<HTMLElement>(".trans_db_floatHdr");
+        if (dbFloatHdr) {
+            // TODO
+            // const ebTopN = getElementOffset(dbTblHdr).top;
+            const ebTopN = 0;
+            if (window.pageYOffset < ebTopN) {
+                dbFloatHdr.classList.remove("floating");
+                dbFloatHdr.style.width = "";
+            } else {
+                dbFloatHdr.classList.add("floating");
+                dbFloatHdr.style.width = dbTblHdr.clientWidth + "px";
+            }
+        }
+    };
 }
