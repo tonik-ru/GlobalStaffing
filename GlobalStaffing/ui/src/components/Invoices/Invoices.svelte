@@ -115,7 +115,7 @@
 	{#if !$InvoicesInterface.states.editInvoice}
 		{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
 			<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
-			<DataGrid search dynamicRows={['id', 'totalValue']} dynamicData={$InvoicesInterface.objects.outgoingInvoices} dynamicHeaders={['ID', 'Client']}>
+			<DataGrid search>
 				<Device type="desktop,tablet">
 					<div class="g-h">
 						<div class="g-c">Invoice Date</div>
