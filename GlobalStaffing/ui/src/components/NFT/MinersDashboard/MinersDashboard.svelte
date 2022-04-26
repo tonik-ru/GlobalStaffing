@@ -82,8 +82,8 @@
 		kind="minimal"
 		compact={compactView}
 		dynamicHeaders={[
-			{ text: '', component: 'CheckboxBasic', class: 'w3' },
-			{ text: '', class: 'w3' },
+			{ text: '', component: 'CheckboxBasic', class: 'w2' },
+			{ text: '', class: 'w1' },
 			{ text: 'Name', class: 'w25' },
 			{ text: 'Output TH/s', class: 'w5 nowrap' },
 			{ text: 'Address', class: '' },
@@ -99,10 +99,10 @@
 		{#each $MinersInterface.miners.data.assets as miner, i}
 			<div class="g-r flex-wrap" use:hoverClass>
 				<div class="g-c align-vm">
-					<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[i].checked} />
+					<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[i].checked} size={18} />
 				</div>
 				<div class="g-c align-vm">
-					<SvgIcon icon="unlock-alt" size={14} />
+					<SvgIcon className={miner.lock.LockBy ? 'text-danger' : 'text-muted-light'} icon={miner.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
 				</div>
 				<div class="g-c align-vm">
 					<span class="db fs90">{miner.name}</span>

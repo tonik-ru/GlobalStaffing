@@ -11,6 +11,7 @@
 	export let id = 'bbCB-' + randomN;
 	export let text = '';
 	export let checked = false;
+	export let size = 20;
 
 	const dispatch = createEventDispatcher();
 
@@ -23,10 +24,10 @@
 	};
 </script>
 
-<label {id} class="bbCB_b"
+<label {id} class="bbCB_b" style="width:{size}px; height:{size}px"
 	>{text}
 	<input type="checkbox" bind:checked on:change={handleSelect} />
-	<span class="checkmark" />
+	<span class="checkmark" style="width:{size}px; height:{size}px" />
 </label>
 
 <style>
@@ -34,10 +35,7 @@
 	.bbCB_b {
 		display: block;
 		position: relative;
-		padding-left: 35px;
-		margin-bottom: 12px;
 		cursor: pointer;
-		font-size: 22px;
 		-webkit-user-select: none;
 		-moz-user-select: none;
 		-ms-user-select: none;
@@ -58,8 +56,6 @@
 		position: absolute;
 		top: 0;
 		left: 0;
-		height: 25px;
-		width: 25px;
 		background-color: white;
 		border: 1px solid var(--border-color);
 		border-radius: var(--border-radius);
@@ -90,8 +86,8 @@
 
 	/* Style the checkmark/indicator */
 	.bbCB_b .checkmark:after {
-		left: 9px;
-		top: 5px;
+		top: calc(50% - 5px);
+		left: calc(50% -2.5px);
 		width: 5px;
 		height: 10px;
 		border: solid var(--bg-primary-text);
