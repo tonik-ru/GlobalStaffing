@@ -187,9 +187,9 @@ export class Transactions {
             modal.modalType = 'Error';
             modal.modalTitle = 'Error occurred';
         }
+        fullPageLoader(false);
         modal.modalOpen = true;
         modal.create();
-        fullPageLoader(false);
     };
 
     transFinOpenDet = async (element) => {
@@ -208,9 +208,9 @@ export class Transactions {
                 modal.modalType = 'Error';
                 modal.modalTitle = 'Error occurred';
             }
+            fullPageLoader(false);
             modal.modalOpen = true;
             modal.create();
-            fullPageLoader(false);
             return;
         }
         
@@ -248,35 +248,62 @@ export class Transactions {
                 modal.modalType = 'Error';
 			    modal.modalTitle = 'Error occurred';
             }
+            fullPageLoader(false);
             modal.modalOpen = true;
             modal.create();
-            fullPageLoader(false);
         }
-    }
+    };
 
     missingTransactions = async () => {
         fullPageLoader();
         const response = await fetch.POSTJSON(`transactionsMissingTransactions`);
         if (response.ok) {
             const data = await response.text();
-            const content = "<div class='editModuleBody'><h2 class='mSleek_title'>Missing Transactions</h2><form id='frmEdit' name='frmEdit' autocomplete='off'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
+            const content = "<form id='frmEdit' name='frmEdit' autocomplete='off'>" + data + "</form>"; 
 
-            modal.modalType = 'Success';
-			modal.modalText = content;
-			modal.modalTitle = 'Missing Records';
+            modal.modalType = 'Modal';
+			modal.modalTitle = 'Missing Transactions';
+            modal.modalText = content;
 			modal.modalOnSubmit = () => {
                 // TODO
                 // qTipLoad();
+                // TODO
+                // this.gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")
             }
-			modal.modalOnClose = () =>{};
         } else {
             modal.modalType = 'Error';
             modal.modalText = "Error occurred";
         }
+        fullPageLoader(false);
         modal.modalOpen = true;
         modal.create();
-        fullPageLoader(false);
-
         return false;
     };
+
+    showInvoice = async (type, id, amount, transactionID, x) => {
+        fullPageLoader();
+        const response = await fetch.POSTJSON(`transactionsRenderInvoice?type=${type}&id=${id}`);
+        if (response.ok) {
+            const data = await response.text();
+            const cEl = x;
+            if (cEl != null) {
+                cEl.closest(".gridRow").classList.add("editing");
+            }
+            const content = "<form id='frmEdit' name='frmEdit' autocomplete='off'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form>";
+            modal.modalType = 'Modal';
+            modal.modalText = content;
+			modal.modalOnSubmit = () => {
+                if (cEl != null) {
+                    cEl.closest(".gridRow").classList.remove("editing");
+                }
+            }
+        } else {
+            modal.modalType = 'Error';
+            modal.modalText = "Error occurred";
+        }
+        fullPageLoader(false);
+        modal.modalOpen = true;
+        modal.create();
+        return false;
+    }
 }
