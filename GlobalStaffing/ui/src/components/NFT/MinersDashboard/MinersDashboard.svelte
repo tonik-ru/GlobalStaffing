@@ -84,7 +84,7 @@
 		dynamicHeaders={[
 			{ text: '', component: 'CheckboxBasic', class: 'w2' },
 			{ text: '', class: 'w1' },
-			{ text: 'Name', class: 'w25' },
+			{ text: 'Name', class: 'w20' },
 			{ text: 'Output', class: 'w5 nowrap text-center' },
 			{ text: 'Address', class: '' },
 			{ text: 'IP/MAC', class: 'w5' },
