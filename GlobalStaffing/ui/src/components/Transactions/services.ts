@@ -344,4 +344,29 @@ export class Transactions {
             }
         }
     };
+
+    approveSync = async (id) => {
+        fullPageLoader();
+        const response = await fetch.POSTJSON(`transactionsSaveQBStatus?status=1&ids=${id}`);
+        if (response.ok) {
+            this.search(3);
+        }
+        fullPageLoader(false);
+    };
+
+    dbListApprove = async (type, status) => {
+        if (type == "list") {
+            const rowIDs = [];
+            document.querySelectorAll(".trans_db_check:checked").forEach(function (tr) {
+                rowIDs.push(tr.getAttribute("value"));
+            });
+
+            fullPageLoader();
+            const response = await fetch.POSTJSON(`transactionsSaveQBStatus?status=${status}&ids=${rowIDs.join(",")}`);
+            if (response.ok) {
+                this.search(3);
+            }
+            fullPageLoader(false);
+        }
+    };
 }
