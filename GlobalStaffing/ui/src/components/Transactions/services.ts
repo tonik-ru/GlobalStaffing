@@ -53,6 +53,22 @@ const TransactionsMethods = {
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
 
+const serializeFormJSON = form => {
+    // Create a new FormData object
+    const formData = new FormData(form);
+  
+    // Create an object to hold the name/value pairs
+    const pairs = {};
+  
+    // Add each name/value pair to the object
+    for (const [name, value] of formData) {
+      pairs[name] = value;
+    }
+  
+    // Return the JSON string
+    return JSON.stringify(pairs, null, 2);
+}
+
 export class Transactions {
     initData = () => {
         const _TransactionsInterface = get(TransactionsInterface);
@@ -106,51 +122,12 @@ export class Transactions {
         const _TransactionsInterface = get(TransactionsInterface);
 
         fullPageLoader();
-        const {
-            hWallet, 
-            hAccount, 
-            hAction, 
-            hActionValue, 
-            hTransactionID, 
-            hInvoiceType, 
-            txtScheduleFromDate, 
-            txtScheduleToDate, 
-            choScheduleProfile, 
-            cboQBStatus, 
-            txtFfromDate,
-            txtFtoDate,
-            cboType,
-            txtFromDate,
-            txtToDate,
-            txtID,
-            cboProfile,
-            cboStatus,
-            cboInvoice
-        } = _TransactionsInterface.ui;
-        const chkMonthly = _TransactionsInterface.ui.chkMonthly ? 'on' : '';
+        const {chkMonthly, ...params} = _TransactionsInterface.ui;
+        const query = Object.keys(params)
+                .map(key => `${key}=${params[key]}`)
+                .join('&');
 
-        const response = await fetch.POSTJSON(`transactionsSearch?type=${type}`
-            + `&manualSearch=${manualSearch}`
-            + `&hWallet=${hWallet}`
-            + `&hAccount=${hAccount}`
-            + `&hAction=${hAction}`
-            + `&hActionValue=${hActionValue}`
-            + `&hTransactionID=${hTransactionID}`
-            + `&hInvoiceType=${hInvoiceType}`
-            + `&txtScheduleFromDate=${txtScheduleFromDate}`
-            + `&txtScheduleToDate=${txtScheduleToDate}`
-            + `&choScheduleProfile=${choScheduleProfile}`
-            + `&cboQBStatus=${cboQBStatus}`
-            + `&txtFfromDate=${txtFfromDate}`
-            + `&txtFtoDate=${txtFtoDate}`
-            + `&chkMonthly=${chkMonthly}`
-            + `&cboType=${cboType}`
-            + `&txtFromDate=${txtFromDate}`
-            + `&txtToDate=${txtToDate}`
-            + `&txtID=${txtID}`
-            + `&cboProfile=${cboProfile}`
-            + `&cboStatus=${cboStatus}`
-            + `&cboInvoice=${cboInvoice}`);
+        const response = await fetch.POSTJSON(`transactionsSearch?type=${type}&manualSearch=${manualSearch}&chkMonthly=${chkMonthly ? 'on' : ''}&${query}`);
         if (response.ok) {
             const data = await response.text();
             if (type == 1) {
@@ -199,12 +176,19 @@ export class Transactions {
         fullPageLoader(false);
     };
 
-    transStatusCancel = async (id, ticketID) => {
+    transStatusCancel = async (id, ticketid) => {
         fullPageLoader();
-        const response = await fetch.POSTJSON(`transactionsCancelInvoiceID?ID=${id}&ticketID=${ticketID}`);
+        const response = await fetch.POSTJSON(`transactionsCancelInvoiceID?ID=${id}&ticketID=${ticketid}`);
         if (response.ok) {
             const res = await response.json();
+            modal.modalType = 'Success';
+			modal.modalTitle = 'Allow minutes to process';
+        } else {
+            modal.modalType = 'Error';
+            modal.modalTitle = 'Error occurred';
         }
+        modal.modalOpen = true;
+        modal.create();
         fullPageLoader(false);
     };
 
@@ -217,11 +201,19 @@ export class Transactions {
             const response = await fetch.POSTJSON(`recipientsEdit?id=${aID}`);
             if (response.ok) {
                 const data = await response.text();
-                // const content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + langdict.gl_Edit  + "</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transFinRecSave(\'"+ aID +"\')' class='btn btn-primary'>" + langdict.gl_Save + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel +"</a> </div>";
+                modal.modalType = 'Modal';
+			    modal.modalText = data;
+                modal.modalOnSubmit = () => this.transFinRecSave(aID);
+            } else {
+                modal.modalType = 'Error';
+                modal.modalTitle = 'Error occurred';
             }
+            modal.modalOpen = true;
+            modal.create();
             fullPageLoader(false);
             return;
         }
+        
 
         // TODO - webapp.js
         // switchTabsClick("sw_debit");
@@ -237,6 +229,30 @@ export class Transactions {
         // selectOptionByValue(el_cboProfile, pID);
         this.search(2);
     };
+
+    transFinRecSave = async (aID) => {
+        // TODO - validateForm
+        const form = document.forms['frmEdit'];
+
+        if (form) {
+            fullPageLoader();
+            const params = serializeFormJSON(form);
+            const query = Object.keys(params)
+                .map(key => `${key}=${params[key]}`)
+                .join('&');
+            const response = await fetch.POSTJSON(`recipientsSave?id=${aID}&${query}`);
+            if (response.ok) {
+                modal.modalType = 'Success';
+			    modal.modalTitle = 'Edit Successful';
+            } else {
+                modal.modalType = 'Error';
+			    modal.modalTitle = 'Error occurred';
+            }
+            modal.modalOpen = true;
+            modal.create();
+            fullPageLoader(false);
+        }
+    }
 
     missingTransactions = async () => {
         fullPageLoader();
