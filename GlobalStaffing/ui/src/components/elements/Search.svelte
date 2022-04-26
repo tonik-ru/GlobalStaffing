@@ -30,6 +30,7 @@
 	let isSearching = false;
 	let hasResult = [];
 	let recSearchTmr;
+	let ref;
 
 	const dispatch = createEventDispatcher();
 
@@ -117,17 +118,28 @@
 			clearSearch();
 		}
 	}
+
+	const focusSearch = () => {
+		if (!ref) return;
+		setTimeout(() => {
+			let ref_input = ref.querySelector('input');
+			if (ref_input) ref_input.focus();
+		}, 20);
+	};
 </script>
 
-<div class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''}>
+<div bind:this={ref} class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''}>
 	{#if searchCategories.length > 0}
 		<Dropdown
 			className="wfc"
-			elementClass="br-0 btr0 bbr0"
+			elementClass="br-0 btr0 bbr0 fs90"
 			forceDefault={[{ text: 'Any', value: 0 }]}
 			items={searchCategories}
 			bind:selectedValue={selectedCategory}
-			on:select={() => (searchString ? handleSearch() : null)} />
+			on:select={() => {
+				searchString ? handleSearch() : null;
+				focusSearch();
+			}} />
 	{/if}
 	<div class="p-r d-flex w100">
 		{#if searchCategories.length == 0}
@@ -145,7 +157,7 @@
 			{size}
 			id="recSearchA"
 			className="d-flex w100"
-			componentClass="{searchCategories.length == 0 ? 'pl40' : 'bl-0 bbl0 btl0'} {componentClass}"
+			componentClass="{searchCategories.length == 0 ? 'pl40' : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
 			onKeyUp={handleSearch}
 			placeholder="Search..."
