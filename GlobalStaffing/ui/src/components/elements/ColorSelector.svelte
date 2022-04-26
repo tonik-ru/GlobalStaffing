@@ -7,38 +7,34 @@
 -->
 <script lang="ts">
 	export let className: string = '';
-	export let size: number = 30;
-	export let selectedColor: string = '#e6194b';
+	export let size: number = 20;
+	export let selectedColor: string = '#ec407a';
 
 	let open = false;
 	let colors = [
 		// list of 20 colors of hex code
-		'#e6194b',
-		'#3cb44b',
-		'#ffe119',
-		'#4363d8',
-		'#f58231',
-		'#911eb4',
-		'#46f0f0',
-		'#f032e6',
-		'#bcf60c',
-		'#fabebe',
-		'#008080',
-		'#e6beff',
-		'#9a6324',
-		'#fffac8',
-		'#800000',
-		'#aaffc3',
-		'#808000',
-		'#ffd8b1',
-		'#000075',
-		'#808080',
-		'#ffffff',
-		'#000000',
+		'#ec407a',
+		'#ab47bc',
+		'#7e57c2',
+		'#5c6bc0',
+		'#42a5f5',
+		'#29b6f6',
+		'#26a69a',
+		'#66bb6a',
+		'#9ccc65',
+		'#d4e157',
+		'#ffee58',
+		'#ffca28',
+		'#ffa726',
+		'#ff7043',
+		'#8d6e63',
+		'#bdbdbd',
+		'#78909c',
 	];
 
-	const selecColor = (color) => {
+	const selectColor = (color) => {
 		selectedColor = color;
+		open = false;
 	};
 </script>
 
@@ -46,18 +42,19 @@
 {#if open}
 	<div class="bbCS d-flex flex-wrap">
 		{#each colors as color}
-			<div on:click={() => selecColor(color)} class="color m-1 br-100 {className}" style="background-color:{color}; width:{size}px; height:{size}px;" />
+			<div on:click={() => selectColor(color)} class="color m-1 br-100 {className}" style="background-color:{color}; width:{size}px; height:{size}px;" />
 		{/each}
 	</div>
 {/if}
 
 <style>
 	.bbCS {
-		width: 325px;
+		max-width: 300px;
 		padding: 10px;
-		border-radius: 20px;
-		background-color: dimgrey;
+		border-radius: 5px;
+		background-color: #31333a;
 		position: absolute;
+		z-index: 100;
 	}
 	.color {
 		cursor: pointer;

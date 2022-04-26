@@ -29,6 +29,11 @@
 	}
 </script>
 
+<svelte:head>
+	<link rel="stylesheet" src="{CUSTOM_DOMAIN}/ui/public/css/bootstrap.css" />
+	<link rel="stylesheet" src="{CUSTOM_DOMAIN}/ui/public/css/bootstrap-low.css" />
+</svelte:head>
+
 <div class="content">
 	<div class="desc">
 		<h1>BBA Icons Package</h1>
@@ -38,8 +43,13 @@
 		<div class="icon-results">
 			{#each iconFiles as iconFile}
 				<!-- svelte-ignore a11y-mouse-events-have-key-events -->
-				<span class="icon-results__cell" on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave}>
+				<span
+					class="icon-results__cell d-flex flex-colunm gap-1 align-items-center justify-content-center"
+					on:click={() => handleClick(iconFile)}
+					on:mouseover={handleMouseOver}
+					on:mouseleave={handleMouseLeave}>
 					<img src={`${CUSTOM_DOMAIN}/ui/${iconFile}`} alt={`${iconFile.replace('public/content/icons/', '')}`} />
+					<span class="fs70">{iconFile.replace('public/content/icons/', '')}</span>
 				</span>
 			{/each}
 		</div>
@@ -69,6 +79,7 @@
 	}
 	.icon-results__cell {
 		display: inline-flex;
+		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		transition: background-color 0.4s;

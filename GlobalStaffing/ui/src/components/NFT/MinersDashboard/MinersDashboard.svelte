@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, Dropzone, CheckboxBasic, Input, ChartsMinimal, Tags, Dropdown, Label, Button, ImageGallery, Context, DataGrid, Search } from '../../../services/elements';
+	import { SvgIcon, Modal, Dropzone, CheckboxBasic, Input, ChartsMinimal, Tags, Dropdown, Label, Button, ImageGallery, Context, DataGrid, Search, ColorSelector } from '../../../services/elements';
 	import { Miners, MinersInterface } from './services';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
@@ -77,12 +77,13 @@
 			<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
 		</div>
 	</span>
-
+	<ColorSelector />
 	<DataGrid
 		kind="minimal"
 		compact={compactView}
 		dynamicHeaders={[
 			{ text: '', component: 'CheckboxBasic', class: 'w3' },
+			{ text: '', class: 'w3' },
 			{ text: 'Name', class: 'w25' },
 			{ text: 'Output TH/s', class: 'w5 nowrap' },
 			{ text: 'Address', class: '' },
@@ -99,6 +100,9 @@
 			<div class="g-r flex-wrap" use:hoverClass>
 				<div class="g-c align-vm">
 					<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[i].checked} />
+				</div>
+				<div class="g-c align-vm">
+					<SvgIcon icon="unlock-alt" size={14} />
 				</div>
 				<div class="g-c align-vm">
 					<span class="db fs90">{miner.name}</span>
