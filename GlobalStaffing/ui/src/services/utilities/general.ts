@@ -9,8 +9,8 @@ export const Selectors = {
 	bbToggleGroup: '.bbToggleGroup',
 	bbToggleButton: '.bbToggleButton',
 	bbCB: '.bbCB',
-    bbCustomValidator: '.bbCustomValidator',
-    bbTicket: '.bbTicket'
+	bbCustomValidator: '.bbCustomValidator',
+	bbTicket: '.bbTicket',
 };
 
 import { writable } from 'svelte/store';
@@ -82,11 +82,11 @@ export const isProduction: boolean = process.env.PRODUCTION ? true : false; // r
 const src = process.env.DEVICE === 'mobile' ? './src/assets' : isProduction ? '/ui/public' : location.host.startsWith('localhost') ? '' : '/ui/public';
 export { src };
 
-export const scrollTo = (top?, smooth:boolean = true) => {
+export const scrollTo = (top?, smooth: boolean = true) => {
 	window.scrollTo({
 		top: top ? top : 0,
 		left: 0,
-		behavior: smooth ? 'smooth' : 'auto'
+		behavior: smooth ? 'smooth' : 'auto',
 	});
 };
 
@@ -109,38 +109,41 @@ export function arraysEqual(a, b) {
 }
 
 let hcTmr;
-interface hcOptions { disabled?: boolean, setMaxWidth?: boolean }
+interface hcOptions {
+	disabled?: boolean;
+	setMaxWidth?: boolean;
+}
 export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false }) => {
-    node.onmouseover = (event) => {
-        if (options.disabled) return;
-        if (event && event.target) {
-            let target:any = event.target;
-            if (target.classList.contains("hc_ignore") || target.closest(".hc_ignore")) {
-                return;
-            }
-        }
-        hcTmr = setTimeout(() => {
-            if (options.setMaxWidth) {
-                node.style.maxWidth = node.clientWidth + "px";
-                for (let i = 0; i < node.children.length; i++) {
-                    let el :any = node.children[i]
-                    el.style.maxWidth = el.clientWidth + "px";
-                }
-            }
-            node.classList.add('hover');
+	node.onmouseover = (event) => {
+		if (options.disabled) return;
+		if (event && event.target) {
+			let target: any = event.target;
+			if (target.classList.contains('hc_ignore') || target.closest('.hc_ignore')) {
+				return;
+			}
+		}
+		hcTmr = setTimeout(() => {
+			if (options.setMaxWidth) {
+				node.style.maxWidth = node.clientWidth + 'px';
+				for (let i = 0; i < node.children.length; i++) {
+					let el: any = node.children[i];
+					el.style.maxWidth = el.clientWidth + 'px';
+				}
+			}
+			node.classList.add('hover');
 		}, 0);
 	};
-    node.onmouseleave = () => {
-        if (options.disabled) return;   
+	node.onmouseleave = () => {
+		if (options.disabled) return;
 		clearTimeout(hcTmr);
-        hcTmr = setTimeout(() => {
-            if (options.setMaxWidth) {
-                node.style.maxWidth = "";
-                for (let i = 0; i < node.children.length; i++) {
-                    let el :any = node.children[i]
-                    el.style.maxWidth = ""
-                }
-            }
+		hcTmr = setTimeout(() => {
+			if (options.setMaxWidth) {
+				node.style.maxWidth = '';
+				for (let i = 0; i < node.children.length; i++) {
+					let el: any = node.children[i];
+					el.style.maxWidth = '';
+				}
+			}
 			node.classList.remove('hover');
 		}, 0);
 	};
@@ -224,19 +227,94 @@ asyncLoadScript.loaded = new Set();
 asyncLoadScript.loading = new Set();
 
 export const generatePDFfromBlob = (blob, name?) => {
-    var byteCharacters = atob(blob);
-    var byteNumbers = new Array(byteCharacters.length);
-    for (var i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    var byteArray = new Uint8Array(byteNumbers);
-    var file = new Blob([byteArray], { type: 'application/pdf;base64' });
-    var fileURL:any = URL.createObjectURL(file);
-    let w = window.open(fileURL, '_blank');
-    if (name) {
-        setTimeout(function() {
-            w.document.title = name;
-        }, 30);
-    }
-    return fileURL;
+	var byteCharacters = atob(blob);
+	var byteNumbers = new Array(byteCharacters.length);
+	for (var i = 0; i < byteCharacters.length; i++) {
+		byteNumbers[i] = byteCharacters.charCodeAt(i);
+	}
+	var byteArray = new Uint8Array(byteNumbers);
+	var file = new Blob([byteArray], { type: 'application/pdf;base64' });
+	var fileURL: any = URL.createObjectURL(file);
+	let w = window.open(fileURL, '_blank');
+	if (name) {
+		setTimeout(function () {
+			w.document.title = name;
+		}, 30);
+	}
+	return fileURL;
+};
+
+export class sortTable {
+	ref;
+
+	constructor(ref, sortableColumnsIndex) {
+		this.ref = ref;
+		let THs = ref.querySelectorAll('thead > tr> th');
+
+		document.addEventListener('click', this.sort);
+		this.addSortIcons(THs, sortableColumnsIndex);
+	}
+
+	sort = (event) => {
+		if (this.ref && event.target && (event.target.classList.contains('sort-asc') || event.target.classList.contains('sort-desc'))) {
+			this.changeSort(event);
+		}
+	};
+
+	addSortIcons = (THs, sortableColumnsIndex) => {
+		if (THs.length) {
+			for (let i = 0; i < THs.length; i++) {
+				if (sortableColumnsIndex.includes(i.toString())) {
+					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='/ui/public/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
+				}
+			}
+		}
+	};
+
+	changeSort = (event) => {
+		if (event && event.target) {
+			let th = event.target.closest('th');
+			if (th.querySelector('img').classList.contains('sort-asc')) {
+				th.querySelector('img').setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
+				th.querySelector('img').classList.remove('sort-asc');
+				th.querySelector('img').classList.add('sort-desc');
+				// sort that column ascending
+				this.sortRows(th.cellIndex + 1, true);
+			} else {
+				th.querySelector('img').setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
+				th.querySelector('img').classList.add('sort-asc');
+				th.querySelector('img').classList.remove('sort-desc');
+				// sort that column descending
+				this.sortRows(th.cellIndex + 1);
+			}
+			return;
+		}
+	};
+
+	compareValues(a, b) {
+		return a < b ? -1 : a > b ? 1 : 0;
+	}
+
+	compareValuesDesc(a, b) {
+		return a > b ? -1 : a < b ? 1 : 0;
+	}
+
+	sortRows(column, desc = false) {
+		// get all the rows in this table:
+		let rows = Array.from(this.ref.querySelectorAll(`tr.gridRow`));
+		// but ignore the heading row:
+		// rows = rows.slice(1);
+
+		let qs = `td:nth-child(${column})`;
+		rows.sort((r1, r2) => {
+			let t1 = r1.querySelector(qs);
+			let t2 = r2.querySelector(qs);
+			if (desc) {
+				return this.compareValuesDesc(t1.textContent, t2.textContent);
+			}
+			return this.compareValues(t1.textContent, t2.textContent);
+		});
+
+		rows.forEach((row) => this.ref.appendChild(row));
+	}
 }
