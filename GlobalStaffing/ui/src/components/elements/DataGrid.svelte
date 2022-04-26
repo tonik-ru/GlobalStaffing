@@ -161,7 +161,7 @@
 						{#if header.text.toLowerCase() == 'action'}
 							<div class="g-c action {header.class ? header.class : ''}" />
 						{:else}
-							<div class="g-c {header.class ? header.class : ''}">{header}</div>
+							<div class="g-c {header.class ? header.class : ''}">{header.text}</div>
 						{/if}
 					{/each}
 				</div>
