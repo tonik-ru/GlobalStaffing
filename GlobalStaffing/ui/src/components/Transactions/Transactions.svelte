@@ -81,7 +81,9 @@
 							</div>
 						</div>
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(1)} />
-						<div id="divResultScheduled" class="trans_results" />
+						<div id="divResultScheduled" class="trans_results">
+							{@html $TransactionsInterface.response.divResultScheduled}
+						</div>
 					</div>
 					<div id="sw_qb" class="switch_tab_box {activeComponent === 'QB' ? 'active' : ''}">
 						<div class="row tight scheduleBoxWrp">
@@ -100,7 +102,9 @@
 							</div>
 						</div>
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(3)} />
-						<div id="divResultQB" class="trans_results" />
+						<div id="divResultQB" class="trans_results">
+							{@html $TransactionsInterface.response.divResultQB}
+						</div>
 					</div>
 					<div id="sw_financial" class="switch_tab_box {activeComponent === 'Financial' ? 'active' : ''}">
 						<div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
@@ -127,7 +131,9 @@
 								</div>
 							</div>
 						</div>
-						<div id="divResultFinancial" class="trans_results" />
+						<div id="divResultFinancial" class="trans_results">
+							{@html $TransactionsInterface.response.divResultFinancial}
+						</div>
 					</div>
 					<div id="sw_debit" class="switch_tab_box {activeComponent === 'Debit' ? 'active' : ''}">
 						<div class="row tight scheduleBoxWrp">
@@ -235,7 +241,9 @@
 						</Device>
 
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(2)} />
-						<div id="divResultDebit" class="trans_results" />
+						<div id="divResultDebit" class="trans_results">
+							{@html $TransactionsInterface.response.divResultDebit}
+						</div>
 					</div>
 				</div>
 			</div>

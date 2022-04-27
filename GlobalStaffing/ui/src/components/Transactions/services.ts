@@ -50,22 +50,23 @@ const TransactionsMethods = {
         hasAid: false,
         profiles: [],
     },
+    response: {
+        divResultScheduled: '',
+        divResultDebit: '',
+        divResultQB: '',
+        divResultFinancial: ''
+    }
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
 
 const serializeFormJSON = form => {
-    // Create a new FormData object
     const formData = new FormData(form);
-  
-    // Create an object to hold the name/value pairs
     const pairs = {};
   
-    // Add each name/value pair to the object
     for (const [name, value] of formData) {
       pairs[name] = value;
     }
   
-    // Return the JSON string
     return JSON.stringify(pairs, null, 2);
 }
 
@@ -130,19 +131,22 @@ export class Transactions {
         const response = await fetch.POSTJSON(`transactionsSearch?type=${type}&manualSearch=${manualSearch}&chkMonthly=${chkMonthly ? 'on' : ''}&${query}`);
         if (response.ok) {
             const data = await response.text();
+            const _TransactionsInterface = get(TransactionsInterface);
             if (type == 1) {
-                document.getElementById("divResultScheduled").innerHTML = data;
+                _TransactionsInterface.response.divResultScheduled = data;
                 document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 2) {
-                document.getElementById("divResultDebit").innerHTML = data;
+                _TransactionsInterface.response.divResultDebit = data;
                 document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 3) {
-                document.getElementById("divResultQB").innerHTML = data;
+                _TransactionsInterface.response.divResultQB = data;
                 document.getElementById("divResultQB").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 4) {
-                document.getElementById("divResultFinancial").innerHTML = data;
+                _TransactionsInterface.response.divResultFinancial = data;
                 document.getElementById("divResultFinancial").scrollIntoView({ behavior: 'smooth' });
             }
+            updateStore.store = TransactionsInterface;
+            updateStore.value = _TransactionsInterface;
         }
 
         fullPageLoader(false);
