@@ -352,7 +352,7 @@
 			border-bottom-right-radius: var(--border-radius);
 		}
 
-		:global(.g-r-active-temp > div) {
+		:global(.g-r-active-temp .g-r-active-temp-content) {
 			border-bottom: 1px solid var(--border-color);
 		}
 

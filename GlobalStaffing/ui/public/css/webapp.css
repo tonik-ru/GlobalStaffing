@@ -765,6 +765,7 @@ html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color:
 .input-group > div:not(:first-child) > .form-control {border-top-left-radius: 0; border-bottom-left-radius: 0;}
 .input-group > div:not(:last-child) > .form-control {border-top-right-radius: 0; border-bottom-right-radius: 0;}
 
+input.sm, input.form-control.sm {font-size:14px; line-height: 16px; height:35px;}
 input.lg, input.xl, input.form-control.lg { padding: 10px 15px 10px 15px; font-size: 14px; font-weight: 400; line-height: 16px; border: 1px solid var(--border-color); color: var(--text-color); }
 input.lg, input.form-control.lg {height: 45px;}
 input.xl {height:50px; font-size: 16px;}

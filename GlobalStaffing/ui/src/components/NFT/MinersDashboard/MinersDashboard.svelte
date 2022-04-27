@@ -13,6 +13,7 @@
 	let newEmoji = '';
 	let newTag = '';
 	let newColor = '';
+	let newDate = '';
 	let tippyIntance = [];
 
 	onMount(async () => {
@@ -29,6 +30,8 @@
 			allowHTML: true,
 			appendTo: document.body,
 		});
+
+		handleActiveRowWidth();
 	});
 
 	onDestroy(() => {
@@ -46,6 +49,20 @@
 	};
 
 	let compactView = true;
+
+	let harwTmr;
+	const handleActiveRowWidth = () => {
+		clearTimeout(harwTmr);
+		harwTmr = setTimeout(() => {
+			console.log('resize');
+			let grid = document.getElementById('workersGrid');
+			let gridWidth = grid.clientWidth;
+			let tempTRs: any = grid.querySelectorAll('.g-r-active-temp-content');
+			for (let i of tempTRs) {
+				i.style.width = gridWidth + 'px';
+			}
+		}, 80);
+	};
 </script>
 
 <PageTitle title="Mining Workers">
@@ -82,6 +99,7 @@
 	</span>
 
 	<DataGrid
+		id="workersGrid"
 		kind="minimal"
 		compact={compactView}
 		dynamicHeaders={[
@@ -99,7 +117,13 @@
 		on:check={() => core.checkAllRows(true)}
 		on:uncheck={() => core.checkAllRows(false)}>
 		{#each $MinersInterface.miners.data.assets as miner, i}
-			<div class="g-r flex-wrap c-p" on:click={() => core.showDetails(i)} class:active={miner.ui_active}>
+			<div
+				class="g-r flex-wrap c-p"
+				on:click={() => {
+					core.showDetails(i);
+					handleActiveRowWidth();
+				}}
+				class:active={miner.ui_active}>
 				<div class="g-c align-vm">
 					<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[i].checked} size={18} />
 				</div>
@@ -150,42 +174,44 @@
 				</div> -->
 			</div>
 			{#if miner.ui_active}
-				<div in:fly={{ y: -20, duration: 200 }} class="g-r p-r no-shadow g-r-active-temp" style="height:80px">
-					<div class="p-a w100 h-100 px-4 py-2 bg-white z3">
-						<div class="d-flex flex-row gap-5 fs90">
-							<div class="d-flex flex-column">
-								<Label text="Ownership" className="fs70 mb-2" />
-								{#each miner.owners as owner}
-									<span class="lh-1 mb-1">
-										{owner.name} ({owner.ownershipPercent}%)
-									</span>
-								{/each}
-							</div>
-							<div class="d-flex flex-column flex-1">
-								<Label text="Ownership" className="fs70 mb-2" />
-								<div class="d-flex flex-row gap-5">
-									<div>
-										<span class="db lh-1 mb-1">Brand: {miner.brand}</span>
-										<span class="db lh-1 mb-1">Power: {miner.power}</span>
-									</div>
-									<div>
-										<span class="db lh-1 mb-1">PSU: {miner.psuSerialNumber}</span>
-										<span class="db lh-1 mb-1">S/N: {miner.serialNumber}</span>
-									</div>
-									<div>
-										<span class="db lh-1 mb-1">IP: {miner.ipAddress}</span>
-										<span class="db lh-1">MAC: {miner.macAddress}</span>
-									</div>
-									{#if miner.description}
+				<div in:fly={{ y: -20, duration: 200 }} class="g-r p-r no-shadow g-r-active-temp" style="">
+					<div class="" style="max-width:0px; overflow:visible;">
+						<div class="g-r-active-temp-content px-4 py-1 bg-white">
+							<div class="d-flex flex-row gap-5 fs90">
+								<div class="d-flex flex-column">
+									<Label text="Ownership" className="fs70 mb-2" />
+									{#each miner.owners as owner}
+										<span class="lh-1 mb-1">
+											{owner.name} ({owner.ownershipPercent}%)
+										</span>
+									{/each}
+								</div>
+								<div class="d-flex flex-column flex-1">
+									<Label text="Ownership" className="fs70 mb-2" />
+									<div class="d-flex flex-row gap-5">
 										<div>
-											<span class="db lh-1 mb-1">Description: {miner.description}</span>
+											<span class="db lh-1 mb-1">Brand: {miner.brand}</span>
+											<span class="db lh-1 mb-1">Power: {miner.power}</span>
 										</div>
-									{/if}
+										<div>
+											<span class="db lh-1 mb-1">PSU: {miner.psuSerialNumber}</span>
+											<span class="db lh-1 mb-1">S/N: {miner.serialNumber}</span>
+										</div>
+										<div>
+											<span class="db lh-1 mb-1">IP: {miner.ipAddress}</span>
+											<span class="db lh-1">MAC: {miner.macAddress}</span>
+										</div>
+										{#if miner.description}
+											<div>
+												<span class="db lh-1 mb-1">Description: {miner.description}</span>
+											</div>
+										{/if}
+									</div>
 								</div>
 							</div>
-						</div>
-						<div>
-							<Tags bind:selectedTags={miner.tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
+							<div>
+								<Tags bind:selectedTags={miner.tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
+							</div>
 						</div>
 					</div>
 				</div>
@@ -241,6 +267,7 @@
 			<ColorSelector bind:selectedColor={newColor} className="align-self-center" />
 			<Input placeholder="Emoji" className="w15" nativeAutocomplete={false} bind:value={newEmoji} />
 			<Input placeholder="New tag..." className="flex-1" nativeAutocomplete={false} bind:value={newTag} />
+			<Input placeholder="Expire date..." type="date" className="w20" style="min-width:130px" bind:value={newDate} />
 			<Button
 				text="Add Tag"
 				onClick={() => {
@@ -257,6 +284,7 @@
 					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.tag} size="sm" placeholder="Tag" nativeAutocomplete={false} className="flex-2" onKeyUp={() => handleTagUpdate(tag)} />
+					<Input bind:value={tag.expireDate} size="sm" placeholder="Expire date..." type="date" className="w20" style="min-width:130px" />
 					<span class="c-p p-2" on:click={() => core.deleteTag(tag)}>
 						<SvgIcon icon="trash-o" size={18} />
 					</span>
@@ -267,11 +295,7 @@
 	</Modal>
 {/if}
 
+<svelte:window on:resize={handleActiveRowWidth} />
+
 <style>
-	.asset_details {
-		display: none;
-	}
-	:global(.g-r.hover .asset_details) {
-		display: block;
-	}
 </style>
