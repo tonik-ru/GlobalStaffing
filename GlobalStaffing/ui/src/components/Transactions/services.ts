@@ -446,7 +446,30 @@ export class Transactions {
         return false;
     };
 
-    saveNote = async type => {
+    editNote = (note, id, x) => {
+        const prevNote = x.closest("tr").querySelector(".tdTransNote").innerHTML;
+        (document.getElementById("hTransactionID") as HTMLInputElement).value = id;
+        //document.getElementById("txtNote").value = prevNote;
+
+        if (x != null && x) {
+            x.closest(".gridRow").classList.add("editing");
+        }
+
+        modal.modalType = 'Modal';
+        modal.modalText = `<input id="txtNote" class="AlignCenter w100 required" placeholder="Note" value="${prevNote}" />`;
+        modal.modalOnSubmit = () => this.saveNote();
+        modal.modalOpen = true;
+        modal.create();
+
+        // TODO
+        // $('#divNote').on('hidden.bs.modal', function () {
+        //     if (x != null && x) {
+        //         x.closest(".gridRow").classList.remove("editing");
+        //     }
+        // });
+    };
+
+    saveNote = async () => {
         const newNote = (document.getElementById("txtNote") as HTMLInputElement).value;
         (document.getElementById("hActionValue") as HTMLInputElement).value = newNote;
 
