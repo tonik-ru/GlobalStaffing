@@ -683,7 +683,13 @@ Public MustInherit Class HandlerBase
             If Anonymous = eAnonymousType.None Then
                 Anonymous = P.Anonymous
             End If
-            If T.type = eTransactionType.ServiceReplenish Then
+            If T.type = eTransactionType.Refund Then
+                If String.Equals(T.txID, "n/a", StringComparison.InvariantCultureIgnoreCase) Then
+                    ret.Path = eTransactionPath.FakeRefund
+                Else
+                    ret.Path = eTransactionPath.Refund
+                End If
+            ElseIf T.type = eTransactionType.ServiceReplenish Then
                 ret.Path = eTransactionPath.SameCoin
                 Anonymous = eAnonymousType.None
             ElseIf Wfrom?.typeID = eAccountType.InterestWalet Then

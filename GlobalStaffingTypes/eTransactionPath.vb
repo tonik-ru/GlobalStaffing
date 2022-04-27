@@ -7,4 +7,6 @@
     Intermediate                  ' from any wallet through intermediate wallet and then through step 6
     InvestingDeposit              ' from primary to investing wallet  
     InvestingWithdrawal           ' from investing wallet to primary
+    Refund                        ' refund made on blockchain
+    FakeRefund                    ' virtual refund not executed actually on blockchain
 End Enum
