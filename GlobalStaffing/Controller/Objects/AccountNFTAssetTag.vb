@@ -4,6 +4,7 @@
     Public Property displayOrder As Integer
     Public Property color As String
     Public Property icon As String
+    Public Property dueDate As DateTime
 
     Public Property status As eStatus
     Public Property usedCount As Integer

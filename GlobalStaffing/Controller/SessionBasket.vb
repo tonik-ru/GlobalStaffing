@@ -753,6 +753,7 @@ Public Class SessionBasket
                                                                 .usedCount = x("count"),
                                                                 .color = x("color").ToString,
                                                                 .icon = x("icon").ToString,
+                                                                .dueDate = Common.ConvertDate(x("dueDate")),
                                                                 .displayOrder = Common.ConvertInteger(x("displayOrder"))}).ToList}
                       )
 
