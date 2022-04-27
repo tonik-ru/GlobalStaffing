@@ -470,7 +470,7 @@
 		aria-valuemax={max || undefined}
 		aria-valuemin={max || undefined}
 		aria-invalid={rejectPatternMatch || undefined}
-		autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off-${randomN}` : undefined}
+		autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
 		{...$$restProps} />
 	{#if errorMessage && error}
 		<span class="db w100 text-danger fs80">{errorMessage}</span>

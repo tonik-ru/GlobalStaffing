@@ -80,9 +80,25 @@ export class UpdateStore extends StoreObject {
             this.store.update(value => {
                 if (this.object) {
                     if (this.key) {
-                        value[this.object][this.key] = this.value;
+                        if (this.key.split(".").length > 1) {
+                            let selector = value[this.object];
+                            for (let key of this.key.split(".")) {
+                                selector = selector[key];
+                            }
+                            selector = this.value;
+                        } else {
+                            value[this.object][this.key] = this.value;
+                        }
                     } else {
-                        value[this.object] = this.value;
+                        if (this.object.split(".").length > 1) {
+                            let selector = value[this.object];
+                            for (let object of this.object.split(".")) {
+                                selector = selector[object];
+                            }
+                            selector = this.value;
+                        } else {
+                            value[this.object] = this.value;
+                        }
                     }
                 } else {
                     value = this.value;
@@ -116,14 +132,37 @@ export class MultiUpdateStore extends MultiStoreObject {
                     if (!set) continue;
                     if (set.object) {
                         if (set.key) {
-                            value[set.object][set.key] = set.value;
+                            if (set.key.split(".").length > 1) {
+                                let selector = set.key.split(".")
+                                if (selector.length == 1) {
+                                    value[set.object][selector[0]] = set.value;
+                                } else if (selector.length == 2) {
+                                    value[set.object][selector[0]][selector[1]] = set.value;
+                                } else if (selector.length == 3) {
+                                    value[set.object][selector[0]][selector[1]][selector[2]] = set.value;
+                                }
+                            } else {
+                                value[set.object][set.key] = set.value;
+                            }
                         } else {
-                            value[set.object] = set.value;
+                            if (set.object.split(".").length > 1) {
+                                let selector = set.object.split(".")
+                                if (selector.length == 1) {
+                                    value[selector[0]] = set.value;
+                                } else if (selector.length == 2) {
+                                    value[selector[0]][selector[1]] = set.value;
+                                } else if (selector.length == 3) {
+                                    value[selector[0]][selector[1]][selector[2]] = set.value;
+                                }
+                            } else {
+                                value[set.object] = set.value;
+                            }
                         }
                     } else {
                         value = set.value;
                     }
                 }
+                console.log(value);
                 this.store = undefined;
                 this.set = undefined;
                 return value;

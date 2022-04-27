@@ -10,6 +10,24 @@
     ]
   },
 
+// "compilerOptions": {
+//     "target": "ESNEXT",
+//     "lib": [
+//         "ESNEXT",
+//         "dom"
+//     ],
+//     "module": "ESNEXT",
+//     "moduleResolution": "node",
+//     "esModuleInterop": true,
+//     "allowSyntheticDefaultImports": true,
+//     "strict": true,
+//     "forceConsistentCasingInFileNames": true,
+//     "resolveJsonModule": true,
+//     "isolatedModules": true,
+//     "noEmit": true,
+//     "strictNullChecks": true
+// },
+
   "include": [ "src/**/*" ],
   "exclude": [ "node_modules/*", "__sapper__/*", "public/*" ]
 }

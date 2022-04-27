@@ -532,6 +532,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .divide-center:before {content:""; height:100%; width:1px; background: var(--border-color); position:absolute; top:0; bottom: 0; left:50%;}
 
 /* shadows */
+.no-shadow { box-shadow: none !important; }
 .shadow-normal { box-shadow: var(--shadow-normal); }
 .shadow-popup { box-shadow: var(--shadow-popup); }
 .shadow-menu { box-shadow: var(--shadow-menu); }

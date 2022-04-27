@@ -74,9 +74,9 @@ export class Miners {
             _MinersInterface.ui.checkedRows = res.assets.map( item => Object.assign({id: item["id"], checked: false}));
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
-                {object:"ui", key:"checkedRows", value : _MinersInterface.ui.checkedRows},
-                {object: "miners", key:"data", value: res},
-                {object: "search", key: "apiParameters", value: _MinersInterface.search.apiParameters}
+                {object:"ui.checkedRows", value : _MinersInterface.ui.checkedRows},
+                {object: "miners.data", value: res},
+                {object: "search.apiParameters", value: _MinersInterface.search.apiParameters}
             ];
             multiUpdateStore.update();
         }
@@ -168,12 +168,12 @@ export class Miners {
         }
     }
 
-    addNewTag = async (tag) => {
+    addNewTag = async (tag, emoji, color) => {
         if (!tag) return;
         const _MinersInterface = get(MinersInterface);
-        let existingTags = _MinersInterface.miners.tags;
-        if (existingTags.filter(t => t === tag).length > 0) return;
-        let newTag = {id:-1, tag: tag, status: 2};
+        // let existingTags = _MinersInterface.miners.tags;
+        // if (existingTags.filter(t => t === tag).length > 0) return;
+        let newTag = {id:-1, tag: tag, icon: emoji, color: color,  status: 2};
 
         const tags = await fetch.POSTJSON("saveNFTAssetTag", newTag);
         if (tags.ok) {
@@ -197,6 +197,24 @@ export class Miners {
         const tags = await fetch.POSTJSON("saveNFTAssetTag", updateTag);
         if (tags.ok) 
             await this.loadTags();
+    }
+
+    showDetails = index => {
+        const _MinersInterface = get(MinersInterface);
+        if (!_MinersInterface.miners.data) return;
+        let assets = _MinersInterface.miners.data.assets;
+        assets[index].ui_active = !assets[index].ui_active;
+        if (assets[index].ui_active) {
+            let nftOwners:any = _MinersInterface.miners.data.nfts.filter(nft => nft.id == assets[index].nftID);
+            assets[index].owners = [];
+            if (nftOwners.length > 0 && nftOwners[0].owners && nftOwners[0].owners.length > 0) {
+                assets[index].owners = nftOwners[0].owners
+            }
+        }
+        updateStore.store = MinersInterface;
+        updateStore.object = "miners.data.assets"
+        updateStore.value = assets;
+        updateStore.update();
     }
 
     checkAllRows = checked => {

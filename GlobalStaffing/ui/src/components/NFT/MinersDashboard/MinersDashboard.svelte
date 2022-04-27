@@ -5,11 +5,14 @@
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
 	import { hoverClass } from '../../../services/utilities/general';
+	import { fly } from 'svelte/transition';
 
 	const core = new Miners();
 
 	let editTags = false;
+	let newEmoji = '';
 	let newTag = '';
+	let newColor = '';
 	let tippyIntance = [];
 
 	onMount(async () => {
@@ -53,7 +56,7 @@
 
 <div class="container">
 	<!-- <DataGrid search={[0, 1, 2, 3]} kind="minimal" compact={compactView}> -->
-	<span class="d-flex gap-1">
+	<span class="d-flex gap-1 mb-3">
 		<Search
 			className="w25"
 			searchCategories={$MinersInterface.search.categories}
@@ -84,41 +87,36 @@
 		dynamicHeaders={[
 			{ text: '', component: 'CheckboxBasic', class: 'w2' },
 			{ text: '', class: 'w1' },
-			{ text: 'Name', class: 'w20' },
+			{ text: 'Name', class: 'w15' },
 			{ text: 'Output', class: 'w5 nowrap text-center' },
 			{ text: 'Address', class: '' },
-			{ text: 'IP/MAC', class: 'w5' },
-			{ text: 'Internal', class: 'w20' },
-			{ text: 'Current TH/s / Avg', class: 'w10 nowrap' },
+			{ text: 'Internal', class: 'w15' },
+			{ text: 'Current', class: 'w5 nowrap' },
+			{ text: 'Average', class: 'w5 nowrap' },
 			!compactView ? { text: '', class: '' } : null,
 			{ text: '', class: 'w3' },
-			{ text: 'action', class: 'w3' },
 		]}
 		on:check={() => core.checkAllRows(true)}
 		on:uncheck={() => core.checkAllRows(false)}>
 		{#each $MinersInterface.miners.data.assets as miner, i}
-			<div class="g-r flex-wrap" use:hoverClass>
-				<div class="g-c hc_ignore align-vm">
+			<div class="g-r flex-wrap c-p" on:click={() => core.showDetails(i)} class:active={miner.ui_active}>
+				<div class="g-c align-vm">
 					<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[i].checked} size={18} />
 				</div>
-				<div class="g-c hc_ignore align-vm" data-tip={miner.lock.LockBy ? 'Locked by: ' + miner.lock.LockBy : undefined}>
-					<SvgIcon className={miner.lock.LockBy ? 'text-danger' : 'text-muted-light'} icon={miner.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
+				<div class="g-c align-vm" data-tip={miner.lock.LockBy ? 'Locked by: ' + miner.lock.LockBy : undefined}>
+					<SvgIcon className={miner.lock.LockBy ? 'text-warning' : 'text-muted-light'} icon={miner.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
 				</div>
 				<div class="g-c align-vm">
 					<span class="db fs90">{miner.name}</span>
-					<span class="asset_details fs80 {!compactView ? 'db-i' : ''}">{miner.serialNumber}</span>
 					{#each miner.tags as tag}
 						<span class="dn-i">{tag.tag}</span>
 					{/each}
 				</div>
-				<div class="g-c align-vm fs90 text-center nowrap">{miner.OutputTH} TH/s</div>
+				<div class="g-c align-vm fs90 text-center nowrap">{miner.OutputTH} <span class="fs70">TH/s</span></div>
 				<div class="g-c align-vm fs90">{miner.address}</div>
-				<div class="g-c align-vm fs90">
-					<span>{miner.ipAddress}</span>
-					<span class="asset_details fs80 {!compactView ? 'db-i' : ''}">{miner.macAddress}</span>
-				</div>
 				<div class="g-c fs80 align-vm">{miner.internalName}</div>
-				<div class="g-c align-vm fs90">{miner.currentHashrate} / {miner.avgHashrate}</div>
+				<div class="g-c align-vm fs90 text-center nowrap">{miner.currentHashrate} <span class="fs70">TH/s</span></div>
+				<div class="g-c align-vm fs90 text-center nowrap">{miner.avgHashrate} <span class="fs70">TH/s</span></div>
 				{#if !compactView}
 					<div class="g-c align-vm text-center">
 						{#if miner.hashrateValues}
@@ -139,7 +137,7 @@
 						<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
 					{/if}
 				</div>
-				<div class="g-c action align-vm">
+				<!-- <div class="g-c action align-vm">
 					<div class="d-flex gap-1 justify-content-end">
 						<Context
 							kind="white"
@@ -149,8 +147,49 @@
 								{ text: 'Edit Tags', onClick: () => core.editMinerTags(miner) },
 							]} />
 					</div>
-				</div>
+				</div> -->
 			</div>
+			{#if miner.ui_active}
+				<div in:fly={{ y: -20, duration: 200 }} class="g-r p-r no-shadow g-r-active-temp" style="height:80px">
+					<div class="p-a w100 h-100 px-4 py-2 bg-white z3">
+						<div class="d-flex flex-row gap-5 fs90">
+							<div class="d-flex flex-column">
+								<Label text="Ownership" className="fs70 mb-2" />
+								{#each miner.owners as owner}
+									<span class="lh-1 mb-1">
+										{owner.name} ({owner.ownershipPercent}%)
+									</span>
+								{/each}
+							</div>
+							<div class="d-flex flex-column flex-1">
+								<Label text="Ownership" className="fs70 mb-2" />
+								<div class="d-flex flex-row gap-5">
+									<div>
+										<span class="db lh-1 mb-1">Brand: {miner.brand}</span>
+										<span class="db lh-1 mb-1">Power: {miner.power}</span>
+									</div>
+									<div>
+										<span class="db lh-1 mb-1">PSU: {miner.psuSerialNumber}</span>
+										<span class="db lh-1 mb-1">S/N: {miner.serialNumber}</span>
+									</div>
+									<div>
+										<span class="db lh-1 mb-1">IP: {miner.ipAddress}</span>
+										<span class="db lh-1">MAC: {miner.macAddress}</span>
+									</div>
+									{#if miner.description}
+										<div>
+											<span class="db lh-1 mb-1">Description: {miner.description}</span>
+										</div>
+									{/if}
+								</div>
+							</div>
+						</div>
+						<div>
+							<Tags bind:selectedTags={miner.tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
+						</div>
+					</div>
+				</div>
+			{/if}
 		{/each}
 	</DataGrid>
 </div>
@@ -198,21 +237,26 @@
 
 {#if editTags}
 	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets()} kind="crystal" centerAlign={false} width={700}>
-		<div class="d-flex flex-row gap-2 mb-3">
-			<Input placeholder="New tag..." bind:value={newTag} />
+		<div class="d-flex flex-row gap-1 mb-3">
+			<ColorSelector bind:selectedColor={newColor} className="align-self-center" />
+			<Input placeholder="Emoji" className="w15" nativeAutocomplete={false} bind:value={newEmoji} />
+			<Input placeholder="New tag..." className="flex-1" nativeAutocomplete={false} bind:value={newTag} />
 			<Button
 				text="Add Tag"
 				onClick={() => {
-					core.addNewTag(newTag);
+					core.addNewTag(newTag, newEmoji, newColor);
 					newTag = '';
+					newEmoji = '';
+					newColor = '';
 				}} />
 		</div>
-
+		<br />
 		<div class="d-flex flex-column gap-1">
 			{#each $MinersInterface.miners.tags[0].Tags as tag}
 				<div class="d-flex flex-row gap-1 align-items-center">
 					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
-					<Input bind:value={tag.tag} size="sm" className="flex-1" onKeyPress={() => handleTagUpdate(tag)} />
+					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
+					<Input bind:value={tag.tag} size="sm" placeholder="Tag" nativeAutocomplete={false} className="flex-2" onKeyUp={() => handleTagUpdate(tag)} />
 					<span class="c-p p-2" on:click={() => core.deleteTag(tag)}>
 						<SvgIcon icon="trash-o" size={18} />
 					</span>

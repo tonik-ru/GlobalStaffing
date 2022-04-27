@@ -11,6 +11,7 @@
 	export let componentClass: string = '';
 	export let kind = ''; // minimal
 	export let flex = false;
+	export let col = false;
 	export let compact = false;
 	export let selectable = false;
 
@@ -20,6 +21,7 @@
 	export let dynamicData = undefined;
 	interface header {
 		text: string;
+		col?: number;
 		component?: any;
 		class?: string;
 	}
@@ -169,12 +171,12 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
-	<div class="dataGrid {componentClass}" class:flex>
+	<div class="dataGrid {componentClass}" class:flex class:layout_columns={col}>
 		{#if dynamicHeaders}
 			<div class="g-h">
 				{#each dynamicHeaders as header}
 					{#if header}
-						<div class="g-c {header.text.toLowerCase() == 'action' ? 'action' : ''} {header.class ? header.class : ''}">
+						<div class="g-c {col ? `col-${header.col}` : ''} {header.text.toLowerCase() == 'action' ? 'action' : ''} {header.class ? header.class : ''}">
 							{#if header.component}
 								{#if header.component == 'CheckboxBasic'}
 									<CheckboxBasic bind:checked={headerCheckboxChecked} on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />
@@ -350,9 +352,26 @@
 			border-bottom-right-radius: var(--border-radius);
 		}
 
+		:global(.g-r-active-temp > div) {
+			border-bottom: 1px solid var(--border-color);
+		}
+
 		/* compact */
+		:global(.kind-minimal.compact .g-r) {
+			border: none;
+			background: none !important;
+			box-shadow: none;
+			padding-bottom: 0;
+			margin-bottom: 0;
+			border-radius: 0;
+		}
 		:global(.bbDG.compact .g-c) {
 			padding: 2px 3px;
+			border-bottom: 1px solid var(--border-color);
+			border-radius: 0 !important;
+		}
+		:global(.bbDG.compact .g-r.active > .g-c) {
+			border-bottom: none !important;
 		}
 		:global(.bbDG.compact .dataGrid > .g-r:hover .g-c) {
 			background: var(--table-th-bg) !important;

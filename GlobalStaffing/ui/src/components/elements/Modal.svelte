@@ -297,7 +297,7 @@
 						class:my-4={fullSize && !hideSubTitle}
 						class:pt0={(title || icon) && !fullSize}
 						class:bg-white={look == 'crystal'}>
-						<form class="w100">
+						<form class="w100" autocomplete="off">
 							{#if text != ''}
 								<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
 									{@html text}
