@@ -351,6 +351,20 @@ Public Class Common
         End If
     End Function
 
+    Public Shared Function DateTextRange(Dt) As String
+        Dim fromDt As DateTime
+        Dim toDt As DateTime
+        If Dt < Now Then
+            fromDt = Dt
+            toDt = Now
+        Else
+            fromDt = Now
+            toDt = Dt
+        End If
+
+        Dim span = toDt.Subtract(fromDt)
+        Return span.TotalHours & " hrs " & span.TotalMinutes - (span.TotalHours * 60) & " min"
+    End Function
     Public Shared Function DateText(Dt As DateTime, Optional ShowTime As Integer = 0) As String
         If Dt > Today AndAlso Dt < Today.AddDays(1) Then
             If ShowTime = 1 Then 'absoulte

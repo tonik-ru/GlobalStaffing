@@ -26,6 +26,8 @@
     Public Property activeStatus As eActiveStatus
     Public Property currentHashrate As Decimal
     Public Property avgHashrate As Decimal
+    Public Property upTimeMinutes As Integer
+    Public Property upTime As String
 
     Public Property status As eStatus
 

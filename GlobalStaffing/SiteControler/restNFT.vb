@@ -497,11 +497,17 @@ Public Class restNFT
             If A.address <> "" Then params.Add(New SqlParameter("@address", A.address))
             If A.brand <> "" Then params.Add(New SqlParameter("@brand", A.brand))
             If A.tags IsNot Nothing AndAlso A.tags.Count > 0 Then
-                params.Add(New SqlParameter("@tagIDs", Join(A.tags.Select(Function(x) x.ID.ToString).ToArray, ",")))
+                params.Add(New SqlParameter("@tagIDs", Join(A.tags.Where(Function(x) x.status <> eStatus.Deleted).Select(Function(x) x.id.ToString).ToArray, ",")))
             End If
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
 
-            DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
+            Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
+
+            If A.tags IsNot Nothing AndAlso A.tags.Exists(Function(x) x.status = eStatus.Deleted) Then
+                If Common.ConvertBoolean(DT.Rows(0)("refreshTags")) Then
+                    SessionBasket.NFTTags = Nothing
+                End If
+            End If
 
             If A.imagesData IsNot Nothing Then
                 Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.serialNumber & "*.jpg").Count + 1
