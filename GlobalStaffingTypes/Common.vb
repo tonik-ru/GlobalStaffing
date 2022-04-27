@@ -363,7 +363,15 @@ Public Class Common
         End If
 
         Dim span = toDt.Subtract(fromDt)
-        Return span.TotalHours & " hrs " & span.TotalMinutes - (span.TotalHours * 60) & " min"
+        If span.TotalMinutes = 0 Then
+            Return ""
+        Else
+            If span.TotalDays > 1 Then
+                Return Math.Floor(span.TotalDays) & " days " & Math.Round(span.TotalHours - (Math.Floor(span.TotalDays) * 24)) & " hrs"
+            Else
+                Return Math.Floor(span.TotalHours) & " hrs " & Math.Round(span.TotalMinutes - (Math.Floor(span.TotalHours) * 60)) & " min"
+            End If
+        End If
     End Function
     Public Shared Function DateText(Dt As DateTime, Optional ShowTime As Integer = 0) As String
         If Dt > Today AndAlso Dt < Today.AddDays(1) Then
