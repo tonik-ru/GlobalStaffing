@@ -159,12 +159,13 @@ namespace PaymentGateway.Controllers
 
         [Route("api/User/GetNFT")]
         [HMACAuthentication]
-        [HttpPost]
-        public GetNFTResponse GetNFT(GetNFTRequest req)
+        [HttpGet]
+        public GetNFTResponse GetNFT()
         {
             try
             {
-                var res = GS.restNFT.GetNFTs(req.GetNFTsInput);
+                int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
+                var res = GS.restNFT.GetNFTs(new GS.GetNFTsInput { customerID = customerId });
                 return new GetNFTResponse { IsSuccessful = true, GetNFTsResult  = res };
             }
             catch (GS.gsException e)
