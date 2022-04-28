@@ -41,6 +41,7 @@ const TransactionsMethods = {
     },
     data: {
         selectedAccount: null,
+        activeComponent: 'Debit',
         availableFunds: 0,
         walletFunds: 0,
         targetWalletAddress: null,
@@ -239,20 +240,16 @@ export class Transactions {
             modal.create();
             return;
         }
-        
-
-        // TODO - webapp.js
-        // switchTabsClick("sw_debit");
 
         const _TransactionsInterface = get(TransactionsInterface);
+        _TransactionsInterface.data.activeComponent = 'Debit';
         _TransactionsInterface.ui.txtFromDate = _TransactionsInterface.ui.txtFfromDate;
         _TransactionsInterface.ui.txtToDate = _TransactionsInterface.ui.txtFtoDate;
+        _TransactionsInterface.ui.cboProfile = pID;
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
         updateStore.update();
-
-        // TODO - webapp.js
-        // selectOptionByValue(el_cboProfile, pID);
+        
         this.search(2);
     };
 

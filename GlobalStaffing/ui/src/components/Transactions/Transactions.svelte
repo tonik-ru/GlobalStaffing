@@ -19,8 +19,6 @@
 		core.initData();
 	});
 
-	let activeComponent = 'Debit';
-
 	onDestroy(() => {});
 </script>
 
@@ -47,9 +45,9 @@
 								{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
 								{ name: 'Financial', title: _.GetLabel('Financial'), icon: 'payees' },
 							]}
-							bind:activeComponent />
+							bind:activeComponent={$TransactionsInterface.data.activeComponent} />
 					{:else}
-						<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent />
+						<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.data.activeComponent} />
 					{/if}
 				</div>
 			</div>
@@ -58,7 +56,7 @@
 	<div class="container page_main clearfix">
 		<div class="switch_tabs_component">
 			<div class="switch_tabs_content">
-				<div id="sw_schedule" class="switch_tab_box {activeComponent === 'Schedule' ? 'active' : ''}">
+				<div id="sw_schedule" class="switch_tab_box {$TransactionsInterface.data.activeComponent === 'Schedule' ? 'active' : ''}">
 					<div class="row tight scheduleBoxWrp">
 						<div class="col col-sm-4">
 							<div class="fg mb-3">
@@ -100,7 +98,7 @@
 						{@html $TransactionsInterface.response.divResultScheduled}
 					</div>
 				</div>
-				<div id="sw_qb" class="switch_tab_box {activeComponent === 'QB' ? 'active' : ''}">
+				<div id="sw_qb" class="switch_tab_box {$TransactionsInterface.data.activeComponent === 'QB' ? 'active' : ''}">
 					<div class="row tight scheduleBoxWrp">
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
@@ -121,7 +119,7 @@
 						{@html $TransactionsInterface.response.divResultQB}
 					</div>
 				</div>
-				<div id="sw_financial" class="switch_tab_box {activeComponent === 'Financial' ? 'active' : ''}">
+				<div id="sw_financial" class="switch_tab_box {$TransactionsInterface.data.activeComponent === 'Financial' ? 'active' : ''}">
 					<div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
 						<div class="row med p25">
 							<div class="col col-12 col-md-3 mb-3 dmb0">
@@ -164,7 +162,7 @@
 						{@html $TransactionsInterface.response.divResultFinancial}
 					</div>
 				</div>
-				<div id="sw_debit" class="switch_tab_box {activeComponent === 'Debit' ? 'active' : ''}">
+				<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.data.activeComponent === 'Debit' ? 'active' : ''}">
 					<div class="row tight scheduleBoxWrp">
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
