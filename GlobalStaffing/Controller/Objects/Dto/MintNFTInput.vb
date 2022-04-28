@@ -10,6 +10,11 @@
     Public Property locationCost As Decimal
 End Class
 
+Public Class AddNFTAssetsInput
+    Public Property nftId As Integer
+    Public Property assets As List(Of NFTAsset)
+End Class
+
 Public Class NFTOwner
     Public Property emailAddress As String
     Public Property customerID As Integer

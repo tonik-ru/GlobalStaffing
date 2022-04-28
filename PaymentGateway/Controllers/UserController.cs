@@ -156,5 +156,49 @@ namespace PaymentGateway.Controllers
                 throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
+
+        [Route("api/User/GetNFT")]
+        [HMACAuthentication]
+        [HttpPost]
+        public GetNFTResponse GetNFT(GetNFTRequest req)
+        {
+            try
+            {
+                var res = GS.restNFT.GetNFTs(req.GetNFTsInput);
+                return new GetNFTResponse { IsSuccessful = true, GetNFTsResult  = res };
+            }
+            catch (GS.gsException e)
+            {
+                return new GetNFTResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "GetNFT", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
+
+        [Route("api/User/AddNFTAssets")]
+        [HMACAuthentication]
+        [HttpPost]
+        public AddNFTAssetsResponse AddNFTAssets(AddNFTAssetsRequest req)
+        {
+            try
+            {
+                GS.restNFT.AddNFTAssets (req.AddNFTAssetsInput);
+                return new AddNFTAssetsResponse { IsSuccessful = true };
+            }
+            catch (GS.gsException e)
+            {
+                return new AddNFTAssetsResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "AddNFTAssets", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
     }
 }

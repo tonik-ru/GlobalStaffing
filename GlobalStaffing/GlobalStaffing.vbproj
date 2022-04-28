@@ -523,6 +523,8 @@
     <Compile Include="Controller\Objects\Dto\GetNFTAssetResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTAssetTagsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTDocumentInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionFeeDetailsResult.vb" />

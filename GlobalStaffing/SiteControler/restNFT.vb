@@ -362,6 +362,49 @@ Public Class restNFT
             Throw New Exception(ex.ToString & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(req))
         End Try
     End Function
+    Public Shared Function GetNFTs(req As GetNFTsInput) As GetNFTsResult
+        Dim output As New GetNFTsResult
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DS = SessionBasket.LoadNFTs(0, req.customerID, 0, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None)
+        output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, DS.Tables("customer").Rows(0)("ownership"), DS.Tables("customer").Rows(0)("fiatCode"), "")).ToList
+        Return output
+    End Function
+    Public Shared Sub AddNFTAssets(req As AddNFTAssetsInput)
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As List(Of SqlParameter)
+
+        For Each A In req.assets
+            A.MinerName = Split(A.MinerName, ".")(1) 'remove Username
+
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@nftID", req.nftId))
+            If A.Name <> "" Then params.Add(New SqlParameter("@name", A.Name))
+            If A.SerialNumber <> "" Then params.Add(New SqlParameter("@serialNumber", A.SerialNumber))
+            If A.MinerName <> "" Then params.Add(New SqlParameter("@internalName", A.MinerName))
+            If A.Description <> "" Then params.Add(New SqlParameter("@description", A.Description))
+            If A.MinerPower > 0 Then params.Add(New SqlParameter("@power", A.MinerPower))
+            If A.OutputTH > 0 Then params.Add(New SqlParameter("@output", A.OutputTH))
+            If A.Brand <> "" Then params.Add(New SqlParameter("@brand", A.Brand))
+
+            Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
+
+            If A.Images IsNot Nothing AndAlso A.Images.Count > 0 Then
+                Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.SerialNumber & "*.jpg").Count + 1
+                For Each d In A.Images
+                    Dim ms = New IO.MemoryStream(d)
+                    Dim img = Drawing.Image.FromStream(ms)
+                    Dim imgFile As String = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".jpg"
+                    If IO.File.Exists(imgFile) Then
+                        IO.File.Delete(imgFile)
+                    End If
+                    img.Save(imgFile, Drawing.Imaging.ImageFormat.Jpeg)
+
+                    counter += 1
+                Next
+            End If
+        Next
+    End Sub
 
     Public Shared Function SaveNFTWithdrawAmount(Request As HttpRequestMessage, req As SaveNFTWithdrawAmountInput) As HttpResponseMessage
         Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(x) x.id = req.nftID)

@@ -12,6 +12,11 @@ Public Class NftHarvestStatsHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Dim alerts As New SortedDictionary(Of Integer, List(Of String))
+            For i = 0 To 4
+                alerts.Add(i, New List(Of String))
+            Next
+
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetNFTHarvestData", Nothing).ConfigureAwait(False)
             For Each R As DataRow In DT.Rows
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
@@ -107,25 +112,9 @@ Public Class NftHarvestStatsHandler
 
                             'alert operator about unit down
                             If DTStat.Rows.Count > 0 Then
-                                'chatID -655563338
-                                'chatTitle "Wattum Alerts"
-
-                                Dim Msg As New Text.StringBuilder
-                                Msg.AppendLine("The follwoing issues detected:" & vbCrLf)
                                 For Each rr As DataRow In DTStat.Rows
-                                    Dim status As String
-                                    Select Case Val(rr("activeStatus").ToString)
-                                        Case 1 : status = "active"
-                                        Case 2 : status = "partial"
-                                        Case 3 : status = "interrupt"
-                                        Case 4 : status = "down"
-                                        Case Else : status = "unknown"
-                                    End Select
-                                    Msg.AppendLine(status & " - " & rr("internalName").ToString)
+                                    alerts(GlobalStaffing.Common.ConvertInteger(rr("activeStatus").ToString)).Add(rr("internalName").ToString)
                                 Next
-
-                                Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
-                                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Msg.ToString).ConfigureAwait(False)
                             End If
 
                             Await Task.Delay(1000).ConfigureAwait(False)
@@ -165,8 +154,38 @@ Public Class NftHarvestStatsHandler
                             'End If
                     End Select
                 Next
-
             Next
+
+            Dim alertHeader As Boolean = False
+            Dim Msg As New Text.StringBuilder
+            For Each pair In alerts
+                If pair.Value.Count > 0 Then
+                    If alertHeader = False Then
+                        Msg.AppendLine("The follwoing issues detected:" & vbCrLf)
+                        alertHeader = True
+                    End If
+
+                    Dim status As String
+                    Select Case pair.Key
+                        Case 1 : status = "active"
+                        Case 2 : status = "partial"
+                        Case 3 : status = "interrupt"
+                        Case 4 : status = "down"
+                        Case Else : status = "unknown"
+                    End Select
+                    Msg.AppendLine(vbCrLf & status & vbCrLf)
+
+                    Msg.AppendLine(Join(pair.Value.ToArray(), vbCrLf))
+                End If
+            Next
+            If Msg.Length > 0 Then
+                'chatID -655563338
+                'chatTitle "Wattum Alerts"
+
+                Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
+                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Msg.ToString).ConfigureAwait(False)
+            End If
+
         Catch ex As Exception
             Logger.Log("NftHarvestStatsHandler.RunAsync", ex)
         End Try

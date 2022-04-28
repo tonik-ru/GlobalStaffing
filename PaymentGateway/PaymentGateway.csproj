@@ -123,6 +123,8 @@
     <Compile Include="Models\BBA\Invoices\GetInvoicesRequest.cs" />
     <Compile Include="Models\BBA\Invoices\GetInvoicesResponse.cs" />
     <Compile Include="Models\BBA\Invoices\SaveInvoicePaymentResponse.cs" />
+    <Compile Include="Models\BBA\User\AddNFTAssetsRequest.cs" />
+    <Compile Include="Models\BBA\User\AddNFTAssetsResponse.cs" />
     <Compile Include="Models\BBA\User\CreateNewCustomerRequest.cs" />
     <Compile Include="Models\BBA\User\CreateNewCustomerResponse.cs" />
     <Compile Include="Models\BBA\User\GetCustomersByEmailRequest.cs" />
@@ -132,6 +134,8 @@
     <Compile Include="Models\BBA\Payments\CreateChargeResponse.cs" />
     <Compile Include="Models\BBA\Payments\CreateRefundResponse.cs" />
     <Compile Include="Models\BBA\Payments\CreateSettleResponse.cs" />
+    <Compile Include="Models\BBA\User\GetNFTRequest.cs" />
+    <Compile Include="Models\BBA\User\GetNFTResponse.cs" />
     <Compile Include="Models\BBA\User\MintNFTRequest.cs" />
     <Compile Include="Models\BBA\User\MintNFTResponse.cs" />
     <Compile Include="Models\BBA\Payments\GetDataRequest.cs" />
