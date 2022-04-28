@@ -190,11 +190,11 @@ export class Transactions {
         window.location.href = `/Transactions?w=${address}`;
     };
     
-    transStatusReset = async (id) => {
+    transStatusReset = async id => {
         fullPageLoader();
         const response = await fetch.POSTJSON(`transactionsResetInvoiceID?tID=${id}`);
         if (response.ok) {
-            const res = await response.json();
+            const res = await response.text();
             this.search(2);
         }
         fullPageLoader(false);
@@ -206,7 +206,8 @@ export class Transactions {
         if (response.ok) {
             const res = await response.json();
             modal.modalType = 'Success';
-			modal.modalTitle = 'Allow minutes to process';
+            modal.modalTitle = 'Transaction Cancelled';
+			modal.modalText = '<span class="h6 mt-3 db">Allow minutes to process</span>';
         } else {
             modal.modalType = 'Error';
             modal.modalTitle = 'Error occurred';
@@ -216,16 +217,17 @@ export class Transactions {
         modal.create();
     };
 
-    transFinOpenDet = async (element) => {
-        const pID = element.getAttribute("data-pid") || "";
-        const aID = element.getAttribute("data-aid") || "";
+    transFinOpenDet = async element => {
+        const pID = element.getAttribute('data-pid') || '';
+        const aID = element.getAttribute('data-aid') || '';
 
-        if (aID != "") {
+        if (aID !== '') {
             fullPageLoader();
             const response = await fetch.POSTJSON(`recipientsEdit?id=${aID}`);
             if (response.ok) {
                 const data = await response.text();
-                modal.modalType = 'Modal';
+                modal.modalType = 'Success';
+                modal.modalTitle = 'Edit';
 			    modal.modalText = data;
                 modal.modalOnSubmit = () => this.transFinRecSave(aID);
             } else {
@@ -285,7 +287,7 @@ export class Transactions {
             const data = await response.text();
             const content = "<form id='frmEdit' name='frmEdit' autocomplete='off'>" + data + "</form>"; 
 
-            modal.modalType = 'Modal';
+            modal.modalType = 'Success';
 			modal.modalTitle = 'Missing Transactions';
             modal.modalText = content;
 			modal.modalOnSubmit = () => {
@@ -314,7 +316,7 @@ export class Transactions {
                 cEl.closest(".gridRow").classList.add("editing");
             }
             const content = "<form id='frmEdit' name='frmEdit' autocomplete='off'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form>";
-            modal.modalType = 'Modal';
+            modal.modalType = 'Success';
             modal.modalText = content;
 			modal.modalOnSubmit = () => {
                 if (cEl != null) {
@@ -479,7 +481,7 @@ export class Transactions {
             x.closest(".gridRow").classList.add("editing");
         }
 
-        modal.modalType = 'Modal';
+        modal.modalType = 'Success';
         modal.modalText = `<input id="txtNote" class="AlignCenter w100 required" placeholder="Note" value="${prevNote}" />`;
         modal.modalOnSubmit = () => this.saveNote();
         modal.modalOpen = true;
