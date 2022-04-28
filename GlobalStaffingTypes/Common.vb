@@ -367,9 +367,9 @@ Public Class Common
             Return ""
         Else
             If span.TotalDays > 1 Then
-                Return Math.Floor(span.TotalDays) & " days " & Math.Round(span.TotalHours - (Math.Floor(span.TotalDays) * 24)) & " hrs"
+                Return Math.Floor(span.TotalDays) & "d " & Math.Round(span.TotalHours - (Math.Floor(span.TotalDays) * 24)) & "h"
             Else
-                Return Math.Floor(span.TotalHours) & " hrs " & Math.Round(span.TotalMinutes - (Math.Floor(span.TotalHours) * 60)) & " min"
+                Return Math.Floor(span.TotalHours) & "h " & Math.Round(span.TotalMinutes - (Math.Floor(span.TotalHours) * 60)) & "m"
             End If
         End If
     End Function
