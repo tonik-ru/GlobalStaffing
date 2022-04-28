@@ -62,12 +62,26 @@
 					<div class="row tight scheduleBoxWrp">
 						<div class="col col-sm-4">
 							<div class="fg mb-3">
-								<Input label={_.GetLabel('From')} size="lg" type="date" id="txtScheduleFromDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtScheduleFromDate} />
+								<Input
+									type="date"
+									id="txtScheduleFromDate"
+									size="lg"
+									label={_.GetLabel('From')}
+									autocomplete="off"
+									placeholder={_.GetLabel('pFromDate')}
+									bind:value={$TransactionsInterface.ui.txtScheduleFromDate} />
 							</div>
 						</div>
 						<div class="col col-sm-4">
 							<div class="fg mb-3">
-								<Input label={_.GetLabel('To')} size="lg" type="date" id="txtScheduleToDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtScheduleToDate} />
+								<Input
+									type="date"
+									id="txtScheduleToDate"
+									size="lg"
+									label={_.GetLabel('To')}
+									autocomplete="off"
+									placeholder={_.GetLabel('pToDate')}
+									bind:value={$TransactionsInterface.ui.txtScheduleToDate} />
 							</div>
 						</div>
 						<div class="col col-sm-4">
@@ -111,10 +125,24 @@
 					<div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
 						<div class="row med p25">
 							<div class="col col-12 col-md-3 mb-3 dmb0">
-								<Input label={_.GetLabel('From')} size="lg" type="date" id="txtFfromDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtFfromDate} />
+								<Input
+									type="date"
+									id="txtFfromDate"
+									size="lg"
+									label={_.GetLabel('From')}
+									autocomplete="off"
+									placeholder={_.GetLabel('pFromDate')}
+									bind:value={$TransactionsInterface.ui.txtFfromDate} />
 							</div>
 							<div class="col col-12 col-md-3 mb-3 dmb0">
-								<Input label={_.GetLabel('To')} size="lg" type="date" id="txtFtoDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtFtoDate} />
+								<Input
+									type="date"
+									id="txtFtoDate"
+									size="lg"
+									label={_.GetLabel('To')}
+									autocomplete="off"
+									placeholder={_.GetLabel('pToDate')}
+									bind:value={$TransactionsInterface.ui.txtFtoDate} />
 							</div>
 							<div class="col col-12 col-md-4 mb-3 dmb0">
 								<label for="" class="muted t-6 db form-label">{_.GetLabel('Monthly')}:</label>
@@ -161,18 +189,39 @@
 						</div>
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Input label={_.GetLabel('From')} size="lg" type="date" id="txtFromDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtFromDate} />
+								<Input
+									type="date"
+									id="txtFromDate"
+									size="lg"
+									label={_.GetLabel('From')}
+									autocomplete="off"
+									placeholder={_.GetLabel('pFromDate')}
+									bind:value={$TransactionsInterface.ui.txtFromDate} />
 							</div>
 						</div>
 						<div class="col col-sm-3">
 							<div class="fg mb-3">
-								<Input label={_.GetLabel('To')} size="lg" type="date" id="txtToDate" autocomplete="off" bind:value={$TransactionsInterface.ui.txtToDate} />
+								<Input
+									type="date"
+									id="txtToDate"
+									size="lg"
+									label={_.GetLabel('To')}
+									autocomplete="off"
+									placeholder={_.GetLabel('pToDate')}
+									bind:value={$TransactionsInterface.ui.txtToDate} />
 							</div>
 						</div>
 						<Device type="desktop,tablet">
 							<div class="col col-sm-3">
 								<div class="fg mb-3">
-									<Input label={_.GetLabel('ID')} size="lg" type="number" id="txtID" autocomplete="off" bind:value={$TransactionsInterface.ui.txtID} />
+									<Input
+										type="text"
+										id="txtID"
+										size="lg"
+										label={_.GetLabel('ID')}
+										autocomplete="off"
+										placeholder={_.GetLabel('pTranID')}
+										bind:value={$TransactionsInterface.ui.txtID} />
 								</div>
 							</div>
 						</Device>
@@ -181,7 +230,14 @@
 						<Device type="mobile">
 							<div class="col col-sm-3">
 								<div class="fg mb-3">
-									<Input label={_.GetLabel('ID')} size="lg" type="number" id="txtIDMobile" autocomplete="off" bind:value={$TransactionsInterface.ui.txtIDMobile} />
+									<Input
+										type="text"
+										id="txtIDMobile"
+										size="lg"
+										label={_.GetLabel('ID')}
+										autocomplete="off"
+										placeholder={_.GetLabel('pTranID')}
+										bind:value={$TransactionsInterface.ui.txtIDMobile} />
 								</div>
 							</div>
 						</Device>

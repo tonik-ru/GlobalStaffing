@@ -70,6 +70,18 @@ const serializeFormJSON = form => {
     return JSON.stringify(pairs, null, 2);
 }
 
+const padTo2Digits = num => {
+    return num.toString().padStart(2, '0');
+}
+
+const formatDate = date => {
+    return [
+      padTo2Digits(date.getMonth() + 1),
+      padTo2Digits(date.getDate()),
+      date.getFullYear(),
+    ].join('/');
+}
+
 export class Transactions {
     initData = () => {
         const _TransactionsInterface = get(TransactionsInterface);
@@ -100,6 +112,14 @@ export class Transactions {
                 });
             }
         }
+
+        // txtFromDate, txtFfromDate, txtFtoDate init
+        const today = new Date();
+        const date = new Date();
+        date.setDate(date.getDate() - 3);
+        _TransactionsInterface.ui.txtFromDate = formatDate(date);
+        _TransactionsInterface.ui.txtFfromDate = `1/1/${today.getFullYear()}`;
+        _TransactionsInterface.ui.txtFtoDate = formatDate(today);
     
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
