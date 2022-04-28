@@ -6,6 +6,7 @@
 	import { delegate } from 'tippy.js';
 	import { hoverClass } from '../../../services/utilities/general';
 	import { fly } from 'svelte/transition';
+	import Bba from '../../BBA.svelte';
 
 	const core = new Miners();
 
@@ -30,8 +31,6 @@
 			allowHTML: true,
 			appendTo: document.body,
 		});
-
-		handleActiveRowWidth();
 	});
 
 	onDestroy(() => {
@@ -50,18 +49,15 @@
 
 	let compactView = true;
 
-	let harwTmr;
-	const handleActiveRowWidth = () => {
-		clearTimeout(harwTmr);
-		harwTmr = setTimeout(() => {
-			console.log('resize');
-			let grid = document.getElementById('workersGrid');
-			let gridWidth = grid.clientWidth;
-			let tempTRs: any = grid.querySelectorAll('.g-r-active-temp-content');
-			for (let i of tempTRs) {
-				i.style.width = gridWidth + 'px';
-			}
-		}, 80);
+	const handleDetailsClick = async (event, i, id) => {
+		if (!event) return;
+		let target = event.target;
+
+		if (target.classList.contains('bbCB_b') || target.closest('.bbCB_b')) return;
+		let startTime = performance.now();
+		await core.showDetails(i, id);
+		let endTime = performance.now();
+		console.log(`Call to doSomething took ${endTime - startTime} milliseconds`);
 	};
 </script>
 
@@ -106,41 +102,39 @@
 			{ text: '', component: 'CheckboxBasic', class: 'w2' },
 			{ text: '', class: 'w1' },
 			{ text: 'Name', class: 'w15' },
+			{ text: 'Tags', class: 'w10' },
 			{ text: 'Output', class: 'w5 nowrap text-center' },
 			{ text: 'Address', class: '' },
 			{ text: 'Internal', class: 'w15' },
-			{ text: 'Current', class: 'w5 nowrap' },
-			{ text: 'Average', class: 'w5 nowrap' },
+			{ text: 'Current', class: 'w5 nowrap text-center' },
+			{ text: 'Average', class: 'w5 nowrap text-center' },
+			{ text: 'Uptime', class: 'w5 nowrap text-center' },
 			!compactView ? { text: '', class: '' } : null,
 			{ text: '', class: 'w3' },
 		]}
 		on:check={() => core.checkAllRows(true)}
 		on:uncheck={() => core.checkAllRows(false)}>
 		{#each $MinersInterface.miners.data.assets as miner, i}
-			<div
-				class="g-r flex-wrap c-p"
-				on:click={() => {
-					core.showDetails(i);
-					handleActiveRowWidth();
-				}}
-				class:active={miner.ui_active}>
-				<div class="g-c align-vm">
+			<div class="g-r flex-wrap c-p" on:click={(event) => handleDetailsClick(event, i, miner.id)} class:active={miner.ui_active}>
+				<div class="g-c wrkr_cb align-vm">
 					<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[i].checked} size={18} />
 				</div>
 				<div class="g-c align-vm" data-tip={miner.lock.LockBy ? 'Locked by: ' + miner.lock.LockBy : undefined}>
 					<SvgIcon className={miner.lock.LockBy ? 'text-warning' : 'text-muted-light'} icon={miner.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
 				</div>
-				<div class="g-c align-vm">
+				<div class="g-c align-vm nowrap">
 					<span class="db fs90">{miner.name}</span>
 					{#each miner.tags as tag}
 						<span class="dn-i">{tag.tag}</span>
 					{/each}
 				</div>
+				<div class="g-c align-vm fs90 text-center nowrap">{miner.OutputTH}</div>
 				<div class="g-c align-vm fs90 text-center nowrap">{miner.OutputTH} <span class="fs70">TH/s</span></div>
 				<div class="g-c align-vm fs90">{miner.address}</div>
 				<div class="g-c fs80 align-vm">{miner.internalName}</div>
 				<div class="g-c align-vm fs90 text-center nowrap">{miner.currentHashrate} <span class="fs70">TH/s</span></div>
 				<div class="g-c align-vm fs90 text-center nowrap">{miner.avgHashrate} <span class="fs70">TH/s</span></div>
+				<div class="g-c align-vm fs80 text-center nowrap {miner.upTimeMinutes < 0 ? 'bg-danger text-white' : ''}" style="letter-spacing: -0.4px;">{miner.upTime}</div>
 				{#if !compactView}
 					<div class="g-c align-vm text-center">
 						{#if miner.hashrateValues}
@@ -176,7 +170,7 @@
 			{#if miner.ui_active}
 				<div in:fly={{ y: -20, duration: 200 }} class="g-r p-r no-shadow g-r-active-temp" style="">
 					<div class="" style="max-width:0px; overflow:visible;">
-						<div class="g-r-active-temp-content px-4 py-1 bg-white">
+						<div class="g-r-active-temp-content px-5 py-2 bg-white">
 							<div class="d-flex flex-row gap-5 fs90">
 								<div class="d-flex flex-column">
 									<Label text="Ownership" className="fs70 mb-2" />
@@ -187,7 +181,7 @@
 									{/each}
 								</div>
 								<div class="d-flex flex-column flex-1">
-									<Label text="Ownership" className="fs70 mb-2" />
+									<Label text="Details" className="fs70 mb-2" />
 									<div class="d-flex flex-row gap-5">
 										<div>
 											<span class="db lh-1 mb-1">Brand: {miner.brand}</span>
@@ -210,6 +204,8 @@
 								</div>
 							</div>
 							<div>
+								<Button text="Edit Miner" onClick={() => core.editMiner(miner)} />
+								<Button text="Edit Tags" onClick={() => core.editMinerTags(miner)} />
 								<Tags bind:selectedTags={miner.tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
 							</div>
 						</div>
@@ -295,7 +291,7 @@
 	</Modal>
 {/if}
 
-<svelte:window on:resize={handleActiveRowWidth} />
+<svelte:window on:resize={() => core.handleActiveRowWidth(true)} />
 
 <style>
 </style>

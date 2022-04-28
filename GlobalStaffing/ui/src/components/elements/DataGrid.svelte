@@ -374,7 +374,7 @@
 			border-bottom: none !important;
 		}
 		:global(.bbDG.compact .dataGrid > .g-r:hover .g-c) {
-			background: var(--table-th-bg) !important;
+			background: var(--table-th-bg);
 		}
 		:global(.bbDG.compact .g-r .g-c:first-of-type) {
 			padding-left: 5px;

@@ -108,6 +108,10 @@ export function arraysEqual(a, b) {
 	return true;
 }
 
+export const removeItemFromArray = (array, item) => {
+    return array.filter(f => f !== item)
+}
+
 let hcTmr;
 interface hcOptions {
 	disabled?: boolean;

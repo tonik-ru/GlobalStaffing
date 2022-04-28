@@ -2,6 +2,7 @@ import { writable, get } from 'svelte/store';
 import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore } from '../../../services/utilities/stores';
+import { removeItemFromArray } from '../../../services/utilities/general';
 
 import { ModalCreate } from '../../modals/modalHandler';
 
@@ -11,7 +12,8 @@ const modal = new ModalCreate;
 
 const MinersMethods = {
     ui: {
-        checkedRows: []
+        checkedRows: [],
+        activeRows : []
     },
     miners: {
         data: {
@@ -71,7 +73,19 @@ export class Miners {
         if (response.ok) {
             let res = await response.json();
             _MinersInterface.search.apiParameters.searchID = res.searchID;
-            _MinersInterface.ui.checkedRows = res.assets.map( item => Object.assign({id: item["id"], checked: false}));
+            _MinersInterface.ui.checkedRows = res.assets.map(item => Object.assign({ id: item["id"], checked: false })); // necessary for svelte value bind to work!
+            
+            let activeIDs: Array<number> = _MinersInterface.ui.activeRows;
+            if (activeIDs.length) {
+                for (let id of activeIDs) {
+                    let assetIndex = res.assets.findIndex(item => item.id == id);
+                    if (assetIndex < 0) continue;
+                    res.assets[assetIndex].ui_active = true;
+                    res.assets[assetIndex].owners = this.getOwners(res.nfts,res.assets,assetIndex)
+                }
+                this.handleActiveRowWidth();
+            }
+
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
                 {object:"ui.checkedRows", value : _MinersInterface.ui.checkedRows},
@@ -113,7 +127,7 @@ export class Miners {
 
         let images = _MinersInterface.miners.edit.newImages;
         let imagesData = []
-        if (images.length > 0) {
+        if (images && images.length > 0) {
             for (let i of images) {
                 let img = i.blob.split(",")[1];
                 imagesData.push(encodeURIComponent(img))
@@ -199,23 +213,54 @@ export class Miners {
             await this.loadTags();
     }
 
-    showDetails = index => {
+    getOwners = (nfts, assets, assetIndex) => {
+        let ownersArray = [];
+        let nftOwners: any = nfts.filter(nft => nft.id == assets[assetIndex].nftID);
+        assets[assetIndex].owners = [];
+        if (nftOwners.length > 0 && nftOwners[0].owners && nftOwners[0].owners.length > 0) {
+            assets[assetIndex].owners = nftOwners[0].owners;
+            ownersArray= assets[assetIndex].owners
+        }
+        return ownersArray;
+    }
+
+    showDetails = async (index, id) => {
+        
         const _MinersInterface = get(MinersInterface);
         if (!_MinersInterface.miners.data) return;
         let assets = _MinersInterface.miners.data.assets;
         assets[index].ui_active = !assets[index].ui_active;
         if (assets[index].ui_active) {
-            let nftOwners:any = _MinersInterface.miners.data.nfts.filter(nft => nft.id == assets[index].nftID);
-            assets[index].owners = [];
-            if (nftOwners.length > 0 && nftOwners[0].owners && nftOwners[0].owners.length > 0) {
-                assets[index].owners = nftOwners[0].owners
-            }
+            _MinersInterface.ui.activeRows.push(id);
+            assets[index].owners = this.getOwners(_MinersInterface.miners.data.nfts,assets,index )
+        } else {
+            _MinersInterface.ui.activeRows = removeItemFromArray(_MinersInterface.ui.activeRows, id)
         }
-        updateStore.store = MinersInterface;
-        updateStore.object = "miners.data.assets"
-        updateStore.value = assets;
-        updateStore.update();
+        multiUpdateStore.store = MinersInterface;
+        multiUpdateStore.set = [
+            {object: "miners.data.assets", value: assets},
+            {object: "ui.activeRows", value: _MinersInterface.ui.activeRows},
+        ];
+        multiUpdateStore.update();
+
+
+        this.handleActiveRowWidth();
+        
     }
+
+    harwTmr;
+	handleActiveRowWidth = (resize?) => {
+		clearTimeout(this.harwTmr);
+		this.harwTmr = setTimeout(() => {
+            let grid = document.getElementById('workersGrid');
+            if (!grid) return;
+			let gridWidth = grid.clientWidth;
+            let tempTRs: any = grid.querySelectorAll('.g-r-active-temp-content');
+			for (let i of tempTRs) {
+				i.style.width = gridWidth + 'px';
+			}
+		}, resize ? 80 : 0);
+	};
 
     checkAllRows = checked => {
         const _MinersInterface = get(MinersInterface);
