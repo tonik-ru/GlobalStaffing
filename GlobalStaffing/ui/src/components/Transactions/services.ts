@@ -168,8 +168,24 @@ export class Transactions {
             }
             updateStore.store = TransactionsInterface;
             updateStore.value = _TransactionsInterface;
+            updateStore.update();
         }
 
+        // TODO - webapp.js
+        // qTipLoad();
+
+        if (process.env.DEVICE === 'mobile') {
+            const gridRows = document.querySelectorAll('#transactionsView .gridRow');
+            gridRows.forEach(row => {
+                const tStatus = row.querySelector('.tStatus[data-pending-status]');
+                if (tStatus) {
+                    const dataPendingStatus = tStatus.getAttribute('data-pending-status');
+                    row.classList.add('pending');
+                    row.insertAdjacentHTML('beforeend', `<span class="pending-status"><span class="inlineLoader-small"></span>${dataPendingStatus}</span>`);
+                }
+            });
+        }
+        
         fullPageLoader(false);
     };
 
@@ -249,7 +265,7 @@ export class Transactions {
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
         updateStore.update();
-        
+
         this.search(2);
     };
 
@@ -309,20 +325,25 @@ export class Transactions {
         if (response.ok) {
             const data = await response.text();
             const cEl = x;
-            if (cEl != null) {
+            if (cEl !== null) {
                 cEl.closest(".gridRow").classList.add("editing");
             }
             const content = "<form id='frmEdit' name='frmEdit' autocomplete='off'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form>";
             modal.modalType = 'Success';
             modal.modalText = content;
 			modal.modalOnSubmit = () => {
-                if (cEl != null) {
+                if (cEl !== null) {
+                    cEl.closest(".gridRow").classList.remove("editing");
+                }
+            }
+            modal.modalOnClose = () => {
+                if (cEl !== null) {
                     cEl.closest(".gridRow").classList.remove("editing");
                 }
             }
         } else {
             modal.modalType = 'Error';
-            modal.modalText = "Error occurred";
+            modal.modalText = 'Error occurred';
         }
         fullPageLoader(false);
         modal.modalOpen = true;
@@ -338,10 +359,7 @@ export class Transactions {
         if (dbChecked > 0) {
             dbFloatHdr.classList.remove("d-none");
             if (dbCkhCntr) {
-                let s = "";
-                if (dbChecked > 1) {
-                    s = "s";
-                }
+                const s = dbChecked > 1 ? 's' : '';
                 dbCkhCntr.innerHTML = `${dbChecked} item${s} selected`;
             }
             window.addEventListener('scroll', this.dbBoxScrolling, false);
