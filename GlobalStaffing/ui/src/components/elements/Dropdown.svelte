@@ -219,7 +219,6 @@
 			// 	selectedValue = ref.dataset.selected;
 			// };
 		}
-
 		if ((items.length == 0 && accounts.length > 0) || (items.length > 0 && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))) {
 			items = accounts;
 			itemTextKey = 'name';
@@ -309,8 +308,8 @@
 				items = newItemsObj;
 			}
 
+			processForceDefault();
 			if (items.length > 0) {
-				processForceDefault();
 			}
 
 			// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
@@ -322,7 +321,7 @@
 			let findItemInList;
 			if (isArray) {
 				let sItem = items.findIndex((i) => {
-					if (selectedValue != undefined && selectedValue != '-1' && selectedValue !== '') {
+					if (selectedValue != undefined && selectedValue !== '') {
 						if (i[itemValueKey] == selectedValue) {
 							return true;
 						}

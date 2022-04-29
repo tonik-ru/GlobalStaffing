@@ -376,8 +376,8 @@ Public Class restSettings
         params.Add(New SqlParameter("@id", C.ID))
         params.Add(New SqlParameter("@activeStatus", C.ActiveStatus))
         params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
-        params.Add(New SqlParameter("@name", Customer.Name))
-        params.Add(New SqlParameter("@tag", Customer.Tag))
+        params.Add(New SqlParameter("@name", customer.name))
+        params.Add(New SqlParameter("@tag", customer.tag))
 
         If superUser Then
             If customer.tierID > 0 Then params.Add(New SqlParameter("@tierID", customer.tierID))
@@ -446,47 +446,47 @@ Public Class restSettings
 
         End If
         params.Add(New SqlParameter("@company", customer.company))
-        params.Add(New SqlParameter("@address1", Customer.address1))
-        params.Add(New SqlParameter("@address2", Customer.address2))
-        params.Add(New SqlParameter("@city", Customer.city))
-        params.Add(New SqlParameter("@state", Customer.state))
-        params.Add(New SqlParameter("@zip", Customer.zip))
-        params.Add(New SqlParameter("@country", Customer.country))
-        params.Add(New SqlParameter("@phone", Customer.phone))
+        params.Add(New SqlParameter("@address1", customer.address1))
+        params.Add(New SqlParameter("@address2", customer.address2))
+        params.Add(New SqlParameter("@city", customer.city))
+        params.Add(New SqlParameter("@state", customer.state))
+        params.Add(New SqlParameter("@zip", customer.zip))
+        params.Add(New SqlParameter("@country", customer.country))
+        params.Add(New SqlParameter("@phone", customer.phone))
         params.Add(New SqlParameter("@accountingCompanyPublic", customer.accountingCompanyPublic.Replace(" ", "")))
-        params.Add(New SqlParameter("@accountingCompanyPrivate", Customer.AccountingCompanyPrivate.Replace(" ", "")))
-        params.Add(New SqlParameter("@accountingProxyPrivateID", Customer.AccountingProxyPrivateID))
+        params.Add(New SqlParameter("@accountingCompanyPrivate", customer.accountingCompanyPrivate.Replace(" ", "")))
+        params.Add(New SqlParameter("@accountingProxyPrivateID", customer.accountingProxyPrivateID))
         params.Add(New SqlParameter("@accountingProxyPublicID", customer.accountingProxyPublicID))
         params.Add(New SqlParameter("@accountingInvoiceToAccountID", customer.accountingInvoiceToAccountID))
         params.Add(New SqlParameter("@language", C.DefaultLanguage))
         params.Add(New SqlParameter("@historyDays", C.HistoryDays))
 
         C.ActiveStatus = customer.activeStatus
-        C.Name = Customer.Name
-        C.Tag = Customer.Tag
-        C.MaxEthGasPrice = Customer.maxEthGasPrice
+        C.Name = customer.name
+        C.Tag = customer.tag
+        C.MaxEthGasPrice = customer.maxEthGasPrice
         If customer.tierID > 0 Then C.TierID = customer.tierID
-        C.EntryWallet.Address = Customer.EntryWallet
-        C.TempWallet = Customer.TempWallet
-        C.TempWalletAgreementHook = Customer.TempWalletAgreementHook
-        C.TempWalletRightSignatureAPI = Customer.TempWalletRightSignatureAPI
-        C.RefundWallet = Customer.RefundWallet
-        C.ServiceWallet = Customer.ServiceWallet
-        C.ServiceFee = Customer.ServiceFee
-        C.TaxFee = Customer.TaxFee
-        C.ExchangeFee = Customer.ExchangeFee
-        C.company = Customer.company
-        C.phone = Customer.phone
-        C.country = Customer.country
-        C.address1 = Customer.address1
-        C.address2 = Customer.address2
-        C.city = Customer.city
-        C.state = Customer.state
-        C.zip = Customer.zip
-        C.SignerName = Customer.SignerName
-        C.SignerEmail = Customer.SignerEmail
-        C.OutgoingAgreements = Customer.OutgoingAgreements
-        C.BackupWalletETH = Customer.backupWalletETH
+        C.EntryWallet.Address = customer.entryWallet
+        C.TempWallet = customer.tempWallet
+        C.TempWalletAgreementHook = customer.tempWalletAgreementHook
+        C.TempWalletRightSignatureAPI = customer.tempWalletRightSignatureAPI
+        C.RefundWallet = customer.refundWallet
+        C.ServiceWallet = customer.serviceWallet
+        C.ServiceFee = customer.serviceFee
+        C.TaxFee = customer.taxFee
+        C.ExchangeFee = customer.exchangeFee
+        C.company = customer.company
+        C.phone = customer.phone
+        C.country = customer.country
+        C.address1 = customer.address1
+        C.address2 = customer.address2
+        C.city = customer.city
+        C.state = customer.state
+        C.zip = customer.zip
+        C.SignerName = customer.signerName
+        C.SignerEmail = customer.signerEmail
+        C.OutgoingAgreements = customer.outgoingAgreements
+        C.BackupWalletETH = customer.backupWalletETH
         C.BackupWalletBTC = customer.backupWalletBTC
         C.AccountingCompanyPublic = customer.accountingCompanyPublic.Replace(" ", "")
         C.AccountingCompanyPrivate = customer.accountingCompanyPrivate.Replace(" ", "")

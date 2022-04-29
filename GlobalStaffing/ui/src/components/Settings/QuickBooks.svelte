@@ -5,20 +5,18 @@
 	import { onMount } from 'svelte';
 	import { device } from '../../services/utilities/general';
 	import { getAccounts } from '../Dashboard/services';
+	import clone from 'just-clone';
 
 	const coreSettings = new Settings();
 
 	let activeComponent = 'Billing';
 	let addCategoryModal = false;
 	let categoryName = '';
-	let proxyZones = [{ ID: -1, Value: 'Default Proxy' }];
 	let accounts = [];
-	let initialCustomerData: any = $SettingsInterface.data.customer;
 
 	onMount(async () => {
 		await coreSettings.getLookupData();
 		accounts = await getAccounts();
-		proxyZones.push(...$SettingsInterface.data.lookup.proxyZones);
 	});
 </script>
 
@@ -78,30 +76,37 @@
 				<p>Accounting Company ID:</p>
 
 				{#if $SettingsInterface.data.customer}
-					<div class="d-flex gap-2 align-items-stretch">
+					<div class="d-flex gap-2 align-items-stretch ddAccountingCompany">
 						<Input
-							className="flex-1"
+							className="flex-1 "
 							nativeAutocomplete={false}
+							required
 							bind:value={$SettingsInterface.data.customer.accountingCompanyPrivate}
-							disabled={initialCustomerData.accountingCompanyPrivate != ''} />
+							disabled={$SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''} />
 						{#if $SettingsInterface.data.lookup}
-							<Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" className="flex-2" />
+							<Dropdown
+								forceDefault={[{ Value: 'None', ID: 0 }]}
+								items={$SettingsInterface.data.lookup.proxyZones}
+								itemsConstructor="text:Value,value:ID"
+								className="flex-2"
+								bind:selectedValue={$SettingsInterface.data.customer.accountingProxyPrivateID} />
+							<!--on:select={() => coreSettings.getLookupData()}-->
+							<!-- TODO saveCustomer before getLookupData for editing once token is already there-->
 						{/if}
-						{#if $SettingsInterface.data.customer.accountingCompanyPrivate != ''}
-							<Button
-								kind="primary"
-								text={$SettingsInterface.data.customer.accountingCompanyPrivate ? 'Refresh Token' : 'Get Token'}
-								className="btn-w1"
-								onClick={() => window.open($SettingsInterface.objects.qburl.qbPrivateURL, '_blank')} />
-						{/if}
+						<Button
+							kind="primary"
+							text={$SettingsInterface.data.initialCustomerData.accountingCompanyPrivate ? 'Refresh Token' : 'Get Token'}
+							validate="ddAccountingCompany"
+							className="btn-w1"
+							on:submit={() => coreSettings.qbGetToken()} />
 					</div>
 					<div class="d-flex justify-content-between mt-3 mb-5">
 						<div>
-							{#if $SettingsInterface.data.customer.accountingCompanyPrivate != ''}
+							{#if $SettingsInterface.data.initialCustomerData.accountingCompanyPrivate != ''}
 								<Button kind="default" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
 							{/if}
 						</div>
-						{#if $SettingsInterface.data.customer.accountingCompanyPrivate}
+						{#if $SettingsInterface.data.initialCustomerData.accountingCompanyPrivate}
 							<div class="d-flex flex-row gap-1">
 								<Button kind="default" text="Reset Quickbooks Cache" onClick={() => coreSettings.resetQBCache()} />
 								<Button kind="danger" text="Remove" onClick={() => coreSettings.remvoveQB()} />
