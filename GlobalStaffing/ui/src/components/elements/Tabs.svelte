@@ -201,6 +201,7 @@
 	.bbTabs.sub .bbTab:hover {
 		color: var(--text-color) !important;
 	}
+
 	.bbTabs.full:not(.side) .bbTab:after,
 	.bbTabs.sub .bbTab:after,
 	.bbTabs:not(.full):not(.side):after {
