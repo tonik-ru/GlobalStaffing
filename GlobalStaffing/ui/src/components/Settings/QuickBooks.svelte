@@ -78,34 +78,36 @@
 				<p>Accounting Company ID:</p>
 
 				{#if $SettingsInterface.data.customer}
-					<div class="d-flex gap-1">
-						<Input nativeAutocomplete={false} bind:value={$SettingsInterface.data.customer.accountingCompanyPrivate} disabled={initialCustomerData.accountingCompanyPrivate != ''} />
+					<div class="d-flex gap-2 align-items-stretch">
+						<Input
+							className="flex-1"
+							nativeAutocomplete={false}
+							bind:value={$SettingsInterface.data.customer.accountingCompanyPrivate}
+							disabled={initialCustomerData.accountingCompanyPrivate != ''} />
 						{#if $SettingsInterface.data.lookup}
-							<Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" />
+							<Dropdown items={proxyZones} itemsConstructor="text:Value,value:ID" className="flex-2" />
+						{/if}
+						{#if $SettingsInterface.data.customer.accountingCompanyPrivate != ''}
+							<Button
+								kind="primary"
+								text={$SettingsInterface.data.customer.accountingCompanyPrivate ? 'Refresh Token' : 'Get Token'}
+								className="btn-w1"
+								onClick={() => window.open($SettingsInterface.objects.qburl.qbPrivateURL, '_blank')} />
 						{/if}
 					</div>
-					<div class="d-flex justify-content-between mt-2">
+					<div class="d-flex justify-content-between mt-3 mb-5">
 						<div>
-							{#if $SettingsInterface.data.customer.accountingCompanyPrivate == ''}
-								<Button className="me-2 {$device.mobile ? 'p5' : ''}" kind="default" text="Get Token" />
-							{:else}
-								<Button
-									className="me-2 {$device.mobile ? 'p5' : ''}"
-									kind="default"
-									text="Refresh Token"
-									onClick={() => window.open($SettingsInterface.objects.qburl.qbPrivateURL, '_blank')} />
+							{#if $SettingsInterface.data.customer.accountingCompanyPrivate != ''}
 								<Button kind="default" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
 							{/if}
 						</div>
-						<div>
-							<Button kind="default" text="Reset Quickbooks Cache" className="mb-1" onClick={() => coreSettings.resetQBCache()} />
-							<br />
-							<div class="d-flex justify-content-end">
-								<Button kind="default" text="Remove" onClick={() => coreSettings.remvoveQB()} />
+						{#if $SettingsInterface.data.customer.accountingCompanyPrivate}
+							<div class="d-flex flex-row gap-1">
+								<Button kind="default" text="Reset Quickbooks Cache" onClick={() => coreSettings.resetQBCache()} />
+								<Button kind="danger" text="Remove" onClick={() => coreSettings.remvoveQB()} />
 							</div>
-						</div>
+						{/if}
 					</div>
-					<hr />
 
 					{#if accounts.length > 0}
 						<Dropdown
@@ -117,11 +119,10 @@
 							bind:selectedValue={$SettingsInterface.data.customer.accountingInvoiceToAccountID} />
 					{/if}
 
-					<hr />
-
-					<div class="d-flex">
+					<div class="d-flex mt-4">
 						<Button
 							text="Save"
+							size="lg"
 							onClick={() => coreSettings.saveAccountingID()}
 							disabled={!$SettingsInterface.data.customer.accountingInvoiceToAccountID}
 							className={$device.mobile ? '' : 'px-5'} />
