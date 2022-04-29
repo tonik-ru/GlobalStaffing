@@ -195,8 +195,8 @@
 		position: relative;
 	}
 
-	.bbTabs.full .bbTab.active,
-	.bbTabs.full .bbTab:hover,
+	.bbTabs.full:not(.side) .bbTab.active,
+	.bbTabs.full:not(.side) .bbTab:hover,
 	.bbTabs.sub .bbTab.active,
 	.bbTabs.sub .bbTab:hover {
 		color: var(--text-color) !important;

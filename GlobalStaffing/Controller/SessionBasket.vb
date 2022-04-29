@@ -4559,7 +4559,7 @@ Public Class SessionBasket
 
         theme = List.FirstOrDefault(Function(x) String.Compare(x.URL, URL, True) = 0)
         If theme Is Nothing Then
-            theme = List(4)
+            theme = List(0)
             '0 = Blockchain
             '1 = GS
             '2 = Waave
