@@ -27,6 +27,7 @@
 
 	<Tabs
 		sub
+		full={false}
 		tabs={[
 			{ name: 'Billing', title: 'Billing' },
 			{ name: 'QuickBooks', title: 'QuickBooks', icon: 'payees' },

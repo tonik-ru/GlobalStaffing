@@ -50,7 +50,7 @@
 	export let tabs = [];
 	export let sub: boolean = false;
 	export let side: boolean = false;
-	export let full: boolean = false;
+	export let full: boolean = true;
 	export let mobileTabStyle: string = 'normal'; // styles are normal and accordion
 	export let activeComponent = null;
 	export let className = '';
@@ -180,14 +180,21 @@
 	.bbTabs.full {
 		width: 100%;
 	}
-	.bbTabs.full .bbTab,
-	.bbTabs.sub .bbTab {
-		width: 100%;
+	.bbTabs.full .bbTab {
+		flex: 1;
+	}
+
+	.bbTabs:not(.full) {
+		position: relative;
+	}
+
+	.bbTabs .bbTab {
 		padding: 18px 20px;
 		text-align: center;
 		border: none !important;
 		position: relative;
 	}
+
 	.bbTabs.full .bbTab.active,
 	.bbTabs.full .bbTab:hover,
 	.bbTabs.sub .bbTab.active,
@@ -195,7 +202,8 @@
 		color: var(--text-color) !important;
 	}
 	.bbTabs.full .bbTab:after,
-	.bbTabs.sub .bbTab:after {
+	.bbTabs.sub .bbTab:after,
+	.bbTabs:not(.full):after {
 		content: '';
 		width: 100%;
 		height: 1px;
@@ -211,12 +219,14 @@
 		height: 3px;
 		background: var(--bg-primary);
 		bottom: -1px;
+		z-index: 3;
 	}
 	.bbTabs.full .bbTab.active:after,
 	.bbTabs.sub .bbTab.active:after {
 		height: 3px;
 		background: var(--bg-primary);
 		bottom: -1px;
+		z-index: 3;
 	}
 
 	:global(.bbTab[disabled]) {
