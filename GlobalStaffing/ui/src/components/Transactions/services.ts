@@ -83,6 +83,28 @@ const formatDate = date => {
     ].join('/');
 }
 
+const getElementOffset = el => {
+    const geoffsetElement = el.getBoundingClientRect();
+
+    return {
+        top: geoffsetElement.top + window.pageYOffset,
+        left: geoffsetElement.left + window.pageXOffset,
+    };
+}
+
+const flashRow = x => {
+    x.classList.add('flash');
+    setTimeout(function () {
+        x.classList.remove('flash');
+    }, 2000);
+}
+
+const hClean = h => {
+    if (h && h.startsWith('<tr')) return h;
+    if (h && h.startsWith('< NEW')) return h;
+    return DOMPurify.sanitize(h, { ADD_ATTR: ['onClick', 'target', 'onkeyup', 'onchange', 'onkeypress'] }, { ALLOW_DATA_ATTR: true });
+}
+
 export class Transactions {
     initData = () => {
         const _TransactionsInterface = get(TransactionsInterface);
@@ -370,25 +392,23 @@ export class Transactions {
     };
 
     dbBoxScrolling = () => {
-        const dbTblHdr = document.querySelector<HTMLElement>(".trans_resultsHead");
-        const dbFloatHdr = document.querySelector<HTMLElement>(".trans_db_floatHdr");
+        const dbTblHdr = document.querySelector<HTMLElement>('.trans_resultsHead');
+        const dbFloatHdr = document.querySelector<HTMLElement>('.trans_db_floatHdr');
         if (dbFloatHdr) {
-            // TODO
-            // const ebTopN = getElementOffset(dbTblHdr).top;
-            const ebTopN = 0;
+            const ebTopN = getElementOffset(dbTblHdr).top;
             if (window.pageYOffset < ebTopN) {
-                dbFloatHdr.classList.remove("floating");
-                dbFloatHdr.style.width = "";
+                dbFloatHdr.classList.remove('floating');
+                dbFloatHdr.style.width = '';
             } else {
-                dbFloatHdr.classList.add("floating");
-                dbFloatHdr.style.width = dbTblHdr.clientWidth + "px";
+                dbFloatHdr.classList.add('floating');
+                dbFloatHdr.style.width = dbTblHdr.clientWidth + 'px';
             }
         }
     };
 
-    approveSync = async (id) => {
+    approveSync = async ids => {
         fullPageLoader();
-        const response = await fetch.POSTJSON(`transactionsSaveQBStatus?status=1&ids=${id}`);
+        const response = await fetch.POSTJSON(`transactionsSaveQBStatus?status=1&ids=${ids}`);
         if (response.ok) {
             this.search(3);
         }
@@ -396,7 +416,7 @@ export class Transactions {
     };
 
     dbListApprove = async (type, status) => {
-        if (type == "list") {
+        if (type === 'list') {
             const rowIDs = [];
             document.querySelectorAll(".trans_db_check:checked").forEach(function (tr) {
                 rowIDs.push(tr.getAttribute("value"));
@@ -412,11 +432,11 @@ export class Transactions {
     };
 
     refreshTransactions = async () => {
-        const table = document.querySelector("#transactionsView");
+        const table = document.querySelector('#transactionsView');
         if (table) {
-            let rowIDs = [];
-            table.querySelectorAll("tr[data-id]").forEach(function (tr) {
-                rowIDs.push(tr.getAttribute("data-id"));
+            const rowIDs = [];
+            table.querySelectorAll('tr[data-id]').forEach(function (tr) {
+                rowIDs.push(tr.getAttribute('data-id'));
             });
             if (rowIDs.length > 0) {
                 fullPageLoader();
@@ -428,16 +448,17 @@ export class Transactions {
                         array.push([`${key}`, `${value}`]);
                     }
                     if (array.length > 0) {
-                        let loadLine = document.querySelector<HTMLElement>(".progress-line");
-                        loadLine.style.display = "flex";
+                        // TODO
+                        const loadLine = document.querySelector<HTMLElement>('.progress-line');
+                        loadLine.style.display = 'flex';
                         for (let i = 0; i < array.length; i++) {
-                            const tid = array[i].ID || "";
-                            const tv1 = array[i].Value || "";
-                            const tv2 = array[i].Value2 || "";
-                            if (tid != "") {
-                                let trow = table.querySelector("tr[data-id='" + tid + "']");
+                            const tid = array[i].ID || '';
+                            const tv1 = array[i].Value || '';
+                            const tv2 = array[i].Value2 || '';
+                            if (tid !== '') {
+                                const trow = table.querySelector(`tr[data-id="${tid}"]`);
                                 if (trow) {
-                                    let tstat = trow.querySelector(".tStatus");
+                                    let tstat = trow.querySelector('.tStatus');
                                     if (tstat) {
                                         // TODO - webapp.js
                                         // tstat.innerHTML = hClean(tv2);
@@ -472,14 +493,13 @@ export class Transactions {
                 const cRow = document.querySelector(".gridRow.editing");
                 if (cRow) {
                     cRow.scrollIntoView({ behavior: 'smooth' });
-                    cRow.classList.add("invoiceEditing");
+                    cRow.classList.add('invoiceEditing');
                 }
                 setTimeout(function () {
-                    // TODO - webapp.js
-                    // flashRow(cRow); 
+                    flashRow(cRow);
                 }, 500);
                 setTimeout(function () {
-                    cRow.classList.remove("invoiceEditing");
+                    cRow.classList.remove('invoiceEditing');
                 }, 2500);
             }
             fullPageLoader(false);
@@ -488,21 +508,21 @@ export class Transactions {
     };
 
     editNote = (note, id, x) => {
-        const prevNote = x.closest("tr").querySelector(".tdTransNote").innerHTML;
-        (document.getElementById("hTransactionID") as HTMLInputElement).value = id;
+        const prevNote = x.closest('tr').querySelector('.tdTransNote').innerHTML;
+        (document.getElementById('hTransactionID') as HTMLInputElement).value = id;
         //document.getElementById("txtNote").value = prevNote;
 
-        if (x != null && x) {
-            x.closest(".gridRow").classList.add("editing");
+        if (x !== null && x) {
+            x.closest('.gridRow').classList.add('editing');
         }
 
         modal.modalType = 'Success';
-        modal.modalText = `<input id="txtNote" class="AlignCenter w100 required" placeholder="Note" value="${prevNote}" />`;
+        modal.modalText = `<input id='txtNote' class='AlignCenter w100 required' placeholder='Note' value='${prevNote}' />`;
         modal.modalOnSubmit = () => this.saveNote();
         modal.modalOpen = true;
         modal.create();
 
-        // TODO
+        // TODO - modal is in commented status
         // $('#divNote').on('hidden.bs.modal', function () {
         //     if (x != null && x) {
         //         x.closest(".gridRow").classList.remove("editing");
@@ -511,12 +531,12 @@ export class Transactions {
     };
 
     saveNote = async () => {
-        const newNote = (document.getElementById("txtNote") as HTMLInputElement).value;
-        (document.getElementById("hActionValue") as HTMLInputElement).value = newNote;
+        const newNote = (document.getElementById('txtNote') as HTMLInputElement).value;
+        (document.getElementById('hActionValue') as HTMLInputElement).value = newNote;
 
-        const cEl = document.querySelector(".gridRow.editing");
+        const cEl = document.querySelector('.gridRow.editing');
         if (cEl) {
-            cEl.classList.add("noteEditing");
+            cEl.classList.add('noteEditing');
             // TODO - webapp.js
             // cEl.querySelector(".tdTransNote").innerHTML = hClean(newNote);
         }
@@ -532,11 +552,10 @@ export class Transactions {
                 if (cEl) {
                     cEl.scrollIntoView({ behavior: 'smooth' });
                     setTimeout(function () {
-                        // TODO - webapp.js
-                        // flashRow(cEl);
+                        flashRow(cEl);
                     }, 500);
                     setTimeout(function () {
-                        cEl.classList.remove("noteEditing");
+                        cEl.classList.remove('noteEditing');
                     }, 2500);
                 }
             }
