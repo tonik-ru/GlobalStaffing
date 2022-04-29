@@ -5,6 +5,7 @@
 	export let items = [];
 	export let height = '500px';
 	export let itemHeight = undefined;
+	export const extraLoadOffset = 50; // extra pixels for lazyload trigger
 
 	export let className = '';
 	export let topElementClass;
@@ -37,7 +38,7 @@
 	$: if (mounted) refresh(items, viewport_height, itemHeight);
 
 	async function refresh(items, viewport_height, itemHeight) {
-		const scrollY = viewport.scrollY - contents.offsetTop;
+		const scrollY = viewport.scrollY - contents.offsetTop + extraLoadOffset;
 
 		await tick(); // wait until the DOM is up to date
 
@@ -68,7 +69,7 @@
 	}
 
 	async function handle_scroll() {
-		const scrollY = viewport.scrollY - contents.offsetTop;
+		const scrollY = viewport.scrollY - contents.offsetTop + extraLoadOffset;
 
 		const old_start = start;
 
