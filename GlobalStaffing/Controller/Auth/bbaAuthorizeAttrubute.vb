@@ -209,7 +209,7 @@ Namespace Controller.Auth
                         If p.IsInRole("superUser") Then
                             Return True
                         End If
-                    Case "resetqbcache", "delinkqb", "newqbcategory", "saveaccountinginvoicetoaccountid"
+                    Case "resetqbcache", "delinkqb", "newqbcategory", "saveaccountinginvoicetoaccountid", "getqburl"
                         'settings new 
                         If p.IsInRole("AllowTransfer") Then
                             Return True

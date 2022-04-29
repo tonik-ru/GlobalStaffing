@@ -1312,6 +1312,12 @@ Public Class SiteController
     Public Function resetQbCache() As HttpResponseMessage
         Return restSettings.ResetQbCache(Request)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getQBUrl() As HttpResponseMessage
+        Return restSettings.GetQBUrl(Request)
+    End Function
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

@@ -595,7 +595,7 @@
     <Compile Include="Controller\Objects\Dto\SaveCustomerGroupInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomerPinInput.vb" />
-    <Compile Include="Controller\Objects\Dto\SaveCustomerResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetQBUrlResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveDevicesInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNotificationsInput.vb" />

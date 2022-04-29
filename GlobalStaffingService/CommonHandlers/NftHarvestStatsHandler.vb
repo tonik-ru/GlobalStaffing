@@ -12,9 +12,9 @@ Public Class NftHarvestStatsHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim alerts As New SortedDictionary(Of Integer, List(Of String))
+            Dim alerts As New SortedDictionary(Of Integer, List(Of List(Of String)))
             For i = 0 To 4
-                alerts.Add(i, New List(Of String))
+                alerts.Add(i, New List(Of List(Of String)))
             Next
 
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetNFTHarvestData", Nothing).ConfigureAwait(False)
@@ -113,7 +113,13 @@ Public Class NftHarvestStatsHandler
                             'alert operator about unit down
                             If DTStat.Rows.Count > 0 Then
                                 For Each rr As DataRow In DTStat.Rows
-                                    alerts(GlobalStaffing.Common.ConvertInteger(rr("activeStatus").ToString)).Add(rr("internalName").ToString)
+                                    Dim status = GlobalStaffing.Common.ConvertInteger(rr("activeStatus").ToString)
+                                    If alerts(status) Is Nothing OrElse alerts(status).Count = 0 Then
+                                        alerts(status).Add(New List(Of String))
+                                    ElseIf alerts(status)(alerts(status).Count - 1).Count > 100 Then '100 workers per message batch
+                                        alerts(status).Add(New List(Of String))
+                                    End If
+                                    alerts(status)(alerts(status).Count - 1).Add(rr("internalName").ToString)
                                 Next
                             End If
 
@@ -159,23 +165,33 @@ Public Class NftHarvestStatsHandler
             Dim alertHeader As Boolean = False
             Dim Msg As New Text.StringBuilder
             For Each pair In alerts
-                If pair.Value.Count > 0 Then
-                    If alertHeader = False Then
-                        Msg.AppendLine("The follwoing issues detected:" & vbCrLf)
-                        alertHeader = True
-                    End If
+                If pair.Value IsNot Nothing AndAlso pair.Value.Count > 0 Then
+                    For Each batch In pair.Value
+                        Dim txt = Join(batch.ToArray(), vbCrLf)
 
-                    Dim status As String
-                    Select Case pair.Key
-                        Case 1 : status = "active"
-                        Case 2 : status = "partial"
-                        Case 3 : status = "interrupt"
-                        Case 4 : status = "down"
-                        Case Else : status = "unknown"
-                    End Select
-                    Msg.AppendLine(vbCrLf & status & vbCrLf)
+                        If Msg.Length > 0 AndAlso Msg.Length + txt.Length > 4000 Then
+                            Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
+                            Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Left(Msg.ToString, 4095)).ConfigureAwait(False)
 
-                    Msg.AppendLine(Join(pair.Value.ToArray(), vbCrLf))
+                            Msg.Clear()
+                            alertHeader = False
+                        End If
+
+                        Dim status As String
+                        Select Case pair.Key
+                            Case 1 : status = "active"
+                            Case 2 : status = "partial"
+                            Case 3 : status = "interrupt"
+                            Case 4 : status = "down"
+                            Case Else : status = "unknown"
+                        End Select
+
+                        If alertHeader = False Then
+                            Msg.AppendLine("The follwoing issues detected:")
+                            alertHeader = True
+                        End If
+                        Msg.AppendLine(vbCrLf & status & vbCrLf & txt)
+                    Next
                 End If
             Next
             If Msg.Length > 0 Then
@@ -183,7 +199,7 @@ Public Class NftHarvestStatsHandler
                 'chatTitle "Wattum Alerts"
 
                 Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
-                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Msg.ToString).ConfigureAwait(False)
+                Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Left(Msg.ToString, 4095)).ConfigureAwait(False)
             End If
 
         Catch ex As Exception

@@ -521,20 +521,23 @@ Public Class restSettings
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
 
-        Dim output As New SaveCustomerResult
 
-        If req.getQBurl Then
-            If customer.accountingCompanyPublic.Replace(" ", "") <> "" Then
-                Dim X As New QbOnline.QbMain
-                Dim URL As String = X.GetLoginLinkUri(customer.accountingCompanyPublic.Replace(" ", ""), "")
-                output.qbPublicURL = URL
-            End If
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+    Public Shared Function GetQBUrl(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New GetQBUrlResult
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        If C.AccountingCompanyPublic.Replace(" ", "") <> "" Then
+            Dim X As New QbOnline.QbMain
+            Dim URL As String = X.GetLoginLinkUri(C.AccountingCompanyPublic.Replace(" ", ""), "")
+            output.qbPublicURL = URL
+        End If
 
-            If customer.accountingCompanyPrivate.Replace(" ", "") <> "" Then
-                Dim X As New QbOnline.QbMain
-                Dim URL As String = X.GetLoginLinkUri(customer.accountingCompanyPrivate.Replace(" ", ""), "")
-                output.qbPrivateURL = URL
-            End If
+        If C.AccountingCompanyPrivate.Replace(" ", "") <> "" Then
+            Dim X As New QbOnline.QbMain
+            Dim URL As String = X.GetLoginLinkUri(C.AccountingCompanyPrivate.Replace(" ", ""), "")
+            output.qbPrivateURL = URL
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
