@@ -11,6 +11,8 @@
 	export let topElementClass;
 	export let bottomElementClass;
 
+	export let wrapTag = true;
+
 	let foo;
 
 	// read-only, but visible to consumers via bind:start
@@ -37,7 +39,17 @@
 	// whenever `items` changes, invalidate the current heightmap
 	$: if (mounted) refresh(items, viewport_height, itemHeight);
 
+	export const refreshVirtualList = async () => {
+		await refresh(items, viewport_height, itemHeight);
+	};
+
 	async function refresh(items, viewport_height, itemHeight) {
+		// if (wrapTag) {
+		// 	rows = document.getElementsByTagName('svelte-virtual-list-row');
+		// } else {
+		// 	rows = document.getElementsByClassName('ffff');
+		// }
+
 		const scrollY = viewport.scrollY - contents.offsetTop + extraLoadOffset;
 
 		await tick(); // wait until the DOM is up to date
@@ -132,20 +144,30 @@
 
 	// trigger initial refresh
 	onMount(() => {
-		rows = document.getElementsByTagName('svelte-virtual-list-row');
+		if (wrapTag) {
+			rows = document.getElementsByTagName('svelte-virtual-list-row');
+		} else {
+			rows = document.getElementsByClassName('ffff');
+		}
 		mounted = true;
 	});
 </script>
 
 <svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} />
 
+<span style="display:block; position:fixed; top:0; left:0; z-index:1000; background:green; font-size:20px;" on:click={refreshVirtualList}>CLICK REFRESH</span>
+
 {#if items.length > 0}
 	<div class={topElementClass} bind:this={contents} style="height:{top}px;" />
 	<!-- <svelte-virtual-list-contents bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px;"> -->
 	{#each visible as row (row.index)}
-		<svelte-virtual-list-row class={className}>
+		{#if wrapTag}
+			<svelte-virtual-list-row class={className}>
+				<slot item={row.data} index={row.index}>Missing template</slot>
+			</svelte-virtual-list-row>
+		{:else}
 			<slot item={row.data} index={row.index}>Missing template</slot>
-		</svelte-virtual-list-row>
+		{/if}
 	{/each}
 	<div class={bottomElementClass} style="height:{bottom}px;" />
 	<!-- </svelte-virtual-list-contents> -->

@@ -131,8 +131,8 @@
 		on:check={() => core.checkAllRows(true)}
 		on:uncheck={() => core.checkAllRows(false)}>
 		{#if $Assets.length > 0}
-			<VirtualList className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" items={$Assets} let:item let:index bind:start bind:end>
-				<div class="g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
+			<VirtualList wrapTag={false} className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" items={$Assets} let:item let:index bind:start bind:end>
+				<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
 					<div class="g-c wrkr_cb align-vm">
 						{#if $MinersInterface.ui.checkedRows[index].checked != undefined}
 							<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[index].checked} size={18} />
@@ -179,7 +179,7 @@
 					</div>
 				</div>
 				{#if item.ui_active}
-					<div in:fly={{ y: -20, duration: 200 }} class="g-r p-r no-shadow g-r-active-temp" style="">
+					<div in:fly={{ y: -20, duration: 200 }} class="ffff g-r p-r no-shadow g-r-active-temp" style="">
 						<div class="" style="max-width:0px; overflow:visible;">
 							<div class="g-r-active-temp-content px-5 py-2 bg-white">
 								<div class="d-flex flex-row gap-5 fs90">

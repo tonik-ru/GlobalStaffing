@@ -131,7 +131,7 @@
 
 <div
 	bind:this={ref}
-	class="gsContextMenu{className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
+	class="gsContextMenu cm {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
 	class:active={open}
 	on:click|self={({ target }) => {
 		handleOpen(target);
@@ -161,58 +161,58 @@
 </div>
 
 <style>
-	.gsContextMenu {
+	.gsContextMenu.cm {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		min-width: 40px;
 	}
-	.gsContextMenu.btn-primary {
+	.gsContextMenu.cm.btn-primary {
 		background: var(--bg-primary) !important;
 	} /* old code has background set and is confilcting with this case // example dashboard filter context button gets btn-primary if filters exists*/
-	.gsContextMenu.btn-primary:hover {
+	.gsContextMenu.cm.btn-primary:hover {
 		background: var(--bg-primary-hover) !important;
 		color: var(--bg-primary-hover-text) !important;
 	} /* old code has background set and is confilcting with this case // example dashboard filter context button gets btn-primary if filters exists*/
-	.gsContextMenu.btn-primary * {
+	.gsContextMenu.cm.btn-primary * {
 		color: var(--text-color);
 	}
 
-	.gsContextMenu.kind-white {
+	.gsContextMenu.cm.kind-white {
 		background-color: var(--bg-white);
 	}
 
 	/* desktop only */
 	@media only screen and (min-width: 991px) {
-		.gsContextMenu:before {
+		.gsContextMenu.cm:before {
 			display: none !important;
 		}
-		.gsContextMenu.kind-white:hover {
+		.gsContextMenu.cm.kind-white:hover {
 			background-color: var(--menu-button-bg-hover);
 		}
 
-		:global(.gsContextMenu.sm) {
+		:global(.gsContextMenu.cm.sm) {
 			height: 30px;
 			border-radius: var(--border-radius);
 		}
 
-		:global(.gsContextMenu.xs) {
+		:global(.gsContextMenu.cm.xs) {
 			height: 24px !important;
 			border-radius: var(--border-radius);
 			width: 32px !important;
 			min-width: 32px !important;
 		}
 	}
-	.gsContextMenu:after {
+	.gsContextMenu.cm:after {
 		background: none !important;
 	}
 
 	/* mobile only */
 	@media only screen and (max-width: 767px) {
-		.gsContextMenu.active {
+		.gsContextMenu.cm.active {
 			z-index: 101;
 		}
-		.gsContextMenu:not(.active):before {
+		.gsContextMenu.cm:not(.active):before {
 			display: none !important;
 		}
 	}

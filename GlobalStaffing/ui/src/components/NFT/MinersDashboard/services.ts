@@ -90,7 +90,7 @@ export class Miners {
         if (response.ok) {
             let res = await response.json();
             _MinersInterface.search.apiParameters.searchID = res.searchID;
-            res.assets = [...res.assets, ...res.assets, ...res.assets]
+            // res.assets = [...res.assets, ...res.assets, ...res.assets]
             console.log(res.assets.length);
 
             _MinersInterface.ui.checkedRows = res.assets.map(item => Object.assign({ id: item["id"], checked: false })); // necessary for svelte value bind to work!
