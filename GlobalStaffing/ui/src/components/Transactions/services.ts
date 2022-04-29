@@ -102,7 +102,8 @@ const flashRow = x => {
 const hClean = h => {
     if (h && h.startsWith('<tr')) return h;
     if (h && h.startsWith('< NEW')) return h;
-    return DOMPurify.sanitize(h, { ADD_ATTR: ['onClick', 'target', 'onkeyup', 'onchange', 'onkeypress'] }, { ALLOW_DATA_ATTR: true });
+    // TODO
+    // return DOMPurify.sanitize(h, { ADD_ATTR: ['onClick', 'target', 'onkeyup', 'onchange', 'onkeypress'] }, { ALLOW_DATA_ATTR: true });
 }
 
 export class Transactions {
