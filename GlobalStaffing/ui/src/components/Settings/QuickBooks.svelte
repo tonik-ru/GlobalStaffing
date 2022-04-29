@@ -89,7 +89,8 @@
 								items={$SettingsInterface.data.lookup.proxyZones}
 								itemsConstructor="text:Value,value:ID"
 								className="flex-2"
-								bind:selectedValue={$SettingsInterface.data.customer.accountingProxyPrivateID} />
+								bind:selectedValue={$SettingsInterface.data.customer.accountingProxyPrivateID}
+								on:select={() => coreSettings.saveCustomerSilent()} />
 							<!--on:select={() => coreSettings.getLookupData()}-->
 							<!-- TODO saveCustomer before getLookupData for editing once token is already there-->
 						{/if}
@@ -121,17 +122,18 @@
 							items={accounts}
 							label={_.GetLabel('RecAcc')}
 							itemsConstructor="text:name,value:id"
-							bind:selectedValue={$SettingsInterface.data.customer.accountingInvoiceToAccountID} />
+							bind:selectedValue={$SettingsInterface.data.customer.accountingInvoiceToAccountID}
+							on:select={() => coreSettings.saveAccountingID()} />
 					{/if}
 
-					<div class="d-flex mt-4">
+					<!-- <div class="d-flex mt-4">
 						<Button
 							text="Save"
 							size="lg"
 							onClick={() => coreSettings.saveAccountingID()}
 							disabled={!$SettingsInterface.data.customer.accountingInvoiceToAccountID}
 							className={$device.mobile ? '' : 'px-5'} />
-					</div>
+					</div> -->
 				{/if}
 			</div>
 		{/if}
