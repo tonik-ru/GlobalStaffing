@@ -86,14 +86,14 @@
 					<div class="d-flex justify-content-between mt-2">
 						<div>
 							{#if $SettingsInterface.data.customer.accountingCompanyPrivate == ''}
-								<Button className="me-2 {$device.mobile ? 'p5' : ''}" kind="secondary" text="Get Token" />
+								<Button className="me-2 {$device.mobile ? 'p5' : ''}" kind="default" text="Get Token" />
 							{:else}
 								<Button
 									className="me-2 {$device.mobile ? 'p5' : ''}"
-									kind="secondary"
-									text="Refreash Token"
-									onClick={() => window.open($SettingsInterface.objects.qburl.qbPublicURL, '_blank')} />
-								<Button kind="secondary" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
+									kind="default"
+									text="Refresh Token"
+									onClick={() => window.open($SettingsInterface.objects.qburl.qbPrivateURL, '_blank')} />
+								<Button kind="default" text="New Income Category" onClick={() => (addCategoryModal = true)} className={$device.mobile ? 'p5' : ''} />
 							{/if}
 						</div>
 						<div>

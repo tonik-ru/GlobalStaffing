@@ -59,6 +59,7 @@
 	let errorMessage;
 	let prevFormat = '';
 	let rejectPatternMatch = false;
+	let prevValue: any = null;
 	const dispatch = createEventDispatcher();
 
 	if (disabled) required = false;
@@ -77,6 +78,10 @@
 			node.type = 'password';
 			type = 'password';
 		}
+	};
+
+	const updatePreviousValue = () => {
+		prevValue = value;
 	};
 
 	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
@@ -262,9 +267,17 @@
 			clearTimeout(fixTmr);
 			fixTmr = setTimeout(() => {
 				errorHandler();
+
+				if (rejectPattern && rejectPatternMatch) {
+					handleRejectPatternError();
+				}
 			}, time);
 		};
 	}
+
+	const handleRejectPatternError = () => {
+		dispatch('rejectPattern');
+	};
 
 	const errorHandler = () => {
 		if (!value && !rejectPattern && required != 'silent' && required != 'ignorePattern') {

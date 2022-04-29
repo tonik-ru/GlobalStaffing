@@ -133,7 +133,15 @@
 						<!-- NORMAL LOGIN SCREEN -->
 						{#if !$accountInformation.isLoggedIn}
 							<div class="w100">
-								<Input required="silent" rejectPattern={Regex.Email()} placeholder="Username" componentClass="bbl0 bbr0" bind:value={core.user} size="xl" autoFocus />
+								<Input
+									required="silent"
+									rejectPattern={Regex.Email()}
+									on:rejectPattern={() => core.loginUserNameIsEmailError()}
+									placeholder="Username"
+									componentClass="bbl0 bbr0"
+									bind:value={core.user}
+									size="xl"
+									autoFocus />
 								<Input
 									required="silent"
 									hideErrorMessage

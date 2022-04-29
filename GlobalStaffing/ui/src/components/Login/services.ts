@@ -720,6 +720,13 @@ export class Login {
 
         this.userLogin(this.passObj);
     };
+
+    loginUserNameIsEmailError = () => {
+        modal.modalType = 'Error';
+        modal.modalOpen = true;
+        modal.modalTitle = "Username cannot be email address";
+        modal.create();
+    }
 }
 
 /* /////// KYC SERVICES /////// */

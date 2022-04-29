@@ -230,7 +230,7 @@ export class Settings {
 		const _SettingsInterface = get(SettingsInterface);
 		let customer = _SettingsInterface.data.customer; // needed for getting QB url
 		const response = await fetch.POST('settingsGetLookupData');
-		const QBresponse = await fetch.POSTJSON('saveCustomer', { getQBurl: true, customer });
+		const QBresponse = await fetch.POSTJSON('GetQBUrl', {});
 
 		if (response.ok) {
 			let res = await response.json();
