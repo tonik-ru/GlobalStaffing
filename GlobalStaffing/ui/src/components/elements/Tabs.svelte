@@ -180,7 +180,7 @@
 	.bbTabs.full {
 		width: 100%;
 	}
-	.bbTabs.full .bbTab {
+	.bbTabs.full:not(.side) .bbTab {
 		flex: 1;
 	}
 
@@ -188,7 +188,7 @@
 		position: relative;
 	}
 
-	.bbTabs .bbTab {
+	.bbTabs:not(.side) .bbTab {
 		padding: 18px 20px;
 		text-align: center;
 		border: none !important;
@@ -201,9 +201,9 @@
 	.bbTabs.sub .bbTab:hover {
 		color: var(--text-color) !important;
 	}
-	.bbTabs.full .bbTab:after,
+	.bbTabs.full:not(.side) .bbTab:after,
 	.bbTabs.sub .bbTab:after,
-	.bbTabs:not(.full):after {
+	.bbTabs:not(.full):not(.side):after {
 		content: '';
 		width: 100%;
 		height: 1px;
@@ -214,14 +214,14 @@
 		display: block;
 		position: absolute;
 	}
-	.bbTabs.full .bbTab:hover:after,
+	.bbTabs.full:not(.side) .bbTab:hover:after,
 	.bbTabs.sub .bbTab:hover:after {
 		height: 3px;
 		background: var(--bg-primary);
 		bottom: -1px;
 		z-index: 3;
 	}
-	.bbTabs.full .bbTab.active:after,
+	.bbTabs.full:not(.side) .bbTab.active:after,
 	.bbTabs.sub .bbTab.active:after {
 		height: 3px;
 		background: var(--bg-primary);
@@ -276,7 +276,7 @@
 		position: relative;
 		width: 100%;
 		float: none;
-		padding-left: 38px;
+		padding-left: 15px;
 		clear: both;
 		border: none;
 		font-size: 14px;
