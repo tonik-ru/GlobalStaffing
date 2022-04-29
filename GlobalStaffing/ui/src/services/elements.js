@@ -54,6 +54,8 @@ import Device from './../components/helpers/Device.svelte';
 import AuthCheck from './../components/modals/AuthCheck.svelte';
 import ColorSelector from './../components/elements/ColorSelector.svelte';
 
+import VirtualList from '../components/elements/VirtualList.svelte';
+
 export {
 	Action,
 	Button,
@@ -104,4 +106,5 @@ export {
 	ImageGallery,
 	TableExtend,
 	ColorSelector,
+	VirtualList,
 };

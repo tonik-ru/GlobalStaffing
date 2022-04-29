@@ -1,12 +1,26 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, Dropzone, CheckboxBasic, Input, ChartsMinimal, Tags, Dropdown, Label, Button, ImageGallery, Context, DataGrid, Search, ColorSelector } from '../../../services/elements';
-	import { Miners, MinersInterface } from './services';
+	import {
+		SvgIcon,
+		Modal,
+		Dropzone,
+		CheckboxBasic,
+		Input,
+		ChartsMinimal,
+		Tags,
+		Dropdown,
+		Label,
+		Button,
+		ImageGallery,
+		VirtualList,
+		DataGrid,
+		Search,
+		ColorSelector,
+	} from '../../../services/elements';
+	import { Miners, MinersInterface, Assets } from './services';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
-	import { hoverClass } from '../../../services/utilities/general';
 	import { fly } from 'svelte/transition';
-	import Bba from '../../BBA.svelte';
 
 	const core = new Miners();
 
@@ -59,6 +73,8 @@
 		let endTime = performance.now();
 		console.log(`Call to doSomething took ${endTime - startTime} milliseconds`);
 	};
+
+	let start, end;
 </script>
 
 <PageTitle title="Mining Workers">
@@ -77,7 +93,7 @@
 			bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
 			api="getNFTAsset"
 			apiPayload={$MinersInterface.search.apiParameters}
-			bind:apiResponse={$MinersInterface.miners.data} />
+			on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
 		<div class="d-flex ms-auto gap-1">
 			<Dropdown
 				className="wfc"
@@ -102,7 +118,7 @@
 			{ text: '', component: 'CheckboxBasic', class: 'w2' },
 			{ text: '', class: 'w1' },
 			{ text: 'Name', class: 'w15' },
-			{ text: 'Tags', class: 'w10' },
+			{ text: 'Tags', class: 'w10 text-center' },
 			{ text: 'Output', class: 'w5 nowrap text-center' },
 			{ text: 'Address', class: '' },
 			{ text: 'Internal', class: 'w15' },
@@ -114,105 +130,100 @@
 		]}
 		on:check={() => core.checkAllRows(true)}
 		on:uncheck={() => core.checkAllRows(false)}>
-		{#each $MinersInterface.miners.data.assets as miner, i}
-			<div class="g-r flex-wrap c-p" on:click={(event) => handleDetailsClick(event, i, miner.id)} class:active={miner.ui_active}>
-				<div class="g-c wrkr_cb align-vm">
-					<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[i].checked} size={18} />
-				</div>
-				<div class="g-c align-vm" data-tip={miner.lock.LockBy ? 'Locked by: ' + miner.lock.LockBy : undefined}>
-					<SvgIcon className={miner.lock.LockBy ? 'text-warning' : 'text-muted-light'} icon={miner.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
-				</div>
-				<div class="g-c align-vm nowrap">
-					<span class="db fs90">{miner.name}</span>
-					{#each miner.tags as tag}
-						<span class="dn-i">{tag.tag}</span>
-					{/each}
-				</div>
-				<div class="g-c align-vm fs90 text-center nowrap">{miner.OutputTH}</div>
-				<div class="g-c align-vm fs90 text-center nowrap">{miner.OutputTH} <span class="fs70">TH/s</span></div>
-				<div class="g-c align-vm fs90">{miner.address}</div>
-				<div class="g-c fs80 align-vm">{miner.internalName}</div>
-				<div class="g-c align-vm fs90 text-center nowrap">{miner.currentHashrate} <span class="fs70">TH/s</span></div>
-				<div class="g-c align-vm fs90 text-center nowrap">{miner.avgHashrate} <span class="fs70">TH/s</span></div>
-				<div class="g-c align-vm fs80 text-center nowrap {miner.upTimeMinutes < 0 ? 'bg-danger text-white' : ''}" style="letter-spacing: -0.4px;">{miner.upTime}</div>
-				{#if !compactView}
-					<div class="g-c align-vm text-center">
-						{#if miner.hashrateValues}
-							<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={miner.hashrateLabels} series={miner.hashrateValues} />
+		{#if $Assets.length > 0}
+			<VirtualList className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" items={$Assets} let:item let:index bind:start bind:end>
+				<div class="g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
+					<div class="g-c wrkr_cb align-vm">
+						{#if $MinersInterface.ui.checkedRows[index].checked != undefined}
+							<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[index].checked} size={18} />
 						{/if}
 					</div>
-				{/if}
-				<div class="g-c align-vm text-center">
-					{#if miner.activeStatus == 0}
-						--
-					{:else if miner.activeStatus == 1}
-						<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
-					{:else if miner.activeStatus == 2}
-						<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
-					{:else if miner.activeStatus == 3}
-						<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
-					{:else}
-						<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
-					{/if}
-				</div>
-				<!-- <div class="g-c action align-vm">
-					<div class="d-flex gap-1 justify-content-end">
-						<Context
-							kind="white"
-							size="xs"
-							items={[
-								{ text: 'Edit Miner', onClick: () => core.editMiner(miner) },
-								{ text: 'Edit Tags', onClick: () => core.editMinerTags(miner) },
-							]} />
+					<div class="g-c align-vm" data-tip={item.lock.LockBy ? 'Locked by: ' + item.lock.LockBy : undefined}>
+						<SvgIcon className={item.lock.LockBy ? 'text-warning' : 'text-muted-light'} icon={item.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
 					</div>
-				</div> -->
-			</div>
-			{#if miner.ui_active}
-				<div in:fly={{ y: -20, duration: 200 }} class="g-r p-r no-shadow g-r-active-temp" style="">
-					<div class="" style="max-width:0px; overflow:visible;">
-						<div class="g-r-active-temp-content px-5 py-2 bg-white">
-							<div class="d-flex flex-row gap-5 fs90">
-								<div class="d-flex flex-column">
-									<Label text="Ownership" className="fs70 mb-2" />
-									{#each miner.owners as owner}
-										<span class="lh-1 mb-1">
-											{owner.name} ({owner.ownershipPercent}%)
-										</span>
-									{/each}
-								</div>
-								<div class="d-flex flex-column flex-1">
-									<Label text="Details" className="fs70 mb-2" />
-									<div class="d-flex flex-row gap-5">
-										<div>
-											<span class="db lh-1 mb-1">Brand: {miner.brand}</span>
-											<span class="db lh-1 mb-1">Power: {miner.power}</span>
-										</div>
-										<div>
-											<span class="db lh-1 mb-1">PSU: {miner.psuSerialNumber}</span>
-											<span class="db lh-1 mb-1">S/N: {miner.serialNumber}</span>
-										</div>
-										<div>
-											<span class="db lh-1 mb-1">IP: {miner.ipAddress}</span>
-											<span class="db lh-1">MAC: {miner.macAddress}</span>
-										</div>
-										{#if miner.description}
+					<div class="g-c align-vm nowrap">
+						<span class="db fs90">
+							{item.brand ? item.brand + ' ' : ''}
+							{item.name}
+						</span>
+						{#each item.tags as tag}
+							<span class="dn-i">{tag.tag}</span>
+						{/each}
+					</div>
+					<div class="g-c align-vm fs90 text-center nowrap">--</div>
+					<div class="g-c align-vm fs90 text-center nowrap">{item.OutputTH} <span class="fs70">TH</span></div>
+					<div class="g-c align-vm fs90">{item.address}</div>
+					<div class="g-c fs80 align-vm">{item.internalName}</div>
+					<div class="g-c align-vm fs90 text-center nowrap">{item.currentHashrate} <span class="fs70">TH</span></div>
+					<div class="g-c align-vm fs90 text-center nowrap">{item.avgHashrate} <span class="fs70">TH</span></div>
+					<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger text-white' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
+					{#if !compactView}
+						<div class="g-c align-vm text-center">
+							{#if item.hashrateValues}
+								<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={item.hashrateLabels} series={item.hashrateValues} />
+							{/if}
+						</div>
+					{/if}
+					<div class="g-c align-vm text-center">
+						{#if item.activeStatus == 0}
+							--
+						{:else if item.activeStatus == 1}
+							<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
+						{:else if item.activeStatus == 2}
+							<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+						{:else if item.activeStatus == 3}
+							<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+						{:else}
+							<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
+						{/if}
+					</div>
+				</div>
+				{#if item.ui_active}
+					<div in:fly={{ y: -20, duration: 200 }} class="g-r p-r no-shadow g-r-active-temp" style="">
+						<div class="" style="max-width:0px; overflow:visible;">
+							<div class="g-r-active-temp-content px-5 py-2 bg-white">
+								<div class="d-flex flex-row gap-5 fs90">
+									<div class="d-flex flex-column">
+										<Label text="Ownership" className="fs70 mb-2" />
+										{#each item.owners as owner}
+											<span class="lh-1 mb-1">
+												{owner.name} ({owner.ownershipPercent}%)
+											</span>
+										{/each}
+									</div>
+									<div class="d-flex flex-column flex-1">
+										<Label text="Details" className="fs70 mb-2" />
+										<div class="d-flex flex-row gap-5">
 											<div>
-												<span class="db lh-1 mb-1">Description: {miner.description}</span>
+												<span class="db lh-1 mb-1">Power: {item.power}</span>
 											</div>
-										{/if}
+											<div>
+												<span class="db lh-1 mb-1">PSU: {item.psuSerialNumber}</span>
+												<span class="db lh-1 mb-1">S/N: {item.serialNumber}</span>
+											</div>
+											<div>
+												<span class="db lh-1 mb-1">IP: {item.ipAddress}</span>
+												<span class="db lh-1">MAC: {item.macAddress}</span>
+											</div>
+											{#if item.description}
+												<div>
+													<span class="db lh-1 mb-1">Description: {item.description}</span>
+												</div>
+											{/if}
+										</div>
 									</div>
 								</div>
-							</div>
-							<div>
-								<Button text="Edit Miner" onClick={() => core.editMiner(miner)} />
-								<Button text="Edit Tags" onClick={() => core.editMinerTags(miner)} />
-								<Tags bind:selectedTags={miner.tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
+								<div>
+									<Button text="Edit Miner" onClick={() => core.editMiner(item)} />
+									<Button text="Edit Tags" onClick={() => core.editMinerTags(item)} />
+									<Tags bind:selectedTags={$Assets[index].tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
+								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-			{/if}
-		{/each}
+				{/if}
+			</VirtualList>
+		{/if}
 	</DataGrid>
 </div>
 

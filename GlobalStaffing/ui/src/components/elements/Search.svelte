@@ -81,6 +81,7 @@
 				let res = await request.json();
 				apiResponse = res;
 				isSearching = false;
+				dispatch('apiReponse', res);
 				return res;
 			} else {
 				isSearching = false;

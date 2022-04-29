@@ -1,4 +1,4 @@
-import { writable, get } from 'svelte/store';
+import { writable, get, derived } from 'svelte/store';
 import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore } from '../../../services/utilities/stores';
@@ -16,10 +16,10 @@ const MinersMethods = {
         activeRows : []
     },
     miners: {
-        data: {
-            assets: [],
-            nfts: []
-        },
+        // data: {
+        //     assets: [],
+        //     nfts: []
+        // },
         edit: {
             edit: false,
             editTags: false,
@@ -59,9 +59,26 @@ const MinersMethods = {
 }
 export const MinersInterface = writable(clone(MinersMethods));
 
+export const AssetsData = writable({});
+export const Assets = writable([]);
+export const NFTs = writable([]);
+
 export class Miners {
 
     loadedTags = [];
+
+    handleAPIResponse = async (detail) => {
+        await this.spreadAPIData(detail.detail);
+    }
+
+    spreadAPIData = async (response) => {
+        if (!response) return;
+        Assets.update(value => value = response.assets);
+        NFTs.update(value => value = response.nfts);
+        delete response["assets"];
+        delete response["nfts"];
+        AssetsData.update(value => value = response);
+    }
 
     loadAssets = async () => {
         let _MinersInterface = get(MinersInterface);
@@ -73,6 +90,9 @@ export class Miners {
         if (response.ok) {
             let res = await response.json();
             _MinersInterface.search.apiParameters.searchID = res.searchID;
+            res.assets = [...res.assets, ...res.assets, ...res.assets]
+            console.log(res.assets.length);
+
             _MinersInterface.ui.checkedRows = res.assets.map(item => Object.assign({ id: item["id"], checked: false })); // necessary for svelte value bind to work!
             
             let activeIDs: Array<number> = _MinersInterface.ui.activeRows;
@@ -86,13 +106,15 @@ export class Miners {
                 this.handleActiveRowWidth();
             }
 
+            await this.spreadAPIData(res);
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
                 {object:"ui.checkedRows", value : _MinersInterface.ui.checkedRows},
-                {object: "miners.data", value: res},
+                // {object: "miners.data", value: res},
                 {object: "search.apiParameters", value: _MinersInterface.search.apiParameters}
             ];
             multiUpdateStore.update();
+
         }
 
         await this.loadTags();
@@ -227,24 +249,46 @@ export class Miners {
     showDetails = async (index, id) => {
         
         const _MinersInterface = get(MinersInterface);
-        if (!_MinersInterface.miners.data) return;
-        let assets = _MinersInterface.miners.data.assets;
-        assets[index].ui_active = !assets[index].ui_active;
-        if (assets[index].ui_active) {
+        const _Assets = get(Assets);
+        const _NFTs = get(NFTs);
+        // if (!_MinersInterface.miners.data) return;
+        _Assets[index].ui_active = !_Assets[index].ui_active;
+        if (_Assets[index].ui_active) {
             _MinersInterface.ui.activeRows.push(id);
-            assets[index].owners = this.getOwners(_MinersInterface.miners.data.nfts,assets,index )
+            _Assets[index].owners = this.getOwners(_NFTs,_Assets,index )
         } else {
             _MinersInterface.ui.activeRows = removeItemFromArray(_MinersInterface.ui.activeRows, id)
         }
+
+        Assets.update(value => value = _Assets)
+
         multiUpdateStore.store = MinersInterface;
         multiUpdateStore.set = [
-            {object: "miners.data.assets", value: assets},
+            // {object: "miners.data.assets", value: assets},
             {object: "ui.activeRows", value: _MinersInterface.ui.activeRows},
         ];
         multiUpdateStore.update();
 
-
         this.handleActiveRowWidth();
+
+        // const _MinersInterface = get(MinersInterface);
+        // if (!_MinersInterface.miners.data) return;
+        // let assets = _MinersInterface.miners.data.assets;
+        // assets[index].ui_active = !assets[index].ui_active;
+        // if (assets[index].ui_active) {
+        //     _MinersInterface.ui.activeRows.push(id);
+        //     assets[index].owners = this.getOwners(_MinersInterface.miners.data.nfts,assets,index )
+        // } else {
+        //     _MinersInterface.ui.activeRows = removeItemFromArray(_MinersInterface.ui.activeRows, id)
+        // }
+        // multiUpdateStore.store = MinersInterface;
+        // multiUpdateStore.set = [
+        //     {object: "miners.data.assets", value: assets},
+        //     {object: "ui.activeRows", value: _MinersInterface.ui.activeRows},
+        // ];
+        // multiUpdateStore.update();
+
+        // this.handleActiveRowWidth();
         
     }
 
