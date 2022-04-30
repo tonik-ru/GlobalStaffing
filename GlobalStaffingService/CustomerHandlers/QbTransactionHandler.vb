@@ -267,9 +267,9 @@ Public Class QbTransactionHandler
                             End If
 
                             'ValidateAddress
-                            Dim countryState = FindCountryState(invoice.ShipAddr?.Country, invoice.ShipAddr?.CountrySubDivisionCode)
+                            Dim countryState = FindCountryState(invoice.BillAddr?.Country, invoice.BillAddr?.CountrySubDivisionCode)
                             If countryState Is Nothing Then
-                                Throw New Exception($"Not found Country. InvoiceId: [{invoice.Id}] CustomerID: [{CustomerID}]")
+                                Throw New Exception($"Not found Country. InvoiceId: [{invoice.Id}] CustomerID: [{CustomerID}]  Country: [{invoice.BillAddr?.Country}] State: [{invoice.BillAddr?.CountrySubDivisionCode}]")
                             End If
 
                             qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate _
@@ -281,19 +281,19 @@ Public Class QbTransactionHandler
                             Dim addressDt = Global.GlobalStaffing.SessionBasket.Addresses(CustomerID)
 
                             Dim address = Global.GlobalStaffing.SessionBasket.Addresses(CustomerID).AsEnumerable().FirstOrDefault(Function(a) String.Equals(a.Field(Of String)("name"), invoice.CustomerRef?.name) _
-                                    AndAlso String.Equals(a.Field(Of String)("address1"), invoice.ShipAddr?.Line1) _
-                                    AndAlso String.Equals(a.Field(Of String)("address2"), invoice.ShipAddr?.Line2) _
+                                    AndAlso String.Equals(a.Field(Of String)("address1"), invoice.BillAddr?.Line1) _
+                                    AndAlso String.Equals(a.Field(Of String)("address2"), invoice.BillAddr?.Line2) _
                                     AndAlso String.Equals(a.Field(Of String)("country"), countryState.Country) _
-                                    AndAlso String.Equals(a.Field(Of String)("city"), invoice.ShipAddr?.City) _
+                                    AndAlso String.Equals(a.Field(Of String)("city"), invoice.BillAddr?.City) _
                                     AndAlso String.Equals(a.Field(Of String)("state"), countryState.State) _
-                                    AndAlso String.Equals(a.Field(Of String)("zip"), invoice.ShipAddr?.PostalCode)
+                                    AndAlso String.Equals(a.Field(Of String)("zip"), invoice.BillAddr?.PostalCode)
                                     )
 
                             Dim addressId As Integer = 0
                             If address Is Nothing Then
                                 Dim dbAddress As DataTable = Await SaveAddress(-1, CustomerID, 1, invoice.CustomerRef?.name, qbCustomer(0).PrimaryPhone?.FreeFormNumber _
-                                                    , qbCustomer(0).PrimaryEmailAddr?.Address, invoice.ShipAddr?.Line1, invoice.ShipAddr?.Line2 _
-                                                    , countryState.Country, invoice.ShipAddr?.City, countryState.State, invoice.ShipAddr?.PostalCode).ConfigureAwait(False)
+                                                    , qbCustomer(0).PrimaryEmailAddr?.Address, invoice.BillAddr?.Line1, invoice.BillAddr?.Line2 _
+                                                    , countryState.Country, invoice.BillAddr?.City, countryState.State, invoice.BillAddr?.PostalCode).ConfigureAwait(False)
 
                                 Global.GlobalStaffing.SessionBasket.Addresses(CustomerID) = Nothing
                                 addressId = dbAddress.Rows(0).Field(Of Integer)("id")
@@ -377,7 +377,7 @@ Public Class QbTransactionHandler
                  $"{invoice.PrivateNote}{vbCrLf}Synced date {DateTime.Now:MM/dd/yyyy HH:mm}")
             Try
                 qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate, Customer.AccountingProxyPrivate)
-                qbOnline.UpdateInvoiceNote(qbClient, invoice.DocNumber, customerMemo, privateNote)
+                qbOnline.UpdateInvoiceNote(qbClient, invoice.DocNumber, Left(customerMemo, 1000), privateNote)
 
                 Dim attachmentFilePath As String = ""
                 Dim ds = Await Global.GlobalStaffing.Invoice.LoadData(CN, CustomerID, bbaInvoiceID, GlobalStaffing.InvoiceBase.eApproveStatus.None).ConfigureAwait(False)
@@ -388,7 +388,7 @@ Public Class QbTransactionHandler
 
                 Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(ThemeURL)
                 Dim attachments As String() = {attachmentFilePath}
-                theme.SendEmail(qbEmailAddress, "Invoice Due", "Find Attached invoice to pay", "", attachments)
+                theme.SendEmail(qbEmailAddress, "Invoice Due", $"<p>Please issue a payment using URL below<br><a href='{ThemeURL}/invoice?url={bbaInvoicePublicUrl}'>{ThemeURL}/invoice?url={bbaInvoicePublicUrl}</a></p><p>Invoice details attached</p>Thank you for your business", "", attachments)
                 updateParams.Add(New SqlParameter("@accountingError", ""))
 
             Catch ex As Exception
