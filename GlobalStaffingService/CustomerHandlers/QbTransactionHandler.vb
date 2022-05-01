@@ -368,9 +368,7 @@ Public Class QbTransactionHandler
             updateParams.Add(New SqlParameter("@id", bbaInvoiceID))
             updateParams.Add(New SqlParameter("@customerID", CustomerID))
 
-            Dim customerMemo As String = If(String.IsNullOrEmpty(invoice.CustomerMemo?.Value),
-                     $"Please issue a payment using URL below{vbCrLf}{ThemeURL}/invoice?url={bbaInvoicePublicUrl}",
-                     $"{invoice.CustomerMemo.Value}{vbCrLf}Please issue a payment using URL below{vbCrLf}{ThemeURL}/invoice?url={bbaInvoicePublicUrl}")
+            Dim customerMemo As String = $"Please issue a payment using URL below{vbCrLf}https://{ThemeURL}/invoice?url={bbaInvoicePublicUrl}{vbCrLf}{invoice.CustomerMemo?.Value}"
 
             Dim privateNote As String = If(String.IsNullOrEmpty(invoice.PrivateNote),
                  $"Synced date {DateTime.Now:MM/dd/yyyy HH:mm}",
@@ -388,7 +386,7 @@ Public Class QbTransactionHandler
 
                 Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(ThemeURL)
                 Dim attachments As String() = {attachmentFilePath}
-                theme.SendEmail(qbEmailAddress, "Invoice Due", $"<p>Please issue a payment using URL below<br><a href='{ThemeURL}/invoice?url={bbaInvoicePublicUrl}'>{ThemeURL}/invoice?url={bbaInvoicePublicUrl}</a></p><p>Invoice details attached</p>Thank you for your business", "", attachments)
+                theme.SendEmail(qbEmailAddress, "Invoice Due", $"<p>Please issue a payment using URL below<br><a href='https://{ThemeURL}/invoice?url={bbaInvoicePublicUrl}'>{ThemeURL}/invoice?url={bbaInvoicePublicUrl}</a></p><p>Invoice details attached</p>Thank you for your business", "", attachments)
                 updateParams.Add(New SqlParameter("@accountingError", ""))
 
             Catch ex As Exception
