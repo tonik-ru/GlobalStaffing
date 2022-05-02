@@ -8,7 +8,7 @@
 	export let items = [];
 	export let height = '500px';
 	export let itemHeight = undefined;
-	export const extraLoadOffset = 250; // extra pixels for lazyload trigger
+	export const extraLoadOffset = 500; // extra pixels for lazyload trigger
 
 	export let className = '';
 	export let topElementClass;
@@ -46,13 +46,13 @@
 	};
 
 	async function refresh(items, viewport_height, itemHeight) {
-		const scrollY = viewport.scrollY - contents.offsetTop + extraLoadOffset;
+		const scrollY = viewport.scrollY - contents.offsetTop;
 
 		await tick(); // wait until the DOM is up to date
 		let content_height = top - scrollY;
 		let i = start;
 
-		while (content_height < viewport_height && i < items.length) {
+		while (content_height < viewport_height + extraLoadOffset && i < items.length) {
 			let row = rows && rows.length ? rows[i - start] : undefined;
 
 			if (!row) {
@@ -76,7 +76,7 @@
 	}
 
 	async function handle_scroll() {
-		const scrollY = viewport.scrollY - contents.offsetTop + extraLoadOffset;
+		const scrollY = viewport.scrollY - contents.offsetTop;
 
 		const old_start = start;
 
@@ -89,7 +89,6 @@
 
 		while (i < items.length) {
 			let row_height = height_map[i] || average_height;
-			row_height += -extraLoadOffset;
 			if (y + row_height > scrollY) {
 				start = i;
 				top = y;
@@ -104,7 +103,7 @@
 			y += height_map[i] || average_height;
 			i += 1;
 
-			if (y > scrollY + viewport_height) break;
+			if (y > scrollY + (viewport_height + extraLoadOffset)) break;
 		}
 
 		end = i;
