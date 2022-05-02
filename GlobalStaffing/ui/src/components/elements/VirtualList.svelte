@@ -8,7 +8,7 @@
 	export let items = [];
 	export let height = '500px';
 	export let itemHeight = undefined;
-	export const extraLoadOffset = 50; // extra pixels for lazyload trigger
+	export const extraLoadOffset = 500; // extra pixels for lazyload trigger
 
 	export let className = '';
 	export let topElementClass;
@@ -16,8 +16,6 @@
 
 	// export let wrapTag = true;
 	export let itemClass = '';
-
-	let foo;
 
 	// read-only, but visible to consumers via bind:start
 	export let start = 0;
@@ -90,7 +88,8 @@
 		let y = 0;
 
 		while (i < items.length) {
-			const row_height = height_map[i] || average_height;
+			let row_height = height_map[i] || average_height;
+			row_height += -extraLoadOffset;
 			if (y + row_height > scrollY) {
 				start = i;
 				top = y;
