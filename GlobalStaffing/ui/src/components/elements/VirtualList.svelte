@@ -48,16 +48,9 @@
 	};
 
 	async function refresh(items, viewport_height, itemHeight) {
-		// if (wrapTag) {
-		// 	rows = document.getElementsByTagName('svelte-virtual-list-row');
-		// } else {
-		// 	rows = document.getElementsByClassName('ffff');
-		// }
-
 		const scrollY = viewport.scrollY - contents.offsetTop + extraLoadOffset;
 
 		await tick(); // wait until the DOM is up to date
-
 		let content_height = top - scrollY;
 		let i = start;
 
