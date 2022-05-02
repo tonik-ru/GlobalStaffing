@@ -8,7 +8,7 @@
 	export let items = [];
 	export let height = '500px';
 	export let itemHeight = undefined;
-	export const extraLoadOffset = 500; // extra pixels for lazyload trigger
+	export const extraLoadOffset = 350; // extra pixels for lazyload trigger
 
 	export let className = '';
 	export let topElementClass;
@@ -83,18 +83,16 @@
 		for (let v = 0; v < rows.length; v += 1) {
 			height_map[start + v] = itemHeight || rows[v].offsetHeight;
 		}
-
 		let i = 0;
 		let y = 0;
 
 		while (i < items.length) {
 			let row_height = height_map[i] || average_height;
-			if (y + row_height > scrollY) {
+			if (y + row_height > scrollY - extraLoadOffset) {
 				start = i;
 				top = y;
 				break;
 			}
-
 			y += row_height;
 			i += 1;
 		}
@@ -102,7 +100,6 @@
 		while (i < items.length) {
 			y += height_map[i] || average_height;
 			i += 1;
-
 			if (y > scrollY + (viewport_height + extraLoadOffset)) break;
 		}
 
