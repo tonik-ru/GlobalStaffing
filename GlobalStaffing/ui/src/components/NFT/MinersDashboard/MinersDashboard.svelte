@@ -131,7 +131,7 @@
 		on:check={() => core.checkAllRows(true)}
 		on:uncheck={() => core.checkAllRows(false)}>
 		{#if $Assets.length > 0}
-			<VirtualList wrapTag={false} className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" items={$Assets} let:item let:index bind:start bind:end>
+			<VirtualList itemClass="ffff" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" items={$Assets} let:item let:index bind:start bind:end>
 				<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
 					<div class="g-c wrkr_cb align-vm">
 						{#if $MinersInterface.ui.checkedRows[index].checked != undefined}

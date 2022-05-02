@@ -478,6 +478,8 @@ export class Login {
 
         if (invitationKey) {
             this.passObj['inviteData'] = invitationKey;
+            removeURLQuery('invite');
+            
         }
 
         // pass lad if exists in storage and is login process

@@ -1,7 +1,7 @@
 <svelte:options accessors />
 
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { afterUpdate, onMount, tick } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbVL-' + randomN;
@@ -14,7 +14,8 @@
 	export let topElementClass;
 	export let bottomElementClass;
 
-	export let wrapTag = true;
+	// export let wrapTag = true;
+	export let itemClass = '';
 
 	let foo;
 
@@ -61,7 +62,7 @@
 		let i = start;
 
 		while (content_height < viewport_height && i < items.length) {
-			let row = rows[i - start];
+			let row = rows && rows.length ? rows[i - start] : undefined;
 
 			if (!row) {
 				end = i + 1;
@@ -145,32 +146,18 @@
 		// more. maybe we can just call handle_scroll again?
 	}
 
-	const nextUntil = async (startEl, endEl) => {
-		var siblings = [];
-		let elem = startEl.nextElementSibling;
-		while (elem) {
-			if (elem === endEl) break;
-			siblings.push(elem);
-			elem = elem.nextElementSibling;
-		}
-
-		return siblings;
-	};
-
 	const getRows = async () => {
-		if (wrapTag) {
+		if (!itemClass) {
 			rows = document.getElementsByTagName('svelte-virtual-list-row');
 		} else {
 			let topPad = document.getElementById('t-' + id);
 			let bottomPad = document.getElementById('b-' + id);
 			if (topPad && bottomPad) {
-				// rows = await nextUntil(topPad, bottomPad);
-				rows = document.getElementsByClassName('ffff');
+				rows = document.getElementsByClassName(itemClass);
 			}
 		}
 	};
 
-	// trigger initial refresh
 	onMount(async () => {
 		await getRows();
 
@@ -183,7 +170,7 @@
 	<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
 	<!-- <svelte-virtual-list-contents bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px;"> -->
 	{#each visible as row (row.index)}
-		{#if wrapTag}
+		{#if !itemClass}
 			<svelte-virtual-list-row class={className}>
 				<slot item={row.data} index={row.index}>Missing template</slot>
 			</svelte-virtual-list-row>
