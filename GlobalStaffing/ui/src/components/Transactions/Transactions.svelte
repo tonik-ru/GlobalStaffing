@@ -10,6 +10,7 @@
 	import Tabs from '../elements/Tabs.svelte';
 	import { Transactions, TransactionsInterface } from './services';
 	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
+	import WalletAddress from '../elements/WalletAddress.svelte';
 
 	const core = new Transactions();
 
@@ -35,8 +36,8 @@
 							<Dropdown
 								items={$accounts.filter((account) => account.type === 1 || account.type === 2)}
 								itemsConstructor="text:name,value:address"
-								bind:selectedValue={$TransactionsInterface.data.selectedAccount}
-								on:select={() => core.transSwitchAcc($TransactionsInterface.data.selectedAccount)} />
+								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
+								on:select={() => core.transSwitchAcc($TransactionsInterface.ui.walletAddress)} />
 						</div>
 					</div>
 					<div class="switch_tabs w100">
@@ -47,9 +48,9 @@
 									{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
 									{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
 								]}
-								bind:activeComponent={$TransactionsInterface.data.activeComponent} />
+								bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
 						{:else}
-							<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.data.activeComponent} />
+							<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
 						{/if}
 					</div>
 				</div>
@@ -58,7 +59,7 @@
 		<div class="container page_main clearfix">
 			<div class="switch_tabs_component">
 				<div class="switch_tabs_content">
-					<div id="sw_schedule" class="switch_tab_box {$TransactionsInterface.data.activeComponent === 'Schedule' ? 'active' : ''}">
+					<div id="sw_schedule" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Schedule' ? 'active' : ''}">
 						<div class="row tight scheduleBoxWrp">
 							<div class="col col-sm-4">
 								<div class="fg mb-3">
@@ -100,7 +101,7 @@
 							{@html $TransactionsInterface.response.divResultScheduled}
 						</div>
 					</div>
-					<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.data.activeComponent === 'Debit' ? 'active' : ''}">
+					<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
 						<div class="row tight scheduleBoxWrp">
 							<div class="col col-sm-3">
 								<div class="fg mb-3">

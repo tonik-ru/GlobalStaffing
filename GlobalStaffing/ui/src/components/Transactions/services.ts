@@ -26,12 +26,11 @@ const TransactionsMethods = {
         txtScheduleToDate: '',
         choScheduleProfile: '',
         cboQBStatus: '',
-        txtIDMobile: ''
+        txtIDMobile: '',
+        walletAddress: '',
+        activeComponent: 'Debit',
     },
     data: {
-        selectedAccount: null,
-        activeComponent: 'Debit',
-        targetWalletAddress: null,
         hasAid: false,
         profiles: [],
     },
@@ -55,15 +54,15 @@ export class Transactions {
                 _TransactionsInterface.data.hasAid = true;
             }
     
-            let targetWalletAddress = '';
+            let walletAddress = '';
             if (query.indexOf('w') !== -1) {
-                targetWalletAddress = params.get('w');
+                walletAddress = params.get('w');
             } else if (query.indexOf('hWallet') !== -1) {
-                targetWalletAddress = params.get('hWallet');
+                walletAddress = params.get('hWallet');
             }
     
-            if (targetWalletAddress) {
-                _TransactionsInterface.data.targetWalletAddress = targetWalletAddress;
+            if (walletAddress) {
+                _TransactionsInterface.ui.walletAddress = walletAddress;
             }
         }
 
@@ -97,9 +96,9 @@ export class Transactions {
         const sendObj = {};
 
         if (type === 1) {
-            if (_TransactionsInterface.data.targetWalletAddress) {
+            if (_TransactionsInterface.ui.walletAddress) {
                 sendObj['type'] = _TransactionsInterface.ui.cboType;
-                sendObj['walletAddress'] = _TransactionsInterface.data.targetWalletAddress;
+                sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
                 sendObj['fromDt'] = _TransactionsInterface.ui.txtFromDate;
                 sendObj['toDt'] = _TransactionsInterface.ui.txtToDate;
                 sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
@@ -136,7 +135,7 @@ export class Transactions {
 
     download = type => {
         const _TransactionsInterface = get(TransactionsInterface);
-        const {cboType, txtFromDate, txtToDate, txtID, cboProfile, cboStatus, cboInvoice} = get(TransactionsInterface).ui;
+        const {cboType, txtFromDate, txtToDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
         window.open('/Transactions?action=download&type=' + encodeURI(type)
             + '&cboType=' + encodeURI(cboType)
             + '&txtFromDate=' + encodeURI(txtFromDate)
@@ -145,7 +144,7 @@ export class Transactions {
             + '&cboProfile=' + encodeURI(cboProfile)
             + '&cboStatus=' + encodeURI(cboStatus)
             + '&cboInvoice=' + encodeURI(cboInvoice)
-            + '&w=' + _TransactionsInterface.data.targetWalletAddress
+            + '&w=' + walletAddress
         );
     };
 
