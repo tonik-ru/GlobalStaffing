@@ -1,7 +1,10 @@
+<svelte:options accessors />
+
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 
-	// props
+	let randomN = Math.floor(Math.random() * 10000);
+	export let id = 'bbVL-' + randomN;
 	export let items = [];
 	export let height = '500px';
 	export let itemHeight = undefined;
@@ -142,23 +145,42 @@
 		// more. maybe we can just call handle_scroll again?
 	}
 
-	// trigger initial refresh
-	onMount(() => {
+	const nextUntil = async (startEl, endEl) => {
+		var siblings = [];
+		let elem = startEl.nextElementSibling;
+		while (elem) {
+			if (elem === endEl) break;
+			siblings.push(elem);
+			elem = elem.nextElementSibling;
+		}
+
+		return siblings;
+	};
+
+	const getRows = async () => {
 		if (wrapTag) {
 			rows = document.getElementsByTagName('svelte-virtual-list-row');
 		} else {
-			rows = document.getElementsByClassName('ffff');
+			let topPad = document.getElementById('t-' + id);
+			let bottomPad = document.getElementById('b-' + id);
+			if (topPad && bottomPad) {
+				// rows = await nextUntil(topPad, bottomPad);
+				rows = document.getElementsByClassName('ffff');
+			}
 		}
+	};
+
+	// trigger initial refresh
+	onMount(async () => {
+		await getRows();
+
 		mounted = true;
 	});
 </script>
 
 <svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} />
-
-<span style="display:block; position:fixed; top:0; left:0; z-index:1000; background:green; font-size:20px;" on:click={refreshVirtualList}>CLICK REFRESH</span>
-
 {#if items.length > 0}
-	<div class={topElementClass} bind:this={contents} style="height:{top}px;" />
+	<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
 	<!-- <svelte-virtual-list-contents bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px;"> -->
 	{#each visible as row (row.index)}
 		{#if wrapTag}
@@ -169,7 +191,7 @@
 			<slot item={row.data} index={row.index}>Missing template</slot>
 		{/if}
 	{/each}
-	<div class={bottomElementClass} style="height:{bottom}px;" />
+	<div id={'b-' + id} class={bottomElementClass} style="height:{bottom}px;" />
 	<!-- </svelte-virtual-list-contents> -->
 {/if}
 

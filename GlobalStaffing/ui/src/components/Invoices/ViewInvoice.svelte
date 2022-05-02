@@ -48,7 +48,7 @@
 </script>
 
 <div class="container page_main clearfix">
-	{#if invoice}
+	{#if invoice && invoice.invoices.length}
 		<div class="d-flex mb-3 flex-column flex-md-row align-items-center justify-content-between">
 			<h5 class="t-6 fl cl">Invoice #{invoice.invoices[0].id}</h5>
 			<div class="d-flex flex-column align-items-center align-items-md-end">
@@ -150,6 +150,9 @@
 				<Button text="Close" size="lg" kind="primary btn-w1" onClick={() => window.close()} />
 			{/if}
 		</div>
+	{:else}
+		<h3>Invoice not found</h3>
+		<p>Invoice was not found. Please contact our support.</p>
 	{/if}
 </div>
 

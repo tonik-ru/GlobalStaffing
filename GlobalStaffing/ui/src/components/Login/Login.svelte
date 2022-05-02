@@ -48,6 +48,16 @@
 				// cases: customer switch
 				core.waitingUI();
 				core.userLogin();
+			} else if (
+				!$accountInformation.isLoggedIn &&
+				$accountInformation.loginStatus > 0 &&
+				$accountInformation.loginStatus < 200 &&
+				$accountInformation.uid &&
+				$accountInformation.systemState == 1
+			) {
+				// state in the middle
+				core.waitingUI();
+				core.userLogin();
 			} else if ($accountInformation.kycLevel != 0) {
 				// reopen KYC form if kyc level not 0
 				//core.waitingUI();
