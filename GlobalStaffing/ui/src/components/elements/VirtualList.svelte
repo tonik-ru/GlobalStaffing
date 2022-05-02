@@ -8,7 +8,7 @@
 	export let items = [];
 	export let height = '500px';
 	export let itemHeight = undefined;
-	export const extraLoadOffset = 500; // extra pixels for lazyload trigger
+	export const extraLoadOffset = 250; // extra pixels for lazyload trigger
 
 	export let className = '';
 	export let topElementClass;
