@@ -46,7 +46,6 @@
 								tabs={[
 									{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
 									{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
-									{ name: 'Financial', title: _.GetLabel('Financial'), icon: 'payees' },
 								]}
 								bind:activeComponent={$TransactionsInterface.data.activeComponent} />
 						{:else}
@@ -101,70 +100,6 @@
 							{@html $TransactionsInterface.response.divResultScheduled}
 						</div>
 					</div>
-					<div id="sw_qb" class="switch_tab_box {$TransactionsInterface.data.activeComponent === 'QB' ? 'active' : ''}">
-						<div class="row tight scheduleBoxWrp">
-							<div class="col col-sm-3">
-								<div class="fg mb-3">
-									<Dropdown
-										label={_.GetLabel('Status')}
-										id="cboQBStatus"
-										items={[
-											{ text: 'Pending', value: '0' },
-											{ text: 'Approved', value: '1' },
-											{ text: 'Synced', value: '2' },
-										]}
-										bind:selectedValue={$TransactionsInterface.ui.cboQBStatus} />
-								</div>
-							</div>
-						</div>
-						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(3)} />
-						<div id="divResultQB" class="trans_results">
-							{@html $TransactionsInterface.response.divResultQB}
-						</div>
-					</div>
-					<div id="sw_financial" class="switch_tab_box {$TransactionsInterface.data.activeComponent === 'Financial' ? 'active' : ''}">
-						<div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
-							<div class="row med p25">
-								<div class="col col-12 col-md-3 mb-3 dmb0">
-									<Input
-										type="date"
-										id="txtFfromDate"
-										size="lg"
-										label={_.GetLabel('From')}
-										autocomplete="off"
-										placeholder={_.GetLabel('pFromDate')}
-										bind:value={$TransactionsInterface.ui.txtFfromDate} />
-								</div>
-								<div class="col col-12 col-md-3 mb-3 dmb0">
-									<Input
-										type="date"
-										id="txtFtoDate"
-										size="lg"
-										label={_.GetLabel('To')}
-										autocomplete="off"
-										placeholder={_.GetLabel('pToDate')}
-										bind:value={$TransactionsInterface.ui.txtFtoDate} />
-								</div>
-								<div class="col col-12 col-md-4 mb-3 dmb0">
-									<label for="" class="muted t-6 db form-label">{_.GetLabel('Monthly')}:</label>
-									<div class="modCheckBox mt-1_5">
-										<ToggleSwitch bind:checked={$TransactionsInterface.ui.chkMonthly} />
-									</div>
-								</div>
-								<div class="col col-12 col-md-12 col-lg-2">
-									<div class="w100">
-										<label for="" class="dn ddb form-label">&nbsp;</label>
-										<span class="df flex-vm mdt tdt w100 d-grid gap-2">
-											<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(4)} />
-										</span>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div id="divResultFinancial" class="trans_results">
-							{@html $TransactionsInterface.response.divResultFinancial}
-						</div>
-					</div>
 					<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.data.activeComponent === 'Debit' ? 'active' : ''}">
 						<div class="row tight scheduleBoxWrp">
 							<div class="col col-sm-3">
@@ -212,37 +147,21 @@
 										bind:value={$TransactionsInterface.ui.txtToDate} />
 								</div>
 							</div>
-							<Device type="desktop,tablet">
-								<div class="col col-sm-3">
-									<div class="fg mb-3">
-										<Input
-											type="text"
-											id="txtID"
-											size="lg"
-											label={_.GetLabel('ID')}
-											autocomplete="off"
-											placeholder={_.GetLabel('pTranID')}
-											bind:value={$TransactionsInterface.ui.txtID} />
-									</div>
+							<div class="col col-sm-3">
+								<div class="fg mb-3">
+									<Input
+										type="text"
+										id="txtID"
+										size="lg"
+										label={_.GetLabel('ID')}
+										autocomplete="off"
+										placeholder={_.GetLabel('pTranID')}
+										bind:value={$TransactionsInterface.ui.txtID} />
 								</div>
-							</Device>
+							</div>
 						</div>
 						<div class="row tight scheduleBoxWrp" id="trans_advtfilters1">
-							<Device type="mobile">
-								<div class="col col-sm-3">
-									<div class="fg mb-3">
-										<Input
-											type="text"
-											id="txtIDMobile"
-											size="lg"
-											label={_.GetLabel('ID')}
-											autocomplete="off"
-											placeholder={_.GetLabel('pTranID')}
-											bind:value={$TransactionsInterface.ui.txtIDMobile} />
-									</div>
-								</div>
-							</Device>
-							<div class="col col-sm-3">
+							<div class="col col-sm-4">
 								<div class="fg mb-3">
 									<Dropdown
 										label={_.GetLabel('Vendor')}
@@ -252,7 +171,7 @@
 										bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
 								</div>
 							</div>
-							<div class="col col-sm-3">
+							<div class="col col-sm-4">
 								<div class="fg mb-3">
 									<Dropdown
 										label={_.GetLabel('Status')}
@@ -274,7 +193,7 @@
 										bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
 								</div>
 							</div>
-							<div class="col col-sm-3">
+							<div class="col col-sm-4">
 								<div class="fg mb-3">
 									<Dropdown
 										label={_.GetLabel('Invoice')}
@@ -293,10 +212,6 @@
 								</div>
 							</div>
 						</div>
-						<Device type="mobile">
-							<!-- toggleActive(this, 'trans_advtfilters1') -->
-							<Button size="sm" className="round AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" icon="icons" onClick={() => {}}>Advanced Filters</Button>
-						</Device>
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(2)} />
 						<div id="divResultDebit" class="trans_results">
 							{@html $TransactionsInterface.response.divResultDebit}
