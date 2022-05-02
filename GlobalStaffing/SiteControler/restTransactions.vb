@@ -74,7 +74,7 @@ Public Class restTransactions
         'Dim js As New Script.Serialization.JavaScriptSerializer()
         'js.RecursionLimit = 500
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.invoices.Count > 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
