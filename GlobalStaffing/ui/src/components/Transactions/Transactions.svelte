@@ -213,6 +213,37 @@
 						</div>
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(2)} />
 						<div id="divResultDebit" class="trans_results">
+							<div class="trans_resultsHead">
+								<div class="trans_resLine left">
+									<span>
+										<span class="muted">{_.GetLabel('Transactions')}</span>
+										<span class="trans_res_value">~totalTransactions~</span>
+									</span>
+								</div>
+								<div class="trans_resLine left">
+									<span>
+										<span class="muted">{_.GetLabel('Credits')}</span>
+										<span class="trans_res_value">~totalCredits~</span>
+									</span>
+								</div>
+								<div class="trans_resLine left">
+									<span>
+										<span class="muted">{_.GetLabel('Debits')}</span>
+										<span class="trans_res_value">~totalDebits~</span>
+									</span>
+								</div>
+								<div class="trans_resLine left">
+									<span>
+										<span class="muted">{_.GetLabel('Pending Refund')}</span>
+										<span class="trans_res_value">~totalMoney~</span>
+									</span>
+								</div>
+								<div class="trans_resLine right">
+									<span onClick={() => core.download(2)} class="btn btn-default downloadCSV">
+										{_.GetLabel('Download')}
+									</span>
+								</div>
+							</div>
 							<Table tiny id="transactionsTable" mobileColumnsIndex="0,1,2,3">
 								<thead>
 									<tr>
@@ -285,6 +316,5 @@
 				</div>
 			</div>
 		</div>
-		<div id="divResult" />
 	</div>
 {/if}
