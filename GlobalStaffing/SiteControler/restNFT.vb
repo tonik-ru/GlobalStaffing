@@ -674,6 +674,7 @@ Public Class restNFT
         'params.Add(New SqlParameter("@displayOrder", req.displayOrder))
         params.Add(New SqlParameter("@color", req.color))
         params.Add(New SqlParameter("@icon", req.icon))
+        If req.dueDate > DateTime.MinValue Then params.Add(New SqlParameter("@dueDate", req.dueDate))
 
         DB.ExecuteDT(CN, "spSaveNFTTag", params.ToArray)
 
