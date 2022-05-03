@@ -118,7 +118,6 @@
 			<div>
 				<Label text="User Tags" />
 				<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
-					<ToggleButton items={$MinersInterface.search.tags[0].Tags} itemsConstructor="text:tag,value:tag" />
 					{#each $MinersInterface.search.tags[0].Tags as tag}
 						<span on:click={() => core.loadAssets()} id={tag.id} class="btn btn-default round btn-xs py-1 px-2" style="background-color:{tag.color}"
 							>{tag.icon ? tag.icon + ' ' : ''}{tag.tag}</span>

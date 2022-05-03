@@ -181,7 +181,7 @@
 	});
 </script>
 
-<span on:click={refreshVirtualList} style="position:fixed; top:0; left:0; background:green; z-index:100">CLICK TO REFRESH</span>
+<!-- <span on:click={refreshVirtualList} style="position:fixed; top:0; left:0; background:green; z-index:100">CLICK TO REFRESH</span> -->
 
 <svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} />
 {#if items.length > 0}
