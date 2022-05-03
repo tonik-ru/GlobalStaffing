@@ -132,7 +132,6 @@ export class Transactions {
     };
 
     download = type => {
-        const _TransactionsInterface = get(TransactionsInterface);
         const {cboType, txtFromDate, txtToDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
         window.open('/Transactions?action=download&type=' + encodeURI(type)
             + '&cboType=' + encodeURI(cboType)
@@ -146,7 +145,7 @@ export class Transactions {
         );
     };
 
-    transSwitchAcc = (address) => {
+    transSwitchAcc = address => {
         if (address !== storage.getCookie('transactionWalletAddress')) {
             storage.setCookie('transactionWalletAddress', address, 0.5);
             window.location.href = `/Transactions?w=${address}`;
