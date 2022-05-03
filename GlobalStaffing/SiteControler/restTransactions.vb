@@ -1498,7 +1498,7 @@ Public Class restTransactions
     Private Shared Function GetTransactionBlockchain(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim output As List(Of TransactionView1)
+        Dim output As New GetTransactionsResult
 
 
         Dim params As New List(Of SqlParameter)
@@ -1522,20 +1522,24 @@ Public Class restTransactions
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
         DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
 
-        output = DS.Tables(0).Select("", "sortOrder desc").Where(Function(r)
-                                                                     If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
-                                                                         'floating wallet archive transaction
-                                                                         Return False
-                                                                     Else
-                                                                         Return True
-                                                                     End If
-                                                                 End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r)).Where(Function(x)
-                                                                                                                                                     If req.recentOnly AndAlso x.Account Is Nothing Then
-                                                                                                                                                         Return False
-                                                                                                                                                     Else
-                                                                                                                                                         Return True
-                                                                                                                                                     End If
-                                                                                                                                                 End Function).ToList
+        output.transactions = DS.Tables(0).Select("", "sortOrder desc").Where(Function(r)
+                                                                                  If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
+                                                                                      'floating wallet archive transaction
+                                                                                      Return False
+                                                                                  Else
+                                                                                      Return True
+                                                                                  End If
+                                                                              End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r)).Where(Function(x)
+                                                                                                                                                                  If req.recentOnly AndAlso x.Account Is Nothing Then
+                                                                                                                                                                      Return False
+                                                                                                                                                                  Else
+                                                                                                                                                                      Return True
+                                                                                                                                                                  End If
+                                                                                                                                                              End Function).ToList
+        Try
+            output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = SessionBasket.CurrentVisitor.ActiveCustomer.RefundWallet).Value
+        Catch
+        End Try
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

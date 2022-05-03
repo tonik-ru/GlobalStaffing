@@ -528,6 +528,7 @@
     <Compile Include="Controller\Objects\Dto\GetNFTStatsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionFeeDetailsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetTransactionsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetWalletInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetWalletResult.vb" />
     <Compile Include="Controller\Objects\Dto\MapTransactionToInvoiceInput.vb" />
