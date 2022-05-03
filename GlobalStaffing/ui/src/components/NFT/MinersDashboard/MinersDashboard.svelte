@@ -21,6 +21,7 @@
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
+	import ToggleButton from '../../elements/ToggleButton.svelte';
 
 	const core = new Miners();
 
@@ -88,7 +89,7 @@
 	<!-- <DataGrid search={[0, 1, 2, 3]} kind="minimal" compact={compactView}> -->
 	<div class="d-flex gap-1 mb-3">
 		<Search
-			className="w25"
+			className="w35"
 			searchCategories={$MinersInterface.search.categories}
 			bind:searchString={$MinersInterface.search.apiParameters.searchPhrase}
 			bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
@@ -117,8 +118,10 @@
 			<div>
 				<Label text="User Tags" />
 				<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
+					<ToggleButton items={$MinersInterface.search.tags[0].Tags} itemsConstructor="text:tag,value:tag" />
 					{#each $MinersInterface.search.tags[0].Tags as tag}
-						<span id={tag.id} class="btn btn-default round btn-xs py-1 px-2" style="background-color:{tag.color}">{tag.icon ? tag.icon + ' ' : ''}{tag.tag}</span>
+						<span on:click={() => core.loadAssets()} id={tag.id} class="btn btn-default round btn-xs py-1 px-2" style="background-color:{tag.color}"
+							>{tag.icon ? tag.icon + ' ' : ''}{tag.tag}</span>
 					{/each}
 				</div>
 			</div>

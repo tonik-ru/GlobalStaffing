@@ -21,6 +21,10 @@
   <ItemGroup>
     <Content Include=".gitignore" />
     <Content Include=".prettierrc" />
+    <Content Include=".routify\config.js" />
+    <Content Include=".routify\routes.js" />
+    <Content Include=".routify\urlIndex.json" />
+    <Content Include=".routify\__layout_svelte.js" />
     <Content Include="iconsViewer\index.html" />
     <Content Include="package-lock.json" />
     <Content Include="package.json" />
@@ -555,6 +559,7 @@
     <None Include="src\services\utilities\validate.ts" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include=".routify\" />
     <Folder Include="iconsViewer\" />
     <Folder Include="public" />
     <Folder Include="public\build" />
