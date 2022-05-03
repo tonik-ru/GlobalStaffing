@@ -96,7 +96,25 @@
 						</div>
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(1)} />
 						<div id="divResultScheduled" class="trans_results">
-							{@html $TransactionsInterface.response.divResultScheduled}
+							<div class="trans_resultsHead">
+								<div class="trans_resLine left">
+									<span>
+										<span class="muted">{_.GetLabel('Transactions')}</span>
+										<span class="trans_res_value">~totalTransactions~</span>
+									</span>
+								</div>
+								<div class="trans_resLine left">
+									<span>
+										<span class="muted">{_.GetLabel('Total')}</span>
+										<span class="trans_res_value">~totalMoney~</span>
+									</span>
+								</div>
+								<div class="trans_resLine right">
+									<span onClick={() => core.download(1)} class="btn btn-default downloadCSV">
+										{_.GetLabel('Download')}
+									</span>
+								</div>
+							</div>
 						</div>
 					</div>
 					<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
