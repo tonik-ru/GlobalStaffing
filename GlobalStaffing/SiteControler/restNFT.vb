@@ -366,7 +366,7 @@ Public Class restNFT
         Dim output As New GetNFTsResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DS = SessionBasket.LoadNFTs(0, req.customerID, 0, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None)
-        output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, DS.Tables("customer").Rows(0)("ownership"), DS.Tables("customer").Rows(0)("fiatCode"), "")).ToList
+        output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
         Return output
     End Function
     Public Shared Sub AddNFTAssets(req As AddNFTAssetsInput)
@@ -374,7 +374,9 @@ Public Class restNFT
         Dim params As List(Of SqlParameter)
 
         For Each A In req.assets
-            A.MinerName = Split(A.MinerName, ".")(1) 'remove Username
+            If A.MinerName.IndexOf(".") > 0 Then
+                A.MinerName = Split(A.MinerName, ".")(1) 'remove Username
+            End If
 
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", -1))

@@ -5,7 +5,6 @@ Public Class AccountNFT
     Public Property name As String
     Public Property nftType As Models.eNftContractType
     Public Property owners As List(Of NFTOwner)
-    Public Property ownerName As String
     Public Property id As Integer
     Public Property location As String
 
@@ -95,7 +94,7 @@ Public Class AccountNFT
     Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String, CustomerName As String)
         Me.New(R, FiatCode)
         owners = New List(Of NFTOwner)
-        owners.Add(New NFTOwner With {.ownershipPercent = Ownership})
+        owners.Add(New NFTOwner With {.ownershipPercent = Ownership, .name = CustomerName})
     End Sub
 End Class
 

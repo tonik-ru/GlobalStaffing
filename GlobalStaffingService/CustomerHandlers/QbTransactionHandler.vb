@@ -94,7 +94,7 @@ Public Class QbTransactionHandler
                     updateParams.Add(New SqlParameter("@approveStatus", 2))
                 Catch ex As Exception
                     errorMsg = ex.Message
-                    If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
+                    If Not IsSoftError(ex.Message) Then
                         updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                     End If
                 Finally
@@ -147,7 +147,7 @@ Public Class QbTransactionHandler
                     updateParams.Add(New SqlParameter("@approveStatus", 2))
                 Catch ex As Exception
                     errorMsg = ex.Message
-                    If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
+                    If Not IsSoftError(ex.Message) Then
                         updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                     End If
                 Finally
@@ -191,14 +191,14 @@ Public Class QbTransactionHandler
                         accountingId += $"000{expenceId}"
                     Catch ex As Exception
                         errorMsg = ex.Message
-                        If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
+                        If Not IsSoftError(ex.Message) Then
                             updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                         End If
                     End Try
 
                 Catch ex As Exception
                     errorMsg = ex.Message
-                    If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
+                    If Not IsSoftError(ex.Message) Then
                         updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                     End If
                 End Try
@@ -254,7 +254,7 @@ Public Class QbTransactionHandler
                             If importedOrderDt.Rows.Count > 0 Then
                                 ' Check if no errors And Update Note
                                 If Not String.IsNullOrEmpty(importedOrderDt.Rows(0).Field(Of String)("accountingError")) Then
-                                    If Not Unauthorized(importedOrderDt.Rows(0).Field(Of String)("accountingError")) Then
+                                    If Not IsSoftError(importedOrderDt.Rows(0).Field(Of String)("accountingError")) Then
                                         Throw New Exception($"BBA Invoice: [{importedOrderDt.Rows(0).Field(Of Integer)("id")}] unexpected error. Error [{importedOrderDt.Rows(0).Field(Of String)("accountingError")}]")
                                     Else
                                         Dim sendEmail = invoice.PrivateNote.ToLower().Contains("cryptopay option w/email")
@@ -264,13 +264,13 @@ Public Class QbTransactionHandler
                                 End If
 
                                 'check if line items were changed
-                                If invoice.PrivateNote.ToLower().Contains("cryptopayedit") Then
-                                    Dim inv = GlobalStaffing.restTransactions.LoadInvoices(importedOrderDt.Rows(0)("id"), "", Nothing)(0)
-                                    inv.items.ForEach(Function(x) x.status = GlobalStaffing.eStatus.Deleted)
+                                If invoice.TotalAmt <> importedOrderDt.Rows(0)("subTotal") Then
+                                    Dim inv = GlobalStaffing.restTransactions.LoadInvoices(importedOrderDt.Rows(0)("id"), "", Customer)(0)
+                                    inv.items.ForEach(Sub(x) x.status = GlobalStaffing.eStatus.Deleted)
                                     For Each line As Intuit.Ipp.Data.Line In invoice.Line
-                                        If TypeOf line.AnyIntuitObject Is Intuit.Ipp.Data.SalesItemLineDetail Then
+                                        If line.DetailType = Intuit.Ipp.Data.LineDetailTypeEnum.SalesItemLineDetail Then
                                             inv.items.Add(New GlobalStaffing.InvoiceV2Item With {
-                                                     .price = line.Amount,
+                                                     .price = line.AnyIntuitObject.AnyIntuitObject,
                                                      .item = line.AnyIntuitObject.ItemRef.name,
                                                      .description = line.Description,
                                                      .qty = line.AnyIntuitObject.Qty,
@@ -279,10 +279,7 @@ Public Class QbTransactionHandler
                                         End If
                                     Next
                                     Dim res = Global.GlobalStaffing.restTransactions.SaveInvoice(inv)
-                                    If Not res.errors.Any() Then
-                                        Dim customerMemo As String = If(String.IsNullOrEmpty(invoice.CustomerMemo?.Value) = False, invoice.CustomerMemo?.Value, "")
-                                        qbOnline.UpdateInvoiceNote(qbClient, invoice.DocNumber, customerMemo, invoice.PrivateNote.ToLower.Replace("cryptopayedit", ""))
-                                    Else
+                                    If res.errors.Any() Then
                                         Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", res.errors)}]")
                                     End If
                                 End If
@@ -331,14 +328,14 @@ Public Class QbTransactionHandler
                             ' need to check (status) 
                             Dim invoiceItems As List(Of GlobalStaffing.InvoiceV2Item) = New List(Of GlobalStaffing.InvoiceV2Item)
                             For Each line As Intuit.Ipp.Data.Line In invoice.Line
-                                If TypeOf line.AnyIntuitObject Is Intuit.Ipp.Data.SalesItemLineDetail Then
+                                If line.DetailType = Intuit.Ipp.Data.LineDetailTypeEnum.SalesItemLineDetail Then
                                     invoiceItems.Add(New GlobalStaffing.InvoiceV2Item With {
-                                             .price = line.Amount,
-                                             .item = line.AnyIntuitObject.ItemRef.name,
-                                             .description = line.Description,
-                                             .qty = line.AnyIntuitObject.Qty,
-                                             .status = GlobalStaffing.eStatus.NewAdded
-                                             })
+                                                     .price = line.AnyIntuitObject.AnyIntuitObject,
+                                                     .item = line.AnyIntuitObject.ItemRef.name,
+                                                     .description = line.Description,
+                                                     .qty = line.AnyIntuitObject.Qty,
+                                                     .status = GlobalStaffing.eStatus.NewAdded
+                                                     })
                                 End If
                             Next
 
@@ -365,14 +362,14 @@ Public Class QbTransactionHandler
                             End If
                         End If
                     Catch ex As Exception
-                        If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
+                        If Not IsSoftError(ex.Message) Then
                             Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} QboInvoiceId: {invoice.Id}", ex) 'Do we need this error?
                             Throw
                         End If
                     End Try
                 Next
             Catch ex As Exception
-                If Not Unauthorized(ex.Message) AndAlso Not CommunicationError(ex.Message) Then
+                If Not IsSoftError(ex.Message) Then
                     Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
                     Throw New Exception($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
                 End If
@@ -503,6 +500,13 @@ Public Class QbTransactionHandler
 
 #End Region
 
+    Private Function IsSoftError(message As String) As Boolean
+        If Unauthorized(message) OrElse CommunicationError(message) OrElse StaleError(message) Then
+            Return True
+        Else
+            Return False
+        End If
+    End Function
     Private Function Unauthorized(message As String) As Boolean
         SubTask.Enter("Unauthorized")
         Try
@@ -516,6 +520,19 @@ Public Class QbTransactionHandler
         End Try
     End Function
 
+    Private Function StaleError(message As String) As Boolean
+        SubTask.Enter("StaleError")
+        Try
+            If message.ToLower.Contains("stale object error") Then
+                Return True
+            Else
+                Return False
+            End If
+        Finally
+            SubTask.Exit()
+        End Try
+
+    End Function
     Private Function CommunicationError(message As String) As Boolean
         SubTask.Enter("CommunicationError")
         Try

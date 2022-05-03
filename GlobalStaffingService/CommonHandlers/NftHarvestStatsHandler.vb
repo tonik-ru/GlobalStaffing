@@ -119,7 +119,7 @@ Public Class NftHarvestStatsHandler
                                     ElseIf alerts(status)(alerts(status).Count - 1).Count > 100 Then '100 workers per message batch
                                         alerts(status).Add(New List(Of String))
                                     End If
-                                    alerts(status)(alerts(status).Count - 1).Add(rr("internalName").ToString)
+                                    alerts(status)(alerts(status).Count - 1).Add(rr("internalName").ToString & vbTab & "sub" & rr("nftID").ToString)
                                 Next
                             End If
 
@@ -180,7 +180,7 @@ Public Class NftHarvestStatsHandler
                         Dim status As String
                         Select Case pair.Key
                             Case 1 : status = "active"
-                            Case 2 : status = "partial"
+                            Case 2 : status = "lowhash"
                             Case 3 : status = "interrupt"
                             Case 4 : status = "down"
                             Case Else : status = "unknown"

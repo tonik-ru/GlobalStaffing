@@ -657,6 +657,7 @@ Public Class SessionBasket
             DS.Tables(5).TableName = "tag"
             DS.Tables(6).TableName = "chart"
             DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
+            DS.Relations.Add(New DataRelation("customers", DS.Tables("nft").Columns("id"), DS.Tables("customer").Columns("nftid")))
             DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))
             DS.Relations.Add(New DataRelation("vendorFeeDetails", DS.Tables("nft").Columns("id"), DS.Tables("vendorFeeDetail").Columns("id")))
             DS.Relations.Add(New DataRelation("tags", DS.Tables("details").Columns("assetID"), DS.Tables("tag").Columns("assetID")))

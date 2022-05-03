@@ -199,11 +199,11 @@ Public Class restTransactions
                 If Invoice.accountingDocId <> "" Then params.Add(New SqlParameter("@accountingDocId", Invoice.accountingDocId))
 
                 Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
-                    Invoice.id = DT.Rows(0).Item("id")
-                    Invoice.status = eStatus.Existing
-                End If
+                Invoice.id = DT.Rows(0).Item("id")
+                Invoice.status = eStatus.Existing
+            End If
 
-                If Invoice.status <> eStatus.Deleted AndAlso Invoice.items IsNot Nothing AndAlso Invoice.items.Count > 0 Then
+            If Invoice.status <> eStatus.Deleted AndAlso Invoice.items IsNot Nothing AndAlso Invoice.items.Count > 0 Then
                 For Each item As InvoiceV2Item In Invoice.items.ToArray
                     If item.status = eStatus.NewAdded Then
                         item.id = -1
@@ -225,7 +225,7 @@ Public Class restTransactions
                         params.Add(New SqlParameter("@description", item.item))
                         params.Add(New SqlParameter("@qty", item.qty))
                         params.Add(New SqlParameter("@note", Common.ConvertString(item.description)))
-                        params.Add(New SqlParameter("@amountFiat", Val(item.price) * item.qty))
+                        params.Add(New SqlParameter("@amountFiat", Val(item.price)))
                         If item.groupName <> "" Then params.Add(New SqlParameter("@groupName", item.groupName))
 
                         Dim DT = DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
