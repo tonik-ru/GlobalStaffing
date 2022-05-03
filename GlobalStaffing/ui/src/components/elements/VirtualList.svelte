@@ -8,7 +8,7 @@
 	export let items = [];
 	export let height = '500px';
 	export let itemHeight = undefined;
-	export const extraLoadOffset = 350; // extra pixels for lazyload trigger
+	export const extraLoadOffset = 0; // extra pixels for lazyload trigger
 
 	export let className = '';
 	export let topElementClass;
@@ -16,6 +16,7 @@
 
 	// export let wrapTag = true;
 	export let itemClass = '';
+	export let activeItemClass = '';
 
 	// read-only, but visible to consumers via bind:start
 	export let start = 0;
@@ -24,6 +25,7 @@
 	// local state
 	let height_map = [];
 	let rows;
+	let activeRows;
 	let viewport = window;
 	let contents;
 	$: viewport_height = window.innerHeight;
@@ -46,10 +48,12 @@
 	};
 
 	async function refresh(items, viewport_height, itemHeight) {
+		activeRows = document.getElementsByClassName(activeItemClass);
+
 		const scrollY = viewport.scrollY - contents.offsetTop;
 
 		await tick(); // wait until the DOM is up to date
-		let content_height = top - scrollY;
+		let content_height = 0; //top - scrollY;
 		let i = start;
 
 		while (content_height < viewport_height + extraLoadOffset && i < items.length) {
@@ -61,7 +65,16 @@
 				row = rows[i - start];
 			}
 
-			const row_height = (height_map[i] = itemHeight || row.offsetHeight);
+			let row_height = (height_map[i] = itemHeight || row.offsetHeight);
+			if (activeRows && activeRows.length) {
+				if (row.classList.contains('active')) {
+					let activeSibling = row.nextElementSibling;
+					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
+						let activeSiblingHeight = activeSibling.offsetHeight;
+						row_height += activeSiblingHeight;
+					}
+				}
+			}
 			content_height += row_height;
 			i += 1;
 		}
@@ -81,7 +94,17 @@
 		const old_start = start;
 
 		for (let v = 0; v < rows.length; v += 1) {
-			height_map[start + v] = itemHeight || rows[v].offsetHeight;
+			let rowHeight = rows[v].offsetHeight;
+			if (activeRows && activeRows.length) {
+				if (rows[v].classList.contains('active')) {
+					let activeSibling = rows[v].nextElementSibling;
+					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
+						let activeSiblingHeight = activeSibling.offsetHeight;
+						rowHeight += activeSiblingHeight;
+					}
+				}
+			}
+			height_map[start + v] = itemHeight || rowHeight;
 		}
 		let i = 0;
 		let y = 0;
@@ -142,6 +165,7 @@
 			let bottomPad = document.getElementById('b-' + id);
 			if (topPad && bottomPad) {
 				rows = document.getElementsByClassName(itemClass);
+				activeRows = document.getElementsByClassName(activeItemClass);
 			}
 		}
 	};
@@ -152,6 +176,8 @@
 		mounted = true;
 	});
 </script>
+
+<span on:click={refreshVirtualList} style="position:fixed; top:0; left:0; background:green; z-index:100">CLICK TO REFRESH</span>
 
 <svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} />
 {#if items.length > 0}

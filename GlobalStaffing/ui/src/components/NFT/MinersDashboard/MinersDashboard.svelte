@@ -68,10 +68,10 @@
 		let target = event.target;
 
 		if (target.classList.contains('bbCB_b') || target.closest('.bbCB_b')) return;
-		let startTime = performance.now();
+		// let startTime = performance.now();
 		await core.showDetails(i, id);
-		let endTime = performance.now();
-		console.log(`Call to doSomething took ${endTime - startTime} milliseconds`);
+		// let endTime = performance.now();
+		// console.log(`Call to doSomething took ${endTime - startTime} milliseconds`);
 	};
 
 	let start, end;
@@ -131,7 +131,7 @@
 		on:check={() => core.checkAllRows(true)}
 		on:uncheck={() => core.checkAllRows(false)}>
 		{#if $Assets.length > 0}
-			<VirtualList itemClass="ffff" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" items={$Assets} let:item let:index bind:start bind:end>
+			<VirtualList itemClass="ffff" activeItemClass="ffff2" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" items={$Assets} let:item let:index bind:start bind:end>
 				<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
 					<div class="g-c wrkr_cb align-vm">
 						{#if $MinersInterface.ui.checkedRows[index].checked != undefined}
@@ -179,7 +179,7 @@
 					</div>
 				</div>
 				{#if item.ui_active}
-					<div in:fly={{ y: -20, duration: 200 }} class="ffff g-r p-r no-shadow g-r-active-temp" style="">
+					<div in:fly={{ y: -20, duration: 200 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
 						<div class="" style="max-width:0px; overflow:visible;">
 							<div class="g-r-active-temp-content px-5 py-2 bg-white">
 								<div class="d-flex flex-row gap-5 fs90">

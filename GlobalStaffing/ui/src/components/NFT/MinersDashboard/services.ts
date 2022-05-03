@@ -255,7 +255,7 @@ export class Miners {
         _Assets[index].ui_active = !_Assets[index].ui_active;
         if (_Assets[index].ui_active) {
             _MinersInterface.ui.activeRows.push(id);
-            _Assets[index].owners = this.getOwners(_NFTs,_Assets,index )
+            _Assets[index].owners = this.getOwners(_NFTs, _Assets, index)
         } else {
             _MinersInterface.ui.activeRows = removeItemFromArray(_MinersInterface.ui.activeRows, id)
         }
