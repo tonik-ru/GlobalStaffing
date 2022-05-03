@@ -20,6 +20,7 @@ Public Class InvoicePaymentMapper
             Dim r As New ExchangeService.GetTaskStatusListRequest With {.TaskIds = taskIDs}
             Dim client As New ExchangeService.TokensExchangeServiceClient()
             Dim rr = Await client.GetExchangeTaskStatusesAsync(r).ConfigureAwait(False)
+            'through exchange
             For Each result In rr.Result
                 If result.State = ExchangeService.ExchangeTaskState.Completed Then
                     Dim rInvoice = DS.Tables(0).Select("taskID=" & result.ExchangeTaskId)(0)
@@ -33,10 +34,17 @@ Public Class InvoicePaymentMapper
                     params.Add(New SqlParameter("@txID", result.Withdrawals(0).TxId))
                     params.Add(New SqlParameter("@amountFiat", amountFiat))
 
-                    Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveInvoicePaymentMapping", params.ToArray).ConfigureAwait(False)
+                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoicePaymentMapping", params.ToArray).ConfigureAwait(False)
+
+                    If DT.rows(0)("foundID") > 0 AndAlso rInvoice("emailAddress").ToString <> "" Then
+                        Dim themeURL = rInvoice("url").ToString
+                        Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(themeURL)
+                        theme.SendEmail(rInvoice("emailAddress").ToString, $"Payment Confirmation. Invoice: {rInvoice("accountingDocId")}", $"<p>Thank you for submitting a payment of {FormatCurrency(amountFiat)}.</p><p>We appreciate your business and thank you for being a loyal customer of Wattum Management Inc.</p><p>Sincerely,<br/>Wattum Management Team</p>", "")
+                    End If
                 End If
             Next
 
+            'straight
             For Each rinvoice As DataRow In DS.Tables("Invoice").Rows
                 Dim rows = rinvoice.GetChildRows("Transaction")
                 If rows.Count = 0 Then
@@ -51,7 +59,13 @@ Public Class InvoicePaymentMapper
                 params.Add(New SqlParameter("@txID", rows(0)("txID")))
                 params.Add(New SqlParameter("@amountFiat", amountFiat))
 
-                Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveInvoicePaymentMapping", params.ToArray).ConfigureAwait(False)
+                Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoicePaymentMapping", params.ToArray).ConfigureAwait(False)
+
+                If DT.Rows(0)("foundID") > 0 AndAlso rinvoice("emailAddress").ToString <> "" Then
+                    Dim themeURL = rinvoice("url").ToString
+                    Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(themeURL)
+                    theme.SendEmail(rinvoice("emailAddress").ToString, "Payment Received", $"<p>We successfully received payment in the amount of {FormatCurrency(amountFiat)}.</p>Thank you for your business", "")
+                End If
             Next
 
         Catch ex As Exception

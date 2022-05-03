@@ -28,6 +28,10 @@ Public Class InvoiceV2
     Public Property toNetwork As String
     Public Property markPaidDate As DateTime
 
+    Public Property accountingID As Integer
+    Public Property accountingSyncDate As DateTime
+    Public Property accountingDocId As String
+
     Public Sub New()
         publicInvoiceID = Guid.NewGuid.ToString
         publicURL = Common.Encrypt(publicInvoiceID)
@@ -98,6 +102,10 @@ Public Class InvoiceV2
         toWalletAddress = R("bankID").ToString
         toCoinCode = R("bankName").ToString
         toNetwork = R("network").ToString
+
+        accountingID = Common.ConvertInteger(R("accountingID"))
+        accountingSyncDate = Common.ConvertDate(R(("accountingSyncDate")))
+        accountingDocId = R("accountingDocId").ToString
 
         isOwner = ActiveCustomer IsNot Nothing AndAlso ActiveCustomer?.ID = toCustomerID
 

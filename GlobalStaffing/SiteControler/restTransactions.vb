@@ -6,7 +6,7 @@ Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 
 Public Class restTransactions
-    Private Shared Function LoadInvoices(id As Integer, publicID As String, Customer As Customer) As List(Of InvoiceV2)
+    Public Shared Function LoadInvoices(id As Integer, publicID As String, Customer As Customer) As List(Of InvoiceV2)
         Dim publicInvoiceID As String = ""
 
         If publicID <> "" Then
@@ -194,13 +194,16 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@addressID", Invoice.addressID))
 
                 If Invoice.fromCustomerID > 0 Then params.Add(New SqlParameter("@fromCustomerID", Invoice.fromCustomerID))
+                If Invoice.accountingID > 0 Then params.Add(New SqlParameter("@accountingID", Invoice.accountingID))
+                If Invoice.accountingSyncDate > #1/1/2000# Then params.Add(New SqlParameter("@accountingSyncDate", Invoice.accountingSyncDate))
+                If Invoice.accountingDocId <> "" Then params.Add(New SqlParameter("@accountingDocId", Invoice.accountingDocId))
 
                 Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
-                Invoice.id = DT.Rows(0).Item("id")
-                Invoice.status = eStatus.Existing
-            End If
+                    Invoice.id = DT.Rows(0).Item("id")
+                    Invoice.status = eStatus.Existing
+                End If
 
-            If Invoice.status <> eStatus.Deleted AndAlso Invoice.items IsNot Nothing AndAlso Invoice.items.Count > 0 Then
+                If Invoice.status <> eStatus.Deleted AndAlso Invoice.items IsNot Nothing AndAlso Invoice.items.Count > 0 Then
                 For Each item As InvoiceV2Item In Invoice.items.ToArray
                     If item.status = eStatus.NewAdded Then
                         item.id = -1
@@ -1427,10 +1430,11 @@ Public Class restTransactions
         Dim txs = DB.ExecuteList(Of UnclaimedTransactionDto)(GetCN(), "spFindUnclaimedTransactionsForInvoice", pl)
 
         Dim tes = Biz.Services.ServiceFactory.GetTokensExchangeService()
-        Dim foundTxs = tes.FindUnclaimedTransactions(New ExchangeService.FindTransactionsRequest With {.InvoiceId = If(SessionBasket.IsLocalAccess, "test", "") & req.InvoiceId})
+        Try
+            Dim foundTxs = tes.FindUnclaimedTransactions(New ExchangeService.FindTransactionsRequest With {.InvoiceId = If(SessionBasket.IsLocalAccess, "test", "") & req.InvoiceId})
 
-        For Each ftx In foundTxs.Transactions
-            txs.Add(New UnclaimedTransactionDto With
+            For Each ftx In foundTxs.Transactions
+                txs.Add(New UnclaimedTransactionDto With
             {
                 .amount = ftx.Amount,
                 .amountFiat = ftx.AmountFiat,
@@ -1439,7 +1443,10 @@ Public Class restTransactions
                 .txId = ftx.TxId,
                 .matchPercent = 70
             })
-        Next
+            Next
+        Catch ex As Exception When ex.Message.Contains("not found")
+            'do nothing
+        End Try
 
         txs = txs.OrderByDescending(Function(x) x.matchPercent).ToList()
         Return Request.CreateResponse(txs)

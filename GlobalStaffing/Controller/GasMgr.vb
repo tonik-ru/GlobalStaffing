@@ -6,6 +6,10 @@ Imports Soss.Client
 Public Class GasMgr
     Friend Shared sharedLock As New Object
 
+    Private Shared ethGas As Boolean
+    Private Shared btcGas As Boolean
+    Private Shared trxGas As Boolean
+
     Public Shared Function GetGasMultiplier(coinCode As String, network As String) As Integer
         Return GlobalStaffingCrypto.Crypto.GetGasMultiplier(coinCode, network)
     End Function
@@ -184,13 +188,17 @@ Public Class GasMgr
     End Sub
 
     Public Shared Async Function RefreshGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
+        ethGas = False
+        btcGas = False
+        trxGas = False
+
         Dim t1 = RecommendedGasPriceAsync()
         Dim t2 = RecommendedFeeRateAsync()
         Dim t3 = RecommendedFeeRateTronAsync()
         Dim delay = Task.Delay(30000)
 
         If (Await Task.WhenAny(delay, Task.WhenAll(t1, t2, t3)).ConfigureAwait(False)) Is delay Then
-            Throw New gsException("Cannot get Gas Price")
+            Throw New gsException($"Cannot get Gas Price. eth:{ethGas} btc:{btcGas} trx:{trxGas}")
         End If
 
 
@@ -280,6 +288,8 @@ Public Class GasMgr
                 End If
             Next
 
+            ethGas = True
+
             Return output
         Catch ex As Exception
             If ex.ToString.Contains("No connection could be made because the target machine actively refused it") Then
@@ -313,6 +323,8 @@ Public Class GasMgr
             End If
         Next
 
+        btcGas = True
+
         Return output
 
     End Function
@@ -320,7 +332,10 @@ Public Class GasMgr
     Public Shared Function RecommendedFeeRateTronAsync() As Task(Of CoinFeeRate)
         Dim trx = CryptoCoinService.Instance.ResolveCoin("TRX", "TRX")
         If trx Is Nothing Then Return Task.FromResult(Of CoinFeeRate)(Nothing)
-        Return RecommendedFeeRateForCoinAsync(trx)
+        Dim output = RecommendedFeeRateForCoinAsync(trx)
+
+        trxGas = True
+        Return output
     End Function
 
     Public Shared Async Function RecommendedFeeRateForCoinAsync(coin As CryptoCoin) As Task(Of CoinFeeRate)

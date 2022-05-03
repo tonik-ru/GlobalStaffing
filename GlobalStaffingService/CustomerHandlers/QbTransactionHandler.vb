@@ -246,7 +246,7 @@ Public Class QbTransactionHandler
                 Dim qbInvoices = qbOnline.GetInvoices(qbClient, Nothing, DateTime.Now.AddDays(-2), DateTime.Now)
                 For Each invoice As Intuit.Ipp.Data.Invoice In qbInvoices
                     Try
-                        If Not String.IsNullOrEmpty(invoice.PrivateNote) AndAlso invoice.PrivateNote.ToLower().Contains("need to be paid by bba") Then
+                        If Not String.IsNullOrEmpty(invoice.PrivateNote) AndAlso invoice.PrivateNote.ToLower().Contains("cryptopay option") Then
                             Dim qboInvoiceId As Integer = 0
                             If Not Integer.TryParse(invoice.Id, qboInvoiceId) Then Throw New Exception($"Can't parse Qb InvoiceId: [{invoice.Id}]. CustomerID: [{CustomerID}]")
 
@@ -257,10 +257,36 @@ Public Class QbTransactionHandler
                                     If Not Unauthorized(importedOrderDt.Rows(0).Field(Of String)("accountingError")) Then
                                         Throw New Exception($"BBA Invoice: [{importedOrderDt.Rows(0).Field(Of Integer)("id")}] unexpected error. Error [{importedOrderDt.Rows(0).Field(Of String)("accountingError")}]")
                                     Else
+                                        Dim sendEmail = invoice.PrivateNote.ToLower().Contains("cryptopay option w/email")
                                         Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, importedOrderDt.Rows(0).Field(Of String)("emailAddress"), importedOrderDt.Rows(0).Field(Of Integer)("id"),
-                                                                        Global.GlobalStaffing.Common.Encrypt(importedOrderDt.Rows(0).Field(Of String)("publicInvoiceID"))).ConfigureAwait(False)
+                                                                        Global.GlobalStaffing.Common.Encrypt(importedOrderDt.Rows(0).Field(Of String)("publicInvoiceID")), sendEmail).ConfigureAwait(False)
                                     End If
                                 End If
+
+                                'check if line items were changed
+                                If invoice.PrivateNote.ToLower().Contains("cryptopayedit") Then
+                                    Dim inv = GlobalStaffing.restTransactions.LoadInvoices(importedOrderDt.Rows(0)("id"), "", Nothing)(0)
+                                    inv.items.ForEach(Function(x) x.status = GlobalStaffing.eStatus.Deleted)
+                                    For Each line As Intuit.Ipp.Data.Line In invoice.Line
+                                        If TypeOf line.AnyIntuitObject Is Intuit.Ipp.Data.SalesItemLineDetail Then
+                                            inv.items.Add(New GlobalStaffing.InvoiceV2Item With {
+                                                     .price = line.Amount,
+                                                     .item = line.AnyIntuitObject.ItemRef.name,
+                                                     .description = line.Description,
+                                                     .qty = line.AnyIntuitObject.Qty,
+                                                     .status = GlobalStaffing.eStatus.NewAdded
+                                                     })
+                                        End If
+                                    Next
+                                    Dim res = Global.GlobalStaffing.restTransactions.SaveInvoice(inv)
+                                    If Not res.errors.Any() Then
+                                        Dim customerMemo As String = If(String.IsNullOrEmpty(invoice.CustomerMemo?.Value) = False, invoice.CustomerMemo?.Value, "")
+                                        qbOnline.UpdateInvoiceNote(qbClient, invoice.DocNumber, customerMemo, invoice.PrivateNote.ToLower.Replace("cryptopayedit", ""))
+                                    Else
+                                        Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", res.errors)}]")
+                                    End If
+                                End If
+
 
                                 ' Invoice already imported
                                 Continue For
@@ -324,20 +350,18 @@ Public Class QbTransactionHandler
                                                                         .status = GlobalStaffing.eStatus.NewAdded,
                                                                         .addressID = addressId,
                                                                         .toCustomerID = CustomerID,
+                                                                        .accountingID = invoice.Id,
+                                                                        .accountingSyncDate = DateTime.Now,
+                                                                        .accountingDocId = invoice.DocNumber,
                                                                         .items = invoiceItems
                                                                         }
 
                             Dim invoiceRes = Global.GlobalStaffing.restTransactions.SaveInvoice(invoiceV2)
                             If Not invoiceRes.errors.Any() Then
-                                Dim updateParams As New List(Of SqlParameter)
-                                updateParams.Add(New SqlParameter("@id", invoiceRes.invoice.id))
-                                updateParams.Add(New SqlParameter("@customerID", CustomerID))
-                                updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
-                                updateParams.Add(New SqlParameter("@accountingID", invoice.Id))
-
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)
-                                Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, qbCustomer(0).PrimaryEmailAddr?.Address, invoiceRes.invoice.id, invoiceRes.invoice.publicURL).ConfigureAwait(False)
-                            Else Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", invoiceRes.errors)}]")
+                                Dim sendEmail = invoice.PrivateNote.ToLower().Contains("cryptopay option w/email")
+                                Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, qbCustomer(0).PrimaryEmailAddr?.Address, invoiceRes.invoice.id, invoiceRes.invoice.publicURL, sendEmail).ConfigureAwait(False)
+                            Else
+                                Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", invoiceRes.errors)}]")
                             End If
                         End If
                     Catch ex As Exception
@@ -360,7 +384,7 @@ Public Class QbTransactionHandler
     End Function
 
     Private Async Function UpdateInvoiceAndSendEmail(qbOnline As Global.QbOnline.QbMain, qbClient As QbOnline.Client.Impl.QBOnlineClient, invoice As Intuit.Ipp.Data.Invoice,
-                                                    qbEmailAddress As String, bbaInvoiceID As Integer, bbaInvoicePublicUrl As String) As Task
+                                                    qbEmailAddress As String, bbaInvoiceID As Integer, bbaInvoicePublicUrl As String, sendEmail As Boolean) As Task
         SubTask.Enter("UpdateInvoiceAndSendEmail")
         Try
             Dim errorMsg As String = String.Empty
@@ -368,7 +392,11 @@ Public Class QbTransactionHandler
             updateParams.Add(New SqlParameter("@id", bbaInvoiceID))
             updateParams.Add(New SqlParameter("@customerID", CustomerID))
 
-            Dim customerMemo As String = $"Please issue a payment using URL below{vbCrLf}https://{ThemeURL}/invoice?url={bbaInvoicePublicUrl}{vbCrLf}{invoice.CustomerMemo?.Value}"
+            Dim customerMemo As String = ""
+            If String.IsNullOrEmpty(invoice.CustomerMemo?.Value) = False Then
+                customerMemo = invoice.CustomerMemo?.Value & vbCrLf & vbCrLf
+            End If
+            customerMemo &= $"PAY WITH CRYPTO {vbCrLf}https://{ThemeURL}/invoice?url={bbaInvoicePublicUrl}"
 
             Dim privateNote As String = If(String.IsNullOrEmpty(invoice.PrivateNote),
                  $"Synced date {DateTime.Now:MM/dd/yyyy HH:mm}",
@@ -377,16 +405,18 @@ Public Class QbTransactionHandler
                 qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate, Customer.AccountingProxyPrivate)
                 qbOnline.UpdateInvoiceNote(qbClient, invoice.DocNumber, Left(customerMemo, 1000), privateNote)
 
-                Dim attachmentFilePath As String = ""
-                Dim ds = Await Global.GlobalStaffing.Invoice.LoadData(CN, CustomerID, bbaInvoiceID, GlobalStaffing.InvoiceBase.eApproveStatus.None).ConfigureAwait(False)
-                If ds IsNot Nothing Then
-                    Dim inv As New Global.GlobalStaffing.Invoice
-                    attachmentFilePath = inv.RenderPDF(ds.Tables(0).Rows(0), GetWebFolderPath(), GlobalStaffing.Invoice.eRender.File, True)
-                End If
+                If sendEmail Then
+                    Dim attachmentFilePath As String = ""
+                    Dim ds = Await Global.GlobalStaffing.Invoice.LoadData(CN, CustomerID, bbaInvoiceID, GlobalStaffing.InvoiceBase.eApproveStatus.None).ConfigureAwait(False)
+                    If ds IsNot Nothing Then
+                        Dim inv As New Global.GlobalStaffing.Invoice
+                        attachmentFilePath = inv.RenderPDF(ds.Tables(0).Rows(0), GetWebFolderPath(), GlobalStaffing.Invoice.eRender.File, True)
+                    End If
 
-                Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(ThemeURL)
-                Dim attachments As String() = {attachmentFilePath}
-                theme.SendEmail(qbEmailAddress, "Invoice Due", $"<p>Please issue a payment using URL below<br><a href='https://{ThemeURL}/invoice?url={bbaInvoicePublicUrl}'>{ThemeURL}/invoice?url={bbaInvoicePublicUrl}</a></p><p>Invoice details attached</p>Thank you for your business", "", attachments)
+                    Dim theme = Global.GlobalStaffing.SessionBasket.CurrentTheme(ThemeURL)
+                    Dim attachments As String() = {attachmentFilePath}
+                    theme.SendEmail(qbEmailAddress, "Invoice Due", $"<p>Please issue a payment using URL below<br><a href='https://{ThemeURL}/invoice?url={bbaInvoicePublicUrl}'>{ThemeURL}/invoice?url={bbaInvoicePublicUrl}</a></p><p>Invoice details attached</p>Thank you for your business", "", attachments)
+                End If
                 updateParams.Add(New SqlParameter("@accountingError", ""))
 
             Catch ex As Exception
