@@ -34,6 +34,11 @@ const TransactionsMethods = {
         hasAid: false,
         profiles: [],
     },
+    modal: {
+        notes: '',
+        transactionID: '',
+        open: false
+    },
     response: {
         divResultScheduled: [],
         divResultDebit: [],
@@ -150,5 +155,60 @@ export class Transactions {
             storage.setCookie('transactionWalletAddress', address, 0.5);
             window.location.href = `/Transactions?w=${address}`;
         }
+    };
+
+    editNote = async (id, notes) => {
+        const _TransactionsInterface = get(TransactionsInterface);
+        _TransactionsInterface.modal.transactionID = id;
+        _TransactionsInterface.modal.notes = notes;
+        _TransactionsInterface.modal.open = true;
+        updateStore.store = TransactionsInterface;
+        updateStore.value = _TransactionsInterface;
+        updateStore.update();
+    };
+
+    saveTransaction = async () => {
+        fullPageLoader();
+        const _TransactionsInterface = get(TransactionsInterface);
+        const response = await fetch.POSTJSONSILENT('SaveTransaction', 
+            { 
+                ID: _TransactionsInterface.modal.transactionID, 
+                Note: _TransactionsInterface.modal.notes, 
+                ChangeNote: true 
+            }
+        );
+        if (response.ok) {
+            modal.modalType = 'Success';
+            modal.modalTitle = 'Successfully saved!';
+        } else {
+            modal.modalType = 'Error';
+            modal.modalTitle = 'Error occurred';
+        }
+        modal.modalOpen = true;
+            modal.create();
+        fullPageLoader(false);
+    };
+
+    closeModal = () => {
+        const _TransactionsInterface = get(TransactionsInterface);
+        _TransactionsInterface.modal.open = false;
+        updateStore.store = TransactionsInterface;
+        updateStore.value = _TransactionsInterface;
+        updateStore.update();
+    };
+
+    transactionDetails = (txID, toCoinCode) => {
+        if (txID.startsWith('Internal transfer')) {
+            modal.modalType = 'Error';
+            modal.modalTitle = 'Internal Reserve Transaction. No details available';
+            modal.modalOpen = true;
+            modal.create();
+        } else {
+            window.open((toCoinCode === 'BTC' ? 'https://www.blockchain.com/btc/tx/' : 'https://etherscan.io/tx/') + txID, '_blank');
+        }
+    };
+
+    sourceWallet = (fromAddress, fromCoinCode) => {
+        window.open((fromCoinCode === 'BTC' ? 'https://www.blockchain.com/btc/address/' : 'https://etherscan.io/address/') + fromAddress, '_blank');
     };
 }

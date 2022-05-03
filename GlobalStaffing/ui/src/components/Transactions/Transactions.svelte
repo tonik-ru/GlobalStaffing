@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Input, Button, Context, Table } from '../../services/elements';
+	import { SvgIcon, Input, Button, Context, Table, ModalHandler } from '../../services/elements';
 	import PageTitle from '../PageTitle.svelte';
 	import { isProduction } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
@@ -317,11 +317,9 @@
 												<td class="action">
 													<Context
 														items={[
-															{ text: _.GetLabel('Edit Note'), onClick: () => {} },
-															{ text: _.GetLabel('Receipt'), onClick: () => {} },
-															{ text: _.GetLabel('Internal Invoice'), onClick: () => {} },
-															{ text: _.GetLabel('Transaction Details'), onClick: () => {} },
-															{ text: _.GetLabel('Source Wallet'), onClick: () => {} },
+															{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
+															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.toCoinCode) },
+															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.fromCoinCode) },
 														]} />
 												</td>
 											</tr>
@@ -335,4 +333,9 @@
 			</div>
 		</div>
 	</div>
+	<ModalHandler title="Edit Note" type="Modal" on:submit={() => core.saveTransaction()} on:close={() => core.closeModal()} bind:open={$TransactionsInterface.modal.open} actionText="Confirm">
+		<div class="px-4">
+			<Input type="text" label="Note" bind:value={$TransactionsInterface.modal.notes} />
+		</div>
+	</ModalHandler>
 {/if}
