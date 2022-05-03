@@ -127,14 +127,14 @@
 					let _maxYear = currentYear + maxYear,
 						_minYear = currentYear - 100;
 
-					if (!_startDate && _maxYear < currentYear) {
+					if (_startDate && !_startDate.startsWith('000') && _maxYear < currentYear) {
 						_startDate = _today.getMonth() + 1 + '/' + _today.getDate() + '/' + _maxYear;
 					}
 					new litepicker({
 						element: document.querySelector('#' + id),
 						format: 'MM/DD/YYYY',
 						plugins: ['mobilefriendly'],
-						startDate: _startDate ? _startDate : _today,
+						startDate: _startDate ? (_startDate ? _startDate : _today) : '',
 						allowRepick: true,
 						dropdowns: {
 							minYear: _minYear,

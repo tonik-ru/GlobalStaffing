@@ -204,12 +204,12 @@ export class Miners {
         }
     }
 
-    addNewTag = async (tag, emoji, color) => {
+    addNewTag = async (tag, emoji, color, dueDate) => {
         if (!tag) return;
         const _MinersInterface = get(MinersInterface);
         // let existingTags = _MinersInterface.miners.tags;
         // if (existingTags.filter(t => t === tag).length > 0) return;
-        let newTag = {id:-1, tag: tag, icon: emoji, color: color,  status: 2};
+        let newTag = {id:-1, tag: tag, icon: emoji, color: color, dueDate,  status: 2};
 
         const tags = await fetch.POSTJSON("saveNFTAssetTag", newTag);
         if (tags.ok) {
@@ -293,7 +293,15 @@ export class Miners {
     }
 
     harwTmr;
-	handleActiveRowWidth = (resize?) => {
+    handleActiveRowWidth = (resize?) => {
+        let grid = document.getElementById('workersGrid');
+            if (!grid) return;
+			let gridWidth = grid.clientWidth;
+            let tempTRs: any = grid.querySelectorAll('.g-r-active-temp-content');
+			for (let i of tempTRs) {
+				i.style.width = gridWidth + 'px';
+        }
+        return
 		clearTimeout(this.harwTmr);
 		this.harwTmr = setTimeout(() => {
             let grid = document.getElementById('workersGrid');

@@ -576,6 +576,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bg-lightgrey { /*background: #f7f7f7;*/ background: #F8F9FA; }
 .bg-grey {background: #E5E8EC; }
 .bg-default {background: var(--bg-default); }
+.bg-danger-light {background: var(--bg-danger-light) !important;}
 .bg-danger-text { color:var(--bg-danger-text);}
 .bg-warning-text { color:var(--bg-warning-text);}
 .bg-success-text { color:var(--bg-success-text);}

@@ -7,12 +7,14 @@
 	export let core = undefined;
 	export let className = '';
 
+	export let expand = false;
+
 	let ref;
 	let modalOpen = false;
 </script>
 
 {#if data}
-	<div bind:this={ref} class="trans_rec br-100 bg-default px-3 py-2 p-r flex-column {className}" use:hoverClass>
+	<div bind:this={ref} class="trans_rec br-100 bg-default px-3 py-2 p-r flex-column {className}" use:hoverClass class:active={expand}>
 		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
@@ -79,7 +81,7 @@
 	.trans_rec {
 		transition: padding 0.1s ease;
 	}
-	:global(.trans_rec.hover) {
+	:global(.trans_rec.hover, .trans_rec.active) {
 		border-radius: 23px !important;
 	}
 	.transactionExtras {
@@ -89,7 +91,7 @@
 		overflow: hidden;
 		transition: height 0.15s ease;
 	}
-	:global(.trans_rec.hover .transactionExtras) {
+	:global(.trans_rec.hover .transactionExtras, .trans_rec.active .transactionExtras) {
 		visibility: visible;
 		height: 26px;
 		margin-top: 2px;

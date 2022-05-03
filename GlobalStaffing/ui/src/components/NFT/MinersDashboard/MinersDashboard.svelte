@@ -78,9 +78,9 @@
 </script>
 
 <PageTitle title="Mining Workers">
-	<svelte:fragment slot="button">
+	<!-- <svelte:fragment slot="button">
 		<Button text="Edit Tags" size="lg" className="btn-glow btn-w2" onClick={() => (editTags = !editTags)} />
-	</svelte:fragment>
+	</svelte:fragment> -->
 </PageTitle>
 
 <div class="container">
@@ -95,8 +95,10 @@
 			apiPayload={$MinersInterface.search.apiParameters}
 			on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
 		<div class="d-flex ms-auto gap-1">
+			<Button text="Filters" kind="default" icon="filter" iconSize="sm" size="sm" />
+			<Button text="Edit Tags" kind="default" icon="tag" iconSize="sm" size="sm" onClick={() => (editTags = !editTags)} />
 			<Dropdown
-				className="wfc"
+				className="wfc ms-2"
 				items={[
 					{ text: 50, value: 50 },
 					{ text: 100, value: 100 },
@@ -105,7 +107,6 @@
 				]}
 				bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
 				on:select={() => core.loadAssets()} />
-			<Button text="Tags" kind="default" />
 			<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
 		</div>
 	</span>
@@ -131,7 +132,19 @@
 		on:check={() => core.checkAllRows(true)}
 		on:uncheck={() => core.checkAllRows(false)}>
 		{#if $Assets.length > 0}
-			<VirtualList itemClass="ffff" activeItemClass="ffff2" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" items={$Assets} let:item let:index bind:start bind:end>
+			<VirtualList
+				itemClass="ffff"
+				activeItemClass="ffff2"
+				className="g-r c-p"
+				topElementClass="g-r"
+				bottomElementClass="g-r"
+				items={$Assets}
+				extraLoadOffset={700}
+				let:item
+				let:index
+				bind:start
+				bind:end
+				on:refresh={() => core.handleActiveRowWidth(true)}>
 				<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
 					<div class="g-c wrkr_cb align-vm">
 						{#if $MinersInterface.ui.checkedRows[index].checked != undefined}
@@ -156,7 +169,7 @@
 					<div class="g-c fs80 align-vm">{item.internalName}</div>
 					<div class="g-c align-vm fs90 text-center nowrap">{item.currentHashrate} <span class="fs70">TH</span></div>
 					<div class="g-c align-vm fs90 text-center nowrap">{item.avgHashrate} <span class="fs70">TH</span></div>
-					<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger text-white' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
+					<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
 					{#if !compactView}
 						<div class="g-c align-vm text-center">
 							{#if item.hashrateValues}
@@ -179,7 +192,7 @@
 					</div>
 				</div>
 				{#if item.ui_active}
-					<div in:fly={{ y: -20, duration: 200 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
+					<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
 						<div class="" style="max-width:0px; overflow:visible;">
 							<div class="g-r-active-temp-content px-5 py-2 bg-white">
 								<div class="d-flex flex-row gap-5 fs90">
@@ -278,10 +291,11 @@
 			<Button
 				text="Add Tag"
 				onClick={() => {
-					core.addNewTag(newTag, newEmoji, newColor);
+					core.addNewTag(newTag, newEmoji, newColor, newDate);
 					newTag = '';
 					newEmoji = '';
 					newColor = '';
+					newDate = '';
 				}} />
 		</div>
 		<br />
@@ -291,7 +305,7 @@
 					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.tag} size="sm" placeholder="Tag" nativeAutocomplete={false} className="flex-2" onKeyUp={() => handleTagUpdate(tag)} />
-					<Input bind:value={tag.expireDate} size="sm" placeholder="Expire date..." type="date" className="w20" style="min-width:130px" />
+					<Input bind:value={tag.dueDate} size="sm" placeholder="Expire date..." type="date" className="w20" style="min-width:130px" onInput={() => handleTagUpdate(tag)} />
 					<span class="c-p p-2" on:click={() => core.deleteTag(tag)}>
 						<SvgIcon icon="trash-o" size={18} />
 					</span>

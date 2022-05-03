@@ -7,11 +7,13 @@
 	export let core = undefined;
 	export let className = '';
 
+	export let expand = false;
+
 	let modalOpen = false;
 </script>
 
 {#if data}
-	<div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column {className}" use:hoverClass>
+	<div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column {className}" use:hoverClass class:active={expand}>
 		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
@@ -81,7 +83,7 @@
 	.trans_p {
 		transition: padding 0.1s ease;
 	}
-	:global(.trans_p.hover) {
+	:global(.trans_p.hover, .trans_p.active) {
 		border-radius: 23px !important;
 		padding: 15px !important;
 	}
@@ -92,7 +94,7 @@
 		overflow: hidden;
 		transition: height 0.15s ease;
 	}
-	:global(.trans_p.hover .transactionExtras) {
+	:global(.trans_p.hover .transactionExtras, .trans_p.active .transactionExtras) {
 		visibility: visible;
 		height: 32px;
 		margin-top: 5px;

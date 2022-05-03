@@ -24,6 +24,7 @@
     <Content Include="iconsViewer\index.html" />
     <Content Include="package-lock.json" />
     <Content Include="package.json" />
+    <Content Include="public\content\icons\tag.svg" />
     <Content Include="rollup.config.iconsViewer.js" />
     <Content Include="src\components\elements\CheckboxBasic.svelte" />
     <Content Include="src\components\elements\ColorSelector.svelte" />

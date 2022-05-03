@@ -1,14 +1,14 @@
 <svelte:options accessors />
 
 <script lang="ts">
-	import { afterUpdate, onMount, tick } from 'svelte';
+	import { onMount, tick, createEventDispatcher } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbVL-' + randomN;
 	export let items = [];
 	export let height = '500px';
 	export let itemHeight = undefined;
-	export const extraLoadOffset = 0; // extra pixels for lazyload trigger
+	export let extraLoadOffset = 300; // extra pixels for lazyload trigger
 
 	export let className = '';
 	export let topElementClass;
@@ -21,6 +21,8 @@
 	// read-only, but visible to consumers via bind:start
 	export let start = 0;
 	export let end = 0;
+
+	const dispatch = createEventDispatcher();
 
 	// local state
 	let height_map = [];
@@ -86,6 +88,8 @@
 
 		bottom = remaining * average_height;
 		height_map.length = items.length;
+
+		dispatch('refresh');
 	}
 
 	async function handle_scroll() {
