@@ -328,7 +328,7 @@
 			border: none;
 			font-weight: 600;
 			height: 30px;
-			color: var(--text-muted-light);
+			/* color: var(--text-muted-light); */
 			font-size: 11px;
 		}
 		:global(.kind-minimal .g-r) {

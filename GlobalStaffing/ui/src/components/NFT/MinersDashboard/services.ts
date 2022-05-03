@@ -25,10 +25,10 @@ const MinersMethods = {
             editTags: false,
             data: undefined,
             newImages: []
-        },
-        tags: []
+        }
     },
     search: {
+        tags: [],
         categories: [
             { text:"Name", value: 1 },
             { text:"Output TH", value: 2, },
@@ -195,8 +195,7 @@ export class Miners {
         if (tags.ok) {
             let resTags = await tags.json();
             updateStore.store = MinersInterface;
-            updateStore.object = "miners"
-            updateStore.key = "tags"
+            updateStore.object = "search.tags"
             updateStore.value = resTags;
             updateStore.update();
             this.loadedTags = clone(resTags)

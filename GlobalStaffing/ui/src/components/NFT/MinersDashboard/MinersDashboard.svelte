@@ -25,6 +25,7 @@
 	const core = new Miners();
 
 	let editTags = false;
+	let filters = false;
 	let newEmoji = '';
 	let newTag = '';
 	let newColor = '';
@@ -85,7 +86,7 @@
 
 <div class="container">
 	<!-- <DataGrid search={[0, 1, 2, 3]} kind="minimal" compact={compactView}> -->
-	<span class="d-flex gap-1 mb-3">
+	<div class="d-flex gap-1 mb-3">
 		<Search
 			className="w25"
 			searchCategories={$MinersInterface.search.categories}
@@ -95,10 +96,10 @@
 			apiPayload={$MinersInterface.search.apiParameters}
 			on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
 		<div class="d-flex ms-auto gap-1">
-			<Button text="Filters" kind="default" icon="filter" iconSize="sm" size="sm" />
-			<Button text="Edit Tags" kind="default" icon="tag" iconSize="sm" size="sm" onClick={() => (editTags = !editTags)} />
+			<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
+			<Button text="Edit Tags" kind={editTags ? 'primary' : 'default'} icon="tag" iconSize="sm" size="sm" onClick={() => (editTags = !editTags)} />
 			<Dropdown
-				className="wfc ms-2"
+				className="wfc ms-3"
 				items={[
 					{ text: 50, value: 50 },
 					{ text: 100, value: 100 },
@@ -109,7 +110,34 @@
 				on:select={() => core.loadAssets()} />
 			<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
 		</div>
-	</span>
+	</div>
+
+	{#if filters}
+		<div class="d-flex gap-3 mb-4 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
+			<div>
+				<Label text="User Tags" />
+				<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
+					{#each $MinersInterface.search.tags[0].Tags as tag}
+						<span id={tag.id} class="btn btn-default round btn-xs py-1 px-2" style="background-color:{tag.color}">{tag.icon ? tag.icon + ' ' : ''}{tag.tag}</span>
+					{/each}
+				</div>
+			</div>
+			<div class="d-flex flex-row gap-2">
+				<div class="flex-1">
+					<Dropdown label="Brands" items={$MinersInterface.search.tags[1].Tags} search itemsConstructor="text:tag,value:tag" />
+				</div>
+				<div class="flex-1">
+					<Dropdown label="Models" items={$MinersInterface.search.tags[2].Tags} search itemsConstructor="text:tag,value:tag" />
+				</div>
+				<div class="flex-1">
+					<Dropdown label="Locations" items={$MinersInterface.search.tags[3].Tags} search itemsConstructor="text:tag,value:tag" />
+				</div>
+				<div class="flex-1">
+					<Dropdown label="Clients" items={$MinersInterface.search.tags[4].Tags} search itemsConstructor="text:tag,value:tag" />
+				</div>
+			</div>
+		</div>
+	{/if}
 
 	<DataGrid
 		id="workersGrid"
@@ -227,9 +255,9 @@
 									</div>
 								</div>
 								<div>
-									<Button text="Edit Miner" onClick={() => core.editMiner(item)} />
-									<Button text="Edit Tags" onClick={() => core.editMinerTags(item)} />
-									<Tags bind:selectedTags={$Assets[index].tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
+									<Button icon="edit-full" data-tip="Edit Worker" size="xs" onClick={() => core.editMiner(item)} />
+									<Button icon="tag" size="xs" data-tip="Edit Tags" onClick={() => core.editMinerTags(item)} />
+									<Tags bind:selectedTags={$Assets[index].tags} bind:availableTags={$MinersInterface.search.tags[0].Tags} tagsConstructor="text:tag" />
 								</div>
 							</div>
 						</div>
@@ -275,7 +303,7 @@
 		<div class="row g-3">
 			<div class="col-12">
 				<Label text="Tags:" />
-				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.miners.tags[0].Tags} tagsConstructor="text:tag" />
+				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.search.tags[0].Tags} tagsConstructor="text:tag" />
 			</div>
 		</div>
 	</Modal>
@@ -300,7 +328,7 @@
 		</div>
 		<br />
 		<div class="d-flex flex-column gap-1">
-			{#each $MinersInterface.miners.tags[0].Tags as tag}
+			{#each $MinersInterface.search.tags[0].Tags as tag}
 				<div class="d-flex flex-row gap-1 align-items-center">
 					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />

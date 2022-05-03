@@ -79,26 +79,33 @@ export class UpdateStore extends StoreObject {
         if (this.store != undefined) {
             this.store.update(value => {
                 if (this.object) {
+                    
                     if (this.key) {
                         if (this.key.split(".").length > 1) {
-                            let selector = value[this.object];
-                            for (let key of this.key.split(".")) {
-                                selector = selector[key];
+                            let selector = this.key.split(".")
+                            if (selector.length == 1) {
+                                value[this.object][selector[0]] = this.value;
+                            } else if (selector.length == 2) {
+                                value[this.object][selector[0]][selector[1]] = this.value;
+                            } else if (selector.length == 3) {
+                                value[this.object][selector[0]][selector[1]][selector[2]] = this.value;
                             }
-                            selector = this.value;
                         } else {
                             value[this.object][this.key] = this.value;
                         }
                     } else {
                         if (this.object.split(".").length > 1) {
-                            let selector = value[this.object];
-                            for (let object of this.object.split(".")) {
-                                selector = selector[object];
+                                let selector = this.object.split(".")
+                                if (selector.length == 1) {
+                                    value[selector[0]] = this.value;
+                                } else if (selector.length == 2) {
+                                    value[selector[0]][selector[1]] = this.value;
+                                } else if (selector.length == 3) {
+                                    value[selector[0]][selector[1]][selector[2]] = this.value;
+                                }
+                            } else {
+                                value[this.object] = this.value;
                             }
-                            selector = this.value;
-                        } else {
-                            value[this.object] = this.value;
-                        }
                     }
                 } else {
                     value = this.value;
