@@ -35,10 +35,8 @@ const TransactionsMethods = {
         profiles: [],
     },
     response: {
-        divResultScheduled: '',
-        divResultDebit: '',
-        divResultQB: '',
-        divResultFinancial: ''
+        divResultScheduled: [],
+        divResultDebit: [],
     }
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
@@ -117,7 +115,7 @@ export class Transactions {
 
         const response = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
         if (response.ok) {
-            const data = await response.text();
+            const data = await response.json();
             
             if (type == 1) {
                 _TransactionsInterface.response.divResultScheduled = data;

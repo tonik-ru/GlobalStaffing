@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, Dropzone, Input, ChartsMinimal, Tags, Step, Label, Button, ImageGallery, Context, DataGrid, Checkbox, Device } from '../../services/elements';
+	import { SvgIcon, Input, Button, Context, Table } from '../../services/elements';
 	import PageTitle from '../PageTitle.svelte';
 	import { isProduction } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
@@ -9,8 +9,6 @@
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Tabs from '../elements/Tabs.svelte';
 	import { Transactions, TransactionsInterface } from './services';
-	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
-	import WalletAddress from '../elements/WalletAddress.svelte';
 
 	const core = new Transactions();
 
@@ -215,7 +213,73 @@
 						</div>
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(2)} />
 						<div id="divResultDebit" class="trans_results">
-							{@html $TransactionsInterface.response.divResultDebit}
+							<Table tiny id="transactionsTable" mobileColumnsIndex="0,1,2,3">
+								<thead>
+									<tr>
+										<th>{_.GetLabel('Date')}</th>
+										<th>{_.GetLabel('Type')}</th>
+										<th>{_.GetLabel('Invoice')}</th>
+										<th>{_.GetLabel('PO')}</th>
+										<th>{_.GetLabel('Recipient')}</th>
+										<th>{_.GetLabel('Status')}</th>
+										<th>{_.GetLabel('Sent')}</th>
+										<th>{_.GetLabel('Received')}</th>
+										<th>{_.GetLabel('Coin')}</th>
+										<th>{_.GetLabel('Balance')}</th>
+										<th>{_.GetLabel('Note')}</th>
+										<th class="action" />
+									</tr>
+								</thead>
+								<tbody>
+									{#if $TransactionsInterface.response.divResultDebit.length === 0}
+										<tr>{_.GetLabel('No records were found')}</tr>
+									{:else}
+										{#each $TransactionsInterface.response.divResultDebit as item}
+											<tr class="gridRow">
+												<td>{item.createDate}</td>
+												<td>
+													{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
+														{@html `${item.type}<br/>( ${item.toWalletBB.slice(-4)} )`}
+													{:else}
+														{item.type}
+													{/if}
+												</td>
+												<td>{item.invoice}</td>
+												<td>{item.po}</td>
+												<td>
+													{#if item.description !== ''}
+														{#if item.agreement !== ''}
+															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span><br/><span class='muted smaller'>${item.agreement}</span>`}
+														{:else}
+															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span>`}
+														{/if}
+													{:else if item.agreement !== ''}
+														{@html `${item.name}<br/><span class='muted smaller'>${item.agreement}</span>`}
+													{:else}
+														{item.name}
+													{/if}
+												</td>
+												<td>{item.confirmStatus === 1 ? 'Pending' : item.confirmStatus === 2 ? 'Complete' : item.confirmStatus === 3 ? 'Cancelled' : item.confirmStatus}</td>
+												<td>${item.fromAmountFiat}</td>
+												<td>${item.subTotal}</td>
+												<td>{`${item.toAmount} ${item.toCoinCode}`}</td>
+												<td>${item.runningBalance}</td>
+												<td>{item.notes}</td>
+												<td class="action">
+													<Context
+														items={[
+															{ text: _.GetLabel('Edit Note'), onClick: () => {} },
+															{ text: _.GetLabel('Receipt'), onClick: () => {} },
+															{ text: _.GetLabel('Internal Invoice'), onClick: () => {} },
+															{ text: _.GetLabel('Transaction Details'), onClick: () => {} },
+															{ text: _.GetLabel('Source Wallet'), onClick: () => {} },
+														]} />
+												</td>
+											</tr>
+										{/each}
+									{/if}
+								</tbody>
+							</Table>
 						</div>
 					</div>
 				</div>
