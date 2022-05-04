@@ -288,14 +288,28 @@
 											<tr class="gridRow">
 												<td>{item.createDate}</td>
 												<td>
-													{@html item.type2}
+													{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
+														{@html `${item.type}<br/>( ${item.toWalletBB.slice(-4)} )`}
+													{:else}
+														{@html item.type}
+													{/if}
 												</td>
 												<td>{item.invoice}</td>
 												<td>{item.po}</td>
 												<td>
-													{@html item.recipient}
+													{#if item.description !== ''}
+														{#if item.agreement !== ''}
+															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span><br/><span class='muted smaller'>${item.agreement}</span>`}
+														{:else}
+															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span>`}
+														{/if}
+													{:else if item.agreement !== ''}
+														{@html `${item.name}<br/><span class='muted smaller'>${item.agreement}</span>`}
+													{:else}
+														{item.name}
+													{/if}
 												</td>
-												<td>{item.status}</td>
+												<td>{item.confirmStatus === 1 ? 'Pending' : item.confirmStatus === 2 ? 'Complete' : item.confirmStatus === 3 ? 'Cancelled' : item.confirmStatus}</td>
 												<td>${item.fromAmountFiat}</td>
 												<td>${item.subTotal}</td>
 												<td>{`${item.toAmount} ${item.toCoinCode}`}</td>

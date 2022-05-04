@@ -135,21 +135,6 @@ export class Transactions {
             } else if (type == 2) {
                 let totalTransactions = 0, totalCredits = 0, totalDebits = 0;
                 transactions.forEach(item => {
-                    if (item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')) {
-                        item.type2 = `${item.type}<br/>( ${item.toWalletBB.slice(-4)} )`;
-                    }
-                    if (item.description !== '') {
-                        if (item.agreement !== '') {
-                            item.recipient = `${item.name}<br/><span class='muted smaller'>${item.description}</span><br/><span class='muted smaller'>${item.agreement}</span>`;
-                        } else {
-                            item.recipient = `${item.name}<br/><span class='muted smaller'>${item.description}</span>`;
-                        }
-                    } else if (item.agreement !== '') {
-                        item.recipient = `${item.name}<br/><span class='muted smaller'>${item.agreement}</span>`;
-                    } else {
-                        item.recipient = item.name;
-                    }
-                    item.status = item.confirmStatus === 1 ? 'Pending' : item.confirmStatus === 2 ? 'Complete' : item.confirmStatus === 3 ? 'Cancelled' : item.confirmStatus;
                     if (item.confirmStatus === 2) {
                         totalTransactions ++;
                         totalCredits += Number(item.toAmountFiat || 0)
