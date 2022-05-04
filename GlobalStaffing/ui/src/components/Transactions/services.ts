@@ -76,7 +76,7 @@ export class Transactions {
                 _TransactionsInterface.ui.walletAddress = walletAddress;
             }
         }
-
+        
         const today = new Date();
         const date = new Date();
         date.setDate(date.getDate() - 30);
@@ -91,10 +91,10 @@ export class Transactions {
     getUserProfiles = async () => {
         const response = await fetch.POSTJSON('getUserProfiles');
         if (response.ok) {
-            const res = await response.json();
+            const data = await response.json();
     
             const _TransactionsInterface = get(TransactionsInterface);
-            _TransactionsInterface.data.profiles = res;
+            _TransactionsInterface.data.profiles = data;
             updateStore.store = TransactionsInterface;
             updateStore.value = _TransactionsInterface;
             updateStore.update();
@@ -106,11 +106,16 @@ export class Transactions {
         const sendObj = {};
 
         if (type === 1) {
+            sendObj['scheduleOnly'] = true;
+            sendObj['fromDate'] = _TransactionsInterface.ui.txtScheduleFromDate;
+            sendObj['toDate'] = _TransactionsInterface.ui.txtScheduleToDate;
+            sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
+        } else if (type === 2) {
             if (_TransactionsInterface.ui.walletAddress) {
                 sendObj['type'] = _TransactionsInterface.ui.cboType;
                 sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
-                sendObj['fromDt'] = _TransactionsInterface.ui.txtFromDate;
-                sendObj['toDt'] = _TransactionsInterface.ui.txtToDate;
+                sendObj['fromDate'] = _TransactionsInterface.ui.txtFromDate;
+                sendObj['toDate'] = _TransactionsInterface.ui.txtToDate;
                 sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
                 sendObj['status'] = _TransactionsInterface.ui.cboStatus;
                 sendObj['invoice'] = _TransactionsInterface.ui.cboInvoice;
@@ -118,11 +123,6 @@ export class Transactions {
             } else {
                 sendObj['recentOnly'] = true;
             }
-        } else if (type === 2) {
-            sendObj['scheduleOnly'] = true;
-            sendObj['fromDt'] = _TransactionsInterface.ui.txtScheduleFromDate;
-            sendObj['toDt'] = _TransactionsInterface.ui.txtScheduleToDate;
-            sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
         }
         fullPageLoader();
         const response = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
@@ -143,18 +143,20 @@ export class Transactions {
                         }
                     });
                 }
-                _TransactionsInterface.response.debit.pendingRefund = pendingRefund;
+                _TransactionsInterface.response.debit.pendingRefund = Math.round(pendingRefund * 100) / 100;
                 _TransactionsInterface.response.debit.transactions = transactions;
                 _TransactionsInterface.response.debit.totalTransactions = totalTransactions;
-                _TransactionsInterface.response.debit.totalCredits = totalCredits;
-                _TransactionsInterface.response.debit.totalDebits = totalDebits;
+                _TransactionsInterface.response.debit.totalCredits = Math.round(totalCredits * 100) / 100;
+                _TransactionsInterface.response.debit.totalDebits = Math.round(totalDebits * 100) / 100;
                 document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
             }
             updateStore.store = TransactionsInterface;
             updateStore.value = _TransactionsInterface;
             updateStore.update();
         }
-        fullPageLoader(false);
+        setTimeout(() => {
+            fullPageLoader(false);
+        }, 1000);
     };
 
     download = type => {
@@ -169,13 +171,6 @@ export class Transactions {
             + '&cboInvoice=' + encodeURI(cboInvoice)
             + '&w=' + walletAddress
         );
-    };
-
-    transSwitchAcc = address => {
-        if (address !== storage.getCookie('transactionWalletAddress')) {
-            storage.setCookie('transactionWalletAddress', address, 0.5);
-            window.location.href = `/Transactions?w=${address}`;
-        }
     };
 
     editNote = async (id, notes) => {

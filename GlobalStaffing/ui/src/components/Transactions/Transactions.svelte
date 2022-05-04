@@ -32,8 +32,7 @@
 						<Dropdown
 							items={$accounts.filter((account) => account.type === 1 || account.type === 2)}
 							itemsConstructor="text:name,value:address"
-							bind:selectedValue={$TransactionsInterface.ui.walletAddress}
-							on:select={() => core.transSwitchAcc($TransactionsInterface.ui.walletAddress)} />
+							bind:selectedValue={$TransactionsInterface.ui.walletAddress} />
 					</div>
 				</div>
 				<div class="switch_tabs w100">
@@ -175,7 +174,7 @@
 									label={_.GetLabel('Vendor')}
 									id="cboProfile"
 									itemsConstructor="text:name,value:id"
-									items={$TransactionsInterface.data.profiles}
+									items={[{ name: '< any >', id: '' }, ...$TransactionsInterface.data.profiles]}
 									bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
 							</div>
 						</div>
@@ -232,19 +231,19 @@
 							<div class="trans_resLine left">
 								<span>
 									<span class="muted">{_.GetLabel('Credits')}</span>
-									<span class="trans_res_value">{$TransactionsInterface.response.debit.totalCredits}</span>
+									<span class="trans_res_value">${$TransactionsInterface.response.debit.totalCredits}</span>
 								</span>
 							</div>
 							<div class="trans_resLine left">
 								<span>
 									<span class="muted">{_.GetLabel('Debits')}</span>
-									<span class="trans_res_value">{$TransactionsInterface.response.debit.totalDebits}</span>
+									<span class="trans_res_value">${$TransactionsInterface.response.debit.totalDebits}</span>
 								</span>
 							</div>
 							<div class="trans_resLine left">
 								<span>
 									<span class="muted">{_.GetLabel('Pending Refund')}</span>
-									<span class="trans_res_value">{$TransactionsInterface.response.debit.pendingRefund}</span>
+									<span class="trans_res_value">${$TransactionsInterface.response.debit.pendingRefund}</span>
 								</span>
 							</div>
 							<div class="trans_resLine right">
