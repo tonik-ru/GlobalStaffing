@@ -9,7 +9,7 @@ import { isProduction } from './services/utilities/general';
 let firstLoad = true;
 let storage = new Storage();
 
-export const getSessionSettings = async (type?) => {
+export const getSessionSettings = async (payload?:Object) => {
 	// let prevSet = await new Data().get("sessionSettings");
 	// let prevAvailableFunds;
 	// await balanceChange.update(value => value = false);
@@ -17,11 +17,12 @@ export const getSessionSettings = async (type?) => {
 	// 	prevAvailableFunds = prevSet.availableFunds;
 	// }
 
-	let requestObj: object = { escrow: true, approvals:true }
+	let requestObj: object = payload ? payload : {approvals:true }
 	// temporary check if dashboard // once we integrate router replace this logic to check for if dashboard component or something along these lines
-	if (location.pathname.toLowerCase().startsWith("/wallets")) {
-		requestObj = {escrow: true, gasPrices: isProduction, approvals:true }
-	}
+	// if (location.pathname.toLowerCase().startsWith("/wallets")) {
+	// 	// requestObj = {escrow: true, gasPrices: isProduction, approvals:true }
+	// 	requestObj = {approvals:true }
+	// }
 	let set = await new Data().download("sessionSettings", requestObj);
 	
 	if (set && set.tokenDt && !set.tokenDt.startsWith("000")) {
@@ -48,10 +49,6 @@ export const getSessionSettings = async (type?) => {
 					await refreshToken();
 				}
 			}
-	
-			// if (type && type == 1 && set.availableFunds != prevAvailableFunds) {
-			// 	await balanceChange.update(value => value = true);
-			// }
 		} else {
 			if (!location.pathname.toLowerCase().startsWith("/login")) {
 				userLogoff(true);
@@ -116,7 +113,7 @@ export const handleInit = async () => {
 	const startSessionUpdate = () => {
 		repeat(30000, () => {
 			if (settings && !settings.isLoggedIn) { clearInterval(refreshTmr); return false}
-			Promise.all([getSessionSettings(1)]);
+			Promise.all([getSessionSettings()]);
 		});
 	}
 

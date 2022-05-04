@@ -7,6 +7,7 @@
 	import { ActivityLoader } from '../../services/loaders';
 	import { ModalHandler, Tip } from '../../services/elements';
 	import Storage from '../../services/utilities/storage';
+	import { getSessionSettings } from '../../main-shared';
 
 	const storage = new Storage();
 	const gas = new Gas();
@@ -17,7 +18,10 @@
 	let BTCunit = null;
 	let BTCusdc = null;
 
-	onMount(() => {
+	let isMounted = false;
+
+	onMount(async () => {
+		await getSessionSettings({ escrow: true, gasPrices: true });
 		if ($gasInfo && $gasInfo.gasPrices && $gasInfo.gasPrices.length > 0) {
 			$gasInfo.gasPrices.forEach((gas) => {
 				if (gas.ID.includes('ERC20unit')) {
@@ -34,6 +38,8 @@
 				}
 			});
 		}
+
+		isMounted = true;
 	});
 
 	const getGas = (coinCode) => {
@@ -71,7 +77,7 @@
 	</span>
 	<!-- <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span> -->
 
-	{#if ERC20usdc && BTCusdc}
+	{#if isMounted && ERC20usdc && BTCusdc}
 		<div class="d-flex flex-row mp0 mb-3">
 			<div class="d-flex flex-fill shadow-ticket b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" on:click={() => getGas('ETH')}>
 				<span class="text-center mfs110 fs100">
@@ -91,16 +97,20 @@
 	{/if}
 	<span class="flex-break t-6 mb-1 dt w100 muted fs90">Your Gas Account</span>
 
-	<div class="d-flex flex-row mp0">
-		<div class="col shadow-ticket b-r d-flex justify-content-between bg-white p-3">
-			<span class="d-flex align-items-center">
-				<span class="muted fs80 lh-1">Balance: </span><span class="t-6"> &nbsp; {FormatString.Currency($accountInformation.escrow)}</span>
-			</span>
-			<span class="d-flex">
-				<span class="btn btn-xxxs round btn-default fr mmt--1" on:click={() => gotoBilling()}>Manage</span>
-			</span>
+	{#if isMounted}
+		<div class="d-flex flex-row mp0">
+			<div class="col shadow-ticket b-r d-flex justify-content-between bg-white p-3">
+				<span class="d-flex align-items-center">
+					<span class="muted fs80 lh-1">Balance: </span><span class="t-6"> &nbsp; {FormatString.Currency($accountInformation.escrow)}</span>
+				</span>
+				<span class="d-flex">
+					<span class="btn btn-xxxs round btn-default fr mmt--1" on:click={() => gotoBilling()}>Manage</span>
+				</span>
+			</div>
 		</div>
-	</div>
+	{:else}
+		<ActivityLoader height="80" />
+	{/if}
 </div>
 
 {#if gasData && gasData.activeModal}
