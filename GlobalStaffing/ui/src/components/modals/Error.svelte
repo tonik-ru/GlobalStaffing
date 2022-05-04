@@ -30,7 +30,7 @@
 				replaceTitleWithText = true;
 			}
 		}
-	} else if (data && data['errors'] && data['errors'].length > 0 && data['errors'][0].ID == 'info') {
+	} else if (data && data['errors'] && data['errors'].length > 0 && data['errors'][0] && data['errors'][0].ID && data['errors'][0].ID == 'info') {
 		systemError = false;
 		open = false;
 	}

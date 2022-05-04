@@ -20,7 +20,7 @@
 		LoadComponent = res.load;
 		componentName = res.name;
 
-		if (isProduction) {
+		if (isProduction && !location.hostname.startsWith('www.globaltest') && location.hostname != 'localhost') {
 			Sentry.init({
 				dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
 				integrations: [new Integrations.BrowserTracing()],
