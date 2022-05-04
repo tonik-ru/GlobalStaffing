@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Input, Button, Context, Table, ModalHandler } from '../../services/elements';
-	import PageTitle from '../PageTitle.svelte';
+	import { Input, Button, Context, Table, ModalHandler } from '../../services/elements';
 	import { isProduction } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
 	import { accounts } from '../../services/utilities/stores';
@@ -9,7 +8,6 @@
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Tabs from '../elements/Tabs.svelte';
 	import { Transactions, TransactionsInterface } from './services';
-	import { transition_in } from 'svelte/internal';
 
 	const core = new Transactions();
 
