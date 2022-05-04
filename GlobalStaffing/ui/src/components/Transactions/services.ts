@@ -40,8 +40,16 @@ const TransactionsMethods = {
         open: false
     },
     response: {
-        divResultScheduled: [],
-        divResultDebit: [],
+        scheduled: {
+            transactions: []
+        },
+        debit: {
+            transactions: [],
+            pendingRefund: 0,
+            totalTransactions: 0,
+            totalCredits: 0,
+            totalDebits: 0
+        }
     }
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
@@ -121,12 +129,38 @@ export class Transactions {
         const response = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
         if (response.ok) {
             const data = await response.json();
-            
+            const {pendingRefund, transactions} = data;
             if (type == 1) {
-                _TransactionsInterface.response.divResultScheduled = data;
                 document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 2) {
-                _TransactionsInterface.response.divResultDebit = data;
+                let totalTransactions = 0, totalCredits = 0, totalDebits = 0;
+                transactions.forEach(item => {
+                    if (item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')) {
+                        item.type2 = `${item.type}<br/>( ${item.toWalletBB.slice(-4)} )`;
+                    }
+                    if (item.description !== '') {
+                        if (item.agreement !== '') {
+                            item.recipient = `${item.name}<br/><span class='muted smaller'>${item.description}</span><br/><span class='muted smaller'>${item.agreement}</span>`;
+                        } else {
+                            item.recipient = `${item.name}<br/><span class='muted smaller'>${item.description}</span>`;
+                        }
+                    } else if (item.agreement !== '') {
+                        item.recipient = `${item.name}<br/><span class='muted smaller'>${item.agreement}</span>`;
+                    } else {
+                        item.recipient = item.name;
+                    }
+                    item.status = item.confirmStatus === 1 ? 'Pending' : item.confirmStatus === 2 ? 'Complete' : item.confirmStatus === 3 ? 'Cancelled' : item.confirmStatus;
+                    if (item.confirmStatus === 2) {
+                        totalTransactions ++;
+                        totalCredits += Number(item.toAmountFiat || 0)
+                        totalDebits += Number(item.fromAmountFiat || 0)
+                    }
+                });
+                _TransactionsInterface.response.debit.pendingRefund = pendingRefund;
+                _TransactionsInterface.response.debit.transactions = transactions;
+                _TransactionsInterface.response.debit.totalTransactions = totalTransactions;
+                _TransactionsInterface.response.debit.totalCredits = totalCredits;
+                _TransactionsInterface.response.debit.totalDebits = totalDebits;
                 document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
             }
             updateStore.store = TransactionsInterface;
@@ -185,7 +219,7 @@ export class Transactions {
             modal.modalTitle = 'Error occurred';
         }
         modal.modalOpen = true;
-            modal.create();
+        modal.create();
         fullPageLoader(false);
     };
 

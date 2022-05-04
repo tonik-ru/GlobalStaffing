@@ -9,6 +9,7 @@
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Tabs from '../elements/Tabs.svelte';
 	import { Transactions, TransactionsInterface } from './services';
+	import { transition_in } from 'svelte/internal';
 
 	const core = new Transactions();
 
@@ -235,25 +236,25 @@
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Transactions')}</span>
-										<span class="trans_res_value">~totalTransactions~</span>
+										<span class="trans_res_value">{$TransactionsInterface.response.debit.totalTransactions}</span>
 									</span>
 								</div>
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Credits')}</span>
-										<span class="trans_res_value">~totalCredits~</span>
+										<span class="trans_res_value">{$TransactionsInterface.response.debit.totalCredits}</span>
 									</span>
 								</div>
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Debits')}</span>
-										<span class="trans_res_value">~totalDebits~</span>
+										<span class="trans_res_value">{$TransactionsInterface.response.debit.totalDebits}</span>
 									</span>
 								</div>
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Pending Refund')}</span>
-										<span class="trans_res_value">~totalMoney~</span>
+										<span class="trans_res_value">{$TransactionsInterface.response.debit.pendingRefund}</span>
 									</span>
 								</div>
 								<div class="trans_resLine right">
@@ -280,35 +281,21 @@
 									</tr>
 								</thead>
 								<tbody>
-									{#if $TransactionsInterface.response.divResultDebit.length === 0}
+									{#if $TransactionsInterface.response.debit.transactions.length === 0}
 										<tr>{_.GetLabel('No records were found')}</tr>
 									{:else}
-										{#each $TransactionsInterface.response.divResultDebit as item}
+										{#each $TransactionsInterface.response.debit.transactions as item}
 											<tr class="gridRow">
 												<td>{item.createDate}</td>
 												<td>
-													{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
-														{@html `${item.type}<br/>( ${item.toWalletBB.slice(-4)} )`}
-													{:else}
-														{item.type}
-													{/if}
+													{@html item.type2}
 												</td>
 												<td>{item.invoice}</td>
 												<td>{item.po}</td>
 												<td>
-													{#if item.description !== ''}
-														{#if item.agreement !== ''}
-															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span><br/><span class='muted smaller'>${item.agreement}</span>`}
-														{:else}
-															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span>`}
-														{/if}
-													{:else if item.agreement !== ''}
-														{@html `${item.name}<br/><span class='muted smaller'>${item.agreement}</span>`}
-													{:else}
-														{item.name}
-													{/if}
+													{@html item.recipient}
 												</td>
-												<td>{item.confirmStatus === 1 ? 'Pending' : item.confirmStatus === 2 ? 'Complete' : item.confirmStatus === 3 ? 'Cancelled' : item.confirmStatus}</td>
+												<td>{item.status}</td>
 												<td>${item.fromAmountFiat}</td>
 												<td>${item.subTotal}</td>
 												<td>{`${item.toAmount} ${item.toCoinCode}`}</td>
