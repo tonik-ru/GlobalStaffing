@@ -631,7 +631,7 @@ Public Class SessionBasket
         If locations IsNot Nothing AndAlso locations.Count > 0 Then params.Add(New SqlParameter("@locations", String.Join(",", locations.ToArray)))
         If brands IsNot Nothing AndAlso brands.Count > 0 Then params.Add(New SqlParameter("@brands", String.Join(",", brands.ToArray)))
         If models IsNot Nothing AndAlso models.Count > 0 Then params.Add(New SqlParameter("@models", String.Join(",", models.ToArray)))
-        If clients IsNot Nothing AndAlso clients.Count > 0 Then params.Add(New SqlParameter("@clientApps", String.Join(",", clients.ToArray)))
+        If clients IsNot Nothing AndAlso clients.Count > 0 Then params.Add(New SqlParameter("@ownerCustomerID", String.Join(",", clients.ToArray)))
         If assets IsNot Nothing AndAlso assets.Count > 0 Then params.Add(New SqlParameter("@assets", String.Join(",", assets.ToArray)))
         If activeStatus IsNot Nothing AndAlso activeStatus.Count > 0 Then params.Add(New SqlParameter("@activeStatus", String.Join(",", activeStatus.ToArray)))
         If lockState > GetNFTAssetInput.eLock.None Then params.Add(New SqlParameter("@lockState", lockState))
@@ -664,6 +664,7 @@ Public Class SessionBasket
             DS.Relations.Add(New DataRelation("charts", DS.Tables("details").Columns("assetID"), DS.Tables("chart").Columns("id")))
             DS.RemotingFormat = SerializationFormat.Binary
 
+            Debug.Print(DB.ConvertToString("spGetNFT", params.ToArray))
             Return DS
         End Using
     End Function
@@ -776,7 +777,7 @@ Public Class SessionBasket
                       )
             output.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Clients",
-                                            .Tags = DS.Tables("clients").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"), .tag = x("name").ToString}).ToList}
+                                            .Tags = DS.Tables("clients").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"), .tag = x("user").ToString, .tag2 = x("customer")}).ToList}
                       )
 
             output.Add(New AccountNFTAssetTagCategory With {

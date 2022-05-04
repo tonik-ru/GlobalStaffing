@@ -264,20 +264,31 @@ Public Class QbTransactionHandler
                                 End If
 
                                 'check if line items were changed
-                                If invoice.TotalAmt <> importedOrderDt.Rows(0)("subTotal") Then
+                                If invoice.Balance <> importedOrderDt.Rows(0)("subTotal") Then
                                     Dim inv = GlobalStaffing.restTransactions.LoadInvoices(importedOrderDt.Rows(0)("id"), "", Customer)(0)
                                     inv.items.ForEach(Sub(x) x.status = GlobalStaffing.eStatus.Deleted)
-                                    For Each line As Intuit.Ipp.Data.Line In invoice.Line
-                                        If line.DetailType = Intuit.Ipp.Data.LineDetailTypeEnum.SalesItemLineDetail Then
+                                    Dim lines = invoice.Line.Where(Function(x) x.DetailType = Intuit.Ipp.Data.LineDetailTypeEnum.SalesItemLineDetail).ToList
+                                    If lines.FirstOrDefault(Function(x) x.AnyIntuitObject.Qty <> CInt(x.AnyIntuitObject.Qty)) IsNot Nothing Then
+                                        'invoice with decimal qty that can't be detailed
+                                        inv.items.Add(New GlobalStaffing.InvoiceV2Item With {
+                                                         .price = invoice.Balance,
+                                                         .item = $"invoice {invoice.DocNumber}",
+                                                         .description = $"invoice {invoice.DocNumber}",
+                                                         .qty = 1,
+                                                         .status = GlobalStaffing.eStatus.NewAdded
+                                                         })
+                                    Else
+                                        For Each line As Intuit.Ipp.Data.Line In lines
                                             inv.items.Add(New GlobalStaffing.InvoiceV2Item With {
-                                                     .price = line.AnyIntuitObject.AnyIntuitObject,
-                                                     .item = line.AnyIntuitObject.ItemRef.name,
-                                                     .description = line.Description,
-                                                     .qty = line.AnyIntuitObject.Qty,
-                                                     .status = GlobalStaffing.eStatus.NewAdded
-                                                     })
-                                        End If
-                                    Next
+                                                         .price = line.AnyIntuitObject.AnyIntuitObject,
+                                                         .item = line.AnyIntuitObject.ItemRef.name,
+                                                         .description = line.Description,
+                                                         .qty = line.AnyIntuitObject.Qty,
+                                                         .status = GlobalStaffing.eStatus.NewAdded
+                                                         })
+                                        Next
+                                    End If
+
                                     Dim res = Global.GlobalStaffing.restTransactions.SaveInvoice(inv)
                                     If res.errors.Any() Then
                                         Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", res.errors)}]")

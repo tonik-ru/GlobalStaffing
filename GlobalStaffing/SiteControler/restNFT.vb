@@ -606,6 +606,9 @@ Public Class restNFT
         If req.pageNumber = 0 Then
             req.pageNumber = 1
         End If
+        If req.tagIDs?.Count > 0 AndAlso req.logicalOperator = GetNFTAssetInput.eLogicalOperator.None Then
+            req.logicalOperator = GetNFTAssetInput.eLogicalOperator.Or
+        End If
 
         If req.searchID <> "" Then
             If req.refresh = False Then
@@ -617,7 +620,8 @@ Public Class restNFT
         End If
         If basket Is Nothing Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            DS = SessionBasket.LoadNFTs(0, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0, req.includeStats, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.client, req.assets, req.activeStatus, req.lockState)
+            Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.client, req.assets, req.activeStatus, req.lockState)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
             If req.noCache = False Then
