@@ -501,7 +501,7 @@ Public Class QbTransactionHandler
 #End Region
 
     Private Function IsSoftError(message As String) As Boolean
-        If Unauthorized(message) OrElse CommunicationError(message) OrElse StaleError(message) Then
+        If Unauthorized(message) OrElse CommunicationError(message) OrElse StaleError(message) OrElse message.ToLower.Contains("The operation has timed out") Then
             Return True
         Else
             Return False

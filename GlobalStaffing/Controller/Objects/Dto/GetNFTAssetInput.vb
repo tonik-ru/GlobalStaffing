@@ -26,14 +26,14 @@
     Public Function CompareCode() As String
         Return searchType & "~" &
             searchPhrase & "~" &
-            If(tagIDs Is Nothing, "", Join(tagIDs.Cast(Of String).ToArray, ",")) & "~" &
+            If(tagIDs Is Nothing, "", String.Join(",", tagIDs.ToArray)) & "~" &
             logicalOperator & "~" &
-            If(locations Is Nothing, "", Join(locations.ToArray, ",")) & "~" &
-            If(brands Is Nothing, "", Join(brands.ToArray, ",")) & "~" &
-            If(models Is Nothing, "", Join(models.ToArray, ",")) & "~" &
-            If(client Is Nothing, "", Join(client.Cast(Of String).ToArray, ",")) & "~" &
-            If(assets Is Nothing, "", Join(assets.Cast(Of String).ToArray, ",")) & "~" &
-            If(activeStatus Is Nothing, "", Join(activeStatus.Cast(Of String).ToArray, ",")) & "~" &
+            If(locations Is Nothing, "", String.Join(",", locations.ToArray)) & "~" &
+            If(brands Is Nothing, "", String.Join(",", brands.ToArray)) & "~" &
+            If(models Is Nothing, "", String.Join(",", models.ToArray)) & "~" &
+            If(client Is Nothing, "", String.Join(",", client.ToArray)) & "~" &
+            If(assets Is Nothing, "", String.Join(",", assets.ToArray)) & "~" &
+            If(activeStatus Is Nothing, "", String.Join(",", activeStatus.ToArray)) & "~" &
             lockState & "~" &
             includeStats
     End Function

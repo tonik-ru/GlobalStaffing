@@ -630,9 +630,7 @@ Public Class restNFT
             End If
         End If
 
-        Dim nfts = DS.Tables("nft").Select().Select(Function(x)
-                                                        Return New AccountNFT(x, DS.Tables("customer").Select("nftID=" & x("id")).ToList)
-                                                    End Function).ToList
+        Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
 
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
         If req.sortDecending = False Then
