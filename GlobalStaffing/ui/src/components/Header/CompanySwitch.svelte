@@ -78,6 +78,7 @@
 
 	const toggleDarkMode = () => {
 		let dEl = document.documentElement;
+		if (!dEl) return;
 		if (dEl.getAttribute('data-theme')) {
 			dEl.removeAttribute('data-theme');
 		} else {

@@ -9,6 +9,7 @@ export function Serialize(form) {
             }
             
             let g = document.createElement('FORM');
+            if (!g) return;
             g.setAttribute("id", "tFormSeri");
             // example: wrapping an anchor with class "wrap_me" into a new div element
             wrap(form, g);

@@ -277,17 +277,21 @@ export class sortTable {
 
 	changeSort = (event) => {
 		if (event && event.target) {
-			let th = event.target.closest('th');
-			if (th.querySelector('img').classList.contains('sort-asc')) {
-				th.querySelector('img').setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
-				th.querySelector('img').classList.remove('sort-asc');
-				th.querySelector('img').classList.add('sort-desc');
+            let th = event.target.closest('th');
+            if (!th) return;
+            let thImg = th.querySelector('img');
+            if (!thImg) return;
+
+			if (thImg.classList.contains('sort-asc')) {
+				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
+				thImg.classList.remove('sort-asc');
+				thImg.classList.add('sort-desc');
 				// sort that column ascending
 				this.sortRows(th.cellIndex + 1, true);
 			} else {
-				th.querySelector('img').setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
-				th.querySelector('img').classList.add('sort-asc');
-				th.querySelector('img').classList.remove('sort-desc');
+				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
+				thImg.classList.add('sort-asc');
+				thImg.classList.remove('sort-desc');
 				// sort that column descending
 				this.sortRows(th.cellIndex + 1);
 			}

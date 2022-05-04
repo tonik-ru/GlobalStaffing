@@ -33,6 +33,7 @@
 		if (group != '') {
 			if (sharedSelectedValue == value) {
 				// active = false;
+				if (!ref) return;
 				ref.classList.remove('active');
 				ref.setAttribute('aria-selected', '');
 				sharedSelectedValue = '';
@@ -51,6 +52,7 @@
 			elements.forEach((el) => {
 				let e: any = el;
 				if (e.getAttribute('aria-label') == group) {
+					if (!e) return;
 					e.setAttribute('aria-selected', '');
 					// e['dataset'].group = sharedSelectedValue;
 					e['classList'].remove('active');

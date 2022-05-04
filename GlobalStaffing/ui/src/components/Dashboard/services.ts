@@ -341,14 +341,14 @@ export class Transactions {
 		}
 		let sendObj: object = walletAddress ? { walletAddress: walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
 		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
-		let transactions = [];
+		let transactions :any= {};
 		if (request.ok) {
 			transactions = await request.json();
 			tObject.recent = [];
 			tObject.pending = [];
 			tObject.transactionsExist = false;
 			// parsedData = false;
-			for (let transaction of transactions) {
+			for (let transaction of transactions.transactions) {
 				if (transaction.confirmStatus === 2 || transaction.confirmStatus === 3) {
 					tObject.recent.push(transaction);
 				} else {

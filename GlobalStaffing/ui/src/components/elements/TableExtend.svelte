@@ -87,16 +87,19 @@
 	const changeSortIcon = (event) => {
 		if (event && event.target) {
 			let th = event.target.closest('th');
-			if (th.querySelector('img').classList.contains('sort-asc')) {
-				th.querySelector('img').setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
-				th.querySelector('img').classList.remove('sort-asc');
-				th.querySelector('img').classList.add('sort-desc');
+			if (!th) return;
+			let thImg = th.querySelector('img');
+			if (!thImg) return;
+			if (thImg.classList.contains('sort-asc')) {
+				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
+				thImg.classList.remove('sort-asc');
+				thImg.classList.add('sort-desc');
 				// sort that column ascending
 				sortTable(th.cellIndex + 1);
 			} else {
-				th.querySelector('img').setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
-				th.querySelector('img').classList.add('sort-asc');
-				th.querySelector('img').classList.remove('sort-desc');
+				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
+				thImg.classList.add('sort-asc');
+				thImg.classList.remove('sort-desc');
 				// sort that column descending
 				sortTable(th.cellIndex + 1, true);
 			}
@@ -122,7 +125,7 @@
 		// column from a row, so we can compare using its value:
 		let qs = `td:nth-child(${column})`;
 		// and then just... sort the rows:
-		rows.sort((r1, r2) => {
+		rows.sort((r1: any, r2: any) => {
 			// get each row's relevant column
 			let t1 = r1.querySelector(qs);
 			let t2 = r2.querySelector(qs);

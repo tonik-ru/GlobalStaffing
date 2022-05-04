@@ -19,6 +19,7 @@ const runPlacesAPI = async (element: any, options = {}) => {
         }
         let randomN = Math.floor(Math.random() * 10000);
         window["google"].maps.event.addDomListener(element, 'focus', e => {
+            if (!e.target) return;
             e.target.setAttribute('autocomplete', 'new-password' + randomN);
             let pc: any = document.querySelector(".pac-container")
             if (pc) pc.classList.remove("dn-i");
