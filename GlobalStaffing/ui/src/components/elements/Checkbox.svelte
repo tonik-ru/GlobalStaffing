@@ -77,7 +77,9 @@
 
 <div
 	bind:this={ref}
-	class="bbCB {className} {disabled ? 'disabled' : ''} {size} {pill ? 'pill btn round' : ''} {pill && checked ? 'btn-primary active' : 'btn-default'} {pill && size ? 'btn-' + size + '' : ''}"
+	class="bbCB {className} {disabled ? 'disabled' : ''} {size} {pill ? 'pill btn round' : ''} {pill && checked ? 'btn-primary active' : pill ? 'btn-default' : ''} {pill && size
+		? 'btn-' + size + ''
+		: ''}"
 	aria-checked={checked || undefined}
 	aria-required={required || undefined}
 	aria-disabled={disabled || undefined}

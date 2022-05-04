@@ -22,7 +22,6 @@
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
-	import ToggleButton from '../../elements/ToggleButton.svelte';
 
 	const core = new Miners();
 

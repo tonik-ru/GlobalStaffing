@@ -118,7 +118,8 @@
 								{:else}
 									<span class="d-flex gap-2 align-items-center">
 										<span class="fs90 text-muted jc-c">Coin Balance:</span>
-										<span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span></span>
+										<span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span>
+									</span>
 								{/if}
 
 								{#if $AccountsInterface.objects.machinesPendingBalance && $AccountsInterface.objects.machinesPendingBalance[data.coins[0].coinCode]}
