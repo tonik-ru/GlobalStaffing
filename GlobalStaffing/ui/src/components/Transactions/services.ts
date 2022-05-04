@@ -102,7 +102,6 @@ export class Transactions {
     };
 
     search = async type => {
-        fullPageLoader();
         const _TransactionsInterface = get(TransactionsInterface);
         const sendObj = {};
 
@@ -125,22 +124,25 @@ export class Transactions {
             sendObj['toDt'] = _TransactionsInterface.ui.txtScheduleToDate;
             sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
         }
-
+        fullPageLoader();
         const response = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
         if (response.ok) {
             const data = await response.json();
-            const {pendingRefund, transactions} = data;
+            const pendingRefund = data && data.pendingRefund || 0;
+            const transactions = data && data.transactions || [];
             if (type == 1) {
                 document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 2) {
                 let totalTransactions = 0, totalCredits = 0, totalDebits = 0;
-                transactions.forEach(item => {
-                    if (item.confirmStatus === 2) {
-                        totalTransactions ++;
-                        totalCredits += Number(item.toAmountFiat || 0)
-                        totalDebits += Number(item.fromAmountFiat || 0)
-                    }
-                });
+                if (transactions && transactions.length > 0) {
+                    transactions.forEach(item => {
+                        if (item.confirmStatus === 2) {
+                            totalTransactions ++;
+                            totalCredits += Number(item.toAmountFiat || 0)
+                            totalDebits += Number(item.fromAmountFiat || 0)
+                        }
+                    });
+                }
                 _TransactionsInterface.response.debit.pendingRefund = pendingRefund;
                 _TransactionsInterface.response.debit.transactions = transactions;
                 _TransactionsInterface.response.debit.totalTransactions = totalTransactions;
