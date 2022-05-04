@@ -456,12 +456,6 @@
 							<span class="fs80 text-center w100 db">By proceeding, I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</span>
 						</div>
 
-						<!-- <div class="row g-3">
-                            <div class="col-12">
-                                <Checkbox className="t-6 mb-4 mt-1" bind:checked={$KYCInterface.objects.kycDataNew.electronicSignature2} text="I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date." />
-                            </div>
-                        </div> -->
-
 						<Button text="Continue" kind="primary round" validate="_kyc" size="lg" className="AlignCenter" on:submit={() => core.saveKYC()} />
 						<!-- <Button text="Force Upload" kind="warning round" size="lg" className="AlignCenter" onClick={()=>core.saveKYC()} /> -->
 					{/if}

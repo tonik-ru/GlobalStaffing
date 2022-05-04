@@ -4,6 +4,7 @@
 		SvgIcon,
 		Modal,
 		Dropzone,
+		Checkbox,
 		CheckboxBasic,
 		Input,
 		ChartsMinimal,
@@ -119,23 +120,24 @@
 				<Label text="User Tags" />
 				<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
 					{#each $MinersInterface.search.tags[0].Tags as tag}
-						<span on:click={() => core.loadAssets()} id={tag.id} class="btn btn-default round btn-xs py-1 px-2" style="background-color:{tag.color}"
-							>{tag.icon ? tag.icon + ' ' : ''}{tag.tag}</span>
+						<Checkbox pill size="sm" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
+							{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
+						</Checkbox>
 					{/each}
 				</div>
 			</div>
 			<div class="d-flex flex-row gap-2">
 				<div class="flex-1">
-					<Dropdown label="Brands" items={$MinersInterface.search.tags[1].Tags} search itemsConstructor="text:tag,value:tag" />
+					<Dropdown label="Brands" items={$MinersInterface.search.tags[1].Tags} search itemsConstructor="text:tag,value:id" />
 				</div>
 				<div class="flex-1">
-					<Dropdown label="Models" items={$MinersInterface.search.tags[2].Tags} search itemsConstructor="text:tag,value:tag" />
+					<Dropdown label="Models" items={$MinersInterface.search.tags[2].Tags} search itemsConstructor="text:tag,value:id" />
 				</div>
 				<div class="flex-1">
-					<Dropdown label="Locations" items={$MinersInterface.search.tags[3].Tags} search itemsConstructor="text:tag,value:tag" />
+					<Dropdown label="Locations" items={$MinersInterface.search.tags[3].Tags} search itemsConstructor="text:tag,value:id" />
 				</div>
 				<div class="flex-1">
-					<Dropdown label="Clients" items={$MinersInterface.search.tags[4].Tags} search itemsConstructor="text:tag,value:tag" />
+					<Dropdown label="Clients" items={$MinersInterface.search.tags[4].Tags} search itemsConstructor="text:tag,value:id" />
 				</div>
 			</div>
 		</div>
