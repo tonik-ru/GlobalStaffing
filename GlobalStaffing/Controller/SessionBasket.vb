@@ -625,15 +625,15 @@ Public Class SessionBasket
         If CustomerAppID > 0 Then params.Add(New SqlParameter("@appID", CustomerAppID))
         If IncludeCharts Then params.Add(New SqlParameter("@includeHashrate", 1))
         If tagIDs IsNot Nothing AndAlso tagIDs.Count > 0 Then
-            params.Add(New SqlParameter("@tagIDs", Join(tagIDs.Cast(Of String).ToArray, ",")))
+            params.Add(New SqlParameter("@tagIDs", String.Join(",", tagIDs.ToArray)))
             params.Add(New SqlParameter("@logicalOperator", logicalOperator))
         End If
-        If locations IsNot Nothing AndAlso locations.Count > 0 Then params.Add(New SqlParameter("@locations", Join(locations.ToArray, ",")))
-        If brands IsNot Nothing AndAlso brands.Count > 0 Then params.Add(New SqlParameter("@brands", Join(brands.ToArray, ",")))
-        If models IsNot Nothing AndAlso models.Count > 0 Then params.Add(New SqlParameter("@models", Join(models.ToArray, ",")))
-        If clients IsNot Nothing AndAlso clients.Count > 0 Then params.Add(New SqlParameter("@clientApps", Join(clients.Cast(Of String).ToArray, ",")))
-        If assets IsNot Nothing AndAlso assets.Count > 0 Then params.Add(New SqlParameter("@assets", Join(assets.Cast(Of String).ToArray, ",")))
-        If activeStatus IsNot Nothing AndAlso activeStatus.Count > 0 Then params.Add(New SqlParameter("@activeStatus", Join(activeStatus.Cast(Of String).ToArray, ",")))
+        If locations IsNot Nothing AndAlso locations.Count > 0 Then params.Add(New SqlParameter("@locations", String.Join(",", locations.ToArray)))
+        If brands IsNot Nothing AndAlso brands.Count > 0 Then params.Add(New SqlParameter("@brands", String.Join(",", brands.ToArray)))
+        If models IsNot Nothing AndAlso models.Count > 0 Then params.Add(New SqlParameter("@models", String.Join(",", models.ToArray)))
+        If clients IsNot Nothing AndAlso clients.Count > 0 Then params.Add(New SqlParameter("@clientApps", String.Join(",", clients.ToArray)))
+        If assets IsNot Nothing AndAlso assets.Count > 0 Then params.Add(New SqlParameter("@assets", String.Join(",", assets.ToArray)))
+        If activeStatus IsNot Nothing AndAlso activeStatus.Count > 0 Then params.Add(New SqlParameter("@activeStatus", String.Join(",", activeStatus.ToArray)))
         If lockState > GetNFTAssetInput.eLock.None Then params.Add(New SqlParameter("@lockState", lockState))
         If CurrentVisitor.User IsNot Nothing Then
             params.Add(New SqlParameter("@operatorUerId", CurrentVisitor.User?.ID))
