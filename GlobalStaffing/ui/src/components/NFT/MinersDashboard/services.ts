@@ -41,7 +41,7 @@ const MinersMethods = {
             searchType: 0,
             searchPhrase: "",
             tagIDs: [],
-            logicalOperator: 0,
+            logicalOperator: 2, // [And] = 1 [Or] = 2 [Not] = 3
             locations: [],
             brands: [],
             models: [],
