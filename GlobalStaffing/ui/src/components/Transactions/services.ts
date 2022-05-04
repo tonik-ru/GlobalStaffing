@@ -160,6 +160,7 @@ export class Transactions {
     };
 
     download = type => {
+        console.log('test-1');
         const {cboType, txtFromDate, txtToDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
         window.open('/Transactions?action=download&type=' + encodeURI(type)
             + '&cboType=' + encodeURI(cboType)

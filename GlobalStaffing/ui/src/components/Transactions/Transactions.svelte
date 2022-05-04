@@ -107,9 +107,7 @@
 								</span>
 							</div>
 							<div class="trans_resLine right">
-								<span onClick={() => core.download(1)} class="btn btn-default downloadCSV">
-									{_.GetLabel('Download')}
-								</span>
+								<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(1)} />
 							</div>
 						</div>
 					</div>
@@ -247,9 +245,7 @@
 								</span>
 							</div>
 							<div class="trans_resLine right">
-								<span onClick={() => core.download(2)} class="btn btn-default downloadCSV">
-									{_.GetLabel('Download')}
-								</span>
+								<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} />
 							</div>
 						</div>
 						<Table tiny id="transactionsTable" mobileColumnsIndex="0,1,2,3">
