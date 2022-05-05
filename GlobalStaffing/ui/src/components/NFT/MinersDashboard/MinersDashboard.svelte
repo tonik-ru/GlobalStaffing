@@ -137,7 +137,7 @@
 						itemsConstructor="text:tag,value:id"
 						on:select={() => core.loadAssets()} />
 				</div>
-				<!-- <div class="flex-1">
+				<div class="flex-1">
 					<Dropdown
 						label="Models"
 						createSelectedValueArray
@@ -170,7 +170,7 @@
 						search
 						itemsConstructor="text:tag,value:id"
 						on:select={() => core.loadAssets()} />
-				</div> -->
+				</div>
 			</div>
 		</div>
 	{/if}
