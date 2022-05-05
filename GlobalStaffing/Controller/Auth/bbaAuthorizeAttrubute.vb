@@ -175,12 +175,15 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowUsers") Then
                             Return True
                         End If
-                    Case "kycsearch", "kycsavekycstatus", "kycupload", "kycverifystart", "kycvalidate", "kyccountrystates", "kycdetails", "kycmonitoralerts", "kycbuildrequesttierbox", "kycrequesttiersave",
+                    Case "kycsearch", "kycsavekycstatus", "kycupload", "kycverifystart", "kycvalidate", "kycdetails", "kycmonitoralerts", "kycbuildrequesttierbox", "kycrequesttiersave",
                          "kycdocmark", "kycstatuschange", "kyctierchange", "kycrulesave"
                         'kyc old
                         If p.IsInRole("master") Then
                             Return True
                         End If
+                    Case "kyccountrystates"
+                        'kyc old
+                        Return True
                     Case "cashflowsearch", "cashflowsearchsuggest"
                         'cashflow old
                         If p.IsInRole("master") Then

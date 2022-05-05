@@ -654,27 +654,43 @@ Public Class restNFT
 
 
         output.searchTags = New List(Of AccountNFTAssetTagCategory)
-        output.searchTags.Add(New AccountNFTAssetTagCategory With {
+        If req.brands?.Count > 0 Then
+            output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Brands"))
+        Else
+            output.searchTags.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Brands",
                                             .Tags = assets.Distinct(New AccountNFTAsset.compareByBrand).
                                                             Select(Function(x) New AccountNFTAssetTag() With {.id = x.brand, .tag = x.brand}).ToList}
                       )
-        output.searchTags.Add(New AccountNFTAssetTagCategory With {
+        End If
+        If req.models?.Count > 0 Then
+            output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Models"))
+        Else
+            output.searchTags.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Models",
                                             .Tags = assets.Distinct(New AccountNFTAsset.compareByName).
                                                             Select(Function(x) New AccountNFTAssetTag() With {.id = x.name, .tag = x.name}).ToList}
                       )
-        output.searchTags.Add(New AccountNFTAssetTagCategory With {
+        End If
+        If req.locations?.Count > 0 Then
+            output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Locations"))
+        Else
+            output.searchTags.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Locations",
                                             .Tags = nfts.Select(Function(x) x.location).
                                                             Distinct.
                                                             Select(Function(x) New AccountNFTAssetTag() With {.id = x, .tag = x}).ToList}
                       )
-        output.searchTags.Add(New AccountNFTAssetTagCategory With {
+        End If
+        If req.clients?.Count > 0 Then
+            output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Clients"))
+        Else
+            output.searchTags.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Clients",
                                             .Tags = owners.Select(Function(x) New AccountNFTAssetTag() With {.id = x.customerID, .tag = x.userName, .tag2 = x.customerName}).ToList}
                       )
 
+        End If
         output.totalPages = Math.Ceiling(CDec(output.assets.Count) / CDec(req.itemPerPage))
         output.currentPage = req.pageNumber
 
