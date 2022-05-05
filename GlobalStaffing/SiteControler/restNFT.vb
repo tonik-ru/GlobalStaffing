@@ -655,7 +655,6 @@ Public Class restNFT
 
         output.searchTags = New List(Of AccountNFTAssetTagCategory)
         output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Brands"))
-        output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Locations"))
         If req.models?.Count > 0 Then
             If req.brands?.Count > 0 Then
                 Dim c = New AccountNFTAssetTagCategory With {.Name = "Models"}
@@ -671,10 +670,11 @@ Public Class restNFT
                                                             Select(Function(x) New AccountNFTAssetTag() With {.id = x.name, .tag = x.name}).ToList}
                       )
         End If
+        output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Locations"))
         If req.clients?.Count > 0 Then
             If req.locations?.Count > 0 Then
                 Dim c = New AccountNFTAssetTagCategory With {.Name = "Clients"}
-                c.Tags = SessionBasket.NFTTags.Find(Function(x) x.Name = "Clients").Tags.Where(Function(x) req.brands.Contains(x.parent)).ToList
+                c.Tags = SessionBasket.NFTTags.Find(Function(x) x.Name = "Clients").Tags.Where(Function(x) req.clients.Contains(x.parent)).ToList
                 output.searchTags.Add(c)
             Else
                 output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Clients"))
