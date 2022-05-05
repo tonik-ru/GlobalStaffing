@@ -267,7 +267,7 @@
 							</thead>
 							<tbody>
 								{#if $TransactionsInterface.response.debit.transactions.length === 0}
-									<tr>{_.GetLabel('No records were found')}</tr>
+									<tr class="tbl_row_no_records"><td colspan="11">{_.GetLabel('No records were found')}</td></tr>
 								{:else}
 									{#each $TransactionsInterface.response.debit.transactions as item}
 										<tr class="gridRow">
@@ -324,3 +324,12 @@
 		<Input type="text" label="Note" bind:value={$TransactionsInterface.modal.notes} />
 	</div>
 </ModalHandler>
+
+<style>
+	.tbl_row_no_records > td {
+		padding: 20px;
+		font-size: 20px;
+		font-weight: bold;
+		text-align: center;
+	}
+</style>
