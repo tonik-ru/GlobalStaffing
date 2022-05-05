@@ -119,8 +119,8 @@
 								<Dropdown
 									label={_.GetLabel('Type')}
 									id="cboType"
+									placeholder="< any >"
 									items={[
-										{ text: '< any >', value: '' },
 										{ text: 'Unknown', value: '0' },
 										{ text: 'Incoming', value: '1' },
 										{ text: 'Service Fee', value: '2' },
@@ -172,7 +172,8 @@
 									label={_.GetLabel('Vendor')}
 									id="cboProfile"
 									itemsConstructor="text:name,value:id"
-									items={[{ name: '< any >', id: '' }, ...$TransactionsInterface.data.profiles]}
+									placeholder="< any >"
+									items={$TransactionsInterface.data.profiles}
 									bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
 							</div>
 						</div>
@@ -181,8 +182,8 @@
 								<Dropdown
 									label={_.GetLabel('Status')}
 									id="cboStatus"
+									placeholder="< any >"
 									items={[
-										{ text: '< any >', value: '' },
 										{ text: 'waiting admin confirmation', value: '-1' },
 										{ text: 'unknown', value: '0' },
 										{ text: 'Pending', value: '1' },
@@ -203,8 +204,8 @@
 								<Dropdown
 									label={_.GetLabel('Invoice')}
 									id="cboInvoice"
+									placeholder="< any >"
 									items={[
-										{ text: '< any >', value: '' },
 										{ text: 'Attached All', value: '1' },
 										{ text: 'Attached Internal', value: '2' },
 										{ text: 'Attached Public', value: '3' },
@@ -267,7 +268,7 @@
 							</thead>
 							<tbody>
 								{#if $TransactionsInterface.response.debit.transactions.length === 0}
-									<tr class="tbl_row_no_records"><td colspan="11">{_.GetLabel('No records were found')}</td></tr>
+									<tr class="tbl_row_no_records"><td colspan="12">{_.GetLabel('No records were found')}</td></tr>
 								{:else}
 									{#each $TransactionsInterface.response.debit.transactions as item}
 										<tr class="gridRow">
