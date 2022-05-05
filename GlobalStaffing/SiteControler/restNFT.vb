@@ -664,7 +664,13 @@ Public Class restNFT
                       )
         End If
         If req.models?.Count > 0 Then
-            output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Models"))
+            If req.brands?.Count > 0 Then
+                Dim c = New AccountNFTAssetTagCategory With {.Name = "Models"}
+                c.Tags = SessionBasket.NFTTags.Find(Function(x) x.Name = "Models").Tags.Where(Function(x) req.brands.Contains(x.parent)).ToList
+                output.searchTags.Add(c)
+            Else
+                output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Models"))
+            End If
         Else
             output.searchTags.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Models",
