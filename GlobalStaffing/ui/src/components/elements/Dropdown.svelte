@@ -216,6 +216,11 @@
 		}
 	};
 
+	const handleItemClick = async (selValue) => {
+		interacted = true;
+		selectedValue = selValue;
+	};
+
 	$: {
 		if ((items.length == 0 && accounts.length > 0) || (items.length > 0 && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))) {
 			items = accounts;
@@ -243,6 +248,14 @@
 
 		// sometimes API brings object instead of array (dictionary). Convert to array in this case otherwise html render will fail
 		if (!process && typeof items == 'object' && !Array.isArray(items)) {
+			process = true;
+		}
+
+		// ITEMS WHERE DYNAMICALLY UPDATED AND DROPDOWN NEEDS RESET IF SELECTED VALUE DOESN'T MATCH NEW ITEMS ANYMORE
+		let unprocessedPrevItemsLength = 0;
+		if (prevItems.length) unprocessedPrevItemsLength = prevItems.length - forceDefault.length;
+		if (!process && !interacted && selectedValue != undefined && items.length && items.length != unprocessedPrevItemsLength && items.filter((i) => i[itemValueKey] == selectedValue).length == 0) {
+			selectedValue = undefined;
 			process = true;
 		}
 
@@ -296,10 +309,19 @@
 
 			processForceDefault();
 
+			if (!interacted && !process && prevItems.length && items.length && prevItems.length != items.length) {
+				debugger;
+			}
 			// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
 			if (preselectItem !== false && (selectedValue == undefined || selectedValue === '') && placeholder == '' && items.length > 0) {
 				selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
 			}
+
+			// RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
+			// debugger;
+			// if (!interacted && items[0] && selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && prevItems.length > 0 && prevItems.length != items.length) {
+			// 	selectedValue = items[0][itemValueKey];
+			// }
 
 			// IF SELECTED IN ARRAY OF ITEMS
 			let findItemInList;
@@ -329,11 +351,6 @@
 						selectedValue = itmVal;
 					}
 				}
-			}
-
-			// RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
-			if (items[0] && selectedValue != undefined && selectedValue != '-1' && selectedValue != '' && prevItems.length > 0 && prevItems.length != items.length) {
-				selectedValue = items[0][itemValueKey];
 			}
 
 			selectedItem = items[findItemInList] || undefined;
@@ -430,6 +447,7 @@
 			console.log('dd updated');
 			/* Save previous items to compare if different to reset selected value */
 			prevItems = items;
+			interacted = false;
 		}
 	}
 
@@ -437,7 +455,6 @@
 	let firstOpen = false;
 	//let searchBar;
 	$: if (open) {
-		interacted = true;
 		processForceDefault();
 
 		document.addEventListener('click', documentClick, true);
@@ -724,7 +741,7 @@
 						class:active={selectedValue == item[itemValueKey]}
 						class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
 						value={item[itemValueKey]}
-						on:click={() => (selectedValue = item[itemValueKey])}
+						on:click={() => handleItemClick(item[itemValueKey])}
 						on:click={item['click'] || undefined}>
 						{#if flags}
 							<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />

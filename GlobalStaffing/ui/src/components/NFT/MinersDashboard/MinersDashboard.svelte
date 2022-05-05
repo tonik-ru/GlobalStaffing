@@ -118,7 +118,7 @@
 			<div>
 				<Label text="User Tags" />
 				<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
-					{#each $MinersInterface.search.tags[0].Tags as tag}
+					{#each $MinersInterface.search.userTags[0].Tags as tag}
 						<Checkbox pill size="sm" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
 							{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
 						</Checkbox>
@@ -132,7 +132,7 @@
 						createSelectedValueArray
 						bind:selectedValueArray={$MinersInterface.search.apiParameters.brands}
 						forceDefault={[{ tag: 'Any', id: -1 }]}
-						items={$MinersInterface.search.tags[1].Tags}
+						items={$MinersInterface.search.tags[0].Tags}
 						search
 						itemsConstructor="text:tag,value:id"
 						on:select={() => core.loadAssets()} />
@@ -143,7 +143,7 @@
 						createSelectedValueArray
 						bind:selectedValueArray={$MinersInterface.search.apiParameters.models}
 						forceDefault={[{ tag: 'Any', id: -1 }]}
-						items={$MinersInterface.search.tags[2].Tags}
+						items={$MinersInterface.search.tags[1].Tags}
 						search
 						itemsConstructor="text:tag,value:id"
 						on:select={() => core.loadAssets()} />
@@ -154,7 +154,7 @@
 						createSelectedValueArray
 						bind:selectedValueArray={$MinersInterface.search.apiParameters.locations}
 						forceDefault={[{ tag: 'Any', id: -1 }]}
-						items={$MinersInterface.search.tags[3].Tags}
+						items={$MinersInterface.search.tags[2].Tags}
 						search
 						itemsConstructor="text:tag,value:id"
 						on:select={() => core.loadAssets()} />
@@ -165,7 +165,7 @@
 						createSelectedValueArray
 						bind:selectedValueArray={$MinersInterface.search.apiParameters.clients}
 						forceDefault={[{ tag: 'Any', id: -1 }]}
-						items={$MinersInterface.search.tags[4].Tags}
+						items={$MinersInterface.search.tags[3].Tags}
 						itemAddonSubText="tag2"
 						search
 						itemsConstructor="text:tag,value:id"
@@ -295,7 +295,7 @@
 									<Button icon="tag" size="xs" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 									{#if $Assets[index].tags && $Assets[index].tags.length}
 										<span class="text-muted t-6 fs80 ms-3 align-self-center">Tags:</span>
-										<Tags bind:selectedTags={$Assets[index].tags} bind:availableTags={$MinersInterface.search.tags[0].Tags} tagsConstructor="text:tag" search={false} />
+										<Tags bind:selectedTags={$Assets[index].tags} bind:availableTags={$MinersInterface.search.userTags[0].Tags} tagsConstructor="text:tag" search={false} />
 									{/if}
 								</div>
 							</div>
@@ -342,7 +342,7 @@
 		<div class="row g-3">
 			<div class="col-12">
 				<Label text="Tags:" />
-				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.search.tags[0].Tags} tagsConstructor="text:tag" />
+				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.search.userTags[0].Tags} tagsConstructor="text:tag" />
 			</div>
 		</div>
 	</Modal>
@@ -367,7 +367,7 @@
 		</div>
 		<br />
 		<div class="d-flex flex-column gap-1">
-			{#each $MinersInterface.search.tags[0].Tags as tag}
+			{#each $MinersInterface.search.userTags[0].Tags as tag}
 				<div class="d-flex flex-row gap-1 align-items-center">
 					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />

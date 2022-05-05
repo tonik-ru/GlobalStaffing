@@ -28,6 +28,7 @@ const MinersMethods = {
         }
     },
     search: {
+        userTags: [],
         tags: [],
         categories: [
             { text:"Name", value: 1 },
@@ -64,8 +65,6 @@ export const Assets = writable([]);
 export const NFTs = writable([]);
 
 export class Miners {
-
-    loadedTags = [];
 
     handleAPIResponse = async (detail) => {
         await this.spreadAPIData(detail.detail);
@@ -110,14 +109,14 @@ export class Miners {
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
                 {object:"ui.checkedRows", value : _MinersInterface.ui.checkedRows},
-                // {object: "miners.data", value: res},
+                {object: "search.tags", value : res.searchTags},
                 {object: "search.apiParameters", value: _MinersInterface.search.apiParameters}
             ];
             multiUpdateStore.update();
 
         }
 
-        await this.loadTags();
+        await this.loadUserTags();
     }
 
     editMiner = async (miner) => {
@@ -189,16 +188,16 @@ export class Miners {
     //     multiUpdateStore.update();
     // }
 
-    loadTags = async () => {
+    loadUserTags = async () => {
 
         const tags = await fetch.POSTJSONSILENT("getNFTAssetTags", {});
         if (tags.ok) {
             let resTags = await tags.json();
             updateStore.store = MinersInterface;
-            updateStore.object = "search.tags"
+            updateStore.object = "search.userTags"
             updateStore.value = resTags;
             updateStore.update();
-            this.loadedTags = clone(resTags)
+            // this.loadedTags = clone(resTags)
             return resTags;
         }
     }
@@ -212,7 +211,7 @@ export class Miners {
 
         const tags = await fetch.POSTJSON("saveNFTAssetTag", newTag);
         if (tags.ok) {
-            await this.loadTags();
+            await this.loadUserTags();
         }
     }
 
@@ -220,18 +219,17 @@ export class Miners {
         let deleteTag = {ID:tag.ID, Value:"", status: 4};
         const tags = await fetch.POSTJSON("saveNFTAssetTag", deleteTag);
         if (tags.ok) {
-            await this.loadTags();
+            await this.loadUserTags();
         }
     }
 
     updateTag = async tag => {
         if (!tag) return;
-        // if (this.loadedTags.length > 0 && this.loadedTags.filter(t => t.Value === tag.Value).length > 0) return;
 
-        let updateTag = {...tag, status: 3};
+        let updateTag = { ...tag, status: 3 };
         const tags = await fetch.POSTJSON("saveNFTAssetTag", updateTag);
         if (tags.ok) 
-            await this.loadTags();
+            await this.loadUserTags();
     }
 
     getOwners = (nfts, assets, assetIndex) => {
