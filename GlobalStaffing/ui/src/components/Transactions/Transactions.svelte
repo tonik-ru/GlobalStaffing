@@ -19,8 +19,6 @@
 		core.initData();
 		fullPageLoader(false);
 	});
-
-	onDestroy(() => {});
 </script>
 
 <div class="w100">
@@ -33,7 +31,8 @@
 						<Dropdown
 							items={$accounts.filter((account) => account.type === 1 || account.type === 2)}
 							itemsConstructor="text:name,value:address"
-							bind:selectedValue={$TransactionsInterface.ui.walletAddress} />
+							bind:selectedValue={$TransactionsInterface.ui.walletAddress}
+							on:select={() => core.transSwitchAcc($TransactionsInterface.ui.walletAddress)} />
 					</div>
 				</div>
 				<div class="switch_tabs w100">

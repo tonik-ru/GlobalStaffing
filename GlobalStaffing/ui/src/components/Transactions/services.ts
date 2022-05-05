@@ -170,6 +170,10 @@ export class Transactions {
         );
     };
 
+    transSwitchAcc = address => {
+        window.history.pushState(null, null, `?w=${address}`);
+    };
+
     editNote = async (id, notes) => {
         const _TransactionsInterface = get(TransactionsInterface);
         _TransactionsInterface.modal.transactionID = id;
