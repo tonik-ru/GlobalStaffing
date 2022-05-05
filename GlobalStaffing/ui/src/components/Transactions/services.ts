@@ -185,18 +185,28 @@ export class Transactions {
     };
 
     saveTransaction = async () => {
+        this.closeModal();
         fullPageLoader();
         const _TransactionsInterface = get(TransactionsInterface);
+        const {transactionID, notes} = _TransactionsInterface.modal;
         const response = await fetch.POSTJSONSILENT('SaveTransaction', 
             { 
-                ID: _TransactionsInterface.modal.transactionID, 
-                Note: _TransactionsInterface.modal.notes, 
+                ID: transactionID, 
+                Note: notes, 
                 ChangeNote: true 
             }
         );
         if (response.ok) {
             modal.modalType = 'Success';
             modal.modalTitle = 'Successfully saved!';
+            _TransactionsInterface.response.debit.transactions.forEach(item => {
+                if (item.ID === transactionID) {
+                    item.notes = notes;
+                }
+            });
+            updateStore.store = TransactionsInterface;
+            updateStore.value = _TransactionsInterface;
+            updateStore.update();
         } else {
             modal.modalType = 'Error';
             modal.modalTitle = 'Error occurred';
