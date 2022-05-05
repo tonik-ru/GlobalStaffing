@@ -13,7 +13,7 @@
     Public Property locations As List(Of String)
     Public Property brands As List(Of String)
     Public Property models As List(Of String)
-    Public Property client As List(Of Integer)
+    Public Property clients As List(Of Integer)
     Public Property assets As List(Of Integer)
     Public Property activeStatus As List(Of Integer)
     Public Property includeStats As Boolean
@@ -31,7 +31,7 @@
             If(locations Is Nothing, "", String.Join(",", locations.ToArray)) & "~" &
             If(brands Is Nothing, "", String.Join(",", brands.ToArray)) & "~" &
             If(models Is Nothing, "", String.Join(",", models.ToArray)) & "~" &
-            If(client Is Nothing, "", String.Join(",", client.ToArray)) & "~" &
+            If(clients Is Nothing, "", String.Join(",", clients.ToArray)) & "~" &
             If(assets Is Nothing, "", String.Join(",", assets.ToArray)) & "~" &
             If(activeStatus Is Nothing, "", String.Join(",", activeStatus.ToArray)) & "~" &
             lockState & "~" &
@@ -44,7 +44,7 @@
         If x.searchPhrase <> searchPhrase Then
             Return False
         End If
-        If x.tagIDs Is Nothing AndAlso tagIDs IsNot Nothing OrElse x.tagIDs IsNot Nothing AndAlso tagIDs Is Nothing OrElse Join(x.tagIDs.Cast(Of String).ToArray, ",") <> Join(tagIDs.Cast(Of String).ToArray, "") Then
+        If x.tagIDs Is Nothing AndAlso tagIDs IsNot Nothing OrElse x.tagIDs IsNot Nothing AndAlso tagIDs Is Nothing OrElse String.Join(",", x.tagIDs.ToArray) <> String.Join(",", tagIDs.ToArray) Then
             Return False
         End If
         If x.logicalOperator <> logicalOperator Then
@@ -59,10 +59,10 @@
         If x.models Is Nothing AndAlso models IsNot Nothing OrElse x.models IsNot Nothing AndAlso models Is Nothing OrElse Join(x.models.ToArray, ",") <> Join(models.ToArray, "") Then
             Return False
         End If
-        If x.client Is Nothing AndAlso client IsNot Nothing OrElse x.client IsNot Nothing AndAlso client Is Nothing OrElse Join(x.client.Cast(Of String).ToArray, ",") <> Join(client.Cast(Of String).ToArray, "") Then
+        If x.clients Is Nothing AndAlso clients IsNot Nothing OrElse x.clients IsNot Nothing AndAlso clients Is Nothing OrElse String.Join(",", x.clients.ToArray) <> String.Join(",", clients.ToArray) Then
             Return False
         End If
-        If x.activeStatus Is Nothing AndAlso activeStatus IsNot Nothing OrElse x.activeStatus IsNot Nothing AndAlso activeStatus Is Nothing OrElse Join(x.activeStatus.Cast(Of String).ToArray, ",") <> Join(activeStatus.Cast(Of String).ToArray, "") Then
+        If x.activeStatus Is Nothing AndAlso activeStatus IsNot Nothing OrElse x.activeStatus IsNot Nothing AndAlso activeStatus Is Nothing OrElse String.Join(",", x.activeStatus.ToArray) <> String.Join(",", activeStatus.ToArray) Then
             Return False
         End If
         If x.lockState <> lockState Then
