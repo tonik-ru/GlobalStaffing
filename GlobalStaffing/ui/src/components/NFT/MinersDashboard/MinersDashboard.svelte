@@ -98,7 +98,7 @@
 			on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
 		<div class="d-flex ms-auto gap-1">
 			<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
-			<Button text="Edit Tags" kind={editTags ? 'primary' : 'default'} icon="tag" iconSize="sm" size="sm" onClick={() => (editTags = !editTags)} />
+			<Button text="Tags" kind={editTags ? 'primary' : 'default'} icon="tag" iconSize="sm" size="sm" onClick={() => (editTags = !editTags)} />
 			<Dropdown
 				className="wfc ms-3"
 				items={[
@@ -127,17 +127,50 @@
 			</div>
 			<div class="d-flex flex-row gap-2">
 				<div class="flex-1">
-					<Dropdown label="Brands" items={$MinersInterface.search.tags[1].Tags} search itemsConstructor="text:tag,value:id" />
+					<Dropdown
+						label="Brands"
+						createSelectedValueArray
+						bind:selectedValueArray={$MinersInterface.search.apiParameters.brands}
+						forceDefault={[{ tag: 'Any', id: -1 }]}
+						items={$MinersInterface.search.tags[1].Tags}
+						search
+						itemsConstructor="text:tag,value:id"
+						on:select={() => core.loadAssets()} />
+				</div>
+				<!-- <div class="flex-1">
+					<Dropdown
+						label="Models"
+						createSelectedValueArray
+						bind:selectedValueArray={$MinersInterface.search.apiParameters.models}
+						forceDefault={[{ tag: 'Any', id: -1 }]}
+						items={$MinersInterface.search.tags[2].Tags}
+						search
+						itemsConstructor="text:tag,value:id"
+						on:select={() => core.loadAssets()} />
 				</div>
 				<div class="flex-1">
-					<Dropdown label="Models" items={$MinersInterface.search.tags[2].Tags} search itemsConstructor="text:tag,value:id" />
+					<Dropdown
+						label="Locations"
+						createSelectedValueArray
+						bind:selectedValueArray={$MinersInterface.search.apiParameters.locations}
+						forceDefault={[{ tag: 'Any', id: -1 }]}
+						items={$MinersInterface.search.tags[3].Tags}
+						search
+						itemsConstructor="text:tag,value:id"
+						on:select={() => core.loadAssets()} />
 				</div>
 				<div class="flex-1">
-					<Dropdown label="Locations" items={$MinersInterface.search.tags[3].Tags} search itemsConstructor="text:tag,value:id" />
-				</div>
-				<div class="flex-1">
-					<Dropdown label="Clients" items={$MinersInterface.search.tags[4].Tags} search itemsConstructor="text:tag,value:id" />
-				</div>
+					<Dropdown
+						label="Clients"
+						createSelectedValueArray
+						bind:selectedValueArray={$MinersInterface.search.apiParameters.clients}
+						forceDefault={[{ tag: 'Any', id: -1 }]}
+						items={$MinersInterface.search.tags[4].Tags}
+						itemAddonSubText="tag2"
+						search
+						itemsConstructor="text:tag,value:id"
+						on:select={() => core.loadAssets()} />
+				</div> -->
 			</div>
 		</div>
 	{/if}
@@ -257,10 +290,13 @@
 										</div>
 									</div>
 								</div>
-								<div>
+								<div class="d-flex flex-row gap-1 mt-2">
 									<Button icon="edit-full" data-tip="Edit Worker" size="xs" onClick={() => core.editMiner(item)} />
-									<Button icon="tag" size="xs" data-tip="Edit Tags" onClick={() => core.editMinerTags(item)} />
-									<Tags bind:selectedTags={$Assets[index].tags} bind:availableTags={$MinersInterface.search.tags[0].Tags} tagsConstructor="text:tag" />
+									<Button icon="tag" size="xs" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
+									{#if $Assets[index].tags && $Assets[index].tags.length}
+										<span class="text-muted t-6 fs80 ms-3 align-self-center">Tags:</span>
+										<Tags bind:selectedTags={$Assets[index].tags} bind:availableTags={$MinersInterface.search.tags[0].Tags} tagsConstructor="text:tag" search={false} />
+									{/if}
 								</div>
 							</div>
 						</div>

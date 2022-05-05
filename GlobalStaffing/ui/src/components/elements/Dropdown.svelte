@@ -57,10 +57,13 @@
 	/* End element options */
 	export let selectedValue: string | number = undefined;
 	export let selectedValue2: string | number = undefined; // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
+	export let createSelectedValueArray = false;
+	export let selectedValueArray: Array<string | number> = undefined;
 	export let placeholder: string = '';
 	export let preselectItem: any = !placeholder ? 0 : false;
 
 	export let allowInitialRun = false; //
+	let interacted = false;
 
 	export let flags = undefined; // will render flag icons in dropdown
 	export let codes = undefined; // must pass code object with array of items
@@ -214,18 +217,12 @@
 	};
 
 	$: {
-		if (addressAutocomplete.addressInputID && ref) {
-			// ref.refreshValue = function () {
-			// 	selectedValue = ref.dataset.selected;
-			// };
-		}
 		if ((items.length == 0 && accounts.length > 0) || (items.length > 0 && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))) {
 			items = accounts;
 			itemTextKey = 'name';
 			itemValueKey = 'id';
 		}
 
-		//console.log("dd run");
 		let process = true;
 		let dispatchSelect = true;
 
@@ -233,14 +230,9 @@
 			process = false;
 		}
 
-		// if (!currentValue && !selectedValue && !selectedItem) {
-		//     process = false;
-		// }
-
 		// prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
 		if (currentValue && selectedValue == undefined && !selectedItem) {
 			selectedValue = currentValue;
-			// console.log("dd current value update");
 		}
 
 		/* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
@@ -254,12 +246,7 @@
 			process = true;
 		}
 
-		// if (label == 'To Account Type') {
-		// 	debugger;
-		// }
-
-		if (process) {
-			//console.log("dd run");
+		if (process && ref) {
 			if (selectedValue || selectedValue === 0 || selectedValue === '0') {
 				currentValue = selectedValue;
 			}
@@ -303,14 +290,11 @@
 					for (let i of items) {
 						newItemsObj.push({ text: i, value: i });
 					}
-					// console.log(newItemsObj);
 				}
 				items = newItemsObj;
 			}
 
 			processForceDefault();
-			if (items.length > 0) {
-			}
 
 			// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
 			if (preselectItem !== false && (selectedValue == undefined || selectedValue === '') && placeholder == '' && items.length > 0) {
@@ -398,12 +382,11 @@
 			}
 
 			/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
-			// if (id =="invoiceRecipient") {
-			//     debugger
-			// }
 			if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
 			if (!dispatchSelect && selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
 			if (selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
+
+			if (!allowInitialRun && !interacted) dispatchSelect = false;
 
 			if (
 				dispatchSelect &&
@@ -436,6 +419,15 @@
 					ref_i_selectedValue = selectedValue;
 				}
 			}
+
+			if (createSelectedValueArray && (selectedValue || selectedValue === 0 || selectedValue === '0')) {
+				if (typeof selectedValue == 'number' && selectedValue < 0) {
+					selectedValueArray = [];
+				} else {
+					selectedValueArray = [selectedValue];
+				}
+			}
+			console.log('dd updated');
 			/* Save previous items to compare if different to reset selected value */
 			prevItems = items;
 		}
@@ -445,17 +437,13 @@
 	let firstOpen = false;
 	//let searchBar;
 	$: if (open) {
+		interacted = true;
 		processForceDefault();
 
 		document.addEventListener('click', documentClick, true);
 		document.addEventListener('keydown', documentKeydown, true);
 
 		firstOpen = true;
-		if (search) {
-			setTimeout(() => {
-				//searchBar.focus({preventScroll: true});
-			}, 400);
-		}
 		if (body) {
 			body.classList.add('sheetOpen');
 		}
@@ -732,8 +720,8 @@
 
 				{#each items as item, i}
 					<span
-						class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center"
-						class:active={selectedItem == item}
+						class="gs_cm_item wfc minW100 d-flex {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row justify-content-start align-items-center'} "
+						class:active={selectedValue == item[itemValueKey]}
 						class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
 						value={item[itemValueKey]}
 						on:click={() => (selectedValue = item[itemValueKey])}
@@ -778,8 +766,8 @@
 						{/if}
 
 						<!-- ADDON -->
-						{#if itemAddonText && item[itemAddonText]}
-							<div class="BBdd_addon ms-auto text-end d-flex flex-column {addonParentClass}">
+						{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
+							<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
 								{#if item[itemAddonText]}
 									<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
 										{item[itemAddonText]}

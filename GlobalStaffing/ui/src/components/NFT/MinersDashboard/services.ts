@@ -45,7 +45,7 @@ const MinersMethods = {
             locations: [],
             brands: [],
             models: [],
-            client: [],
+            clients: [],
             activeStatus: [],
             sortColumn: 0,
             sortDecending: true,

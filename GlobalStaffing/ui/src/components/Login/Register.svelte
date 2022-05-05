@@ -3,6 +3,7 @@
 	import { Button, Link, Input, Dropdown, Checkbox, StepsBar, Phone, ModalHandler } from './../../services/elements';
 	import { createEventDispatcher } from 'svelte';
 	import { RegisterInterface, Register } from './services';
+	import { Regex } from '../../services/utilities/regex';
 
 	export let query: string = '';
 
@@ -56,7 +57,12 @@
 		import('../modals/Empty.svelte').then((res) => {
 			modalComponent = res.default;
 			modalProps['title'] = type == 1 ? _.GetLabel('Terms of Use') : _.GetLabel('Privacy Policy');
-			modalProps['text'] = type == 1 && $RegisterInterface.objects.registerObj.terms ? $RegisterInterface.objects.registerObj.terms : $RegisterInterface.objects.registerObj.privacy ? $RegisterInterface.objects.registerObj.privacy : '';
+			modalProps['text'] =
+				type == 1 && $RegisterInterface.objects.registerObj.terms
+					? $RegisterInterface.objects.registerObj.terms
+					: $RegisterInterface.objects.registerObj.privacy
+					? $RegisterInterface.objects.registerObj.privacy
+					: '';
 			modalProps['width'] = 1000;
 			modalOpen = true;
 			let newObj = { ...$RegisterInterface };
@@ -127,7 +133,7 @@
 				<Input className="w100 mb-3" size="lg" label={_.GetLabel('First Name')} required bind:value={core.fName} />
 				<Input className="w100 mb-3" size="lg" label={_.GetLabel('Last Name')} required bind:value={core.lName} />
 				<Phone className="w100 mb-3" size="lg" label={_.GetLabel('Mobile Phone')} required bind:phoneNumber={core.phoneN} bind:phoneCode={core.phoneC} bind:selectedValue={core.countryCode} />
-				<Input className="w100 mb-3" size="lg" label={_.GetLabel('Username')} required bind:value={core.userName} />
+				<Input className="w100 mb-3" size="lg" label={_.GetLabel('Username')} rejectPattern={Regex.Email()} required bind:value={core.userName} />
 				<Input className="w100 mb-3" size="lg" type="password" label={_.GetLabel('Password')} required bind:value={core.pass} />
 				<Input className="w100 mb-3" size="lg" type="password-confirm" label={_.GetLabel('pConfirmPass')} required bind:value={core.passConfirm} />
 			{/if}
@@ -138,13 +144,34 @@
 		<div id="reg_2" class="w100 flex-column  {$RegisterInterface.states.activeStep == 'security' ? 'd-flex' : 'd-none'}">
 			<p class="fs100 mb-4">Providing security questions and answers is required. You will need to enter them for high-risk system operations, like exporting wallet keys.</p>
 			{#if $RegisterInterface.states.registerForm && $RegisterInterface.objects.registerObj && $RegisterInterface.objects.registerObj.questions != undefined}
-				<Dropdown required label="Security Question 1" placeholder="Security Question 1" className="mb-2" items={$RegisterInterface.objects.registerObj.questions[1]} itemsConstructor="text:Value,value:ID" bind:selectedValue={core.q1} />
+				<Dropdown
+					required
+					label="Security Question 1"
+					placeholder="Security Question 1"
+					className="mb-2"
+					items={$RegisterInterface.objects.registerObj.questions[1]}
+					itemsConstructor="text:Value,value:ID"
+					bind:selectedValue={core.q1} />
 				<Input required label="Security Answer 1" size="xl" placeholder="Answer 1" className="mb-4 w100" bind:value={core.a1} />
 
-				<Dropdown required label="Security Question 2" placeholder="Security Question 2" className="mb-2" items={$RegisterInterface.objects.registerObj.questions[2]} itemsConstructor="text:Value,value:ID" bind:selectedValue={core.q2} />
+				<Dropdown
+					required
+					label="Security Question 2"
+					placeholder="Security Question 2"
+					className="mb-2"
+					items={$RegisterInterface.objects.registerObj.questions[2]}
+					itemsConstructor="text:Value,value:ID"
+					bind:selectedValue={core.q2} />
 				<Input required label="Security Answer 2" size="xl" placeholder="Answer 2" className="mb-4 w100" bind:value={core.a2} />
 
-				<Dropdown required label="Security Question 3" placeholder="Security Question 3" className="mb-2" items={$RegisterInterface.objects.registerObj.questions[3]} itemsConstructor="text:Value,value:ID" bind:selectedValue={core.q3} />
+				<Dropdown
+					required
+					label="Security Question 3"
+					placeholder="Security Question 3"
+					className="mb-2"
+					items={$RegisterInterface.objects.registerObj.questions[3]}
+					itemsConstructor="text:Value,value:ID"
+					bind:selectedValue={core.q3} />
 				<Input required label="Security Answer 3" size="xl" placeholder="Answer 3" className="mb-4 w100" bind:value={core.a3} />
 			{/if}
 
@@ -186,7 +213,12 @@
 {/if} -->
 
 {#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
-	<ModalHandler bind:open={$RegisterInterface.objects.modal.modalOpen} type={$RegisterInterface.objects.modal.modalType} data={$RegisterInterface.objects.error ? $RegisterInterface.objects.error : undefined} on:close={() => (trackDispatch ? dispatch(trackDispatch) : undefined)} {...$RegisterInterface.objects.modal.modalProps ? $RegisterInterface.objects.modal.modalProps : undefined} />
+	<ModalHandler
+		bind:open={$RegisterInterface.objects.modal.modalOpen}
+		type={$RegisterInterface.objects.modal.modalType}
+		data={$RegisterInterface.objects.error ? $RegisterInterface.objects.error : undefined}
+		on:close={() => (trackDispatch ? dispatch(trackDispatch) : undefined)}
+		{...$RegisterInterface.objects.modal.modalProps ? $RegisterInterface.objects.modal.modalProps : undefined} />
 {/if}
 
 <style>

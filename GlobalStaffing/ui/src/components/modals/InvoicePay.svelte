@@ -154,7 +154,7 @@
 
 			{#if $InvoicesInterface.objects.paymentMethod.coinCode}
 				<ToggleButton
-					label="Preffered Network"
+					label="Preferred Network"
 					items={networks}
 					className="mb-4"
 					itemsConstructor="text:networkName,value:network,sub:network"

@@ -10,9 +10,11 @@
 	import { scale } from 'svelte/transition';
 	import { createEventDispatcher, onMount } from 'svelte';
 
+	export let className = '';
 	export let availableTags = [];
 	export let selectedTags = [];
 	export let tagsConstructor = '';
+	export let search = true;
 
 	let itemTextKey = 'text';
 
@@ -64,7 +66,7 @@
 	};
 </script>
 
-<div class="bbTags p-r">
+<div class="bbTags p-r {className}">
 	<div class="d-flex flex-row flex-wrap gap-2 align-items-center">
 		<div class="d-flex flex-row flex-wrap gap-1">
 			{#if selectedTags.length > 0}
@@ -80,23 +82,25 @@
 				{/each}
 			{/if}
 		</div>
-		<div class="p-r d-flex justify-content-center align-items-center p-a bg-white ss" style="border-radius: 100px; width: 150px;">
-			<div class="p-r">
-				<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
-					<SvgIcon icon="search-find" className="svg-16 align-vt" />
+		{#if search}
+			<div class="p-r d-flex justify-content-center align-items-center p-a bg-white ss" style="border-radius: 100px; width: 150px;">
+				<div class="p-r">
+					<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
+						<SvgIcon icon="search-find" className="svg-16 align-vt" />
+					</div>
+					<Input
+						type="text"
+						size="md"
+						id="searchTags"
+						componentClass="pl40 br-100"
+						onKeyDown={() => console.log('here')}
+						placeholder="Search tags..."
+						autoComplete={availableTags}
+						acConstructor={tagsConstructor || ''}
+						on:select={handleTagSelect} />
 				</div>
-				<Input
-					type="text"
-					size="md"
-					id="searchTags"
-					componentClass="pl40 br-100"
-					onKeyDown={() => console.log('here')}
-					placeholder="Search tags..."
-					autoComplete={availableTags}
-					acConstructor={tagsConstructor || ''}
-					on:select={handleTagSelect} />
 			</div>
-		</div>
+		{/if}
 	</div>
 </div>
 
