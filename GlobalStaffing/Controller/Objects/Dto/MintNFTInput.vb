@@ -19,7 +19,20 @@ Public Class NFTOwner
     Public Property emailAddress As String
     Public Property customerID As Integer
     Public Property ownershipPercent As Integer
-    Public Property name As String
+    Public Property customerName As String
+    Public Property userName As String
+
+    Public Class compareByName
+        Implements IEqualityComparer(Of NFTOwner)
+
+        Public Function Equals(x As NFTOwner, y As NFTOwner) As Boolean Implements IEqualityComparer(Of NFTOwner).Equals
+            Return String.Compare(x.customerID & x.userName, x.customerID & y.userName, True) = 0
+        End Function
+
+        Public Function GetHashCode(obj As NFTOwner) As Integer Implements IEqualityComparer(Of NFTOwner).GetHashCode
+            Return (obj.customerID & obj.userName).ToLower.GetHashCode
+        End Function
+    End Class
 End Class
 Public Class NFTAsset
     Public Property SerialNumber As String

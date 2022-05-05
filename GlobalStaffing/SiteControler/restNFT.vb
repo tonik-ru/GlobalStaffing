@@ -635,25 +635,47 @@ Public Class restNFT
         End If
 
         Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
-
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
+        Dim owners = nfts.SelectMany(Function(x) x.owners).Distinct(New NFTOwner.compareByName).ToList
+
         If req.sortDecending = False Then
-            assets = assets.OrderBy(Function(x) x.CompareValue(req.sortColumn)).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
+            output.assets = assets.OrderBy(Function(x) x.CompareValue(req.sortColumn)).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
         Else
-            assets = assets.OrderByDescending(Function(x) x.CompareValue(req.sortColumn)).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
+            output.assets = assets.OrderByDescending(Function(x) x.CompareValue(req.sortColumn)).Skip(req.itemPerPage * (req.pageNumber - 1)).Take(req.itemPerPage).ToList
         End If
-        Dim nftIDs = assets.Select(Function(x) x.nftID).Distinct.ToList
 
-        output.assets = assets
+
+        Dim nftIDs = output.assets.Select(Function(x) x.nftID).Distinct.ToList
         output.nfts = nfts.Where(Function(x) nftIDs.Contains(x.id)).ToList
-
         output.nfts.ForEach(Function(x)
                                 x.assets.Clear()
                                 Return Nothing
                             End Function)
 
 
-        output.totalPages = Math.Ceiling(CDec(assets.Count) / CDec(req.itemPerPage))
+        output.searchTags = New List(Of AccountNFTAssetTagCategory)
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Brands",
+                                            .Tags = assets.Distinct(New AccountNFTAsset.compareByBrand).
+                                                            Select(Function(x) New AccountNFTAssetTag() With {.id = x.brand, .tag = x.brand}).ToList}
+                      )
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Models",
+                                            .Tags = assets.Distinct(New AccountNFTAsset.compareByName).
+                                                            Select(Function(x) New AccountNFTAssetTag() With {.id = x.name, .tag = x.name}).ToList}
+                      )
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Locations",
+                                            .Tags = nfts.Select(Function(x) x.location).
+                                                            Distinct.
+                                                            Select(Function(x) New AccountNFTAssetTag() With {.id = x, .tag = x}).ToList}
+                      )
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {
+                                            .Name = "Clients",
+                                            .Tags = owners.Select(Function(x) New AccountNFTAssetTag() With {.id = x.customerID, .tag = x.userName, .tag2 = x.customerName}).ToList}
+                      )
+
+        output.totalPages = Math.Ceiling(CDec(output.assets.Count) / CDec(req.itemPerPage))
         output.currentPage = req.pageNumber
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

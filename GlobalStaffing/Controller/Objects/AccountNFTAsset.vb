@@ -59,5 +59,28 @@
         Interruption = 3
         Inactive = 4
     End Enum
+
+    Public Class compareByBrand
+        Implements IEqualityComparer(Of AccountNFTAsset)
+
+        Public Function Equals(x As AccountNFTAsset, y As AccountNFTAsset) As Boolean Implements IEqualityComparer(Of AccountNFTAsset).Equals
+            Return String.Compare(x.brand, y.brand, True) = 0
+        End Function
+
+        Public Function GetHashCode(obj As AccountNFTAsset) As Integer Implements IEqualityComparer(Of AccountNFTAsset).GetHashCode
+            Return obj.brand.ToLower.GetHashCode
+        End Function
+    End Class
+    Public Class compareByName
+        Implements IEqualityComparer(Of AccountNFTAsset)
+
+        Public Function Equals(x As AccountNFTAsset, y As AccountNFTAsset) As Boolean Implements IEqualityComparer(Of AccountNFTAsset).Equals
+            Return String.Compare(x.name, y.name, True) = 0
+        End Function
+
+        Public Function GetHashCode(obj As AccountNFTAsset) As Integer Implements IEqualityComparer(Of AccountNFTAsset).GetHashCode
+            Return obj.name.ToLower.GetHashCode
+        End Function
+    End Class
 End Class
 
