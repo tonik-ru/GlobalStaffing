@@ -2,13 +2,10 @@ import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore } from '../../services/utilities/stores';
-import { FormatString, round } from '../../services/utilities/format';
-import Storage from '../../services/utilities/storage';
-import { accounts } from '../../services/utilities/stores';
+import { round } from '../../services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
 
-const storage = new Storage();
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
 const modal = new ModalCreate;
@@ -143,11 +140,11 @@ export class Transactions {
                         }
                     });
                 }
-                _TransactionsInterface.response.debit.pendingRefund = Math.round(pendingRefund * 100) / 100;
+                _TransactionsInterface.response.debit.pendingRefund = round(pendingRefund, 2);
                 _TransactionsInterface.response.debit.transactions = transactions;
                 _TransactionsInterface.response.debit.totalTransactions = totalTransactions;
-                _TransactionsInterface.response.debit.totalCredits = Math.round(totalCredits * 100) / 100;
-                _TransactionsInterface.response.debit.totalDebits = Math.round(totalDebits * 100) / 100;
+                _TransactionsInterface.response.debit.totalCredits = round(totalCredits, 2);
+                _TransactionsInterface.response.debit.totalDebits = round(totalDebits, 2);
                 document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
             }
             updateStore.store = TransactionsInterface;
@@ -160,7 +157,6 @@ export class Transactions {
     };
 
     download = type => {
-        console.log('test-1');
         const {cboType, txtFromDate, txtToDate, txtID, cboProfile, cboStatus, cboInvoice, walletAddress} = get(TransactionsInterface).ui;
         window.open('/Transactions?action=download&type=' + encodeURI(type)
             + '&cboType=' + encodeURI(cboType)

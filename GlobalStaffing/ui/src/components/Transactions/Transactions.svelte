@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { Input, Button, Context, Table, ModalHandler } from '../../services/elements';
+	import { FormatString } from '../../services/utilities/format';
 	import _ from '../../services/utilities/languages';
 	import { accounts } from '../../services/utilities/stores';
 	import { getAccounts } from '../Dashboard/services';
@@ -271,7 +272,7 @@
 								{:else}
 									{#each $TransactionsInterface.response.debit.transactions as item}
 										<tr class="gridRow">
-											<td>{item.createDate}</td>
+											<td>{FormatString.Date(item.createDate)}</td>
 											<td>
 												{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
 													{@html `${item.type}<br/>( ${item.toWalletBB.slice(-4)} )`}
