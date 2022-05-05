@@ -654,15 +654,8 @@ Public Class restNFT
 
 
         output.searchTags = New List(Of AccountNFTAssetTagCategory)
-        If req.brands?.Count > 0 Then
-            output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Brands"))
-        Else
-            output.searchTags.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Brands",
-                                            .Tags = assets.Distinct(New AccountNFTAsset.compareByBrand).
-                                                            Select(Function(x) New AccountNFTAssetTag() With {.id = x.brand, .tag = x.brand}).ToList}
-                      )
-        End If
+        output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Brands"))
+        output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Locations"))
         If req.models?.Count > 0 Then
             If req.brands?.Count > 0 Then
                 Dim c = New AccountNFTAssetTagCategory With {.Name = "Models"}
@@ -678,18 +671,14 @@ Public Class restNFT
                                                             Select(Function(x) New AccountNFTAssetTag() With {.id = x.name, .tag = x.name}).ToList}
                       )
         End If
-        If req.locations?.Count > 0 Then
-            output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Locations"))
-        Else
-            output.searchTags.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Locations",
-                                            .Tags = nfts.Select(Function(x) x.location).
-                                                            Distinct.
-                                                            Select(Function(x) New AccountNFTAssetTag() With {.id = x, .tag = x}).ToList}
-                      )
-        End If
         If req.clients?.Count > 0 Then
-            output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Clients"))
+            If req.locations?.Count > 0 Then
+                Dim c = New AccountNFTAssetTagCategory With {.Name = "Clients"}
+                c.Tags = SessionBasket.NFTTags.Find(Function(x) x.Name = "Clients").Tags.Where(Function(x) req.brands.Contains(x.parent)).ToList
+                output.searchTags.Add(c)
+            Else
+                output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Clients"))
+            End If
         Else
             output.searchTags.Add(New AccountNFTAssetTagCategory With {
                                             .Name = "Clients",
