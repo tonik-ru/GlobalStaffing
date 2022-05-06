@@ -117,30 +117,32 @@
 	{#if filters}
 		<hr class="mt-4 mb-2" />
 		<div class="d-flex gap-3 mb-5 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
-			<div>
-				<div class="d-flex flex-row justify-content-between align-items-center mb-2">
-					<Label text="User Tags" className="m0 p0" />
-					<div class="d-flex flex-row gap-2 align-items-center">
-						<span class="fs80 t-6 text-muted">Tags Operator</span>
-						<Dropdown
-							size="xs"
-							className="wa minW15"
-							items={[
-								{ text: 'AND', value: 1 },
-								{ text: 'OR', value: 2 },
-								{ text: 'NOT', value: 3 },
-							]}
-							bind:selectedValue={$MinersInterface.search.apiParameters.logicalOperator} />
+			{#if $MinersInterface.search.userTags[0].Tags.length}
+				<div>
+					<div class="d-flex flex-row justify-content-between align-items-center mb-2">
+						<Label text="User Tags" className="m0 p0" />
+						<div class="d-flex flex-row gap-2 align-items-center">
+							<span class="fs80 t-6 text-muted">Tags Operator</span>
+							<Dropdown
+								size="xs"
+								className="wa minW15"
+								items={[
+									{ text: 'AND', value: 1 },
+									{ text: 'OR', value: 2 },
+									{ text: 'NOT', value: 3 },
+								]}
+								bind:selectedValue={$MinersInterface.search.apiParameters.logicalOperator} />
+						</div>
+					</div>
+					<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
+						{#each $MinersInterface.search.userTags[0].Tags as tag}
+							<Checkbox pill size="sm" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
+								{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
+							</Checkbox>
+						{/each}
 					</div>
 				</div>
-				<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
-					{#each $MinersInterface.search.userTags[0].Tags as tag}
-						<Checkbox pill size="sm" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
-							{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
-						</Checkbox>
-					{/each}
-				</div>
-			</div>
+			{/if}
 			<div class="d-flex flex-row gap-2">
 				<div class="flex-1">
 					<Dropdown
@@ -244,13 +246,13 @@
 						{/each}
 					</div>
 					<div class="g-c align-vm fs90 text-center nowrap">
-						<div class="d-flex">
+						<div class="d-flex gap-1 align-items-center">
 							{#each item.tags as tag, i}
 								{#if tag.icon}
 									<span>{tag.icon}</span>
 								{/if}
 								{#if tag.color}
-									<span class="db br-100" style="width:18px; height:18px; background:${tag.color}" />
+									<span class="db br-100" style="width:10px; height:10px; background:{tag.color}" />
 								{/if}
 							{/each}
 						</div>
