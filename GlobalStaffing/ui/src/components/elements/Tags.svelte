@@ -6,25 +6,33 @@
        
 -->
 <script lang="ts">
-	import { SvgIcon, Input } from '../../services/elements';
+	import { SvgIcon, Input, Label } from '../../services/elements';
 	import { scale } from 'svelte/transition';
 	import { createEventDispatcher, onMount } from 'svelte';
+	import clone from 'just-clone';
 
 	export let className = '';
 	export let availableTags = [];
 	export let selectedTags = [];
 	export let tagsConstructor = '';
 	export let search = true;
+	export let remove = true;
+	export let assign = true;
 
 	let itemTextKey = 'text';
+	let itemValueKey = 'value';
+	let itemColorKey = 'color';
+	let itemIconKey = 'icon';
 
 	const dispatch = createEventDispatcher();
+
+	let _availableTags = [];
 
 	onMount(() => {
 		init();
 	});
 
-	const init = () => {
+	const handleConstructor = () => {
 		if (tagsConstructor != '') {
 			let icArr = tagsConstructor.split(',');
 			for (let c of icArr) {
@@ -33,71 +41,142 @@
 				switch (c) {
 					case 'text':
 						itemTextKey = cRepl;
-						if (availableTags.length > 0 && availableTags[0][itemTextKey] == undefined) {
+						if (_availableTags.length > 0 && _availableTags[0][itemTextKey] == undefined) {
 							itemTextKey = 'text';
 						}
 						break;
-					// case 'value':
-					// 	itemValueKey = cRepl;
-					// 	if (items.length > 0 && items[0][itemValueKey] == undefined) {
-					// 		itemValueKey = 'value';
-					// 	}
-					// 	break;
+					case 'value':
+						itemValueKey = cRepl;
+						if (_availableTags.length > 0 && _availableTags[0][itemValueKey] == undefined) {
+							itemValueKey = 'value';
+						}
+						break;
+					case 'color':
+						itemColorKey = cRepl;
+						if (_availableTags.length > 0 && _availableTags[0][itemColorKey] == undefined) {
+							itemColorKey = 'color';
+						}
+						break;
+					case 'icon':
+						itemIconKey = cRepl;
+						if (_availableTags.length > 0 && _availableTags[0][itemIconKey] == undefined) {
+							itemIconKey = 'icon';
+						}
+						break;
 				}
 			}
 		}
 	};
 
-	const handleTagSelect = (node) => {
-		if (!node) return;
-		let selectedTag = node.detail.selectedValue;
-		if (selectedTags.filter((t) => t === selectedTag).length > 0) return;
-		selectedTags.push(selectedTag);
+	const init = () => {
+		_availableTags = clone(availableTags);
+		handleConstructor();
+	};
+
+	const handleTagSelect = (tag) => {
+		if (!tag) return;
+		if (selectedTags.filter((t) => t === tag).length > 0) return;
+		selectedTags.push(tag);
 		selectedTags = selectedTags; // updates prop
-		dispatch('select', { selectedTag });
+
+		let ai = _availableTags.findIndex((t) => t[itemValueKey] == tag[itemValueKey]);
+		if (ai > -1) {
+			_availableTags[ai]['_hidden'] = true;
+		} else {
+			delete _availableTags[ai]['_hidden'];
+		}
+		_availableTags = _availableTags;
+		dispatch('select', { tag });
 	};
 
 	const handleTagRemove = (tag) => {
+		if (!remove) return;
 		var index = selectedTags.indexOf(tag);
 		if (index !== -1) {
 			selectedTags.splice(index, 1);
 		}
+
+		let ai = _availableTags.findIndex((t) => t[itemValueKey] == tag[itemValueKey]);
+		if (ai > -1) {
+			delete _availableTags[ai]['_hidden'];
+		}
+
+		_availableTags = _availableTags;
 		selectedTags = selectedTags;
 	};
 </script>
 
 <div class="bbTags p-r {className}">
-	<div class="d-flex flex-row flex-wrap gap-2 align-items-center">
-		<div class="d-flex flex-row flex-wrap gap-1">
-			{#if selectedTags.length > 0}
-				{#each selectedTags as tag}
-					<span class="btn btn-default round btn-xxxs p1 fs90" on:click={() => handleTagRemove(tag)}>
-						{#if tagsConstructor}
-							{tag[itemTextKey]}
-						{:else}
-							{tag}
-						{/if}
-						<SvgIcon icon="close" size={6} className="ml-1 svg-10" />
-					</span>
-				{/each}
+	<div class="d-flex flex-column gap-2">
+		<div class="d-flex flex-column gap-1">
+			{#if assign}
+				<Label text="Selected Tags" />
 			{/if}
+			<div class="d-flex flex-row flex-wrap gap-1">
+				{#if selectedTags.length > 0}
+					{#each selectedTags as tag}
+						<span
+							class="btn btn-default round btn-xxxs p1 fs90"
+							style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}` : ''}
+							on:click={() => handleTagRemove(tag)}>
+							{#if tagsConstructor}
+								{#if tag[itemIconKey]}
+									{tag[itemIconKey]}
+								{/if}
+								{tag[itemTextKey]}
+							{:else}
+								{tag}
+							{/if}
+							{#if remove}
+								<SvgIcon icon="close" size={6} className="ml-1 svg-10" />
+							{/if}
+						</span>
+					{/each}
+				{/if}
+			</div>
 		</div>
-		{#if search}
-			<div class="p-r d-flex justify-content-center align-items-center p-a bg-white ss" style="border-radius: 100px; width: 150px;">
-				<div class="p-r">
-					<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
-						<SvgIcon icon="search-find" className="svg-16 align-vt" />
+
+		{#if assign && _availableTags.length}
+			<div class="d-flex flex-column gap-1 mt-4">
+				<Label text="Available Tags" />
+				<!-- {#if search}
+					<div class="p-r d-flex justify-content-center align-items-center p-a bg-white ss" style="border-radius: 100px; width: 150px;">
+						<div class="p-r">
+							<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
+								<SvgIcon icon="search-find" className="svg-16 align-vt" />
+							</div>
+							<Input
+								type="text"
+								size="md"
+								id="searchTags"
+								componentClass="pl40 br-100"
+								onKeyDown={() => console.log('here')}
+								placeholder="Search tags..."
+								autoComplete={availableTags}
+								acConstructor={tagsConstructor || ''}
+								on:select={handleTagSelect} />
+						</div>
 					</div>
-					<Input
-						type="text"
-						size="md"
-						id="searchTags"
-						componentClass="pl40 br-100"
-						onKeyDown={() => console.log('here')}
-						placeholder="Search tags..."
-						autoComplete={availableTags}
-						acConstructor={tagsConstructor || ''}
-						on:select={handleTagSelect} />
+				{/if} -->
+
+				<div class="d-flex flex-row flex-wrap gap-1">
+					{#each _availableTags as tag}
+						{#if !tag._hidden}
+							<span
+								class="btn btn-default round btn-xxxs p1 fs90"
+								style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}` : ''}
+								on:click={() => handleTagSelect(tag)}>
+								{#if tagsConstructor}
+									{#if tag[itemIconKey]}
+										{tag[itemIconKey]}
+									{/if}
+									{tag[itemTextKey]}
+								{:else}
+									{tag}
+								{/if}
+							</span>
+						{/if}
+					{/each}
 				</div>
 			</div>
 		{/if}

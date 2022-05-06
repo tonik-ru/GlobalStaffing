@@ -114,9 +114,24 @@
 	</div>
 
 	{#if filters}
-		<div class="d-flex gap-3 mb-4 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
+		<hr class="mt-4 mb-2" />
+		<div class="d-flex gap-3 mb-5 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
 			<div>
-				<Label text="User Tags" />
+				<div class="d-flex flex-row justify-content-between align-items-end mb-2">
+					<Label text="User Tags" className="m0 pb-1" />
+					<div class="d-flex flex-row gap-2 align-items-center">
+						<span class="fs80 t-6 text-muted">Tags Operator</span>
+						<Dropdown
+							size="xs"
+							className="wa minW15"
+							items={[
+								{ text: 'AND', value: 1 },
+								{ text: 'OR', value: 2 },
+								{ text: 'NOT', value: 3 },
+							]}
+							bind:selectedValue={$MinersInterface.search.apiParameters.logicalOperator} />
+					</div>
+				</div>
 				<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
 					{#each $MinersInterface.search.userTags[0].Tags as tag}
 						<Checkbox pill size="sm" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
@@ -259,12 +274,16 @@
 					<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
 						<div class="" style="max-width:0px; overflow:visible;">
 							<div class="g-r-active-temp-content px-5 py-2 bg-white">
+								<div class="d-flex flex-row gap-1 mb-2">
+									<Button icon="edit-full" data-tip="Edit Worker" size="xs" onClick={() => core.editMiner(item)} />
+									<Button icon="tag" size="xs" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
+								</div>
 								<div class="d-flex flex-row gap-5 fs90">
 									<div class="d-flex flex-column">
 										<Label text="Ownership" className="fs70 mb-2" />
 										{#each item.owners as owner}
 											<span class="lh-1 mb-1">
-												{owner.name} ({owner.ownershipPercent}%)
+												{owner.customerName} ({owner.ownershipPercent}%)
 											</span>
 										{/each}
 									</div>
@@ -291,11 +310,15 @@
 									</div>
 								</div>
 								<div class="d-flex flex-row gap-1 mt-2">
-									<Button icon="edit-full" data-tip="Edit Worker" size="xs" onClick={() => core.editMiner(item)} />
-									<Button icon="tag" size="xs" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 									{#if $Assets[index].tags && $Assets[index].tags.length}
-										<span class="text-muted t-6 fs80 ms-3 align-self-center">Tags:</span>
-										<Tags bind:selectedTags={$Assets[index].tags} bind:availableTags={$MinersInterface.search.userTags[0].Tags} tagsConstructor="text:tag" search={false} />
+										<span class="text-muted t-6 fs80 align-self-center">Tags:</span>
+										<Tags
+											bind:selectedTags={$Assets[index].tags}
+											bind:availableTags={$MinersInterface.search.userTags[0].Tags}
+											tagsConstructor="text:tag,value:id,color:color,icon:icon"
+											search={false}
+											remove={false}
+											assign={false} />
 									{/if}
 								</div>
 							</div>
@@ -338,11 +361,14 @@
 {/if}
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.editTags && $MinersInterface.miners.edit.data}
-	<Modal bind:open={$MinersInterface.miners.edit.editTags} title="Edit Worker Tags" on:submit={() => core.saveMiner()} on:close={() => core.loadAssets()}>
+	<Modal bind:open={$MinersInterface.miners.edit.editTags} title="Edit Worker Tags" width={800} on:submit={() => core.assignTags()} on:close={() => core.loadAssets()}>
 		<div class="row g-3">
 			<div class="col-12">
-				<Label text="Tags:" />
-				<Tags bind:selectedTags={$MinersInterface.miners.edit.data.tags} bind:availableTags={$MinersInterface.search.userTags[0].Tags} tagsConstructor="text:tag" />
+				<Tags
+					bind:selectedTags={$MinersInterface.miners.edit.data.tags}
+					bind:availableTags={$MinersInterface.search.userTags[0].Tags}
+					tagsConstructor="text:tag,value:id,color:color,icon:icon"
+					search={false} />
 			</div>
 		</div>
 	</Modal>

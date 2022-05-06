@@ -147,15 +147,16 @@ export class Miners {
         const _MinersInterface = get(MinersInterface);
 
         let images = _MinersInterface.miners.edit.newImages;
-        let imagesData = []
+        let imagesData = undefined
         if (images && images.length > 0) {
+            imagesData = [];
             for (let i of images) {
                 let img = i.blob.split(",")[1];
                 imagesData.push(encodeURIComponent(img))
             }
         }
 
-        const response = await fetch.POSTJSON("saveNFTAsset", { assets: [{ ..._MinersInterface.miners.edit.data, imagesData:imagesData, status: 3 }] });
+        const response = await fetch.POSTJSON("saveNFTAsset", { assets: [{ ..._MinersInterface.miners.edit.data, imagesData, status: 3 }] });
         if (response.ok) {
              let minerEdit = {
                 edit: false,
@@ -173,20 +174,28 @@ export class Miners {
             modal.create();
 
         }
-        
     }
 
-    // openTags = async () => {
-    //     const _MinersInterface = get(MinersInterface);
-    //     _MinersInterface.miners.newTags = [..._MinersInterface.miners.tags] ;
-    //     _MinersInterface.ui.editTags = true;
-    //     multiUpdateStore.store = MinersInterface;
-    //     multiUpdateStore.set = [
-    //         {object: "miners", value: _MinersInterface.miners},
-    //         {object: "ui", value: _MinersInterface.ui}
-    //     ];
-    //     multiUpdateStore.update();
-    // }
+    assignTags = async() => {
+        const _MinersInterface = get(MinersInterface);
+        const response = await fetch.POSTJSON("saveNFTAsset", { assets: [{ ..._MinersInterface.miners.edit.data, status: 3 }] });
+        if (response.ok) {
+             let minerEdit = {
+                edit: false,
+                data: undefined
+            }
+            multiUpdateStore.store = MinersInterface;
+            multiUpdateStore.set = [
+                {object: "miners", key:"edit", value: minerEdit}
+            ];
+            multiUpdateStore.update();
+            modal.modalType = "success"
+            modal.modalTitle = "Tags Assigned"
+            modal.modalOpen = true
+            modal.create();
+
+        }
+    }
 
     loadUserTags = async () => {
 

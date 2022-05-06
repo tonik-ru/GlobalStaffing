@@ -355,7 +355,7 @@ export class Transactions {
 					tObject.pending.push(transaction);
 				}
 			}
-			tObject.transactionsExist = transactions.length > 0 ? true : false;
+			tObject.transactionsExist = transactions.transactions.length > 0 ? true : false;
 			tObject.processed = true;
 			return tObject;
 			// parsedData = true;

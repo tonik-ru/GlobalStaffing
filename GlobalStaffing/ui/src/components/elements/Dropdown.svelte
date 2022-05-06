@@ -253,10 +253,20 @@
 
 		// ITEMS WHERE DYNAMICALLY UPDATED AND DROPDOWN NEEDS RESET IF SELECTED VALUE DOESN'T MATCH NEW ITEMS ANYMORE
 		let unprocessedPrevItemsLength = 0;
+		let ddReset = false;
 		if (prevItems.length) unprocessedPrevItemsLength = prevItems.length - forceDefault.length;
-		if (!process && !interacted && selectedValue != undefined && items.length && items.length != unprocessedPrevItemsLength && items.filter((i) => i[itemValueKey] == selectedValue).length == 0) {
+		if (
+			!process &&
+			!interacted &&
+			selectedValue != undefined &&
+			items.length &&
+			items.length != unprocessedPrevItemsLength &&
+			items.filter((i) => i[itemValueKey] == selectedValue).length == 0 &&
+			forceDefault.filter((i) => i[itemValueKey] == selectedValue).length == 0
+		) {
 			selectedValue = undefined;
 			process = true;
+			ddReset = true;
 		}
 
 		if (process && ref) {
@@ -405,6 +415,8 @@
 
 			if (!allowInitialRun && !interacted) dispatchSelect = false;
 
+			if (ddReset) dispatchSelect = true;
+
 			if (
 				dispatchSelect &&
 				((selectedValue != undefined && selectedValue != '-1' && selectedValue !== '') || (currentValue != undefined && currentValue != '-1' && currentValue !== '') || selectedItem)
@@ -412,6 +424,7 @@
 				clearTimeout(dispatchTmr);
 				dispatchTmr = setTimeout(() => {
 					// CONFIRM A SELECTION
+					console.log(id + ' select ran');
 					dispatch('select');
 
 					// reinit google places logic
