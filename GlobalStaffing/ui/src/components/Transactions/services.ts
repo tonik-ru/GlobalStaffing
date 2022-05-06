@@ -30,26 +30,30 @@ const TransactionsMethods = {
     data: {
         hasAid: false,
         profiles: [],
-    },
-    modal: {
-        notes: '',
-        transactionID: '',
-        open: false
-    },
-    response: {
         scheduled: {
-            transactions: []
+            transactions: [],
+            totalTransactions: 0,
+            totalMoney: 0,
         },
         debit: {
             transactions: [],
             pendingRefund: 0,
             totalTransactions: 0,
             totalCredits: 0,
-            totalDebits: 0
+            totalDebits: 0,
         }
-    }
+    },
+    modal: {
+        notes: '',
+        transactionID: '',
+        open: false
+    },
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
+
+const formatDate = date => {
+    return date.getMonth() + 1 + '/' + date.getDate() + '/' + date.getFullYear();
+}
 
 export class Transactions {
     initData = () => {
@@ -77,8 +81,10 @@ export class Transactions {
         const today = new Date();
         const date = new Date();
         date.setDate(date.getDate() - 30);
-        _TransactionsInterface.ui.txtFromDate = date.getMonth() + 1 + '/' + date.getDate() + '/' + date.getFullYear();
-        _TransactionsInterface.ui.txtToDate = today.getMonth() + 1 + '/' + today.getDate() + '/' + today.getFullYear();
+        _TransactionsInterface.ui.txtFromDate = formatDate(date);
+        _TransactionsInterface.ui.txtScheduleFromDate = formatDate(date);
+        _TransactionsInterface.ui.txtToDate = formatDate(today);
+        _TransactionsInterface.ui.txtScheduleToDate = formatDate(today);
     
         updateStore.store = TransactionsInterface;
         updateStore.value = _TransactionsInterface;
@@ -128,6 +134,17 @@ export class Transactions {
             const pendingRefund = data && data.pendingRefund || 0;
             const transactions = data && data.transactions || [];
             if (type == 1) {
+                let totalTransactions = 0, totalMoney = 0;
+                if (transactions && transactions.length > 0) {
+                    transactions.forEach(item => {
+                        if (item.confirmStatus === 2) {
+                            totalTransactions ++;
+                            totalMoney += Number(item.amount || 0);
+                        }
+                        const found = _TransactionsInterface.data.profiles.find(profile => profile.id === item.destinationProfileID);
+                        item.profile = found;
+                    });
+                }
                 document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 2) {
                 let totalTransactions = 0, totalCredits = 0, totalDebits = 0;
@@ -135,16 +152,16 @@ export class Transactions {
                     transactions.forEach(item => {
                         if (item.confirmStatus === 2) {
                             totalTransactions ++;
-                            totalCredits += Number(item.toAmountFiat || 0)
-                            totalDebits += Number(item.fromAmountFiat || 0)
+                            totalCredits += Number(item.toAmountFiat || 0);
+                            totalDebits += Number(item.fromAmountFiat || 0);
                         }
                     });
                 }
-                _TransactionsInterface.response.debit.pendingRefund = round(pendingRefund, 2);
-                _TransactionsInterface.response.debit.transactions = transactions;
-                _TransactionsInterface.response.debit.totalTransactions = totalTransactions;
-                _TransactionsInterface.response.debit.totalCredits = round(totalCredits, 2);
-                _TransactionsInterface.response.debit.totalDebits = round(totalDebits, 2);
+                _TransactionsInterface.data.debit.pendingRefund = round(pendingRefund, 2);
+                _TransactionsInterface.data.debit.transactions = transactions;
+                _TransactionsInterface.data.debit.totalTransactions = totalTransactions;
+                _TransactionsInterface.data.debit.totalCredits = round(totalCredits, 2);
+                _TransactionsInterface.data.debit.totalDebits = round(totalDebits, 2);
                 document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
             }
             updateStore.store = TransactionsInterface;
@@ -170,7 +187,7 @@ export class Transactions {
         );
     };
 
-    transSwitchAcc = address => {
+    switchAccount = address => {
         window.history.pushState(null, null, `?w=${address}`);
     };
 
@@ -199,7 +216,7 @@ export class Transactions {
         if (response.ok) {
             modal.modalType = 'Success';
             modal.modalTitle = 'Successfully saved!';
-            _TransactionsInterface.response.debit.transactions.forEach(item => {
+            _TransactionsInterface.data.debit.transactions.forEach(item => {
                 if (item.ID === transactionID) {
                     item.notes = notes;
                 }

@@ -8,6 +8,7 @@
 	import { getAccounts } from '../Dashboard/services';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Tabs from '../elements/Tabs.svelte';
+	import { itemsTotal } from '../Invoices/services';
 	import fullPageLoader from '../loaders/FullpageLoader';
 	import { Transactions, TransactionsInterface } from './services';
 
@@ -22,6 +23,28 @@
 			fullPageLoader(false);
 		}
 	});
+
+	const profileTypes = {
+		'1': 'Wallet / Wallet',
+		'2': 'Exchange / Wallet',
+		'3': 'Exmo / Wallet',
+		'4': 'Bitpay',
+		'5': 'Wallet / Withdraw',
+	};
+
+	const transactionStatus = {
+		'-1': 'AdminConfirmation',
+		'0': 'Unknown',
+		'1': 'Pending',
+		'2': 'Complete',
+		'3': 'Cancelled',
+		'4': 'Processing',
+		'5': 'ProcessingInt',
+		'6': 'Step6',
+		'7': 'Step7',
+		'8': 'SentToDestination',
+		'9': 'bbBurn',
+	};
 </script>
 
 {#if !isProduction}
@@ -36,52 +59,52 @@
 								items={$accounts.filter((account) => account.type === 1 || account.type === 2)}
 								itemsConstructor="text:name,value:address"
 								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
-								on:select={() => core.transSwitchAcc($TransactionsInterface.ui.walletAddress)} />
+								on:select={() => core.switchAccount($TransactionsInterface.ui.walletAddress)} />
 						</div>
-					</div>
-					<div class="switch_tabs w100">
-						{#if !$TransactionsInterface.data.hasAid}
-							<Tabs
-								sub
-								tabs={[
-									{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
-									{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
-								]}
-								bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
-						{:else}
-							<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
-						{/if}
+						<div class="switch_tabs w100">
+							{#if !$TransactionsInterface.data.hasAid}
+								<Tabs
+									sub
+									tabs={[
+										{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
+										{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
+									]}
+									bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
+							{:else}
+								<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
+							{/if}
+						</div>
 					</div>
 				</div>
 			</div>
-		</div>
-		<div class="container page_main clearfix">
-			<div class="switch_tabs_component">
-				<div class="switch_tabs_content">
-					<div id="sw_schedule" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Schedule' ? 'active' : ''}">
-						<div class="row tight scheduleBoxWrp">
-							<div class="col col-sm-4">
-								<div class="fg mb-3">
-									<Input
-										type="date"
-										id="txtScheduleFromDate"
-										size="lg"
-										label={_.GetLabel('From')}
-										autocomplete="off"
-										placeholder={_.GetLabel('pFromDate')}
-										bind:value={$TransactionsInterface.ui.txtScheduleFromDate} />
+			<div class="container page_main clearfix">
+				<div class="switch_tabs_component">
+					<div class="switch_tabs_content">
+						<div id="sw_schedule" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Schedule' ? 'active' : ''}">
+							<div class="row tight scheduleBoxWrp">
+								<div class="col col-sm-4">
+									<div class="fg mb-3">
+										<Input
+											type="date"
+											id="txtScheduleFromDate"
+											size="lg"
+											label={_.GetLabel('From')}
+											autocomplete="off"
+											placeholder={_.GetLabel('pFromDate')}
+											bind:value={$TransactionsInterface.ui.txtScheduleFromDate} />
+									</div>
 								</div>
-							</div>
-							<div class="col col-sm-4">
-								<div class="fg mb-3">
-									<Input
-										type="date"
-										id="txtScheduleToDate"
-										size="lg"
-										label={_.GetLabel('To')}
-										autocomplete="off"
-										placeholder={_.GetLabel('pToDate')}
-										bind:value={$TransactionsInterface.ui.txtScheduleToDate} />
+								<div class="col col-sm-4">
+									<div class="fg mb-3">
+										<Input
+											type="date"
+											id="txtScheduleToDate"
+											size="lg"
+											label={_.GetLabel('To')}
+											autocomplete="off"
+											placeholder={_.GetLabel('pToDate')}
+											bind:value={$TransactionsInterface.ui.txtScheduleToDate} />
+									</div>
 								</div>
 							</div>
 							<div class="col col-sm-4">
@@ -89,6 +112,7 @@
 									<Dropdown
 										label={_.GetLabel('Recipient')}
 										id="choScheduleProfile"
+										placeholder="< any >"
 										itemsConstructor="text:name,value:id"
 										items={$TransactionsInterface.data.profiles}
 										bind:selectedValue={$TransactionsInterface.ui.choScheduleProfile} />
@@ -101,131 +125,169 @@
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Transactions')}</span>
-										<span class="trans_res_value">~totalTransactions~</span>
+										<span class="trans_res_value">{$TransactionsInterface.data.scheduled.totalTransactions}</span>
 									</span>
 								</div>
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Total')}</span>
-										<span class="trans_res_value">~totalMoney~</span>
+										<span class="trans_res_value">${$TransactionsInterface.data.scheduled.totalMoney}</span>
 									</span>
 								</div>
 								<div class="trans_resLine right">
 									<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(1)} />
 								</div>
 							</div>
+							<Table tiny id="transactionsTable" mobileColumnsIndex="0,1,2,3">
+								<thead>
+									<tr>
+										<th>{_.GetLabel('Receipient')}</th>
+										<th>{_.GetLabel('Type')}</th>
+										<th>{_.GetLabel('Next Payment')}</th>
+										<th>{_.GetLabel('Amount')}</th>
+										<th>{_.GetLabel('Coin')}</th>
+										<th>{_.GetLabel('Last Payment')}</th>
+										<th class="action" />
+									</tr>
+								</thead>
+								<tbody>
+									{#if $TransactionsInterface.data.scheduled.transactions.length === 0}
+										<tr class="tbl_row_no_records"><td colspan="12">{_.GetLabel('No records were found')}</td></tr>
+									{:else}
+										{#each $TransactionsInterface.data.scheduled.transactions as item}
+											<tr class="gridRow">
+												<td>
+													{#if item.profile.description !== ''}
+														{@html `${item.profile.name}<br/><span class='muted smaller'>${item.profile.description.substring(0, 20)}</span>`}
+													{:else}
+														{item.profile.name}
+													{/if}
+												</td>
+												<td>{profileTypes[item.Type] || item.Type}</td>
+												<td>{item.nextTransaction}</td>
+												<td>{item.amount}</td>
+												<td>{item.coinCode}</td>
+												<td>{item.lastTransaction}</td>
+												<td class="action">
+													<Context items={[{ text: _.GetLabel('Remove'), onClick: () => {} }]} />
+												</td>
+											</tr>
+										{/each}
+									{/if}
+								</tbody>
+							</Table>
 						</div>
-					</div>
-					<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
-						<div class="row tight scheduleBoxWrp">
-							<div class="col col-sm-3">
-								<div class="fg mb-3">
-									<Dropdown
-										label={_.GetLabel('Type')}
-										id="cboType"
-										placeholder="< any >"
-										items={[
-											{ text: 'Unknown', value: '0' },
-											{ text: 'Incoming', value: '1' },
-											{ text: 'Service Fee', value: '2' },
-											{ text: 'Service Tax', value: '3' },
-											{ text: 'System Fee', value: '4' },
-											{ text: 'Vendor', value: '5' },
-											{ text: 'Taxable', value: '6' },
-											{ text: 'Non Taxable', value: '7' },
-											{ text: 'Refund', value: '8' },
-											{ text: 'Transfer', value: '9' },
-										]}
-										bind:selectedValue={$TransactionsInterface.ui.cboType} />
+						<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
+							<div class="row tight scheduleBoxWrp">
+								<div class="col col-sm-3">
+									<div class="fg mb-3">
+										<Dropdown
+											label={_.GetLabel('Type')}
+											id="cboType"
+											placeholder="< any >"
+											items={[
+												{ text: 'Unknown', value: '0' },
+												{ text: 'Incoming', value: '1' },
+												{ text: 'Service Fee', value: '2' },
+												{ text: 'Service Tax', value: '3' },
+												{ text: 'System Fee', value: '4' },
+												{ text: 'Vendor', value: '5' },
+												{ text: 'Taxable', value: '6' },
+												{ text: 'Non Taxable', value: '7' },
+												{ text: 'Refund', value: '8' },
+												{ text: 'Transfer', value: '9' },
+											]}
+											bind:selectedValue={$TransactionsInterface.ui.cboType} />
+									</div>
+								</div>
+								<div class="col col-sm-3">
+									<div class="fg mb-3">
+										<Input
+											type="date"
+											id="txtFromDate"
+											size="lg"
+											label={_.GetLabel('From')}
+											autocomplete="off"
+											placeholder={_.GetLabel('pFromDate')}
+											bind:value={$TransactionsInterface.ui.txtFromDate} />
+									</div>
+								</div>
+								<div class="col col-sm-3">
+									<div class="fg mb-3">
+										<Input
+											type="date"
+											id="txtToDate"
+											size="lg"
+											label={_.GetLabel('To')}
+											autocomplete="off"
+											placeholder={_.GetLabel('pToDate')}
+											bind:value={$TransactionsInterface.ui.txtToDate} />
+									</div>
+								</div>
+								<div class="col col-sm-3">
+									<div class="fg mb-3">
+										<Input
+											type="text"
+											id="txtID"
+											size="lg"
+											label={_.GetLabel('ID')}
+											autocomplete="off"
+											placeholder={_.GetLabel('pTranID')}
+											bind:value={$TransactionsInterface.ui.txtID} />
+									</div>
 								</div>
 							</div>
-							<div class="col col-sm-3">
-								<div class="fg mb-3">
-									<Input
-										type="date"
-										id="txtFromDate"
-										size="lg"
-										label={_.GetLabel('From')}
-										autocomplete="off"
-										placeholder={_.GetLabel('pFromDate')}
-										bind:value={$TransactionsInterface.ui.txtFromDate} />
+							<div class="row tight scheduleBoxWrp" id="trans_advtfilters1">
+								<div class="col col-sm-4">
+									<div class="fg mb-3">
+										<Dropdown
+											label={_.GetLabel('Vendor')}
+											id="cboProfile"
+											itemsConstructor="text:name,value:id"
+											placeholder="< any >"
+											items={$TransactionsInterface.data.profiles}
+											bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
+									</div>
 								</div>
-							</div>
-							<div class="col col-sm-3">
-								<div class="fg mb-3">
-									<Input
-										type="date"
-										id="txtToDate"
-										size="lg"
-										label={_.GetLabel('To')}
-										autocomplete="off"
-										placeholder={_.GetLabel('pToDate')}
-										bind:value={$TransactionsInterface.ui.txtToDate} />
+								<div class="col col-sm-4">
+									<div class="fg mb-3">
+										<Dropdown
+											label={_.GetLabel('Status')}
+											id="cboStatus"
+											placeholder="< any >"
+											items={[
+												{ text: 'waiting admin confirmation', value: '-1' },
+												{ text: 'unknown', value: '0' },
+												{ text: 'Pending', value: '1' },
+												{ text: 'Complete', value: '2' },
+												{ text: 'Cancelled', value: '3' },
+												{ text: 'Processing', value: '4' },
+												{ text: 'Processing Int', value: '5' },
+												{ text: 'Preparing Reserve', value: '6' },
+												{ text: 'Processing', value: '7' },
+												{ text: 'Almost Complete', value: '8' },
+												{ text: 'Cleanup', value: '9' },
+											]}
+											bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
+									</div>
 								</div>
-							</div>
-							<div class="col col-sm-3">
-								<div class="fg mb-3">
-									<Input
-										type="text"
-										id="txtID"
-										size="lg"
-										label={_.GetLabel('ID')}
-										autocomplete="off"
-										placeholder={_.GetLabel('pTranID')}
-										bind:value={$TransactionsInterface.ui.txtID} />
-								</div>
-							</div>
-						</div>
-						<div class="row tight scheduleBoxWrp" id="trans_advtfilters1">
-							<div class="col col-sm-4">
-								<div class="fg mb-3">
-									<Dropdown
-										label={_.GetLabel('Vendor')}
-										id="cboProfile"
-										itemsConstructor="text:name,value:id"
-										placeholder="< any >"
-										items={$TransactionsInterface.data.profiles}
-										bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
-								</div>
-							</div>
-							<div class="col col-sm-4">
-								<div class="fg mb-3">
-									<Dropdown
-										label={_.GetLabel('Status')}
-										id="cboStatus"
-										placeholder="< any >"
-										items={[
-											{ text: 'waiting admin confirmation', value: '-1' },
-											{ text: 'unknown', value: '0' },
-											{ text: 'Pending', value: '1' },
-											{ text: 'Complete', value: '2' },
-											{ text: 'Cancelled', value: '3' },
-											{ text: 'Processing', value: '4' },
-											{ text: 'Processing Int', value: '5' },
-											{ text: 'Preparing Reserve', value: '6' },
-											{ text: 'Processing', value: '7' },
-											{ text: 'Almost Complete', value: '8' },
-											{ text: 'Cleanup', value: '9' },
-										]}
-										bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
-								</div>
-							</div>
-							<div class="col col-sm-4">
-								<div class="fg mb-3">
-									<Dropdown
-										label={_.GetLabel('Invoice')}
-										id="cboInvoice"
-										placeholder="< any >"
-										items={[
-											{ text: 'Attached All', value: '1' },
-											{ text: 'Attached Internal', value: '2' },
-											{ text: 'Attached Public', value: '3' },
-											{ text: 'Attached Private', value: '4' },
-											{ text: 'Pending Internal', value: '5' },
-											{ text: 'Pending Public', value: '6' },
-											{ text: 'Pending Private', value: '7' },
-										]}
-										bind:selectedValue={$TransactionsInterface.ui.cboInvoice} />
+								<div class="col col-sm-4">
+									<div class="fg mb-3">
+										<Dropdown
+											label={_.GetLabel('Invoice')}
+											id="cboInvoice"
+											placeholder="< any >"
+											items={[
+												{ text: 'Attached All', value: '1' },
+												{ text: 'Attached Internal', value: '2' },
+												{ text: 'Attached Public', value: '3' },
+												{ text: 'Attached Private', value: '4' },
+												{ text: 'Pending Internal', value: '5' },
+												{ text: 'Pending Public', value: '6' },
+												{ text: 'Pending Private', value: '7' },
+											]}
+											bind:selectedValue={$TransactionsInterface.ui.cboInvoice} />
+									</div>
 								</div>
 							</div>
 						</div>
@@ -235,25 +297,25 @@
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Transactions')}</span>
-										<span class="trans_res_value">{$TransactionsInterface.response.debit.totalTransactions}</span>
+										<span class="trans_res_value">{$TransactionsInterface.data.debit.totalTransactions}</span>
 									</span>
 								</div>
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Credits')}</span>
-										<span class="trans_res_value">${$TransactionsInterface.response.debit.totalCredits}</span>
+										<span class="trans_res_value">${$TransactionsInterface.data.debit.totalCredits}</span>
 									</span>
 								</div>
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Debits')}</span>
-										<span class="trans_res_value">${$TransactionsInterface.response.debit.totalDebits}</span>
+										<span class="trans_res_value">${$TransactionsInterface.data.debit.totalDebits}</span>
 									</span>
 								</div>
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Pending Refund')}</span>
-										<span class="trans_res_value">${$TransactionsInterface.response.debit.pendingRefund}</span>
+										<span class="trans_res_value">${$TransactionsInterface.data.debit.pendingRefund}</span>
 									</span>
 								</div>
 								<div class="trans_resLine right">
@@ -278,10 +340,10 @@
 									</tr>
 								</thead>
 								<tbody>
-									{#if $TransactionsInterface.response.debit.transactions.length === 0}
+									{#if $TransactionsInterface.data.debit.transactions.length === 0}
 										<tr class="tbl_row_no_records"><td colspan="12">{_.GetLabel('No records were found')}</td></tr>
 									{:else}
-										{#each $TransactionsInterface.response.debit.transactions as item}
+										{#each $TransactionsInterface.data.debit.transactions as item}
 											<tr class="gridRow">
 												<td>{FormatString.Date(item.createDate)}</td>
 												<td>
@@ -298,7 +360,7 @@
 														{#if item.agreement !== ''}
 															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span><br/><span class='muted smaller'>${item.agreement}</span>`}
 														{:else}
-															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span>`}
+															{@html item.type}
 														{/if}
 													{:else if item.agreement !== ''}
 														{@html `${item.name}<br/><span class='muted smaller'>${item.agreement}</span>`}
@@ -306,7 +368,7 @@
 														{item.name}
 													{/if}
 												</td>
-												<td>{item.confirmStatus === 1 ? 'Pending' : item.confirmStatus === 2 ? 'Complete' : item.confirmStatus === 3 ? 'Cancelled' : item.confirmStatus}</td>
+												<td>{transactionStatus[item.confirmStatus] || item.confirmStatus}</td>
 												<td>${item.fromAmountFiat}</td>
 												<td>${item.subTotal}</td>
 												<td>{`${item.toAmount} ${item.toCoinCode}`}</td>
