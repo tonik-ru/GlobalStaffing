@@ -614,7 +614,7 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function LoadNFTs(ownerCustomerID As Integer, depositCustomerID As Integer, CustomerAppID As Integer, IncludeCharts As Boolean,
+    Public Shared Function LoadNFTs(ownerCustomerID As Integer, depositCustomerID As Integer, CustomerAppID As Integer, IncludeCharts As Boolean, IncludeFilters As Boolean,
                                     searchType As GetNFTAssetInput.eSearchType, searchPhrase As String, tagIDs As List(Of Integer), logicalOperator As GetNFTAssetInput.eLogicalOperator,
                                     locations As List(Of String), brands As List(Of String), models As List(Of String), clients As List(Of Integer), assets As List(Of Integer),
                                     activeStatus As List(Of Integer), lockState As GetNFTAssetInput.eLock) As DataSet
@@ -624,6 +624,7 @@ Public Class SessionBasket
         If depositCustomerID > 0 Then params.Add(New SqlParameter("@depositCustomerID", depositCustomerID))
         If CustomerAppID > 0 Then params.Add(New SqlParameter("@appID", CustomerAppID))
         If IncludeCharts Then params.Add(New SqlParameter("@includeHashrate", 1))
+        If IncludeFilters Then params.Add(New SqlParameter("@includeFilters", 1))
         If tagIDs IsNot Nothing AndAlso tagIDs.Count > 0 Then
             params.Add(New SqlParameter("@tagIDs", String.Join(",", tagIDs.ToArray)))
             params.Add(New SqlParameter("@logicalOperator", logicalOperator))
@@ -656,6 +657,7 @@ Public Class SessionBasket
             DS.Tables(4).TableName = "vendorFeeDetail"
             DS.Tables(5).TableName = "tag"
             DS.Tables(6).TableName = "chart"
+            DS.Tables(7).TableName = "filters"
             DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
             DS.Relations.Add(New DataRelation("customers", DS.Tables("nft").Columns("id"), DS.Tables("customer").Columns("nftid")))
             DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))
@@ -683,7 +685,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0)
+                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
@@ -711,10 +713,15 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Property NFTTags() As List(Of AccountNFTAssetTagCategory)
+    Public Shared Property NFTTagsRaw() As DataSet
         Get
-            Dim key As String = "nfttags" & CurrentVisitor.ActiveCustomer.ID
+            Dim output As DataSet
+            output = CType(Web.HttpContext.Current.Items("_NFTTagsRaw"), DataSet)
+            If output IsNot Nothing Then
+                Return output
+            End If
 
+            Dim key As String = "nfttags" & CurrentVisitor.ActiveCustomer.ID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Dim DS = CType(cache.Retrieve(key, False), DataSet)
 
@@ -751,46 +758,10 @@ Public Class SessionBasket
                 End Try
             End If
 
-            Dim output = New List(Of AccountNFTAssetTagCategory)
-            output.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Tags",
-                                            .Tags = DS.Tables("tags").Select().Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"),
-                                                                .tag = x("tag"),
-                                                                .usedCount = x("count"),
-                                                                .color = x("color").ToString,
-                                                                .icon = x("icon").ToString,
-                                                                .dueDate = Common.ConvertDate(x("dueDate")),
-                                                                .displayOrder = Common.ConvertInteger(x("displayOrder"))}).ToList}
-                      )
-
-            output.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Brands",
-                                            .Tags = DS.Tables("brands").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("brand").ToString, .tag = x("brand").ToString}).ToList}
-                      )
-            output.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Models",
-                                            .Tags = DS.Tables("models").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("name").ToString, .tag = x("name").ToString, .parent = x("brand").ToString}).ToList}
-                      )
-            output.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Locations",
-                                            .Tags = DS.Tables("locations").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("locationName").ToString, .tag = x("locationName").ToString}).ToList}
-                      )
-            output.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Clients",
-                                            .Tags = DS.Tables("clients").Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"), .tag = x("user").ToString, .tag2 = x("customer"), .parent = x("locationName").ToString}).ToList}
-                      )
-
-            output.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Status",
-                                            .Tags = (New AccountNFTAssetTag() {New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.Active, .tag = AccountNFTAsset.eActiveStatus.Active.ToString},
-                                                                               New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.Inactive, .tag = AccountNFTAsset.eActiveStatus.Inactive.ToString},
-                                                                               New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.PartialActive, .tag = AccountNFTAsset.eActiveStatus.PartialActive.ToString}
-                                                    }).ToList
-                                            }
-                      )
-            Return output
+            Web.HttpContext.Current.Items("_NFTTagsRaw") = DS
+            Return DS
         End Get
-        Set(value As List(Of AccountNFTAssetTagCategory))
+        Set(value As DataSet)
             If value Is Nothing Then
                 Dim key As String = "nfttags" & CurrentVisitor.ActiveCustomer.ID
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -798,6 +769,68 @@ Public Class SessionBasket
             End If
         End Set
     End Property
+    Public Shared Function NFTTags(brands As List(Of String), models As List(Of String), locations As List(Of String), clients As List(Of Integer)) As List(Of AccountNFTAssetTagCategory)
+        Dim output As List(Of AccountNFTAssetTagCategory)
+
+        Dim brandsCount = brands?.Count
+        Dim modelsCount = models?.Count
+        Dim locationsCount = locations?.Count
+        Dim clientsCount = clients?.Count
+
+        output = CType(Web.HttpContext.Current.Items($"_nfttags:{brandsCount}:{modelsCount}:{locationsCount}:{clientsCount}"), List(Of AccountNFTAssetTagCategory))
+        If output IsNot Nothing Then
+            Return output
+        End If
+
+        Dim DS = NFTTagsRaw
+
+        output = New List(Of AccountNFTAssetTagCategory)
+        output.Add(New AccountNFTAssetTagCategory With {
+                                        .Name = "Tags",
+                                        .Tags = DS.Tables("tags").Select().Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"),
+                                                            .tag = x("tag"),
+                                                            .usedCount = x("count"),
+                                                            .color = x("color").ToString,
+                                                            .icon = x("icon").ToString,
+                                                            .dueDate = Common.ConvertDate(x("dueDate")),
+                                                            .displayOrder = Common.ConvertInteger(x("displayOrder"))}).ToList}
+                  )
+
+        Dim where As String = ""
+        If brandsCount > 0 Then where &= " brand in ('" & String.Join(",", brands.ToArray) & "')"
+        If modelsCount > 0 Then where &= If(where <> "", " and ", "") & " name in ('" & String.Join(",", models.ToArray) & "')"
+        If clientsCount > 0 Then where &= If(where <> "", " and ", "") & " id in (" & String.Join(",", clients.ToArray) & ")"
+        If locationsCount > 0 Then where &= If(where <> "", " and ", "") & " locationName in ('" & String.Join(",", locations.ToArray) & "')"
+
+        output.Add(New AccountNFTAssetTagCategory With {
+                                        .Name = "Brands",
+                                        .Tags = DS.Tables("brands").Select(where).Select(Function(x) New AccountNFTAssetTag() With {.id = x("brand").ToString, .tag = x("brand").ToString}).ToList}
+                  )
+        output.Add(New AccountNFTAssetTagCategory With {
+                                        .Name = "Models",
+                                        .Tags = DS.Tables("models").Select(where).Select(Function(x) New AccountNFTAssetTag() With {.id = x("name").ToString, .tag = x("name").ToString, .parent = x("brand").ToString}).ToList}
+                  )
+        output.Add(New AccountNFTAssetTagCategory With {
+                                        .Name = "Locations",
+                                        .Tags = DS.Tables("locations").Select(where).Select(Function(x) New AccountNFTAssetTag() With {.id = x("locationName").ToString, .tag = x("locationName").ToString}).ToList}
+                  )
+        output.Add(New AccountNFTAssetTagCategory With {
+                                        .Name = "Clients",
+                                        .Tags = DS.Tables("clients").Select(where).Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"), .tag = x("user").ToString, .tag2 = x("customer"), .parent = x("locationName").ToString}).ToList}
+                  )
+
+        output.Add(New AccountNFTAssetTagCategory With {
+                                        .Name = "Status",
+                                        .Tags = (New AccountNFTAssetTag() {New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.Active, .tag = AccountNFTAsset.eActiveStatus.Active.ToString},
+                                                                           New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.Inactive, .tag = AccountNFTAsset.eActiveStatus.Inactive.ToString},
+                                                                           New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.PartialActive, .tag = AccountNFTAsset.eActiveStatus.PartialActive.ToString}
+                                                }).ToList
+                                        }
+                  )
+
+        Web.HttpContext.Current.Items($"_nfttags:{brandsCount}:{modelsCount}:{locationsCount}:{clientsCount}") = output
+        Return output
+    End Function
 
     Public Shared Property Plaids() As DataSet
         Get

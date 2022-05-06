@@ -113,6 +113,11 @@ Namespace Controller.Auth
                         End If
                     Case "getprofiles", "getprofiletypes", "saveprofile"
                         'profiles new
+                        If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
+                            Return True
+                        End If
+                    Case "saveprofile"
+                        'profiles new
                         If p.IsInRole("AllowProfiles") Then
                             Return True
                         End If

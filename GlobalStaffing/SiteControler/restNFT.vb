@@ -365,7 +365,7 @@ Public Class restNFT
     Public Shared Function GetNFTs(req As GetNFTsInput) As GetNFTsResult
         Dim output As New GetNFTsResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DS = SessionBasket.LoadNFTs(0, req.customerID, 0, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None)
+        Dim DS = SessionBasket.LoadNFTs(0, req.customerID, 0, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None)
         output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
         Return output
     End Function
@@ -550,7 +550,7 @@ Public Class restNFT
 
             If A.tags IsNot Nothing AndAlso A.tags.Exists(Function(x) x.status = eStatus.Deleted) Then
                 If Common.ConvertBoolean(DT.Rows(0)("refreshTags")) Then
-                    SessionBasket.NFTTags = Nothing
+                    SessionBasket.NFTTagsRaw = Nothing
                 End If
             End If
 
@@ -621,7 +621,7 @@ Public Class restNFT
         If basket Is Nothing Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState)
+            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
             If req.noCache = False Then
@@ -652,40 +652,60 @@ Public Class restNFT
                                 Return Nothing
                             End Function)
 
+        Dim dtFitlers = DS.Tables("filters")
 
         output.searchTags = New List(Of AccountNFTAssetTagCategory)
-        output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Brands"))
-        If req.models?.Count > 0 Then
-            If req.brands?.Count > 0 Then
-                Dim c = New AccountNFTAssetTagCategory With {.Name = "Models"}
-                c.Tags = SessionBasket.NFTTags.Find(Function(x) x.Name = "Models").Tags.Where(Function(x) req.brands.Contains(x.parent)).ToList
-                output.searchTags.Add(c)
-            Else
-                output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Models"))
-            End If
-        Else
-            output.searchTags.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Models",
-                                            .Tags = assets.Distinct(New AccountNFTAsset.compareByName).
-                                                            Select(Function(x) New AccountNFTAssetTag() With {.id = x.name, .tag = x.name}).ToList}
-                      )
-        End If
-        output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Locations"))
-        If req.clients?.Count > 0 Then
-            If req.locations?.Count > 0 Then
-                Dim c = New AccountNFTAssetTagCategory With {.Name = "Clients"}
-                c.Tags = SessionBasket.NFTTags.Find(Function(x) x.Name = "Clients").Tags.Where(Function(x) req.clients.Contains(x.parent)).ToList
-                output.searchTags.Add(c)
-            Else
-                output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Clients"))
-            End If
-        Else
-            output.searchTags.Add(New AccountNFTAssetTagCategory With {
-                                            .Name = "Clients",
-                                            .Tags = owners.Select(Function(x) New AccountNFTAssetTag() With {.id = x.customerID, .tag = x.userName, .tag2 = x.customerName}).ToList}
-                      )
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Brands",
+                                              .Tags = dtFitlers.Select("type=1").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                                                                                                                   .tag = x("value").ToString,
+                                                                                                                                   .tag2 = x("tag2").ToString,
+                                                                                                                                   .parent = x("parent").ToString}).ToList})
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Models",
+                                              .Tags = dtFitlers.Select("type=2").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                                                                                                                   .tag = x("value").ToString,
+                                                                                                                                   .tag2 = x("tag2").ToString,
+                                                                                                                                   .parent = x("parent").ToString}).ToList})
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Locations",
+                                              .Tags = dtFitlers.Select("type=3").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                                                                                                                   .tag = x("value").ToString,
+                                                                                                                                   .tag2 = x("tag2").ToString,
+                                                                                                                                   .parent = x("parent").ToString}).ToList})
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Clients",
+                                              .Tags = dtFitlers.Select("type=4").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                                                                                                                   .tag = x("value").ToString,
+                                                                                                                                   .tag2 = x("tag2").ToString,
+                                                                                                                                   .parent = x("parent").ToString}).ToList})
+        'If req.models?.Count > 0 Then
+        '    If req.brands?.Count > 0 Then
+        '        Dim c = New AccountNFTAssetTagCategory With {.Name = "Models"}
+        '        c.Tags = SessionBasket.NFTTags.Find(Function(x) x.Name = "Models").Tags.Where(Function(x) req.brands.Contains(x.parent)).ToList
+        '        output.searchTags.Add(c)
+        '    Else
+        '        output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Models"))
+        '    End If
+        'Else
+        '    output.searchTags.Add(New AccountNFTAssetTagCategory With {
+        '                                    .Name = "Models",
+        '                                    .Tags = assets.Distinct(New AccountNFTAsset.compareByName).
+        '                                                    Select(Function(x) New AccountNFTAssetTag() With {.id = x.name, .tag = x.name}).ToList}
+        '              )
+        'End If
+        'output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Locations"))
+        'If req.clients?.Count > 0 Then
+        '    If req.locations?.Count > 0 Then
+        '        Dim c = New AccountNFTAssetTagCategory With {.Name = "Clients"}
+        '        c.Tags = SessionBasket.NFTTags.Find(Function(x) x.Name = "Clients").Tags.Where(Function(x) req.clients.Contains(x.parent)).ToList
+        '        output.searchTags.Add(c)
+        '    Else
+        '        output.searchTags.Add(SessionBasket.NFTTags.FirstOrDefault(Function(x) x.Name = "Clients"))
+        '    End If
+        'Else
+        '    output.searchTags.Add(New AccountNFTAssetTagCategory With {
+        '                                    .Name = "Clients",
+        '                                    .Tags = owners.Select(Function(x) New AccountNFTAssetTag() With {.id = x.customerID, .tag = x.userName, .tag2 = x.customerName}).ToList}
+        '              )
 
-        End If
+        'End If
         output.totalPages = Math.Ceiling(CDec(output.assets.Count) / CDec(req.itemPerPage))
         output.currentPage = req.pageNumber
 
@@ -696,7 +716,7 @@ Public Class restNFT
 
     Public Shared Function GetNFTAssetTags(Request As HttpRequestMessage) As HttpResponseMessage
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(SessionBasket.NFTTags), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(SessionBasket.NFTTags(Nothing, Nothing, Nothing, Nothing)), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -715,7 +735,7 @@ Public Class restNFT
 
         DB.ExecuteDT(CN, "spSaveNFTTag", params.ToArray)
 
-        SessionBasket.NFTTags = Nothing
+        SessionBasket.NFTTagsRaw = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -726,7 +746,7 @@ Public Class restNFT
         Dim changed As Boolean = False
         Dim prevOrder As Integer = 0
 
-        Dim list = SessionBasket.NFTTags.Item(0).Tags
+        Dim list = SessionBasket.NFTTags(Nothing, Nothing, Nothing, Nothing).Item(0).Tags
         For counter As Integer = 0 To req.IDs.Count - 1
             Dim T As AccountNFTAssetTag = list(counter)
             If T.id <> req.IDs(counter) Then
@@ -745,7 +765,7 @@ Public Class restNFT
         Next
 
         If changed Then
-            SessionBasket.NFTTags = Nothing
+            SessionBasket.NFTTagsRaw = Nothing
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
