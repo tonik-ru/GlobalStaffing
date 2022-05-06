@@ -706,7 +706,7 @@ Public Class restNFT
         '              )
 
         'End If
-        output.totalPages = Math.Ceiling(CDec(output.assets.Count) / CDec(req.itemPerPage))
+        output.totalPages = Math.Ceiling(CDec(assets.Count) / CDec(req.itemPerPage))
         output.currentPage = req.pageNumber
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
