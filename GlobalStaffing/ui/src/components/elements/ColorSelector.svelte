@@ -11,33 +11,36 @@
 	export let className: string = '';
 	export let size: number = 20;
 	export let selectedColor: string = '';
+	export let selectedTextColor: string = '';
 
 	const dispatch = createEventDispatcher();
 
 	let open = false;
 	let colors = [
 		// list of 20 colors of hex code
-		'#ec407a',
-		'#ab47bc',
-		'#7e57c2',
-		'#5c6bc0',
-		'#42a5f5',
-		'#29b6f6',
-		'#26a69a',
-		'#66bb6a',
-		'#9ccc65',
-		'#d4e157',
-		'#ffee58',
-		'#ffca28',
-		'#ffa726',
-		'#ff7043',
-		'#8d6e63',
-		'#bdbdbd',
-		'#78909c',
+		{ bg: '#ec407a', text: '#ffffff' },
+		{ bg: '#ab47bc', text: '#ffffff' },
+		{ bg: '#7e57c2', text: '#ffffff' },
+		{ bg: '#5c6bc0', text: '#ffffff' },
+		{ bg: '#42a5f5', text: '#ffffff' },
+		{ bg: '#29b6f6', text: '#ffffff' },
+		{ bg: '#26a69a', text: '#ffffff' },
+		{ bg: '#66bb6a', text: '#ffffff' },
+		{ bg: '#9ccc65', text: '#ffffff' },
+		{ bg: '#d4e157', text: '#ffffff' },
+		{ bg: '#ffee58', text: '#ffffff' },
+		{ bg: '#ffca28', text: '#ffffff' },
+		{ bg: '#ffa726', text: '#ffffff' },
+		{ bg: '#ff7043', text: '#ffffff' },
+		{ bg: '#8d6e63', text: '#ffffff' },
+		{ bg: '#bdbdbd', text: '#ffffff' },
+		{ bg: '#78909c', text: '#ffffff' },
 	];
+	let bgColors = colors.map((i) => i.bg);
 
-	const selectColor = (color) => {
-		selectedColor = color;
+	const selectColor = (index) => {
+		selectedColor = colors[index].bg;
+		selectedTextColor = colors[index].text;
 		open = false;
 
 		dispatch('select');
@@ -54,8 +57,8 @@
 			<SvgIcon icon="close" size={size - 10} fill="#fff" />
 		</div>
 
-		{#each colors as color}
-			<div on:click={() => selectColor(color)} class="color m-1 br-100" style="background-color:{color}; width:{size}px; height:{size}px;" />
+		{#each bgColors as color, index}
+			<div on:click={() => selectColor(index)} class="color m-1 br-100" style="background-color:{color}; width:{size}px; height:{size}px;" />
 		{/each}
 	</div>
 {/if}

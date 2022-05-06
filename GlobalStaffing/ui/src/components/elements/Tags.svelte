@@ -26,6 +26,7 @@
 
 	const dispatch = createEventDispatcher();
 
+	let mounted = false;
 	let _availableTags = [];
 
 	onMount(() => {
@@ -41,25 +42,25 @@
 				switch (c) {
 					case 'text':
 						itemTextKey = cRepl;
-						if (_availableTags.length > 0 && _availableTags[0][itemTextKey] == undefined) {
+						if (_availableTags.length > 0 && _availableTags[0][itemTextKey] == undefined && selectedTags.length > 0 && selectedTags[0][itemTextKey] == undefined) {
 							itemTextKey = 'text';
 						}
 						break;
 					case 'value':
 						itemValueKey = cRepl;
-						if (_availableTags.length > 0 && _availableTags[0][itemValueKey] == undefined) {
+						if (_availableTags.length > 0 && _availableTags[0][itemValueKey] == undefined && selectedTags.length > 0 && selectedTags[0][itemValueKey] == undefined) {
 							itemValueKey = 'value';
 						}
 						break;
 					case 'color':
 						itemColorKey = cRepl;
-						if (_availableTags.length > 0 && _availableTags[0][itemColorKey] == undefined) {
+						if (_availableTags.length > 0 && _availableTags[0][itemColorKey] == undefined && selectedTags.length > 0 && selectedTags[0][itemColorKey] == undefined) {
 							itemColorKey = 'color';
 						}
 						break;
 					case 'icon':
 						itemIconKey = cRepl;
-						if (_availableTags.length > 0 && _availableTags[0][itemIconKey] == undefined) {
+						if (_availableTags.length > 0 && _availableTags[0][itemIconKey] == undefined && selectedTags.length > 0 && selectedTags[0][itemIconKey] == undefined) {
 							itemIconKey = 'icon';
 						}
 						break;
@@ -71,6 +72,7 @@
 	const init = () => {
 		_availableTags = clone(availableTags);
 		handleConstructor();
+		mounted = true;
 	};
 
 	const handleTagSelect = (tag) => {
@@ -106,40 +108,41 @@
 	};
 </script>
 
-<div class="bbTags p-r {className}">
-	<div class="d-flex flex-column gap-2">
-		<div class="d-flex flex-column gap-1">
-			{#if assign}
-				<Label text="Selected Tags" />
-			{/if}
-			<div class="d-flex flex-row flex-wrap gap-1">
-				{#if selectedTags.length > 0}
-					{#each selectedTags as tag}
-						<span
-							class="btn btn-default round btn-xxxs p1 fs90"
-							style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}` : ''}
-							on:click={() => handleTagRemove(tag)}>
-							{#if tagsConstructor}
-								{#if tag[itemIconKey]}
-									{tag[itemIconKey]}
-								{/if}
-								{tag[itemTextKey]}
-							{:else}
-								{tag}
-							{/if}
-							{#if remove}
-								<SvgIcon icon="close" size={6} className="ml-1 svg-10" />
-							{/if}
-						</span>
-					{/each}
+{#if mounted}
+	<div class="bbTags p-r {className}">
+		<div class="d-flex flex-column gap-2">
+			<div class="d-flex flex-column gap-1">
+				{#if assign}
+					<Label text="Selected Tags" />
 				{/if}
+				<div class="d-flex flex-row flex-wrap gap-1">
+					{#if selectedTags.length > 0}
+						{#each selectedTags as tag}
+							<span
+								class="btn btn-default round btn-xxxs p1 fs90"
+								style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}` : ''}
+								on:click={() => handleTagRemove(tag)}>
+								{#if tagsConstructor}
+									{#if tag[itemIconKey]}
+										{tag[itemIconKey]}
+									{/if}
+									{tag[itemTextKey]}
+								{:else}
+									{tag}
+								{/if}
+								{#if remove}
+									<SvgIcon icon="close" size={6} className="ml-1 svg-10" />
+								{/if}
+							</span>
+						{/each}
+					{/if}
+				</div>
 			</div>
-		</div>
 
-		{#if assign && _availableTags.length}
-			<div class="d-flex flex-column gap-1 mt-4">
-				<Label text="Available Tags" />
-				<!-- {#if search}
+			{#if assign && _availableTags.length}
+				<div class="d-flex flex-column gap-1 mt-4">
+					<Label text="Available Tags" />
+					<!-- {#if search}
 					<div class="p-r d-flex justify-content-center align-items-center p-a bg-white ss" style="border-radius: 100px; width: 150px;">
 						<div class="p-r">
 							<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
@@ -159,29 +162,30 @@
 					</div>
 				{/if} -->
 
-				<div class="d-flex flex-row flex-wrap gap-1">
-					{#each _availableTags as tag}
-						{#if !tag._hidden}
-							<span
-								class="btn btn-default round btn-xxxs p1 fs90"
-								style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}` : ''}
-								on:click={() => handleTagSelect(tag)}>
-								{#if tagsConstructor}
-									{#if tag[itemIconKey]}
-										{tag[itemIconKey]}
+					<div class="d-flex flex-row flex-wrap gap-1">
+						{#each _availableTags as tag}
+							{#if !tag._hidden}
+								<span
+									class="btn btn-default round btn-xxxs p1 fs90"
+									style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}` : ''}
+									on:click={() => handleTagSelect(tag)}>
+									{#if tagsConstructor}
+										{#if tag[itemIconKey]}
+											{tag[itemIconKey]}
+										{/if}
+										{tag[itemTextKey]}
+									{:else}
+										{tag}
 									{/if}
-									{tag[itemTextKey]}
-								{:else}
-									{tag}
-								{/if}
-							</span>
-						{/if}
-					{/each}
+								</span>
+							{/if}
+						{/each}
+					</div>
 				</div>
-			</div>
-		{/if}
+			{/if}
+		</div>
 	</div>
-</div>
+{/if}
 
 <style>
 </style>
