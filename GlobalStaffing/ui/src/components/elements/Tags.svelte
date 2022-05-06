@@ -10,6 +10,7 @@
 	import { scale } from 'svelte/transition';
 	import { createEventDispatcher, onMount } from 'svelte';
 	import clone from 'just-clone';
+	import { colors } from '../../services/misc/tagsColors';
 
 	export let className = '';
 	export let availableTags = [];
@@ -72,6 +73,21 @@
 	const init = () => {
 		_availableTags = clone(availableTags);
 		handleConstructor();
+
+		if (assign) {
+			let selTagsIDs = selectedTags.map((i) => i[itemValueKey]);
+			if (selTagsIDs.length) {
+				for (let at of _availableTags) {
+					if (selTagsIDs.includes(at[itemValueKey])) {
+						at['_hidden'] = true;
+					} else {
+						delete at['_hidden'];
+					}
+				}
+				_availableTags = _availableTags;
+			}
+		}
+
 		mounted = true;
 	};
 
@@ -106,6 +122,14 @@
 		_availableTags = _availableTags;
 		selectedTags = selectedTags;
 	};
+
+	const matchingTextColor = (bgColor) => {
+		let color: any = colors.filter((c) => c.bg === bgColor);
+		if (color.length) {
+			return color[0].text;
+		}
+		return '#000';
+	};
 </script>
 
 {#if mounted}
@@ -120,7 +144,7 @@
 						{#each selectedTags as tag}
 							<span
 								class="btn btn-default round btn-xxxs p1 fs90"
-								style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}` : ''}
+								style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
 								on:click={() => handleTagRemove(tag)}>
 								{#if tagsConstructor}
 									{#if tag[itemIconKey]}
@@ -167,7 +191,7 @@
 							{#if !tag._hidden}
 								<span
 									class="btn btn-default round btn-xxxs p1 fs90"
-									style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}` : ''}
+									style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
 									on:click={() => handleTagSelect(tag)}>
 									{#if tagsConstructor}
 										{#if tag[itemIconKey]}

@@ -22,6 +22,7 @@
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
+	import { itemsTotal } from '../../Invoices/services';
 
 	const core = new Miners();
 
@@ -117,8 +118,8 @@
 		<hr class="mt-4 mb-2" />
 		<div class="d-flex gap-3 mb-5 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
 			<div>
-				<div class="d-flex flex-row justify-content-between align-items-end mb-2">
-					<Label text="User Tags" className="m0 pb-1" />
+				<div class="d-flex flex-row justify-content-between align-items-center mb-2">
+					<Label text="User Tags" className="m0 p0" />
 					<div class="d-flex flex-row gap-2 align-items-center">
 						<span class="fs80 t-6 text-muted">Tags Operator</span>
 						<Dropdown
@@ -198,7 +199,7 @@
 			{ text: '', component: 'CheckboxBasic', class: 'w2' },
 			{ text: '', class: 'w1' },
 			{ text: 'Name', class: 'w15' },
-			{ text: 'Tags', class: 'w10 text-center' },
+			{ text: '', class: 'w10 text-center' },
 			{ text: 'Output', class: 'w5 nowrap text-center' },
 			{ text: 'Address', class: '' },
 			{ text: 'Internal', class: 'w15' },
@@ -242,7 +243,18 @@
 							<span class="dn-i">{tag.tag}</span>
 						{/each}
 					</div>
-					<div class="g-c align-vm fs90 text-center nowrap">--</div>
+					<div class="g-c align-vm fs90 text-center nowrap">
+						<div class="d-flex">
+							{#each item.tags as tag, i}
+								{#if tag.icon}
+									<span>{tag.icon}</span>
+								{/if}
+								{#if tag.color}
+									<span class="db br-100" style="width:18px; height:18px; background:${tag.color}" />
+								{/if}
+							{/each}
+						</div>
+					</div>
 					<div class="g-c align-vm fs90 text-center nowrap">{item.OutputTH} <span class="fs70">TH</span></div>
 					<div class="g-c align-vm fs90">{item.address}</div>
 					<div class="g-c fs80 align-vm">{item.internalName}</div>
@@ -275,10 +287,18 @@
 						<div class="" style="max-width:0px; overflow:visible;">
 							<div class="g-r-active-temp-content px-5 py-2 bg-white">
 								<div class="d-flex flex-row gap-1 mb-2">
-									<Button icon="edit-full" data-tip="Edit Worker" size="xs" onClick={() => core.editMiner(item)} />
-									<Button icon="tag" size="xs" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
+									<Button icon="lock" size="sm" kind="default" className="text-danger px-1" data-tip="Lock Worker" onClick={() => core.editMinerTags(item)} />
+									<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
+									<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 								</div>
 								<div class="d-flex flex-row gap-5 fs90">
+									{#if item.lock.LockBy}
+										<div class="d-flex flex-column">
+											<Label text="Locks" className="fs70 mb-2" />
+											<span>{item.lock.LockBy}</span>
+											<span>{item.lock.LockDate}</span>
+										</div>
+									{/if}
 									<div class="d-flex flex-column">
 										<Label text="Ownership" className="fs70 mb-2" />
 										{#each item.owners as owner}
@@ -331,7 +351,7 @@
 </div>
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && $MinersInterface.miners.edit.data}
-	<Modal bind:open={$MinersInterface.miners.edit.edit} title="Edit Worker" on:submit={() => core.saveMiner()} on:close={() => core.loadAssets()}>
+	<Modal bind:open={$MinersInterface.miners.edit.edit} title="Edit Worker" on:submit={() => core.saveMiner()}>
 		<div class="row g-3">
 			<div class="col-12">
 				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
@@ -361,7 +381,7 @@
 {/if}
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.editTags && $MinersInterface.miners.edit.data}
-	<Modal bind:open={$MinersInterface.miners.edit.editTags} title="Edit Worker Tags" width={800} on:submit={() => core.assignTags()} on:close={() => core.loadAssets()}>
+	<Modal bind:open={$MinersInterface.miners.edit.editTags} title="Edit Worker Tags" width={800} on:submit={() => core.assignTags()}>
 		<div class="row g-3">
 			<div class="col-12">
 				<Tags

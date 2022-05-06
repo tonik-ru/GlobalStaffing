@@ -79,13 +79,13 @@ export class Miners {
         AssetsData.update(value => value = response);
     }
 
-    loadAssets = async () => {
+    loadAssets = async (refresh = false) => {
         let _MinersInterface = get(MinersInterface);
         // let passOBJ = {};
         // passOBJ["searchID"] = _MinersInterface.search.apiParameters.searchID;
         // passOBJ["itemPerPage"] = 299;
 
-        const response = await fetch.POSTJSON("getNFTAsset", _MinersInterface.search.apiParameters);
+        const response = await fetch.POSTJSON("getNFTAsset", { ..._MinersInterface.search.apiParameters, refresh });
         if (response.ok) {
             let res = await response.json();
             _MinersInterface.search.apiParameters.searchID = res.searchID;
@@ -173,6 +173,8 @@ export class Miners {
             modal.modalOpen = true
             modal.create();
 
+            await this.loadAssets(true);
+
         }
     }
 
@@ -194,6 +196,7 @@ export class Miners {
             modal.modalOpen = true
             modal.create();
 
+            await this.loadAssets(true);
         }
     }
 

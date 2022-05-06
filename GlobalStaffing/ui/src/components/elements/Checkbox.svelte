@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
+	import { colors } from '../../services/misc/tagsColors';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbCB-' + randomN;
@@ -73,6 +74,14 @@
 			}
 		}
 	}
+
+	const matchingTextColor = (bgColor) => {
+		let color: any = colors.filter((c) => c.bg === bgColor);
+		if (color.length) {
+			return color[0].text;
+		}
+		return '#000';
+	};
 </script>
 
 <div
@@ -85,7 +94,7 @@
 	aria-disabled={disabled || undefined}
 	on:click={handleClick}
 	{...$$restProps}
-	style={bgColor && pill && !checked ? `background-color:${bgColor}` : ''}>
+	style={bgColor && pill && !checked ? `background-color:${bgColor}; color:${matchingTextColor(bgColor)}` : ''}>
 	<input {id} type="checkbox" bind:checked {name} bind:group value={value || undefined} />
 	<div class="d-flex flow-column align-items-{align} gap-2 {componentClass}">
 		{#if !pill}
