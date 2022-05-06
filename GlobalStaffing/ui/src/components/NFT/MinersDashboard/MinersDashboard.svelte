@@ -252,7 +252,7 @@
 									<span>{tag.icon}</span>
 								{/if}
 								{#if tag.color}
-									<span class="db br-100" style="width:10px; height:10px; background:{tag.color}" />
+									<span class="db br-100" style="width:5px; height:5px; background:{tag.color}" />
 								{/if}
 							{/each}
 						</div>
