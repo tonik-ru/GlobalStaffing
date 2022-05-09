@@ -131,7 +131,7 @@
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Total')}</span>
-										<span class="trans_res_value">${$TransactionsInterface.data.scheduled.totalMoney}</span>
+										<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.scheduled.totalMoney)}</span>
 									</span>
 								</div>
 								<div class="trans_resLine right">
@@ -303,19 +303,19 @@
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Credits')}</span>
-										<span class="trans_res_value">${$TransactionsInterface.data.debit.totalCredits}</span>
+										<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalCredits)}</span>
 									</span>
 								</div>
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Debits')}</span>
-										<span class="trans_res_value">${$TransactionsInterface.data.debit.totalDebits}</span>
+										<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalDebits)}</span>
 									</span>
 								</div>
 								<div class="trans_resLine left">
 									<span>
 										<span class="muted">{_.GetLabel('Pending Refund')}</span>
-										<span class="trans_res_value">${$TransactionsInterface.data.debit.pendingRefund}</span>
+										<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.pendingRefund)}</span>
 									</span>
 								</div>
 								<div class="trans_resLine right">
@@ -369,10 +369,10 @@
 													{/if}
 												</td>
 												<td>{transactionStatus[item.confirmStatus] || item.confirmStatus}</td>
-												<td>${item.fromAmountFiat}</td>
-												<td>${item.subTotal}</td>
+												<td>{FormatString.Currency(item.fromAmountFiat)}</td>
+												<td>{FormatString.Currency(item.subTotal)}</td>
 												<td>{`${item.toAmount} ${item.toCoinCode}`}</td>
-												<td>${item.runningBalance}</td>
+												<td>{FormatString.Currency(item.runningBalance)}</td>
 												<td>{item.notes}</td>
 												<td class="action">
 													<Context
