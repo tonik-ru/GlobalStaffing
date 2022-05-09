@@ -251,6 +251,11 @@
 					</div>
 					<div class="g-c align-vm fs90 text-center nowrap">
 						<div class="d-flex align-items-center">
+							{#if item.tags.dueDate && !item.tags.dueDate.startsWith('000')}
+								<div class="d-flex flex-row flex-wrap me-1">
+									<SvgIcon icon="time" size={12} />
+								</div>
+							{/if}
 							<div class="d-flex flex-row flex-wrap me-1">
 								{#each item.tags.filter((i) => i.icon) as tag, i}
 									{#if i < 3}
