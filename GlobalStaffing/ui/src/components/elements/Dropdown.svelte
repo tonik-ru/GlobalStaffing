@@ -839,7 +839,9 @@
 		width: 100%;
 	}
 	.gsContextMenu[data-dropdown] .gs_cmw {
-		width: 100%;
+		min-width: 100% !important;
+	}
+	.gsContextMenu[data-dropdown] .gs_cmw .scroll-content {
 		min-width: 220px;
 	}
 	.gsContextMenu[data-dropdown].bordered .gs_cmw {
