@@ -6,6 +6,9 @@
 	import * as Sentry from '@sentry/browser';
 	import { Integrations } from '@sentry/tracing';
 	import { isProduction } from '../services/utilities/general';
+	import Storage from '../services/utilities/storage';
+
+	const storage = new Storage();
 
 	export let component = '';
 
@@ -28,6 +31,12 @@
 			});
 		}
 	});
+	// Temp fix untill implemented in Router
+	$: {
+		if (!window.location.href.includes('/settings')) {
+			storage.deleteCookie('settingsActiveTab');
+		}
+	}
 </script>
 
 {#if firstLoad}
