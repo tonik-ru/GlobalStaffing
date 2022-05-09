@@ -77,7 +77,7 @@
     <Content Include="public\content\icons\account.svg" />
     <Content Include="public\content\icons\add-plus.svg" />
     <Content Include="public\content\icons\amazon.svg" />
-    <Content Include="public\content\icons\android-time.svg" />
+    <Content Include="public\content\icons\time.svg" />
     <Content Include="public\content\icons\angle-double-down.svg" />
     <Content Include="public\content\icons\animated-error.svg" />
     <Content Include="public\content\icons\animated-fixed-loader.svg" />
