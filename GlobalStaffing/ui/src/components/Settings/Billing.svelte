@@ -225,8 +225,12 @@
 			message
 			hidePrimaryButton
 			bind:open={$SettingsInterface.states.saveReplenish}
-			text={$SettingsInterface.data.customer.feeReplenishAmount == '0' ? 'Account will not be funded shortly.' : 'Account will be funded shortly.'}
+			text={$SettingsInterface.data.customer.feeReplenishAmount == '0' && !amount ? 'Account will not be funded shortly.' : 'Account will be funded shortly.'}
 			on:close={() => ($SettingsInterface.modal.open = false)} />
+	{/if}
+
+	{#if $SettingsInterface.modal.error && $SettingsInterface.modal.open && $SettingsInterface.modal.type == 'error'}
+		<ModalHandler text={$SettingsInterface.modal.text} type="error" bind:open={$SettingsInterface.modal.error} />
 	{/if}
 </div>
 

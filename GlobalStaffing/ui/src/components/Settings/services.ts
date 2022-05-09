@@ -40,8 +40,8 @@ const SettingsMethods = {
 		userData: undefined,
 		loggedUser: undefined,
 		authentication: {},
-        customer: undefined,
-        initialCustomerData : undefined,
+		customer: undefined,
+		initialCustomerData: undefined,
 		activities: [],
 		transactionFees: [],
 		transactions: [],
@@ -97,7 +97,7 @@ export class Settings {
 			let res = await response.json();
 			_SettingsInterface.data.customer = res.customer;
 			_SettingsInterface.data.loggedUser = res.user;
-            _SettingsInterface.data.initialCustomerData = clone(_SettingsInterface.data.customer)
+			_SettingsInterface.data.initialCustomerData = clone(_SettingsInterface.data.customer);
 			console.log(res.customer);
 			_updateStore(_SettingsInterface);
 		}
@@ -202,17 +202,17 @@ export class Settings {
 			_SettingsInterface.states.saveSuccess = true && !history;
 			this.getSettingsData();
 		}
-    };
-    
-    saveCustomerSilent = async () => {
-        const _SettingsInterface = get(SettingsInterface);
+	};
+
+	saveCustomerSilent = async () => {
+		const _SettingsInterface = get(SettingsInterface);
 		let customer = _SettingsInterface.data.customer;
 		const response = await fetch.POSTJSON('saveCustomer', { customer: customer });
 		if (response.ok) {
 			// _SettingsInterface.states.saveSuccess = true && !history;
 			this.getSettingsData();
 		}
-    }
+	};
 
 	resetQBCache = async () => {
 		const _SettingsInterface = get(SettingsInterface);
@@ -223,21 +223,19 @@ export class Settings {
 		}
 	};
 
-    qbGetToken = async () => {
-        await this.saveCustomerSilent();
-        await this.getLookupData();
-        const _SettingsInterface = get(SettingsInterface);
-        window.open(_SettingsInterface.objects.qburl.qbPrivateURL, '_blank');
-
-
-    }
+	qbGetToken = async () => {
+		await this.saveCustomerSilent();
+		await this.getLookupData();
+		const _SettingsInterface = get(SettingsInterface);
+		window.open(_SettingsInterface.objects.qburl.qbPrivateURL, '_blank');
+	};
 
 	getLookupData = async () => {
 		const _SettingsInterface = get(SettingsInterface);
 		let customer = _SettingsInterface.data.customer; // needed for getting QB url
 		const response = await fetch.POST('settingsGetLookupData');
 		const QBresponse = await fetch.POSTJSON('GetQBUrl', customer);
-        
+
 		if (response.ok) {
 			let res = await response.json();
 			_SettingsInterface.data.lookup = res;
@@ -247,8 +245,8 @@ export class Settings {
 			let res = await QBresponse.json();
 			console.log(res);
 			_SettingsInterface.objects.qburl = res;
-        }
-    
+		}
+
 		_updateStore(_SettingsInterface);
 	};
 
@@ -866,8 +864,15 @@ export class Billing {
 		if (response.ok) {
 			//   let res = await response.json();
 			_SettingsInterface.states.saveReplenish = true;
-			_updateStore(_SettingsInterface);
+		} else {
+			let res = await response.json();
+			_SettingsInterface.modal.text = res[0].Value;
+			_SettingsInterface.modal.type = 'error';
+			_SettingsInterface.modal.open = true;
+			_SettingsInterface.modal.error = true;
 		}
+
+		_updateStore(_SettingsInterface);
 	};
 
 	getMerchantSettings = async () => {
