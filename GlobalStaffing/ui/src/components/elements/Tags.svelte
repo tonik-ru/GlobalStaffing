@@ -19,6 +19,7 @@
 	export let search = true;
 	export let remove = true;
 	export let assign = true;
+	export let size = 'xxxs';
 
 	let itemTextKey = 'text';
 	let itemValueKey = 'value';
@@ -143,7 +144,7 @@
 					{#if selectedTags.length > 0}
 						{#each selectedTags as tag}
 							<span
-								class="btn btn-default round btn-xxxs p1 fs90"
+								class="btn btn-default round btn-{size} p1 fs90 "
 								style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
 								on:click={() => handleTagRemove(tag)}>
 								{#if tagsConstructor}

@@ -289,8 +289,7 @@ export class Settings {
 				accountID: _SettingsInterface.data.customer.accountingInvoiceToAccountID,
 			});
 			if (response.ok) {
-				let res = await response.json();
-				console.log(res);
+				
 			}
 		}
 	};

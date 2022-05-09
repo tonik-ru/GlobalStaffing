@@ -24,8 +24,6 @@
 	import { fly } from 'svelte/transition';
 	import { itemsTotal } from '../../Invoices/services';
 
-	import { device } from '../../../services/utilities/general';
-
 	const core = new Miners();
 
 	let editTags = false;
@@ -79,55 +77,7 @@
 		// console.log(`Call to doSomething took ${endTime - startTime} milliseconds`);
 	};
 
-	let start, end, _sortable, sortResults;
-
-	const enableSortable = () => {
-		if (editTags) {
-			import('sortablejs').then((module) => {
-				let Sortable = module.default;
-				setTimeout(() => {
-					var el = document.querySelector('#tags');
-					if (el) {
-						if (typeof _sortable !== 'undefined') {
-							_sortable.destroy();
-						}
-						sortResults = undefined;
-						_sortable = Sortable.create(el, {
-							animation: 250,
-							delay: 80,
-							delayOnTouchOnly: true,
-							dataIdAttr: 'data-id',
-							scroll: document.body, // or HTMLElement
-							forceFallback: true,
-							dragoverBubble: true,
-							fallbackTolerance: $device.desktop ? 30 : 0,
-							scrollSensitivity: 150, // px, how near the mouse must be to an edge to start scrolling.
-							scrollSpeed: 200, // px
-							onEnd: async () => {
-								let ids = [];
-								let children = _sortable.el.querySelectorAll('div[data-id]');
-								if (children.length > 0) {
-									for (let c of children) {
-										ids.push(c.getAttribute('data-id'));
-									}
-									if (ids.length > 0) {
-										console.log(ids);
-										// sortResults = await core.sortAccounts(ids);
-									}
-								}
-							},
-						});
-					}
-				}, 100);
-			});
-		} else {
-			_sortable.option('disabled', true);
-			if (sortResults) {
-				// call sorted tags
-			}
-			sortResults = undefined;
-		}
-	};
+	let start, end;
 </script>
 
 <PageTitle title="Mining Workers">
@@ -149,16 +99,7 @@
 			on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
 		<div class="d-flex ms-auto gap-1">
 			<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
-			<Button
-				text="Tags"
-				kind={editTags ? 'primary' : 'default'}
-				icon="tag"
-				iconSize="sm"
-				size="sm"
-				onClick={() => {
-					editTags = !editTags;
-					enableSortable();
-				}} />
+			<Button text="Tags" kind={editTags ? 'primary' : 'default'} icon="tag" iconSize="sm" size="sm" onClick={() => (editTags = !editTags)} />
 			<Dropdown
 				className="wfc ms-3"
 				items={[
@@ -259,17 +200,21 @@
 		dynamicHeaders={[
 			{ text: '', component: 'CheckboxBasic', class: 'w2' },
 			{ text: '', class: 'w1' },
-			{ text: 'Name', class: 'w15' },
+			{ text: 'Name', class: 'w15', id: '1' },
 			{ text: '', class: 'w10 text-center' },
-			{ text: 'Output', class: 'w5 nowrap text-center' },
-			{ text: 'Address', class: '' },
-			{ text: 'Internal', class: 'w15' },
-			{ text: 'Current', class: 'w5 nowrap text-center' },
-			{ text: 'Average', class: 'w5 nowrap text-center' },
+			{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
+			{ text: 'Address', class: '', id: '3' },
+			{ text: 'Internal', class: 'w15', id: '5' },
+			{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
+			{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
 			{ text: 'Uptime', class: 'w5 nowrap text-center' },
 			!compactView ? { text: '', class: '' } : null,
 			{ text: '', class: 'w3' },
 		]}
+		sortable
+		bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
+		bind:sortDecending={$MinersInterface.search.apiParameters.sortDecending}
+		on:sorted={() => core.loadAssets()}
 		on:check={() => core.checkAllRows(true)}
 		on:uncheck={() => core.checkAllRows(false)}>
 		{#if $Assets.length > 0}
@@ -305,15 +250,20 @@
 						{/each}
 					</div>
 					<div class="g-c align-vm fs90 text-center nowrap">
-						<div class="d-flex gap-1 align-items-center">
-							{#each item.tags as tag, i}
-								{#if tag.icon}
-									<span>{tag.icon}</span>
-								{/if}
-								{#if tag.color}
-									<span class="db br-100" style="width:5px; height:5px; background:{tag.color}" />
-								{/if}
-							{/each}
+						<div class="d-flex align-items-center">
+							<div class="d-flex flex-row flex-wrap me-1">
+								{#each item.tags.filter((i) => i.icon) as tag, i}
+									{#if i < 3}
+										<span>{tag.icon}</span>
+									{/if}
+								{/each}
+							</div>
+
+							<div class="d-flex flex-row flex-wrap gap-xxs" style="max-width:40px;">
+								{#each item.tags.filter((i) => i.color) as tag, i}
+									<span class="db br-100" style="width:6px; height:6px; background:{tag.color}" />
+								{/each}
+							</div>
 						</div>
 					</div>
 					<div class="g-c align-vm fs90 text-center nowrap">{item.OutputTH} <span class="fs70">TH</span></div>
@@ -348,7 +298,7 @@
 						<div class="" style="max-width:0px; overflow:visible;">
 							<div class="g-r-active-temp-content px-5 py-2 bg-white">
 								<div class="d-flex flex-row gap-1 mb-2">
-									<Button icon="lock" size="sm" kind="default" className="text-danger px-1" data-tip="Lock Worker" onClick={() => core.editMinerTags(item)} />
+									<Button icon="lock" size="sm" kind="default" className="text-danger px-1" data-tip="Lock Worker" onClick={() => core.lockAsset(item.id)} />
 									<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
 									<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 								</div>
@@ -396,6 +346,8 @@
 										<Tags
 											bind:selectedTags={$Assets[index].tags}
 											bind:availableTags={$MinersInterface.search.userTags[0].Tags}
+											className="zoom-09"
+											size="xs"
 											tagsConstructor="text:tag,value:id,color:color,icon:icon"
 											search={false}
 											remove={false}
@@ -473,12 +425,9 @@
 				}} />
 		</div>
 		<br />
-		<div class="d-flex flex-column gap-1" id="tags" class:ns={editTags}>
+		<div class="d-flex flex-column gap-1">
 			{#each $MinersInterface.search.userTags[0].Tags as tag}
-				<div data-id={tag.id} class="d-flex flex-row gap-1 align-items-center">
-					<span class="c-p p-2">
-						<SvgIcon icon="bars" size={18} />
-					</span>
+				<div class="d-flex flex-row gap-1 align-items-center">
 					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.tag} size="sm" placeholder="Tag" nativeAutocomplete={false} className="flex-2" onKeyUp={() => handleTagUpdate(tag)} />

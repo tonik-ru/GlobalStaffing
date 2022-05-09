@@ -51,9 +51,8 @@ const MinersMethods = {
             sortColumn: 0,
             sortDecending: true,
             itemPerPage: 300,
-            pageNumber: undefined
-
-            
+            pageNumber: undefined,
+            lockState: 1 // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4      
         },
         apiResponse : undefined
     }
@@ -244,6 +243,12 @@ export class Miners {
             await this.loadUserTags();
     }
 
+    lockAsset = id => {
+        const _MinersInterface = get(MinersInterface);
+
+    }
+
+
     getOwners = (nfts, assets, assetIndex) => {
         let ownersArray = [];
         let nftOwners: any = nfts.filter(nft => nft.id == assets[assetIndex].nftID);
@@ -256,7 +261,6 @@ export class Miners {
     }
 
     showDetails = async (index, id) => {
-        
         const _MinersInterface = get(MinersInterface);
         const _Assets = get(Assets);
         const _NFTs = get(NFTs);
@@ -279,26 +283,6 @@ export class Miners {
         multiUpdateStore.update();
 
         this.handleActiveRowWidth();
-
-        // const _MinersInterface = get(MinersInterface);
-        // if (!_MinersInterface.miners.data) return;
-        // let assets = _MinersInterface.miners.data.assets;
-        // assets[index].ui_active = !assets[index].ui_active;
-        // if (assets[index].ui_active) {
-        //     _MinersInterface.ui.activeRows.push(id);
-        //     assets[index].owners = this.getOwners(_MinersInterface.miners.data.nfts,assets,index )
-        // } else {
-        //     _MinersInterface.ui.activeRows = removeItemFromArray(_MinersInterface.ui.activeRows, id)
-        // }
-        // multiUpdateStore.store = MinersInterface;
-        // multiUpdateStore.set = [
-        //     {object: "miners.data.assets", value: assets},
-        //     {object: "ui.activeRows", value: _MinersInterface.ui.activeRows},
-        // ];
-        // multiUpdateStore.update();
-
-        // this.handleActiveRowWidth();
-        
     }
 
     harwTmr;

@@ -14,6 +14,9 @@
 	export let col = false;
 	export let compact = false;
 	export let selectable = false;
+	export let sortable = false;
+	export let sortingID = undefined;
+	export let sortDecending = false;
 
 	export let headerCheckboxChecked = false;
 
@@ -24,6 +27,7 @@
 		col?: number;
 		component?: any;
 		class?: string;
+		id?: string | number;
 	}
 	interface column {
 		key: string;
@@ -139,6 +143,18 @@
 			dispatch('uncheck');
 		}
 	};
+
+	let prevSortingID = undefined;
+	const handleSorting = (id) => {
+		sortingID = id;
+		if (prevSortingID != sortingID) {
+			sortDecending = false;
+		} else {
+			sortDecending = !sortDecending;
+		}
+		prevSortingID = sortingID;
+		dispatch('sorted');
+	};
 </script>
 
 <div
@@ -176,7 +192,10 @@
 			<div class="g-h">
 				{#each dynamicHeaders as header}
 					{#if header}
-						<div class="g-c {col ? `col-${header.col}` : ''} {header.text.toLowerCase() == 'action' ? 'action' : ''} {header.class ? header.class : ''}">
+						<div
+							class="g-c {col ? `col-${header.col}` : ''} {header.text.toLowerCase() == 'action' ? 'action' : ''} {header.class ? header.class : ''}"
+							class:sortable={sortable && header.id}
+							on:click={sortable && header.id ? () => handleSorting(header.id) : undefined}>
 							{#if header.component}
 								{#if header.component == 'CheckboxBasic'}
 									<CheckboxBasic bind:checked={headerCheckboxChecked} on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />
@@ -184,6 +203,9 @@
 							{/if}
 							{#if header.text.toLowerCase() != 'action'}
 								{header.text}
+								{#if sortable && header.id && sortingID === header.id}
+									<SvgIcon icon="sort-down" size={12} className={sortDecending ? 'r180' : ''} />
+								{/if}
 							{/if}
 						</div>
 					{/if}
@@ -215,6 +237,17 @@
 </div>
 
 <style>
+	:global(.g-c.sortable) {
+		cursor: pointer;
+		position: relative;
+		padding-right: 17px !important;
+	}
+	:global(.g-c.sortable > svg) {
+		position: absolute;
+		right: 0;
+		top: calc(50% - 6px);
+	}
+
 	@media (min-width: 768px) {
 		.dataGrid {
 			display: table;

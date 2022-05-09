@@ -352,6 +352,10 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .px40 { padding-left:40px !important; padding-right:40px !important;}
 .px50 { padding-left:50px !important; padding-right:50px !important;}
 
+.gap-xxs {
+    gap: 0.15rem !important;
+}
+
 .gap-x-1 {
   gap: 0 0.25rem !important;
 }
@@ -391,6 +395,9 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .gap-y-5 {
   gap: 3rem 0 !important;
 }
+
+.zoom-09 {zoom: 0.9;}
+.zoom-08 {zoom: 0.8;}
 
 /* typography */
 .h1,.h2,.h3,.h4,.h5,.h6,h1,h2,h3,h4,h5,h6{font-weight:600}
