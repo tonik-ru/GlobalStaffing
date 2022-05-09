@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onMount } from 'svelte';
 	import { Input, Button, Context, Table, ModalHandler } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import { isProduction } from '../../services/utilities/general';
@@ -8,7 +8,6 @@
 	import { getAccounts } from '../Dashboard/services';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Tabs from '../elements/Tabs.svelte';
-	import { itemsTotal } from '../Invoices/services';
 	import fullPageLoader from '../loaders/FullpageLoader';
 	import { Transactions, TransactionsInterface } from './services';
 
@@ -61,50 +60,50 @@
 								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
 								on:select={() => core.switchAccount($TransactionsInterface.ui.walletAddress)} />
 						</div>
-						<div class="switch_tabs w100">
-							{#if !$TransactionsInterface.data.hasAid}
-								<Tabs
-									sub
-									tabs={[
-										{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
-										{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
-									]}
-									bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
-							{:else}
-								<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
-							{/if}
-						</div>
 					</div>
 				</div>
+				<div class="switch_tabs w100">
+					{#if !$TransactionsInterface.data.hasAid}
+						<Tabs
+							sub
+							tabs={[
+								{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
+								{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
+							]}
+							bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
+					{:else}
+						<Tabs sub tabs={[{ name: 'Transactions', title: 'Transactions', icon: 'shield' }]} bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
+					{/if}
+				</div>
 			</div>
-			<div class="container page_main clearfix">
-				<div class="switch_tabs_component">
-					<div class="switch_tabs_content">
-						<div id="sw_schedule" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Schedule' ? 'active' : ''}">
-							<div class="row tight scheduleBoxWrp">
-								<div class="col col-sm-4">
-									<div class="fg mb-3">
-										<Input
-											type="date"
-											id="txtScheduleFromDate"
-											size="lg"
-											label={_.GetLabel('From')}
-											autocomplete="off"
-											placeholder={_.GetLabel('pFromDate')}
-											bind:value={$TransactionsInterface.ui.txtScheduleFromDate} />
-									</div>
+		</div>
+		<div class="container page_main clearfix">
+			<div class="switch_tabs_component">
+				<div class="switch_tabs_content">
+					<div id="sw_schedule" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Schedule' ? 'active' : ''}">
+						<div class="row tight scheduleBoxWrp">
+							<div class="col col-sm-4">
+								<div class="fg mb-3">
+									<Input
+										type="date"
+										id="txtScheduleFromDate"
+										size="lg"
+										label={_.GetLabel('From')}
+										autocomplete="off"
+										placeholder={_.GetLabel('pFromDate')}
+										bind:value={$TransactionsInterface.ui.txtScheduleFromDate} />
 								</div>
-								<div class="col col-sm-4">
-									<div class="fg mb-3">
-										<Input
-											type="date"
-											id="txtScheduleToDate"
-											size="lg"
-											label={_.GetLabel('To')}
-											autocomplete="off"
-											placeholder={_.GetLabel('pToDate')}
-											bind:value={$TransactionsInterface.ui.txtScheduleToDate} />
-									</div>
+							</div>
+							<div class="col col-sm-4">
+								<div class="fg mb-3">
+									<Input
+										type="date"
+										id="txtScheduleToDate"
+										size="lg"
+										label={_.GetLabel('To')}
+										autocomplete="off"
+										placeholder={_.GetLabel('pToDate')}
+										bind:value={$TransactionsInterface.ui.txtScheduleToDate} />
 								</div>
 							</div>
 							<div class="col col-sm-4">
@@ -177,117 +176,118 @@
 								</tbody>
 							</Table>
 						</div>
-						<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
-							<div class="row tight scheduleBoxWrp">
-								<div class="col col-sm-3">
-									<div class="fg mb-3">
-										<Dropdown
-											label={_.GetLabel('Type')}
-											id="cboType"
-											placeholder="< any >"
-											items={[
-												{ text: 'Unknown', value: '0' },
-												{ text: 'Incoming', value: '1' },
-												{ text: 'Service Fee', value: '2' },
-												{ text: 'Service Tax', value: '3' },
-												{ text: 'System Fee', value: '4' },
-												{ text: 'Vendor', value: '5' },
-												{ text: 'Taxable', value: '6' },
-												{ text: 'Non Taxable', value: '7' },
-												{ text: 'Refund', value: '8' },
-												{ text: 'Transfer', value: '9' },
-											]}
-											bind:selectedValue={$TransactionsInterface.ui.cboType} />
-									</div>
-								</div>
-								<div class="col col-sm-3">
-									<div class="fg mb-3">
-										<Input
-											type="date"
-											id="txtFromDate"
-											size="lg"
-											label={_.GetLabel('From')}
-											autocomplete="off"
-											placeholder={_.GetLabel('pFromDate')}
-											bind:value={$TransactionsInterface.ui.txtFromDate} />
-									</div>
-								</div>
-								<div class="col col-sm-3">
-									<div class="fg mb-3">
-										<Input
-											type="date"
-											id="txtToDate"
-											size="lg"
-											label={_.GetLabel('To')}
-											autocomplete="off"
-											placeholder={_.GetLabel('pToDate')}
-											bind:value={$TransactionsInterface.ui.txtToDate} />
-									</div>
-								</div>
-								<div class="col col-sm-3">
-									<div class="fg mb-3">
-										<Input
-											type="text"
-											id="txtID"
-											size="lg"
-											label={_.GetLabel('ID')}
-											autocomplete="off"
-											placeholder={_.GetLabel('pTranID')}
-											bind:value={$TransactionsInterface.ui.txtID} />
-									</div>
+					</div>
+
+					<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
+						<div class="row tight scheduleBoxWrp">
+							<div class="col col-sm-3">
+								<div class="fg mb-3">
+									<Dropdown
+										label={_.GetLabel('Type')}
+										id="cboType"
+										placeholder="< any >"
+										items={[
+											{ text: 'Incoming', value: '1' },
+											{ text: 'Non Taxable', value: '7' },
+											{ text: 'Refund', value: '8' },
+											{ text: 'Service Fee', value: '2' },
+											{ text: 'Service Tax', value: '3' },
+											{ text: 'System Fee', value: '4' },
+											{ text: 'Taxable', value: '6' },
+											{ text: 'Transfer', value: '9' },
+											{ text: 'Unknown', value: '0' },
+											{ text: 'Vendor', value: '5' },
+										]}
+										bind:selectedValue={$TransactionsInterface.ui.cboType} />
 								</div>
 							</div>
-							<div class="row tight scheduleBoxWrp" id="trans_advtfilters1">
-								<div class="col col-sm-4">
-									<div class="fg mb-3">
-										<Dropdown
-											label={_.GetLabel('Vendor')}
-											id="cboProfile"
-											itemsConstructor="text:name,value:id"
-											placeholder="< any >"
-											items={$TransactionsInterface.data.profiles}
-											bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
-									</div>
+							<div class="col col-sm-3">
+								<div class="fg mb-3">
+									<Input
+										type="date"
+										id="txtFromDate"
+										size="lg"
+										label={_.GetLabel('From')}
+										autocomplete="off"
+										placeholder={_.GetLabel('pFromDate')}
+										bind:value={$TransactionsInterface.ui.txtFromDate} />
 								</div>
-								<div class="col col-sm-4">
-									<div class="fg mb-3">
-										<Dropdown
-											label={_.GetLabel('Status')}
-											id="cboStatus"
-											placeholder="< any >"
-											items={[
-												{ text: 'waiting admin confirmation', value: '-1' },
-												{ text: 'unknown', value: '0' },
-												{ text: 'Pending', value: '1' },
-												{ text: 'Complete', value: '2' },
-												{ text: 'Cancelled', value: '3' },
-												{ text: 'Processing', value: '4' },
-												{ text: 'Processing Int', value: '5' },
-												{ text: 'Preparing Reserve', value: '6' },
-												{ text: 'Processing', value: '7' },
-												{ text: 'Almost Complete', value: '8' },
-												{ text: 'Cleanup', value: '9' },
-											]}
-											bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
-									</div>
+							</div>
+							<div class="col col-sm-3">
+								<div class="fg mb-3">
+									<Input
+										type="date"
+										id="txtToDate"
+										size="lg"
+										label={_.GetLabel('To')}
+										autocomplete="off"
+										placeholder={_.GetLabel('pToDate')}
+										bind:value={$TransactionsInterface.ui.txtToDate} />
 								</div>
-								<div class="col col-sm-4">
-									<div class="fg mb-3">
-										<Dropdown
-											label={_.GetLabel('Invoice')}
-											id="cboInvoice"
-											placeholder="< any >"
-											items={[
-												{ text: 'Attached All', value: '1' },
-												{ text: 'Attached Internal', value: '2' },
-												{ text: 'Attached Public', value: '3' },
-												{ text: 'Attached Private', value: '4' },
-												{ text: 'Pending Internal', value: '5' },
-												{ text: 'Pending Public', value: '6' },
-												{ text: 'Pending Private', value: '7' },
-											]}
-											bind:selectedValue={$TransactionsInterface.ui.cboInvoice} />
-									</div>
+							</div>
+							<div class="col col-sm-3">
+								<div class="fg mb-3">
+									<Input
+										type="text"
+										id="txtID"
+										size="lg"
+										label={_.GetLabel('ID')}
+										autocomplete="off"
+										placeholder={_.GetLabel('pTranID')}
+										bind:value={$TransactionsInterface.ui.txtID} />
+								</div>
+							</div>
+						</div>
+						<div class="row tight scheduleBoxWrp" id="trans_advtfilters1">
+							<div class="col col-sm-4">
+								<div class="fg mb-3">
+									<Dropdown
+										label={_.GetLabel('Vendor')}
+										id="cboProfile"
+										itemsConstructor="text:name,value:id"
+										placeholder="< any >"
+										items={$TransactionsInterface.data.profiles}
+										bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
+								</div>
+							</div>
+							<div class="col col-sm-4">
+								<div class="fg mb-3">
+									<Dropdown
+										label={_.GetLabel('Status')}
+										id="cboStatus"
+										placeholder="< any >"
+										items={[
+											{ text: 'Almost Complete', value: '8' },
+											{ text: 'Cancelled', value: '3' },
+											{ text: 'Cleanup', value: '9' },
+											{ text: 'Complete', value: '2' },
+											{ text: 'Pending', value: '1' },
+											{ text: 'Preparing Reserve', value: '6' },
+											{ text: 'Processing', value: '4' },
+											{ text: 'Processing', value: '7' },
+											{ text: 'Processing Int', value: '5' },
+											{ text: 'unknown', value: '0' },
+											{ text: 'waiting admin confirmation', value: '-1' },
+										]}
+										bind:selectedValue={$TransactionsInterface.ui.cboStatus} />
+								</div>
+							</div>
+							<div class="col col-sm-4">
+								<div class="fg mb-3">
+									<Dropdown
+										label={_.GetLabel('Invoice')}
+										id="cboInvoice"
+										placeholder="< any >"
+										items={[
+											{ text: 'Attached All', value: '1' },
+											{ text: 'Attached Internal', value: '2' },
+											{ text: 'Attached Public', value: '3' },
+											{ text: 'Attached Private', value: '4' },
+											{ text: 'Pending Internal', value: '5' },
+											{ text: 'Pending Public', value: '6' },
+											{ text: 'Pending Private', value: '7' },
+										]}
+										bind:selectedValue={$TransactionsInterface.ui.cboInvoice} />
 								</div>
 							</div>
 						</div>
