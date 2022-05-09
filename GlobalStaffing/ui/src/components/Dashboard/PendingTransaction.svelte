@@ -39,7 +39,7 @@
 				class:c-p={data.confirmStatus == 3 || data.lastError}>
 				<span class="d-flex gap-1 align-items-center">
 					<span>
-						{data.outgoing ? '-' : ''}{FormatString.Currency(data.toAmountFiat)}
+						{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
 					</span>
 					{#if data.lastError && data.confirmStatus != 2}
 						<SvgIcon icon="warning-red" size="xxxs" />
