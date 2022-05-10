@@ -51,6 +51,7 @@ Public Class Service1
         ExitRequested = True
         HandlerBase.ExitRequested = True
         CommonHandlerBase.ExitRequested = True
+        RemoveHandler AppDomain.CurrentDomain.UnhandledException, AddressOf AppDomainUnhandledException
     End Sub
 
     Private Sub mainTimer_Elapsed(sender As Object, e As Timers.ElapsedEventArgs) Handles mainTimer.Elapsed
@@ -92,6 +93,18 @@ Public Class Service1
             Dim nextMaintenance As Date = Now.AddHours(1)
             While Not ExitRequested
                 For Each T In Handlers
+                    If isHandlerPaused(T.FullName) Then Continue For
+                    Dim maxRunTime = TimeSpan.FromSeconds(90)
+                    Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
+                    If strtTimeArray?.Length > 0 Then
+                        maxRunTime = strtTimeArray(0).maxRunTime
+                    Else
+                        Dim attrArray As WorkingPeriodAttribute() = T.GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
+                        If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
+                            maxRunTime = attrArray(0).maxRunTime
+                        End If
+                    End If
+
                     Dim typename = T.FullName
                     Dim task As Task = Nothing
                     HandlerTasks.TryGetValue(typename, task)
@@ -99,18 +112,106 @@ Public Class Service1
                         HandlerTasks(typename) = Task.Run(Async Function() As Task
                                                               Await HandlerBase.RunAsync(T).ConfigureAwait(False)
                                                           End Function)
+                    Else
+                        Dim Ttasks = HandlerBase.TaskList.Where(Function(x) x.GetType() Is T).ToArray
+                        If Ttasks.Any Then
+                            Dim start = Ttasks.Min(Function(y) y.StartTime)
+                            Dim runTime = Now - start
+                            If runTime > maxRunTime Then
+                                Dim handler = Ttasks.FirstOrDefault(Function(x) x.StartTime = start)
+                                HandlerBase.Logger.Log("GS service", "Task stuck: " & handler.TaskName & ", run time: " & runTime.ToString)
+                                HandlerBase.TaskListSync.Wait()
+                                Try
+                                    HandlerBase.TaskList.Remove(handler)
+                                    handler.Dispose()
+                                Finally
+                                    HandlerBase.TaskListSync.Release()
+                                End Try
+                            End If
+                        End If
                     End If
                 Next
                 For Each T In CommonHandlers
+                    If isHandlerPaused(T.FullName) Then Continue For
+                    Dim maxRunTime = TimeSpan.FromSeconds(90)
+                    Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
+                    If strtTimeArray?.Length > 0 Then
+                        maxRunTime = strtTimeArray(0).maxRunTime
+                    Else
+                        Dim attrArray As WorkingPeriodAttribute() = T.GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
+                        If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
+                            maxRunTime = attrArray(0).maxRunTime
+                        End If
+                    End If
                     Dim typename = T.FullName
                     Dim task As Task = Nothing
                     HandlerTasks.TryGetValue(typename, task)
                     If task Is Nothing OrElse task.IsCompleted OrElse task.IsFaulted OrElse task.IsCanceled Then
-                        HandlerTasks(typename) = task.Run(Async Function() As Task
+                        HandlerTasks(typename) = Task.Run(Async Function() As Task
                                                               Await CommonHandlerBase.RunAsync(T).ConfigureAwait(False)
                                                           End Function)
+                    Else
+                        Dim handler = CommonHandlerBase.TaskList.FirstOrDefault(Function(x) x.GetType() Is T)
+                        If handler IsNot Nothing Then
+                            Dim runTime = Now - handler.StartTime
+                            If runTime > maxRunTime Then
+                                HandlerBase.Logger.Log("GS service", "Task stuck: " & T.FullName & ", run time: " & runTime.ToString)
+                                CommonHandlerBase.TaskListSync.Wait()
+                                Try
+                                    CommonHandlerBase.TaskList.Remove(handler)
+                                Finally
+                                    CommonHandlerBase.TaskListSync.Release()
+                                End Try
+                            End If
+                        End If
                     End If
                 Next
+
+                If Not Handlers.Contains(GetType(PendingTransactionHandler)) Then
+                    Handlers.Add(GetType(PendingTransactionHandler))
+                End If
+                If Not Handlers.Contains(GetType(BalanceTrackingHandler)) Then
+                    Handlers.Add(GetType(BalanceTrackingHandler))
+                End If
+                If Not Handlers.Contains(GetType(IncomingTransactionHandler)) Then
+                    Handlers.Add(GetType(IncomingTransactionHandler))
+                End If
+                If Not Handlers.Contains(GetType(InterestWalletHandler)) Then
+                    Handlers.Add(GetType(InterestWalletHandler))
+                End If
+                If Not Handlers.Contains(GetType(ReplenishmentHandler)) Then
+                    Handlers.Add(GetType(ReplenishmentHandler))
+                End If
+                If Not Handlers.Contains(GetType(TempWalletHandler)) Then
+                    Handlers.Add(GetType(TempWalletHandler))
+                End If
+
+                If Not CommonHandlers.Contains(GetType(AdjustTransactionHandler)) Then
+                    CommonHandlers.Add(GetType(AdjustTransactionHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(GasPriceHandler)) Then
+                    CommonHandlers.Add(GetType(GasPriceHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(NftFeeHandler)) Then
+                    CommonHandlers.Add(GetType(NftFeeHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(NftHarvestStatsHandler)) Then
+                    CommonHandlers.Add(GetType(NftHarvestStatsHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(NftIncomeHandler)) Then
+                    CommonHandlers.Add(GetType(NftIncomeHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(ReserveHandler)) Then
+                    CommonHandlers.Add(GetType(ReserveHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(StorageWalletBalanceHandler)) Then
+                    CommonHandlers.Add(GetType(StorageWalletBalanceHandler))
+                End If
+                If Not CommonHandlers.Contains(GetType(WalletConsolidationConfirmationHandler)) Then
+                    CommonHandlers.Add(GetType(WalletConsolidationConfirmationHandler))
+                End If
+
+
                 If nextMaintenance < Now Then
                     RunMaintenance()
                     nextMaintenance = Now.AddHours(1)
@@ -195,5 +296,13 @@ Public Class Service1
                 Return 0
             End If
         End SyncLock
+    End Function
+
+    Friend Shared Function isHandlerPaused(handler As String) As Boolean
+        Dim hm = GlobalStaffing.SessionBasket.HandlerManagement.Result
+        If hm IsNot Nothing Then
+            Return hm(handler)
+        End If
+        Return False
     End Function
 End Class

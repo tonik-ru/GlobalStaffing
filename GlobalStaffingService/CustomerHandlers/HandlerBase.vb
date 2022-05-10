@@ -19,7 +19,7 @@ Public MustInherit Class HandlerBase
 
     Private Shared HandlerLockLock As New Threading.SemaphoreSlim(1, 1)
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
-    Protected Friend Shared Logger As New Logger
+    Public Shared Logger As New Logger
 
     Public Shared Async Function CreateHandler(T As Type, CustomerID As Integer) As Task(Of HandlerBase)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -123,7 +123,7 @@ Public MustInherit Class HandlerBase
     Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
 
     Public Shared ReadOnly TaskList As New List(Of HandlerBase)
-    Private Shared TaskListSync As New SemaphoreSlim(1, 1)
+    Public Shared TaskListSync As New SemaphoreSlim(1, 1)
 
     Private Shared Async Function RunAsync(Of T As {HandlerBase, New})(R As DataRow) As Task
         Await RunAsync(GetType(T), R).ConfigureAwait(False)

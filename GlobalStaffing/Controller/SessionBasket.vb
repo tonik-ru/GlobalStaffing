@@ -3575,7 +3575,7 @@ Public Class SessionBasket
             Else
                 Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'" & If(IsProcessing, " data-pending-status='" & StatusValue & "'", "") & "><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value) & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/ui/public/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
             End If
-            End If
+        End If
     End Function
 
     Public Shared Property GetTransactionApprovals(UserID As Integer) As DataTable
@@ -4655,5 +4655,43 @@ Public Class SessionBasket
         End If
 
         Return rnd.Next(Min, Max)
+    End Function
+
+    Public Shared Async Function HandlerManagement() As Task(Of Dictionary(Of String, Boolean))
+        Dim key As String = "HandlerManagement"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim dt As DataTable = CType(cache.Retrieve(key, False), DataTable)
+
+        If dt Is Nothing Then
+            Dim doPoll As Boolean = False
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    dt = Await DB.ExecuteDTAsync(CN, "spGetHandlerManagement", New SqlParameter() {}).ConfigureAwait(False)
+
+                    cache.Insert(key, dt, New CreatePolicy(2, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                doPoll = True
+            Catch ex As Exception
+                Throw New Exception("Error getting ProfileTypes", ex)
+            End Try
+            If doPoll Then dt = TryCast(Await PollForCachedObjAsync(key), DataTable)
+        End If
+
+        Dim output As Dictionary(Of String, Boolean)
+        If dt IsNot Nothing Then
+            output = dt.Select().ToDictionary(Of String, Boolean)(Function(x) x("handler").ToString, Function(x) Common.ConvertBoolean(x("isPaused")))
+        Else
+            output = New Dictionary(Of String, Boolean)
+        End If
+        Return output
     End Function
 End Class

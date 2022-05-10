@@ -1,10 +1,14 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.Threading
 Imports GlobalStaffing
 
 Public MustInherit Class CommonHandlerBase
 
     Protected Shared Logger As New Logger
+    Public Shared ReadOnly TaskList As New List(Of CommonHandlerBase)
+    Public Shared TaskListSync As New SemaphoreSlim(1, 1)
+    Public Property StartTime As Date
 
     Public Shared Async Function RunAsync(Of T As {CommonHandlerBase, New})() As Task
         Await RunAsync(GetType(T)).ConfigureAwait(False)
@@ -32,6 +36,13 @@ Public MustInherit Class CommonHandlerBase
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
 
                 Dim instance As CommonHandlerBase = Activator.CreateInstance(T)
+                Await TaskListSync.WaitAsync()
+                Try
+                    TaskList.Add(instance)
+                Finally
+                    TaskListSync.Release()
+                End Try
+                instance.StartTime = Now
 
                 instance.CoinList = Await GetCoinList.ConfigureAwait(False)
 
@@ -39,6 +50,18 @@ Public MustInherit Class CommonHandlerBase
 
                 LastRun(type) = Stopwatch.GetTimestamp()
                 If startTime.HasValue Then LastDateRun(type) = Now
+                Try
+                    If instance IsNot Nothing Then
+                        Await TaskListSync.WaitAsync.ConfigureAwait(False)
+                        Try
+                            TaskList.Remove(instance)
+                        Finally
+                            TaskListSync.Release()
+                        End Try
+                    End If
+                Catch
+                End Try
+
             End If
         Catch ex As Exception
             Logger.Log(T.Name, ex)
