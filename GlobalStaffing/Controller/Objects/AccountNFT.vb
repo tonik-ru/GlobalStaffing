@@ -55,8 +55,9 @@ Public Class AccountNFT
                                                       }
 
                                                       If x("lockBy").ToString <> "" Then
-                                                          a.lock.LockBy = New LookupItem() With {.ID = x("lockBy"), .Value = x("lockByName")}
-                                                          a.lock.LockDate = x("lockByDate")
+                                                          a.lock.LockBy = New LookupItem() With {.ID = x("lockBy").ToString, .Value = x("lockByName").ToString}
+                                                          a.lock.LockDate = Common.ConvertDate(x("lockByDate"))
+                                                          a.lock.VersionStamp = Common.ConvertLong(x("versionStamp"))
                                                       End If
 
                                                       Dim rows = x.GetChildRows("charts")

@@ -575,7 +575,7 @@ Public Class restNFT
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@assetID", A.id))
             params.Add(New SqlParameter("@versionStamp", A.lock.VersionStamp))
-            If A.lock.LockBy.ID > 0 Then params.Add(New SqlParameter("@lockBy", A.lock.LockBy.ID))
+            If Common.ConvertInteger(A.lock?.LockBy?.ID) > 0 Then params.Add(New SqlParameter("@lockBy", A.lock.LockBy.ID))
 
             Try
                 Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetLock", params.ToArray)
