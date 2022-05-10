@@ -113,7 +113,13 @@ Public Class Service1
                                                               Await HandlerBase.RunAsync(T).ConfigureAwait(False)
                                                           End Function)
                     Else
-                        Dim Ttasks = HandlerBase.TaskList.Where(Function(x) x.GetType() Is T).ToArray
+                        HandlerBase.TaskListSync.Wait()
+                        Dim Ttasks As HandlerBase()
+                        Try
+                            Ttasks = HandlerBase.TaskList.Where(Function(x) x.GetType() Is T).ToArray
+                        Finally
+                            HandlerBase.TaskListSync.Release()
+                        End Try
                         If Ttasks.Any Then
                             Dim start = Ttasks.Min(Function(y) y.StartTime)
                             Dim runTime = Now - start
@@ -151,7 +157,12 @@ Public Class Service1
                                                               Await CommonHandlerBase.RunAsync(T).ConfigureAwait(False)
                                                           End Function)
                     Else
-                        Dim handler = CommonHandlerBase.TaskList.FirstOrDefault(Function(x) x.GetType() Is T)
+                        Dim handler As CommonHandlerBase
+                        Try
+                            handler = CommonHandlerBase.TaskList.FirstOrDefault(Function(x) x.GetType() Is T)
+                        Finally
+                            CommonHandlerBase.TaskListSync.Release()
+                        End Try
                         If handler IsNot Nothing Then
                             Dim runTime = Now - handler.StartTime
                             If runTime > maxRunTime Then
