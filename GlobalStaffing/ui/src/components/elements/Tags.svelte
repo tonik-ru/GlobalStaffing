@@ -162,13 +162,13 @@
 									{/if}
 									{tag[itemTextKey]}
 									{#if tag[itemDateKey] && !tag[itemDateKey].startsWith('000')}
-										<SvgIcon icon="time" size={12} data-tip={FormatString.Date(tag[itemDateKey])} />
+										<SvgIcon icon="time" size={12} data-tip={FormatString.Date(tag[itemDateKey])} className="ms-1 me-0" />
 									{/if}
 								{:else}
 									{tag}
 								{/if}
 								{#if remove}
-									<SvgIcon icon="close" size={6} className="ml-1 svg-10" />
+									<SvgIcon icon="close" size={6} className="ms-1 svg-10" />
 								{/if}
 							</span>
 						{/each}
@@ -193,7 +193,7 @@
 										{/if}
 										{tag[itemTextKey]}
 										{#if tag[itemDateKey] && !tag[itemDateKey].startsWith('000')}
-											<SvgIcon icon="time" size={14} data-tip={FormatString.Date(tag[itemDateKey])} className="ms-1" />
+											<SvgIcon icon="time" size={14} data-tip={FormatString.Date(tag[itemDateKey])} className="ms-1 me-0" />
 										{/if}
 									{:else}
 										{tag}

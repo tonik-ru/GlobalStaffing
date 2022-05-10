@@ -56,7 +56,7 @@ const MinersMethods = {
             sortDecending: true,
             itemPerPage: 300,
             pageNumber: undefined,
-            lockState: 1 // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4      
+            lockState: 0 // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4      
         },
         apiResponse : undefined
     }
@@ -238,10 +238,18 @@ export class Miners {
         const _MinersInterface = get(MinersInterface);
         const _accountInformation = get(accountInformation);
         
-        asset.lock.LockBy = _accountInformation.uid;
+        let lockBy = asset.lock.LockBy;
+        if (lockBy) {
+            asset.lock.LockBy = 0
+            asset.lock.status = 3;
+        } else {
+            asset.lock.LockBy = _accountInformation.uid;
+            asset.lock.status = 3;
+        }
 
-        const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset }] });
+        const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset}] });
         if (response.ok) {
+            await this.loadAssets(true)
         }
 	};
 
