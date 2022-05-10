@@ -82,8 +82,8 @@ export class Transactions {
         const date = new Date();
         date.setDate(date.getDate() - 30);
         _TransactionsInterface.ui.txtFromDate = formatDate(date);
-        _TransactionsInterface.ui.txtScheduleFromDate = formatDate(date);
         _TransactionsInterface.ui.txtToDate = formatDate(today);
+        _TransactionsInterface.ui.txtScheduleFromDate = formatDate(date);
         _TransactionsInterface.ui.txtScheduleToDate = formatDate(today);
     
         updateStore.store = TransactionsInterface;
@@ -102,6 +102,46 @@ export class Transactions {
             updateStore.value = _TransactionsInterface;
             updateStore.update();
         }
+    };
+
+    onDateChange = type => {
+        const _TransactionsInterface = get(TransactionsInterface);
+        const today = new Date();
+        if (type === 1) {
+            if (new Date(_TransactionsInterface.ui.txtFromDate) > today) {
+                _TransactionsInterface.ui.txtFromDate = formatDate(today);
+            }
+            if (new Date(_TransactionsInterface.ui.txtFromDate) > new Date(_TransactionsInterface.ui.txtToDate)) {
+                _TransactionsInterface.ui.txtFromDate = _TransactionsInterface.ui.txtToDate;
+            }
+        }
+        if (type === 2) {
+            if (new Date(_TransactionsInterface.ui.txtToDate) > today) {
+                _TransactionsInterface.ui.txtToDate = formatDate(today);
+            }
+            if (new Date(_TransactionsInterface.ui.txtToDate) < new Date(_TransactionsInterface.ui.txtFromDate)) {
+                _TransactionsInterface.ui.txtToDate = _TransactionsInterface.ui.txtFromDate;
+            }
+        }
+        if (type === 3) {
+            if (new Date(_TransactionsInterface.ui.txtScheduleFromDate) > today) {
+                _TransactionsInterface.ui.txtScheduleFromDate = formatDate(today);
+            }
+            if (new Date(_TransactionsInterface.ui.txtScheduleFromDate) > new Date(_TransactionsInterface.ui.txtScheduleToDate)) {
+                _TransactionsInterface.ui.txtScheduleFromDate = _TransactionsInterface.ui.txtScheduleToDate;
+            }
+        }
+        if (type === 4) {
+            if (new Date(_TransactionsInterface.ui.txtScheduleToDate) > today) {
+                _TransactionsInterface.ui.txtScheduleToDate = formatDate(today);
+            }
+            if (new Date(_TransactionsInterface.ui.txtScheduleToDate) < new Date(_TransactionsInterface.ui.txtScheduleFromDate)) {
+                _TransactionsInterface.ui.txtScheduleToDate = _TransactionsInterface.ui.txtScheduleFromDate;
+            }
+        }
+        updateStore.store = TransactionsInterface;
+        updateStore.value = _TransactionsInterface;
+        updateStore.update();
     };
 
     search = async type => {

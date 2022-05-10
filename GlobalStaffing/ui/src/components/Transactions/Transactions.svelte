@@ -91,7 +91,8 @@
 										label={_.GetLabel('From')}
 										autocomplete="off"
 										placeholder={_.GetLabel('pFromDate')}
-										bind:value={$TransactionsInterface.ui.txtScheduleFromDate} />
+										bind:value={$TransactionsInterface.ui.txtScheduleFromDate}
+										onInput={() => core.onDateChange(3)} />
 								</div>
 							</div>
 							<div class="col col-sm-4">
@@ -103,7 +104,8 @@
 										label={_.GetLabel('To')}
 										autocomplete="off"
 										placeholder={_.GetLabel('pToDate')}
-										bind:value={$TransactionsInterface.ui.txtScheduleToDate} />
+										bind:value={$TransactionsInterface.ui.txtScheduleToDate}
+										onInput={() => core.onDateChange(4)} />
 								</div>
 							</div>
 							<div class="col col-sm-4">
@@ -208,7 +210,8 @@
 										label={_.GetLabel('From')}
 										autocomplete="off"
 										placeholder={_.GetLabel('pFromDate')}
-										bind:value={$TransactionsInterface.ui.txtFromDate} />
+										bind:value={$TransactionsInterface.ui.txtFromDate}
+										onInput={() => core.onDateChange(1)} />
 								</div>
 							</div>
 							<div class="col col-sm-3">
@@ -220,7 +223,8 @@
 										label={_.GetLabel('To')}
 										autocomplete="off"
 										placeholder={_.GetLabel('pToDate')}
-										bind:value={$TransactionsInterface.ui.txtToDate} />
+										bind:value={$TransactionsInterface.ui.txtToDate}
+										onInput={() => core.onDateChange(2)} />
 								</div>
 							</div>
 							<div class="col col-sm-3">
