@@ -23,6 +23,7 @@
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
 	import { itemsTotal } from '../../Invoices/services';
+	import { device } from '../../../services/utilities/general';
 
 	const core = new Miners();
 
@@ -77,7 +78,55 @@
 		// console.log(`Call to doSomething took ${endTime - startTime} milliseconds`);
 	};
 
-	let start, end;
+	let start, end, _sortable, sortResults;
+
+	const enableSortable = () => {
+		if (editTags) {
+			import('sortablejs').then((module) => {
+				let Sortable = module.default;
+				setTimeout(() => {
+					var el = document.querySelector('#tags');
+					if (el) {
+						if (typeof _sortable !== 'undefined') {
+							_sortable.destroy();
+						}
+						sortResults = undefined;
+						_sortable = Sortable.create(el, {
+							animation: 250,
+							delay: 80,
+							delayOnTouchOnly: true,
+							dataIdAttr: 'data-id',
+							scroll: document.body, // or HTMLElement
+							forceFallback: true,
+							dragoverBubble: true,
+							fallbackTolerance: $device.desktop ? 30 : 0,
+							scrollSensitivity: 150, // px, how near the mouse must be to an edge to start scrolling.
+							scrollSpeed: 200, // px
+							onEnd: async () => {
+								let ids = [];
+								let children = _sortable.el.querySelectorAll('div[data-id]');
+								if (children.length > 0) {
+									for (let c of children) {
+										ids.push(c.getAttribute('data-id'));
+									}
+									if (ids.length > 0) {
+										console.log(ids);
+										// sortResults = await core.sortAccounts(ids);
+									}
+								}
+							},
+						});
+					}
+				}, 100);
+			});
+		} else {
+			_sortable.option('disabled', true);
+			if (sortResults) {
+				// call sorted tags
+			}
+			sortResults = undefined;
+		}
+	};
 </script>
 
 <PageTitle title="Mining Workers">
@@ -99,7 +148,16 @@
 			on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
 		<div class="d-flex ms-auto gap-1">
 			<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
-			<Button text="Tags" kind={editTags ? 'primary' : 'default'} icon="tag" iconSize="sm" size="sm" onClick={() => (editTags = !editTags)} />
+			<Button
+				text="Tags"
+				kind={editTags ? 'primary' : 'default'}
+				icon="tag"
+				iconSize="sm"
+				size="sm"
+				onClick={() => {
+					editTags = !editTags;
+					enableSortable();
+				}} />
 			<Dropdown
 				className="wfc ms-3"
 				items={[
@@ -430,9 +488,12 @@
 				}} />
 		</div>
 		<br />
-		<div class="d-flex flex-column gap-1">
+		<div class="d-flex flex-column gap-1 ns" id="tags">
 			{#each $MinersInterface.search.userTags[0].Tags as tag}
-				<div class="d-flex flex-row gap-1 align-items-center">
+				<div data-id={tag.id} class="d-flex flex-row gap-1 align-items-center">
+					<span class="c-p p-2">
+						<SvgIcon icon="bars" size={18} />
+					</span>
 					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.tag} size="sm" placeholder="Tag" nativeAutocomplete={false} className="flex-2" onKeyUp={() => handleTagUpdate(tag)} />
