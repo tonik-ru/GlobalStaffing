@@ -1,7 +1,7 @@
 import { writable, get, derived } from 'svelte/store';
 import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore } from '../../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountInformation } from '../../../services/utilities/stores';
 import { removeItemFromArray } from '../../../services/utilities/general';
 
 import { ModalCreate } from '../../modals/modalHandler';
@@ -234,8 +234,15 @@ export class Miners {
 		if (tags.ok) await this.loadUserTags();
 	};
 
-	lockAsset = (id) => {
-		const _MinersInterface = get(MinersInterface);
+	lockAsset = async (asset) => {
+        const _MinersInterface = get(MinersInterface);
+        const _accountInformation = get(accountInformation);
+        
+        asset.lock.LockBy = _accountInformation.uid;
+
+        const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset }] });
+        if (response.ok) {
+        }
 	};
 
 	getOwners = (nfts, assets, assetIndex) => {

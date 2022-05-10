@@ -26,6 +26,7 @@
 	import { device } from '../../../services/utilities/general';
 	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
+	import { FormatString } from '../../../services/utilities/format';
 
 	const core = new Miners();
 	let data = new Data();
@@ -213,6 +214,9 @@
 									bgColor={tag.color}
 									on:checked={() => core.loadAssets()}>
 									{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
+									{#if tag.dueDate && !tag.dueDate.startsWith('000')}
+										<SvgIcon icon="time" size={14} className="ms-1" data-tip={FormatString.Date(tag.dueDate)} />
+									{/if}
 								</Checkbox>
 							{/each}
 						</div>
@@ -326,11 +330,13 @@
 						</div>
 						<div class="g-c align-vm fs90 text-center nowrap">
 							<div class="d-flex align-items-center">
-								{#if item.tags.dueDate && !item.tags.dueDate.startsWith('000')}
-									<div class="d-flex flex-row flex-wrap me-1">
-										<SvgIcon icon="time" size={12} />
-									</div>
-								{/if}
+								{#each item.tags.filter((i) => i.dueDate && !i.dueDate.startsWith('000')) as tag, i}
+									{#if i == 1}
+										<div class="d-flex flex-row flex-wrap me-1">
+											<SvgIcon icon="time" size={12} data-tip={FormatString.Date(tag.dueDate)} />
+										</div>
+									{/if}
+								{/each}
 								<div class="d-flex flex-row flex-wrap me-1">
 									{#each item.tags.filter((i) => i.icon) as tag, i}
 										{#if i < 3}
@@ -379,7 +385,7 @@
 								<div class="g-r-active-temp-content px-5 py-2 bg-white">
 									<div class="d-flex flex-row gap-1 mb-2">
 										{#if menus['NFT Assets Edit']}
-											<Button icon="lock" size="sm" kind="default" className="text-danger px-1" data-tip="Lock Worker" onClick={() => core.lockAsset(item.id)} />
+											<Button icon="lock" size="sm" kind="default" className="text-danger px-1" data-tip="Lock Worker" onClick={() => core.lockAsset(item)} />
 											<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
 											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 										{/if}
@@ -431,7 +437,7 @@
 												bind:availableTags={$MinersInterface.search.userTags[0].Tags}
 												className="zoom-09"
 												size="xs"
-												tagsConstructor="text:tag,value:id,color:color,icon:icon"
+												tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
 												search={false}
 												remove={false}
 												assign={false} />
@@ -486,7 +492,7 @@
 				<Tags
 					bind:selectedTags={$MinersInterface.miners.edit.data.tags}
 					bind:availableTags={$MinersInterface.search.userTags[0].Tags}
-					tagsConstructor="text:tag,value:id,color:color,icon:icon"
+					tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
 					search={false} />
 			</div>
 		</div>

@@ -96,7 +96,7 @@
 	{...$$restProps}
 	style={bgColor && pill && !checked ? `background-color:${bgColor}; color:${matchingTextColor(bgColor)}` : ''}>
 	<input {id} type="checkbox" bind:checked {name} bind:group value={value || undefined} />
-	<div class="d-flex flow-column align-items-{align} gap-2 {componentClass}">
+	<div class="d-flex flow-column align-items-{align} gap-1 {componentClass}">
 		{#if !pill}
 			<div class="cb db p-r" />
 			<div class="cb_c">

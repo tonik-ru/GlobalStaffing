@@ -11,6 +11,7 @@
 	import { createEventDispatcher, onMount } from 'svelte';
 	import clone from 'just-clone';
 	import { colors } from '../../services/misc/tagsColors';
+	import { FormatString } from '../../services/utilities/format';
 
 	export let className = '';
 	export let availableTags = [];
@@ -25,6 +26,7 @@
 	let itemValueKey = 'value';
 	let itemColorKey = 'color';
 	let itemIconKey = 'icon';
+	let itemDateKey = 'date';
 
 	const dispatch = createEventDispatcher();
 
@@ -64,6 +66,12 @@
 						itemIconKey = cRepl;
 						if (_availableTags.length > 0 && _availableTags[0][itemIconKey] == undefined && selectedTags.length > 0 && selectedTags[0][itemIconKey] == undefined) {
 							itemIconKey = 'icon';
+						}
+						break;
+					case 'date':
+						itemDateKey = cRepl;
+						if (_availableTags.length > 0 && _availableTags[0][itemDateKey] == undefined && selectedTags.length > 0 && selectedTags[0][itemDateKey] == undefined) {
+							itemDateKey = 'date';
 						}
 						break;
 				}
@@ -153,6 +161,9 @@
 										{tag[itemIconKey]}
 									{/if}
 									{tag[itemTextKey]}
+									{#if tag[itemDateKey] && !tag[itemDateKey].startsWith('000')}
+										<SvgIcon icon="time" size={12} data-tip={FormatString.Date(tag[itemDateKey])} />
+									{/if}
 								{:else}
 									{tag}
 								{/if}
@@ -181,6 +192,9 @@
 											{tag[itemIconKey]}
 										{/if}
 										{tag[itemTextKey]}
+										{#if tag[itemDateKey] && !tag[itemDateKey].startsWith('000')}
+											<SvgIcon icon="time" size={14} data-tip={FormatString.Date(tag[itemDateKey])} className="ms-1" />
+										{/if}
 									{:else}
 										{tag}
 									{/if}
