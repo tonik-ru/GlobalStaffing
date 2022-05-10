@@ -236,7 +236,7 @@
 		}
 
 		// prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
-		if (currentValue && selectedValue == undefined && !selectedItem) {
+		if (currentValue != undefined && selectedValue == undefined && !selectedItem) {
 			selectedValue = currentValue;
 		}
 
@@ -270,7 +270,7 @@
 		}
 
 		if (process && ref) {
-			if (selectedValue || selectedValue === 0 || selectedValue === '0') {
+			if (selectedValue !== undefined) {
 				currentValue = selectedValue;
 			}
 
@@ -337,7 +337,7 @@
 			let findItemInList;
 			if (isArray) {
 				let sItem = items.findIndex((i) => {
-					if (selectedValue != undefined && selectedValue !== '') {
+					if (selectedValue != undefined) {
 						if (i[itemValueKey] == selectedValue) {
 							return true;
 						}
@@ -382,7 +382,7 @@
 				}
 			}
 
-			if (required && (selectedValue == undefined || selectedValue == '-1' || selectedValue == '')) {
+			if (required && selectedValue == undefined) {
 				if (forceDefault.length > 0) {
 					let hasValueof0 = (forceDefault[0][itemValueKey] === '0' && selectedValue === '0') || (forceDefault[0][itemValueKey] === 0 && selectedValue === 0) ? true : false;
 					pass = hasValueof0;
@@ -403,24 +403,21 @@
 			}
 
 			if (pass && sequential == sharedItemsGroup && sharedItemsObj[selectedValue] == undefined) {
-				if (sharedItems != undefined && selectedValue != undefined && selectedValue != '-1' && selectedValue != '') {
+				if (sharedItems != undefined && selectedValue != undefined) {
 					sharedItemsObj[selectedValue] = selectedValue;
 				}
 			}
 
 			/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
 			if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
-			if (!dispatchSelect && selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
-			if (selectedValue != undefined && selectedValue != '-1' && selectedValue !== '' && mountRun && !allowInitialRun) dispatchSelect = false;
+			if (!dispatchSelect && selectedValue != undefined && (!mountRun || (mountRun && allowInitialRun))) dispatchSelect = true;
+			if (selectedValue != undefined && mountRun && !allowInitialRun) dispatchSelect = false;
 
 			if (!allowInitialRun && !interacted) dispatchSelect = false;
 
 			if (ddReset) dispatchSelect = true;
 
-			if (
-				dispatchSelect &&
-				((selectedValue != undefined && selectedValue != '-1' && selectedValue !== '') || (currentValue != undefined && currentValue != '-1' && currentValue !== '') || selectedItem)
-			) {
+			if (dispatchSelect && (selectedValue != undefined || currentValue != undefined || selectedItem)) {
 				clearTimeout(dispatchTmr);
 				dispatchTmr = setTimeout(() => {
 					// CONFIRM A SELECTION
@@ -450,7 +447,7 @@
 				}
 			}
 
-			if (createSelectedValueArray && (selectedValue || selectedValue === 0 || selectedValue === '0')) {
+			if (createSelectedValueArray && selectedValue != undefined) {
 				if (typeof selectedValue == 'number' && selectedValue < 0) {
 					selectedValueArray = [];
 				} else {
