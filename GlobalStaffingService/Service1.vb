@@ -158,6 +158,7 @@ Public Class Service1
                                                           End Function)
                     Else
                         Dim handler As CommonHandlerBase
+                        CommonHandlerBase.TaskListSync.Wait()
                         Try
                             handler = CommonHandlerBase.TaskList.FirstOrDefault(Function(x) x.GetType() Is T)
                         Finally
