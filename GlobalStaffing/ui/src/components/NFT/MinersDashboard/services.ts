@@ -174,7 +174,7 @@ export class Miners {
 
 	assignTags = async () => {
 		const _MinersInterface = get(MinersInterface);
-		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ..._MinersInterface.miners.edit.data, status: 3 }] });
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }] });
 		if (response.ok) {
 			let minerEdit = {
 				edit: false,
@@ -183,10 +183,10 @@ export class Miners {
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
 			multiUpdateStore.update();
-			modal.modalType = 'success';
-			modal.modalTitle = 'Tags Assigned';
-			modal.modalOpen = true;
-			modal.create();
+			// modal.modalType = 'success';
+			// modal.modalTitle = 'Tags Assigned';
+			// modal.modalOpen = true;
+			// modal.create();
 
 			await this.loadAssets(true);
 		}

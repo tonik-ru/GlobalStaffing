@@ -105,6 +105,7 @@
 			delete _availableTags[ai]['_hidden'];
 		}
 		_availableTags = _availableTags;
+		console.log(_availableTags);
 		dispatch('select', { tag });
 	};
 
@@ -164,28 +165,9 @@
 				</div>
 			</div>
 
-			{#if assign && _availableTags.length}
+			{#if assign && _availableTags.length && _availableTags.filter((i) => !i._hidden).length > 0}
 				<div class="d-flex flex-column gap-1 mt-4">
 					<Label text="Available Tags" />
-					<!-- {#if search}
-					<div class="p-r d-flex justify-content-center align-items-center p-a bg-white ss" style="border-radius: 100px; width: 150px;">
-						<div class="p-r">
-							<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
-								<SvgIcon icon="search-find" className="svg-16 align-vt" />
-							</div>
-							<Input
-								type="text"
-								size="md"
-								id="searchTags"
-								componentClass="pl40 br-100"
-								onKeyDown={() => console.log('here')}
-								placeholder="Search tags..."
-								autoComplete={availableTags}
-								acConstructor={tagsConstructor || ''}
-								on:select={handleTagSelect} />
-						</div>
-					</div>
-				{/if} -->
 
 					<div class="d-flex flex-row flex-wrap gap-1">
 						{#each _availableTags as tag}

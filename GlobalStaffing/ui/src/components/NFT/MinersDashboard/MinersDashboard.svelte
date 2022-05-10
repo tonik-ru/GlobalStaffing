@@ -377,14 +377,14 @@
 						<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
 							<div class="" style="max-width:0px; overflow:visible;">
 								<div class="g-r-active-temp-content px-5 py-2 bg-white">
-									{#if menus['NFT Assets Edit']}
-										<div class="d-flex flex-row gap-1 mb-2">
+									<div class="d-flex flex-row gap-1 mb-2">
+										{#if menus['NFT Assets Edit']}
 											<Button icon="lock" size="sm" kind="default" className="text-danger px-1" data-tip="Lock Worker" onClick={() => core.lockAsset(item.id)} />
 											<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
 											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
-											<Button icon="log" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
-										</div>
-									{/if}
+										{/if}
+										<Button icon="log" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
+									</div>
 									<div class="d-flex flex-row gap-5 fs90">
 										{#if item.lock.LockBy}
 											<div class="d-flex flex-column">
