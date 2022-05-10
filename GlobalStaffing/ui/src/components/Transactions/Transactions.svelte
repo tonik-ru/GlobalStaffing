@@ -111,9 +111,8 @@
 									<Dropdown
 										label={_.GetLabel('Recipient')}
 										id="choScheduleProfile"
-										placeholder="< any >"
 										itemsConstructor="text:name,value:id"
-										items={$TransactionsInterface.data.profiles}
+										items={[{ name: '< any >', id: '' }, ...$TransactionsInterface.data.profiles]}
 										bind:selectedValue={$TransactionsInterface.ui.choScheduleProfile} />
 								</div>
 							</div>
@@ -177,7 +176,6 @@
 							</Table>
 						</div>
 					</div>
-
 					<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
 						<div class="row tight scheduleBoxWrp">
 							<div class="col col-sm-3">
@@ -185,8 +183,8 @@
 									<Dropdown
 										label={_.GetLabel('Type')}
 										id="cboType"
-										placeholder="< any >"
 										items={[
+											{ text: '< any >', value: '' },
 											{ text: 'Incoming', value: '1' },
 											{ text: 'Non Taxable', value: '7' },
 											{ text: 'Refund', value: '8' },
@@ -245,8 +243,7 @@
 										label={_.GetLabel('Vendor')}
 										id="cboProfile"
 										itemsConstructor="text:name,value:id"
-										placeholder="< any >"
-										items={$TransactionsInterface.data.profiles}
+										items={[{ name: '< any >', id: '' }, ...$TransactionsInterface.data.profiles]}
 										bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
 								</div>
 							</div>
@@ -255,8 +252,8 @@
 									<Dropdown
 										label={_.GetLabel('Status')}
 										id="cboStatus"
-										placeholder="< any >"
 										items={[
+											{ text: '< any >', value: '' },
 											{ text: 'Almost Complete', value: '8' },
 											{ text: 'Cancelled', value: '3' },
 											{ text: 'Cleanup', value: '9' },
@@ -277,8 +274,8 @@
 									<Dropdown
 										label={_.GetLabel('Invoice')}
 										id="cboInvoice"
-										placeholder="< any >"
 										items={[
+											{ text: '< any >', value: '' },
 											{ text: 'Attached All', value: '1' },
 											{ text: 'Attached Internal', value: '2' },
 											{ text: 'Attached Public', value: '3' },
