@@ -34,6 +34,9 @@
     <Content Include="src\components\elements\CheckboxBasic.svelte" />
     <Content Include="src\components\elements\ColorSelector.svelte" />
     <Content Include="src\components\elements\DropZone.svelte" />
+    <Content Include="src\components\elements\GridView\GridCell.svelte" />
+    <Content Include="src\components\elements\GridView\GridRow.svelte" />
+    <Content Include="src\components\elements\GridView\GridView.svelte" />
     <Content Include="src\components\elements\ImageGallery.svelte" />
     <Content Include="src\components\elements\TableExtend.svelte" />
     <Content Include="src\components\elements\Tags.svelte" />
@@ -587,6 +590,7 @@
     <Folder Include="src\components\Accounts" />
     <Folder Include="src\components\Dashboard" />
     <Folder Include="src\components\elements" />
+    <Folder Include="src\components\elements\GridView\" />
     <Folder Include="src\components\Header" />
     <Folder Include="src\components\Helpdesk" />
     <Folder Include="src\components\helpers" />
