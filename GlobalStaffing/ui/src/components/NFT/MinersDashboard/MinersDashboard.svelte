@@ -265,7 +265,7 @@
 			{ text: 'Internal', class: 'w15', id: '5' },
 			{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
 			{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
-			{ text: 'Uptime', class: 'w5 nowrap text-center' },
+			{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
 			!compactView ? { text: '', class: '' } : null,
 			{ text: '', class: 'w3' },
 		]}
