@@ -313,7 +313,11 @@ Public Class Service1
     Friend Shared Function isHandlerPaused(handler As String) As Boolean
         Dim hm = GlobalStaffing.SessionBasket.HandlerManagement.Result
         If hm IsNot Nothing Then
-            Return hm(handler)
+            Dim retVal As Boolean
+            If hm.TryGetValue(handler, retVal) Then
+                Return retVal
+            End If
+            Return False
         End If
         Return False
     End Function
