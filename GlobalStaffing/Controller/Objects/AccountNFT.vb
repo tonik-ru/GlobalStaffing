@@ -50,14 +50,13 @@ Public Class AccountNFT
                                                                             .upTime = upTime,
                                                                             .activeStatus = Common.ConvertInteger(x("activeStatus")),
                                                                             .history = x.GetChildRows("history").Select(Function(z) New DataItem() With {.ID = z("changeType"), .Value = z("createDate"), .Value2 = z("createBy").ToString, .Value3 = z("notes").ToString}).ToList,
-                                                                            .lock = New AccountNFTAssetLock With {.status = eStatus.Existing},
+                                                                            .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(x("versionStamp"))},
                                                                             .status = eStatus.Existing
                                                       }
 
                                                       If x("lockBy").ToString <> "" Then
                                                           a.lock.LockBy = New LookupItem() With {.ID = x("lockBy").ToString, .Value = x("lockByName").ToString}
                                                           a.lock.LockDate = Common.ConvertDate(x("lockByDate"))
-                                                          a.lock.VersionStamp = Common.ConvertLong(x("versionStamp"))
                                                       End If
 
                                                       Dim rows = x.GetChildRows("charts")

@@ -497,7 +497,7 @@ Public Class restNFT
 
                                                    rows = DS.Tables("Workers").Select("workerName = '" & x.minerName & "'")
                                                    out.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
-                                                   out.hashrateValues = rows.Select(Function(z) CDec(Math.Round(CLng(z("hashrate")) / Math.Pow(10, 12), 3))).ToList
+                                                   out.hashrateValues = rows.Select(Function(z) CDec(Math.Round(Common.ConvertLong(z("hashrate")) / Math.Pow(10, 12), 3))).ToList
 
                                                    out.active = inactiveMiners.FirstOrDefault(Function(z) String.Compare(z, x.minerName, True) = 0) Is Nothing
                                                    Return out
@@ -556,7 +556,7 @@ Public Class restNFT
                 Next
             End If
 
-            resetCache = True
+            'resetCache = True
         Next
 
 
