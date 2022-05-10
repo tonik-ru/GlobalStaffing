@@ -167,6 +167,7 @@ Public Class restCommon
             End If
 
             output.firstName = U.Fname
+            output.emailAddress = U.Email
             output.kycLevel = Math.Max(output.kycLevel, U.KYCBlockLevel)
             If output.kycLevel = 0 Then
                 output.kycApproved = U.KYCApproved
