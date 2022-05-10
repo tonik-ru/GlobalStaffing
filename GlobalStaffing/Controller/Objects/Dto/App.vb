@@ -9,7 +9,7 @@
     Public Property isSecretKeyExists As Boolean
     Public Property isSignerKeyExists As Boolean
     Public Property bankID As String
-    Public Property bankName As String
+    Public Property bankName As List(Of String)
     Public Property network As String
     Public Property plaidID As Integer
     Public Property cardExternalID As String
@@ -36,6 +36,7 @@
 
     Public Property secretKey As String 'write only
     Public Property bbSecretKeyID As String 'write only
+    Public Property forceOrigigalBlockchain As Boolean 'write only
 
     Public Sub New()
     End Sub
@@ -48,7 +49,8 @@
         isSecretKeyExists = Not String.IsNullOrEmpty(R("secretKeyID").ToString) OrElse Not String.IsNullOrEmpty(R("bbSecretKeyID").ToString)
         isSignerKeyExists = Not String.IsNullOrEmpty(R("signerKeyID").ToString)
         bankID = Common.ConvertString(R("bankID"))
-        bankName = Common.ConvertString(R("bankName"))
+        bankName = New List(Of String)
+        bankName.Add(Common.ConvertString(R("bankName")))
         network = Common.ConvertString(R("network"))
         proxyID = Common.ConvertInteger(R("proxyID"))
         archiveDate = Common.ConvertDate(R("archiveDate"))

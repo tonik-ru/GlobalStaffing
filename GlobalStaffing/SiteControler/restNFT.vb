@@ -365,7 +365,7 @@ Public Class restNFT
     Public Shared Function GetNFTs(req As GetNFTsInput) As GetNFTsResult
         Dim output As New GetNFTsResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DS = SessionBasket.LoadNFTs(0, req.customerID, 0, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None)
+        Dim DS = SessionBasket.LoadNFTs(0, req.customerID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None)
         output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
         Return output
     End Function
@@ -541,18 +541,9 @@ Public Class restNFT
             If A.macAddress <> "" Then params.Add(New SqlParameter("@macAddress", A.macAddress))
             If A.address <> "" Then params.Add(New SqlParameter("@address", A.address))
             If A.brand <> "" Then params.Add(New SqlParameter("@brand", A.brand))
-            If A.tags IsNot Nothing AndAlso A.tags.Count > 0 Then
-                params.Add(New SqlParameter("@tagIDs", Join(A.tags.Where(Function(x) x.status <> eStatus.Deleted).Select(Function(x) x.id.ToString).ToArray, ",")))
-            End If
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
-
-            If A.tags IsNot Nothing AndAlso A.tags.Exists(Function(x) x.status = eStatus.Deleted) Then
-                If Common.ConvertBoolean(DT.Rows(0)("refreshTags")) Then
-                    SessionBasket.NFTTagsRaw = Nothing
-                End If
-            End If
 
             If A.imagesData IsNot Nothing Then
                 Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.serialNumber & "*.jpg").Count + 1
@@ -566,6 +557,15 @@ Public Class restNFT
             End If
 
             resetCache = True
+        Next
+
+        For Each A In req.assets.Where(Function(x) x.tags?.Exists(Function(z) z.status <> eStatus.Existing))
+            Dim params As List(Of SqlParameter)
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@assetID", A.id))
+            params.Add(New SqlParameter("@tagIDs", Join(A.tags.Where(Function(x) x.status <> eStatus.Deleted).Select(Function(x) x.id.ToString).ToArray, ",")))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAsssetTag", params.ToArray)
         Next
 
         Dim errors As New List(Of DataItem)
@@ -613,7 +613,7 @@ Public Class restNFT
         If req.searchID <> "" Then
             If req.refresh = False Then
                 basket = SessionBasket.SessionData(req.searchID)
-                If basket.reqCode <> req.CompareCode Then
+                If basket IsNot Nothing AndAlso basket.reqCode <> req.CompareCode Then
                     basket = Nothing
                 End If
             End If
@@ -621,7 +621,7 @@ Public Class restNFT
         If basket Is Nothing Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState)
+            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, True, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
             If req.noCache = False Then

@@ -1,6 +1,7 @@
 ﻿<Serializable()>
 Public Class Account
     Implements IComparable(Of Account)
+    Implements ICloneable
 
     Public Sub New()
         Coins = New List(Of AccountCoin)
@@ -33,6 +34,7 @@ Public Class Account
     Public Property nftStorage As Boolean
     Public Property subAccount As Boolean
     Public Property parentAccountID As Integer
+    Public Property subAccounts As List(Of Account)
 
     Public Function CoinCode() As String
         If Type = eAccountType.Exchange Then
@@ -163,7 +165,7 @@ Public Class Account
         Get
             If Type = eAccountType.InterestWalet Then
                 Return False
-            ElseIf CoinCode = "" Then
+            ElseIf CoinCode() = "" Then
                 Return False
             Else
                 Return IsTransferAllowed
@@ -208,6 +210,15 @@ Public Class Account
                                 .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
         Return vault.GetString(0, New VaultClient.StorageKey(PrivateKeyID))
+    End Function
+
+    Public Function Clone() As Object Implements ICloneable.Clone
+        Dim output As Account = Me.MemberwiseClone
+        output.Coins = Me.Coins.ToList
+        If Me.subAccounts IsNot Nothing Then
+            output.subAccounts = Me.subAccounts.ToList
+        End If
+        Return output
     End Function
 
     Public Enum eBlockChain
@@ -304,6 +315,7 @@ Public Class Account
 
     Public Class AccountView3
         Inherits AccountView2
+        Implements ICloneable
 
         Public Property investType As eInvestAccountType
         Public Property investAPR As Decimal
@@ -362,7 +374,17 @@ Public Class Account
             isPaymentAllowed = Source.IsPaymentAllowed
             isDepositAllowed = Source.IsDepositAllowed
             isBB = Source.IsBB
+
+            subAccounts = Source.subAccounts?.Select(Function(x) New AccountView3(x, ActiveCustomer)).ToList
         End Sub
+
+        Public Function Clone() As Object Implements ICloneable.Clone
+            Return Me.MemberwiseClone
+        End Function
+
+        Public Overrides Function ToString() As String
+            Return displayName
+        End Function
     End Class
 
 End Class

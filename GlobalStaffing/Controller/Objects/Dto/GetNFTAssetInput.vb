@@ -84,6 +84,7 @@
         InternalName = 5
         CurrentTH = 6
         DailyTH = 7
+        Uptime = 8
     End Enum
 
     Public Enum eLogicalOperator

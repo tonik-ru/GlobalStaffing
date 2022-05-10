@@ -222,6 +222,7 @@ Public Class Customer
                     .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers")),
                     .AllowDepositSchedule = Common.ConvertBoolean(R.Item("allowDepositSchedule")),
                     .AllowNftAssets = Common.ConvertBoolean(R.Item("allowNftAssets")),
+                    .AllowNftAssetsEdit = Common.ConvertBoolean(R.Item("allowNftAssetsEdit")),
                     .AllowReportPL = Common.ConvertBoolean(R.Item("allowReportPL")),
                     .AllowReportTransactions = Common.ConvertBoolean(R.Item("allowReportTransactions"))
                 }
@@ -332,6 +333,35 @@ Public Class Customer
             .TimeStamp = R.Item("timeStamp").ToString
 
         End With
+    End Sub
+
+    Public Sub GroupAccounts()
+        Dim nft = Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.nftStorage)
+        If nft IsNot Nothing Then
+            Dim list = Accounts.Where(Function(x) x.subAccount AndAlso x.parentAccountID = nft.ID).ToList
+            nft.subAccounts = list
+            Accounts.RemoveAll(Function(x) list.Contains(x))
+        End If
+
+        'group similar coins
+        Dim removeSubjects As New List(Of Account)
+        Dim groups = Accounts.GroupBy(Function(k) New With {Key .bankID = If(k.IsBB, k.bbWallet, k.Address)})
+        For Each g In groups.Where(Function(x) x.Count > 1)
+            Dim source = g.First
+            Dim newGroupAccount = CType(source.Clone, Account)
+            newGroupAccount.Coins.Clear()
+            newGroupAccount.subAccounts = New List(Of Account)
+            Accounts.Insert(Accounts.IndexOf(source), newGroupAccount)
+            For Each a In g
+                a.subAccount = True
+                newGroupAccount.subAccounts.Add(a)
+                newGroupAccount.Coins.AddRange(a.Coins)
+                removeSubjects.Add(a)
+            Next
+        Next
+        If removeSubjects.Count > 0 Then
+            Accounts.RemoveAll(Function(x) removeSubjects.Contains(x))
+        End If
     End Sub
 
     Public ReadOnly Property IsAgreementNeeded As Boolean

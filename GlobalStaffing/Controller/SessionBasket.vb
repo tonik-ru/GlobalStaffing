@@ -614,7 +614,7 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function LoadNFTs(ownerCustomerID As Integer, depositCustomerID As Integer, CustomerAppID As Integer, IncludeCharts As Boolean, IncludeFilters As Boolean,
+    Public Shared Function LoadNFTs(ownerCustomerID As Integer, depositCustomerID As Integer, CustomerAppID As Integer, IncludeCharts As Boolean, IncludeFilters As Boolean, IncludeHistory As Boolean,
                                     searchType As GetNFTAssetInput.eSearchType, searchPhrase As String, tagIDs As List(Of Integer), logicalOperator As GetNFTAssetInput.eLogicalOperator,
                                     locations As List(Of String), brands As List(Of String), models As List(Of String), clients As List(Of Integer), assets As List(Of Integer),
                                     activeStatus As List(Of Integer), lockState As GetNFTAssetInput.eLock) As DataSet
@@ -625,6 +625,7 @@ Public Class SessionBasket
         If CustomerAppID > 0 Then params.Add(New SqlParameter("@appID", CustomerAppID))
         If IncludeCharts Then params.Add(New SqlParameter("@includeHashrate", 1))
         If IncludeFilters Then params.Add(New SqlParameter("@includeFilters", 1))
+        If IncludeHistory Then params.Add(New SqlParameter("@includeHistory", 1))
         If tagIDs IsNot Nothing AndAlso tagIDs.Count > 0 Then
             params.Add(New SqlParameter("@tagIDs", String.Join(",", tagIDs.ToArray)))
             params.Add(New SqlParameter("@logicalOperator", logicalOperator))
@@ -658,12 +659,14 @@ Public Class SessionBasket
             DS.Tables(5).TableName = "tag"
             DS.Tables(6).TableName = "chart"
             DS.Tables(7).TableName = "filters"
+            DS.Tables(8).TableName = "history"
             DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
             DS.Relations.Add(New DataRelation("customers", DS.Tables("nft").Columns("id"), DS.Tables("customer").Columns("nftid")))
             DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))
             DS.Relations.Add(New DataRelation("vendorFeeDetails", DS.Tables("nft").Columns("id"), DS.Tables("vendorFeeDetail").Columns("id")))
             DS.Relations.Add(New DataRelation("tags", DS.Tables("details").Columns("assetID"), DS.Tables("tag").Columns("assetID")))
             DS.Relations.Add(New DataRelation("charts", DS.Tables("details").Columns("assetID"), DS.Tables("chart").Columns("id")))
+            DS.Relations.Add(New DataRelation("history", DS.Tables("details").Columns("assetID"), DS.Tables("history").Columns("assetID")))
             DS.RemotingFormat = SerializationFormat.Binary
 
             Debug.Print(DB.ConvertToString("spGetNFT", params.ToArray))
@@ -685,7 +688,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0)
+                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)

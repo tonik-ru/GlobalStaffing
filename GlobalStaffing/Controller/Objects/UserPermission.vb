@@ -8,6 +8,7 @@ Public Class UserPermission
     Public Property AllowUsers As Boolean
     Public Property AllowDepositSchedule As Boolean
     Public Property AllowNftAssets As Boolean
+    Public Property AllowNftAssetsEdit As Boolean
     Public Property AllowReportPL As Boolean
     Public Property AllowReportTransactions As Boolean
 

@@ -42,6 +42,9 @@ Public Class NFTAsset
     Public Property MinerName As String
     Public Property MinerPower As Decimal
     Public Property OutputTH As Decimal
+    Public Property Address As String
+    Public Property IP As String
+    Public Property Mac As String
     Public Property Images As List(Of Byte())
 
     Public Overrides Function ToString() As String

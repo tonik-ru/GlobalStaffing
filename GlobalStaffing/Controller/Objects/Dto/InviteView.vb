@@ -14,6 +14,7 @@
     Public Property allowUsers As Boolean
     Public Property allowDepositSchedule As Boolean
     Public Property allowNftAssets As Boolean
+    Public Property allowNftAssetsEdit As Boolean
     Public Property allowReportPL As Boolean
     Public Property allowReportTransactions As Boolean
 
@@ -36,6 +37,7 @@
         allowUsers = Common.ConvertBoolean(R("allowUsers"))
         allowDepositSchedule = Common.ConvertBoolean(R("allowDepositSchedule"))
         allowNftAssets = Common.ConvertBoolean(R("allowNftAssets"))
+        allowNftAssetsEdit = Common.ConvertBoolean(R("allowNftAssetsEdit"))
         allowReportPL = Common.ConvertBoolean(R("allowReportPL"))
         allowReportTransactions = Common.ConvertBoolean(R("allowReportTransactions"))
     End Sub

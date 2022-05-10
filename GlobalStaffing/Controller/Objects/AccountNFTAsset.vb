@@ -28,6 +28,7 @@
     Public Property avgHashrate As Decimal
     Public Property upTimeMinutes As Integer
     Public Property upTime As String
+    Public Property history As List(Of DataItem) '1-unlock / 2-lock / 3-remove tags / 4-change tags / 5-change asset
 
     Public Property status As eStatus
 
@@ -47,6 +48,8 @@
                 Return Me.currentHashrate
             Case GetNFTAssetInput.eSearchType.DailyTH
                 Return Me.avgHashrate
+            Case GetNFTAssetInput.eSearchType.Uptime
+                Return Me.upTimeMinutes
             Case Else
                 Return Me.address
         End Select
