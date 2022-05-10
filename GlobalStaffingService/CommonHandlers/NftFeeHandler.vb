@@ -205,7 +205,7 @@ Public Class NftFeeHandler
                                                     Dim power = CDec(Val(X.extras.FirstOrDefault(Function(z) z.name = "power")?.value))
 
                                                     Dim hashrateTH = (latestUnits.hashrate + 0.001) * 1000 +
-                                                                       (latestUnits.rejectRate / 100 * allTH)
+                                                                       (latestUnits.hashrate * 1000 * latestUnits.rejectRate / 100) '(latestUnits.rejectRate / 100 * allTH)
 
                                                     Dim kwUsed = Math.Ceiling(hashrateTH * adjustedBase / 1000D)
 

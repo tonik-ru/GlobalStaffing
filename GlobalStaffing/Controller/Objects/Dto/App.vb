@@ -38,7 +38,7 @@
 
     Public Property secretKey As String 'write only
     Public Property bbSecretKeyID As String 'write only
-    Public Property forceOrigigalBlockchain As Boolean 'write only
+    Public Property forceOriginalBlockchain As Boolean 'write only
     Public Property coins As List(Of CryptoCoinView1) 'write only
 
     Public Sub New()

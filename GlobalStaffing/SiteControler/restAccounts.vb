@@ -300,7 +300,7 @@ Public Class restAccounts
                                 End If
                             End If
 
-                            If ActiveCustomer.AllCoins.Exists(Function(x) x.Value.isBBNetwork = True) AndAlso app.forceOrigigalBlockchain = False Then
+                            If ActiveCustomer.AllCoins.Exists(Function(x) x.Value.isBBNetwork = True) AndAlso app.forceOriginalBlockchain = False Then
                                 bbwallet = True
                             End If
                         End If

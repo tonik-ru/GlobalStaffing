@@ -96,8 +96,11 @@ Public Class NftHarvestStatsHandler
                             Dim Epoch As New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
                             Dim chartStart = Epoch.AddMilliseconds(CLng(viaBTCChartRes.data.start)).ToLocalTime
                             Dim datapoints As New List(Of dataPoint)
+                            Dim presentationUnit = viaBTCChartRes.data.unit
                             For count = 0 To viaBTCChartRes.data.hashrate.Count - 1
-                                datapoints.Add(New dataPoint With {.dt = chartStart.AddHours(count), .hashrate = viaBTCChartRes.data.hashrate(count), .rejectrate = viaBTCChartRes.data.reject_rate(count)})
+                                datapoints.Add(New dataPoint With {.dt = chartStart.AddHours(count),
+                                                                .hashrate = viaBTCChartRes.data.hashrate(count) * If(presentationUnit = "T", 0.001D, 1D),
+                                                                .rejectrate = viaBTCChartRes.data.reject_rate(count)})
                             Next
                             Dim formatSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
                             Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(datapoints, formatSettings)

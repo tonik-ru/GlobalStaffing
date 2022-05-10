@@ -559,11 +559,12 @@ Public Class restNFT
             resetCache = True
         Next
 
-        For Each A In req.assets.Where(Function(x) x.tags?.Exists(Function(z) z.status <> eStatus.Existing))
+
+        For Each A In req.assets.Where(Function(x) x.forceSaveTags OrElse x.tags?.Exists(Function(z) z.status <> eStatus.Existing))
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@assetID", A.id))
-            params.Add(New SqlParameter("@tagIDs", Join(A.tags.Where(Function(x) x.status <> eStatus.Deleted).Select(Function(x) x.id.ToString).ToArray, ",")))
+            If A.tags IsNot Nothing Then params.Add(New SqlParameter("@tagIDs", Join(A.tags.Where(Function(x) x.status <> eStatus.Deleted).Select(Function(x) x.id.ToString).ToArray, ",")))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAsssetTag", params.ToArray)
         Next

@@ -30,6 +30,7 @@
     Public Property upTime As String
     Public Property history As List(Of DataItem) '1-unlock / 2-lock / 3-remove tags / 4-change tags / 5-change asset
 
+    Public Property forceSaveTags As Boolean 'write only
     Public Property status As eStatus
 
     Public Function CompareValue(sortColumn As GetNFTAssetInput.eSearchType) As Object

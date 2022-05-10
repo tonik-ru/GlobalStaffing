@@ -791,7 +791,7 @@ Public Class SessionBasket
         output.Add(New AccountNFTAssetTagCategory With {
                                         .Name = "Tags",
                                         .Tags = DS.Tables("tags").Select().Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"),
-                                                            .tag = x("tag"),
+                                                            .tag = x("tag").ToString,
                                                             .usedCount = x("count"),
                                                             .color = x("color").ToString,
                                                             .icon = x("icon").ToString,
