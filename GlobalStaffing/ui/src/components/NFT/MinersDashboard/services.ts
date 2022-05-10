@@ -11,52 +11,52 @@ const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 
 const MinersMethods = {
-	ui: {
-		checkedRows: [],
-		activeRows: [],
-	},
-	miners: {
-		// data: {
-		//     assets: [],
-		//     nfts: []
-		// },
-		edit: {
-			edit: false,
-			editTags: false,
-			data: undefined,
-			newImages: [],
-		},
-	},
-	search: {
-		userTags: [],
-		tags: [],
-		categories: [
-			{ text: 'Name', value: 1 },
-			{ text: 'Output TH', value: 2 },
-			{ text: 'Address', value: 3 },
-			{ text: 'IP', value: 4 },
-			{ text: 'Internal Name', value: 5 },
-		],
-		apiParameters: {
-			searchID: undefined,
-			searchType: 0,
-			searchPhrase: '',
-			tagIDs: [],
-			logicalOperator: 2, // [And] = 1 [Or] = 2 [Not] = 3
-			locations: [],
-			brands: [],
-			models: [],
-			clients: [],
-			activeStatus: [],
-			sortColumn: 0,
-			sortDecending: true,
-			itemPerPage: 300,
-			pageNumber: undefined,
-			lockState: 1, // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
-		},
-		apiResponse: undefined,
-	},
-};
+    ui: {
+        checkedRows: [],
+        activeRows : []
+    },
+    miners: {
+        // data: {
+        //     assets: [],
+        //     nfts: []
+        // },
+        edit: {
+            edit: false,
+            editTags: false,
+            data: undefined,
+            newImages: []
+        }
+    },
+    search: {
+        userTags: [],
+        tags: [],
+        categories: [
+            { text:"Name", value: 1 },
+            { text:"Output TH", value: 2, },
+            { text:"Address", value: 3 },
+            { text:"IP", value: 4 },
+            { text:"Internal Name", value: 5 }
+        ],
+        apiParameters: {
+            searchID: undefined,
+            searchType: 0,
+            searchPhrase: "",
+            tagIDs: [],
+            logicalOperator: 2, // [And] = 1 [Or] = 2 [Not] = 3
+            locations: [],
+            brands: [],
+            models: [],
+            clients: [],
+            activeStatus: [],
+            sortColumn: 0,
+            sortDecending: true,
+            itemPerPage: 300,
+            pageNumber: undefined,
+            lockState: 1 // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4      
+        },
+        apiResponse : undefined
+    }
+}
 export const MinersInterface = writable(clone(MinersMethods));
 
 export const AssetsData = writable({});

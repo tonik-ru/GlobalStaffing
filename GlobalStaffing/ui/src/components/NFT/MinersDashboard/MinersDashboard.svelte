@@ -24,8 +24,11 @@
 	import { fly } from 'svelte/transition';
 	import { itemsTotal } from '../../Invoices/services';
 	import { device } from '../../../services/utilities/general';
+	import Data from '../../../services/utilities/data';
+	import { ActivityLoader } from '../../../services/loaders';
 
 	const core = new Miners();
+	let data = new Data();
 
 	let editTags = false;
 	let filters = false;
@@ -34,9 +37,12 @@
 	let newColor = '';
 	let newDate = '';
 	let tippyIntance = [];
+	let menus = undefined;
+	let mounted = false;
 
 	onMount(async () => {
 		let assets = await core.loadAssets();
+		menus = await data.get('bbMenus');
 
 		tippyIntance = delegate('body', {
 			target: '[data-t]',
@@ -49,6 +55,8 @@
 			allowHTML: true,
 			appendTo: document.body,
 		});
+
+		mounted = true;
 	});
 
 	onDestroy(() => {
@@ -136,294 +144,308 @@
 </PageTitle>
 
 <div class="container">
-	<!-- <DataGrid search={[0, 1, 2, 3]} kind="minimal" compact={compactView}> -->
-	<div class="d-flex gap-1 mb-3">
-		<Search
-			className="w35"
-			searchCategories={$MinersInterface.search.categories}
-			bind:searchString={$MinersInterface.search.apiParameters.searchPhrase}
-			bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
-			api="getNFTAsset"
-			apiPayload={$MinersInterface.search.apiParameters}
-			on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
-		<div class="d-flex ms-auto gap-1">
-			<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
-			<Button
-				text="Tags"
-				kind={editTags ? 'primary' : 'default'}
-				icon="tag"
-				iconSize="sm"
-				size="sm"
-				onClick={() => {
-					editTags = !editTags;
-					enableSortable();
-				}} />
-			<Dropdown
-				className="wfc ms-3"
-				items={[
-					{ text: 50, value: 50 },
-					{ text: 100, value: 100 },
-					{ text: 300, value: 300 },
-					{ text: 1000, value: 1000 },
-				]}
-				bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
-				on:select={() => core.loadAssets()} />
-			<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
-		</div>
-	</div>
-
-	{#if filters}
-		<hr class="mt-4 mb-2" />
-		<div class="d-flex gap-3 mb-5 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
-			{#if $MinersInterface.search.userTags[0].Tags.length}
-				<div>
-					<div class="d-flex flex-row justify-content-between align-items-center mb-2">
-						<Label text="User Tags" className="m0 p0" />
-						<div class="d-flex flex-row gap-2 align-items-center">
-							<span class="fs80 t-6 text-muted">Tags Operator</span>
-							<Dropdown
-								size="xs"
-								className="wa minW15"
-								items={[
-									{ text: 'AND', value: 1 },
-									{ text: 'OR', value: 2 },
-									{ text: 'NOT', value: 3 },
-								]}
-								bind:selectedValue={$MinersInterface.search.apiParameters.logicalOperator} />
-						</div>
-					</div>
-					<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
-						{#each $MinersInterface.search.userTags[0].Tags as tag}
-							<Checkbox pill size="sm" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
-								{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
-							</Checkbox>
-						{/each}
-					</div>
-				</div>
-			{/if}
-			<div class="d-flex flex-row gap-2">
-				<div class="flex-1">
-					<Dropdown
-						label="Brands"
-						createSelectedValueArray
-						bind:selectedValueArray={$MinersInterface.search.apiParameters.brands}
-						forceDefault={[{ tag: 'Any', id: -1 }]}
-						items={$MinersInterface.search.tags[0].Tags}
-						search
-						itemsConstructor="text:tag,value:id"
-						on:select={() => core.loadAssets()} />
-				</div>
-				<div class="flex-1">
-					<Dropdown
-						label="Models"
-						createSelectedValueArray
-						bind:selectedValueArray={$MinersInterface.search.apiParameters.models}
-						forceDefault={[{ tag: 'Any', id: -1 }]}
-						items={$MinersInterface.search.tags[1].Tags}
-						search
-						itemsConstructor="text:tag,value:id"
-						on:select={() => core.loadAssets()} />
-				</div>
-				<div class="flex-1">
-					<Dropdown
-						label="Locations"
-						createSelectedValueArray
-						bind:selectedValueArray={$MinersInterface.search.apiParameters.locations}
-						forceDefault={[{ tag: 'Any', id: -1 }]}
-						items={$MinersInterface.search.tags[2].Tags}
-						search
-						itemsConstructor="text:tag,value:id"
-						on:select={() => core.loadAssets()} />
-				</div>
-				<div class="flex-1">
-					<Dropdown
-						label="Clients"
-						createSelectedValueArray
-						bind:selectedValueArray={$MinersInterface.search.apiParameters.clients}
-						forceDefault={[{ tag: 'Any', id: -1 }]}
-						items={$MinersInterface.search.tags[3].Tags}
-						itemAddonSubText="tag2"
-						search
-						itemsConstructor="text:tag,value:id"
-						on:select={() => core.loadAssets()} />
-				</div>
+	{#if mounted}
+		<div class="d-flex gap-1 mb-3">
+			<Search
+				className="w35"
+				searchCategories={$MinersInterface.search.categories}
+				bind:searchString={$MinersInterface.search.apiParameters.searchPhrase}
+				bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
+				api="getNFTAsset"
+				apiPayload={$MinersInterface.search.apiParameters}
+				on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
+			<div class="d-flex ms-auto gap-1">
+				<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
+				{#if menus['NFT Assets Edit']}
+					<Button
+						text="Tags"
+						kind={editTags ? 'primary' : 'default'}
+						icon="tag"
+						iconSize="sm"
+						size="sm"
+						onClick={() => {
+							editTags = !editTags;
+							enableSortable();
+						}} />
+				{/if}
+				<Dropdown
+					className="wfc ms-3"
+					items={[
+						{ text: 50, value: 50 },
+						{ text: 100, value: 100 },
+						{ text: 300, value: 300 },
+						{ text: 1000, value: 1000 },
+					]}
+					bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
+					on:select={() => core.loadAssets()} />
+				<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
 			</div>
 		</div>
-	{/if}
 
-	<DataGrid
-		id="workersGrid"
-		kind="minimal"
-		compact={compactView}
-		dynamicHeaders={[
-			{ text: '', component: 'CheckboxBasic', class: 'w2' },
-			{ text: '', class: 'w1' },
-			{ text: 'Name', class: 'w15', id: '1' },
-			{ text: '', class: 'w10 text-center' },
-			{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
-			{ text: 'Address', class: '', id: '3' },
-			{ text: 'Internal', class: 'w15', id: '5' },
-			{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
-			{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
-			{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
-			!compactView ? { text: '', class: '' } : null,
-			{ text: '', class: 'w3' },
-		]}
-		sortable
-		bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
-		bind:sortDecending={$MinersInterface.search.apiParameters.sortDecending}
-		on:sorted={() => core.loadAssets()}
-		on:check={() => core.checkAllRows(true)}
-		on:uncheck={() => core.checkAllRows(false)}>
-		{#if $Assets.length > 0}
-			<VirtualList
-				itemClass="ffff"
-				activeItemClass="ffff2"
-				className="g-r c-p"
-				topElementClass="g-r"
-				bottomElementClass="g-r"
-				items={$Assets}
-				extraLoadOffset={700}
-				let:item
-				let:index
-				bind:start
-				bind:end
-				on:refresh={() => core.handleActiveRowWidth(true)}>
-				<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
-					<div class="g-c wrkr_cb align-vm">
-						{#if $MinersInterface.ui.checkedRows[index].checked != undefined}
-							<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[index].checked} size={18} />
-						{/if}
-					</div>
-					<div class="g-c align-vm" data-tip={item.lock.LockBy ? 'Locked by: ' + item.lock.LockBy : undefined}>
-						<SvgIcon className={item.lock.LockBy ? 'text-warning' : 'text-muted-light'} icon={item.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
-					</div>
-					<div class="g-c align-vm nowrap">
-						<span class="db fs90">
-							{item.brand ? item.brand + ' ' : ''}
-							{item.name}
-						</span>
-						{#each item.tags as tag}
-							<span class="dn-i">{tag.tag}</span>
-						{/each}
-					</div>
-					<div class="g-c align-vm fs90 text-center nowrap">
-						<div class="d-flex align-items-center">
-							{#if item.tags.dueDate && !item.tags.dueDate.startsWith('000')}
-								<div class="d-flex flex-row flex-wrap me-1">
-									<SvgIcon icon="time" size={12} />
-								</div>
-							{/if}
-							<div class="d-flex flex-row flex-wrap me-1">
-								{#each item.tags.filter((i) => i.icon) as tag, i}
-									{#if i < 3}
-										<span>{tag.icon}</span>
-									{/if}
-								{/each}
-							</div>
-
-							<div class="d-flex flex-row flex-wrap gap-xxs" style="max-width:40px;">
-								{#each item.tags.filter((i) => i.color) as tag, i}
-									<span class="db br-100" style="width:6px; height:6px; background:{tag.color}" />
-								{/each}
+		{#if filters}
+			<hr class="mt-4 mb-2" />
+			<div class="d-flex gap-3 mb-5 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
+				{#if $MinersInterface.search.userTags[0].Tags.length}
+					<div>
+						<div class="d-flex flex-row justify-content-between align-items-center mb-2">
+							<Label text="User Tags" className="m0 p0" />
+							<div class="d-flex flex-row gap-2 align-items-center">
+								<span class="fs80 t-6 text-muted">Tags Operator</span>
+								<Dropdown
+									size="xs"
+									className="wa minW15"
+									items={[
+										{ text: 'AND', value: 1 },
+										{ text: 'OR', value: 2 },
+										{ text: 'NOT', value: 3 },
+									]}
+									bind:selectedValue={$MinersInterface.search.apiParameters.logicalOperator} />
 							</div>
 						</div>
-					</div>
-					<div class="g-c align-vm fs90 text-center nowrap">{item.OutputTH} <span class="fs70">TH</span></div>
-					<div class="g-c align-vm fs90">{item.address}</div>
-					<div class="g-c fs80 align-vm">{item.internalName}</div>
-					<div class="g-c align-vm fs90 text-center nowrap">{item.currentHashrate} <span class="fs70">TH</span></div>
-					<div class="g-c align-vm fs90 text-center nowrap">{item.avgHashrate} <span class="fs70">TH</span></div>
-					<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
-					{#if !compactView}
-						<div class="g-c align-vm text-center">
-							{#if item.hashrateValues}
-								<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={item.hashrateLabels} series={item.hashrateValues} />
-							{/if}
-						</div>
-					{/if}
-					<div class="g-c align-vm text-center">
-						{#if item.activeStatus == 0}
-							--
-						{:else if item.activeStatus == 1}
-							<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
-						{:else if item.activeStatus == 2}
-							<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
-						{:else if item.activeStatus == 3}
-							<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
-						{:else}
-							<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
-						{/if}
-					</div>
-				</div>
-				{#if item.ui_active}
-					<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
-						<div class="" style="max-width:0px; overflow:visible;">
-							<div class="g-r-active-temp-content px-5 py-2 bg-white">
-								<div class="d-flex flex-row gap-1 mb-2">
-									<Button icon="lock" size="sm" kind="default" className="text-danger px-1" data-tip="Lock Worker" onClick={() => core.lockAsset(item.id)} />
-									<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
-									<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
-								</div>
-								<div class="d-flex flex-row gap-5 fs90">
-									{#if item.lock.LockBy}
-										<div class="d-flex flex-column">
-											<Label text="Locks" className="fs70 mb-2" />
-											<span>{item.lock.LockBy}</span>
-											<span>{item.lock.LockDate}</span>
-										</div>
-									{/if}
-									<div class="d-flex flex-column">
-										<Label text="Ownership" className="fs70 mb-2" />
-										{#each item.owners as owner}
-											<span class="lh-1 mb-1">
-												{owner.customerName} ({owner.ownershipPercent}%)
-											</span>
-										{/each}
-									</div>
-									<div class="d-flex flex-column flex-1">
-										<Label text="Details" className="fs70 mb-2" />
-										<div class="d-flex flex-row gap-5">
-											<div>
-												<span class="db lh-1 mb-1">Power: {item.power}</span>
-											</div>
-											<div>
-												<span class="db lh-1 mb-1">PSU: {item.psuSerialNumber}</span>
-												<span class="db lh-1 mb-1">S/N: {item.serialNumber}</span>
-											</div>
-											<div>
-												<span class="db lh-1 mb-1">IP: {item.ipAddress}</span>
-												<span class="db lh-1">MAC: {item.macAddress}</span>
-											</div>
-											{#if item.description}
-												<div>
-													<span class="db lh-1 mb-1">Description: {item.description}</span>
-												</div>
-											{/if}
-										</div>
-									</div>
-								</div>
-								<div class="d-flex flex-row gap-1 mt-2">
-									{#if $Assets[index].tags && $Assets[index].tags.length}
-										<span class="text-muted t-6 fs80 align-self-center">Tags:</span>
-										<Tags
-											bind:selectedTags={$Assets[index].tags}
-											bind:availableTags={$MinersInterface.search.userTags[0].Tags}
-											className="zoom-09"
-											size="xs"
-											tagsConstructor="text:tag,value:id,color:color,icon:icon"
-											search={false}
-											remove={false}
-											assign={false} />
-									{/if}
-								</div>
-							</div>
+						<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
+							{#each $MinersInterface.search.userTags[0].Tags as tag}
+								<Checkbox
+									pill
+									size="sm"
+									name="userTags"
+									bind:group={$MinersInterface.search.apiParameters.tagIDs}
+									value={tag.id}
+									bgColor={tag.color}
+									on:checked={() => core.loadAssets()}>
+									{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
+								</Checkbox>
+							{/each}
 						</div>
 					</div>
 				{/if}
-			</VirtualList>
+				<div class="d-flex flex-row gap-2">
+					<div class="flex-1">
+						<Dropdown
+							label="Brands"
+							createSelectedValueArray
+							bind:selectedValueArray={$MinersInterface.search.apiParameters.brands}
+							forceDefault={[{ tag: 'Any', id: -1 }]}
+							items={$MinersInterface.search.tags[0].Tags}
+							search
+							itemsConstructor="text:tag,value:id"
+							on:select={() => core.loadAssets()} />
+					</div>
+					<div class="flex-1">
+						<Dropdown
+							label="Models"
+							createSelectedValueArray
+							bind:selectedValueArray={$MinersInterface.search.apiParameters.models}
+							forceDefault={[{ tag: 'Any', id: -1 }]}
+							items={$MinersInterface.search.tags[1].Tags}
+							search
+							itemsConstructor="text:tag,value:id"
+							on:select={() => core.loadAssets()} />
+					</div>
+					<div class="flex-1">
+						<Dropdown
+							label="Locations"
+							createSelectedValueArray
+							bind:selectedValueArray={$MinersInterface.search.apiParameters.locations}
+							forceDefault={[{ tag: 'Any', id: -1 }]}
+							items={$MinersInterface.search.tags[2].Tags}
+							search
+							itemsConstructor="text:tag,value:id"
+							on:select={() => core.loadAssets()} />
+					</div>
+					<div class="flex-1">
+						<Dropdown
+							label="Clients"
+							createSelectedValueArray
+							bind:selectedValueArray={$MinersInterface.search.apiParameters.clients}
+							forceDefault={[{ tag: 'Any', id: -1 }]}
+							items={$MinersInterface.search.tags[3].Tags}
+							itemAddonSubText="tag2"
+							search
+							itemsConstructor="text:tag,value:id"
+							on:select={() => core.loadAssets()} />
+					</div>
+				</div>
+			</div>
 		{/if}
-	</DataGrid>
+
+		<DataGrid
+			id="workersGrid"
+			kind="minimal"
+			compact={compactView}
+			dynamicHeaders={[
+				{ text: '', component: 'CheckboxBasic', class: 'w2' },
+				{ text: '', class: 'w1' },
+				{ text: 'Name', class: 'w15', id: '1' },
+				{ text: '', class: 'w10 text-center' },
+				{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
+				{ text: 'Address', class: '', id: '3' },
+				{ text: 'Internal', class: 'w15', id: '5' },
+				{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
+				{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
+				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
+				!compactView ? { text: '', class: '' } : null,
+				{ text: '', class: 'w3' },
+			]}
+			sortable
+			bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
+			bind:sortDecending={$MinersInterface.search.apiParameters.sortDecending}
+			on:sorted={() => core.loadAssets()}
+			on:check={() => core.checkAllRows(true)}
+			on:uncheck={() => core.checkAllRows(false)}>
+			{#if $Assets.length > 0}
+				<VirtualList
+					itemClass="ffff"
+					activeItemClass="ffff2"
+					className="g-r c-p"
+					topElementClass="g-r"
+					bottomElementClass="g-r"
+					items={$Assets}
+					extraLoadOffset={700}
+					let:item
+					let:index
+					bind:start
+					bind:end
+					on:refresh={() => core.handleActiveRowWidth(true)}>
+					<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
+						<div class="g-c wrkr_cb align-vm">
+							{#if $MinersInterface.ui.checkedRows[index].checked != undefined}
+								<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[index].checked} size={18} />
+							{/if}
+						</div>
+						<div class="g-c align-vm" data-tip={item.lock.LockBy ? 'Locked by: ' + item.lock.LockBy : undefined}>
+							<SvgIcon className={item.lock.LockBy ? 'text-warning' : 'text-muted-light'} icon={item.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
+						</div>
+						<div class="g-c align-vm nowrap">
+							<span class="db fs90">
+								{item.brand ? item.brand + ' ' : ''}
+								{item.name}
+							</span>
+							{#each item.tags as tag}
+								<span class="dn-i">{tag.tag}</span>
+							{/each}
+						</div>
+						<div class="g-c align-vm fs90 text-center nowrap">
+							<div class="d-flex align-items-center">
+								{#if item.tags.dueDate && !item.tags.dueDate.startsWith('000')}
+									<div class="d-flex flex-row flex-wrap me-1">
+										<SvgIcon icon="time" size={12} />
+									</div>
+								{/if}
+								<div class="d-flex flex-row flex-wrap me-1">
+									{#each item.tags.filter((i) => i.icon) as tag, i}
+										{#if i < 3}
+											<span>{tag.icon}</span>
+										{/if}
+									{/each}
+								</div>
+
+								<div class="d-flex flex-row flex-wrap gap-xxs" style="max-width:40px;">
+									{#each item.tags.filter((i) => i.color) as tag, i}
+										<span class="db br-100" style="width:6px; height:6px; background:{tag.color}" />
+									{/each}
+								</div>
+							</div>
+						</div>
+						<div class="g-c align-vm fs90 text-center nowrap">{item.OutputTH} <span class="fs70">TH</span></div>
+						<div class="g-c align-vm fs90">{item.address}</div>
+						<div class="g-c fs80 align-vm">{item.internalName}</div>
+						<div class="g-c align-vm fs90 text-center nowrap">{item.currentHashrate} <span class="fs70">TH</span></div>
+						<div class="g-c align-vm fs90 text-center nowrap">{item.avgHashrate} <span class="fs70">TH</span></div>
+						<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
+						{#if !compactView}
+							<div class="g-c align-vm text-center">
+								{#if item.hashrateValues}
+									<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={item.hashrateLabels} series={item.hashrateValues} />
+								{/if}
+							</div>
+						{/if}
+						<div class="g-c align-vm text-center">
+							{#if item.activeStatus == 0}
+								--
+							{:else if item.activeStatus == 1}
+								<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
+							{:else if item.activeStatus == 2}
+								<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+							{:else if item.activeStatus == 3}
+								<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+							{:else}
+								<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
+							{/if}
+						</div>
+					</div>
+					{#if item.ui_active}
+						<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
+							<div class="" style="max-width:0px; overflow:visible;">
+								<div class="g-r-active-temp-content px-5 py-2 bg-white">
+									{#if menus['NFT Assets Edit']}
+										<div class="d-flex flex-row gap-1 mb-2">
+											<Button icon="lock" size="sm" kind="default" className="text-danger px-1" data-tip="Lock Worker" onClick={() => core.lockAsset(item.id)} />
+											<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
+											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
+										</div>
+									{/if}
+									<div class="d-flex flex-row gap-5 fs90">
+										{#if item.lock.LockBy}
+											<div class="d-flex flex-column">
+												<Label text="Locks" className="fs70 mb-2" />
+												<span>{item.lock.LockBy}</span>
+												<span>{item.lock.LockDate}</span>
+											</div>
+										{/if}
+										<div class="d-flex flex-column">
+											<Label text="Ownership" className="fs70 mb-2" />
+											{#each item.owners as owner}
+												<span class="lh-1 mb-1">
+													{owner.customerName} ({owner.ownershipPercent}%)
+												</span>
+											{/each}
+										</div>
+										<div class="d-flex flex-column flex-1">
+											<Label text="Details" className="fs70 mb-2" />
+											<div class="d-flex flex-row gap-5">
+												<div>
+													<span class="db lh-1 mb-1">Power: {item.power}</span>
+												</div>
+												<div>
+													<span class="db lh-1 mb-1">PSU: {item.psuSerialNumber}</span>
+													<span class="db lh-1 mb-1">S/N: {item.serialNumber}</span>
+												</div>
+												<div>
+													<span class="db lh-1 mb-1">IP: {item.ipAddress}</span>
+													<span class="db lh-1">MAC: {item.macAddress}</span>
+												</div>
+												{#if item.description}
+													<div>
+														<span class="db lh-1 mb-1">Description: {item.description}</span>
+													</div>
+												{/if}
+											</div>
+										</div>
+									</div>
+									<div class="d-flex flex-row gap-1 mt-2">
+										{#if $Assets[index].tags && $Assets[index].tags.length}
+											<span class="text-muted t-6 fs80 align-self-center">Tags:</span>
+											<Tags
+												bind:selectedTags={$Assets[index].tags}
+												bind:availableTags={$MinersInterface.search.userTags[0].Tags}
+												className="zoom-09"
+												size="xs"
+												tagsConstructor="text:tag,value:id,color:color,icon:icon"
+												search={false}
+												remove={false}
+												assign={false} />
+										{/if}
+									</div>
+								</div>
+							</div>
+						</div>
+					{/if}
+				</VirtualList>
+			{/if}
+		</DataGrid>
+	{:else}
+		<ActivityLoader />
+	{/if}
 </div>
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && $MinersInterface.miners.edit.data}

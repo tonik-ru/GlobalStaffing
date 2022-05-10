@@ -344,6 +344,7 @@ Public Class restCommon
         output.Add("Reports", If(superUser OrElse UP.AllowReports, "/Reports", ""))
 
         output.Add("NFT Assets", If(superUser OrElse UP.AllowNftAssets, "/miners", ""))
+        output.Add("NFT Assets Edit", If(superUser OrElse UP.AllowNftAssetsEdit, "/miners", ""))
         output.Add("New Customer", If(ActiveCustomer.IsMasterCustomer AndAlso (superUser OrElse UP.AllowUsers), "/NewCustomer", ""))
         output.Add("Compliance", If(ActiveCustomer.IsMasterCustomer, "/KYC", ""))
         output.Add("Reserves", If(ActiveCustomer.IsMasterCustomer AndAlso superUser, "/Reserves", ""))

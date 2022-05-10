@@ -104,10 +104,18 @@
 	</div>
 	<div class="row mb-4">
 		<div class="col-4">
-			<Label text="Allow NFT Assets:" className="align-middle" />
+			<Label text="NFT Assets Admin View:" className="align-middle" />
 		</div>
 		<div class="col-8">
 			<ToggleSwitch bind:checked={$SettingsInterface.data.userData.allowNftAssets} />
+		</div>
+	</div>
+	<div class="row mb-4">
+		<div class="col-4">
+			<Label text="NFT Assets Admin Edit" className="align-middle" />
+		</div>
+		<div class="col-8">
+			<ToggleSwitch bind:checked={$SettingsInterface.data.userData.allowNftAssetsEdit} />
 		</div>
 	</div>
 	<div class="row mb-4">
