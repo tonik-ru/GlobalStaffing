@@ -131,7 +131,15 @@
 		if (widget) {
 			actionKind = 'primary round';
 		}
-	} else if (kind == 'success') {
+		if (message) {
+			if (singleAction == undefined) {
+				singleAction = true;
+				//actionText = "Close";
+			}
+			message = true;
+			actionKind = 'primary round';
+		}
+	} else if (kind == 'success' || kind == 'message') {
 		if (singleAction == undefined) {
 			singleAction = true;
 			//actionText = "Close";

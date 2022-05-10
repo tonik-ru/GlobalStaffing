@@ -25,6 +25,10 @@ const MinersMethods = {
             editTags: false,
             data: undefined,
             newImages: []
+        },
+        history: {
+            open: false,
+            data: []
         }
     },
     search: {
@@ -314,5 +318,15 @@ export class Miners {
 			let res = await response;
 			console.log(res);
 		}
-	};
+    };
+    
+    showHistory = asset => {
+        const _MinersInterface = get(MinersInterface);
+        multiUpdateStore.store = MinersInterface;
+        multiUpdateStore.set = [
+            {object: "miners.history.open", value :true},
+            {object: "miners.history.data", value :asset.history},
+        ]
+        multiUpdateStore.update();
+    }
 }

@@ -382,6 +382,7 @@
 											<Button icon="lock" size="sm" kind="default" className="text-danger px-1" data-tip="Lock Worker" onClick={() => core.lockAsset(item.id)} />
 											<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
 											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
+											<Button icon="log" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
 										</div>
 									{/if}
 									<div class="d-flex flex-row gap-5 fs90">
@@ -479,7 +480,7 @@
 {/if}
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.editTags && $MinersInterface.miners.edit.data}
-	<Modal bind:open={$MinersInterface.miners.edit.editTags} title="Edit Worker Tags" width={800} on:submit={() => core.assignTags()}>
+	<Modal bind:open={$MinersInterface.miners.edit.editTags} title="Assign Tags" width={800} on:submit={() => core.assignTags()}>
 		<div class="row g-3">
 			<div class="col-12">
 				<Tags
@@ -524,6 +525,19 @@
 						<SvgIcon icon="trash-o" size={18} />
 					</span>
 					<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
+				</div>
+			{/each}
+		</div>
+	</Modal>
+{/if}
+
+{#if $MinersInterface.miners.history.open && $MinersInterface.miners.history.data.length}
+	<Modal bind:open={$MinersInterface.miners.history.open} title="Asset History" width={800} message>
+		<div class="d-flex flex-column gap-2 flex-wrap">
+			{#each $MinersInterface.miners.history.data as history}
+				<div>
+					{history.Value2}
+					{history.Value}
 				</div>
 			{/each}
 		</div>

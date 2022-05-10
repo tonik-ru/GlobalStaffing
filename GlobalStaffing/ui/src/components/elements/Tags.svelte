@@ -137,11 +137,11 @@
 	<div class="bbTags p-r {className}">
 		<div class="d-flex flex-column gap-2">
 			<div class="d-flex flex-column gap-1">
-				{#if assign}
+				{#if assign && selectedTags.length}
 					<Label text="Selected Tags" />
 				{/if}
 				<div class="d-flex flex-row flex-wrap gap-1">
-					{#if selectedTags.length > 0}
+					{#if selectedTags.length}
 						{#each selectedTags as tag}
 							<span
 								class="btn btn-default round btn-{size} p1 fs90 "

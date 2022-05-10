@@ -102,7 +102,9 @@ export class Accounts {
     create = async () => {
         const _AccountsInterface = get(AccountsInterface);
         let passObj = { ..._AccountsInterface.account };
-
+        // bbecause of multicoin support instead OF BANKNAME PASS coins:{coinCode: "USDC", network: "ETH"}
+        // if only one coin selected then allow non-bbpoweredwallet, set forceOriginalBlockchain to true (advanced settings)
+        
         // WALLET
         if (passObj.type == 1) {
             if (_AccountsInterface.ui.createType == 1) {
