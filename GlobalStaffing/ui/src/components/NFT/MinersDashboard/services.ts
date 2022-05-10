@@ -238,9 +238,9 @@ export class Miners {
         const _MinersInterface = get(MinersInterface);
         const _accountInformation = get(accountInformation);
         
-        let lockBy = {...asset.lock.LockBy};
+        let lockBy = { ...asset.lock.LockBy };
         asset.lock.LockBy = {ID:0}
-        if (lockBy) {
+        if (lockBy && lockBy.ID) {
             asset.lock.LockBy.ID = 0;
             asset.lock.status = 3;
         } else {
