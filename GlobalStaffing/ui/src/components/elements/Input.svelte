@@ -2,7 +2,7 @@
 
 <!--
     BBA Input
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc Fleimisch Bezlaj, Kawsar Ahmed
     Example of use:
         <Input bind:value={propName} label="Phone" />
         <Input bind:value={propName} type="email" required label="Email Address" />
@@ -15,7 +15,6 @@
 	import { Regex } from '../../services/utilities/regex';
 	import { Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
-	import { dataF } from '../../services/utilities/execute';
 
 	/* Element options */
 	let randomN = Math.floor(Math.random() * 10000);
@@ -107,15 +106,14 @@
 			isDate = true;
 			type = 'text'; // resets to text because if date type, browser will force its own calendar component
 			if (value && !value.startsWith('000')) {
-				// value = new Date(value).toLocaleDateString($accountLocale.locale);
-				value = new Date(value).toLocaleDateString('en-US');
+				value = new Date(value).toLocaleDateString('en-US', {
+					year: 'numeric',
+					month: '2-digit',
+					day: '2-digit',
+				});
 			} else if (value && value.startsWith('000')) {
 				value = '';
 			}
-			// import('tiny-date-picker/dist/tiny-date-picker').then(res => {
-			//     let tiny = res.default;
-			//     tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString($accountLocale.locale));
-			// });
 
 			if (importing) {
 				import('litepicker').then((res) => {
@@ -148,8 +146,8 @@
 								let { dateInstance } = date;
 								// value = new Date(dateInstance).toLocaleDateString($accountLocale.locale);
 								let d = new Date(dateInstance);
-								let MM = d.getMonth() + 1;
-								let DD = d.getDate();
+								let MM = ('0' + (d.getMonth() + 1)).slice(-2);
+								let DD = ('0' + d.getDate()).slice(-2);
 								let YYYY = d.getFullYear();
 								value = `${MM}/${DD}/${YYYY}`;
 
@@ -164,8 +162,11 @@
 			isDate = true;
 			type = 'text';
 			if (value && !value.startsWith('000')) {
-				// value = new Date(value).toLocaleDateString($accountLocale.locale);
-				value = new Date(value).toLocaleDateString('en-US');
+				value = new Date(value).toLocaleDateString('en-US', {
+					year: 'numeric',
+					month: '2-digit',
+					day: '2-digit',
+				});
 			} else if (value && value.startsWith('000')) {
 				value = '';
 			}
