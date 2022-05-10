@@ -111,7 +111,7 @@
 									}
 									if (ids.length > 0) {
 										console.log(ids);
-										// sortResults = await core.sortAccounts(ids);
+										// sortResults = await core.sortTags(ids);
 									}
 								}
 							},
