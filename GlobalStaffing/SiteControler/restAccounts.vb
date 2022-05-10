@@ -250,26 +250,23 @@ Public Class restAccounts
 
 
         Dim app = req.data
-        Dim bbWalletAddress As String = ""
-        Dim bbWalletSecretKey As String = ""
         Dim bbwallet As Boolean = False
         Dim clearSecretKey As Boolean = False
         Dim balanceAdjustment As Boolean = False
         Dim bbBlockchain As Boolean = False
         Dim createWallet As Boolean = False
-        If app.bankName Is Nothing Then app.bankName = New List(Of String)
 
         If String.IsNullOrEmpty(app.bankID) = False AndAlso app.bankID.Contains("~") Then
             Dim parts As String() = Split(app.bankID, "~")
             If app.type = eAppType.DebitCard Then
                 app.cardExternalID = parts(0)
                 app.bankID = parts(1)
-                app.bankName.Add(parts(2))
+                app.bankName = parts(2)
             Else 'exchange
                 app.bankID = parts(0)
-                app.bankName.Add(parts(1))
+                app.bankName = parts(1)
                 If app.status = eStatus.NewAdded AndAlso String.IsNullOrEmpty(app.name) Then
-                    app.name = app.bankName(0)
+                    app.name = app.bankName
                 End If
             End If
         End If
@@ -280,17 +277,27 @@ Public Class restAccounts
 
                 Select Case app.type
                     Case eAppType.Wallet
+                        If app.bankName = "" AndAlso app.network = "" AndAlso app.coins?.Count = 1 Then ' in case of update 
+                            app.bankName = app.coins(0).coinCode
+                            app.network = app.coins(0).network
+                        ElseIf app.bankName <> "" AndAlso app.network <> "" AndAlso (app.coins Is Nothing OrElse app.coins.Count = 0) Then 'old code compatability
+                            app.coins = New List(Of CryptoCoinView1)
+                            app.coins.Add(New CryptoCoinView1 With {.coinCode = app.bankName, .network = app.network})
+                        End If
+
                         If app.status = eStatus.NewAdded AndAlso app.bankID = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is required"})
-                        If app.status = eStatus.NewAdded AndAlso app.bankID <> "< NEW >" Then
+                        If app.status = eStatus.NewAdded AndAlso app.bankID = "< NEW >" Then
                             createWallet = True
 
-                            If app.network <> "" Then
-                                Dim n = SessionBasket.AvailableNetworks(app.bankName(0)).FirstOrDefault(Function(x) x.ID = app.network)
-                                If Regex.IsMatch(app.bankID, n.Value2) = False Then
+                            If app.coins?.Count = 0 Then
+                                If app.network <> "" Then
+                                    Dim n = SessionBasket.AvailableNetworks(app.bankName).FirstOrDefault(Function(x) x.ID = app.network)
+                                    If Regex.IsMatch(app.bankID, n.Value2) = False Then
+                                        errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
+                                    End If
+                                ElseIf Common.isValidCoinAddress(app.bankName, app.bankID) = False Then
                                     errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
                                 End If
-                            ElseIf Common.isValidCoinAddress(app.bankName(0), app.bankID) = False Then
-                                errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
                             End If
 
                             If ActiveCustomer.AllCoins.Exists(Function(x) x.Value.isBBNetwork = True) AndAlso app.forceOrigigalBlockchain = False Then
@@ -308,7 +315,7 @@ Public Class restAccounts
 
 
                         If bbwallet = False AndAlso createWallet = True Then
-                            If app.status = eStatus.NewAdded AndAlso SessionBasket.Apps.Select("bankID = '" & app.bankID & "' and id <> " & app.id & " and bankName = '" & app.bankName(0) & "'").Count > 0 Then
+                            If app.status = eStatus.NewAdded AndAlso SessionBasket.Apps.Select("bankID = '" & app.bankID & "' and id <> " & app.id & " and bankName = '" & app.bankName & "'").Count > 0 Then
                                 errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
                             End If
                         ElseIf bbwallet AndAlso createWallet Then
@@ -317,9 +324,9 @@ Public Class restAccounts
                             End If
                         End If
 
-                        If app.bankName.Count = 0 Then
+                        If app.coins?.Count = 0 AndAlso app.bankName = "" Then
                             errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Coin is required"})
-                        ElseIf app.bankName(0).Trim.ToLower = "btc" AndAlso app.recreateInterval > 0 Then
+                        ElseIf app.bankName.Trim.ToLower = "btc" AndAlso app.recreateInterval > 0 Then
                             errors.Add(New DataItem With {.ID = "cboRecreate", .Value = "Floating wallet is not available for BTC at this time"})
                         End If
 
@@ -335,12 +342,6 @@ Public Class restAccounts
                                 If String.IsNullOrEmpty(app.secretKey) = False Then
                                     clearSecretKey = True
                                 End If
-                            ElseIf createWallet Then
-                                Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = app.bankName(0).ToLower AndAlso ((String.IsNullOrEmpty(app.network) AndAlso x.Value.Network = "ETH") OrElse x.Value.Network = app.network)).Value
-                                Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
-
-                                app.bankID = newWallet.Address
-                                app.secretKey = newWallet.EncodedKey
                             ElseIf app.status = eStatus.NewAdded AndAlso app.bankID.Length > 10 Then
                                 If String.IsNullOrEmpty(app.secretKey) = False Then
                                     clearSecretKey = True
@@ -351,8 +352,8 @@ Public Class restAccounts
                             If bbwallet Then
                                 Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = "eth" AndAlso x.Value.Network = "ETH").Value
                                 Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
-                                bbWalletAddress = newWallet.Address
-                                bbWalletSecretKey = newWallet.EncodedKey
+                                app.bbWalletAddress = newWallet.Address
+                                app.bbWalletSecretKey = newWallet.EncodedKey
                             End If
                         End If
 
@@ -411,94 +412,26 @@ Public Class restAccounts
                 groupID = R("groupID").ToString
             End If
 
+            If createWallet Then
+                For Each coinView In app.coins
+                    Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(x)
+                                                                          Return String.Compare(coinView.coinCode, x.Value.CoinCode, True) = 0 AndAlso
+                                                                                String.Compare(coinView.network, x.Value.Network, True) = 0
+                                                                      End Function).Value
+                    Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
 
-            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            Dim params As New List(Of SqlParameter)
-            Dim DT As DataTable
+                    app.id = -1
+                    app.bankID = newWallet.Address
+                    app.network = coin.Network
+                    app.secretKey = newWallet.EncodedKey
 
-            params.Clear()
-            params.Add(New SqlParameter("@id", app.id))
-            params.Add(New SqlParameter("@customerID", If(app.status = eStatus.Deleted, 0, ActiveCustomer.ID)))
-            params.Add(New SqlParameter("@groupID", groupID))
-            params.Add(New SqlParameter("@name", app.name))
-            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
-            If app.exchangeID > 0 Then params.Add(New SqlParameter("@ExchangeID", app.exchangeID))
-            If app.apiKey <> "" Then params.Add(New SqlParameter("@APIKey", app.apiKey))
-            If String.IsNullOrEmpty(app.secretKey) = False Then params.Add(New SqlParameter("@SecretKeyID", app.secretKey))
-            If app.bankID = "profile" Then
-                params.Add(New SqlParameter("@BankID", ""))
-            ElseIf app.bankID <> "" Then
-                params.Add(New SqlParameter("@BankID", app.bankID))
-            End If
-            If app.bankName(0).Trim <> "" Then params.Add(New SqlParameter("@BankName", app.bankName))
-            If app.network <> "" Then params.Add(New SqlParameter("@network", app.network))
-            If app.wyreUserID <> "" Then params.Add(New SqlParameter("@wyreUserID", app.wyreUserID))
+                    SaveApp(app, groupID, balanceAdjustment, clearSecretKey)
+                Next
 
-            Select Case app.type
-                Case eAppType.DebitCard
-                    If app.cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", app.cardExternalID))
-                    params.Add(New SqlParameter("@autoReplenish", app.autoReplenish))
-                    params.Add(New SqlParameter("@autoReplinishMinTrigger", app.autoReplinishMinTrigger))
-                    params.Add(New SqlParameter("@autoReplinishAmount", app.autoReplinishAmount))
-
-                Case eAppType.Wallet
-                    params.Add(New SqlParameter("@autoReplenish", app.autoReplenish))
-                    params.Add(New SqlParameter("@recreateInterval", app.recreateInterval))
-
-                    params.Add(New SqlParameter("@ClearGas", app.clearGas))
-                    params.Add(New SqlParameter("@UseIntermediate", app.useIntermediate))
-                    params.Add(New SqlParameter("@forwardToGroupID", app.forwardToGroupID))
-
-                    If bbWalletAddress <> "" Then params.Add(New SqlParameter("@bbwallet", bbWalletAddress))
-                    If bbWalletSecretKey <> "" Then params.Add(New SqlParameter("@bbSecretKeyID", bbWalletSecretKey))
-
-                    If app.status = eStatus.NewAdded AndAlso clearSecretKey Then
-                        params.Add(New SqlParameter("@secretKeyExposedDate", Now))
-                        params.Add(New SqlParameter("@secretKeyExposedBy", SessionBasket.CurrentVisitor.User.ID))
-                    End If
-
-                Case eAppType.Exchange
-                    params.Add(New SqlParameter("@tag", app.tag))
-            End Select
-
-            If app.proxyID > 0 Then params.Add(New SqlParameter("@ProxyID", app.proxyID))
-
-            If app.locked Then
-                params.Add(New SqlParameter("@locked", 1))
-                params.Add(New SqlParameter("@lockedType", app.lockedType))
-            ElseIf app.type = eAppType.Exchange Then
-                params.Add(New SqlParameter("@locked", 0))
-                params.Add(New SqlParameter("@lockedType", 0))
+            Else
+                SaveApp(app, groupID, balanceAdjustment, clearSecretKey)
             End If
 
-            If balanceAdjustment Then
-                Dim coin = ActiveCustomer.Coin(app.bankName(0).ToUpper, app.network)
-                Dim Amount = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin).GetAwaiter.GetResult) / CDec(Math.Pow(10, coin.Decimals))
-                If coin.isStableCoin Then
-                    Amount = Math.Round(Amount, 2)
-                End If
-                If Amount > 0 Then
-                    Dim amountFiat As Decimal = GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, Amount).GetAwaiter.GetResult
-                    params.Add(New SqlParameter("@adjustedBalanceCoin", Amount))
-                    params.Add(New SqlParameter("@adjustedBalanceFiat", amountFiat))
-                End If
-            End If
-
-            Try
-                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-            Catch ex As Exception
-                If ex.ToString.Contains("Profile exists from selected app") Then
-                    Throw New gsException("This record can't be deleted because a profile is connected to it")
-                ElseIf ex.ToString.Contains("Account exists from selected app") Then
-                    Throw New gsException("This record can't be deleted because a app is connected to it")
-                ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
-                    Throw New gsException("This record can't be deleted because a recurring deposit is connected to it")
-                Else
-                    Throw
-                End If
-            End Try
-
-            app.id = DT.Rows(0).Item("id") 'refresh if new record
             If app.status <> eStatus.Deleted Then
                 SessionBasket.Profiles = Nothing
                 SessionBasket.DepositSchedule = Nothing
@@ -548,6 +481,99 @@ Public Class restAccounts
         Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
+    End Function
+
+    Private Shared Function SaveApp(app As App, groupID As Integer, balanceAdjustment As Boolean, clearSecretKey As Boolean) As App
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        Dim DT As DataTable
+
+        params.Clear()
+        params.Add(New SqlParameter("@id", app.id))
+        params.Add(New SqlParameter("@customerID", If(app.status = eStatus.Deleted, 0, ActiveCustomer.ID)))
+        params.Add(New SqlParameter("@groupID", groupID))
+        params.Add(New SqlParameter("@name", app.name))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+        If app.exchangeID > 0 Then params.Add(New SqlParameter("@ExchangeID", app.exchangeID))
+        If app.apiKey <> "" Then params.Add(New SqlParameter("@APIKey", app.apiKey))
+        If String.IsNullOrEmpty(app.secretKey) = False Then params.Add(New SqlParameter("@SecretKeyID", app.secretKey))
+        If app.bankID = "profile" Then
+            params.Add(New SqlParameter("@BankID", ""))
+        ElseIf app.bankID <> "" Then
+            params.Add(New SqlParameter("@BankID", app.bankID))
+        End If
+        If app.bankName.Trim <> "" Then params.Add(New SqlParameter("@BankName", app.bankName))
+        If app.network <> "" Then params.Add(New SqlParameter("@network", app.network))
+        If app.wyreUserID <> "" Then params.Add(New SqlParameter("@wyreUserID", app.wyreUserID))
+
+        Select Case app.type
+            Case eAppType.DebitCard
+                If app.cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", app.cardExternalID))
+                params.Add(New SqlParameter("@autoReplenish", app.autoReplenish))
+                params.Add(New SqlParameter("@autoReplinishMinTrigger", app.autoReplinishMinTrigger))
+                params.Add(New SqlParameter("@autoReplinishAmount", app.autoReplinishAmount))
+
+            Case eAppType.Wallet
+                params.Add(New SqlParameter("@autoReplenish", app.autoReplenish))
+                params.Add(New SqlParameter("@recreateInterval", app.recreateInterval))
+
+                params.Add(New SqlParameter("@ClearGas", app.clearGas))
+                params.Add(New SqlParameter("@UseIntermediate", app.useIntermediate))
+                params.Add(New SqlParameter("@forwardToGroupID", app.forwardToGroupID))
+
+                If app.bbWalletAddress <> "" Then params.Add(New SqlParameter("@bbwallet", app.bbWalletAddress))
+                If app.bbWalletSecretKey <> "" Then params.Add(New SqlParameter("@bbSecretKeyID", app.bbWalletSecretKey))
+
+                If app.status = eStatus.NewAdded AndAlso clearSecretKey Then
+                    params.Add(New SqlParameter("@secretKeyExposedDate", Now))
+                    params.Add(New SqlParameter("@secretKeyExposedBy", SessionBasket.CurrentVisitor.User.ID))
+                End If
+
+            Case eAppType.Exchange
+                params.Add(New SqlParameter("@tag", app.tag))
+        End Select
+
+        If app.proxyID > 0 Then params.Add(New SqlParameter("@ProxyID", app.proxyID))
+
+        If app.locked Then
+            params.Add(New SqlParameter("@locked", 1))
+            params.Add(New SqlParameter("@lockedType", app.lockedType))
+        ElseIf app.type = eAppType.Exchange Then
+            params.Add(New SqlParameter("@locked", 0))
+            params.Add(New SqlParameter("@lockedType", 0))
+        End If
+
+        If balanceAdjustment Then
+            Dim coin = ActiveCustomer.Coin(app.bankName.ToUpper, app.network)
+            Dim Amount = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin).GetAwaiter.GetResult) / CDec(Math.Pow(10, coin.Decimals))
+            If coin.isStableCoin Then
+                Amount = Math.Round(Amount, 2)
+            End If
+            If Amount > 0 Then
+                Dim amountFiat As Decimal = GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, Amount).GetAwaiter.GetResult
+                params.Add(New SqlParameter("@adjustedBalanceCoin", Amount))
+                params.Add(New SqlParameter("@adjustedBalanceFiat", amountFiat))
+            End If
+        End If
+
+        Try
+            DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+        Catch ex As Exception
+            If ex.ToString.Contains("Profile exists from selected app") Then
+                Throw New gsException("This record can't be deleted because a profile is connected to it")
+            ElseIf ex.ToString.Contains("Account exists from selected app") Then
+                Throw New gsException("This record can't be deleted because a app is connected to it")
+            ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
+                Throw New gsException("This record can't be deleted because a recurring deposit is connected to it")
+            Else
+                Throw
+            End If
+        End Try
+
+        app.id = DT.Rows(0).Item("id") 'refresh if new record
+
+        Return app
     End Function
 
     Public Shared Function CreateWyreUser(Request As HttpRequestMessage) As HttpResponseMessage

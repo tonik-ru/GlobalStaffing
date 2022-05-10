@@ -142,9 +142,9 @@ Public Class WalletPoolMgr
         If Not Coin.isBtcBlockchain AndAlso Not Coin.isbbEthBlockchain AndAlso Not Coin.isEthBlockchain Then
             Throw New Exception("coin is not supported")
         End If
-        Dim network = If(Coin.isBtcBlockchain, "btc", "eth")
+        Dim network = Coin.Network.ToLower  ' If(Coin.isBtcBlockchain, "btc", "eth")
         Try
-            cache.Insert("lockWallets-" & network, sharedLock, New CreatePolicy(2), False, False)
+            cache.Insert("lockWallets-" & Coin.Network, sharedLock, New CreatePolicy(2), False, False)
 
             Dim querySpec As FilterCollection = New FilterCollection()
             querySpec(0) = New IndexValue(network)
