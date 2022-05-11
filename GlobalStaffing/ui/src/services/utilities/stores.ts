@@ -8,6 +8,7 @@ export const accountInformation = derived(sessionSettings, $sessionSettings => {
         uid: $sessionSettings.uid,
         cid: $sessionSettings.cid,
         escrow: $sessionSettings.escrow,
+        emailAddress: $sessionSettings.emailAddress,
         customerName: $sessionSettings.customerName,
         customerState: $sessionSettings.customerState,
         firstName: $sessionSettings.firstName,
