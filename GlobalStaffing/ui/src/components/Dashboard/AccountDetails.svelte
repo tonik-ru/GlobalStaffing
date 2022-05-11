@@ -210,7 +210,7 @@
 									{#if $device.mobile}
 										<span class="text-muted">Ownership: </span>
 									{/if}
-									{nft.ownershipPercent}%
+									{nft.owners[0].ownershipPercent}%
 								</div>
 								<div class="g-c align-items-center justify-content-center mfs80 mpe-1">
 									{#if $device.mobile}
