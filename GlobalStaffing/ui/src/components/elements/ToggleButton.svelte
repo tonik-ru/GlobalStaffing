@@ -15,6 +15,8 @@
 	export let required = false;
 	export let disabled = false;
 	export let selectedValue = undefined;
+	export let selectedValue2 = undefined;
+	export let multiple = false;
 	export let className = '';
 	export let buttonClass = '';
 	export let size = ''; //sm
@@ -33,45 +35,59 @@
 	export let maxShowItems: number = undefined;
 	export let moreItemsText: string = 'Show More';
 	export let lessItemsText: string = 'Show Less';
+	export let selectedValueArray = [];
 
 	/* addon on items constructor */
-	export let itemAddonText = ''; //similar to itemsConstructor, set key name for text
+	export let itemAddonText = ''; //similar to itemsConstructor, set your object KEY
 	export let itemAddonTextClass = '';
-	export let itemAddonSubText = ''; //similar to itemsConstructor, set key name for text
+	export let itemAddonSubText = ''; //similar to itemsConstructor, set your object KEY
 	export let itemAddonSubTextClass = '';
-	export let addonTitle = ''; //similar to itemsConstructor, set key name for title/subtitle
+	export let addonTitle = ''; //similar to itemsConstructor, set object KEY for title/subtitle
 	export let addonTitleClass = '';
 	export let addonParentClass = ''; // set class name for
+
+	if (multiple) nav = false; // nav not allowed with multiple
 
 	let showingAllItems = false;
 
 	let itemTextKey = 'text';
 	let itemValueKey = 'value';
+	let itemValue2Key = 'value2';
 	let itemSubKey = 'sub';
 
 	let checked = false;
 	let ref;
 	let isMounted = false;
 
+	let hasValue2 = itemsConstructor && itemsConstructor.indexOf('value2') > -1;
+
 	let showNavSelected = true;
 
 	const dispatch = createEventDispatcher();
 
 	let userInteraction = false;
-	const handleSelect = (value) => {
+	const handleSelect = (value, value2 = undefined) => {
 		userInteraction = true;
-		selectedValue = value;
-		if ((selectedValue || selectedValue === 0 || selectedValue === '0') && prevValue == selectedValue) {
-			checked = true;
-			dispatch('select');
-			navBGSet(selectedValue);
-			return;
-		}
-		checked = selectedValue || selectedValue === 0 || selectedValue === '0' ? true : false;
 
-		if (checked) {
+		if (!multiple) {
+			selectedValue = value;
+			selectedValue2 = value2;
+			if (selectedValue !== undefined && prevValue == selectedValue) {
+				checked = true;
+				dispatch('select');
+				navBGSet(selectedValue);
+				return;
+			}
+			checked = selectedValue !== undefined ? true : false;
+
+			if (checked) {
+				dispatch('select');
+				navBGSet(selectedValue);
+			}
+		} else {
+			selectedValue = value;
+			selectedValue2 = value2;
 			dispatch('select');
-			navBGSet(selectedValue);
 		}
 	};
 
@@ -124,9 +140,46 @@
 		return equals;
 	};
 
+	const handleValueArray = (value, value2 = undefined, initial = false) => {
+		let valueExists = false;
+		let index = selectedValueArray.indexOf(value);
+		if (!hasValue2 && index > -1) {
+			valueExists = true;
+		} else if (hasValue2 && selectedValueArray.length && selectedValueArray.filter((a) => a[itemValueKey] == value).length) {
+			valueExists = true;
+		}
+		let singleValue = hasValue2 ? false : true;
+		if (value === undefined) return;
+		if (!valueExists) {
+			if (singleValue) {
+				selectedValueArray.push(value);
+			} else {
+				selectedValueArray.push({ [itemValueKey]: value, [itemValue2Key]: value2 });
+			}
+			selectedValueArray = selectedValueArray;
+		}
+		if (valueExists && !initial) {
+			if (!hasValue2) {
+				selectedValueArray.splice(index, 1);
+			} else {
+				let findIndex = selectedValueArray.findIndex((a) => a[itemValueKey] == value);
+				selectedValueArray.splice(findIndex, 1);
+			}
+			selectedValueArray = selectedValueArray;
+		}
+
+		if (selectedValueArray.length) {
+			checked = true;
+		} else {
+			checked = false;
+		}
+
+		console.log(selectedValueArray);
+	};
+
 	let prevValue;
 	$: {
-		if (selectedValue || selectedValue === 0 || selectedValue === '0') {
+		if (selectedValue !== undefined) {
 			prevValue = selectedValue;
 		}
 
@@ -134,6 +187,7 @@
 			// if items are updated it resets selectedValue and runs as on onMount
 			if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
 				selectedValue = undefined;
+				selectedValue2 = undefined;
 				initSelect();
 				console.log('updating toggles');
 			} else if (preselectItem && !selectedValue && selectedValue !== '0' && selectedValue !== 0) {
@@ -144,36 +198,58 @@
 		currentItems = items;
 		// reset userInteraction
 		if (userInteraction) userInteraction = false;
+
+		if (multiple) {
+			handleValueArray(selectedValue, selectedValue2);
+		}
 	}
 
 	const initSelect = (mount = false) => {
-		if ((selectedValue || selectedValue === 0 || selectedValue === '0') && prevValue == selectedValue) {
-			checked = true;
-			navBGSet(selectedValue);
-			return;
-		}
+		if (!multiple) {
+			if (selectedValue !== undefined && prevValue == selectedValue) {
+				checked = true;
+				navBGSet(selectedValue);
+				return;
+			}
+			for (let item of items) {
+				if (item.selected) {
+					preselected = item[itemValueKey];
+					if (hasValue2 && preselected !== undefined && item[itemValue2Key] !== undefined) {
+						selectedValue2 = item[itemValue2Key];
+					}
+					break;
+				}
+			}
 
-		for (let item of items) {
-			if (item.selected) {
-				preselected = item[itemValueKey];
-				break;
+			if (preselected !== undefined) selectedValue = preselected;
+			if (preselectItem && selectedValue === undefined) {
+				// select first item if selectedValue is undefined
+				selectedValue = items.length && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined;
+				if (hasValue2 && items.length && items[0][itemValue2Key] != undefined) {
+					selectedValue2 = items[0][itemValue2Key];
+				}
+			}
+
+			checked = selectedValue !== undefined ? true : false;
+
+			if (selectedValue !== undefined) {
+				prevValue = selectedValue;
+				dispatch('select');
+			}
+
+			navBGSet(selectedValue);
+		} else {
+			let hasPreselected = false;
+			for (let item of items) {
+				if (item.selected) {
+					handleValueArray(item[itemValueKey], item[itemValue2Key], true);
+					hasPreselected = true;
+				}
+			}
+			if (!hasPreselected && items.length && items[0][itemValueKey] != undefined) {
+				handleValueArray(items[0][itemValueKey], items[0][itemValue2Key], true);
 			}
 		}
-
-		if (preselected || preselected === 0 || preselected === '0') selectedValue = preselected;
-		if (preselectItem && !selectedValue && selectedValue !== 0 && selectedValue !== '0') {
-			// select first item if selectedValue is undefined
-			selectedValue = items.length > 0 && items[0][itemValueKey] != undefined ? items[0][itemValueKey] : undefined;
-		}
-
-		checked = selectedValue || selectedValue === 0 || selectedValue === '0' ? true : false;
-
-		if (selectedValue || selectedValue === 0 || selectedValue === '0') {
-			prevValue = selectedValue;
-			dispatch('select');
-		}
-
-		navBGSet(selectedValue);
 	};
 
 	const runItemsConstructor = () => {
@@ -193,6 +269,12 @@
 						itemValueKey = cRepl;
 						if (items.length > 0 && items[0][itemValueKey] == undefined) {
 							itemValueKey = 'value';
+						}
+						break;
+					case 'value2':
+						itemValue2Key = cRepl;
+						if (items.length > 0 && items[0][itemValue2Key] == undefined) {
+							itemValue2Key = 'value2';
 						}
 						break;
 					case 'sub':
@@ -234,19 +316,21 @@
 		<div class="bbTB_w d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket ? 'ticket' : ''} {componentClass}" {...$$restProps}>
 			{#each items as item, i}
 				{#if !maxShowItems || showingAllItems || (ticket && maxShowItems && i < maxShowItems)}
-					{#if item[itemValueKey] || item[itemValueKey] === 0 || item[itemValueKey] === '0'}
+					{#if item[itemValueKey] !== undefined}
 						<span
 							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-row'} align-items-center justify-content-{ticket ? 'start' : 'center'} lh-1 {spread
 								? 'flex-grow-1 basis-0'
 								: ''} {size} {buttonClass}"
-							class:active={selectedValue == item[itemValueKey]}
+							class:active={!multiple
+								? selectedValue == item[itemValueKey]
+								: selectedValueArray.filter((a) => a === item[itemValueKey]).length || (hasValue2 && selectedValueArray.filter((a) => a[itemValueKey] === item[itemValueKey]).length)}
 							class:icon={item.icon && !hideIcons}
 							class:pill={pill || undefined}
 							class:disabled={item.disabled}
 							class:ni={item.disabled}
 							class:sub={item[itemSubKey]}
 							in:animate={{ animateCondition: maxShowItems && showingAllItems ? true : false, duration: i < 10 ? 200 + i * 25 : 400, y: -20, easing: circOut }}
-							on:click={() => handleSelect(item[itemValueKey])}>
+							on:click={() => handleSelect(item[itemValueKey], item[itemValue2Key])}>
 							{#if item.icon && !coins && !hideIcons}
 								<SvgIcon
 									icon={item.icon}
@@ -254,7 +338,13 @@
 									className={iconPosition == 'left' ? '' : 'mb-2'} />
 							{/if}
 							{#if coins}
-								<SvgIcon coinCode={item[itemValueKey]} size={14} />
+								<SvgIcon coinCode={item[itemValueKey]} showCoinCode={false} size={!item[itemSubKey] ? 14 : 17} />
+								<div class="d-flex ms-1 flex-column lh-1 ">
+									<span>{item[itemTextKey]}</span>
+									{#if item[itemSubKey]}
+										<span class="fs70">{item[itemSubKey]}</span>
+									{/if}
+								</div>
 							{:else}
 								<span class="lh-1 mfs90">
 									<span class={ticket ? 'fs110' : ''}>{item[itemTextKey]}</span>
@@ -265,7 +355,7 @@
 							{/if}
 
 							<!-- ADDON -->
-							{#if itemAddonText && item[itemAddonText]}
+							{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
 								<div class="bbTB_addon ms-auto text-end d-flex flex-column {addonParentClass}">
 									{#if item[itemAddonText]}
 										<span class="bbTB_addon_title fs90 {item[itemAddonTextClass] || undefined}">

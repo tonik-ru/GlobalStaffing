@@ -46,7 +46,7 @@
 					data-unique-ids="disabled"
 					data-css-scoping="enabled"
 					fill={fill ? fill : 'currentColor'}
-					class="{iconAlign} {typeof size == 'string' ? size : ''} {className}"
+					class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps} />
 			{/key}
@@ -60,7 +60,7 @@
 				data-unique-ids="disabled"
 				data-css-scoping="enabled"
 				fill={fill ? fill : 'currentColor'}
-				class="{iconAlign} {typeof size == 'string' ? size : ''} {className}"
+				class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
 				style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 				{...$$restProps} />
 		{/key}

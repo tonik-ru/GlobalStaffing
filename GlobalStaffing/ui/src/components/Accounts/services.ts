@@ -22,7 +22,8 @@ const AccountsMethods = {
         type: 1,
         bankID: undefined, // wallet address or < NEW > if new wallet
         name: '', // app name
-        bankName: '', // coinCode
+        // bankName: '', // coinCode
+        coins: [],
         network: undefined,
         wyreUserID: undefined,
         exchangeID: undefined,
@@ -211,7 +212,8 @@ export class Accounts {
                     _AccountsInterface.account.name == '' ||
                     (_AccountsInterface.account.name.startsWith('My') && _AccountsInterface.account.name.endsWith('Wallet'))
                 ) {
-                    _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
+                    // _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
+                     _AccountsInterface.account.name = "TEMPO"
                 }
             } else if (_AccountsInterface.ui.createType == 2) {
                 _AccountsInterface.account.name = '';
@@ -253,31 +255,26 @@ export class Accounts {
         updateStore.update();
     };
 
-    availableNetwork = async (coinCode) => {
-        const _AccountsInterface = get(AccountsInterface);
-        const response = await fetch.POSTJSON('availableNetworks', { coinCode: coinCode });
-        if (response.ok) {
-            const res = await response.json();
-            let defaultNetwork = undefined;
-            for (let network of res) {
-                if (network.isDefault) {
-                    defaultNetwork = network.network;
-                    break;
-                }
-            }
-            _AccountsInterface.account.network = defaultNetwork;
-            // let networks = [];
-            // for (let network of res) {
-            //     // add logic to put isDefault on first position
-            //     networks.push({text:network.network,value:network.network,description:network.title, selected:network.isDefault ? true : false})
-            // }
-            // _AccountsInterface.objects.availableNetworks = networks;
-            updateStore.store = AccountsInterface;
-            updateStore.value = _AccountsInterface;
-            updateStore.update();
-            return defaultNetwork;
-        }
-    };
+    // availableNetwork = async () => {
+    //     console.log("DONT FORGET THIS - ASSIGN NETWORKS TO SELECTED WALLET COINS")
+    //     const _AccountsInterface = get(AccountsInterface);
+    //     const response = await fetch.POSTJSON('availableNetworks', { coinCode: coinCode });
+    //     if (response.ok) {
+    //         const res = await response.json();
+    //         let defaultNetwork = undefined;
+    //         for (let network of res) {
+    //             if (network.isDefault) {
+    //                 defaultNetwork = network.network;
+    //                 break;
+    //             }
+    //         }
+    //         _AccountsInterface.account.network = defaultNetwork;
+    //         updateStore.store = AccountsInterface;
+    //         updateStore.value = _AccountsInterface;
+    //         updateStore.update();
+    //         return defaultNetwork;
+    //     }
+    // };
 
     getWallet = async (key?) => {
         let passObj = {};

@@ -104,14 +104,15 @@
 				<div class="col-12">
 					<ToggleButton
 						label="Coin"
+						multiple
 						coins
 						required
 						preselectItem
 						items={$publicTokens}
-						itemsConstructor="text:coinCode,value:coinCode"
-						bind:selectedValue={$AccountsInterface.account.bankName}
+						itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
+						bind:selectedValueArray={$AccountsInterface.account.coins}
 						on:select={() => {
-							accounts.availableNetwork($AccountsInterface.account.bankName);
+							// accounts.availableNetwork();
 							accounts.handleType();
 						}} />
 				</div>
