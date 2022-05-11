@@ -305,12 +305,25 @@ Public Class restAccounts
                             End If
                         End If
 
-                        If app.network <> "ETH" AndAlso app.network <> "BTC" Then
-                            errors.Add(New DataItem With {.ID = "cboNetwork", .Value = "Wallet Network is not valid"})
-                        End If
+                        If app.coins?.Count = 0 Then
+                            If app.network <> "ETH" AndAlso app.network <> "BTC" Then
+                                errors.Add(New DataItem With {.ID = "cboNetwork", .Value = "Wallet Network is not valid"})
+                            End If
 
-                        If app.network <> "ETH" AndAlso app.clearGas <> eChoice.No Then
-                            errors.Add(New DataItem With {.ID = "cboclearGas", .Value = "Threat monitor available for ERC20 tokens only"})
+                            If app.network <> "ETH" AndAlso app.clearGas <> eChoice.No Then
+                                errors.Add(New DataItem With {.ID = "cboclearGas", .Value = "Threat monitor available for ERC20 tokens only"})
+                            End If
+                        Else
+                            For Each coin In app.coins
+                                If coin.network <> "ETH" AndAlso coin.network <> "BTC" Then
+                                    errors.Add(New DataItem With {.ID = "cboNetwork", .Value = "Wallet Network is not valid"})
+                                End If
+
+                                If coin.network <> "ETH" AndAlso app.clearGas <> eChoice.No Then
+                                    errors.Add(New DataItem With {.ID = "cboclearGas", .Value = "Threat monitor available for ERC20 tokens only"})
+                                End If
+                                Exit For
+                            Next
                         End If
 
 
