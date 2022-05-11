@@ -9,6 +9,8 @@
         "dev": "run-p dev:start",
         "start": "sirv public --single --no-clear --port 5555",
         "check": "svelte-check --tsconfig ./tsconfig.json",
+        "middleware:dev": "set NODE_ENV=development && nodemon ./ExpressJS/app.mjs ",
+        "middleware:start": "set NODE_ENV=development && node ./ExpressJS/app.mjs ",
         "icons:viewer": "rollup -c rollup.config.iconsViewer.js && sirv iconsViewer --port 5556"
     },
     "devDependencies": {

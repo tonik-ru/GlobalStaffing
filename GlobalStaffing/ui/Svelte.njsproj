@@ -25,6 +25,10 @@
     <Content Include=".routify\routes.js" />
     <Content Include=".routify\urlIndex.json" />
     <Content Include=".routify\__layout_svelte.js" />
+    <Content Include="ExpressJS\app.mjs" />
+    <Content Include="ExpressJS\fetch.mjs" />
+    <Content Include="ExpressJS\package-lock.json" />
+    <Content Include="ExpressJS\package.json" />
     <Content Include="iconsViewer\index.html" />
     <Content Include="package-lock.json" />
     <Content Include="package.json" />
@@ -564,6 +568,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".routify\" />
+    <Folder Include="ExpressJS\" />
     <Folder Include="iconsViewer\" />
     <Folder Include="public" />
     <Folder Include="public\build" />
