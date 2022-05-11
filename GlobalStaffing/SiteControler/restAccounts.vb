@@ -326,7 +326,7 @@ Public Class restAccounts
 
                         If app.coins?.Count = 0 AndAlso app.bankName = "" Then
                             errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Coin is required"})
-                        ElseIf app.bankName.Trim.ToLower = "btc" AndAlso app.recreateInterval > 0 Then
+                        ElseIf app.bankName <> "" AndAlso app.bankName.Trim.ToLower = "btc" AndAlso app.recreateInterval > 0 Then
                             errors.Add(New DataItem With {.ID = "cboRecreate", .Value = "Floating wallet is not available for BTC at this time"})
                         End If
 
