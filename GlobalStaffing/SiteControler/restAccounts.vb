@@ -127,16 +127,24 @@ Public Class restAccounts
 
             If Not req.data.status = eStatus.Deleted Then
                 Dim exchangeID As eExchangeType = eExchangeType.None
-                If req.data.appID > 0 Then
+                W.AutoInvest = req.data.autoInvest
+                W.AppID = req.data.appID
+                W.PlaidID = req.data.plaidID
+
+                If req.App IsNot Nothing Then
+                    W.GroupID = req.App.groupID
+                    W.PrivateKeyID = req.App.secretKey
+                    W.BBSecretKeyID = req.App.bbWalletSecretKey
+                    W.bbWallet = req.App.bbWalletAddress
+                    W.Address = req.App.bankID
+                    W.Coins.Add(New AccountCoin With {.coinCode = req.App.bankName, .network = req.App.network})
+                ElseIf req.data.appID > 0 Then
                     Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & req.data.appID)
 
-                    W.AutoInvest = req.data.autoInvest
-                    W.AppID = req.data.appID
                     W.GroupID = rows(0)("groupID")
                     W.PrivateKeyID = rows(0)("secretKeyID").ToString
-                    W.bbSecretKeyID = rows(0)("bbSecretKeyID").ToString
+                    W.BBSecretKeyID = rows(0)("bbSecretKeyID").ToString
                     W.bbWallet = rows(0)("bbWallet").ToString
-                    W.PlaidID = req.data.plaidID
                     exchangeID = Common.ConvertInteger(rows(0)("exchangeID"))
                     If rows(0)("bankID").ToString = "" AndAlso W.PlaidID > 0 Then
                         W.Address = "plaid" & W.PlaidID
@@ -152,6 +160,7 @@ Public Class restAccounts
                         End If
                     End If
                 End If
+
                 W.ID = req.data.id
                 W.Name = req.data.name
                 W.Favorite = req.data.favorite
@@ -176,12 +185,12 @@ Public Class restAccounts
                 SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Remove(W)
             End If
 
-            If req.data.status = eStatus.Deleted OrElse req.data.status = eStatus.NewAdded Then
+            If req.App Is Nothing AndAlso (req.data.status = eStatus.Deleted OrElse req.data.status = eStatus.NewAdded) Then
                 SessionBasket.Apps = Nothing
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
             End If
 
-            SessionBasket.Visitor.IsDirty = True
-            SessionBasket.Visitor = SessionBasket.Visitor
 
             If req.data.status <> eStatus.Deleted Then
                 req.data.status = eStatus.Existing
@@ -317,12 +326,13 @@ Public Class restAccounts
                             For Each coin In app.coins
                                 If coin.network <> "ETH" AndAlso coin.network <> "BTC" Then
                                     errors.Add(New DataItem With {.ID = "cboNetwork", .Value = "Wallet Network is not valid"})
+                                    Exit For
                                 End If
 
                                 If coin.network <> "ETH" AndAlso app.clearGas <> eChoice.No Then
                                     errors.Add(New DataItem With {.ID = "cboclearGas", .Value = "Threat monitor available for ERC20 tokens only"})
+                                    Exit For
                                 End If
-                                Exit For
                             Next
                         End If
 
@@ -434,15 +444,16 @@ Public Class restAccounts
                     Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
 
                     app.id = -1
+                    app.name = app.name & If(app.coins.Count > 1, $" {coin.CoinCode}", "")
                     app.bankID = newWallet.Address
+                    app.bankName = coin.CoinCode
                     app.network = coin.Network
                     app.secretKey = newWallet.EncodedKey
 
-                    SaveApp(app, groupID, balanceAdjustment, clearSecretKey)
+                    SaveApp(app, groupID, balanceAdjustment, clearSecretKey, req.createAccount)
                 Next
-
             Else
-                SaveApp(app, groupID, balanceAdjustment, clearSecretKey)
+                SaveApp(app, groupID, balanceAdjustment, clearSecretKey, req.createAccount)
             End If
 
             If app.status <> eStatus.Deleted Then
@@ -482,6 +493,13 @@ Public Class restAccounts
                 End If
             End If
 
+            If req.createAccount AndAlso createWallet AndAlso app.coins.Count > 1 Then
+                ActiveCustomer.GroupAccounts()
+
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
+            End If
+
             If app.status <> eStatus.Deleted Then
                 app.status = eStatus.Existing
             End If
@@ -496,7 +514,7 @@ Public Class restAccounts
         Return res
     End Function
 
-    Private Shared Function SaveApp(app As App, groupID As Integer, balanceAdjustment As Boolean, clearSecretKey As Boolean) As App
+    Private Shared Function SaveApp(app As App, groupID As Integer, balanceAdjustment As Boolean, clearSecretKey As Boolean, createAccountType As eAccountType) As App
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
@@ -584,7 +602,26 @@ Public Class restAccounts
             End If
         End Try
 
-        app.id = DT.Rows(0).Item("id") 'refresh if new record
+        If app.id <= 0 Then
+            app.id = DT.Rows(0).Item("id") 'refresh if new record
+            app.groupID = DT.Rows(0).Item("groupID")
+        End If
+
+        If createAccountType <> eAccountType.None Then
+            Dim accInput As New SaveAccountInput With {.data = New Account.AccountView3}
+            accInput.data.id = -1
+            accInput.data.status = eStatus.NewAdded
+            accInput.data.type = createAccountType
+            accInput.data.name = app.name
+            accInput.data.appID = app.id
+            accInput.data.plaidID = 0 ' app missing it. not supported
+            accInput.data.favorite = True
+            accInput.data.checkBalance = True
+
+            accInput.App = app
+
+            SaveAccount(New HttpRequestMessage, accInput)
+        End If
 
         Return app
     End Function

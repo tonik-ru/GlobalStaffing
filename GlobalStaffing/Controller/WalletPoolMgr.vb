@@ -144,7 +144,7 @@ Public Class WalletPoolMgr
         End If
         Dim network = Coin.Network.ToLower  ' If(Coin.isBtcBlockchain, "btc", "eth")
         Try
-            cache.Insert("lockWallets-" & Coin.Network, sharedLock, New CreatePolicy(2), False, False)
+            cache.Insert("lockWallets-" & network, sharedLock, New CreatePolicy(2), False, False)
 
             Dim querySpec As FilterCollection = New FilterCollection()
             querySpec(0) = New IndexValue(network)
@@ -175,12 +175,12 @@ Public Class WalletPoolMgr
 
                 If output Is Nothing Then
                     retryPull = True
-                    retryPulldelay = 10
+                    retryPulldelay = 5
                 End If
             End If
         Catch ex As Soss.Client.ObjectExistsException
             retryPull = True
-            retryPulldelay = 15
+            retryPulldelay = 10
         Catch ex As Exception
             Throw New Exception("Error processing PrepareWalletsAsync", ex)
         Finally
@@ -197,7 +197,7 @@ Public Class WalletPoolMgr
             Await Threading.Tasks.Task.Delay(retryPulldelay * 1000).ConfigureAwait(False)
             Return Await GetWalletsAsync(Coin, StackLevel + 1).ConfigureAwait(False)
         Else
-            Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Function() PrepareWalletsAsync(Coin.Network))
+            Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Function() PrepareWalletsAsync(network))
             Return output
         End If
     End Function

@@ -491,8 +491,8 @@ Public Class restNFT
 
                                                    Dim rows = DS.Tables("Hashrate").Select("workerName = '" & x.minerName & "'")
                                                    If rows.Count > 0 Then
-                                                       out.hourHashrate = Math.Round(rows(0)("hourHashrate") / Math.Pow(10, 12), 3)
-                                                       out.minHashrate = Math.Round(rows(0)("minHashrate") / Math.Pow(10, 12), 3)
+                                                       out.hourHashrate = Math.Round(Common.ConvertLong(rows(0)("hourHashrate")) / Math.Pow(10, 12), 3)
+                                                       out.minHashrate = Math.Round(Common.ConvertLong(rows(0)("minHashrate")) / Math.Pow(10, 12), 3)
                                                    End If
 
                                                    rows = DS.Tables("Workers").Select("workerName = '" & x.minerName & "'")
@@ -524,6 +524,7 @@ Public Class restNFT
     Public Shared Function SaveNFTAsset(Request As HttpRequestMessage, req As SaveNFTAssetInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim resetCache As Boolean = False
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         For Each A In req.assets.Where(Function(x) x.status <> eStatus.Existing)
             Dim params As List(Of SqlParameter)
