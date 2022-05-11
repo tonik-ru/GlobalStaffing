@@ -1,23 +1,32 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import { Button, Tabs, Input, Dropdown, ModalHandler } from '../../services/elements';
+	import { Button, Tabs, Input, Dropdown, ModalHandler, Phone } from '../../services/elements';
 	import { Settings, SettingsInterface } from './services';
 	import { onMount } from 'svelte';
 	import { device } from '../../services/utilities/general';
 	import { getAccounts } from '../Dashboard/services';
-	import clone from 'just-clone';
+	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 
 	const coreSettings = new Settings();
 
-	let activeComponent = 'Billing';
-	let addCategoryModal = false;
-	let categoryName = '';
-	let accounts = [];
+	let activeComponent = 'Billing',
+		addCategoryModal = false,
+		categoryName = '',
+		accounts = [],
+		countries,
+		states;
 
 	onMount(async () => {
 		await coreSettings.getLookupData();
 		accounts = await getAccounts();
+		countries = await getCountries();
 	});
+
+	const getState = async (country) => {
+		if (country) {
+			states = await getStates(country);
+		}
+	};
 </script>
 
 <div class="bg-white shadow-ticket">
@@ -43,10 +52,23 @@
 						<Input type="text" label="Company" bind:value={$SettingsInterface.data.customer.company} />
 					</div>
 					<div class="mb-3">
-						<Input type="text" label="Phone" bind:value={$SettingsInterface.data.customer.phone} />
+						<!-- <Input type="text" label="Phone" bind:value={$SettingsInterface.data.customer.phone} /> -->
+						<Phone phoneNumber={$SettingsInterface.data.customer.phone} label={_.GetLabel('Phone')} required />
 					</div>
-					<div class="mb-3">
+					<!-- <div class="mb-3">
 						<Input type="text" label="Country" bind:value={$SettingsInterface.data.customer.country} />
+					</div> -->
+					<div class="mb-3">
+						<Dropdown
+							allowInitialRun
+							required
+							search
+							label="Country"
+							bind:selectedValue={$SettingsInterface.data.customer.country}
+							placeholder={_.GetLabel('Choose a country')}
+							items={countries}
+							on:select={() => getState($SettingsInterface.data.customer.country)}
+							itemsConstructor="text:name,value:code" />
 					</div>
 
 					<div class="mb-3">
@@ -58,9 +80,20 @@
 					<div class="mb-3">
 						<Input type="text" label="City" bind:value={$SettingsInterface.data.customer.city} />
 					</div>
-					<div class="mb-3">
+					<!-- <div class="mb-3">
 						<Input type="text" label="State" bind:value={$SettingsInterface.data.customer.state} />
+					</div> -->
+					<div class="mb-3">
+						<Dropdown
+							required
+							search
+							label="State"
+							items={states}
+							bind:selectedValue={$SettingsInterface.data.customer.state}
+							placeholder="Choose a state"
+							itemsConstructor="text:Value,value:ID" />
 					</div>
+
 					<div class="mb-3">
 						<Input type="text" label="Zip" bind:value={$SettingsInterface.data.customer.zip} />
 					</div>

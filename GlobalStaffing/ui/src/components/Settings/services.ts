@@ -178,10 +178,11 @@ export class Settings {
 				_SettingsInterface.modal.type = 'success';
 			}
 		} else {
-			let res = await response.json();
-			_SettingsInterface.modal.text = res.errors[0].Value;
-			_SettingsInterface.modal.type = 'error';
-			_SettingsInterface.modal.open = true;
+			// overlapping with other error modal
+			// let res = await response.json();
+			// _SettingsInterface.modal.text = res.errors[0].Value;
+			// _SettingsInterface.modal.type = 'error';
+			// _SettingsInterface.modal.open = true;
 		}
 		_updateStore(_SettingsInterface);
 	};
@@ -289,7 +290,6 @@ export class Settings {
 				accountID: _SettingsInterface.data.customer.accountingInvoiceToAccountID,
 			});
 			if (response.ok) {
-				
 			}
 		}
 	};
