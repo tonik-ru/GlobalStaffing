@@ -11,56 +11,56 @@ const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 
 const MinersMethods = {
-    ui: {
-        checkedRows: [],
-        activeRows : []
-    },
-    miners: {
-        // data: {
-        //     assets: [],
-        //     nfts: []
-        // },
-        edit: {
-            edit: false,
-            editTags: false,
-            data: undefined,
-            newImages: []
-        },
-        history: {
-            open: false,
-            data: []
-        }
-    },
-    search: {
-        userTags: [],
-        tags: [],
-        categories: [
-            { text:"Name", value: 1 },
-            { text:"Output TH", value: 2, },
-            { text:"Address", value: 3 },
-            { text:"IP", value: 4 },
-            { text:"Internal Name", value: 5 }
-        ],
-        apiParameters: {
-            searchID: undefined,
-            searchType: 0,
-            searchPhrase: "",
-            tagIDs: [],
-            logicalOperator: 2, // [And] = 1 [Or] = 2 [Not] = 3
-            locations: [],
-            brands: [],
-            models: [],
-            clients: [],
-            activeStatus: [],
-            sortColumn: 0,
-            sortDecending: true,
-            itemPerPage: 300,
-            pageNumber: undefined,
-            lockState: 0 // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4      
-        },
-        apiResponse : undefined
-    }
-}
+	ui: {
+		checkedRows: [],
+		activeRows: [],
+	},
+	miners: {
+		// data: {
+		//     assets: [],
+		//     nfts: []
+		// },
+		edit: {
+			edit: false,
+			editTags: false,
+			data: undefined,
+			newImages: [],
+		},
+		history: {
+			open: false,
+			data: [],
+		},
+	},
+	search: {
+		userTags: [],
+		tags: [],
+		categories: [
+			{ text: 'Name', value: 1 },
+			{ text: 'Output TH', value: 2 },
+			{ text: 'Address', value: 3 },
+			{ text: 'IP', value: 4 },
+			{ text: 'Internal Name', value: 5 },
+		],
+		apiParameters: {
+			searchID: undefined,
+			searchType: 0,
+			searchPhrase: '',
+			tagIDs: [],
+			logicalOperator: 2, // [And] = 1 [Or] = 2 [Not] = 3
+			locations: [],
+			brands: [],
+			models: [],
+			clients: [],
+			activeStatus: [],
+			sortColumn: 0,
+			sortDecending: true,
+			itemPerPage: 300,
+			pageNumber: undefined,
+			lockState: 0, // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
+		},
+		apiResponse: undefined,
+	},
+};
 export const MinersInterface = writable(clone(MinersMethods));
 
 export const AssetsData = writable({});
@@ -235,23 +235,23 @@ export class Miners {
 	};
 
 	lockAsset = async (asset) => {
-        const _MinersInterface = get(MinersInterface);
-        const _accountInformation = get(accountInformation);
-        
-        let lockBy = { ...asset.lock.LockBy };
-        asset.lock.LockBy = {ID:0}
-        if (lockBy && lockBy.ID) {
-            asset.lock.LockBy.ID = 0;
-            asset.lock.status = 3;
-        } else {
-            asset.lock.LockBy.ID = _accountInformation.uid;
-            asset.lock.status = 3;
-        }
+		const _MinersInterface = get(MinersInterface);
+		const _accountInformation = get(accountInformation);
 
-        const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset}] });
-        if (response.ok) {
-            await this.loadAssets(true)
-        }
+		let lockBy = { ...asset.lock.LockBy };
+		asset.lock.LockBy = { ID: 0 };
+		if (lockBy && lockBy.ID) {
+			asset.lock.LockBy.ID = 0;
+			asset.lock.status = 3;
+		} else {
+			asset.lock.LockBy.ID = _accountInformation.uid;
+			asset.lock.status = 3;
+		}
+
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset }] });
+		if (response.ok) {
+			await this.loadAssets(true);
+		}
 	};
 
 	getOwners = (nfts, assets, assetIndex) => {
@@ -331,18 +331,17 @@ export class Miners {
 		const response = await fetch.POSTJSONSILENT('SaveNFTAssetTagOrder', { IDs: ids });
 
 		if (response.ok) {
-			let res = await response;
-			console.log(res);
+			// await this.loadUserTags();
 		}
-    };
-    
-    showHistory = asset => {
-        const _MinersInterface = get(MinersInterface);
-        multiUpdateStore.store = MinersInterface;
-        multiUpdateStore.set = [
-            {object: "miners.history.open", value :true},
-            {object: "miners.history.data", value :asset.history},
-        ]
-        multiUpdateStore.update();
-    }
+	};
+
+	showHistory = (asset) => {
+		const _MinersInterface = get(MinersInterface);
+		multiUpdateStore.store = MinersInterface;
+		multiUpdateStore.set = [
+			{ object: 'miners.history.open', value: true },
+			{ object: 'miners.history.data', value: asset.history },
+		];
+		multiUpdateStore.update();
+	};
 }

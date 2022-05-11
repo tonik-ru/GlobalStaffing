@@ -119,8 +119,7 @@
 										ids.push(c.getAttribute('data-id'));
 									}
 									if (ids.length > 0) {
-										console.log(ids);
-										// sortResults = await core.sortTags(ids);
+										sortResults = await core.sortTags(ids);
 									}
 								}
 							},
@@ -130,9 +129,7 @@
 			});
 		} else {
 			_sortable.option('disabled', true);
-			if (sortResults) {
-				// call sorted tags
-			}
+			if (sortResults) {}
 			sortResults = undefined;
 		}
 	};
