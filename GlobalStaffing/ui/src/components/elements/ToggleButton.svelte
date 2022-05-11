@@ -87,7 +87,6 @@
 		} else {
 			selectedValue = value;
 			selectedValue2 = value2;
-			dispatch('select');
 		}
 	};
 
@@ -174,7 +173,7 @@
 			checked = false;
 		}
 
-		console.log(selectedValueArray);
+		dispatch('select');
 	};
 
 	let prevValue;

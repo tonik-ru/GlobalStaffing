@@ -213,7 +213,11 @@ export class Accounts {
                     (_AccountsInterface.account.name.startsWith('My') && _AccountsInterface.account.name.endsWith('Wallet'))
                 ) {
                     // _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
-                     _AccountsInterface.account.name = "TEMPO"
+                    if (_AccountsInterface.account.coins.length == 1) {
+                        _AccountsInterface.account.name = `My ${_AccountsInterface.account.coins[0].coinCode} Wallet`;
+                    } else if (_AccountsInterface.account.coins.length > 1) {
+                        _AccountsInterface.account.name = `My Multicoin Wallet`;
+                    }
                 }
             } else if (_AccountsInterface.ui.createType == 2) {
                 _AccountsInterface.account.name = '';
