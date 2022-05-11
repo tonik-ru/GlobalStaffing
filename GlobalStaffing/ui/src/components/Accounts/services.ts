@@ -174,23 +174,38 @@ export class Accounts {
             }
         }
 
-        const response = await fetch.POSTJSON('saveApp', { data: passObj });
+        let createAccount = undefined
+        if (passObj.type == 1) {
+            createAccount = {createAccount: 2} // storagewallet
+        }
+
+        const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
         if (response.ok) {
-            let appResponse = await response.json();
-
-            // CREATE ACCOUNT FOR JUST CREATED APP
-            let accountObj: any = {};
-            accountObj.id = -1;
-            accountObj.type = _AccountsInterface.account.type == 1 ? 2 : _AccountsInterface.account.type;
-            accountObj.appID = appResponse.app.id;
-            accountObj.name = appResponse.app.name;
-            accountObj.favorite = _AccountsInterface.account.favorite;
-            if (appResponse.app.exchangeID) accountObj.exchangeID = appResponse.app.exchangeID;
-            accountObj.status = 2;
-
-            const accountRes = await fetch.POSTJSON('saveAccount', { data: accountObj });
-
-            if (accountRes.ok && _AccountsInterface.objects.modal) {
+            // IF NOT WALLET ACCOUNT (WALLETS ACCOUNT DON'T NEED RUNNING saveAccount SEPARATLY, SERVER DOES IT AUTOMATICALLY BASED ON API FLAG )
+            if (passObj.type != 1) {
+                let appResponse = await response.json();
+    
+                // CREATE ACCOUNT FOR JUST CREATED APP
+                let accountObj: any = {};
+                accountObj.id = -1;
+                accountObj.type = _AccountsInterface.account.type == 1 ? 2 : _AccountsInterface.account.type;
+                accountObj.appID = appResponse.app.id;
+                accountObj.name = appResponse.app.name;
+                accountObj.favorite = _AccountsInterface.account.favorite;
+                if (appResponse.app.exchangeID) accountObj.exchangeID = appResponse.app.exchangeID;
+                accountObj.status = 2;
+    
+                const accountRes = await fetch.POSTJSON('saveAccount', { data: accountObj });
+    
+                if (accountRes.ok && _AccountsInterface.objects.modal) {
+                    _AccountsInterface.objects.modal.open = true;
+                    _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
+    
+                    updateStore.store = AccountsInterface;
+                    updateStore.value = _AccountsInterface;
+                    updateStore.update();
+                }
+            } else {
                 _AccountsInterface.objects.modal.open = true;
                 _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 
@@ -198,6 +213,7 @@ export class Accounts {
                 updateStore.value = _AccountsInterface;
                 updateStore.update();
             }
+            
         }
     };
 
