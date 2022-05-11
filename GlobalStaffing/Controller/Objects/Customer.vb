@@ -336,7 +336,7 @@ Public Class Customer
     End Sub
 
     Public Sub GroupAccounts()
-        Dim nft = Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.nftStorage)
+        Dim nft = Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.nftStorage AndAlso (x.subAccounts Is Nothing OrElse x.subAccounts.Count = 0))
         If nft IsNot Nothing Then
             Dim list = Accounts.Where(Function(x) x.subAccount AndAlso x.parentAccountID = nft.ID).ToList
             nft.subAccounts = list
@@ -347,12 +347,14 @@ Public Class Customer
         Dim removeSubjects As New List(Of Account)
         Dim groups = Accounts.GroupBy(Function(k) New With {Key .bankID = If(k.IsBB, k.bbWallet, k.Address)})
         For Each g In groups.Where(Function(x) x.Count > 1)
-            Dim source = g.First
-            Dim newGroupAccount = CType(source.Clone, Account)
+            Dim subjects = g.ToArray.OrderBy(Function(x) x.ID).ToList
+            Dim source = subjects.First
+            Dim newGroupAccount = source.Clone(True)
             newGroupAccount.Coins.Clear()
             newGroupAccount.subAccounts = New List(Of Account)
+            newGroupAccount.multiCoin = True
             Accounts.Insert(Accounts.IndexOf(source), newGroupAccount)
-            For Each a In g
+            For Each a In subjects
                 a.subAccount = True
                 newGroupAccount.subAccounts.Add(a)
                 newGroupAccount.Coins.AddRange(a.Coins)

@@ -1641,6 +1641,9 @@ Public Class restUsers
             End If
         End If
 
+        If blockMessage <> "" Then
+            blockMessage &= "<br/>code: " & SessionBasket.CurrentSessionID
+        End If
         Return blockMessage
     End Function
 

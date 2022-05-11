@@ -436,24 +436,24 @@ Public Class restAccounts
             End If
 
             If createWallet Then
+                Dim newAccountName = app.name
                 For Each coinView In app.coins
                     Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(x)
                                                                           Return String.Compare(coinView.coinCode, x.Value.CoinCode, True) = 0 AndAlso
                                                                                 String.Compare(coinView.network, x.Value.Network, True) = 0
                                                                       End Function).Value
                     Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
-
                     app.id = -1
-                    app.name = app.name & If(app.coins.Count > 1, $" {coin.CoinCode}", "")
+                    app.name = newAccountName & If(app.coins.Count > 1, $" {coin.CoinCode}", "")
                     app.bankID = newWallet.Address
                     app.bankName = coin.CoinCode
                     app.network = coin.Network
                     app.secretKey = newWallet.EncodedKey
 
-                    SaveApp(app, groupID, balanceAdjustment, clearSecretKey, req.createAccount)
+                    SaveApp(app, groupID, balanceAdjustment, clearSecretKey, req.createAccount, newAccountName)
                 Next
             Else
-                SaveApp(app, groupID, balanceAdjustment, clearSecretKey, req.createAccount)
+                SaveApp(app, groupID, balanceAdjustment, clearSecretKey, eAccountType.None, "")
             End If
 
             If app.status <> eStatus.Deleted Then
@@ -514,7 +514,7 @@ Public Class restAccounts
         Return res
     End Function
 
-    Private Shared Function SaveApp(app As App, groupID As Integer, balanceAdjustment As Boolean, clearSecretKey As Boolean, createAccountType As eAccountType) As App
+    Private Shared Function SaveApp(app As App, groupID As Integer, balanceAdjustment As Boolean, clearSecretKey As Boolean, createAccountType As eAccountType, newAccountName As String) As App
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
@@ -612,7 +612,7 @@ Public Class restAccounts
             accInput.data.id = -1
             accInput.data.status = eStatus.NewAdded
             accInput.data.type = createAccountType
-            accInput.data.name = app.name
+            accInput.data.name = newAccountName
             accInput.data.appID = app.id
             accInput.data.plaidID = 0 ' app missing it. not supported
             accInput.data.favorite = True

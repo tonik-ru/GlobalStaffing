@@ -118,7 +118,7 @@ Public Class WalletPoolMgr
                 Throw New Exception("PrepareWalletsAsync unsuccessful after 80 tries")
             End If
 
-            Await Threading.Tasks.Task.Delay(15000).ConfigureAwait(False)
+            Await Threading.Tasks.Task.Delay(10000).ConfigureAwait(False)
             Return Await PrepareWalletsAsync(CoinCode, StackLevel + 1).ConfigureAwait(False)
         Else
             Return True
@@ -155,7 +155,7 @@ Public Class WalletPoolMgr
                 cache.Remove("lockWallets-" & network)
                 Load()
                 retryPull = True
-                retryPulldelay = 20
+                retryPulldelay = 0
             Else
                 For Each key As CachedObjectId In result
                     Dim basket As WalletBasket = CType(key.Value, WalletBasket)

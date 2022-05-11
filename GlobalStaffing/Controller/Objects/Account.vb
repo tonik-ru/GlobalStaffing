@@ -34,6 +34,7 @@ Public Class Account
     Public Property nftStorage As Boolean
     Public Property subAccount As Boolean
     Public Property parentAccountID As Integer
+    Public Property multiCoin As Boolean
     Public Property subAccounts As List(Of Account)
 
     Public Function CoinCode() As String
@@ -75,7 +76,7 @@ Public Class Account
         Get
             If Type = eAccountType.InterestWalet Then
                 Return Name
-            ElseIf Type = eAccountType.Bank OrElse Type = eAccountType.Exchange Then
+            ElseIf Type = eAccountType.Bank OrElse Type = eAccountType.Exchange OrElse Address = "" Then
                 If Name <> "" Then
                     Return Name
                 Else
@@ -83,9 +84,17 @@ Public Class Account
                 End If
             Else
                 If Name <> "" Then
-                    Return Name & " (" & Right(Address, 4) & ")"
+                    If subAccount Then
+                        Return Name & " " & CoinCode() & " (" & Right(Address, 4) & ")"
+                    Else
+                        Return Name & " (" & Right(Address, 4) & ")"
+                    End If
                 Else
-                    Return TypeName & " (" & Right(Address, 4) & ")"
+                    If subAccount Then
+                        Return TypeName & " " & CoinCode() & " (" & Right(Address, 4) & ")"
+                    Else
+                        Return TypeName & " (" & Right(Address, 4) & ")"
+                    End If
                 End If
             End If
         End Get
@@ -100,6 +109,17 @@ Public Class Account
             End If
 
             Return WalletName
+        End Get
+    End Property
+    Public ReadOnly Property DisplayNameDashboard As String
+        Get
+            If subAccount AndAlso parentAccountID > 0 Then 'nft
+                Return CoinCode()
+            ElseIf subAccount Then 'multi-coin
+                Return CoinCode() & " (" & Right(Address, 4) & ")"
+            Else
+                Return DisplayNameShort
+            End If
         End Get
     End Property
 
@@ -212,6 +232,16 @@ Public Class Account
         Return vault.GetString(0, New VaultClient.StorageKey(PrivateKeyID))
     End Function
 
+    Public Function Clone(SkipWalletinfo As Boolean) As Account
+        Dim output = CType(Me.Clone, Account)
+        If SkipWalletinfo Then
+            output.Address = ""
+            output.PrivateKeyID = ""
+            output.BBSecretKeyID = ""
+            output.bbWallet = ""
+        End If
+        Return output
+    End Function
     Public Function Clone() As Object Implements ICloneable.Clone
         Dim output As Account = Me.MemberwiseClone
         output.Coins = Me.Coins.ToList
@@ -249,6 +279,7 @@ Public Class Account
         Public Property nftStore As Boolean
         Public Property subAccount As Boolean
         Public Property parentAccountID As Integer
+        Public Property multiCoin As Boolean
 
         Public Sub New()
         End Sub
@@ -263,6 +294,7 @@ Public Class Account
             nftStore = Source.nftStorage
             subAccount = Source.subAccount
             parentAccountID = Source.parentAccountID
+            multiCoin = Source.multiCoin
         End Sub
     End Class
     Public Class AccountView2
@@ -334,6 +366,7 @@ Public Class Account
         Public Property typeName As String
         Public Property displayName As String
         Public Property displayNameShort As String
+        Public Property displayNameDashboard As String
         Public Property blockchainExternalURL As String
         Public Property blockchainInternalURL As String
         Public Property isTransferAllowed As Boolean
@@ -368,6 +401,7 @@ Public Class Account
             typeName = Source.TypeName
             displayName = Source.DisplayName
             displayNameShort = Source.DisplayNameShort
+            DisplayNameDashboard = Source.DisplayNameDashboard
             blockchainExternalURL = Source.BlockchainURL(eBlockChain.External, Me.balanceFiat)
             blockchainInternalURL = Source.BlockchainURL(eBlockChain.Internal, Me.balanceFiat)
             isTransferAllowed = Source.IsTransferAllowed
@@ -375,7 +409,10 @@ Public Class Account
             isDepositAllowed = Source.IsDepositAllowed
             isBB = Source.IsBB
 
-            subAccounts = Source.subAccounts?.Select(Function(x) New AccountView3(x, ActiveCustomer)).ToList
+            If Source.subAccounts?.Count > 0 Then
+                subAccounts = Source.subAccounts.Select(Function(x) New AccountView3(x, ActiveCustomer)).ToList
+                balanceFiat = subAccounts.Sum(Function(x) x.coins.Sum(Function(z) z.balanceFiat))
+            End If
         End Sub
 
         Public Function Clone() As Object Implements ICloneable.Clone

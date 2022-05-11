@@ -882,6 +882,28 @@ Public Class siteWallets
                     fromCurrencyFull = coin.CoinCode & "-" & coin.Network
                     initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                 End If
+            ElseIf X.multiCoin Then
+                For Each XX In X.subAccounts
+                    Dim coin As CryptoCoin
+                    If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, XX.CoinCode & "-" & XX.Network, True) = 0) Then
+                        coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(XX.CoinCode, XX.Network)
+                    Else
+                        coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
+                    End If
+
+                    Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, XX.Address, coin.CoinCode)
+                    Dim balance As Decimal = item.availableFiat
+                    Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
+                    Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
+
+                    fromOpt &= ("<option value='" & XX.ID & "' " & If(XX.ID = ID, " selected='selected'", "") & " data-asset='" & coin.CoinCode & "-" & coin.Network & "' data-type='" & XX.Type & "' data-av='" & balance & "'>" & XX.DisplayName & "</Option>")
+                    fromOpt2 &= ("<span class='gs_cm_item " & If(XX.ID = ID, "active", "") & "' value='" & XX.ID & "' data-type='" & XX.Type & "' ><span class='tf_bn'>" & XX.DisplayNameShort & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+                    If XX.ID = ID Then
+                        fromCurrency = coin.CoinCode
+                        fromCurrencyFull = coin.CoinCode & "-" & coin.Network
+                        initTitle = "<span class='tf_bn'>" & XX.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
+                    End If
+                Next
             End If
         Next
         If fromCurrency = "" Then
@@ -901,7 +923,7 @@ Public Class siteWallets
                         <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         Dim toOpt As String = ""
         For Each X As Account In ActiveCustomer.Accounts
-            If X.IsTransferAllowed OrElse X.Type = eAccountType.StorageWallet Then
+            If X.IsTransferAllowed OrElse (X.Type = eAccountType.StorageWallet AndAlso X.multiCoin = False) Then
                 Dim coin As CryptoCoin
                 If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode & "-" & X.Network, True) = 0) Then
                     coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(X.CoinCode, X.Network)
@@ -916,6 +938,23 @@ Public Class siteWallets
 
                 toOpt &= ("<option value='" & X.ID & "' data-asset='" & coin.CoinCode & "-" & coin.Network & "' data-type='" & X.Type & "' data-view='" & If(X.IsTransferAllowed, "", "view") & "'>" & X.DisplayName & "</Option>")
                 html.Append("<span class='gs_cm_item' value='" & X.ID & "' data-type='" & X.Type & "'><span class='tf_bn'>" & X.DisplayNameShort & "</span><span class='tf_ba trans_fund_available'>" & coinText & "</span></span>")
+            ElseIf X.multiCoin Then
+                For Each XX In X.subAccounts
+                    Dim coin As CryptoCoin
+                    If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, XX.CoinCode & "-" & XX.Network, True) = 0) Then
+                        coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(XX.CoinCode, XX.Network)
+                    Else
+                        coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
+                    End If
+                    Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, XX.Address, coin.CoinCode)
+                    Dim balance As Decimal = item.availableFiat
+                    Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
+                    Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
+
+
+                    toOpt &= ("<option value='" & XX.ID & "' data-asset='" & coin.CoinCode & "-" & coin.Network & "' data-type='" & XX.Type & "' data-view='" & If(XX.IsTransferAllowed, "", "view") & "'>" & XX.DisplayName & "</Option>")
+                    html.Append("<span class='gs_cm_item' value='" & XX.ID & "' data-type='" & XX.Type & "'><span class='tf_bn'>" & XX.DisplayNameShort & "</span><span class='tf_ba trans_fund_available'>" & coinText & "</span></span>")
+                Next
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
