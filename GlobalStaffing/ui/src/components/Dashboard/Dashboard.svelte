@@ -2,13 +2,13 @@
 	import Accounts from './Accounts.svelte';
 	import Activity from './Activity.svelte';
 
-	import { MW } from '../../services/utilities/urls';
-	const handleMW = async () => {
-		fetch(MW + '/zammadGetTickets');
-	};
+	// import { MW } from '../../services/utilities/urls';
+	// const handleMW = async () => {
+	// 	fetch(MW + '/zammadGetTickets');
+	// };
 </script>
 
-<span on:click={handleMW}>CALL MW</span>
+<!-- <span on:click={handleMW}>CALL MW</span> -->
 
 <div class="container mainContainer">
 	<div class="row g-0 gy-sm-3 g-lg-4 g-xl-5 pb-5">
