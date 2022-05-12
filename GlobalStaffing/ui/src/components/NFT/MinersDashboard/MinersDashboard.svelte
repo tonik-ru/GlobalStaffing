@@ -26,7 +26,7 @@
 	import { device } from '../../../services/utilities/general';
 	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
-	import { FormatString } from '../../../services/utilities/format';
+	import Format, { FormatString } from '../../../services/utilities/format';
 
 	const core = new Miners();
 	let data = new Data();
@@ -129,7 +129,8 @@
 			});
 		} else {
 			_sortable.option('disabled', true);
-			if (sortResults) {}
+			if (sortResults) {
+			}
 			sortResults = undefined;
 		}
 	};
@@ -398,8 +399,8 @@
 										{#if item.lock.LockBy}
 											<div class="d-flex flex-column">
 												<Label text="Locks" className="fs70 mb-2" />
-												<span>{item.lock.LockBy}</span>
-												<span>{item.lock.LockDate}</span>
+												<span>{item.lock.LockBy.Value}</span>
+												<span>{FormatString.Date(item.lock.LockDate)}</span>
 											</div>
 										{/if}
 										<div class="d-flex flex-column">

@@ -79,7 +79,7 @@ if (window) {
 }
 
 export const isProduction: boolean = process.env.PRODUCTION && !location.hostname.startsWith('www.globaltest') && location.hostname != 'localhost' ? true : false; // rollup replaces on compile
-const src = process.env.DEVICE === 'mobile' ? './src/assets' : isProduction ? '/ui/public' : location.host.startsWith('localhost') ? '' : '/ui/public';
+const src = process.env.DEVICE === 'mobile' ? './src/assets' : isProduction ? '/ui/public' : location.host.startsWith('localhost') ? 'ui/public' : '/ui/public';
 export { src };
 
 export const scrollTo = (top?, smooth: boolean = true) => {
