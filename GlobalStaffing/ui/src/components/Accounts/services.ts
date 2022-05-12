@@ -177,14 +177,14 @@ export class Accounts {
         }
 
         let createAccount = undefined
-        if (passObj.type == 1) {
+        if (passObj.type == 1 && _AccountsInterface.ui.createType == 1) {
             createAccount = {createAccount: 2} // storagewallet
         }
 
         const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
         if (response.ok) {
             // IF NOT WALLET ACCOUNT (WALLETS ACCOUNT DON'T NEED RUNNING saveAccount SEPARATLY, SERVER DOES IT AUTOMATICALLY BASED ON API FLAG )
-            if (passObj.type != 1) {
+            if (passObj.type != 1 || (passObj.type == 1 && _AccountsInterface.ui.createType != 1)) { // NOT NEW WALLET (ALL OTHERS AND IMPORT/MONITOR WALLET)
                 let appResponse = await response.json();
     
                 // CREATE ACCOUNT FOR JUST CREATED APP
