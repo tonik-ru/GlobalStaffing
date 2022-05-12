@@ -960,6 +960,7 @@ Public Class PendingTransactionHandler
                                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                             pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
                                             pList.Add(New SqlParameter("@confirmDate", Now))
+                                            pList.Add(New SqlParameter("@lastError", "Not enough balance to complete wallet/wallet transaction. Required: " & amount / CDec(Math.Pow(10, fromCoin.Decimals))))
 
                                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                             Await FakeRefund(T).ConfigureAwait(False)
@@ -970,6 +971,7 @@ Public Class PendingTransactionHandler
                                                 Logger.Log("PendingTransactionHandler.runAsync ProcessStep1 customerID: " & CustomerID & " / tID: " & T.id, ex)
                                             End Try
                                         End If
+                                        Return True
                                     End If
                                     Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
                                 End If
