@@ -185,12 +185,14 @@
 
 	let prevValue;
 	$: {
+		let itemsChanged = false;
 		if (selectedValue !== undefined) {
 			prevValue = selectedValue;
 		}
 		if (!preserveSelectedValue && !userInteraction && isMounted) {
 			// if items are updated it resets selectedValue and runs as on onMount
 			if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
+				itemsChanged = true;
 				selectedValue = undefined;
 				selectedValue2 = undefined;
 				initSelect();
@@ -204,8 +206,10 @@
 		// reset userInteraction
 		if (userInteraction) userInteraction = false;
 
-		if (multiple || valueToArray) {
+		if (!itemsChanged && (multiple || valueToArray)) {
 			handleValueArray(selectedValue, selectedValue2);
+			selectedValue = undefined;
+			selectedValue2 = undefined;
 		}
 	}
 
@@ -326,7 +330,7 @@
 							class="bbTB_b c-p d-flex {iconPosition == 'left' ? 'flex-row gap-2' : 'flex-row'} align-items-center justify-content-{ticket ? 'start' : 'center'} lh-1 {spread
 								? 'flex-grow-1 basis-0'
 								: ''} {size} {buttonClass}"
-							class:active={!multiple
+							class:active={!multiple && !valueToArray
 								? selectedValue == item[itemValueKey]
 								: selectedValueArray.filter((a) => a === item[itemValueKey]).length || (hasValue2 && selectedValueArray.filter((a) => a[itemValueKey] === item[itemValueKey]).length)}
 							class:icon={item.icon && !hideIcons}
