@@ -2,9 +2,9 @@
 	import Accounts from './Accounts.svelte';
 	import Activity from './Activity.svelte';
 
-	// import { MW } from '../../services/utilities/urls';
+	// import fetch from '../../services/utilities/fetch';
 	// const handleMW = async () => {
-	// 	fetch(MW + '/zammadGetTickets');
+	// 	fetch.MW('zammadGetTickets');
 	// };
 </script>
 
