@@ -2,13 +2,11 @@
 	import Accounts from './Accounts.svelte';
 	import Activity from './Activity.svelte';
 
-	// import fetch from '../../services/utilities/fetch';
-	// const handleMW = async () => {
-	// 	fetch.MW('zammadGetTickets');
-	// };
+	import fetch from '../../services/utilities/fetch';
+	const handleMW = async () => {
+		fetch.MW('zammadGetTickets');
+	};
 </script>
-
-<!-- <span on:click={handleMW}>CALL MW</span> -->
 
 <div class="container mainContainer">
 	<div class="row g-0 gy-sm-3 g-lg-4 g-xl-5 pb-5">
@@ -16,6 +14,8 @@
 		<div class="dash_activity col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-5 body-bg"><Activity /></div>
 	</div>
 </div>
+
+<span class="mdn tdn db c-p" style="position:fixed; bottom:0; left:0; z-index:3; width:20px; height:20px;" on:click={handleMW}>&nbsp;</span>
 
 <style>
 	.mainContainer {
