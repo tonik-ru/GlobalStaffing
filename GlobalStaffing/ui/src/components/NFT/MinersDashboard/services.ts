@@ -40,6 +40,7 @@ const MinersMethods = {
 			{ text: 'Address', value: 3 },
 			{ text: 'IP', value: 4 },
 			{ text: 'Internal Name', value: 5 },
+			{ text: 'Serial Number', value: 9 },
 		],
 		apiParameters: {
 			searchID: undefined,
