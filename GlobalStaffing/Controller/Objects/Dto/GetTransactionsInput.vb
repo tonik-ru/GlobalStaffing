@@ -4,6 +4,7 @@
     Public Property qboSyncStatus As InvoiceBase.eApproveStatus
 
     Public Property walletAddress As String
+    Public Property multiCoin As Boolean
     Public Property accountID As Integer
     Public Property type As Integer
     Public Property fromDate As DateTime
