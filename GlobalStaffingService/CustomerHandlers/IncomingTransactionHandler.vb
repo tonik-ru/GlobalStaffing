@@ -197,6 +197,10 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@toWalletBB", T.To))
                         pList.Add(New SqlParameter("@txIDBB", T.TxID))
                         pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
+                        Dim w = Wallets.FirstOrDefault(Function(x) x.bbAddress = T.To AndAlso x.CoinCode.ToLower = eCoin.CoinCode.ToLower)
+                        If w IsNot Nothing Then
+                            pList.Add(New SqlParameter("@toWallet", w.address))
+                        End If
                     Else
                         If eCoin.isBtcBlockchain AndAlso T.From.Contains(","c) Then
                             pList.Add(New SqlParameter("@fromWallet", "Multiple addresses"))
