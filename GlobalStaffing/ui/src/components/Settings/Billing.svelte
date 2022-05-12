@@ -5,6 +5,7 @@
 	import { Billing, SettingsInterface } from './services';
 	import { FormatString } from '../../services/utilities/format';
 	import { accountInformation } from '../../services/utilities/stores';
+	import { LOCATION_ORIGIN } from '../../services/utilities/urls';
 
 	export let permissions = undefined;
 	const coreSettings = new Billing();
@@ -21,7 +22,7 @@
 		if (df && de) {
 			let date = df + '-' + de;
 			// let url = window.location.href + "?date=" + date;
-			let url = 'https://www.globaltest.com/Billing' + '?date=' + date;
+			let url = LOCATION_ORIGIN + '/Billing?date=' + date;
 			window.open(url, '_blank');
 		}
 	};
