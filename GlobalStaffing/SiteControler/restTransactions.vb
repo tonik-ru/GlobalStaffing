@@ -822,6 +822,7 @@ Public Class restTransactions
             Dim DT As DataTable
             Dim params As List(Of SqlParameter)
 
+            Dim scheduleID As Integer = 0
             Dim sendWyreWithdraw As Boolean = False
             If WalletFrom.Type = eAccountType.Exchange Then
                 If SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
@@ -829,10 +830,38 @@ Public Class restTransactions
                 End If
             End If
 
+            If req.frequency > eScheduleFrequency.None Then
+                Dim convertedAmount As Decimal
+                If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
+                    convertedAmount = req.amount
+                Else
+                    convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, req.amount).GetAwaiter.GetResult)
+                End If
+
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", 0))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                params.Add(New SqlParameter("@startDate", If(req.executeDate > Now, req.executeDate, Today)))
+                params.Add(New SqlParameter("@interval", req.frequency))
+                params.Add(New SqlParameter("@coinCode", If(WalletFrom.Type = eAccountType.Exchange, CoinTo.CoinCode, WalletFrom.CoinCode)))
+                params.Add(New SqlParameter("@amount", convertedAmount))
+                params.Add(New SqlParameter("@transactionSpeeed", req.speed))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+                DT = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
+                scheduleID = DT.Rows(0).Item("id")
+                SessionBasket.Schedules = Nothing
+            End If
+
+
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
             params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
+            If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
             params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
             params.Add(New SqlParameter("@fromWallet", If(WalletFrom.Type = eAccountType.Exchange, "accID: " & WalletFrom.ID, WalletFrom.Address)))
             params.Add(New SqlParameter("@fromCoinCode", If(WalletFrom.Type = eAccountType.Exchange, CoinTo.CoinCode, WalletFrom.CoinCode)))
@@ -969,6 +998,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@network", req.toNetwork))
             params.Add(New SqlParameter("@fromNetwork", WalletFrom.Network))
 
+            If req.executeDate > Now Then params.Add(New SqlParameter("@createDate", req.executeDate))
 
             If holdPayment IsNot Nothing Then
                 If holdPayment.Rule IsNot Nothing Then

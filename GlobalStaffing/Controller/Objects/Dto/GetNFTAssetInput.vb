@@ -85,6 +85,7 @@
         CurrentTH = 6
         DailyTH = 7
         Uptime = 8
+        Serial = 9
     End Enum
 
     Public Enum eLogicalOperator

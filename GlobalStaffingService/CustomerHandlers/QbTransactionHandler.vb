@@ -548,7 +548,10 @@ Public Class QbTransactionHandler
         SubTask.Enter("CommunicationError")
         Try
             If String.Equals("There was an error while communicating with the Ids Server.", message, StringComparison.InvariantCulture) OrElse
-               String.Equals("The remote server returned an error: (502) Bad Gateway.", message, StringComparison.InvariantCulture) Then
+               String.Equals("The remote server returned an error: (502) Bad Gateway.", message, StringComparison.InvariantCulture) OrElse
+               message.ToLower.Contains("endpoint was not found") OrElse
+               message.ToLower.Contains("few minutes and try again") OrElse
+               message.ToLower.Contains("badgateway") Then
                 Return True
             Else
                 Return False

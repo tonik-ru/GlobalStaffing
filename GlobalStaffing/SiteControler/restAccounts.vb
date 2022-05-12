@@ -577,12 +577,13 @@ Public Class restAccounts
 
         If balanceAdjustment Then
             Dim coin = ActiveCustomer.Coin(app.bankName.ToUpper, app.network)
-            Dim Amount = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin).GetAwaiter.GetResult) / CDec(Math.Pow(10, coin.Decimals))
+            Dim Amount = Threading.Tasks.Task.Run(Async Function() CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin))).GetAwaiter.GetResult()
+            'Dim Amount = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bankID, coin).GetAwaiter.GetResult) / CDec(Math.Pow(10, coin.Decimals))
             If coin.isStableCoin Then
                 Amount = Math.Round(Amount, 2)
             End If
             If Amount > 0 Then
-                Dim amountFiat As Decimal = GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, Amount).GetAwaiter.GetResult
+                Dim amountFiat As Decimal = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, Amount)).GetAwaiter.GetResult
                 params.Add(New SqlParameter("@adjustedBalanceCoin", Amount))
                 params.Add(New SqlParameter("@adjustedBalanceFiat", amountFiat))
             End If
