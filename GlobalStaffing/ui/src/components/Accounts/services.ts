@@ -24,7 +24,6 @@ const AccountsMethods = {
         name: '', // app name
         // bankName: '', // coinCode
         coins: [],
-        network: undefined,
         wyreUserID: undefined,
         exchangeID: undefined,
         id: -1,
@@ -51,7 +50,11 @@ const AccountsMethods = {
             { text: 'Coin Exchange', value: 1 },
             { text: 'Anonymous Exchange', value: 2 },
         ],
-        availableNetworks: undefined,
+        monitorWallet: {
+            coinCode: undefined,
+            network: undefined,
+            availableNetworks: [],
+        },
         forwardToWallets: [],
         proxyList: [],
         plaid: {
@@ -103,9 +106,7 @@ export class Accounts {
     create = async () => {
         const _AccountsInterface = get(AccountsInterface);
         let passObj = { ..._AccountsInterface.account };
-        // bbecause of multicoin support instead OF BANKNAME PASS coins:{coinCode: "USDC", network: "ETH"}
-        // if only one coin selected then allow non-bbpoweredwallet, set forceOriginalBlockchain to true (advanced settings)
-        
+
         // WALLET
         if (passObj.type == 1) {
             if (_AccountsInterface.ui.createType == 1) {
@@ -119,8 +120,9 @@ export class Accounts {
                 } else {
                     return;
                 }
+            } else if (_AccountsInterface.ui.createType == 3) {
+                _AccountsInterface.account.coins = [{coinCode: _AccountsInterface.objects.monitorWallet.coinCode, network: _AccountsInterface.objects.monitorWallet.network}]
             }
-            //getWallet
         }
 
         // BANK
@@ -275,26 +277,27 @@ export class Accounts {
         updateStore.update();
     };
 
-    // availableNetwork = async () => {
-    //     console.log("DONT FORGET THIS - ASSIGN NETWORKS TO SELECTED WALLET COINS")
-    //     const _AccountsInterface = get(AccountsInterface);
-    //     const response = await fetch.POSTJSON('availableNetworks', { coinCode: coinCode });
-    //     if (response.ok) {
-    //         const res = await response.json();
-    //         let defaultNetwork = undefined;
-    //         for (let network of res) {
-    //             if (network.isDefault) {
-    //                 defaultNetwork = network.network;
-    //                 break;
-    //             }
-    //         }
-    //         _AccountsInterface.account.network = defaultNetwork;
-    //         updateStore.store = AccountsInterface;
-    //         updateStore.value = _AccountsInterface;
-    //         updateStore.update();
-    //         return defaultNetwork;
-    //     }
-    // };
+    availableNetwork = async () => {
+        const _AccountsInterface = get(AccountsInterface);
+        const response = await fetch.POSTJSON('availableNetworks', { coinCode: _AccountsInterface.objects.monitorWallet.coinCode });
+        if (response.ok) {
+            const res = await response.json();
+            res.sort((a, b) => b.isDefault - a.isDefault);
+            let defaultNetwork = undefined;
+            for (let network of res) {
+                if (network.isDefault) {
+                    defaultNetwork = network.network;
+                    break;
+                }
+            }
+            _AccountsInterface.objects.monitorWallet.availableNetworks = res;
+            _AccountsInterface.objects.monitorWallet.network = defaultNetwork;
+            updateStore.store = AccountsInterface;
+            updateStore.value = _AccountsInterface;
+            updateStore.update();
+            return defaultNetwork;
+        }
+    };
 
     getWallet = async (key?) => {
         let passObj = {};

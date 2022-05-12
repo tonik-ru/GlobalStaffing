@@ -486,7 +486,6 @@
 							class:isBB={a.isBB}
 							class:minimal={dashSettings && accountSmallList}
 							class:c-p={a.subAccounts && a.subAccounts.length > 0 && !dashSettings}>
-							<!-- on:click={()=> a.subAccounts && a.subAccounts.length > 0 && !dashSettings ? !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false : undefined} -->
 							<div class="account_i d-flex flex-row align-items-center w100 gap-2 w100 px-3 justify-content-between c-p" on:click={(el) => accountClick(el, a)}>
 								<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 								<div
@@ -524,7 +523,7 @@
 												{/if}
 											</span>
 										{/if}
-										<span class="t-6 {!dashSettings ? 'fs100' : 'fs90'} mfs90 lh-sm acc_name">{a.displayName}</span>
+										<span class="t-6 {!dashSettings ? 'fs100' : 'fs90'} mfs90 lh-sm acc_name">{a.displayNameDashboard}</span>
 										<span class="dn-i">{a.address}</span>
 									</div>
 								</div>
@@ -652,26 +651,27 @@
 																<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 															</span>
 															<div class="d-flex flex-column align-items-start">
-																<span class="fs110 lh-1 t-6">{sub.coins[0].coinCode}</span>
+																<span class="fs110 lh-1 t-6">{sub.displayNameDashboard}</span>
 															</div>
 														</div>
 													</div>
-													<div class="col-4 mfs70">
-														{#if $AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode]}
-															<div class="d-flex flex-row align-items-center justify-content-center gap-1" data-tip="Pending Balance (Auto Withdrawal)">
-																<SvgIcon icon="time-left" className="me-1" size={18} />
-																<div class="d-flex flex-column">
-																	<span class="fs90 t-6 lh-1" style="margin-bottom: 1px;">
-																		{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingFiat)}
-																	</span>
-																	<span class="fs80 lh-1"
-																		>{$AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin} {sub.coins[0].coinCode}</span>
+													{#if !sub.multiCoin}
+														<div class="col-4 mfs70">
+															{#if $AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode]}
+																<div class="d-flex flex-row align-items-center justify-content-center gap-1" data-tip="Pending Balance (Auto Withdrawal)">
+																	<SvgIcon icon="time-left" className="me-1" size={18} />
+																	<div class="d-flex flex-column">
+																		<span class="fs90 t-6 lh-1" style="margin-bottom: 1px;">
+																			{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingFiat)}
+																		</span>
+																		<span class="fs80 lh-1"
+																			>{$AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin} {sub.coins[0].coinCode}</span>
+																	</div>
 																</div>
-															</div>
-														{/if}
-														<!-- <span class="divide-center px-3">&nbsp;</span> -->
-													</div>
-													<div class="col-4">
+															{/if}
+														</div>
+													{/if}
+													<div class="col-{sub.multiCoin ? 8 : 4}">
 														<div class="d-flex flex-row align-items-stretch justify-content-end gap-2 gap-md-3">
 															<div class="d-flex flex-column align-items-end justify-content-center">
 																<span class="fs110 mfs80 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>

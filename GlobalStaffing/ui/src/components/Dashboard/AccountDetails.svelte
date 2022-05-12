@@ -84,7 +84,7 @@
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex i-vc justify-content-between gap-1 w100">
 					<div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector' && !data.nftStore}
+						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector' && !data.nftStore && !data.multiCoin}
 							<div class="d-flex flex-column align-items-center {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
 								<QR value={data.address} size={$device.mobile ? '80' : '150'} title={data.name} text="Deposit {coins.join(', ')} only!" />
 								<span class="fs80 text-center w90 nowrap"
@@ -96,7 +96,7 @@
 						<div class="mw100 {$device.mobile ? 'd-flex flex-column align-items-center gap-1' : 'gap-1'}">
 							<h5 class="mb-1">{data.displayName}</h5>
 
-							{#if !data.nftStore}
+							{#if !data.nftStore && !data.multiCoin}
 								{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
 									<WalletAddress address={data.address} className="mb-2" />
 								{/if}
@@ -136,7 +136,7 @@
 					</div>
 				</div>
 				<div class="d-flex justify-content-center flex-column gap-2 px-4 p-md-0 px-md-0">
-					{#if !data.nftStore}
+					{#if !data.nftStore && !data.multiCoin}
 						{#if data.typeAccount != 'apiconnector'}
 							<Button text="Account Activity" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => accountActivity(data)} />
 						{/if}

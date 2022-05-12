@@ -115,7 +115,16 @@ export const processAccounts = async (accounts) => {
                     }
                 }
 
-			}
+            }
+            if (a.multiCoin) {
+                let sumMultiCoins = 0;
+                for (let coin of a.coins) {
+                    if (coin.balanceFiat) {
+                        sumMultiCoins += coin.balanceFiat
+                    }
+                }
+                a.balanceFiat = sumMultiCoins   
+            }
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
 				for (let c of a.coins) {
 					if (!_AccountsInterface.objects.availableAssets.includes(c['coinCode'])) {
@@ -190,22 +199,33 @@ export class Accounts {
 		// updateStore.update();
 	};
 
-	details = (object) => {
-        const _AccountsInterface = get(AccountsInterface);
-        let obj = clone(object)
-        if (obj.nfts && obj.nfts.length > 0) {
-            let _NFTs = get(NFTs);
-            _NFTs = obj.nfts;
-            updateStore.store = NFTs;
-            updateStore.value = _NFTs;
-            updateStore.update();
-
-            this.loadMachineStats(obj);
+	details = (account) => {
+        if (account.multiCoin) {
+            const _accounts = get(accounts)
+            let accountIndex = _accounts.findIndex(a => a.id === account.id);
+            if (accountIndex > -1) {
+                _accounts[accountIndex].showSubAccounts = !_accounts[accountIndex].showSubAccounts;
+                updateStore.store = accounts;
+                updateStore.value = _accounts;
+                updateStore.update();
+            }
+        } else {
+            const _AccountsInterface = get(AccountsInterface);
+            let obj = clone(account)
+            if (obj.nfts && obj.nfts.length > 0) {
+                let _NFTs = get(NFTs);
+                _NFTs = obj.nfts;
+                updateStore.store = NFTs;
+                updateStore.value = _NFTs;
+                updateStore.update();
+    
+                this.loadMachineStats(obj);
+            }
+    
+            _AccountsInterface.objects.detailsData = obj;
+            _AccountsInterface.objects.details = true;
+            updateAccounts.objects('', _AccountsInterface.objects);
         }
-
-		_AccountsInterface.objects.detailsData = obj;
-		_AccountsInterface.objects.details = true;
-		updateAccounts.objects('', _AccountsInterface.objects);
 	};
 
 	detailsClose = () => {

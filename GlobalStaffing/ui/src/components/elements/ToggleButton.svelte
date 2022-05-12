@@ -28,6 +28,7 @@
 	export let nav = undefined;
 	export let ticket = undefined;
 	export let preselectItem: boolean | number = nav ? true : false;
+	export let preserveSelectedValue = false;
 	export let coins = false;
 	export let iconPosition: string = nav ? 'left' : ''; //left
 	export let iconSize: number = nav ? 18 : 22;
@@ -181,15 +182,14 @@
 		if (selectedValue !== undefined) {
 			prevValue = selectedValue;
 		}
-
-		if (!userInteraction && isMounted) {
+		if (!preserveSelectedValue && !userInteraction && isMounted) {
 			// if items are updated it resets selectedValue and runs as on onMount
 			if (selectedValue != undefined && items.length > 0 && !fastCompare(currentItems, items)) {
 				selectedValue = undefined;
 				selectedValue2 = undefined;
 				initSelect();
 				console.log('updating toggles');
-			} else if (preselectItem && !selectedValue && selectedValue !== '0' && selectedValue !== 0) {
+			} else if (preselectItem && selectedValue == undefined) {
 				initSelect();
 				console.log('updating toggles2');
 			}
