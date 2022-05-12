@@ -1,11 +1,10 @@
 import express from 'express';
 import fetch from 'node-fetch';
 import cors from 'cors';
-// import { bbaFetch } from './fetch.mjs';
 
 const app = express();
 const port = 5557;
-const production = process.env.NODE_ENV.indexOf('production') > -1;
+const production = process.env.NODE_ENV ? process.env.NODE_ENV.indexOf('production') > -1 : true;
 
 app.get('/', (req, res) => {
 	res.send('BBA Middleware ExpressJS Running');
