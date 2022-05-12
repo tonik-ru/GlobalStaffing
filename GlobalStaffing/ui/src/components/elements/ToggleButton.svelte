@@ -17,6 +17,7 @@
 	export let selectedValue = undefined;
 	export let selectedValue2 = undefined;
 	export let multiple = false;
+	export let valueToArray = false;
 	export let className = '';
 	export let buttonClass = '';
 	export let size = ''; //sm
@@ -70,7 +71,7 @@
 	const handleSelect = (value, value2 = undefined) => {
 		userInteraction = true;
 
-		if (!multiple) {
+		if (!multiple && !valueToArray) {
 			selectedValue = value;
 			selectedValue2 = value2;
 			if (selectedValue !== undefined && prevValue == selectedValue) {
@@ -150,6 +151,11 @@
 		}
 		let singleValue = hasValue2 ? false : true;
 		if (value === undefined) return;
+
+		if (!multiple && valueToArray) {
+			selectedValueArray = [];
+		}
+
 		if (!valueExists) {
 			if (singleValue) {
 				selectedValueArray.push(value);
@@ -198,13 +204,13 @@
 		// reset userInteraction
 		if (userInteraction) userInteraction = false;
 
-		if (multiple) {
+		if (multiple || valueToArray) {
 			handleValueArray(selectedValue, selectedValue2);
 		}
 	}
 
 	const initSelect = (mount = false) => {
-		if (!multiple) {
+		if (!multiple && !valueToArray) {
 			if (selectedValue !== undefined && prevValue == selectedValue) {
 				checked = true;
 				navBGSet(selectedValue);

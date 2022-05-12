@@ -277,27 +277,27 @@ export class Accounts {
         updateStore.update();
     };
 
-    availableNetwork = async () => {
-        const _AccountsInterface = get(AccountsInterface);
-        const response = await fetch.POSTJSON('availableNetworks', { coinCode: _AccountsInterface.objects.monitorWallet.coinCode });
-        if (response.ok) {
-            const res = await response.json();
-            res.sort((a, b) => b.isDefault - a.isDefault);
-            let defaultNetwork = undefined;
-            for (let network of res) {
-                if (network.isDefault) {
-                    defaultNetwork = network.network;
-                    break;
-                }
-            }
-            _AccountsInterface.objects.monitorWallet.availableNetworks = res;
-            _AccountsInterface.objects.monitorWallet.network = defaultNetwork;
-            updateStore.store = AccountsInterface;
-            updateStore.value = _AccountsInterface;
-            updateStore.update();
-            return defaultNetwork;
-        }
-    };
+    // availableNetwork = async () => {
+    //     const _AccountsInterface = get(AccountsInterface);
+    //     const response = await fetch.POSTJSON('availableNetworks', { coinCode: _AccountsInterface.objects.monitorWallet.coinCode });
+    //     if (response.ok) {
+    //         const res = await response.json();
+    //         res.sort((a, b) => b.isDefault - a.isDefault);
+    //         let defaultNetwork = undefined;
+    //         for (let network of res) {
+    //             if (network.isDefault) {
+    //                 defaultNetwork = network.network;
+    //                 break;
+    //             }
+    //         }
+    //         _AccountsInterface.objects.monitorWallet.availableNetworks = res;
+    //         _AccountsInterface.objects.monitorWallet.network = defaultNetwork;
+    //         updateStore.store = AccountsInterface;
+    //         updateStore.value = _AccountsInterface;
+    //         updateStore.update();
+    //         return defaultNetwork;
+    //     }
+    // };
 
     getWallet = async (key?) => {
         let passObj = {};

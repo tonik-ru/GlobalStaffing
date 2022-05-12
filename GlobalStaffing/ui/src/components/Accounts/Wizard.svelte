@@ -122,13 +122,11 @@
 						coins
 						required
 						items={$publicTokens}
-						itemsConstructor="text:coinCode,value:coinCode"
-						bind:selectedValue={$AccountsInterface.objects.monitorWallet.coinCode}
-						on:select={() => {
-							accounts.availableNetwork();
-						}} />
+						itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
+						valueToArray
+						bind:selectedValueArray={$AccountsInterface.account.coins} />
 				</div>
-				{#if $AccountsInterface.objects.monitorWallet.coinCode && $AccountsInterface.objects.monitorWallet.availableNetworks.length}
+				<!-- {#if $AccountsInterface.objects.monitorWallet.coinCode && $AccountsInterface.objects.monitorWallet.availableNetworks.length}
 					<div class="col-12">
 						<ToggleButton
 							label="Network"
@@ -138,7 +136,7 @@
 							itemsConstructor="text:network,value:network"
 							bind:selectedValue={$AccountsInterface.objects.monitorWallet.network} />
 					</div>
-				{/if}
+				{/if} -->
 			{/if}
 
 			<div class="col-12">
