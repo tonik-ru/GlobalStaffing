@@ -181,10 +181,12 @@ export class Transactions {
                             totalTransactions ++;
                             totalMoney += Number(item.amount || 0);
                         }
-                        const found = _TransactionsInterface.data.profiles.find(profile => profile.id === item.destinationProfileID);
-                        item.profile = found;
+                        item.profile = _TransactionsInterface.data.profiles.find(profile => profile.id === item.destinationProfileID);
                     });
                 }
+                _TransactionsInterface.data.scheduled.transactions = transactions;
+                _TransactionsInterface.data.scheduled.totalTransactions = totalTransactions;
+                _TransactionsInterface.data.scheduled.totalMoney = totalMoney;
                 document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 2) {
                 let totalTransactions = 0, totalCredits = 0, totalDebits = 0;
@@ -197,8 +199,8 @@ export class Transactions {
                         }
                     });
                 }
-                _TransactionsInterface.data.debit.pendingRefund = round(pendingRefund, 2);
                 _TransactionsInterface.data.debit.transactions = transactions;
+                _TransactionsInterface.data.debit.pendingRefund = round(pendingRefund, 2);
                 _TransactionsInterface.data.debit.totalTransactions = totalTransactions;
                 _TransactionsInterface.data.debit.totalCredits = round(totalCredits, 2);
                 _TransactionsInterface.data.debit.totalDebits = round(totalDebits, 2);
