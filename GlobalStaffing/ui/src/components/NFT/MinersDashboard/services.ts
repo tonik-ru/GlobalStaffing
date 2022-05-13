@@ -24,7 +24,8 @@ const MinersMethods = {
 			edit: false,
 			editTags: false,
 			data: undefined,
-			newImages: [],
+            newImages: [],
+            bulk: false,
 		},
 		history: {
 			open: false,
@@ -75,7 +76,38 @@ export class Miners {
 
 	spreadAPIData = async (response) => {
 		if (!response) return;
-		Assets.update((value) => (value = response.assets));
+        
+        Assets.update((value) => (value = response.assets));
+        
+        let _MinersInterface = get(MinersInterface);
+        let previousCheckedRows = clone(_MinersInterface.ui.checkedRows);
+        let previousCheckedRowsIDs = previousCheckedRows.filter(r => r.checked === true);
+        previousCheckedRowsIDs = Array.from(previousCheckedRowsIDs, i => i.id)
+        _MinersInterface.search.apiParameters.searchID = response.searchID;
+
+        _MinersInterface.ui.checkedRows = response.assets.map((item) => Object.assign({ id: item['id'], checked: previousCheckedRowsIDs.includes(item['id']) ? true: false })); // necessary for svelte value bind to work!
+        console.log(_MinersInterface.ui.checkedRows);
+
+        let activeIDs: Array<number> = _MinersInterface.ui.activeRows;
+        if (activeIDs.length) {
+            for (let id of activeIDs) {
+                let assetIndex = response.assets.findIndex((item) => item.id == id);
+                if (assetIndex < 0) continue;
+                response.assets[assetIndex].ui_active = true;
+                response.assets[assetIndex].owners = this.getOwners(response.nfts, response.assets, assetIndex);
+            }
+            this.handleActiveRowWidth();
+        }
+
+        
+        multiUpdateStore.store = MinersInterface;
+        multiUpdateStore.set = [
+            { object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows },
+            { object: 'search.tags', value: response.searchTags },
+            { object: 'search.apiParameters', value: _MinersInterface.search.apiParameters },
+        ];
+        multiUpdateStore.update();
+
 		NFTs.update((value) => (value = response.nfts));
 		delete response['assets'];
 		delete response['nfts'];
@@ -83,39 +115,12 @@ export class Miners {
 	};
 
 	loadAssets = async (refresh = false) => {
-		let _MinersInterface = get(MinersInterface);
-		// let passOBJ = {};
-		// passOBJ["searchID"] = _MinersInterface.search.apiParameters.searchID;
-		// passOBJ["itemPerPage"] = 299;
-
+        let _MinersInterface = get(MinersInterface);
+        
 		const response = await fetch.POSTJSON('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
 		if (response.ok) {
-			let res = await response.json();
-			_MinersInterface.search.apiParameters.searchID = res.searchID;
-			// res.assets = [...res.assets, ...res.assets, ...res.assets]
-			console.log(res.assets.length);
-
-			_MinersInterface.ui.checkedRows = res.assets.map((item) => Object.assign({ id: item['id'], checked: false })); // necessary for svelte value bind to work!
-
-			let activeIDs: Array<number> = _MinersInterface.ui.activeRows;
-			if (activeIDs.length) {
-				for (let id of activeIDs) {
-					let assetIndex = res.assets.findIndex((item) => item.id == id);
-					if (assetIndex < 0) continue;
-					res.assets[assetIndex].ui_active = true;
-					res.assets[assetIndex].owners = this.getOwners(res.nfts, res.assets, assetIndex);
-				}
-				this.handleActiveRowWidth();
-			}
-
-			await this.spreadAPIData(res);
-			multiUpdateStore.store = MinersInterface;
-			multiUpdateStore.set = [
-				{ object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows },
-				{ object: 'search.tags', value: res.searchTags },
-				{ object: 'search.apiParameters', value: _MinersInterface.search.apiParameters },
-			];
-			multiUpdateStore.update();
+            let res = await response.json();
+            await this.spreadAPIData(res);
 		}
 
 		await this.loadUserTags();
@@ -124,12 +129,24 @@ export class Miners {
 	editMiner = async (miner) => {
 		let minerEdit = {
 			edit: true,
-			data: miner,
+            data: miner,
+            bulk: false
 		};
 		multiUpdateStore.store = MinersInterface;
-		multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
+		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
 		multiUpdateStore.update();
-	};
+    };
+    
+    editMinerBulk =async () => {
+        let minerEdit = {
+			edit: true,
+            data: {},
+            bulk: true,
+		};
+		multiUpdateStore.store = MinersInterface;
+		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
+		multiUpdateStore.update();
+    }
 
 	editMinerTags = async (miner) => {
 		let minerEdit = {
@@ -137,28 +154,40 @@ export class Miners {
 			data: miner,
 		};
 		multiUpdateStore.store = MinersInterface;
-		multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
+		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
 		multiUpdateStore.update();
 	};
 
-	saveMiner = async () => {
+    editMinerTagsBulk = async () => { }
+
+	saveMiner = async (bulk = false) => {
 		const _MinersInterface = get(MinersInterface);
 
-		let images = _MinersInterface.miners.edit.newImages;
-		let imagesData = undefined;
-		if (images && images.length > 0) {
-			imagesData = [];
-			for (let i of images) {
-				let img = i.blob.split(',')[1];
-				imagesData.push(encodeURIComponent(img));
-			}
-		}
+        let imagesData = undefined
+        let assets = []
+        if (!bulk) {
+            assets = _MinersInterface.miners.edit.data;
+            let images = _MinersInterface.miners.edit.newImages;
+            imagesData = undefined;
+            if (images && images.length > 0) {
+                imagesData = [];
+                for (let i of images) {
+                    let img = i.blob.split(',')[1];
+                    imagesData.push(encodeURIComponent(img));
+                }
+            }
+        } else {
+            
+        }
 
-		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ..._MinersInterface.miners.edit.data, imagesData, status: 3 }] });
+
+
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: bulk ? assets : [{ ...assets, imagesData, status: 3 }] });
 		if (response.ok) {
 			let minerEdit = {
 				edit: false,
-				data: undefined,
+                data: undefined,
+                bulk:false
 			};
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
@@ -254,6 +283,9 @@ export class Miners {
 			await this.loadAssets(true);
 		}
 	};
+
+    lockAssetBulk = async () => {
+    }
 
 	getOwners = (nfts, assets, assetIndex) => {
 		let ownersArray = [];

@@ -41,6 +41,8 @@
 	let menus = undefined;
 	let mounted = false;
 
+	$: checkedRows = $MinersInterface.ui.checkedRows.length ? $MinersInterface.ui.checkedRows.filter((r) => r.checked).length : 0;
+
 	onMount(async () => {
 		let assets = await core.loadAssets();
 		menus = await data.get('bbMenus');
@@ -144,7 +146,7 @@
 
 <div class="container">
 	{#if mounted}
-		<div class="d-flex gap-1 mb-3">
+		<div class="d-flex gap-1 mb-2">
 			<Search
 				className="w35"
 				searchCategories={$MinersInterface.search.categories}
@@ -153,7 +155,16 @@
 				api="getNFTAsset"
 				apiPayload={$MinersInterface.search.apiParameters}
 				on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
+
 			<div class="d-flex ms-auto gap-1">
+				{#if checkedRows && menus['NFT Assets Edit']}
+					<div class="d-flex me-3 gap-1">
+						<Button icon="lock" size="md" data-tip="Lock" kind="default" onClick={() => core.lockAssetBulk()} />
+						<Button icon="edit-full" size="md" kind="default" data-tip="Edit" onClick={() => core.editMinerBulk()} />
+						<Button icon="tag" size="md" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTagsBulk()} />
+					</div>
+				{/if}
+
 				<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
 				{#if menus['NFT Assets Edit']}
 					<Button
@@ -182,8 +193,7 @@
 		</div>
 
 		{#if filters}
-			<hr class="mt-4 mb-2" />
-			<div class="d-flex gap-3 mb-5 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
+			<div class="d-flex gap-3 mt-4 mb-3 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
 				{#if $MinersInterface.search.userTags[0].Tags.length}
 					<div>
 						<div class="d-flex flex-row justify-content-between align-items-center mb-2">
@@ -270,6 +280,8 @@
 			</div>
 		{/if}
 
+		<span class="fs80 t-6 align-self-center mb-1" class:invisible={!checkedRows}>Selected: {checkedRows}</span>
+
 		<DataGrid
 			id="workersGrid"
 			kind="minimal"
@@ -310,11 +322,9 @@
 					on:refresh={() => core.handleActiveRowWidth(true)}>
 					<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
 						<div class="g-c wrkr_cb align-vm">
-							{#if $MinersInterface.ui.checkedRows[index].checked != undefined}
-								<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[index].checked} size={18} />
-							{/if}
+							<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[index]['checked']} size={18} />
 						</div>
-						<div class="g-c align-vm" data-tip={item.lock.LockBy ? 'Locked by: ' + item.lock.LockBy : undefined}>
+						<div class="g-c align-vm" data-tip={item.lock.LockBy ? 'Locked by: ' + item.lock.LockBy.Value : undefined}>
 							<SvgIcon className={item.lock.LockBy ? 'text-warning' : 'text-muted-light'} icon={item.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
 						</div>
 						<div class="g-c align-vm nowrap">
@@ -381,7 +391,7 @@
 						<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
 							<div class="" style="max-width:0px; overflow:visible;">
 								<div class="g-r-active-temp-content px-5 py-2 bg-white">
-									<div class="d-flex flex-row gap-1 mb-2">
+									<div class="d-flex flex-row gap-1 mb-3">
 										{#if menus['NFT Assets Edit']}
 											<Button
 												icon={!item.lock.LockBy ? 'lock' : 'unlock-alt'}
@@ -395,12 +405,12 @@
 										{/if}
 										<Button icon="log" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
 									</div>
-									<div class="d-flex flex-row gap-5 fs90">
+									<div class="d-flex flex-row gap-5 fs90 mb-2">
 										{#if item.lock.LockBy}
 											<div class="d-flex flex-column">
 												<Label text="Locks" className="fs70 mb-2" />
-												<span>{item.lock.LockBy.Value}</span>
-												<span>{FormatString.Date(item.lock.LockDate)}</span>
+												<span class="fs80">{item.lock.LockBy.Value}</span>
+												<span class="fs80">{FormatString.Date(item.lock.LockDate)}</span>
 											</div>
 										{/if}
 										<div class="d-flex flex-column">
@@ -459,8 +469,11 @@
 	{/if}
 </div>
 
-{#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && $MinersInterface.miners.edit.data}
-	<Modal bind:open={$MinersInterface.miners.edit.edit} title="Edit Worker" on:submit={() => core.saveMiner()}>
+{#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && ($MinersInterface.miners.edit.data || $MinersInterface.miners.edit.bulk)}
+	<Modal
+		bind:open={$MinersInterface.miners.edit.edit}
+		title="Edit Worker{$MinersInterface.miners.edit.bulk && checkedRows > 1 ? 's' : ''}"
+		on:submit={() => core.saveMiner($MinersInterface.miners.edit.bulk)}>
 		<div class="row g-3">
 			<div class="col-12">
 				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
@@ -471,20 +484,22 @@
 			<div class="col-12">
 				<Input label="Address:" bind:value={$MinersInterface.miners.edit.data.address} />
 			</div>
-			<div class="col-12">
-				<Input label="IP Address:" bind:value={$MinersInterface.miners.edit.data.ipAddress} />
-			</div>
-			<div class="col-12">
-				<Input label="MAC Address:" bind:value={$MinersInterface.miners.edit.data.macAddress} />
-			</div>
-			<div class="col-12">
-				<Input label="PSU Serial Number:" bind:value={$MinersInterface.miners.edit.data.psuSerialNumber} />
-			</div>
-			<div class="col-12">
-				<Label text="Images:" />
-				<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" className="mb-3" />
-				<Dropzone maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
-			</div>
+			{#if !$MinersInterface.miners.edit.bulk}
+				<div class="col-12">
+					<Input label="IP Address:" bind:value={$MinersInterface.miners.edit.data.ipAddress} />
+				</div>
+				<div class="col-12">
+					<Input label="MAC Address:" bind:value={$MinersInterface.miners.edit.data.macAddress} />
+				</div>
+				<div class="col-12">
+					<Input label="PSU Serial Number:" bind:value={$MinersInterface.miners.edit.data.psuSerialNumber} />
+				</div>
+				<div class="col-12">
+					<Label text="Images:" />
+					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" className="mb-3" />
+					<Dropzone maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
+				</div>
+			{/if}
 		</div>
 	</Modal>
 {/if}
