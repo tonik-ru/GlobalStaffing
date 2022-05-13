@@ -36,6 +36,7 @@
 	export let onKeyDown = undefined;
 	export let required = undefined; // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
 	export let rejectPattern: RegExp = undefined;
+	export let pattern = undefined;
 	export let hideErrorMessage = undefined;
 	export let min = undefined; // will be used for min number, min date (for expiration date fields)
 	export let max = undefined; // will be used for max number, max date (for expiration date fields)
@@ -478,6 +479,7 @@
 		on:keydown={onKeyDown || undefined}
 		disabled={disabled || undefined}
 		{placeholder}
+		{pattern}
 		aria-disabled={disabled || undefined}
 		aria-current={isDate ? 'date' : undefined}
 		aria-required={required}
