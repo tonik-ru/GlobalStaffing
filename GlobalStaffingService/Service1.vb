@@ -72,6 +72,8 @@ Public Class Service1
     Public Sub mainLoop()
         Try
             Thread.CurrentThread.Name = "MainLoop"
+            HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
             Dim Handlers As New List(Of Type)
             Dim CommonHandlers As New List(Of Type)
 

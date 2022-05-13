@@ -22,7 +22,6 @@ Public MustInherit Class HandlerBase
     Public Shared Logger As New Logger
 
     Public Shared Async Function CreateHandler(T As Type, CustomerID As Integer) As Task(Of HandlerBase)
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim ds As DataSet
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@getAll", 0))
@@ -77,7 +76,6 @@ Public MustInherit Class HandlerBase
                 End Try
 
 
-                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim ds As DataSet
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@getAll", 0))
@@ -242,7 +240,7 @@ Public MustInherit Class HandlerBase
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("refundWalletLastBlock"))
         RefundWalletBTCLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BTC")?("refundWalletLastBlock"))
 
-        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        'CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
 
     End Sub
@@ -405,7 +403,7 @@ Public MustInherit Class HandlerBase
     Property Coins As List(Of CryptoCoin)
     Property CoinList As List(Of CryptoCoin)
     Property Wallets As List(Of CustomerAccount)
-    Property CN As SqlConnection
+    Shared Property CN As SqlConnection
     Property Proxy As String
 
     Property ExchangeApiKey As String
@@ -748,10 +746,10 @@ Public MustInherit Class HandlerBase
             CoinList = Nothing
             Wallets = Nothing
 
-            If CN IsNot Nothing AndAlso CN.State = ConnectionState.Open Then
-                CN.Close()
-            End If
-            CN?.Dispose()
+            'If CN IsNot Nothing AndAlso CN.State = ConnectionState.Open Then
+            '    CN.Close()
+            'End If
+            'CN?.Dispose()
         End If
         disposedValue = True
     End Sub

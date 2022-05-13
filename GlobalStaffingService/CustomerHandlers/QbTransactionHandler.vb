@@ -94,7 +94,7 @@ Public Class QbTransactionHandler
                     updateParams.Add(New SqlParameter("@approveStatus", 2))
                 Catch ex As Exception
                     errorMsg = ex.Message
-                    If Not IsSoftError(ex.Message) Then
+                    If Not IsSoftError(ex.ToString) Then
                         updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                     End If
                 Finally
@@ -147,7 +147,7 @@ Public Class QbTransactionHandler
                     updateParams.Add(New SqlParameter("@approveStatus", 2))
                 Catch ex As Exception
                     errorMsg = ex.Message
-                    If Not IsSoftError(ex.Message) Then
+                    If Not IsSoftError(ex.ToString) Then
                         updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                     End If
                 Finally
@@ -191,14 +191,14 @@ Public Class QbTransactionHandler
                         accountingId += $"000{expenceId}"
                     Catch ex As Exception
                         errorMsg = ex.Message
-                        If Not IsSoftError(ex.Message) Then
+                        If Not IsSoftError(ex.ToString) Then
                             updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                         End If
                     End Try
 
                 Catch ex As Exception
                     errorMsg = ex.Message
-                    If Not IsSoftError(ex.Message) Then
+                    If Not IsSoftError(ex.ToString) Then
                         updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                     End If
                 End Try
@@ -373,14 +373,14 @@ Public Class QbTransactionHandler
                             End If
                         End If
                     Catch ex As Exception
-                        If Not IsSoftError(ex.Message) Then
+                        If Not IsSoftError(ex.ToString) Then
                             Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} QboInvoiceId: {invoice.Id}", ex) 'Do we need this error?
                             Throw
                         End If
                     End Try
                 Next
             Catch ex As Exception
-                If Not IsSoftError(ex.Message) Then
+                If Not IsSoftError(ex.ToString) Then
                     Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
                     Throw New Exception($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} Unexpected exception. Error - [{ex.Message}]", ex)
                 End If
