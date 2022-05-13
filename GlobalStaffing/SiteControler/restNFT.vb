@@ -576,7 +576,7 @@ Public Class restNFT
                 params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@assetID", A.id))
-                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID)))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@notes", H.notes))
                 Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssetHistory", params.ToArray)
             Next
