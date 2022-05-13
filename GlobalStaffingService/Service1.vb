@@ -121,7 +121,7 @@ Public Class Service1
                             HandlerBase.TaskListSync.Release()
                         End Try
                         If Ttasks.Any Then
-                            Dim start = Ttasks.Min(Function(y) y.StartTime)
+                            Dim start = Ttasks.Where(Function(x) x.StartTime > #2022-1-1#).Min(Function(y) y.StartTime)
                             Dim runTime = Now - start
                             If runTime > maxRunTime Then
                                 Dim handler = Ttasks.FirstOrDefault(Function(x) x.StartTime = start)
