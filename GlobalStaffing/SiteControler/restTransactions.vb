@@ -1519,6 +1519,61 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function SaveSchedule(Request As HttpRequestMessage, req As TransactionViewSchedule) As HttpResponseMessage
+        Dim output = New SaveScheduleResult
+        Dim errors = New List(Of DataItem)
+
+        If req.status <> eStatus.Deleted AndAlso req.interval > eScheduleFrequency.None Then 'recurring
+            If req.endDate > DateTime.MinValue Then
+                If req.endDate > DateTime.MinValue AndAlso req.startDate > req.endDate Then
+                    errors.Add(New DataItem With {.ID = "txtStopDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "stopGreaterStart")})
+                ElseIf req.endDate > DateTime.MinValue AndAlso Today >= req.endDate Then
+                    errors.Add(New DataItem With {.ID = "txtStopDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "stopGreaterToday")})
+                End If
+            End If
+        ElseIf req.interval = 0 Then 'one-time
+            If req.startDate <= Today Then
+                errors.Add(New DataItem With {.ID = "txtStartDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "paymentDateFuture")})
+            End If
+        End If
+
+        If errors.Count = 0 Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+
+            If req.interval > eScheduleFrequency.None Then 'recurring
+                params.Add(New SqlParameter("@id", req.id))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                If req.startDate > DateTime.MinValue Then params.Add(New SqlParameter("@startDate", req.startDate))
+                If req.endDate > DateTime.MinValue Then params.Add(New SqlParameter("@endDate", req.endDate)) Else params.Add(New SqlParameter("@endDate", DBNull.Value))
+                If req.status = eStatus.Deleted Then params.Add(New SqlParameter("@destinationProfileID", -1))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
+                req.id = DT.Rows(0).Item("id") 'refresh if new record
+
+                SessionBasket.Schedules = Nothing
+            ElseIf req.interval = 0 Then 'one-time
+                params.Add(New SqlParameter("@id", req.transactionID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@createDate", req.startDate))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+                DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray())
+
+                SessionBasket.Schedules = Nothing
+            End If
+        End If
+
+        output.errors = errors
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
     '----------------------------
     Private Shared Function GetCN() As SqlConnection
@@ -1685,26 +1740,6 @@ Public Class restTransactions
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
-    Private Shared Function GetTransactionSchedule(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim output As List(Of TransactionViewSchedule)
-
-
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-        If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
-        If req.toDate > DateTime.MinValue Then params.Add(New SqlParameter("@toDt", req.toDate))
-        If req.profileID > 0 Then params.Add(New SqlParameter("@profileID", req.profileID))
-
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
-
-        output = DT.Select.Select(Function(x) New TransactionViewSchedule(x)).ToList
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
-        Return res
-    End Function
     Private Shared Function GetTransactionQBO(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -1785,5 +1820,24 @@ Public Class restTransactions
         Return res
     End Function
 
+    Private Shared Function GetTransactionSchedule(Request As HttpRequestMessage, req As GetTransactionsInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As List(Of TransactionViewSchedule)
 
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
+        If req.toDate > DateTime.MinValue Then params.Add(New SqlParameter("@toDt", req.toDate))
+        If req.profileID > 0 Then params.Add(New SqlParameter("@profileID", req.profileID))
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
+
+        output = DT.Select.Select(Function(x) New TransactionViewSchedule(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 End Class

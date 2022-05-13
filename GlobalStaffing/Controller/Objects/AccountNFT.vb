@@ -49,7 +49,7 @@ Public Class AccountNFT
                                                                             .upTimeMinutes = upTimeMinutes,
                                                                             .upTime = upTime,
                                                                             .activeStatus = Common.ConvertInteger(x("activeStatus")),
-                                                                            .history = x.GetChildRows("history").Select(Function(z) New DataItem() With {.ID = z("changeType"), .Value = z("createDate"), .Value2 = z("createBy").ToString, .Value3 = z("notes").ToString}).ToList,
+                                                                            .history = x.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory() With {.type = z("changeType"), .createDate = z("createDate"), .createBy = z("createBy").ToString, .notes = z("notes").ToString, .status = eStatus.Existing}).ToList,
                                                                             .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(x("versionStamp"))},
                                                                             .status = eStatus.Existing
                                                       }

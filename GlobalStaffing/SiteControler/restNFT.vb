@@ -526,7 +526,7 @@ Public Class restNFT
         Dim resetCache As Boolean = False
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
-        For Each A In req.assets.Where(Function(x) x.status <> eStatus.Existing)
+        For Each A In req.assets.Where(Function(x) x.status <> eStatus.Existing AndAlso x.status <> eStatus.Invalid)
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", A.id))
@@ -561,7 +561,7 @@ Public Class restNFT
         Next
 
 
-        For Each A In req.assets.Where(Function(x) x.forceSaveTags OrElse x.tags?.Exists(Function(z) z.status <> eStatus.Existing))
+        For Each A In req.assets.Where(Function(x) x.forceSaveTags OrElse x.tags?.Exists(Function(z) z.status <> eStatus.Existing AndAlso z.status <> eStatus.Invalid))
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@assetID", A.id))
@@ -570,8 +570,20 @@ Public Class restNFT
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAsssetTag", params.ToArray)
         Next
 
+        For Each A In req.assets.Where(Function(x) x.history IsNot Nothing AndAlso x.history.Exists(Function(z) z.status <> eStatus.Existing AndAlso z.status <> eStatus.Invalid))
+            For Each H In A.history.Where(Function(x) x.status <> eStatus.Existing AndAlso x.status <> eStatus.Invalid)
+                Dim params As List(Of SqlParameter)
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@assetID", A.id))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID)))
+                params.Add(New SqlParameter("@notes", H.notes))
+                Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssetHistory", params.ToArray)
+            Next
+        Next
+
         Dim errors As New List(Of DataItem)
-        For Each A In req.assets.Where(Function(x) x.lock.status <> eStatus.Existing)
+        For Each A In req.assets.Where(Function(x) x.lock.status <> eStatus.Existing AndAlso x.status <> eStatus.Invalid)
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@assetID", A.id))

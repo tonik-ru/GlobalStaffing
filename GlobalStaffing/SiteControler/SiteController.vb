@@ -769,6 +769,11 @@ Public Class SiteController
     Public Function SaveTransaction(<FromBody> req As SaveTransactionInput) As HttpResponseMessage
         Return restTransactions.SaveTransaction(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function SaveSchedule(<FromBody> req As TransactionViewSchedule) As HttpResponseMessage
+        Return restTransactions.SaveSchedule(Request, req)
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
