@@ -83,6 +83,13 @@
 
 	function changed() {
 		fire('rowSelectChecked', { checked, row });
+		// * * * manupulate the selectedIds array * * *
+		if (checked) {
+			selectedIds.push(row.id);
+			selectedIds = selectedIds;
+		} else {
+			selectedIds = selectedIds.filter((id) => id != row.id);
+		}
 	}
 
 	function rowClick() {
@@ -146,7 +153,7 @@
 	<tr class="gridRow" on:click|stopPropagation={rowClick} class:is-selected={rowActive} class:is-checked={checked}>
 		{#if bulk_actions}
 			<td style="vertical-align:middle;">
-				<CheckboxBasic bind:checked on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />
+				<CheckboxBasic bind:checked on:change={changed} on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />
 
 				<!-- <Checkbox size={selectCheckboxSize} color={selectCheckboxColor} style="margin:0;" inverted={false} bind:checked on:change={changed} /> -->
 			</td>

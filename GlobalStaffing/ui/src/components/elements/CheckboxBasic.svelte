@@ -21,6 +21,7 @@
 		} else {
 			dispatch('uncheck');
 		}
+		dispatch('change');
 	};
 </script>
 

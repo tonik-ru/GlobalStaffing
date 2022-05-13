@@ -43,6 +43,7 @@ import Dropzone from './../components/elements/Dropzone.svelte';
 import Table from './../components/elements/Table.svelte';
 import TableExtend from './../components/elements/TableExtend.svelte';
 import DataGrid from './../components/elements/DataGrid.svelte';
+import GridView from './../components/elements/GridView/GridView.svelte';
 
 import Charts from './../components/elements/Charts.svelte';
 import ChartsMinimal from './../components/elements/ChartsMinimal.svelte';
@@ -107,4 +108,5 @@ export {
 	TableExtend,
 	ColorSelector,
 	VirtualList,
+	GridView,
 };
