@@ -82,11 +82,10 @@ export class Miners {
         let _MinersInterface = get(MinersInterface);
         let previousCheckedRows = clone(_MinersInterface.ui.checkedRows);
         let previousCheckedRowsIDs = previousCheckedRows.filter(r => r.checked === true);
-        previousCheckedRowsIDs = Array.from(previousCheckedRowsIDs, i => i.id)
+        previousCheckedRowsIDs = Array.from(previousCheckedRowsIDs, i => i.id);
         _MinersInterface.search.apiParameters.searchID = response.searchID;
 
         _MinersInterface.ui.checkedRows = response.assets.map((item) => Object.assign({ id: item['id'], checked: previousCheckedRowsIDs.includes(item['id']) ? true: false })); // necessary for svelte value bind to work!
-        console.log(_MinersInterface.ui.checkedRows);
 
         let activeIDs: Array<number> = _MinersInterface.ui.activeRows;
         if (activeIDs.length) {
@@ -137,7 +136,7 @@ export class Miners {
 		multiUpdateStore.update();
     };
     
-    editMinerBulk =async () => {
+    editMinerBulk = async () => {
         let minerEdit = {
 			edit: true,
             data: {},
@@ -177,10 +176,18 @@ export class Miners {
                 }
             }
         } else {
+            const _Assets = get(Assets);
+            let selectedAssets = _MinersInterface.ui.checkedRows.filter(a => a.checked === true);
+            let selectedAssetsIDs = Array.from(selectedAssets, i => i.id);
+            selectedAssets = _Assets.filter(i => selectedAssetsIDs.includes(i.id));
             
+            let newAssetsData = []
+            for (let asset of selectedAssets) {
+                newAssetsData.push({ ...asset,  ..._MinersInterface.miners.edit.data, status: 3 })
+            }
+
+            assets = newAssetsData;
         }
-
-
 
 		const response = await fetch.POSTJSON('saveNFTAsset', { assets: bulk ? assets : [{ ...assets, imagesData, status: 3 }] });
 		if (response.ok) {
