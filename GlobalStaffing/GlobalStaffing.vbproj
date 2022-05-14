@@ -481,6 +481,7 @@
     <Compile Include="Controller\Objects\AccountNFTAssetTag.vb" />
     <Compile Include="Controller\Objects\AccountNFTAssetTagCategory.vb" />
     <Compile Include="Controller\Objects\AccountNFTBasket.vb" />
+    <Compile Include="Controller\Objects\AsanaTeam.vb" />
     <Compile Include="Controller\Objects\CoinFeeRate.vb" />
     <Compile Include="Controller\Objects\Dto\App.vb" />
     <Compile Include="Controller\Auth\OpenAuthAttribute.vb" />
@@ -1020,6 +1021,10 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Asana\Asana.Api\Asana.Api.csproj">
+      <Project>{9ec3fe91-d538-4eb8-ba41-52e4c75d1b80}</Project>
+      <Name>Asana.Api</Name>
+    </ProjectReference>
     <ProjectReference Include="..\GlobalStaffingCrypto\GlobalStaffingCrypto.vbproj">
       <Project>{fe0c44e2-d944-4a6f-8e8a-d63759cdf301}</Project>
       <Name>GlobalStaffingCrypto</Name>

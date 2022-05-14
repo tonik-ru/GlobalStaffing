@@ -21,7 +21,7 @@ namespace Asana.Api
         {
             var project = new Project();
 
-            var asanaProject = await _asanaApiClient.GetProject(gid);
+            var asanaProject = await _asanaApiClient.GetProjectAsync(gid);
             CheckResponseForErrors(asanaProject);
 
             project.ProjectDetail = asanaProject.Data;
@@ -30,7 +30,7 @@ namespace Asana.Api
             {
                 project.Tasks = new List<AsanaBase>();
 
-                var tasksForProject = await _asanaApiClient.GetTasksFromProject(gid);
+                var tasksForProject = await _asanaApiClient.GetTasksFromProjectAsync(gid);
                 CheckResponseForErrors(tasksForProject);
                 project.Tasks = tasksForProject.Data;
                 if (includeTaskDetails)
@@ -38,7 +38,7 @@ namespace Asana.Api
                     project.TasksDetails = new List<AsanaTask>();
                     foreach (var projectTask in tasksForProject.Data)
                     {
-                        var taskForProject = await _asanaApiClient.GetTask(projectTask.gid);
+                        var taskForProject = await _asanaApiClient.GetTaskAsync(projectTask.gid);
                         CheckResponseForErrors(taskForProject);
 
                         ((List<AsanaTask>)project.Tasks).Add(taskForProject.Data);
@@ -68,7 +68,7 @@ namespace Asana.Api
                 }
             };
 
-            var addTaskResp = await _asanaApiClient.AddProjectToTask(task, addTaskRq);
+            var addTaskResp = await _asanaApiClient.AddProjectToTaskAsync(task, addTaskRq);
             CheckResponseForErrors(addTaskResp);
         }
 
@@ -85,7 +85,7 @@ namespace Asana.Api
                     }
                 };
 
-                var updateUserResp = await _asanaApiClient.UpdateTask(gid, updateTaskRq);
+                var updateUserResp = await _asanaApiClient.UpdateTaskAsync(gid, updateTaskRq);
                 CheckResponseForErrors(updateUserResp);
 
                 await Task.Delay(200);

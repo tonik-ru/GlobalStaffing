@@ -215,6 +215,12 @@ Public Class restTickets
     End Function
 
 
+    Public Shared Function GetAsanaProjectData(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output = SessionBasket.AsanaProjectData.Select(Function(x) New AsanaTeamView(x)).ToList
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
 
 

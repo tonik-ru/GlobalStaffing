@@ -226,7 +226,7 @@ Namespace Controller.Auth
                         Return True
                     Case "mintnft", "savenft", "savenftwithdrawamount", "getnftdocument", "getnftstats"
                         Return True
-                    Case "getnftasset", "getnftassettags"
+                    Case "getnftasset", "getnftassettags", "getasanaprojectdata"
                         If p.IsInRole("AllowNftAssets") Then
                             Return True
                         End If

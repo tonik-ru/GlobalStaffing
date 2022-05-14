@@ -52,6 +52,7 @@
     <Compile Include="Interfaces\IAsanaRequest.cs" />
     <Compile Include="Interfaces\IAsanaResponse.cs" />
     <Compile Include="Models\DTO\AsanaBase.cs" />
+    <Compile Include="Models\DTO\AsanaCustomFieldSetting.cs" />
     <Compile Include="Models\DTO\AsanaError.cs" />
     <Compile Include="Models\DTO\AsanaMembership.cs" />
     <Compile Include="Models\DTO\AsanaProject.cs" />

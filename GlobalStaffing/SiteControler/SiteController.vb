@@ -1534,5 +1534,12 @@ Public Class SiteController
     Public Function addTicket(<FromBody> req As Ticket) As HttpResponseMessage
         Return restTickets.AddTicket(Request, req)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getAsanaProjectData() As HttpResponseMessage
+        Return restTickets.GetAsanaProjectData(Request)
+    End Function
+
 #End Region
 End Class

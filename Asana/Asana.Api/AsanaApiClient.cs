@@ -215,6 +215,11 @@ namespace Asana.Api
             return GetTeamProjectsAsync(gid).GetAwaiter().GetResult();
         }
 
+        public AsanaResponse<IEnumerable<AsanaCustomFieldSetting>> GetProjectCustomFieldSetting(string gid)
+        {
+            return GetProjectCustomFieldSettingAsync(gid).GetAwaiter().GetResult();
+        }
+        
         #endregion
 
         #region Status Updates
@@ -717,6 +722,17 @@ namespace Asana.Api
             return project;
         }
 
+        public async Task<AsanaResponse<IEnumerable<AsanaCustomFieldSetting>>> GetProjectCustomFieldSettingAsync(string gid)
+        {
+            var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+
+            var response = await SendRequest($"/projects/{gid}/custom_field_settings", httpRequestMessage)
+                .ConfigureAwait(false);
+
+            var fields = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaCustomFieldSetting>>>(ContentToString(response.Content));
+            return fields;
+
+        }
         /// <summary>
         /// Returns the compact project records for all projects in the workspace.
         /// Note: This endpoint may timeout for large domains.

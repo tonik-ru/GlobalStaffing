@@ -3942,6 +3942,84 @@ Public Class SessionBasket
         End Get
     End Property
 
+    Public Shared Property AsanaProjectData() As List(Of AsanaTeam)
+        Get
+            Dim output As List(Of AsanaTeam)
+
+            Dim key As String = "asana"
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), List(Of AsanaTeam))
+
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim asana = New Asana.Api.AsanaApiClient("1/35010974832083:2903c70e5b5536fa732385d1bc8b3415")
+                        Dim spaces = asana.GetWorkspaces().Data.ToList
+                        Dim teams = asana.GetTeamsInWorkspace(spaces.FirstOrDefault(Function(x) x.name = "wattum.io").gid).Data.Where(Function(x) x.name.EndsWith("*")).ToList
+
+                        output = New List(Of AsanaTeam)
+                        For Each t In teams
+                            Dim team = New AsanaTeam With {.ID = t.gid,
+                                                           .Name = t.name.Replace(" *", ""),
+                                                           .Users = asana.GetUsersInTeam(t.gid).Data.Select(Function(x) New AsanaTeam.User With {.ID = x.gid, .Name = x.name}).ToList,
+                                                           .Projects = New List(Of AsanaTeam.AsanaProject)
+                                                          }
+
+                            Dim projects = asana.GetTeamProjects(team.ID).Data.Where(Function(x) x.name.EndsWith("*")).ToList
+                            For Each p In projects
+                                team.Projects.Add(New AsanaTeam.AsanaProject With {
+                                                    .ID = p.gid,
+                                                    .Name = p.name.Replace(" *", ""),
+                                                    .Fields = asana.GetProjectCustomFieldSetting(p.gid).Data.
+                                                            Select(Function(x)
+                                                                       Return New AsanaTeam.CustomField With {
+                                                                            .ID = x.custom_field.gid,
+                                                                            .Name = x.custom_field.name,
+                                                                            .Type = x.custom_field.resource_type,
+                                                                            .Required = x.custom_field.is_important,
+                                                                            .Choices = x.custom_field.enum_options.Where(Function(z) z.enabled).
+                                                                                Select(Function(z)
+                                                                                           Return New AsanaTeam.CustomFieldChoice With {
+                                                                                                .ID = z.gid,
+                                                                                                .Color = z.color,
+                                                                                                .Name = z.name}
+                                                                                       End Function).ToList
+                                                                           }
+                                                                   End Function).ToList
+                                                  })
+                            Next
+
+                            output.Add(team)
+                        Next
+
+                        cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), List(Of AsanaTeam))
+                Catch ex As Exception
+                    Throw New Exception("Error getting AsanaProjectData", ex)
+                End Try
+            End If
+
+            Return output
+        End Get
+        Set(value As List(Of AsanaTeam))
+            Dim key As String = "asana"
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+        End Set
+    End Property
 
     Public Shared Property Notifications(CustomerID As Integer) As DataTable
         Get
