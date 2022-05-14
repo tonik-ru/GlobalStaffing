@@ -610,6 +610,93 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function SaveNFTAssetBulk(Request As HttpRequestMessage, req As SaveNFTAssetBulkInput) As HttpResponseMessage
+        Dim output As New SaveNFTAssetBulkResult With {.errors = New List(Of DataItem)}
+        Dim colSerial As Integer = -1
+        Dim colInternal As Integer = -1
+        Dim colIP As Integer = -1
+        Dim colAddress As Integer = -1
+        Dim colMac As Integer = -1
+        Dim colPSU As Integer = -1
+        Dim colDescription As Integer = -1
+
+        For i = 0 To req.Columns.Count - 1
+            Select Case req.Columns(i).ToLower.Replace(" ", "")
+                Case "serial", "serialnumber"
+                    colSerial = i
+                Case "internal", "internalname"
+                    colInternal = i
+                Case "ipaddress", "ip"
+                    colIP = i
+                Case "address"
+                    colAddress = i
+                Case "mac", "macaddress"
+                    colMac = i
+                Case "psu", "psuserial", "psuserialnumber"
+                    colPSU = i
+                Case "description"
+                    colDescription = i
+                Case Else
+                    output.errors.Add(New DataItem With {.ID = "critical", .Value = "Unexpected Column: " & req.Columns(i)})
+            End Select
+        Next
+        If colSerial < 0 Then output.errors.Add(New DataItem With {.ID = "critical", .Value = "Serial Number column is required"})
+        If colAddress < 0 AndAlso colDescription < 0 AndAlso colInternal < 0 AndAlso colIP < 0 AndAlso colMac < 9 AndAlso colPSU < 0 Then
+            output.errors.Add(New DataItem With {.ID = "critical", .Value = "At least one data column is required"})
+        End If
+
+        If output.errors.Count = 0 Then
+            Dim subjects As New List(Of AccountNFTAsset)
+
+            For Each row In req.Rows
+                subjects.Add(New AccountNFTAsset With {.serialNumber = row(colSerial).Trim})
+            Next
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim resetCache As Boolean = False
+            Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@serialNumbers", Join(subjects.Select(Function(x) x.serialNumber).ToArray, ",")))
+            Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
+            dsNFT.Tables(0).TableName = "nft"
+            dsNFT.Tables(1).TableName = "details"
+            dsNFT.Tables(2).TableName = "customer"
+
+            For Each row In dsNFT.Tables("details").Rows
+                Dim asset = subjects.FirstOrDefault(Function(x) String.Compare(x.serialNumber, row("serialNumber").ToString, True) = 0)
+                If asset IsNot Nothing Then
+                    subjects.Remove(asset)
+                    asset = New AccountNFTAsset(row)
+                    subjects.Add(asset)
+
+                    Dim data = req.Rows.FirstOrDefault(Function(x) String.Compare(x(colSerial), asset.serialNumber, True) = 0)
+                    If colAddress >= 0 Then asset.address = data(colAddress)
+                    If colDescription >= 0 Then asset.description = data(colDescription)
+                    If colInternal >= 0 Then asset.internalName = data(colInternal)
+                    If colIP >= 0 Then asset.ipAddress = data(colIP)
+                    If colMac >= 0 Then asset.macAddress = data(colMac)
+                    If colPSU >= 0 Then asset.psuSerialNumber = data(colPSU)
+
+                    asset.id = row("assetID")
+                    asset.status = eStatus.Updated
+                End If
+            Next
+
+            Dim saveRes = SaveNFTAsset(Request, New SaveNFTAssetInput With {.assets = subjects.Where(Function(x) x.id > 0).ToList})
+            If saveRes.StatusCode = Net.HttpStatusCode.Ambiguous Then
+                output.errors.AddRange(Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of DataItem))(saveRes.Content.ToString))
+            End If
+
+            output.matchNotFound = subjects.Where(Function(x) x.id = 0).Select(Function(x) x.serialNumber).ToList
+            output.matchFound = subjects.Where(Function(x) x.id > 0).Select(Function(x) x.serialNumber).ToList
+            output.totalEntries = subjects.Count
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function GetNFTAsset(Request As HttpRequestMessage, req As GetNFTAssetInput) As HttpResponseMessage
         Dim DS As DataSet
         Dim basket As AccountNFTBasket = Nothing

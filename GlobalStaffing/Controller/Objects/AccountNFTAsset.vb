@@ -33,6 +33,39 @@
     Public Property forceSaveTags As Boolean 'write only
     Public Property status As eStatus
 
+    Public Sub New()
+    End Sub
+
+    Public Sub New(R As DataRow)
+        With Me
+            .id = R("assetID")
+            .nftID = R("id")
+            .name = R("name").ToString
+            .brand = R("brand").ToString
+            .serialNumber = R("serialnumber").ToString
+            .minerName = R("minerName").ToString
+            .power = Val(R("minerpower").ToString)
+            .description = R("description").ToString
+            .OutputTH = Val(R("outputTH").ToString)
+            .address = R("address").ToString
+            .createDate = Common.ConvertDate(R("creatDate"))
+            .internalName = R("internalName").ToString
+            .ipAddress = R("ipAddress").ToString
+            .macAddress = R("macAddress").ToString
+            .psuSerialNumber = R("psuSerialNumber").ToString
+            .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
+            .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), R("serialnumber").ToString & "*.jpg").Select(Function(z) IO.Path.GetFileName(z)).ToList
+            .currentHashrate = CDec(Math.Round(Common.ConvertLong(R("currentHashrate")) / Math.Pow(10, 12), 1))
+            .avgHashrate = CDec(Math.Round(Common.ConvertLong(R("avgHashrate")) / Math.Pow(10, 12), 1))
+            .upTimeMinutes = upTimeMinutes
+            .upTime = upTime
+            .activeStatus = Common.ConvertInteger(R("activeStatus"))
+            .history = R.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory() With {.type = z("changeType"), .createDate = z("createDate"), .createBy = z("createBy").ToString, .notes = z("notes").ToString, .status = eStatus.Existing}).ToList
+            .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(R("versionStamp"))}
+            .status = eStatus.Existing
+        End With
+    End Sub
+
     Public Function CompareValue(sortColumn As GetNFTAssetInput.eSearchType) As Object
         Select Case sortColumn
             Case GetNFTAssetInput.eSearchType.Address

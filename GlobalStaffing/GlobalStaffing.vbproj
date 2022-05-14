@@ -540,6 +540,8 @@
     <Compile Include="Controller\Objects\Dto\SaveAccountingInvoiceToAccountIDInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveNFTAssetBulkInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveNFTAssetBulkResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetTagOrderInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTInput.vb" />

@@ -27,32 +27,7 @@ Public Class AccountNFT
                                                       Dim upTimeMinutes = Common.ConvertInteger(x("upTimeminutes"))
                                                       Dim upTime = Common.DateTextRange(Now.AddMinutes(Math.Abs(upTimeMinutes) * -1))
 
-                                                      Dim a = New AccountNFTAsset With {.id = x("assetID"),
-                                                                            .nftID = x("id"),
-                                                                            .name = x("name").ToString,
-                                                                            .brand = x("brand").ToString,
-                                                                            .serialNumber = x("serialnumber").ToString,
-                                                                            .minerName = x("minerName").ToString,
-                                                                            .power = Val(x("minerpower").ToString),
-                                                                            .description = x("description").ToString,
-                                                                            .OutputTH = Val(x("outputTH").ToString),
-                                                                            .address = x("address").ToString,
-                                                                            .createDate = Common.ConvertDate(x("createDate")),
-                                                                            .internalName = x("internalName").ToString,
-                                                                            .ipAddress = x("ipAddress").ToString,
-                                                                            .macAddress = x("macAddress").ToString,
-                                                                            .psuSerialNumber = x("psuSerialNumber").ToString,
-                                                                            .tags = x.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList,
-                                                                            .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), x("serialnumber").ToString & "*.jpg").Select(Function(z) IO.Path.GetFileName(z)).ToList,
-                                                                            .currentHashrate = CDec(Math.Round(Common.ConvertLong(x("currentHashrate")) / Math.Pow(10, 12), 1)),
-                                                                            .avgHashrate = CDec(Math.Round(Common.ConvertLong(x("avgHashrate")) / Math.Pow(10, 12), 1)),
-                                                                            .upTimeMinutes = upTimeMinutes,
-                                                                            .upTime = upTime,
-                                                                            .activeStatus = Common.ConvertInteger(x("activeStatus")),
-                                                                            .history = x.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory() With {.type = z("changeType"), .createDate = z("createDate"), .createBy = z("createBy").ToString, .notes = z("notes").ToString, .status = eStatus.Existing}).ToList,
-                                                                            .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(x("versionStamp"))},
-                                                                            .status = eStatus.Existing
-                                                      }
+                                                      Dim a = New AccountNFTAsset(R)
 
                                                       If x("lockBy").ToString <> "" Then
                                                           a.lock.LockBy = New LookupItem() With {.ID = x("lockBy").ToString, .Value = x("lockByName").ToString}

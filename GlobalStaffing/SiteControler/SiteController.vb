@@ -928,6 +928,12 @@ Public Class SiteController
     Public Function saveNFTAsset(<FromBody> req As SaveNFTAssetInput) As HttpResponseMessage
         Return restNFT.SaveNFTAsset(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTAssetBulk(<FromBody> req As SaveNFTAssetBulkInput) As HttpResponseMessage
+        Return restNFT.SaveNFTAssetBulk(Request, req)
+    End Function
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
