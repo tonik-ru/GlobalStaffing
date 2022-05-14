@@ -52,8 +52,33 @@
 		<Label text={label} />
 	{/if}
 	<div class="d-flex gap-0">
-		<Dropdown {disabled} search items={countries} {size} required placeholder={_.GetLabel('choose')} elementClass="br-h btr0 bbr0" className="codesDD" flags codes minimal itemsConstructor="text:name,value:code" bind:selectedValue bind:selectedValue2={phoneCode} on:select={() => focusInput(selectedValue)} />
-		<Input {disabled} ID="codeDDIn" type="tel" className="flex-1" {required} onInput={() => handleInput()} componentClass="phDDIn bl-h btl0 bbl0" {size} bind:value={phoneNumber} />
+		<Dropdown
+			{disabled}
+			search
+			items={countries}
+			{size}
+			required
+			placeholder={_.GetLabel('choose')}
+			elementClass="br-h btr0 bbr0"
+			className="codesDD"
+			flags
+			codes
+			minimal
+			itemsConstructor="text:name,value:code"
+			bind:selectedValue
+			bind:selectedValue2={phoneCode}
+			on:select={() => focusInput(selectedValue)} />
+		<Input
+			{disabled}
+			ID="codeDDIn"
+			type="tel"
+			pattern="^[0-9]+$"
+			className="flex-1"
+			{required}
+			onInput={() => handleInput()}
+			componentClass="phDDIn bl-h btl0 bbl0"
+			{size}
+			bind:value={phoneNumber} />
 	</div>
 </div>
 

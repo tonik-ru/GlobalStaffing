@@ -90,6 +90,17 @@
 		if (ref && ref.classList.contains('error')) {
 			hadErrorState = true;
 		}
+
+		if (ref && ref.value) {
+			// preventing multiple spaces in input
+			if (ref.value.includes('  ')) {
+				ref.setAttribute('maxlength', ref.value.length - 1);
+				error = true;
+				errorMessage = 'Multiple spaces are not allowed';
+			} else {
+				ref.setAttribute('maxlength', null);
+			}
+		}
 	});
 	afterUpdate(() => {
 		// if (value && value != ref.value) value = ref.value;
