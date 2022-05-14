@@ -2,7 +2,7 @@
 
 <!--
   BBA Dropdown
-  Developer: Nejc Fleimisch Bezlaj
+  Developer: Nejc Fleimisch Bezlaj, Kawsar Ahmed
   Example of use:
   Case 1:
   <Dropdown id="appType" name="toType" label="To Account Type" bind:selectedValue={toType} items={[
@@ -469,6 +469,7 @@
 
 		document.addEventListener('click', documentClick, true);
 		document.addEventListener('keydown', documentKeydown, true);
+		document.addEventListener('mousedown', scrollBarClick, true);
 
 		firstOpen = true;
 		if (body) {
@@ -487,15 +488,26 @@
 		if (firstOpen) {
 			document.removeEventListener('click', documentClick, true);
 			document.removeEventListener('keydown', documentKeydown, true);
+			document.removeEventListener('mousedown', scrollBarClick, true);
 		}
 	}
+
+	let scrollBarClicked = false;
+	const scrollBarClick = (event) => {
+		if (event.target.classList.contains('scrollbar-thumb')) {
+			scrollBarClicked = true;
+		}
+	};
+
 	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event) => {
 		try {
 			if (
 				event.target &&
 				ref &&
-				((ref != event.target && !event.target.closest('#' + id)) || (event.target.classList.contains('gs_cm_item') && !keepOpen) || (event.target.closest('.gs_cm_item') && !keepOpen))
+				((!scrollBarClicked && ref != event.target && !event.target.closest('#' + id)) ||
+					(event.target.classList.contains('gs_cm_item') && !keepOpen) ||
+					(event.target.closest('.gs_cm_item') && !keepOpen))
 			) {
 				setTimeout(() => {
 					open = false;
@@ -504,6 +516,8 @@
 					errorHandler();
 				}, 50);
 			}
+			// always set to false on any click
+			scrollBarClicked = false;
 		} catch (ex) {
 			console.log(ex);
 		}
