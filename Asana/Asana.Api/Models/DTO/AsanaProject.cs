@@ -13,7 +13,7 @@ namespace Asana.Api.Models.DTO
         public object current_status { get; set; }
         public object current_status_update { get; set; }
         public object[] custom_fields { get; set; }
-        public object[] custom_field_settings { get; set; }
+        public IEnumerable<AsanaCustomFieldSetting> custom_field_settings { get; set; }
         public string default_view { get; set; }
         public DateTime? due_on { get; set; }
         public DateTime? due_date { get; set; }

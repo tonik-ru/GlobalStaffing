@@ -47,7 +47,7 @@ namespace Asana.Api
         /// Results are sorted by user ID.
         /// </summary>
         /// <returns></returns>
-        public string GetUsers()
+        public AsanaResponse<IEnumerable<AsanaBase>> GetUsers()
         {
             return GetUsersAsync().GetAwaiter().GetResult();
         }
@@ -81,7 +81,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
         /// <returns></returns>
-        public string GetUsersInWorkspaceOrOrganization(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetUsersInWorkspaceOrOrganization(string gid)
         {
             return GetUsersInWorkspaceOrOrganizationAsync(gid).GetAwaiter().GetResult();
         }
@@ -95,7 +95,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the user task list.</param>
         /// <returns></returns>
-        public string GetUserTaskList(string gid)
+        public AsanaResponse<AsanaUserTaskList> GetUserTaskList(string gid)
         {
             return GetUserTaskListAsync(gid).GetAwaiter().GetResult();
         }
@@ -106,7 +106,7 @@ namespace Asana.Api
         /// <param name="user">A string identifying a user. This can either be the string "me", an email, or the gid of a user.</param>
         /// <param name="workspace">The workspace in which to get the user task list.</param>
         /// <returns></returns>
-        public string GetUserTaskList(string user, string workspace)
+        public AsanaResponse<AsanaUserTaskList> GetUserTaskList(string user, string workspace)
         {
             return GetUserTaskListAsync(user, workspace).GetAwaiter().GetResult();
         }
@@ -162,10 +162,11 @@ namespace Asana.Api
         /// Returns the compact records for all teams to which the given user is assigned.
         /// </summary>
         /// <param name="gid">A string identifying a user. This can either be the string "me", an email, or the gid of a user.</param>
+        /// <param name="organization">The workspace or organization to filter teams on.</param>
         /// <returns></returns>
-        public string GetTeamsForUser(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetTeamsForUser(string gid, string organization)
         {
-            return GetTeamsForUserAsync(gid).GetAwaiter().GetResult();
+            return GetTeamsForUserAsync(gid, organization).GetAwaiter().GetResult();
         }
 
         #endregion
@@ -178,7 +179,7 @@ namespace Asana.Api
         /// Note: This endpoint may timeout for large domains. Try filtering by team!
         /// </summary>
         /// <returns></returns>
-        public string GetProjects()
+        public AsanaResponse<IEnumerable<AsanaBase>> GetProjects()
         {
             return GetProjectsAsync().GetAwaiter().GetResult();
         }
@@ -200,7 +201,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
         /// <returns></returns>
-        public string GetProjectsInWorkspace(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetProjectsInWorkspace(string gid)
         {
             return GetProjectsInWorkspaceAsync(gid).GetAwaiter().GetResult();
         }
@@ -215,12 +216,42 @@ namespace Asana.Api
             return GetTeamProjectsAsync(gid).GetAwaiter().GetResult();
         }
 
+        #endregion
+
+        #region Custom Fields
+
+        /// <summary>
+        /// Since custom fields can be defined for one of a number of types, and these types have different data and behaviors,
+        /// there are fields that are relevant to a particular type. For instance, as noted above,
+        /// enum_options is only relevant for the enum type and defines the set of choices that the enum could represent.
+        /// </summary>
+        /// <param name="gid">Globally unique identifier for the custom field.</param>
+        /// <returns></returns>
+        public AsanaResponse<AsanaCustomField> GetCustomField(string gid)
+        {
+            return GetCustomFieldAsync(gid).GetAwaiter().GetResult();
+        }
+
+        #endregion
+
+        #region Custom Field Settings
+
+        /// <summary>
+        /// Returns a list of all of the custom fields settings on a project, in compact form.
+        /// Note that, as in all queries to collections which return compact representation,
+        /// opt_fields can be used to include more data than is returned in the compact representation.
+        /// See the getting started guide on input/output options for more information.
+        /// </summary>
+        /// <param name="gid">Globally unique identifier for the project.</param>
+        /// <returns></returns>
         public AsanaResponse<IEnumerable<AsanaCustomFieldSetting>> GetProjectCustomFieldSetting(string gid)
         {
             return GetProjectCustomFieldSettingAsync(gid).GetAwaiter().GetResult();
         }
-        
+
         #endregion
+
+
 
         #region Status Updates
 
@@ -299,11 +330,21 @@ namespace Asana.Api
         }
 
         /// <summary>
+        /// Returns the compact representations of all of the dependencies of a task.
+        /// </summary>
+        /// <param name="gid">The task to operate on.</param>
+        /// <returns></returns>
+        public AsanaResponse<IEnumerable<AsanaBase>> GetDependenciesFromTask(string gid)
+        {
+            return GetDependenciesFromTaskAsync(gid).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
         /// Returns the compact representations of all of the dependents of a task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
         /// <returns></returns>
-        public string GetDependentsFromTask(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetDependentsFromTask(string gid)
         {
             return GetDependentsFromTaskAsync(gid).GetAwaiter().GetResult();
         }
@@ -313,7 +354,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">The globally unique identifier for the section.</param>
         /// <returns></returns>
-        public string GetTasksFromSection(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetTasksFromSection(string gid)
         {
             return GetTasksFromSectionAsync(gid).GetAwaiter().GetResult();
         }
@@ -412,7 +453,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the story.</param>
         /// <returns></returns>
-        public string GetStory(string gid)
+        public AsanaResponse<AsanaStoryDetail> GetStory(string gid)
         {
             return GetStoryAsync(gid).GetAwaiter().GetResult();
         }
@@ -422,7 +463,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
         /// <returns></returns>
-        public string GetStoriesFromTask(string gid)
+        public AsanaResponse<IEnumerable<AsanaStory>> GetStoriesFromTask(string gid)
         {
             return GetStoriesFromTaskAsync(gid).GetAwaiter().GetResult();
         }
@@ -436,7 +477,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the attachment.</param>
         /// <returns></returns>
-        public string GetAttachment(string gid)
+        public AsanaResponse<AsanaAttachment> GetAttachment(string gid)
         {
             return GetAttachmentAsync(gid).GetAwaiter().GetResult();
         }
@@ -446,7 +487,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
         /// <returns></returns>
-        public string GetAttachmentsForTask(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetAttachmentsForTask(string gid)
         {
             return GetAttachmentsForTaskAsync(gid).GetAwaiter().GetResult();
         }
@@ -460,7 +501,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">The workspace to query for webhooks in.</param>
         /// <returns></returns>
-        public string GetWebhooksForWorkspace(string gid)
+        public AsanaResponse<IEnumerable<AsanaWebhook>> GetWebhooksForWorkspace(string gid)
         {
             return GetWebhooksForWorkspaceAsync(gid).GetAwaiter().GetResult();
         }
@@ -470,7 +511,7 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the webhook.</param>
         /// <returns></returns>
-        public string GetWebhook(string gid)
+        public AsanaResponse<AsanaWebhookDetail> GetWebhook(string gid)
         {
             return GetWebhookAsync(gid).GetAwaiter().GetResult();
         }
@@ -510,13 +551,13 @@ namespace Asana.Api
         /// Results are sorted by user ID.
         /// </summary>
         /// <returns></returns>
-        public async Task<string> GetUsersAsync()
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetUsersAsync()
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest("/users", httpRequestMessage).ConfigureAwait(false);
-            var requestEmailCode = ContentToString(response.Content);
-            return requestEmailCode;
+            var users = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
+            return users;
         }
 
         /// <summary>
@@ -556,13 +597,13 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
         /// <returns></returns>
-        public async Task<string> GetUsersInWorkspaceOrOrganizationAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetUsersInWorkspaceOrOrganizationAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/workspaces/{gid}/users", httpRequestMessage).ConfigureAwait(false);
-            var usersInWorkspaceOrOrganization = ContentToString(response.Content);
-            return usersInWorkspaceOrOrganization;
+            var users = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
+            return users;
         }
 
         #endregion
@@ -574,12 +615,12 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the user task list.</param>
         /// <returns></returns>
-        public async Task<string> GetUserTaskListAsync(string gid)
+        public async Task<AsanaResponse<AsanaUserTaskList>> GetUserTaskListAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/user_task_lists/{gid}", httpRequestMessage).ConfigureAwait(false);
-            var userTaskList = ContentToString(response.Content);
+            var userTaskList = JsonConvert.DeserializeObject<AsanaResponse<AsanaUserTaskList>>(ContentToString(response.Content));
             return userTaskList;
         }
 
@@ -589,12 +630,12 @@ namespace Asana.Api
         /// <param name="user">A string identifying a user. This can either be the string "me", an email, or the gid of a user.</param>
         /// <param name="workspace">The workspace in which to get the user task list.</param>
         /// <returns></returns>
-        public async Task<string> GetUserTaskListAsync(string user, string workspace)
+        public async Task<AsanaResponse<AsanaUserTaskList>> GetUserTaskListAsync(string user, string workspace)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/users/{user}/user_task_list?workspace={workspace}", httpRequestMessage).ConfigureAwait(false);
-            var userTaskList = ContentToString(response.Content);
+            var userTaskList = JsonConvert.DeserializeObject<AsanaResponse<AsanaUserTaskList>>(ContentToString(response.Content));
             return userTaskList;
         }
 
@@ -673,15 +714,15 @@ namespace Asana.Api
         /// Returns the compact records for all teams to which the given user is assigned.
         /// </summary>
         /// <param name="gid">A string identifying a user. This can either be the string "me", an email, or the gid of a user.</param>
+        /// <param name="organization">The workspace or organization to filter teams on.</param>
         /// <returns></returns>
-        public async Task<string> GetTeamsForUserAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTeamsForUserAsync(string gid, string organization)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
-            var response = await SendRequest($"/users/{gid}/teams", httpRequestMessage)
+            var response = await SendRequest($"/users/{gid}/teams?organization={organization}", httpRequestMessage)
                 .ConfigureAwait(false);
-
-            string teams = ContentToString(response.Content);
+            var teams = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return teams;
         }
 
@@ -695,14 +736,13 @@ namespace Asana.Api
         /// Note: This endpoint may timeout for large domains. Try filtering by team!
         /// </summary>
         /// <returns></returns>
-        public async Task<string> GetProjectsAsync()
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetProjectsAsync()
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest("/projects", httpRequestMessage)
                 .ConfigureAwait(false);
-
-            string projects = ContentToString(response.Content);
+            var projects = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return projects;
         }
 
@@ -722,17 +762,6 @@ namespace Asana.Api
             return project;
         }
 
-        public async Task<AsanaResponse<IEnumerable<AsanaCustomFieldSetting>>> GetProjectCustomFieldSettingAsync(string gid)
-        {
-            var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
-
-            var response = await SendRequest($"/projects/{gid}/custom_field_settings", httpRequestMessage)
-                .ConfigureAwait(false);
-
-            var fields = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaCustomFieldSetting>>>(ContentToString(response.Content));
-            return fields;
-
-        }
         /// <summary>
         /// Returns the compact project records for all projects in the workspace.
         /// Note: This endpoint may timeout for large domains.
@@ -740,14 +769,12 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
         /// <returns></returns>
-        public async Task<string> GetProjectsInWorkspaceAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetProjectsInWorkspaceAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
-            var response = await SendRequest($"/workspaces/{gid}/projects", httpRequestMessage)
-                .ConfigureAwait(false);
-
-            var projects = ContentToString(response.Content);
+            var response = await SendRequest($"/workspaces/{gid}/projects", httpRequestMessage).ConfigureAwait(false);
+            var projects = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return projects;
         }
 
@@ -760,11 +787,51 @@ namespace Asana.Api
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
-            var response = await SendRequest($"/teams/{gid}/projects", httpRequestMessage)
-                .ConfigureAwait(false);
-
+            var response = await SendRequest($"/teams/{gid}/projects", httpRequestMessage).ConfigureAwait(false);
             var projects = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return projects;
+        }
+
+        #endregion
+
+        #region Custom Fields
+
+        /// <summary>
+        /// Since custom fields can be defined for one of a number of types, and these types have different data and behaviors,
+        /// there are fields that are relevant to a particular type. For instance, as noted above,
+        /// enum_options is only relevant for the enum type and defines the set of choices that the enum could represent.
+        /// </summary>
+        /// <param name="gid">Globally unique identifier for the custom field.</param>
+        /// <returns></returns>
+        public async Task<AsanaResponse<AsanaCustomField>> GetCustomFieldAsync(string gid)
+        {
+            var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+
+            var response = await SendRequest($"/custom_fields/{gid}", httpRequestMessage).ConfigureAwait(false);
+            var fields = JsonConvert.DeserializeObject<AsanaResponse<AsanaCustomField>>(ContentToString(response.Content));
+            return fields;
+        }
+
+        #endregion
+
+
+        #region Custom Field Settings
+
+        /// <summary>
+        /// Returns a list of all of the custom fields settings on a project, in compact form.
+        /// Note that, as in all queries to collections which return compact representation,
+        /// opt_fields can be used to include more data than is returned in the compact representation.
+        /// See the getting started guide on input/output options for more information.
+        /// </summary>
+        /// <param name="gid">Globally unique identifier for the project.</param>
+        /// <returns></returns>
+        public async Task<AsanaResponse<IEnumerable<AsanaCustomFieldSetting>>> GetProjectCustomFieldSettingAsync(string gid)
+        {
+            var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+
+            var response = await SendRequest($"/projects/{gid}/custom_field_settings", httpRequestMessage).ConfigureAwait(false);
+            var fields = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaCustomFieldSetting>>>(ContentToString(response.Content));
+            return fields;
         }
 
         #endregion
@@ -780,9 +847,7 @@ namespace Asana.Api
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
-            var response = await SendRequest($"/status_updates/{gid}", httpRequestMessage)
-                .ConfigureAwait(false);
-
+            var response = await SendRequest($"/status_updates/{gid}", httpRequestMessage).ConfigureAwait(false);
             string statusUpdates = ContentToString(response.Content);
             return statusUpdates;
         }
@@ -796,9 +861,7 @@ namespace Asana.Api
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
-            var response = await SendRequest($"/status_updates?parent={gid}", httpRequestMessage)
-                .ConfigureAwait(false);
-
+            var response = await SendRequest($"/status_updates?parent={gid}", httpRequestMessage).ConfigureAwait(false);
             string statusUpdates = ContentToString(response.Content);
             return statusUpdates;
         }
@@ -890,18 +953,34 @@ namespace Asana.Api
         }
 
         /// <summary>
+        /// Returns the compact representations of all of the dependencies of a task.
+        /// </summary>
+        /// <param name="gid">The task to operate on.</param>
+        /// <returns></returns>
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetDependenciesFromTaskAsync(string gid)
+        {
+            var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+
+            var response = await SendRequest($"/tasks/{gid}/dependencies", httpRequestMessage)
+                .ConfigureAwait(false);
+
+            var dependencies = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
+            return dependencies;
+        }
+
+        /// <summary>
         /// Returns the compact representations of all of the dependents of a task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
         /// <returns></returns>
-        public async Task<string> GetDependentsFromTaskAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetDependentsFromTaskAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/tasks/{gid}/dependents", httpRequestMessage)
                 .ConfigureAwait(false);
 
-            string dependents = ContentToString(response.Content);
+            var dependents = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return dependents;
         }
 
@@ -910,14 +989,14 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">The globally unique identifier for the section.</param>
         /// <returns></returns>
-        public async Task<string> GetTasksFromSectionAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTasksFromSectionAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/sections/{gid}/tasks", httpRequestMessage)
                 .ConfigureAwait(false);
 
-            string tasks = ContentToString(response.Content);
+            var tasks = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return tasks;
         }
 
@@ -1085,14 +1164,14 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the story.</param>
         /// <returns></returns>
-        public async Task<string> GetStoryAsync(string gid)
+        public async Task<AsanaResponse<AsanaStoryDetail>> GetStoryAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/stories/{gid}", httpRequestMessage)
                 .ConfigureAwait(false);
 
-            string story = ContentToString(response.Content);
+            var story = JsonConvert.DeserializeObject<AsanaResponse<AsanaStoryDetail>>(ContentToString(response.Content));
             return story;
         }
 
@@ -1101,14 +1180,14 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
         /// <returns></returns>
-        public async Task<string> GetStoriesFromTaskAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaStory>>> GetStoriesFromTaskAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/tasks/{gid}/stories", httpRequestMessage)
                 .ConfigureAwait(false);
 
-            string stories = ContentToString(response.Content);
+            var stories = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaStory>>>(ContentToString(response.Content));
             return stories;
         }
 
@@ -1121,14 +1200,14 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the attachment.</param>
         /// <returns></returns>
-        public async Task<string> GetAttachmentAsync(string gid)
+        public async Task<AsanaResponse<AsanaAttachment>> GetAttachmentAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/attachments/{gid}", httpRequestMessage)
                 .ConfigureAwait(false);
 
-            string attachment = ContentToString(response.Content);
+            var attachment = JsonConvert.DeserializeObject<AsanaResponse<AsanaAttachment>>(ContentToString(response.Content));
             return attachment;
         }
 
@@ -1137,14 +1216,14 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
         /// <returns></returns>
-        public async Task<string> GetAttachmentsForTaskAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetAttachmentsForTaskAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/tasks/{gid}/attachments", httpRequestMessage)
                 .ConfigureAwait(false);
 
-            string attachments = ContentToString(response.Content);
+            var attachments = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return attachments;
         }
 
@@ -1157,14 +1236,14 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">The workspace to query for webhooks in.</param>
         /// <returns></returns>
-        public async Task<string> GetWebhooksForWorkspaceAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaWebhook>>> GetWebhooksForWorkspaceAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/webhooks?workspace={gid}", httpRequestMessage)
                 .ConfigureAwait(false);
 
-            string webhooks = ContentToString(response.Content);
+            var webhooks = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaWebhook>>>(ContentToString(response.Content));
             return webhooks;
         }
 
@@ -1173,14 +1252,14 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">Globally unique identifier for the webhook.</param>
         /// <returns></returns>
-        public async Task<string> GetWebhookAsync(string gid)
+        public async Task<AsanaResponse<AsanaWebhookDetail>> GetWebhookAsync(string gid)
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
             var response = await SendRequest($"/webhooks/{gid}", httpRequestMessage)
                 .ConfigureAwait(false);
 
-            string webhook = ContentToString(response.Content);
+            var webhook = JsonConvert.DeserializeObject<AsanaResponse<AsanaWebhookDetail>>(ContentToString(response.Content));
             return webhook;
         }
 
@@ -1200,6 +1279,18 @@ namespace Asana.Api
                 .ConfigureAwait(false);
 
             string webhook = ContentToString(response.Content);
+            return webhook;
+        }
+
+
+        public async Task<AsanaResponse<AsanaBase>> DeleteWebhookAsync(string gid)
+        {
+            var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Delete };
+
+            var response = await SendRequest($"/webhooks/{gid}", httpRequestMessage)
+                .ConfigureAwait(false);
+
+            var webhook = JsonConvert.DeserializeObject<AsanaResponse<AsanaBase>>(ContentToString(response.Content));
             return webhook;
         }
 

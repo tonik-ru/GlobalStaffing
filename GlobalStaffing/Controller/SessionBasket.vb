@@ -3978,7 +3978,7 @@ Public Class SessionBasket
                                                                             .ID = x.custom_field.gid,
                                                                             .Name = x.custom_field.name,
                                                                             .Type = x.custom_field.resource_type,
-                                                                            .Required = x.custom_field.is_important,
+                                                                            .Required = x.is_important,
                                                                             .Choices = x.custom_field.enum_options.Where(Function(z) z.enabled).
                                                                                 Select(Function(z)
                                                                                            Return New AsanaTeam.CustomFieldChoice With {
