@@ -1,5 +1,7 @@
-﻿Imports System.Net
+﻿Imports System.Data.SqlClient
+Imports System.Net
 Imports System.Net.Http
+Imports Asana.Api.Models.DTO
 Imports Soss.Client
 
 Public Class restTickets
@@ -216,13 +218,60 @@ Public Class restTickets
 
 
     Public Shared Function GetAsanaProjectData(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim output = SessionBasket.AsanaProjectData.Select(Function(x) New AsanaTeamView(x)).ToList
+        Dim output = SessionBasket.AsanaProjectData.Select(Function(x) New asanaTeamView(x)).ToList
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
     Public Shared Function SaveAsanaTask(Request As HttpRequestMessage, req As SaveAsanaTaskInput)
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim ActiveUser = SessionBasket.CurrentVisitor.User
+        Dim output As New SaveAsanaTaskResult With {.tasks = New List(Of SaveAsanaTaskResult.task)}
 
+        Dim asana = New Asana.Api.AsanaApiClient("1/1202280228011780:cbfd734f9ba5d2e5a8ec8429b992328f")
+        Dim fields = New Dictionary(Of String, String)
+        If req.fields?.Count > 0 Then
+            For Each f In req.fields
+                fields.Add(f.ID, f.Value)
+            Next
+        End If
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, req.assetIDs, Nothing, GetNFTAssetInput.eLock.None)
+        For Each id In req.assetIDs
+            Dim A = DS.Tables("details").Select("assetID=" & id).Select(Function(x) New AccountNFTAsset(x)).FirstOrDefault
+
+            Dim body = $"S/N: {A.serialNumber}{vbCrLf}Worker{A.internalName}{vbCrLf}Address{A.address}{If(req.description <> "", vbCrLf & req.description, "")}"
+
+            Dim task = asana.CreateTask(New AsanaRequest(Of PushAsanaTask) With {.data = New PushAsanaTask() With {
+                                                                    .approval_status = "pending",
+                                                                    .assignee = req.userID,
+                                                                    .name = req.title,
+                                                                    .notes = body,
+                                                                    .custom_fields = fields,
+                                                                    .due_at = #6/1/2022#.ToUniversalTime,
+                                                                    .projects = New String() {req.projectID}
+                        }})
+
+
+            Dim params As List(Of SqlParameter)
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@assetID", A.id))
+            params.Add(New SqlParameter("@departmentID", req.departmentID))
+            params.Add(New SqlParameter("@projectID", req.projectID))
+            params.Add(New SqlParameter("@taskID", task.Data.gid))
+            params.Add(New SqlParameter("@createBy", ActiveUser.ID))
+            params.Add(New SqlParameter("@url", task.Data.permalink_url))
+            Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetTask", params.ToArray)
+
+            output.tasks.Add(New SaveAsanaTaskResult.task With {.id = task.Data.gid, .url = task.Data.permalink_url})
+        Next
+
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
     End Function
 
 
