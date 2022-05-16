@@ -325,6 +325,19 @@ export class Miners {
 	};
 
     lockAssetBulk = async () => {
+        const _MinersInterface = get(MinersInterface);
+        const _accountInformation = get(accountInformation);
+        let selectedAssets = await this.getBulkAssets();
+        let locking = selectedAssets[0].lock.LockBy ? false : true;
+        for (let asset of selectedAssets) {
+                asset.lock.LockBy = { ID: 0 };
+                asset.lock.LockBy.ID = locking ? _accountInformation.uid : 0;
+                asset.lock.status = 3;
+            }
+        const response = await fetch.POSTJSON('saveNFTAsset', { assets: selectedAssets });
+		if (response.ok) {
+			await this.loadAssets(true);
+		}
     }
 
 	getOwners = (nfts, assets, assetIndex) => {
