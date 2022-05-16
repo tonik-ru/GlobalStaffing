@@ -1,0 +1,8 @@
+﻿Public Class SaveAsanaTaskInput
+    Public Property departmentID As String
+    Public Property projectID As String
+    Public Property userID As String
+    Public Property dueDate As DateTime
+    Public Property description As String
+    Public Property fields As List(Of LookupItem)
+End Class

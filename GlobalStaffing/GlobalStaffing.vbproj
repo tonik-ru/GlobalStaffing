@@ -538,6 +538,8 @@
     <Compile Include="Controller\Objects\Dto\NFTHarvestData.vb" />
     <Compile Include="Controller\Objects\Dto\RunReportInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveAccountingInvoiceToAccountIDInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveAsanaTaskInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveAsanaTaskResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveEmailSecurityCodeResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetBulkInput.vb" />

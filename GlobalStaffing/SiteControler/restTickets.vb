@@ -221,6 +221,9 @@ Public Class restTickets
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+    Public Shared Function SaveAsanaTask(Request As HttpRequestMessage, req As SaveAsanaTaskInput)
+
+    End Function
 
 
 

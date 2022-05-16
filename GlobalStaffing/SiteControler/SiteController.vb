@@ -1546,6 +1546,13 @@ Public Class SiteController
     Public Function getAsanaProjectData() As HttpResponseMessage
         Return restTickets.GetAsanaProjectData(Request)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveAsanaTask(<FromBody> req As SaveAsanaTaskInput) As HttpResponseMessage
+        Return restTickets.SaveAsanaTask(Request, req)
+    End Function
+
+
 
 #End Region
 End Class
