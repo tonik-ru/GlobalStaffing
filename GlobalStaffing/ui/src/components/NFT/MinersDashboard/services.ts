@@ -538,6 +538,7 @@ export class Miners {
         }
         
         let passObj = { ..._MinersInterface.asana.apiParameters, fields }
-        console.log(passObj);
+
+        const response = await fetch.POSTJSON('saveAsanaTask', passObj);
     }
 }
