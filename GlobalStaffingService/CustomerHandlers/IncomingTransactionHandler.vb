@@ -95,6 +95,7 @@ Public Class IncomingTransactionHandler
 
         If AddressList.Count = 0 Then Return 0
         Dim ethReplAddr As String = Nothing
+        Dim ethReplAddr2 As String = Nothing
         Dim refAddr As String = Nothing
         If startBlock < 2 Then
             startBlock = Await GlobalStaffingCrypto.Crypto.GetBlockByDate(sameBlockchainCoins(0), StartDate.ToUniversalTime).ConfigureAwait(False)
@@ -152,6 +153,9 @@ Public Class IncomingTransactionHandler
                     If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey)) Then
                         ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                     End If
+                    If ethReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.IntermediateReplenishment.PrivateKey)) Then
+                        ethReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.IntermediateReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+                    End If
                     If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(RefundWalletPrivateKey)) Then
                         refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
                     End If
@@ -164,7 +168,7 @@ Public Class IncomingTransactionHandler
                         Continue For
                     End If
 
-                    If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
+                    If (T.From.ToLower = ethReplAddr OrElse T.From.ToLower = ethReplAddr2) AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
                     Dim taskID As Integer = 0
 
