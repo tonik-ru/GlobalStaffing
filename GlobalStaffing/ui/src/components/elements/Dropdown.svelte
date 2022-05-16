@@ -744,6 +744,7 @@
 			<span
 				class="{elementClass} d-flex flex-row align-items-center"
 				class:t-i={placeholder != ''}
+				class:text-muted={placeholder != ''}
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click|self={({ target }) => {
 					ddClickOpen(target);

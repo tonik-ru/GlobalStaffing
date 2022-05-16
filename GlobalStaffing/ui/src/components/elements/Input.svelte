@@ -476,6 +476,7 @@
 		on:blur={errorOnBlur || undefined}
 		class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
 		class:error
+		class:t-i={placeholder && !value}
 		bind:this={ref}
 		bind:value
 		on:input={format != '' && ref != null ? formatFix : undefined}
