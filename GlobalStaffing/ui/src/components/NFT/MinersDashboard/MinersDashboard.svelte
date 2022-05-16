@@ -280,6 +280,7 @@
 			</div>
 		{/if}
 
+		<span class="fs80 t-6 align-self-center mb-1">Found: {$Assets.length}</span>
 		<span class="fs80 t-6 align-self-center mb-1" class:invisible={!checkedRows}>Selected: {checkedRows}</span>
 
 		<DataGrid
@@ -478,9 +479,11 @@
 			<div class="col-12">
 				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
 			</div>
-			<div class="col-12">
-				<Input label="Internal Name:" bind:value={$MinersInterface.miners.edit.data.internalName} />
-			</div>
+			{#if !$MinersInterface.miners.edit.bulk}
+				<div class="col-12">
+					<Input label="Internal Name:" bind:value={$MinersInterface.miners.edit.data.internalName} />
+				</div>
+			{/if}
 			<div class="col-12">
 				<Input label="Address:" bind:value={$MinersInterface.miners.edit.data.address} />
 			</div>

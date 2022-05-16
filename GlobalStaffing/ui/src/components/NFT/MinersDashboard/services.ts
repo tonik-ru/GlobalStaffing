@@ -3,6 +3,7 @@ import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation } from '../../../services/utilities/stores';
 import { removeItemFromArray } from '../../../services/utilities/general';
+import papaparse from 'papaparse'
 
 import { ModalCreate } from '../../modals/modalHandler';
 
@@ -63,6 +64,16 @@ const MinersMethods = {
 		apiResponse: undefined,
 	},
 };
+
+/*   Invalid = 0
+        Unlock = 1
+        Lock = 2
+        TagsRemoved = 3
+        TagsChanged = 4
+        AssetChange = 5
+        CustomNote = 6
+        */
+
 export const MinersInterface = writable(clone(MinersMethods));
 
 export const AssetsData = writable({});

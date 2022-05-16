@@ -185,6 +185,7 @@
 									<Dropdown
 										label={_.GetLabel('Type')}
 										id="cboType"
+										search
 										items={[
 											{ text: '< any >', value: '' },
 											{ text: 'Incoming', value: '1' },
@@ -205,7 +206,6 @@
 								<div class="fg mb-3">
 									<Input
 										type="date"
-										id="txtFromDate"
 										size="lg"
 										label={_.GetLabel('From')}
 										autocomplete="off"
@@ -218,7 +218,6 @@
 								<div class="fg mb-3">
 									<Input
 										type="date"
-										id="txtToDate"
 										size="lg"
 										label={_.GetLabel('To')}
 										autocomplete="off"
@@ -246,6 +245,7 @@
 									<Dropdown
 										label={_.GetLabel('Vendor')}
 										id="cboProfile"
+										search
 										itemsConstructor="text:name,value:id"
 										items={[{ name: '< any >', id: '' }, ...$TransactionsInterface.data.profiles]}
 										bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
@@ -278,6 +278,7 @@
 									<Dropdown
 										label={_.GetLabel('Invoice')}
 										id="cboInvoice"
+										search
 										items={[
 											{ text: '< any >', value: '' },
 											{ text: 'Attached All', value: '1' },
