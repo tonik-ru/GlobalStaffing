@@ -70,8 +70,9 @@ const MinersMethods = {
         open: false,
         data: [],
         apiParameters: {
+            departmentID: undefined,
             projectID: undefined,
-            user: undefined,
+            userID: undefined,
             dueDate: undefined,
             description: ""
         }, 
@@ -484,6 +485,7 @@ export class Miners {
         if (fields.length) {
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
+                {object: "asana.apiParameters.departmentID", value:data.id},
                 {object: "asana.fields", value: fields},
             ];
             multiUpdateStore.update();
