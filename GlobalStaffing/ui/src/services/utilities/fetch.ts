@@ -4,7 +4,7 @@ import { CUSTOM_DOMAIN, LOCAL_DOMAIN } from './urls';
 import { userLogoff } from '../../components/Login/services';
 import { isProduction } from './general';
 import { ModalCreate } from '../../components/modals/modalHandler';
-import { MW } from './urls'
+import { MW } from './urls';
 
 const storage = new Storage();
 const modal = new ModalCreate();
@@ -145,12 +145,12 @@ class Fetch {
 	// native fetch (regular)
 	public async fetch(actionName = '', config = {}) {
 		return fetch(actionName, config);
-    }
-    
-    // fetch to middleware expressjs server
-    public async MW(actionName = '', config = {}) {
-        actionName = actionName.startsWith("/") ? actionName.substring(1) : actionName
-		actionName = MW + "/" + actionName
+	}
+
+	// fetch to middleware expressjs server
+	public async MW(actionName = '', config = {}) {
+		actionName = actionName.startsWith('/') ? actionName.substring(1) : actionName;
+		actionName = MW + '/' + actionName;
 
 		return fetch(actionName, config);
 	}
