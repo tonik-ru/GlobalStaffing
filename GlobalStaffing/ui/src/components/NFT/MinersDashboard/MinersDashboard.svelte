@@ -584,19 +584,19 @@
 					<div class="d-flex flex-row gap-2 lh-1">
 						<span class="fs90 text-muted">{FormatString.Date(history.createDate)} by {history.createBy} -</span>
 						<span class="fs90">
-							{#if history.id === 0}
+							{#if history.type === 0}
 								Unknown operation
-							{:else if history.id === 1}
+							{:else if history.type === 1}
 								Worker unlocked
-							{:else if history.id === 2}
+							{:else if history.type === 2}
 								Worker locked
-							{:else if history.id === 3}
+							{:else if history.type === 3}
 								Tags removed
-							{:else if history.id === 4}
+							{:else if history.type === 4}
 								Tags changed
-							{:else if history.id === 5}
+							{:else if history.type === 5}
 								Asset changed
-							{:else if history.id === 6}
+							{:else if history.type === 6}
 								Custom note
 							{/if}
 						</span>
