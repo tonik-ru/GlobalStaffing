@@ -35,8 +35,9 @@
 	const dispatch = createEventDispatcher();
 
 	const getElement = (idClass) => {
-		return document.getElementById(idClass) || document.getElementsByClassName(idClass)[0];
-		// need to fix for multiple parent
+		let el = ref.closest('#' + idClass);
+		if (!el) el = ref.closest('.' + idClass);
+		return el;
 	};
 
 	const handleSearch = () => {
@@ -51,7 +52,7 @@
 			isSearching = true;
 			hasResult = [];
 
-			let _element = getElement(element),
+			let _element: HTMLElement = getElement(element),
 				_child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);
 			if (_child.length == 0) _child = _element && _element.querySelectorAll<HTMLElement>(`#${child}`);
 			if (_child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected

@@ -115,7 +115,7 @@
 										label={_.GetLabel('Recipient')}
 										id="choScheduleProfile"
 										itemsConstructor="text:name,value:id"
-										items={[{ name: '< any >', id: '' }, ...$TransactionsInterface.data.profiles]}
+										items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.data.profiles]}
 										bind:selectedValue={$TransactionsInterface.ui.choScheduleProfile} />
 								</div>
 							</div>
@@ -185,10 +185,9 @@
 								<div class="fg mb-3">
 									<Dropdown
 										label={_.GetLabel('Type')}
-										id="cboType"
 										search
 										items={[
-											{ text: '< any >', value: '' },
+											{ text: 'Any', value: '' },
 											{ text: 'Incoming', value: '1' },
 											{ text: 'Non Taxable', value: '7' },
 											{ text: 'Refund', value: '8' },
@@ -248,7 +247,7 @@
 										id="cboProfile"
 										search
 										itemsConstructor="text:name,value:id"
-										items={[{ name: '< any >', id: '' }, ...$TransactionsInterface.data.profiles]}
+										items={[{ name: 'Any', id: '' }, ...$TransactionsInterface.data.profiles]}
 										bind:selectedValue={$TransactionsInterface.ui.cboProfile} />
 								</div>
 							</div>
@@ -258,7 +257,7 @@
 										label={_.GetLabel('Status')}
 										id="cboStatus"
 										items={[
-											{ text: '< any >', value: '' },
+											{ text: 'Any', value: '' },
 											{ text: 'Almost Complete', value: '8' },
 											{ text: 'Cancelled', value: '3' },
 											{ text: 'Cleanup', value: '9' },
@@ -281,7 +280,7 @@
 										id="cboInvoice"
 										search
 										items={[
-											{ text: '< any >', value: '' },
+											{ text: 'Any', value: '' },
 											{ text: 'Attached All', value: '1' },
 											{ text: 'Attached Internal', value: '2' },
 											{ text: 'Attached Public', value: '3' },
