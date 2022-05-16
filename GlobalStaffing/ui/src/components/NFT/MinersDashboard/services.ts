@@ -3,7 +3,7 @@ import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation } from '../../../services/utilities/stores';
 import { removeItemFromArray } from '../../../services/utilities/general';
-import papaparse from 'papaparse'
+import Papa from 'papaparse'
 
 import { ModalCreate } from '../../modals/modalHandler';
 
@@ -62,7 +62,10 @@ const MinersMethods = {
 			lockState: 0, // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
 		},
 		apiResponse: undefined,
-	},
+    },
+    csv: {
+        files: undefined
+    }
 };
 
 /*   Invalid = 0
@@ -394,5 +397,20 @@ export class Miners {
 			{ object: 'miners.history.data', value: asset.history },
 		];
 		multiUpdateStore.update();
-	};
+    };
+    
+    uploadCSV = async () => {
+        setTimeout(async () => {
+            const _MinersInterface = get(MinersInterface);
+            for (let file of _MinersInterface.csv.files) {
+                Papa.parse(file, {
+                    complete: function (results) {
+                        alert("csv processed, see console log")
+                        console.log("CSV:", );
+                    }
+                });
+            }
+
+        }, 0)
+    }
 }

@@ -139,9 +139,18 @@
 </script>
 
 <PageTitle title="Mining Workers">
-	<!-- <svelte:fragment slot="button">
-		<Button text="Edit Tags" size="lg" className="btn-glow btn-w2" onClick={() => (editTags = !editTags)} />
-	</svelte:fragment> -->
+	<svelte:fragment slot="button">
+		<label id="" for="w_csvFile">
+			<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
+			<input
+				id="w_csvFile"
+				type="file"
+				class="dn-i"
+				on:change={() => core.uploadCSV()}
+				bind:files={$MinersInterface.csv.files}
+				accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+		</label>
+	</svelte:fragment>
 </PageTitle>
 
 <div class="container">
