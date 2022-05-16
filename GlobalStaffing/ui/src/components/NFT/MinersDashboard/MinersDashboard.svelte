@@ -601,8 +601,8 @@
 							{/if}
 						</span>
 					</div>
-					{#if i == 2}
-						<span class="fs90 lh-sm">Note: Customer noteadsa dasd asda</span>
+					{#if history.note}
+						<span class="fs90 lh-sm">Note: {history.note}</span>
 					{/if}
 				</div>
 			{/each}
