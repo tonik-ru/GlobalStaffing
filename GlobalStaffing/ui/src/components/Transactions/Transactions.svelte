@@ -23,6 +23,22 @@
 		}
 	});
 
+	const eTransactionType = {
+		'0': 'Unknown',
+		'1': 'Incoming',
+		'2': 'ServiceFee',
+		'3': 'ServiceTax',
+		'4': 'ExchangeFee',
+		'5': 'Vendor',
+		'6': 'VendorAutoPay',
+		'7': 'Reserved_NonTaxable',
+		'8': 'Refund',
+		'9': 'Transfer',
+		'10': 'ServiceReplenish',
+		'11': 'Consolidation',
+		'12': 'ForwardIncoming',
+	};
+
 	const profileTypes = {
 		'1': 'Wallet / Wallet',
 		'2': 'Exchange / Wallet',
@@ -350,9 +366,9 @@
 												<td>{FormatString.Date(item.createDate)}</td>
 												<td>
 													{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
-														{@html `${item.type}<br/>( ${item.toWalletBB.slice(-4)} )`}
+														{@html `${eTransactionType[item.type]}<br/>( ${item.toWalletBB.slice(-4)} )`}
 													{:else}
-														{@html item.type}
+														{@html eTransactionType[item.type]}
 													{/if}
 												</td>
 												<td>{item.invoice}</td>
