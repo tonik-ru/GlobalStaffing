@@ -22,6 +22,7 @@
 	export let ref = null;
 	export let disabled = false;
 	export let required = undefined;
+	export let height = 80;
 	/* End element options */
 
 	if (disabled) required = false;
@@ -55,11 +56,12 @@
 		{placeholder}
 		aria-required={required}
 		aria-disabled={disabled || undefined}
+		style="min-height:{height}px"
 		{...$$restProps} />
 </div>
 
 <style>
-	.bbTextArea textarea {
+	/* .bbTextArea textarea {
 		min-height: 80px;
-	}
+	} */
 </style>

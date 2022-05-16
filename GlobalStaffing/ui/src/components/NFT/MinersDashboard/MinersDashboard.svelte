@@ -619,20 +619,22 @@
 						placeholder="Department"
 						items={asana.projects}
 						itemsConstructor="text:name,value:id"
+						search
 						allowInitialRun
+						className={$MinersInterface.asana.fields && $MinersInterface.asana.fields.length ? 'mb-4' : ''}
 						bind:selectedValue={$MinersInterface.asana.apiParameters.projectID}
 						on:select={() => core.prepareAsanaProject(asana)} />
 					{#if $MinersInterface.asana.apiParameters.projectID !== undefined}
-						<Dropdown required placeholder="Assignee" items={asana.users} itemsConstructor="text:name,value:id" bind:selectedValue={$MinersInterface.asana.apiParameters.user} />
+						<Dropdown required placeholder="Assignee" search items={asana.users} itemsConstructor="text:name,value:id" bind:selectedValue={$MinersInterface.asana.apiParameters.user} />
 						<Input type="date" placeholder="Due date" bind:value={$MinersInterface.asana.apiParameters.dueDate} />
 					{/if}
 
 					{#if $MinersInterface.asana.fields && $MinersInterface.asana.fields.length}
 						{#each $MinersInterface.asana.fields as field}
-							<Dropdown required items={field.choices} placeholder={field.name} itemsConstructor="text:name,value:id" />
+							<Dropdown required search items={field.choices} placeholder={field.name} itemsConstructor="text:name,value:id" />
 						{/each}
 
-						<TextArea placeholder="Description" al bind:value={$MinersInterface.asana.apiParameters.description} />
+						<TextArea placeholder="Description" height={120} bind:value={$MinersInterface.asana.apiParameters.description} />
 					{/if}
 				{/if}
 			{/each}
