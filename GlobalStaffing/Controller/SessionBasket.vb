@@ -660,6 +660,7 @@ Public Class SessionBasket
             DS.Tables(6).TableName = "chart"
             DS.Tables(7).TableName = "filters"
             DS.Tables(8).TableName = "history"
+            DS.Tables(9).TableName = "task"
             DS.Relations.Add(New DataRelation("details", DS.Tables("nft").Columns("id"), DS.Tables("details").Columns("id")))
             DS.Relations.Add(New DataRelation("customers", DS.Tables("nft").Columns("id"), DS.Tables("customer").Columns("nftid")))
             DS.Relations.Add(New DataRelation("vendorFees", DS.Tables("nft").Columns("id"), DS.Tables("vendorFee").Columns("id")))
@@ -667,6 +668,7 @@ Public Class SessionBasket
             DS.Relations.Add(New DataRelation("tags", DS.Tables("details").Columns("assetID"), DS.Tables("tag").Columns("assetID")))
             DS.Relations.Add(New DataRelation("charts", DS.Tables("details").Columns("assetID"), DS.Tables("chart").Columns("id")))
             DS.Relations.Add(New DataRelation("history", DS.Tables("details").Columns("assetID"), DS.Tables("history").Columns("assetID")))
+            DS.Relations.Add(New DataRelation("tasks", DS.Tables("details").Columns("assetID"), DS.Tables("task").Columns("assetID")))
             DS.RemotingFormat = SerializationFormat.Binary
 
             Debug.Print(DB.ConvertToString("spGetNFT", params.ToArray))

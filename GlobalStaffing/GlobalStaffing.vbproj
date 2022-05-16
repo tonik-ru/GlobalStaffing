@@ -480,6 +480,7 @@
     <Compile Include="Controller\Objects\AccountNFTAssetLock.vb" />
     <Compile Include="Controller\Objects\AccountNFTAssetTag.vb" />
     <Compile Include="Controller\Objects\AccountNFTAssetTagCategory.vb" />
+    <Compile Include="Controller\Objects\AccountNFTAssetTask.vb" />
     <Compile Include="Controller\Objects\AccountNFTBasket.vb" />
     <Compile Include="Controller\Objects\AsanaTeam.vb" />
     <Compile Include="Controller\Objects\CoinFeeRate.vb" />

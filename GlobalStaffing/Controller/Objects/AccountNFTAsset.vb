@@ -29,6 +29,7 @@
     Public Property upTimeMinutes As Integer
     Public Property upTime As String
     Public Property history As List(Of AccountNFTAssetHistory) '1-unlock / 2-lock / 3-remove tags / 4-change tags / 5-change asset
+    Public Property tasks As List(Of AccountNFTAssetTask)
 
     Public Property forceSaveTags As Boolean 'write only
     Public Property status As eStatus
@@ -65,6 +66,7 @@
             .upTime = upTime
             .activeStatus = Common.ConvertInteger(R("activeStatus"))
             .history = R.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory() With {.type = z("changeType"), .createDate = z("createDate"), .createBy = z("createBy").ToString, .notes = z("notes").ToString, .status = eStatus.Existing}).ToList
+            .tasks = R.GetChildRows("tasks").Select(Function(z) New AccountNFTAssetTask With {.closeDate = Common.ConvertDate(z("closeDate")), .createBy = z("createBy").ToString, .createDate = z("createDate"), .title = z("title").ToString, .url = z("url").ToString}).ToList
             .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(R("versionStamp"))}
             .status = eStatus.Existing
         End With

@@ -263,6 +263,7 @@ Public Class restTickets
             params.Add(New SqlParameter("@taskID", task.Data.gid))
             params.Add(New SqlParameter("@createBy", ActiveUser.ID))
             params.Add(New SqlParameter("@url", task.Data.permalink_url))
+            params.Add(New SqlParameter("@title", req.title))
             Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetTask", params.ToArray)
 
             output.tasks.Add(New SaveAsanaTaskResult.task With {.id = task.Data.gid, .url = task.Data.permalink_url})
