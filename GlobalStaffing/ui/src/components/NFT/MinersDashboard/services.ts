@@ -403,14 +403,44 @@ export class Miners {
         setTimeout(async () => {
             const _MinersInterface = get(MinersInterface);
             for (let file of _MinersInterface.csv.files) {
-                Papa.parse(file, {
-                    complete: function (results) {
-                        alert("csv processed, see console log")
-                        console.log("CSV:", );
+                await Papa.parse(file, {
+                    delimiter: ";",
+                    complete: async function (results) {
+                        console.log("CSV:",results);
+                        let Columns = results.data[0];
+                        let Rows = results.data.slice(1);
+                        const response = await fetch.POSTJSONSILENT('saveNFTAssetBulk', { Columns, Rows });
+                        
+                        if (response.ok) {
+                            let res = await response.json();
+
+                            if (res && res.errors && res.errors.length) {
+                                modal.modalType = 'error';
+                                modal.modalTitle = 'Error Processing';
+                                modal.modalText = res.errors.map(i=>i.Value).join(", ")
+                                modal.modalOpen = true;
+                                modal.create();
+                            } else {
+                                modal.modalType = 'success';
+                                modal.modalTitle = 'CSV Processed Successfully';
+                                modal.modalOpen = true;
+                                modal.create();
+
+                                let miners = new Miners
+                                miners.loadAssets(true);
+                            }                         
+
+                        }
+                    
+
                     }
                 });
             }
 
         }, 0)
+    }
+
+    viewAsana = async (asset) => {
+
     }
 }

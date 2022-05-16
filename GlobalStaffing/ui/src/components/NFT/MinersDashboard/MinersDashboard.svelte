@@ -414,6 +414,7 @@
 											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 										{/if}
 										<Button icon="log" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
+                                        <Button icon="log" size="sm" kind="default" data-tip="Asana Tasks" onClick={() => core.viewAsana(item)} />
 									</div>
 									<div class="d-flex flex-row gap-5 fs90 mb-2">
 										{#if item.lock.LockBy}
