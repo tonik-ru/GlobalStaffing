@@ -70,10 +70,12 @@ const MinersMethods = {
         open: false,
         data: [],
         apiParameters: {
+            assetIDs: [],
             departmentID: undefined,
             projectID: undefined,
             userID: undefined,
             dueDate: undefined,
+            title: "",
             description: ""
         }, 
         fields: []
@@ -185,6 +187,14 @@ export class Miners {
 
     editMinerTagsBulk = async () => { }
 
+    getBulkAssets = async () => {
+        const _Assets = get(Assets);
+        const _MinersInterface = get(MinersInterface);
+        let selectedAssets = _MinersInterface.ui.checkedRows.filter(a => a.checked === true);
+        let selectedAssetsIDs = Array.from(selectedAssets, i => i.id);
+        return selectedAssets = _Assets.filter(i => selectedAssetsIDs.includes(i.id));
+    }
+
 	saveMiner = async (bulk = false) => {
 		const _MinersInterface = get(MinersInterface);
 
@@ -202,11 +212,8 @@ export class Miners {
                 }
             }
         } else {
-            const _Assets = get(Assets);
-            let selectedAssets = _MinersInterface.ui.checkedRows.filter(a => a.checked === true);
-            let selectedAssetsIDs = Array.from(selectedAssets, i => i.id);
-            selectedAssets = _Assets.filter(i => selectedAssetsIDs.includes(i.id));
-            
+            let selectedAssets = await this.getBulkAssets();
+
             let newAssetsData = []
             for (let asset of selectedAssets) {
                 newAssetsData.push({ ...asset,  ..._MinersInterface.miners.edit.data, status: 3 })
@@ -426,15 +433,18 @@ export class Miners {
                         if (response.ok) {
                             let res = await response.json();
 
+                            res.matchNotFound = res.matchNotFound.filter(i => i != "");
+
                             if (res && res.errors && res.errors.length) {
                                 modal.modalType = 'error';
                                 modal.modalTitle = 'Error Processing';
-                                modal.modalText = res.errors.map(i=>i.Value).join(", ")
+                                modal.modalText = res.errors.map(i => i.Value).join(", ");
                                 modal.modalOpen = true;
                                 modal.create();
                             } else {
                                 modal.modalType = 'success';
                                 modal.modalTitle = 'CSV Processed Successfully';
+                                modal.modalText = res.matchNotFound ? "The following serial numbers were not found or updated: "+ res.matchNotFound.join(", ") : undefined;
                                 modal.modalOpen = true;
                                 modal.create();
 
@@ -452,7 +462,7 @@ export class Miners {
         }, 0)
     }
 
-    viewAsana = async (asset) => {
+    viewAsana = async (asset?) => {
         const _MinersInterface = get(MinersInterface);
         const response = await fetch.POSTJSON('getAsanaProjectData', {});
         if (response.ok) {
@@ -467,6 +477,15 @@ export class Miners {
                 
             }
             
+            if (asset != undefined) {
+                _MinersInterface.asana.apiParameters.assetIDs = [asset.id];
+            } else {
+                let selectedAssets:Array<object> = await this.getBulkAssets();
+                if (selectedAssets.length) {
+                    _MinersInterface.asana.apiParameters.assetIDs = selectedAssets.map(i => i["id"]);
+                }
+            }
+
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
                 {object: "asana.open", value: true},
@@ -491,5 +510,21 @@ export class Miners {
             multiUpdateStore.update();
         }
 
+        // when saving send assetIDs
+
+    }
+
+    assignAsana = async (ids?:Array<number>) => {
+        const _MinersInterface = get(MinersInterface);
+        let fields = [];
+        for (let field of _MinersInterface.asana.fields) {
+            fields.push({ id: field.id, value: field["_selectedValue"] });
+        }
+        if (ids && ids.length) {
+            _MinersInterface.asana.apiParameters.assetIDs = ids;
+        }
+        
+        let passObj = { ..._MinersInterface.asana.apiParameters, fields }
+        console.log(passObj);
     }
 }

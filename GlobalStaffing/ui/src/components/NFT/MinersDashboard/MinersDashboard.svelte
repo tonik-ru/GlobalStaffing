@@ -173,6 +173,7 @@
 						<Button icon="lock" size="md" data-tip="Lock" kind="default" onClick={() => core.lockAssetBulk()} />
 						<Button icon="edit-full" size="md" kind="default" data-tip="Edit" onClick={() => core.editMinerBulk()} />
 						<Button icon="tag" size="md" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTagsBulk()} />
+						<Button icon="asana" size="md" kind="default" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
 					</div>
 				{/if}
 
@@ -416,7 +417,7 @@
 											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 										{/if}
 										<Button icon="log" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
-										<Button icon="asana" size="sm" kind="default" data-tip="Asana Tasks" onClick={() => core.viewAsana(item)} />
+										<Button icon="asana" size="sm" kind="default" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
 									</div>
 									<div class="d-flex flex-row gap-5 fs90 mb-2">
 										{#if item.lock.LockBy}
@@ -610,7 +611,7 @@
 {/if}
 
 {#if $MinersInterface.asana.open && $MinersInterface.asana.data && $MinersInterface.asana.data.length}
-	<Modal bind:open={$MinersInterface.asana.open} title="Asana Tasks" kind="crystal" actionText="Assign Task" width={600} icon="asana" iconSize={30}>
+	<Modal bind:open={$MinersInterface.asana.open} title="Asana Tasks" kind="crystal" actionText="Assign Task" width={600} icon="asana" validate on:submit={() => core.assignAsana()} iconSize={30}>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			{#each $MinersInterface.asana.data as asana}
 				{#if asana.projects.length}
@@ -626,14 +627,21 @@
 						on:select={() => core.prepareAsanaProject(asana)} />
 					{#if $MinersInterface.asana.apiParameters.projectID !== undefined}
 						<Dropdown required placeholder="Assignee" search items={asana.users} itemsConstructor="text:name,value:id" bind:selectedValue={$MinersInterface.asana.apiParameters.userID} />
-						<Input type="date" placeholder="Due date" bind:value={$MinersInterface.asana.apiParameters.dueDate} />
+						<Input type="date" required placeholder="Due date" bind:value={$MinersInterface.asana.apiParameters.dueDate} />
 					{/if}
 
 					{#if $MinersInterface.asana.fields && $MinersInterface.asana.fields.length}
 						{#each $MinersInterface.asana.fields as field}
-							<Dropdown required search items={field.choices} placeholder={field.name} itemsConstructor="text:name,value:id" bind:selectedValue={field['_selectedValue']} />
+							<Dropdown
+								required={field.required}
+								search
+								items={field.choices}
+								placeholder={field.name}
+								itemsConstructor="text:name,value:id"
+								bind:selectedValue={field['_selectedValue']} />
 						{/each}
 
+						<Input required placeholder="Title" bind:value={$MinersInterface.asana.apiParameters.title} />
 						<TextArea placeholder="Description" height={120} bind:value={$MinersInterface.asana.apiParameters.description} />
 					{/if}
 				{/if}
