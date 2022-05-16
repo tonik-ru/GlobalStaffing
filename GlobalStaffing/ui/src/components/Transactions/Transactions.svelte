@@ -378,7 +378,7 @@
 														{#if item.agreement !== ''}
 															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span><br/><span class='muted smaller'>${item.agreement}</span>`}
 														{:else}
-															{@html item.type}
+															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span>`}
 														{/if}
 													{:else if item.agreement !== ''}
 														{@html `${item.name}<br/><span class='muted smaller'>${item.agreement}</span>`}
