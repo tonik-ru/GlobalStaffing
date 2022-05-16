@@ -66,6 +66,7 @@
 					{#if !$TransactionsInterface.data.hasAid}
 						<Tabs
 							sub
+							full={false}
 							tabs={[
 								{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
 								{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
