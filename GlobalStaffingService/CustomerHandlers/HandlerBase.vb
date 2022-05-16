@@ -136,13 +136,13 @@ Public MustInherit Class HandlerBase
                 Try
                     instance = Activator.CreateInstance(T)
                     instance.TaskName = T.Name & " customerid: " & id
+                    instance.StartTime = Now
                     Await TaskListSync.WaitAsync()
                     Try
                         TaskList.Add(instance)
                     Finally
                         TaskListSync.Release()
                     End Try
-                    instance.StartTime = Now
                     instance.EndTime = DateTime.MinValue
                     instance.Init(R)
 

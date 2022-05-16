@@ -96,7 +96,7 @@ Public Class Service1
             While Not ExitRequested
                 For Each T In Handlers
                     If isHandlerPaused(T.FullName) Then Continue For
-                    Dim maxRunTime = TimeSpan.FromSeconds(90)
+                    Dim maxRunTime = TimeSpan.FromSeconds(180)
                     Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
                     If strtTimeArray?.Length > 0 Then
                         maxRunTime = strtTimeArray(0).maxRunTime
@@ -141,7 +141,7 @@ Public Class Service1
                 Next
                 For Each T In CommonHandlers
                     If isHandlerPaused(T.FullName) Then Continue For
-                    Dim maxRunTime = TimeSpan.FromSeconds(90)
+                    Dim maxRunTime = TimeSpan.FromSeconds(180)
                     Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
                     If strtTimeArray?.Length > 0 Then
                         maxRunTime = strtTimeArray(0).maxRunTime
