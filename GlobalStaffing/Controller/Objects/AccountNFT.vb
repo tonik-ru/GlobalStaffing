@@ -24,9 +24,6 @@ Public Class AccountNFT
         coinCode = "BTC"
 
         assets = R.GetChildRows("details").Select(Function(x)
-                                                      Dim upTimeMinutes = Common.ConvertInteger(x("upTimeminutes"))
-                                                      Dim upTime = Common.DateTextRange(Now.AddMinutes(Math.Abs(upTimeMinutes) * -1))
-
                                                       Dim a = New AccountNFTAsset(x)
 
                                                       If x("lockBy").ToString <> "" Then

@@ -37,6 +37,10 @@
     End Sub
 
     Public Sub New(R As DataRow)
+        Dim upTimeMinutes = Common.ConvertInteger(R("upTimeminutes"))
+        Dim upTime = Common.DateTextRange(Now.AddMinutes(Math.Abs(upTimeMinutes) * -1))
+
+
         With Me
             .id = R("assetID")
             .nftID = R("id")
