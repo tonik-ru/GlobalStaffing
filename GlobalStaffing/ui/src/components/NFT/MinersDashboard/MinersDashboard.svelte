@@ -17,6 +17,7 @@
 		DataGrid,
 		Search,
 		ColorSelector,
+		TextArea,
 	} from '../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import PageTitle from '../../PageTitle.svelte';
@@ -27,6 +28,7 @@
 	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
 	import Format, { FormatString } from '../../../services/utilities/format';
+	import { assign } from 'svelte/internal';
 
 	const core = new Miners();
 	let data = new Data();
@@ -414,7 +416,7 @@
 											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 										{/if}
 										<Button icon="log" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
-                                        <Button icon="log" size="sm" kind="default" data-tip="Asana Tasks" onClick={() => core.viewAsana(item)} />
+										<Button icon="asana" size="sm" kind="default" data-tip="Asana Tasks" onClick={() => core.viewAsana(item)} />
 									</div>
 									<div class="d-flex flex-row gap-5 fs90 mb-2">
 										{#if item.lock.LockBy}
@@ -436,19 +438,23 @@
 											<Label text="Details" className="fs70 mb-2" />
 											<div class="d-flex flex-row gap-5">
 												<div>
-													<span class="db lh-1 mb-1">Power: {item.power}</span>
+													<span class="db lh-1 mb-1"><span class="text-muted">Power:</span> {item.power}</span>
 												</div>
 												<div>
-													<span class="db lh-1 mb-1">PSU: {item.psuSerialNumber}</span>
-													<span class="db lh-1 mb-1">S/N: {item.serialNumber}</span>
+													<span class="db lh-1 mb-1"><span class="text-muted">PSU:</span> {item.psuSerialNumber}</span>
+													<span class="db lh-1 mb-1"><span class="text-muted">S/N:</span> {item.serialNumber}</span>
 												</div>
 												<div>
-													<span class="db lh-1 mb-1">IP: {item.ipAddress}</span>
-													<span class="db lh-1">MAC: {item.macAddress}</span>
+													{#if item.ipAddress}
+														<span class="db lh-1 mb-1"><span class="text-muted">IP:</span> {item.ipAddress}</span>
+													{/if}
+													{#if item.macAddress}
+														<span class="db lh-1"><span class="text-muted">MAC:</span> {item.macAddress}</span>
+													{/if}
 												</div>
 												{#if item.description}
 													<div>
-														<span class="db lh-1 mb-1">Description: {item.description}</span>
+														<span class="db lh-1 mb-1"><span class="text-muted">Description:</span> {item.description}</span>
 													</div>
 												{/if}
 											</div>
@@ -570,13 +576,65 @@
 {/if}
 
 {#if $MinersInterface.miners.history.open && $MinersInterface.miners.history.data.length}
-	<Modal bind:open={$MinersInterface.miners.history.open} title="Asset History" width={800} message>
+	<Modal bind:open={$MinersInterface.miners.history.open} title="Asset History" kind="crystal" message width={800}>
 		<div class="d-flex flex-column gap-2 flex-wrap">
-			{#each $MinersInterface.miners.history.data as history}
-				<div>
-					{history.Value2}
-					{history.Value}
+			{#each $MinersInterface.miners.history.data as history, i}
+				<div class="d-flex flex-column gap-1 flex-wrap mb-2">
+					<div class="d-flex flex-row gap-2 lh-1">
+						<span class="fs90 text-muted">{FormatString.Date(history.createDate)} by {history.createBy} -</span>
+						<span class="fs90">
+							{#if history.id === 0}
+								Unknown operation
+							{:else if history.id === 1}
+								Worker unlocked
+							{:else if history.id === 2}
+								Worker locked
+							{:else if history.id === 3}
+								Tags removed
+							{:else if history.id === 4}
+								Tags changed
+							{:else if history.id === 5}
+								Asset changed
+							{:else if history.id === 6}
+								Custom note
+							{/if}
+						</span>
+					</div>
+					{#if i == 2}
+						<span class="fs90 lh-sm">Note: Customer noteadsa dasd asda</span>
+					{/if}
 				</div>
+			{/each}
+		</div>
+	</Modal>
+{/if}
+
+{#if $MinersInterface.asana.open && $MinersInterface.asana.data && $MinersInterface.asana.data.length}
+	<Modal bind:open={$MinersInterface.asana.open} title="Asana Tasks" kind="crystal" actionText="Assign Task" width={600} icon="asana" iconSize={30}>
+		<div class="d-flex flex-column gap-2 flex-wrap">
+			{#each $MinersInterface.asana.data as asana}
+				{#if asana.projects.length}
+					<Dropdown
+						required
+						placeholder="Department"
+						items={asana.projects}
+						itemsConstructor="text:name,value:id"
+						allowInitialRun
+						bind:selectedValue={$MinersInterface.asana.apiParameters.projectID}
+						on:select={() => core.prepareAsanaProject(asana)} />
+					{#if $MinersInterface.asana.apiParameters.projectID !== undefined}
+						<Dropdown required placeholder="Assignee" items={asana.users} itemsConstructor="text:name,value:id" bind:selectedValue={$MinersInterface.asana.apiParameters.user} />
+						<Input type="date" placeholder="Due date" bind:value={$MinersInterface.asana.apiParameters.dueDate} />
+					{/if}
+
+					{#if $MinersInterface.asana.fields && $MinersInterface.asana.fields.length}
+						{#each $MinersInterface.asana.fields as field}
+							<Dropdown required items={field.choices} placeholder={field.name} itemsConstructor="text:name,value:id" />
+						{/each}
+
+						<TextArea placeholder="Description" al bind:value={$MinersInterface.asana.apiParameters.description} />
+					{/if}
+				{/if}
 			{/each}
 		</div>
 	</Modal>

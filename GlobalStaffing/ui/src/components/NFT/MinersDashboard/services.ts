@@ -65,6 +65,17 @@ const MinersMethods = {
     },
     csv: {
         files: undefined
+    },
+    asana: {
+        open: false,
+        data: [],
+        apiParameters: {
+            projectID: undefined,
+            user: undefined,
+            dueDate: undefined,
+            description: ""
+        }, 
+        fields: []
     }
 };
 
@@ -382,7 +393,7 @@ export class Miners {
 
 	sortTags = async (IDs) => {
 		let ids = IDs.length ? IDs : [];
-		const response = await fetch.POSTJSONSILENT('SaveNFTAssetTagOrder', { IDs: ids });
+		const response = await fetch.POSTJSON('SaveNFTAssetTagOrder', { IDs: ids });
 
 		if (response.ok) {
 			// await this.loadUserTags();
@@ -409,7 +420,7 @@ export class Miners {
                         console.log("CSV:",results);
                         let Columns = results.data[0];
                         let Rows = results.data.slice(1);
-                        const response = await fetch.POSTJSONSILENT('saveNFTAssetBulk', { Columns, Rows });
+                        const response = await fetch.POSTJSON('saveNFTAssetBulk', { Columns, Rows });
                         
                         if (response.ok) {
                             let res = await response.json();
@@ -441,6 +452,42 @@ export class Miners {
     }
 
     viewAsana = async (asset) => {
+        const _MinersInterface = get(MinersInterface);
+        const response = await fetch.POSTJSON('getAsanaProjectData', {});
+        if (response.ok) {
+            let res = await response.json();
+            
+            if (res && res.length) {
+                for (let item of res) {
+                    for (let project of item.projects) {
+                        project.name = project.name + ` (${item.name})`
+                    }
+                }
+                
+            }
+            
+            multiUpdateStore.store = MinersInterface;
+            multiUpdateStore.set = [
+                {object: "asana.open", value: true},
+                {object: "asana.data", value: res}
+            ];
+            multiUpdateStore.update();
+        }
+    }
+
+    prepareAsanaProject = async (data) => {
+        const _MinersInterface = get(MinersInterface);
+        let projectID = _MinersInterface.asana.apiParameters.projectID;
+        let project = data.projects && data.projects.length ? data.projects.filter(p => p.id === projectID) : []
+        let fields = project[0] && project[0].fields && project[0].fields.length ? project[0].fields : [];
+
+        if (fields.length) {
+            multiUpdateStore.store = MinersInterface;
+            multiUpdateStore.set = [
+                {object: "asana.fields", value: fields},
+            ];
+            multiUpdateStore.update();
+        }
 
     }
 }
