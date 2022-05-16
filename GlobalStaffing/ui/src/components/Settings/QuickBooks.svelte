@@ -43,13 +43,13 @@
 
 	<div class="px-4 pb-4">
 		{#if activeComponent == 'Billing'}
-			<div class="bg-white" class:col-8={!$device.mobile}>
+			<div id="billing" class="bg-white" class:col-8={!$device.mobile}>
 				<h5 class="my-4">Billing Information</h5>
 				<p>Invoice bill to block (Name / Address):</p>
 
 				{#if $SettingsInterface.data.customer}
 					<div class="mb-3">
-						<Input type="text" label="Company" bind:value={$SettingsInterface.data.customer.company} />
+						<Input type="text" label="Company" pattern="^[a-zA-Z0-9 ]+$" required bind:value={$SettingsInterface.data.customer.company} />
 					</div>
 					<div class="mb-3">
 						<!-- <Input type="text" label="Phone" bind:value={$SettingsInterface.data.customer.phone} /> -->
@@ -72,13 +72,13 @@
 					</div>
 
 					<div class="mb-3">
-						<Input type="text" label="Address 1" bind:value={$SettingsInterface.data.customer.address1} />
+						<Input pattern="[A-Za-z ]*" type="text" label="Address 1" bind:value={$SettingsInterface.data.customer.address1} />
 					</div>
 					<div class="mb-3">
-						<Input type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
+						<Input pattern="[A-Za-z ]*" type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
 					</div>
 					<div class="mb-3">
-						<Input type="text" label="City" bind:value={$SettingsInterface.data.customer.city} />
+						<Input type="text" pattern="^[a-zA-Z ]+$" label="City" bind:value={$SettingsInterface.data.customer.city} />
 					</div>
 					<!-- <div class="mb-3">
 						<Input type="text" label="State" bind:value={$SettingsInterface.data.customer.state} />
@@ -95,10 +95,10 @@
 					</div>
 
 					<div class="mb-3">
-						<Input type="text" label="Zip" bind:value={$SettingsInterface.data.customer.zip} />
+						<Input type="text" pattern="^[A-Za-z0-9]+$" label="Zip" bind:value={$SettingsInterface.data.customer.zip} />
 					</div>
 
-					<Button text="Save" className="px-5 mt-3" onClick={() => coreSettings.saveCustomer(true)} />
+					<Button validate="billing" text="Save" className="px-5 mt-3" onClick={() => coreSettings.saveCustomer(true)} />
 				{/if}
 			</div>
 		{/if}
