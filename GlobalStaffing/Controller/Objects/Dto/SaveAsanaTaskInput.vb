@@ -1,4 +1,5 @@
 ﻿Public Class SaveAsanaTaskInput
+    Public Property assetIDs As List(Of Integer)
     Public Property departmentID As String
     Public Property projectID As String
     Public Property userID As String
