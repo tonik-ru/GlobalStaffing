@@ -241,7 +241,7 @@ Public Class restTickets
         For Each id In req.assetIDs
             Dim A = DS.Tables("details").Select("assetID=" & id).Select(Function(x) New AccountNFTAsset(x)).FirstOrDefault
 
-            Dim body = $"S/N: {A.serialNumber}{vbCrLf}Worker{A.internalName}{vbCrLf}Address{A.address}{If(req.description <> "", vbCrLf & req.description, "")}"
+            Dim body = $"S/N: {A.serialNumber}{vbCrLf}Worker: {A.internalName}{vbCrLf}Address: {A.address}{If(req.description <> "", vbCrLf & req.description, "")}"
 
             Dim task = asana.CreateTask(New AsanaRequest(Of PushAsanaTask) With {.data = New PushAsanaTask() With {
                                                                     .approval_status = "pending",
