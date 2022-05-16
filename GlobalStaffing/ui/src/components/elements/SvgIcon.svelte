@@ -7,18 +7,18 @@
 <script lang="ts">
 	import { isProduction, src } from '../../services/utilities/general';
 
-	export let icon: string = ''; // icon name from icons folder only.
-	export let size: string | number = 'xs';
-	export let sizeH: any = undefined;
-	export let iconAlign: string = ''; // for parent component of SvgIcon, like Button
-	export let className = '';
-	export let coinCode: string = ''; // if coinCode exists icon will be replaced with crypto coin logo
-	export let coinAmount = undefined; // if coinCode exists icon will be replaced with crypto coin logo
-	export let showCoinCode = coinCode != '' ? true : false; // will show coin code text next to icon
-	export let text: string = '';
-	export let fill: string = '';
-	export let fiatAmountHide = undefined; // hide fiat amount and stablecoins
-	export let fiatHide = undefined; // hide element instance completely if fiat
+	export let icon: string = '', // icon name from icons folder only.
+		size: string | number = 'xs',
+		sizeH: any = undefined,
+		iconAlign: string = '', // for parent component of SvgIcon, like Button
+		className = '',
+		coinCode: string = '', // if coinCode exists icon will be replaced with crypto coin logo
+		coinAmount = undefined, // if coinCode exists icon will be replaced with crypto coin logo
+		showCoinCode = coinCode != '' ? true : false, // will show coin code text next to icon
+		text: string = '',
+		fill: string = '',
+		fiatAmountHide = undefined, // hide fiat amount and stablecoins
+		fiatHide = undefined; // hide element instance completely if fiat
 
 	let isFiat = false;
 	if ((fiatAmountHide && coinAmount != undefined) || fiatHide) {

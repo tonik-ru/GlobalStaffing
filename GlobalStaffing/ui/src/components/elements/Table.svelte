@@ -32,15 +32,15 @@
 	import { SvgIcon } from '../../services/elements';
 	import { device, sortTable } from '../../services/utilities/general';
 
-	export let tiny: boolean = false;
-	export let search: boolean = false;
-	export let id: string = '';
-	export let className: string = '';
-	export let mobileColumnsIndex = undefined;
-	export let clickable: boolean = false;
-	export let onClickWeb: any = undefined;
-	export let clearStoreWeb: any = undefined;
-	export let sortableColumnsIndex = undefined;
+	export let tiny: boolean = false,
+		search: boolean = false,
+		id: string = '',
+		className: string = '',
+		mobileColumnsIndex = undefined,
+		clickable: boolean = false,
+		onClickWeb: any = undefined,
+		clearStoreWeb: any = undefined,
+		sortableColumnsIndex = undefined;
 
 	//mobileColumnsIndex is those column index show on mobile view
 
@@ -51,12 +51,11 @@
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
 
-	let mobileColumnsClass = '';
-
-	let ref;
-	let searchString = '';
-	let isSearching = false;
-	let recSearchTmr;
+	let mobileColumnsClass = '',
+		ref,
+		searchString = '',
+		isSearching = false,
+		recSearchTmr;
 
 	if (mobileColumnsIndex) {
 		for (let col of mobileColumnsIndex) {

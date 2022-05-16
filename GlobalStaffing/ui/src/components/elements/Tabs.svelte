@@ -47,13 +47,13 @@
 	import Device from '../helpers/Device.svelte';
 	import { src } from '../../services/utilities/general';
 
-	export let tabs = [];
-	export let sub: boolean = false;
-	export let side: boolean = false;
-	export let full: boolean = true;
-	export let mobileTabStyle: string = 'normal'; // styles are normal and accordion
-	export let activeComponent = null;
-	export let className = '';
+	export let tabs = [],
+		sub: boolean = false,
+		side: boolean = false,
+		full: boolean = true,
+		mobileTabStyle: string = 'normal', // styles are normal and accordion
+		activeComponent = null,
+		className = '';
 
 	let history = [];
 
