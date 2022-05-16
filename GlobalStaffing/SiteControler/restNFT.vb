@@ -721,7 +721,6 @@ Public Class restNFT
             End If
         End If
         If basket Is Nothing Then
-            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
             DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, True, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState)
 
