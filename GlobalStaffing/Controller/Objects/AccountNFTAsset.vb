@@ -48,7 +48,7 @@
             .description = R("description").ToString
             .OutputTH = Val(R("outputTH").ToString)
             .address = R("address").ToString
-            .createDate = Common.ConvertDate(R("creatDate"))
+            .createDate = Common.ConvertDate(R("createDate"))
             .internalName = R("internalName").ToString
             .ipAddress = R("ipAddress").ToString
             .macAddress = R("macAddress").ToString

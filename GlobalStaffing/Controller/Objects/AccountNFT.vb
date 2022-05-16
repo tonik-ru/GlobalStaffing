@@ -27,7 +27,7 @@ Public Class AccountNFT
                                                       Dim upTimeMinutes = Common.ConvertInteger(x("upTimeminutes"))
                                                       Dim upTime = Common.DateTextRange(Now.AddMinutes(Math.Abs(upTimeMinutes) * -1))
 
-                                                      Dim a = New AccountNFTAsset(R)
+                                                      Dim a = New AccountNFTAsset(x)
 
                                                       If x("lockBy").ToString <> "" Then
                                                           a.lock.LockBy = New LookupItem() With {.ID = x("lockBy").ToString, .Value = x("lockByName").ToString}

@@ -3955,7 +3955,7 @@ Public Class SessionBasket
                     cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                     Try
-                        Dim asana = New Asana.Api.AsanaApiClient("1/35010974832083:2903c70e5b5536fa732385d1bc8b3415")
+                        Dim asana = New Asana.Api.AsanaApiClient("1/1202280228011780:cbfd734f9ba5d2e5a8ec8429b992328f")
                         Dim spaces = asana.GetWorkspaces().Data.ToList
                         Dim teams = asana.GetTeamsInWorkspace(spaces.FirstOrDefault(Function(x) x.name = "wattum.io").gid).Data.Where(Function(x) x.name.EndsWith("*")).ToList
 
