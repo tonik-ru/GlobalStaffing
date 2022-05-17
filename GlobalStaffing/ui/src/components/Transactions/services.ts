@@ -172,7 +172,7 @@ export class Transactions {
         if (response.ok) {
             const data = await response.json();
             const pendingRefund = data && data.pendingRefund || 0;
-            const transactions = data && data.transactions || [];
+            let transactions = data && data.transactions || [];
             if (type == 1) {
                 let totalTransactions = 0, totalMoney = 0;
                 if (transactions && transactions.length > 0) {
@@ -187,10 +187,10 @@ export class Transactions {
                 _TransactionsInterface.data.scheduled.transactions = transactions;
                 _TransactionsInterface.data.scheduled.totalTransactions = totalTransactions;
                 _TransactionsInterface.data.scheduled.totalMoney = totalMoney;
-                document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
             } else if (type == 2) {
                 let totalTransactions = 0, totalCredits = 0, totalDebits = 0;
                 if (transactions && transactions.length > 0) {
+                    transactions = transactions.filter(item => item.type !== 9 && _TransactionsInterface.ui.txtID !== '' && item.fromAmountFiat !== 0);
                     transactions.forEach(item => {
                         if (item.confirmStatus === 2) {
                             totalTransactions ++;
@@ -204,7 +204,6 @@ export class Transactions {
                 _TransactionsInterface.data.debit.totalTransactions = totalTransactions;
                 _TransactionsInterface.data.debit.totalCredits = round(totalCredits, 2);
                 _TransactionsInterface.data.debit.totalDebits = round(totalDebits, 2);
-                document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
             }
             updateStore.store = TransactionsInterface;
             updateStore.value = _TransactionsInterface;

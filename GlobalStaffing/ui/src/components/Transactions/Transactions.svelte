@@ -155,7 +155,7 @@
 									<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(1)} />
 								</div>
 							</div>
-							<Table tiny id="transactionsTable" mobileColumnsIndex="0,1,2,3">
+							<Table tiny mobileColumnsIndex="0,1,2,3">
 								<thead>
 									<tr>
 										<th>{_.GetLabel('Receipient')}</th>
@@ -340,7 +340,7 @@
 									<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} />
 								</div>
 							</div>
-							<Table tiny id="transactionsTable" mobileColumnsIndex="0,1,2,3">
+							<Table tiny mobileColumnsIndex="0,1,2,3">
 								<thead>
 									<tr>
 										<th>{_.GetLabel('Date')}</th>
