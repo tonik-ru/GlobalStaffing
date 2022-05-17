@@ -190,7 +190,7 @@ export class Transactions {
             } else if (type == 2) {
                 let totalTransactions = 0, totalCredits = 0, totalDebits = 0;
                 if (transactions && transactions.length > 0) {
-                    transactions = transactions.filter(item => item.type !== 9 && _TransactionsInterface.ui.txtID !== '' && item.fromAmountFiat !== 0);
+                    transactions = transactions.filter(item => item.type !== 9 || _TransactionsInterface.ui.txtID !== '' || item.fromAmountFiat !== 0);
                     transactions.forEach(item => {
                         if (item.confirmStatus === 2) {
                             totalTransactions ++;
