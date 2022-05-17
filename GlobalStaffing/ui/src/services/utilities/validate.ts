@@ -96,7 +96,7 @@ export function Validate(parent: string | object) {
 						}
 					} else if (elParentClass.contains('bbDD') && !el.getAttribute('aria-disabled')) {
 						// DROPDOWN
-						if (!el.getAttribute('aria-selected') || el.getAttribute('aria-selected') == 'false') {
+						if (!el.getAttribute('aria-selected') || el.getAttribute('aria-selected') == 'false' || !el.getAttribute('data-selected')) {
 							el.classList.add('error');
 							valid = false;
 							continue;

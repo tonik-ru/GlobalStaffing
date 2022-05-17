@@ -52,15 +52,10 @@
 						<Input type="text" label="Company" pattern="^[a-zA-Z0-9 ]+$" required bind:value={$SettingsInterface.data.customer.company} />
 					</div>
 					<div class="mb-3">
-						<!-- <Input type="text" label="Phone" bind:value={$SettingsInterface.data.customer.phone} /> -->
-						<Phone phoneNumber={$SettingsInterface.data.customer.phone} label={_.GetLabel('Phone')} required />
+						<Phone bind:phoneNumber={$SettingsInterface.data.customer.phone} label={_.GetLabel('Phone')} required />
 					</div>
-					<!-- <div class="mb-3">
-						<Input type="text" label="Country" bind:value={$SettingsInterface.data.customer.country} />
-					</div> -->
 					<div class="mb-3">
 						<Dropdown
-							allowInitialRun
 							required
 							search
 							label="Country"
@@ -72,17 +67,14 @@
 					</div>
 
 					<div class="mb-3">
-						<Input pattern="[A-Za-z ]*" type="text" label="Address 1" bind:value={$SettingsInterface.data.customer.address1} />
+						<Input pattern="^[a-zA-Z ]+$" type="text" label="Address 1" bind:value={$SettingsInterface.data.customer.address1} />
 					</div>
 					<div class="mb-3">
-						<Input pattern="[A-Za-z ]*" type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
+						<Input pattern="^[a-zA-Z ]+$" type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
 					</div>
 					<div class="mb-3">
-						<Input type="text" pattern="^[a-zA-Z ]+$" label="City" bind:value={$SettingsInterface.data.customer.city} />
+						<Input required type="text" pattern="^[a-zA-Z ]+$" label="City" bind:value={$SettingsInterface.data.customer.city} />
 					</div>
-					<!-- <div class="mb-3">
-						<Input type="text" label="State" bind:value={$SettingsInterface.data.customer.state} />
-					</div> -->
 					<div class="mb-3">
 						<Dropdown
 							required
@@ -95,10 +87,10 @@
 					</div>
 
 					<div class="mb-3">
-						<Input type="text" pattern="^[A-Za-z0-9]+$" label="Zip" bind:value={$SettingsInterface.data.customer.zip} />
+						<Input required type="text" pattern="^[a-zA-Z0-9 ]+$" label="Zip" bind:value={$SettingsInterface.data.customer.zip} />
 					</div>
 
-					<Button validate="billing" text="Save" className="px-5 mt-3" onClick={() => coreSettings.saveCustomer(true)} />
+					<Button validate="billing" text="Save" className="px-5 mt-3" on:submit={() => coreSettings.saveCustomer(true)} />
 				{/if}
 			</div>
 		{/if}
