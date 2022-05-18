@@ -12,14 +12,15 @@
 	import _ from '../../services/utilities/languages';
 	import { getCountries } from '../../services/misc/getCountriesStates';
 
-	export let className = '';
-	export let label = '';
-	export let required;
-	export let phoneCode = '';
-	export let phoneNumber = '';
-	export let selectedValue = '';
-	export let size = 'lg';
-	export let disabled = false;
+	export let className = '',
+		label = '',
+		required,
+		phoneCode = '',
+		phoneNumber = '',
+		selectedValue = '',
+		size = 'lg',
+		disabled = false,
+		hideCountryCode = false;
 
 	let countries;
 	onMount(async () => {
@@ -52,22 +53,24 @@
 		<Label text={label} />
 	{/if}
 	<div class="d-flex gap-0">
-		<Dropdown
-			{disabled}
-			search
-			items={countries}
-			{size}
-			required
-			placeholder={_.GetLabel('choose')}
-			elementClass="br-h btr0 bbr0"
-			className="codesDD"
-			flags
-			codes
-			minimal
-			itemsConstructor="text:name,value:code"
-			bind:selectedValue
-			bind:selectedValue2={phoneCode}
-			on:select={() => focusInput(selectedValue)} />
+		{#if !hideCountryCode}
+			<Dropdown
+				{disabled}
+				search
+				items={countries}
+				{size}
+				required
+				placeholder={_.GetLabel('choose')}
+				elementClass="br-h btr0 bbr0"
+				className="codesDD"
+				flags
+				codes
+				minimal
+				itemsConstructor="text:name,value:code"
+				bind:selectedValue
+				bind:selectedValue2={phoneCode}
+				on:select={() => focusInput(selectedValue)} />
+		{/if}
 		<Input
 			{disabled}
 			ID="codeDDIn"
@@ -76,7 +79,7 @@
 			className="flex-1"
 			{required}
 			onInput={() => handleInput()}
-			componentClass="phDDIn bl-h btl0 bbl0"
+			componentClass="phDDIn {!hideCountryCode ? 'bl-h' : ''} btl0 bbl0"
 			{size}
 			bind:value={phoneNumber} />
 	</div>

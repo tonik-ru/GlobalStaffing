@@ -44,7 +44,7 @@
 	<div class="px-4 pb-4">
 		{#if activeComponent == 'Billing'}
 			<div id="billing" class="bg-white" class:col-8={!$device.mobile}>
-				<h5 class="my-4">Billing Information</h5>
+				<h5 class="my-4">{_.GetLabel('Billing Information')}</h5>
 				<p>Invoice bill to block (Name / Address):</p>
 
 				{#if $SettingsInterface.data.customer}
@@ -52,7 +52,7 @@
 						<Input type="text" label="Company" pattern="^[a-zA-Z0-9 ]+$" required bind:value={$SettingsInterface.data.customer.company} />
 					</div>
 					<div class="mb-3">
-						<Phone bind:phoneNumber={$SettingsInterface.data.customer.phone} label={_.GetLabel('Phone')} required />
+						<Phone hideCountryCode bind:phoneNumber={$SettingsInterface.data.customer.phone} label={_.GetLabel('Phone')} required />
 					</div>
 					<div class="mb-3">
 						<Dropdown
