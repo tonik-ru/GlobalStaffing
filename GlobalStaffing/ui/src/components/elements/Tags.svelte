@@ -85,7 +85,7 @@
 		_availableTags = clone(availableTags);
 		handleConstructor();
 
-		if (assign) {
+		if (assign && showSelectedTags) {
 			let selTagsIDs = selectedTags.map((i) => i[itemValueKey]);
 			if (selTagsIDs.length) {
 				for (let at of _availableTags) {
@@ -104,19 +104,31 @@
 
 	const handleTagSelect = (tag) => {
 		if (!tag) return;
-		if (selectedTags.filter((t) => t === tag).length > 0) return;
-		// if (selectedTags.filter((t) => t[itemValueKey] === tag[itemValueKey]).length > 0) return;
-		selectedTags.push(tag);
-		selectedTags = selectedTags; // updates prop
+		if (showSelectedTags) {
+			if (selectedTags.filter((t) => t === tag).length > 0) return;
+			selectedTags.push(tag);
+			selectedTags = selectedTags;
+		}
 
 		let ai = _availableTags.findIndex((t) => t[itemValueKey] == tag[itemValueKey]);
 		if (ai > -1) {
-			_availableTags[ai]['_hidden'] = true;
+			if (showSelectedTags) {
+				_availableTags[ai]['_hidden'] = true;
+			} else {
+				if (_availableTags[ai]['_active']) {
+					_availableTags[ai]['_active'] = false;
+				} else {
+					_availableTags[ai]['_active'] = true;
+				}
+			}
 		} else {
-			delete _availableTags[ai]['_hidden'];
+			if (showSelectedTags) {
+				delete _availableTags[ai]['_hidden'];
+			} else {
+				delete _availableTags[ai]['_active'];
+			}
 		}
 		_availableTags = _availableTags;
-		console.log(_availableTags);
 		dispatch('select', { tag });
 	};
 
@@ -180,7 +192,7 @@
 			</div>
 
 			{#if assign && _availableTags.length && _availableTags.filter((i) => !i._hidden).length > 0}
-				<div class="d-flex flex-column gap-1 mt-4">
+				<div class="d-flex flex-column gap-1 {showSelectedTags && selectedTags.length ? 'mt-4' : ''}">
 					{#if showLabels}
 						<Label text="Available Tags" />
 					{/if}
@@ -188,8 +200,9 @@
 						{#each _availableTags as tag}
 							{#if !tag._hidden}
 								<span
-									class="btn btn-default round btn-xxxs p1 fs90"
-									style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
+									class="btn round btn-xxxs p1 fs90 {tag._active ? 'btn-primary active' : 'btn-default'}"
+									class:active={tag._active}
+									style={tagsConstructor && tag[itemColorKey] && !tag._active ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
 									on:click={() => handleTagSelect(tag)}>
 									{#if tagsConstructor}
 										{#if tag[itemIconKey]}

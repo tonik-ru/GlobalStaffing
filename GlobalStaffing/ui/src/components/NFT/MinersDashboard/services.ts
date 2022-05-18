@@ -14,7 +14,8 @@ const modal = new ModalCreate();
 const MinersMethods = {
 	ui: {
 		checkedRows: [],
-		activeRows: [],
+        activeRows: [],
+        bulkAssignTagTab : undefined,
 	},
 	miners: {
 		// data: {
@@ -82,14 +83,6 @@ const MinersMethods = {
     }
 };
 
-/*   Invalid = 0
-        Unlock = 1
-        Lock = 2
-        TagsRemoved = 3
-        TagsChanged = 4
-        AssetChange = 5
-        CustomNote = 6
-        */
 
 export const MinersInterface = writable(clone(MinersMethods));
 
@@ -113,7 +106,7 @@ export class Miners {
         previousCheckedRowsIDs = Array.from(previousCheckedRowsIDs, i => i.id);
         _MinersInterface.search.apiParameters.searchID = response.searchID;
 
-        _MinersInterface.ui.checkedRows = response.assets.map((item) => Object.assign({ id: item['id'], checked: previousCheckedRowsIDs.includes(item['id']) ? true: false })); // necessary for svelte value bind to work!
+        _MinersInterface.ui.checkedRows = response.assets.map((item) => Object.assign({ id: item['id'], checked: previousCheckedRowsIDs.includes(item['id']) ? true: false, lock: item["lock"] })); // necessary for svelte value bind to work!
 
         let activeIDs: Array<number> = _MinersInterface.ui.activeRows;
         if (activeIDs.length) {
@@ -175,17 +168,32 @@ export class Miners {
 		multiUpdateStore.update();
     }
 
-	editMinerTags = async (miner) => {
+	editMinerTags = async (asset) => {
 		let minerEdit = {
 			editTags: true,
-			data: miner,
+            data: asset,
+            bulk:false
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
 		multiUpdateStore.update();
 	};
 
-    editMinerTagsBulk = async () => { }
+    editMinerTagsBulk = async () => {
+        let assets = await this.getBulkAssets();
+        let combinedTags = []
+        assets.forEach(asset => {
+            combinedTags.push(...asset.tags);
+        })
+        let minerEdit = {
+			editTags: true,
+            data: combinedTags,
+            bulk:true
+		};
+		multiUpdateStore.store = MinersInterface;
+		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
+		multiUpdateStore.update();
+    }
 
     getBulkAssets = async () => {
         const _Assets = get(Assets);
@@ -242,9 +250,35 @@ export class Miners {
 		}
 	};
 
-	assignTags = async () => {
-		const _MinersInterface = get(MinersInterface);
-		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }] });
+    assignTags = async (bulk = false) => {
+        const _MinersInterface = get(MinersInterface);
+        let passObj = []
+        if (bulk) {
+            let selectedAssets = await this.getBulkAssets();
+            let keptTags = _MinersInterface.miners.edit.data;
+            let keptTagsIDs = keptTags.map(i => i.id);
+
+            // remove tags
+            for (let asset of selectedAssets) {
+                let aTags = [];
+                for (let tag of asset.tags) {
+                    if (keptTagsIDs.includes(tag.id)) {
+                        aTags.push(tag)
+                    }
+                }
+                asset.tags = aTags;
+                asset["forceSaveTags"] = true;
+            }
+
+            passObj = selectedAssets;
+            // assign tags
+            console.log(_MinersInterface.search.userTags[0].Tags);
+         
+            
+        } else {
+            passObj = [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }]
+        }
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: passObj });
 		if (response.ok) {
 			let minerEdit = {
 				edit: false,
@@ -404,7 +438,7 @@ export class Miners {
 	checkAllRows = (checked) => {
 		const _MinersInterface = get(MinersInterface);
 		let checkboxes: any = _MinersInterface.ui.checkedRows;
-		let newArray = checkboxes.map((item) => Object.assign({ id: item['id'], checked: checked }));
+		let newArray = checkboxes.map((item) => Object.assign({ id: item['id'], checked: checked, lock:item["lock"] }));
 		updateStore.store = MinersInterface;
 		updateStore.object = 'ui';
 		updateStore.key = 'checkedRows';

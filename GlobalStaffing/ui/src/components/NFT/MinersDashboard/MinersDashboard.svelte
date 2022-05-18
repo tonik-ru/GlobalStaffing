@@ -29,6 +29,7 @@
 	import { ActivityLoader } from '../../../services/loaders';
 	import Format, { FormatString } from '../../../services/utilities/format';
 	import { assign } from 'svelte/internal';
+	import Tabs from '../../elements/Tabs.svelte';
 
 	const core = new Miners();
 	let data = new Data();
@@ -43,7 +44,9 @@
 	let menus = undefined;
 	let mounted = false;
 
-	$: checkedRows = $MinersInterface.ui.checkedRows.length ? $MinersInterface.ui.checkedRows.filter((r) => r.checked).length : 0;
+	$: checkedRows = $MinersInterface.ui.checkedRows.filter((i) => i.checked);
+	$: checkedRowsCount = checkedRows.length;
+	$: console.log(checkedRows);
 
 	onMount(async () => {
 		let assets = await core.loadAssets();
@@ -168,9 +171,15 @@
 				on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
 
 			<div class="d-flex ms-auto gap-1">
-				{#if checkedRows && menus['NFT Assets Edit']}
+				{#if checkedRowsCount && menus['NFT Assets Edit']}
 					<div class="d-flex me-3 gap-1">
-						<Button icon="lock" size="md" data-tip="Lock" kind="default" onClick={() => core.lockAssetBulk()} />
+						<Button
+							icon={checkedRows.length && checkedRows[0].lock.LockBy ? 'unlock-alt' : 'lock'}
+							size="md"
+							data-tip={checkedRows.length && checkedRows[0].lock.LockBy ? 'Unlock' : 'Lock'}
+							kind="default"
+							className={checkedRows.length && checkedRows[0].lock.LockBy ? 'text-success' : 'text-danger'}
+							onClick={() => core.lockAssetBulk()} />
 						<Button icon="edit-full" size="md" kind="default" data-tip="Edit" onClick={() => core.editMinerBulk()} />
 						<Button icon="tag" size="md" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTagsBulk()} />
 						<Button icon="asana" size="md" kind="default" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
@@ -293,7 +302,7 @@
 		{/if}
 
 		<span class="fs80 t-6 align-self-center mb-1">Found: {$Assets.length}</span>
-		<span class="fs80 t-6 align-self-center mb-1" class:invisible={!checkedRows}>Selected: {checkedRows}</span>
+		<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
 
 		<DataGrid
 			id="workersGrid"
@@ -410,7 +419,7 @@
 												icon={!item.lock.LockBy ? 'lock' : 'unlock-alt'}
 												size="sm"
 												kind="default"
-												className="{!item.lock.LockBy ? 'text-danger' : ''} px-1"
+												className="{!item.lock.LockBy ? 'text-danger' : 'text-success'} px-1"
 												data-tip={!item.lock.LockBy ? 'Lock Worker' : 'Unlock Worker'}
 												onClick={() => core.lockAsset(item)} />
 											<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
@@ -490,7 +499,7 @@
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && ($MinersInterface.miners.edit.data || $MinersInterface.miners.edit.bulk)}
 	<Modal
 		bind:open={$MinersInterface.miners.edit.edit}
-		title="Edit Worker{$MinersInterface.miners.edit.bulk && checkedRows > 1 ? 's' : ''}"
+		title="Edit Worker{$MinersInterface.miners.edit.bulk && checkedRowsCount > 1 ? 's' : ''}"
 		on:submit={() => core.saveMiner($MinersInterface.miners.edit.bulk)}>
 		<div class="row g-3">
 			<div class="col-12">
@@ -525,14 +534,38 @@
 {/if}
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.editTags && $MinersInterface.miners.edit.data}
-	<Modal bind:open={$MinersInterface.miners.edit.editTags} title="Assign Tags" width={800} on:submit={() => core.assignTags()}>
+	<Modal
+		bind:open={$MinersInterface.miners.edit.editTags}
+		contentClass="p0"
+		title="Assign Tags"
+		width={650}
+		kind="crystal"
+		on:submit={() => core.assignTags($MinersInterface.miners.edit.bulk ? true : false)}>
 		<div class="row g-3">
 			<div class="col-12">
-				<Tags
-					bind:selectedTags={$MinersInterface.miners.edit.data.tags}
-					bind:availableTags={$MinersInterface.search.userTags[0].Tags}
-					tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
-					search={false} />
+				{#if $MinersInterface.miners.edit.bulk}
+					<Tabs
+						bind:activeComponent={$MinersInterface.ui.bulkAssignTagTab}
+						tabs={[
+							{ name: 'assign', title: 'Assign Tags' },
+							{ name: 'remove', title: 'Unassign Tags' },
+						]} />
+
+					<Tags
+						assign={$MinersInterface.ui.bulkAssignTagTab == 'assign' ? true : false}
+						showSelectedTags={$MinersInterface.ui.bulkAssignTagTab == 'assign' ? false : true}
+						showLabels={false}
+						bind:selectedTags={$MinersInterface.miners.edit.data}
+						bind:availableTags={$MinersInterface.search.userTags[0].Tags}
+						tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
+						search={false} />
+				{:else}
+					<Tags
+						bind:selectedTags={$MinersInterface.miners.edit.data.tags}
+						bind:availableTags={$MinersInterface.search.userTags[0].Tags}
+						tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
+						search={false} />
+				{/if}
 			</div>
 		</div>
 	</Modal>
