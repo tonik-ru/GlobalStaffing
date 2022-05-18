@@ -7,6 +7,7 @@ Public Class AccountNFT
     Public Property owners As List(Of NFTOwner)
     Public Property id As Integer
     Public Property location As String
+    Public Property attachments As List(Of AccountNFTAttachment)
 
     Public Property poolMinWithdrawAmount As Decimal
     Public Property pendingBalance As Decimal
@@ -39,6 +40,8 @@ Public Class AccountNFT
 
                                                       Return a
                                                   End Function).ToList
+
+        attachments = R.GetChildRows("attachmentN").Select(Function(x) New AccountNFTAttachment(x))
 
         If R("harvestData").ToString = "" Then
             harvestList = New List(Of NFTHarvestData)

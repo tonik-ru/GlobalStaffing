@@ -26,14 +26,22 @@ Public Class AccountNFTAttachment
 
     Public Function Save(NftID As Integer, AssetID As Integer) As Boolean
         If bytes IsNot Nothing Then
-            Using ms = New IO.MemoryStream(bytes)
-                Using img = Drawing.Image.FromStream(ms)
-                    If IO.File.Exists(filename) Then
-                        IO.File.Delete(filename)
-                    End If
-                    img.Save(filename, Drawing.Imaging.ImageFormat.Jpeg)
+            If type = eType.Agreement Then
+                Using file = New IO.FileStream(filename, IO.FileMode.Create, IO.FileAccess.Write)
+                    Dim ms = New IO.MemoryStream(bytes)
+                    ms.CopyTo(file)
                 End Using
-            End Using
+            Else
+                Using ms = New IO.MemoryStream(bytes)
+                    Using img = Drawing.Image.FromStream(ms)
+                        If IO.File.Exists(filename) Then
+                            IO.File.Delete(filename)
+                        End If
+                        img.Save(filename, Drawing.Imaging.ImageFormat.Jpeg)
+                    End Using
+                End Using
+            End If
+
             bytes = Nothing
         End If
 
@@ -64,8 +72,9 @@ Public Class AccountNFTAttachment
 
     Public Enum eType
         General = 0
-        Shipping = 1
-        Facility = 2
-        Customer = 3
+        Agreement = 1
+        Shipping = 2
+        Facility = 3
+        Customer = 4
     End Enum
 End Class
