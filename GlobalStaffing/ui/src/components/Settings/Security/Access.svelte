@@ -25,7 +25,7 @@
 	<hr />
 	<div id="createPIN">
 		<h5 class="my-4">{_.GetLabel('PIN code')}</h5>
-		{#if $SettingsInterface.data.loggedUser.pinExists}
+		{#if $SettingsInterface.data.loggedUser && $SettingsInterface.data.loggedUser.pinExists}
 			<div class="mb-3">
 				<Input validate-type="pin" type="pin" label={_.GetLabel('Old PIN')} bind:value={$SettingsInterface.data.pinObj.pinOld} required />
 			</div>

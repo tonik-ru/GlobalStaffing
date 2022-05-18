@@ -29,7 +29,12 @@
 
 			<div class="mb-3 input-group">
 				<div class="p-r">
-					<Phone phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode} phoneNumber={$SettingsInterface.data.loggedUser.mobile} label={_.GetLabel('Mobile Phone')} required disabled />
+					<Phone
+						phoneCode={$SettingsInterface.data.loggedUser.mobileCountryCode}
+						phoneNumber={$SettingsInterface.data.loggedUser.mobile}
+						label={_.GetLabel('Mobile Phone')}
+						required
+						disabled />
 				</div>
 			</div>
 
@@ -50,7 +55,9 @@
 			<div class="mb-3">
 				<Input type="text" label={_.GetLabel('Email Secret Code')} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
 			</div>
-			<p class="fs11 db mb-5">Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.</p>
+			<p class="fs11 db mb-5">
+				Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.
+			</p>
 
 			<div class="mb-3">
 				<h6>KYC Status</h6>
@@ -72,9 +79,17 @@
 <!-- this is auth check modal, which will handle all types of required auth check -->
 {#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication}
 	{#if $SettingsInterface.modal.name == 'Verification'}
-		<AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:close={() => coreSettings.modalClose(true)} on:submit={() => coreSettings.saveEmailSecret()} />
+		<AuthCheckModal
+			bind:open={$SettingsInterface.states.authenticate}
+			bind:data={$SettingsInterface.data.authentication}
+			on:close={() => coreSettings.modalClose(true)}
+			on:submit={() => coreSettings.saveEmailSecret()} />
 	{:else}
-		<AuthCheckModal bind:open={$SettingsInterface.states.authenticate} bind:data={$SettingsInterface.data.authentication} on:close={() => coreSettings.modalClose(true)} on:submit={() => coreSettings.resetQuestions()} />
+		<AuthCheckModal
+			bind:open={$SettingsInterface.states.authenticate}
+			bind:data={$SettingsInterface.data.authentication}
+			on:close={() => coreSettings.modalClose(true)}
+			on:submit={() => coreSettings.resetQuestions()} />
 	{/if}
 {/if}
 
