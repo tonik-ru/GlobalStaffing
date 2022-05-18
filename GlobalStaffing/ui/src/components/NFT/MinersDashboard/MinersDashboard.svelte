@@ -525,7 +525,7 @@
 				</div>
 				<div class="col-12">
 					<Label text="Images:" />
-					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" className="mb-3" />
+					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" itemsConstructor="image:name" className="mb-3" />
 					<Dropzone maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
 				</div>
 			{/if}

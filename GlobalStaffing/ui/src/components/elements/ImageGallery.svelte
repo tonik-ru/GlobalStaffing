@@ -7,6 +7,7 @@
 	import { Button } from '../../services/elements';
 	export let className = '';
 	export let images = []; // [{src:"", thumb?:"", alt?:""}]
+	export let itemsConstructor = '';
 	export let pathPrefix = '';
 	export let dynamicGallery = false;
 	export let buttonText = 'Open Gallery'; // only if dynamic
@@ -16,16 +17,53 @@
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbIG-' + randomN;
 
+	let itemImageKey = 'image';
+	let itemThumbKey = 'thumb';
+
+	const handleConstructor = async () => {
+		if (itemsConstructor != '') {
+			let icArr = itemsConstructor.split(',');
+			for (let c of icArr) {
+				let cRepl = c.split(':')[1];
+				c = c.split(':')[0];
+				switch (c) {
+					case 'image':
+						itemImageKey = cRepl;
+						if (images.length > 0 && images[0][itemImageKey] == undefined) {
+							itemImageKey = 'image';
+						}
+						break;
+					case 'thumb':
+						itemThumbKey = cRepl;
+						if (images.length > 0 && images[0][itemThumbKey] == undefined) {
+							itemThumbKey = 'thumb';
+						}
+						break;
+				}
+			}
+		}
+	};
+
 	let imgArray = [];
 	let dynamicArray = [];
 	const processImagesObj = async () => {
 		let newImagesObj = [];
+		if (!images.length) return;
+
 		for (let img of images) {
 			if (!img.src) {
-				newImagesObj.push({ src: pathPrefix + img, alt: '', thumb: '' });
+				if (itemsConstructor) {
+					newImagesObj.push({ src: pathPrefix + img[itemImageKey], alt: '', thumb: '' });
+				} else {
+					newImagesObj.push({ src: pathPrefix + img, alt: '', thumb: '' });
+				}
 			}
 			if (dynamicGallery) {
-				dynamicArray.push({ src: pathPrefix + img, thumb: img.thumb ? pathPrefix + img.thumb : pathPrefix + img });
+				if (itemsConstructor) {
+					dynamicArray.push({ src: pathPrefix + img[itemImageKey], thumb: img[itemThumbKey] ? pathPrefix + img[itemThumbKey] : pathPrefix + img[itemImageKey] });
+				} else {
+					dynamicArray.push({ src: pathPrefix + img, thumb: img.thumb ? pathPrefix + img.thumb : pathPrefix + img });
+				}
 			}
 		}
 		imgArray = newImagesObj;
@@ -33,6 +71,9 @@
 
 	let gallery;
 	onMount(async () => {
+		if (itemsConstructor) {
+			await handleConstructor();
+		}
 		await processImagesObj();
 		gallery = lightGallery(document.getElementById(id), {
 			dynamic: dynamicGallery,

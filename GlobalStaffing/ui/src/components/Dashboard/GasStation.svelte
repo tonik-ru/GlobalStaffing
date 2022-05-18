@@ -19,9 +19,14 @@
 	let BTCusdc = null;
 
 	let isMounted = false;
+	let hasGasPrices = false;
 
 	onMount(async () => {
-		await getSessionSettings({ escrow: true, gasPrices: true });
+		await getSessionSettings({ escrow: true });
+		isMounted = true;
+
+		await getSessionSettings({ gasPrices: false });
+		console.log('gasinfo', $gasInfo);
 		if ($gasInfo && $gasInfo.gasPrices && $gasInfo.gasPrices.length > 0) {
 			$gasInfo.gasPrices.forEach((gas) => {
 				if (gas.ID.includes('ERC20unit')) {
@@ -38,8 +43,7 @@
 				}
 			});
 		}
-
-		isMounted = true;
+		hasGasPrices = true;
 	});
 
 	const getGas = (coinCode) => {
@@ -77,7 +81,7 @@
 	</span>
 	<!-- <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span> -->
 
-	{#if isMounted && ERC20usdc && BTCusdc}
+	{#if hasGasPrices && ERC20usdc && BTCusdc}
 		<div class="d-flex flex-row mp0 mb-3">
 			<div class="d-flex flex-fill shadow-ticket b-r d-flex flex-column bg-white p-4 me-2 cursor-p h-primary" on:click={() => getGas('ETH')}>
 				<span class="text-center mfs110 fs100">

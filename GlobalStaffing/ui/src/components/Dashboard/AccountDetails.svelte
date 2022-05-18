@@ -317,6 +317,7 @@
 																		<ImageGallery
 																			images={asset.images}
 																			pathPrefix="/asset/"
+																			itemsConstructor="image:name"
 																			dynamicGallery={true}
 																			className=""
 																			buttonText=""
