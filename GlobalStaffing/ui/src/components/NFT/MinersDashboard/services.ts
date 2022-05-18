@@ -172,7 +172,7 @@ export class Miners {
 	editMinerTags = async (asset) => {
 		let minerEdit = {
 			editTags: true,
-            data: asset,
+            data: clone(asset),
             bulk:false
 		};
 		multiUpdateStore.store = MinersInterface;
@@ -188,7 +188,7 @@ export class Miners {
         })
         let minerEdit = {
 			editTags: true,
-            data: combinedTags,
+            data: clone(combinedTags),
             bulk:true
 		};
 		multiUpdateStore.store = MinersInterface;

@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { SvgIcon, Input, Label } from '../../services/elements';
 	import { scale } from 'svelte/transition';
-	import { createEventDispatcher, onMount } from 'svelte';
+	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import clone from 'just-clone';
 	import { colors } from '../../services/misc/tagsColors';
 	import { FormatString } from '../../services/utilities/format';
@@ -39,6 +39,8 @@
 	onMount(() => {
 		init();
 	});
+
+	onDestroy(() => {});
 
 	const handleConstructor = () => {
 		if (tagsConstructor != '') {
