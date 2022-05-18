@@ -46,11 +46,13 @@
 	import { SvgIcon } from '../../services/elements';
 	import Device from '../helpers/Device.svelte';
 	import { src } from '../../services/utilities/general';
+	import { onMount } from 'svelte';
 
 	export let tabs = [],
 		sub: boolean = false,
 		side: boolean = false,
 		full: boolean = true,
+		preselect: boolean = true,
 		mobileTabStyle: string = 'normal', // styles are normal and accordion
 		activeComponent = null,
 		className = '';
@@ -76,11 +78,19 @@
 			activeComponent = tab.name;
 		}
 	};
+
+	onMount(async () => {
+		if (preselect && !activeComponent) {
+			if (tabs.length && tabs[0].name) {
+				activeComponent = tabs[0].name;
+			}
+		}
+	});
 </script>
 
 <!-- For Desktop Only -->
 <Device type="desktop">
-	<div class="bbTabs w100 {className}" class:side class:sub class:full>
+	<div class="bbTabs w100 ns {className}" class:side class:sub class:full>
 		{#if tabs.length}
 			{#each tabs as tab}
 				{#if tab}
@@ -89,7 +99,7 @@
 						<a
 							class="bbTab {activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}
-							href={side && tab.url ? tab.url : '#'}>
+							href={side && tab.url ? tab.url : 'javascript:void(0)'}>
 							{#if side && tab.icon}
 								<SvgIcon icon={tab.icon} className="svg-20 me-1" />
 							{/if}
@@ -106,7 +116,7 @@
 <!-- For Tablet and Mobile -->
 <Device type="mobile">
 	{#if mobileTabStyle == 'accordion'}
-		<div class="bbTabComponent w100 sub {className}" class:full>
+		<div class="bbTabComponent ns w100 sub {className}" class:full>
 			{#if tabs.length}
 				{#each tabs as tab}
 					{#if tab}
@@ -133,7 +143,7 @@
 	{/if}
 
 	{#if mobileTabStyle == 'normal'}
-		<div class="bbTabs wd100 slider {className}" class:sub>
+		<div class="bbTabs ns wd100 slider {className}" class:sub>
 			{#if tabs.length}
 				{#each tabs as tab}
 					{#if tab}

@@ -20,7 +20,9 @@
 	export let search = true;
 	export let remove = true;
 	export let assign = true;
+	export let showSelectedTags = true;
 	export let size = 'xxxs';
+	export let showLabels = true;
 
 	let itemTextKey = 'text';
 	let itemValueKey = 'value';
@@ -103,6 +105,7 @@
 	const handleTagSelect = (tag) => {
 		if (!tag) return;
 		if (selectedTags.filter((t) => t === tag).length > 0) return;
+		// if (selectedTags.filter((t) => t[itemValueKey] === tag[itemValueKey]).length > 0) return;
 		selectedTags.push(tag);
 		selectedTags = selectedTags; // updates prop
 
@@ -146,11 +149,11 @@
 	<div class="bbTags p-r {className}">
 		<div class="d-flex flex-column gap-2">
 			<div class="d-flex flex-column gap-1">
-				{#if assign && selectedTags.length}
+				{#if showLabels && showSelectedTags && assign && selectedTags.length}
 					<Label text="Selected Tags" />
 				{/if}
 				<div class="d-flex flex-row flex-wrap gap-1">
-					{#if selectedTags.length}
+					{#if showSelectedTags && selectedTags.length}
 						{#each selectedTags as tag}
 							<span
 								class="btn btn-default round btn-{size} p1 fs90 "
@@ -178,8 +181,9 @@
 
 			{#if assign && _availableTags.length && _availableTags.filter((i) => !i._hidden).length > 0}
 				<div class="d-flex flex-column gap-1 mt-4">
-					<Label text="Available Tags" />
-
+					{#if showLabels}
+						<Label text="Available Tags" />
+					{/if}
 					<div class="d-flex flex-row flex-wrap gap-1">
 						{#each _availableTags as tag}
 							{#if !tag._hidden}

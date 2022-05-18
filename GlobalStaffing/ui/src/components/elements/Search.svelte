@@ -37,6 +37,7 @@
 	const getElement = (idClass) => {
 		let el = ref.closest('#' + idClass);
 		if (!el) el = ref.closest('.' + idClass);
+		if (!el) el = document.getElementById(idClass) || document.getElementsByClassName(idClass)[0];
 		return el;
 	};
 
@@ -52,8 +53,9 @@
 			isSearching = true;
 			hasResult = [];
 
-			let _element: HTMLElement = getElement(element),
-				_child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);
+			let _element: HTMLElement = getElement(element);
+			if (!_element) return;
+			let _child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);
 			if (_child.length == 0) _child = _element && _element.querySelectorAll<HTMLElement>(`#${child}`);
 			if (_child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected
 			_child &&
