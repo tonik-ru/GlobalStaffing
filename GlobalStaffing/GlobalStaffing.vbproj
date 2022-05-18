@@ -482,7 +482,7 @@
     <Compile Include="Controller\Objects\AccountNFTAssetTagCategory.vb" />
     <Compile Include="Controller\Objects\AccountNFTAssetTask.vb" />
     <Compile Include="Controller\Objects\AccountNFTBasket.vb" />
-    <Compile Include="Controller\Objects\AccountNFTImage.vb" />
+    <Compile Include="Controller\Objects\AccountNFTAttachment.vb" />
     <Compile Include="Controller\Objects\AsanaTeam.vb" />
     <Compile Include="Controller\Objects\CoinFeeRate.vb" />
     <Compile Include="Controller\Objects\Dto\App.vb" />

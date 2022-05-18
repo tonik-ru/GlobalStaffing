@@ -117,19 +117,22 @@ Public Class restNFT
 
             'create Cochain deposit wallet
             If dsNFT.Tables("nft").Rows.Count = 0 OrElse dsNFT.Tables("nft")(0)("bankID").ToString = "" Then
+                Dim attachments As New List(Of AccountNFTAttachment)
                 For Each A In req.assets.Where(Function(x) x.MinerName <> "" AndAlso x.MinerName.IndexOf(".") > 0)
                     A.MinerName = Split(A.MinerName, ".")(1) 'remove Username
 
                     If A.Images IsNot Nothing AndAlso A.Images.Count > 0 Then
                         Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.SerialNumber & "*.jpg").Count + 1
                         For Each d In A.Images
-                            Dim ms = New IO.MemoryStream(d)
-                            Dim img = Drawing.Image.FromStream(ms)
-                            Dim imgFile As String = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".jpg"
-                            If IO.File.Exists(imgFile) Then
-                                IO.File.Delete(imgFile)
-                            End If
-                            img.Save(imgFile, Drawing.Imaging.ImageFormat.Jpeg)
+                            Dim att = New AccountNFTAttachment With {
+                                .id = -1,
+                                .filename = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".jpg",
+                                .name = A.SerialNumber & "-" & counter,
+                                .type = AccountNFTAttachment.eType.General,
+                                .bytes = d
+                            }
+                            att.Save(0, 0)
+                            attachments.Add(att)
 
                             counter += 1
                         Next
@@ -216,6 +219,12 @@ Public Class restNFT
                 dsNFT.Tables(0).TableName = "nft"
                 dsNFT.Tables(1).TableName = "details"
                 dsNFT.Tables(2).TableName = "customer"
+
+                'attach images to assets
+                For Each R As DataRow In dsNFT.Tables("details").Rows
+                    Dim att = attachments.FirstOrDefault(Function(x) x.name.StartsWith(R("serialNumber") & "-"))
+                    att.Save(0, R("assetID"))
+                Next
             Else
                 output.depositAddress = dsNFT.Tables("nft")(0)("bankID").ToString
                 output.nftID = dsNFT.Tables("nft")(0)("id")
@@ -390,17 +399,19 @@ Public Class restNFT
             If A.Brand <> "" Then params.Add(New SqlParameter("@brand", A.Brand))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
+            Dim id As Integer = DT.Rows(0).Item("id")
 
             If A.Images IsNot Nothing AndAlso A.Images.Count > 0 Then
                 Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.SerialNumber & "*.jpg").Count + 1
                 For Each d In A.Images
-                    Dim ms = New IO.MemoryStream(d)
-                    Dim img = Drawing.Image.FromStream(ms)
-                    Dim imgFile As String = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".jpg"
-                    If IO.File.Exists(imgFile) Then
-                        IO.File.Delete(imgFile)
-                    End If
-                    img.Save(imgFile, Drawing.Imaging.ImageFormat.Jpeg)
+                    Dim att = New AccountNFTAttachment With {
+                                .id = -1,
+                                .filename = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".jpg",
+                                .name = A.SerialNumber & "-" & counter,
+                                .type = AccountNFTAttachment.eType.General,
+                                .bytes = d
+                            }
+                    att.Save(0, id)
 
                     counter += 1
                 Next
@@ -551,9 +562,14 @@ Public Class restNFT
             If A.imagesData IsNot Nothing Then
                 Dim counter = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), A.serialNumber & "*.jpg").Count + 1
                 For Each d In A.imagesData
-                    Dim ms = New IO.MemoryStream(Convert.FromBase64String(HttpUtility.UrlDecode(d)).ToArray)
-                    Dim img = Drawing.Image.FromStream(ms)
-                    img.Save(ConfigurationManager.AppSettings.Item("nftAssetPath") & A.serialNumber & "-" & counter & ".jpg", Drawing.Imaging.ImageFormat.Jpeg)
+                    Dim att = New AccountNFTAttachment With {
+                                .id = -1,
+                                .filename = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.serialNumber & "-" & counter & ".jpg",
+                                .name = A.serialNumber & "-" & counter,
+                                .type = AccountNFTAttachment.eType.General,
+                                .bytes = Convert.FromBase64String(HttpUtility.UrlDecode(d)).ToArray
+                            }
+                    att.Save(0, A.id)
 
                     counter += 1
                 Next
@@ -621,6 +637,9 @@ Public Class restNFT
         Dim colMac As Integer = -1
         Dim colPSU As Integer = -1
         Dim colDescription As Integer = -1
+        Dim colHostingType As Integer = -1
+        Dim colSellerWarrantyDate As Integer = -1
+        Dim colManufWarrantyDate As Integer = -1
 
         For i = 0 To req.Columns.Count - 1
             Select Case req.Columns(i).ToLower.Replace(" ", "")
@@ -638,6 +657,12 @@ Public Class restNFT
                     colPSU = i
                 Case "description"
                     colDescription = i
+                Case "hostingtype", "hosting"
+                    colHostingType = i  'MUST BE ENUM number
+                Case "sellerwarrantydate"
+                    colSellerWarrantyDate = i
+                Case "manufwarrantywate", "manufaturerwarrantydate"
+                    colManufWarrantyDate = i
                 Case Else
                     output.errors.Add(New DataItem With {.ID = "critical", .Value = "Unexpected Column: " & req.Columns(i)})
             End Select
@@ -678,6 +703,9 @@ Public Class restNFT
                     If colIP >= 0 Then asset.ipAddress = data(colIP)
                     If colMac >= 0 Then asset.macAddress = data(colMac)
                     If colPSU >= 0 Then asset.psuSerialNumber = data(colPSU)
+                    If colHostingType >= 0 Then asset.hostingType = CInt(data(colHostingType))
+                    If colSellerWarrantyDate > 0 Then asset.sellerWarrantyDate = CDate(data(colSellerWarrantyDate))
+                    If colManufWarrantyDate > 0 Then asset.manufWarrantyDate = CDate(data(colManufWarrantyDate))
 
                     asset.id = row("assetID")
                     asset.status = eStatus.Updated

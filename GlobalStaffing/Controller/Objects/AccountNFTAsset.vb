@@ -9,7 +9,7 @@
     Public Property description As String
     Public Property OutputTH As Decimal
     Public Property tags As List(Of AccountNFTAssetTag)
-    Public Property images As List(Of AccountNFTImage)
+    Public Property images As List(Of AccountNFTAttachment)
     Public Property lock As AccountNFTAssetLock
 
     Public Property imagesData() As List(Of String) 'to upload new images
@@ -65,15 +65,7 @@
             .sellerWarrantyDate = Common.ConvertDate(R("sellerWarrantyDate"))
             .manufWarrantyDate = Common.ConvertDate(R("manufWarrantyDate"))
             .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
-            .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), R("serialnumber").ToString & "*.jpg").Select(Function(z)
-                                                                                                                                                    Dim filename = IO.Path.GetFileName(z)
-                                                                                                                                                    Dim parts = Split(filename, "_")
-                                                                                                                                                    If parts.Count = 1 Then
-                                                                                                                                                        Return New AccountNFTImage With {.type = AccountNFTImage.eType.General, .name = parts(0)}
-                                                                                                                                                    Else
-                                                                                                                                                        Return New AccountNFTImage With {.type = CInt(parts(1)), .name = parts(0)}
-                                                                                                                                                    End If
-                                                                                                                                                End Function).ToList
+            .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x))
             .currentHashrate = CDec(Math.Round(Common.ConvertLong(R("currentHashrate")) / Math.Pow(10, 12), 1))
             .avgHashrate = CDec(Math.Round(Common.ConvertLong(R("avgHashrate")) / Math.Pow(10, 12), 1))
             .upTimeMinutes = upTimeMinutes
