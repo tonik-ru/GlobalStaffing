@@ -46,7 +46,7 @@
 	import { SvgIcon } from '../../services/elements';
 	import Device from '../helpers/Device.svelte';
 	import { src } from '../../services/utilities/general';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 
 	export let tabs = [],
 		sub: boolean = false,
@@ -85,6 +85,10 @@
 				activeComponent = tabs[0].name;
 			}
 		}
+	});
+
+	onDestroy(() => {
+		activeComponent = null;
 	});
 </script>
 

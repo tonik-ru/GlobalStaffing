@@ -16,6 +16,7 @@
 	export let className = '';
 	export let availableTags = [];
 	export let selectedTags = [];
+	export let assignedTags = []; // used in case where showing selected is disabled and assigned is collected from "active" tags, ie bulk tags update in workers
 	export let tagsConstructor = '';
 	export let search = true;
 	export let remove = true;
@@ -85,8 +86,22 @@
 		_availableTags = clone(availableTags);
 		handleConstructor();
 
+		let selTagsIDs = selectedTags.map((i) => i[itemValueKey]);
+
+		const newSelTagsArray = new Set(selTagsIDs);
+		if (selTagsIDs.length !== newSelTagsArray.size) {
+			let newArray = [];
+			let newArrayIDs = [];
+			for (let tag of selectedTags) {
+				if (newArrayIDs.includes(tag[itemValueKey])) continue;
+				newArray.push(tag);
+				newArrayIDs.push(tag[itemValueKey]);
+			}
+			selectedTags = newArray;
+			selTagsIDs = selectedTags.map((i) => i[itemValueKey]);
+		}
+
 		if (assign && showSelectedTags) {
-			let selTagsIDs = selectedTags.map((i) => i[itemValueKey]);
 			if (selTagsIDs.length) {
 				for (let at of _availableTags) {
 					if (selTagsIDs.includes(at[itemValueKey])) {
@@ -128,6 +143,9 @@
 				delete _availableTags[ai]['_active'];
 			}
 		}
+
+		assignedTags = _availableTags.filter((i) => i._active);
+
 		_availableTags = _availableTags;
 		dispatch('select', { tag });
 	};
@@ -160,12 +178,12 @@
 {#if mounted}
 	<div class="bbTags p-r {className}">
 		<div class="d-flex flex-column gap-2">
-			<div class="d-flex flex-column gap-1">
-				{#if showLabels && showSelectedTags && assign && selectedTags.length}
-					<Label text="Selected Tags" />
-				{/if}
-				<div class="d-flex flex-row flex-wrap gap-1">
-					{#if showSelectedTags && selectedTags.length}
+			{#if showSelectedTags && selectedTags.length}
+				<div class="d-flex flex-column gap-1">
+					{#if showLabels && showSelectedTags && assign && selectedTags.length}
+						<Label text="Selected Tags" />
+					{/if}
+					<div class="d-flex flex-row flex-wrap gap-1">
 						{#each selectedTags as tag}
 							<span
 								class="btn btn-default round btn-{size} p1 fs90 "
@@ -187,9 +205,9 @@
 								{/if}
 							</span>
 						{/each}
-					{/if}
+					</div>
 				</div>
-			</div>
+			{/if}
 
 			{#if assign && _availableTags.length && _availableTags.filter((i) => !i._hidden).length > 0}
 				<div class="d-flex flex-column gap-1 {showSelectedTags && selectedTags.length ? 'mt-4' : ''}">

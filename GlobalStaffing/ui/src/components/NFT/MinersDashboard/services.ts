@@ -28,6 +28,7 @@ const MinersMethods = {
 			data: undefined,
             newImages: [],
             bulk: false,
+            bulkAssignedTags: [],
 		},
 		history: {
 			open: false,
@@ -258,20 +259,31 @@ export class Miners {
             let keptTags = _MinersInterface.miners.edit.data;
             let keptTagsIDs = keptTags.map(i => i.id);
 
-            // remove tags
             for (let asset of selectedAssets) {
+                // remove tags
                 let aTags = [];
                 for (let tag of asset.tags) {
-                    if (keptTagsIDs.includes(tag.id)) {
-                        aTags.push(tag)
+                    // keep only tags that were not removed (remove tags)
+                    if (keptTagsIDs.length) {
+                        if (keptTagsIDs.includes(tag.id)) {
+                            aTags.push(tag)
+                        }
                     }
                 }
                 asset.tags = aTags;
+
+                // assign tag
+                let currentTagsIDs = asset.tags.map(i => i.id);
+                for (let newTag of _MinersInterface.miners.edit.bulkAssignedTags) {
+                    if (currentTagsIDs.length && currentTagsIDs.includes(newTag.id)) continue;
+                    asset.tags.push(newTag)
+                }
+                
                 asset["forceSaveTags"] = true;
             }
 
             passObj = selectedAssets;
-            // assign tags
+            
             console.log(_MinersInterface.search.userTags[0].Tags);
          
             
