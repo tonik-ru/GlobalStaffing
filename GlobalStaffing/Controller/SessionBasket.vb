@@ -817,7 +817,7 @@ Public Class SessionBasket
                   )
         output.Add(New AccountNFTAssetTagCategory With {
                                         .Name = "Locations",
-                                        .Tags = DS.Tables("locations").Select(where).Select(Function(x) New AccountNFTAssetTag() With {.id = x("locationName").ToString, .tag = x("locationName").ToString}).ToList}
+                                        .Tags = DS.Tables("locations").Select(where).Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString, .tag = x("name").ToString}).ToList}
                   )
         output.Add(New AccountNFTAssetTagCategory With {
                                         .Name = "Clients",

@@ -9,7 +9,7 @@
     Public Property description As String
     Public Property OutputTH As Decimal
     Public Property tags As List(Of AccountNFTAssetTag)
-    Public Property images As List(Of String)
+    Public Property images As List(Of AccountNFTImage)
     Public Property lock As AccountNFTAssetLock
 
     Public Property imagesData() As List(Of String) 'to upload new images
@@ -20,6 +20,9 @@
     Public Property ipAddress As String
     Public Property macAddress As String
     Public Property psuSerialNumber As String
+    Public Property hostingType As eHostingType
+    Public Property sellerWarrantyDate As DateTime
+    Public Property manufWarrantyDate As DateTime
 
     Public Property hashrateLabels As List(Of String)
     Public Property hashrateValues As List(Of Decimal)
@@ -58,13 +61,25 @@
             .ipAddress = R("ipAddress").ToString
             .macAddress = R("macAddress").ToString
             .psuSerialNumber = R("psuSerialNumber").ToString
+            .hostingType = Common.ConvertInteger(R("hostingType"))
+            .sellerWarrantyDate = Common.ConvertDate(R("sellerWarrantyDate"))
+            .manufWarrantyDate = Common.ConvertDate(R("manufWarrantyDate"))
             .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
-            .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), R("serialnumber").ToString & "*.jpg").Select(Function(z) IO.Path.GetFileName(z)).ToList
+            .images = IO.Directory.GetFiles(ConfigurationManager.AppSettings.Item("nftAssetPath"), R("serialnumber").ToString & "*.jpg").Select(Function(z)
+                                                                                                                                                    Dim filename = IO.Path.GetFileName(z)
+                                                                                                                                                    Dim parts = Split(filename, "_")
+                                                                                                                                                    If parts.Count = 1 Then
+                                                                                                                                                        Return New AccountNFTImage With {.type = AccountNFTImage.eType.General, .name = parts(0)}
+                                                                                                                                                    Else
+                                                                                                                                                        Return New AccountNFTImage With {.type = CInt(parts(1)), .name = parts(0)}
+                                                                                                                                                    End If
+                                                                                                                                                End Function).ToList
             .currentHashrate = CDec(Math.Round(Common.ConvertLong(R("currentHashrate")) / Math.Pow(10, 12), 1))
             .avgHashrate = CDec(Math.Round(Common.ConvertLong(R("avgHashrate")) / Math.Pow(10, 12), 1))
             .upTimeMinutes = upTimeMinutes
             .upTime = upTime
             .activeStatus = Common.ConvertInteger(R("activeStatus"))
+
             .history = R.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory() With {.type = z("changeType"), .createDate = z("createDate"), .createBy = z("createBy").ToString, .notes = z("notes").ToString, .status = eStatus.Existing}).ToList
             .tasks = R.GetChildRows("tasks").Select(Function(z) New AccountNFTAssetTask With {.closeDate = Common.ConvertDate(z("closeDate")), .createBy = z("createBy").ToString, .createDate = z("createDate"), .title = z("title").ToString, .url = z("url").ToString}).ToList
             .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(R("versionStamp"))}
@@ -101,6 +116,13 @@
         PartialActive = 2
         Interruption = 3
         Inactive = 4
+    End Enum
+
+    Public Enum eHostingType
+        None = 0
+        Air = 1
+        Immersion = 2
+        Hydro = 3
     End Enum
 
     Public Class compareByBrand

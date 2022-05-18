@@ -542,7 +542,9 @@ Public Class restNFT
             If A.macAddress <> "" Then params.Add(New SqlParameter("@macAddress", A.macAddress))
             If A.address <> "" Then params.Add(New SqlParameter("@address", A.address))
             If A.brand <> "" Then params.Add(New SqlParameter("@brand", A.brand))
-            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+            If A.hostingType > 0 Then params.Add(New SqlParameter("@hostingType", A.hostingType))
+            If A.sellerWarrantyDate > #1/1/2000# Then params.Add(New SqlParameter("@sellerWarrantyDate", A.sellerWarrantyDate))
+            If A.manufWarrantyDate > #1/1/2000# Then params.Add(New SqlParameter("@manufWarrantyDate", A.manufWarrantyDate))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
 
