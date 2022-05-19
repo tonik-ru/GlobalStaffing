@@ -27,6 +27,8 @@
     <Content Include=".routify\routes.js" />
     <Content Include=".routify\urlIndex.json" />
     <Content Include=".routify\__layout_svelte.js" />
+    <Content Include="bba-worker\.gitignore" />
+    <Content Include="bba-worker\wrangler.toml" />
     <Content Include="ExpressJS\app.mjs" />
     <Content Include="ExpressJS\fetch.mjs" />
     <Content Include="ExpressJS\package-lock.json" />
@@ -570,6 +572,8 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".routify\" />
+    <Folder Include="bba-worker\" />
+    <Folder Include="bba-worker\src\" />
     <Folder Include="ExpressJS\" />
     <Folder Include="iconsViewer\" />
     <Folder Include="public" />
@@ -624,6 +628,7 @@
     <Folder Include="src\services\utilities" />
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="bba-worker\src\index.ts" />
     <TypeScriptCompile Include="src\components\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\components\Reports\services.ts" />
     <TypeScriptCompile Include="src\components\Transactions\services.ts" />
