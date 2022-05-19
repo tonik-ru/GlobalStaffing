@@ -60,6 +60,57 @@
 		'8': 'SentToDestination',
 		'9': 'bbBurn',
 	};
+
+	const eTransactionStatus = {
+		'-1': 'AdminConfirmation',
+		'0': 'Unknown',
+		'1': 'Pending',
+		'2': 'Complete',
+		'3': 'Cancelled',
+		'4': 'Processing',
+		'5': 'ProcessingInt',
+		'6': 'Step6',
+		'7': 'Step7',
+		'8': 'SentToDestination',
+		'9': 'bbBurn',
+	};
+
+	const publicTransactionTypeIDs = [5, 6, 7, 9];
+
+	const getStatus = (transaction) => {
+		let status = null;
+		let inputNeeded: boolean = false;
+		let inputResetNeeded: boolean = false;
+		let cancelAllowed: boolean = false;
+		const confirmStatus = transaction.confirmStatus;
+
+		if (confirmStatus !== 3) {
+			inputNeeded = transaction.profileType === 4 && transaction.exchangePauseReason !== 0 && transaction.withdrawInvoiceID === '';
+			inputResetNeeded = transaction.profileType === 4 && transaction.exchangePauseReason !== 0 && transaction.withdrawInvoiceID !== '' && transaction.lastError !== '';
+		}
+
+		if (confirmStatus === 2 || confirmStatus === 3) {
+			cancelAllowed = false;
+		} else {
+			cancelAllowed = transaction.cancelBy === 0 && publicTransactionTypeIDs.includes(transaction.type) && transaction.reserveCount === 0;
+		}
+
+		if (new Date(transaction.createDate).getTime() > new Date().getTime() || confirmStatus === -1) {
+			inputNeeded = false;
+		}
+
+		let allowCancel = cancelAllowed && !inputNeeded && !inputResetNeeded;
+		let finished = false;
+
+		if (confirmStatus === 2 || confirmStatus === 3) {
+			finished = true;
+			allowCancel = false;
+		} else if (confirmStatus === 4 || confirmStatus === 8 || confirmStatus === 9) {
+			allowCancel = false;
+		} else if ((confirmStatus === 6 || confirmStatus === 7) && transaction.toCoinCode.toUpperCase() !== 'USDC') {
+			allowCancel = false;
+		}
+	};
 </script>
 
 {#if !isProduction}

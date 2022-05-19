@@ -296,4 +296,8 @@ export class Transactions {
     sourceWallet = (fromAddress, fromCoinCode) => {
         window.open((fromCoinCode === 'BTC' ? 'https://www.blockchain.com/btc/address/' : 'https://etherscan.io/address/') + fromAddress, '_blank');
     };
+
+    cancelPayment = () => {
+
+    }
 }
