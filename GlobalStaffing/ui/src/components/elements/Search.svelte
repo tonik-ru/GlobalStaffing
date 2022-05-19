@@ -11,26 +11,25 @@
 	import Fetch from '../../services/utilities/fetch';
 	import { createEventDispatcher, onMount } from 'svelte';
 
-	export let className = '';
-	export let componentClass = '';
-	export let element: string = '';
-	export let child: string = ''; // child elements class name
-	export let size: string = ''; // child elements class name
-	export let autoFocus = undefined;
-	export let searchString = '';
-	export let isExpanded = true; // for SearchExpand
-	export let maxWidth = undefined;
+	export let className = '',
+		componentClass = '',
+		element: string = '',
+		child: string = '', // child elements class name
+		size: string = '', // child elements class name
+		autoFocus = undefined,
+		searchString = '',
+		isExpanded = true, // for SearchExpand
+		maxWidth = undefined,
+		searchCategories = [],
+		selectedCategory = undefined,
+		api = '',
+		apiPayload = undefined,
+		apiResponse = undefined;
 
-	export let searchCategories = [];
-	export let selectedCategory = undefined;
-	export let api = '';
-	export let apiPayload = undefined;
-	export let apiResponse = undefined;
-
-	let isSearching = false;
-	let hasResult = [];
-	let recSearchTmr;
-	let ref;
+	let isSearching = false,
+		hasResult = [],
+		recSearchTmr,
+		ref;
 
 	const dispatch = createEventDispatcher();
 

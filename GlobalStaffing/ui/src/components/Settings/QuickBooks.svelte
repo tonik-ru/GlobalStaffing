@@ -49,7 +49,7 @@
 
 				{#if $SettingsInterface.data.customer}
 					<div class="mb-3">
-						<Input type="text" label="Company" pattern="^[a-zA-Z0-9 ]+$" required bind:value={$SettingsInterface.data.customer.company} />
+						<Input type="text" label="Company" pattern="^[a-zA-Z0-9 ]+.$" required bind:value={$SettingsInterface.data.customer.company} />
 					</div>
 					<div class="mb-3">
 						<Phone hideCountryCode bind:phoneNumber={$SettingsInterface.data.customer.phone} label={_.GetLabel('Phone')} required />

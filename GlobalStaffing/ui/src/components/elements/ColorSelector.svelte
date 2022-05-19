@@ -9,10 +9,10 @@
 	import { createEventDispatcher } from 'svelte';
 	import { SvgIcon } from '../../services/elements';
 	import { colors } from '../../services/misc/tagsColors';
-	export let className: string = '';
-	export let size: number = 20;
-	export let selectedColor: string = '';
-	export let selectedTextColor: string = '';
+	export let className: string = '',
+		size: number = 20,
+		selectedColor: string = '',
+		selectedTextColor: string = '';
 
 	const dispatch = createEventDispatcher();
 
