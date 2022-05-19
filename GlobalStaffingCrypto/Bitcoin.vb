@@ -611,28 +611,19 @@ Public Class Bitcoin
             lastBlockLock.Release()
         End Try
 
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            Dim wc As New WebClient
-
-            Dim data As String
-            data = Await wc.DownloadStringTaskAsync("http://144.168.49.242:3000/api/BTC/mainnet/block/tip").ConfigureAwait(False)
-
-            Dim jo As Newtonsoft.Json.Linq.JObject = Newtonsoft.Json.JsonConvert.DeserializeObject(data)
-            Dim retVal = jo("height").ToObject(Of ULong)
-
+        Dim apiClient = ApiClientFactory.GetBitcoreClient("btc", ConvertNetworkToBitcoreNetwork(Network))
+        Using Await NodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
+            Dim tip = Await apiClient.GetBlockNumber().ConfigureAwait(False)
             Await lastBlockLock.WaitAsync.ConfigureAwait(False)
             Try
-                lastBlockValue = retVal
+                lastBlockValue = tip.height
                 lastBlockDate = Now
             Finally
                 lastBlockLock.Release()
             End Try
 
-            Return retVal
-        Finally
-            NodeAccessLimit.Release(1)
-        End Try
+            Return tip.height
+        End Using
     End Function
 
     Public Shared Async Function GetBitcoreBtcTransactions(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))

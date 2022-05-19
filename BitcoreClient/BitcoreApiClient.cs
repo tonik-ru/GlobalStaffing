@@ -14,7 +14,7 @@ namespace BitcoreClient
         private string network;
         private string chain = "BTC";
 
-        public BitcoreApiClient(string chain, string apiUrl = "http://144.168.49.242:3000", string network = Network.Mainnet)
+        public BitcoreApiClient(string chain, string apiUrl = "http://66.216.18.211:3003", string network = Network.Mainnet)
         {
             this.network = network.ToLower();
             this.chain = chain;
