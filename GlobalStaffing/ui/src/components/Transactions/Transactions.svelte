@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Input, Button, Context, Table, ModalHandler } from '../../services/elements';
+	import { Dates } from '../../services/utilities/Dates';
 	import { FormatString } from '../../services/utilities/format';
 	import { isProduction } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
 	import { accounts } from '../../services/utilities/stores';
 	import { getAccounts } from '../Dashboard/services';
 	import Dropdown from '../elements/Dropdown.svelte';
+	import SvgIcon from '../elements/SvgIcon.svelte';
 	import Tabs from '../elements/Tabs.svelte';
 	import fullPageLoader from '../loaders/FullpageLoader';
 	import { Transactions, TransactionsInterface } from './services';
@@ -47,32 +49,32 @@
 		'5': 'Wallet / Withdraw',
 	};
 
-	const transactionStatus = {
-		'-1': 'AdminConfirmation',
-		'0': 'Unknown',
-		'1': 'Pending',
-		'2': 'Complete',
-		'3': 'Cancelled',
-		'4': 'Processing',
-		'5': 'ProcessingInt',
-		'6': 'Step6',
-		'7': 'Step7',
-		'8': 'SentToDestination',
-		'9': 'bbBurn',
+	const eTransactionStatus = {
+		AdminConfirmation: -1,
+		Unknown: 0,
+		Pending: 1,
+		Complete: 2,
+		Cancelled: 3,
+		Processing: 4,
+		ProcessingInt: 5,
+		Step6: 6,
+		Step7: 7,
+		SentToDestination: 8,
+		bbBurn: 9,
 	};
 
-	const eTransactionStatus = {
-		'-1': 'AdminConfirmation',
-		'0': 'Unknown',
+	const transactionStatuses = {
+		'-1': 'waiting admin confirmation',
+		'0': 'unknown',
 		'1': 'Pending',
 		'2': 'Complete',
 		'3': 'Cancelled',
 		'4': 'Processing',
-		'5': 'ProcessingInt',
-		'6': 'Step6',
-		'7': 'Step7',
-		'8': 'SentToDestination',
-		'9': 'bbBurn',
+		'5': 'Processing Int',
+		'6': 'Preparing Reserve',
+		'7': 'Processing',
+		'8': 'Almost Complete',
+		'9': 'Cleanup',
 	};
 
 	const publicTransactionTypeIDs = [5, 6, 7, 9];
@@ -84,32 +86,53 @@
 		let cancelAllowed: boolean = false;
 		const confirmStatus = transaction.confirmStatus;
 
-		if (confirmStatus !== 3) {
+		if (confirmStatus !== eTransactionStatus.Cancelled) {
 			inputNeeded = transaction.profileType === 4 && transaction.exchangePauseReason !== 0 && transaction.withdrawInvoiceID === '';
 			inputResetNeeded = transaction.profileType === 4 && transaction.exchangePauseReason !== 0 && transaction.withdrawInvoiceID !== '' && transaction.lastError !== '';
 		}
 
-		if (confirmStatus === 2 || confirmStatus === 3) {
+		if (confirmStatus === eTransactionStatus.Complete || confirmStatus === eTransactionStatus.Cancelled) {
 			cancelAllowed = false;
 		} else {
 			cancelAllowed = transaction.cancelBy === 0 && publicTransactionTypeIDs.includes(transaction.type) && transaction.reserveCount === 0;
 		}
 
-		if (new Date(transaction.createDate).getTime() > new Date().getTime() || confirmStatus === -1) {
+		if (new Date(transaction.createDate).getTime() > new Date().getTime() || confirmStatus === eTransactionStatus.AdminConfirmation) {
 			inputNeeded = false;
 		}
 
 		let allowCancel = cancelAllowed && !inputNeeded && !inputResetNeeded;
 		let finished = false;
 
-		if (confirmStatus === 2 || confirmStatus === 3) {
+		if (confirmStatus === eTransactionStatus.Complete || confirmStatus === eTransactionStatus.Cancelled) {
 			finished = true;
 			allowCancel = false;
-		} else if (confirmStatus === 4 || confirmStatus === 8 || confirmStatus === 9) {
+		} else if (confirmStatus === eTransactionStatus.SentToDestination || confirmStatus === eTransactionStatus.bbBurn || confirmStatus === eTransactionStatus.Processing) {
 			allowCancel = false;
-		} else if ((confirmStatus === 6 || confirmStatus === 7) && transaction.toCoinCode.toUpperCase() !== 'USDC') {
+		} else if ((confirmStatus === eTransactionStatus.Step6 || confirmStatus === eTransactionStatus.Step7) && transaction.toCoinCode.toUpperCase() !== 'USDC') {
 			allowCancel = false;
 		}
+
+		const ret = {
+			type: 0,
+			allowCancel,
+			finished,
+			statusValue: '',
+		};
+
+		if (new Date(transaction.createDate).getTime() > new Date().getTime()) {
+			ret.type = 1;
+		} else if (confirmStatus === eTransactionStatus.AdminConfirmation) {
+			ret.type = 2;
+		} else if (confirmStatus === eTransactionStatus.Pending && transaction.gasStatus !== eTransactionStatus.Complete) {
+			ret.type = 3;
+		} else if (confirmStatus === eTransactionStatus.Pending && transaction.feeStatus !== eTransactionStatus.Complete && transaction.feeStatus !== eTransactionStatus.Unknown) {
+			ret.type = 4;
+		} else {
+			ret.type = 5;
+			ret.statusValue = transactionStatuses[confirmStatus];
+		}
+		return ret;
 	};
 </script>
 
@@ -437,7 +460,33 @@
 														{item.name}
 													{/if}
 												</td>
-												<td>{transactionStatus[item.confirmStatus] || item.confirmStatus}</td>
+												<td>
+													<div class="tStatus">
+														<span class="mt-1 mb-1 dib t_status_label">
+															{#if getStatus(item).type === 1}
+																{_.GetLabel('Scheduled')}-${Dates.DateText(item.createDate, 2)}
+															{:else if getStatus(item).type === 2}
+																{_.GetLabel('Waiting Admin Confirmation')}
+															{:else if getStatus(item).type === 3}
+																{_.GetLabel('refillingGas')}
+															{:else if getStatus(item).type === 4}
+																{_.GetLabel('refillingEscrow')}
+															{:else if getStatus(item).type === 5}
+																{_.GetLabel(getStatus(item).statusValue)}
+															{/if}
+														</span>
+														{#if getStatus(item).allowCancel}
+															<Button
+																text={_.GetLabel('Cancel Payment')}
+																kind="default"
+																size="xxxs"
+																className="trans_statusLnk mb-1 round"
+																icon="close"
+																iconSize="xxxxxs"
+																onClick={() => core.cancelPayment(item.ID)} />
+														{/if}
+													</div>
+												</td>
 												<td>{FormatString.Currency(item.fromAmountFiat)}</td>
 												<td>{FormatString.Currency(item.subTotal)}</td>
 												<td>{`${item.toAmount} ${item.toCoinCode}`}</td>
