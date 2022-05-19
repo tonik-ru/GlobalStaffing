@@ -26,7 +26,7 @@
 		await getSessionSettings({ escrow: true });
 		isMounted = true;
 
-		await getSessionSettings({ gasPrices: true });
+		await getSessionSettings({ gasPrices: isProduction });
 
 		if ($gasInfo && $gasInfo.gasPrices && $gasInfo.gasPrices.length > 0) {
 			$gasInfo.gasPrices.forEach((gas) => {

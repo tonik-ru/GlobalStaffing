@@ -196,10 +196,10 @@
 				selectedValue = undefined;
 				selectedValue2 = undefined;
 				initSelect();
-				console.log('updating toggles');
+				// console.log('updating toggles');
 			} else if (preselectItem && selectedValue == undefined) {
 				initSelect();
-				console.log('updating toggles2');
+				// console.log('updating toggles2');
 			}
 		}
 		currentItems = items;

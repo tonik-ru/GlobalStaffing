@@ -72,8 +72,6 @@ export const getAccounts = async (forceRerender?) => {
     updateStore.store = accounts;
     updateStore.value = d;
     updateStore.update();
-
-	console.log(d);
 	return d;
 };
 
@@ -143,7 +141,6 @@ export const processAccounts = async (accounts) => {
 			_AccountsInterface.objects.largeList = false;
 		}
     }
-    console.log(_AccountsInterface.objects);
     // update global availableassets store
     updateStore.store = availableAssets;
     updateStore.value = _AccountsInterface.objects.availableAssets;

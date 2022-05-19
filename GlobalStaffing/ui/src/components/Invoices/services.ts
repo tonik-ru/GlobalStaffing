@@ -80,7 +80,6 @@ export class Invoices {
 
 		const response = await this.payInvoicePayment(_InvoicesInterface.objects.loadedInvoice);
         if (response) {
-            console.log(response);
             if (!response || response.length == 0) return;
 
             let availableAssets = [];
@@ -92,7 +91,6 @@ export class Invoices {
                 asset["minPrice"] = FormatString.Currency(minPrice)
                 availableAssets.push(asset)
             }
-            console.log(availableAssets);
             _InvoicesInterface.modal.modalOpen = true;
             _InvoicesInterface.modal.invoice = _InvoicesInterface.objects.loadedInvoice.invoices;
             _InvoicesInterface.modal.payment = availableAssets
@@ -369,7 +367,6 @@ export class Invoices {
         const response = await fetch.POSTJSON("mapTransactionToInvoice", _InvoicesInterface.mapUnclaimed)
         if (response.ok) {
             let res = await response.json();
-            console.log(res);
             modal.modalTitle = "Transaction Mapped"
             modal.modalType = "success"
             modal.modalText = `Invoice ID ${_InvoicesInterface.mapUnclaimed.invoiceId} was successfully mapped to transaction txID ${_InvoicesInterface.mapUnclaimed.txId}.`
@@ -426,7 +423,6 @@ export class Recipient {
 	}
 
     recipientSelect = async (selectedClient) => {	
-		console.log("select recipients");
         const _InvoicesInterface = get(InvoicesInterface);        
         let workingData = _InvoicesInterface.data.workingData;
 		workingData["invoices"][0]["addressID"] = selectedClient;
@@ -464,7 +460,6 @@ export class Recipient {
 	}
 
     reloadRecipients = async (invoiceId) => {
-		console.log("reload recipients");
         
         const _InvoicesInterface = get(InvoicesInterface); 
         const _InvoiceClass = new Invoices;

@@ -170,7 +170,6 @@ export class MultiUpdateStore extends MultiStoreObject {
                         value = set.value;
                     }
                 }
-                console.log(value);
                 this.store = undefined;
                 this.set = undefined;
                 return value;

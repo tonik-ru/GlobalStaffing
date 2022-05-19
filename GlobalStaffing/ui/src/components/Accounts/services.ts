@@ -116,7 +116,6 @@ export class Accounts {
                 if (getWallet.ok) {
                     let gwRes = await getWallet.json();
                     passObj.bankID = gwRes;
-                    console.log(gwRes);
                 } else {
                     return;
                 }

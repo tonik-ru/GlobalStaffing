@@ -192,8 +192,6 @@
 		}, 10);
 		postcodeInputID.dispatchEvent(change);
 		cityInputID.dispatchEvent(change);
-
-		console.log(placesData);
 	};
 
 	const processForceDefault = () => {
@@ -421,7 +419,6 @@
 				clearTimeout(dispatchTmr);
 				dispatchTmr = setTimeout(() => {
 					// CONFIRM A SELECTION
-					console.log(id + ' select ran');
 					dispatch('select');
 
 					// reinit google places logic

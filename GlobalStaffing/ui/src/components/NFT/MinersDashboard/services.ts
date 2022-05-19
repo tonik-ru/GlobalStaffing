@@ -147,7 +147,9 @@ export class Miners {
 		await this.loadUserTags();
 	};
 
-	editMiner = async (miner) => {
+    editMiner = async (miner) => {
+        await this.considerLocking(miner);
+
 		let minerEdit = {
 			edit: true,
             data: miner,
@@ -283,9 +285,7 @@ export class Miners {
             }
 
             passObj = selectedAssets;
-            
-            console.log(_MinersInterface.search.userTags[0].Tags);
-         
+
             
         } else {
             passObj = [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }]
@@ -311,12 +311,12 @@ export class Miners {
 	loadUserTags = async () => {
 		const tags = await fetch.POSTJSONSILENT('getNFTAssetTags', {});
 		if (tags.ok) {
-			let resTags = await tags.json();
+            let resTags = await tags.json();
+
 			updateStore.store = MinersInterface;
 			updateStore.object = 'search.userTags';
 			updateStore.value = resTags;
 			updateStore.update();
-			// this.loadedTags = clone(resTags)
 			return resTags;
 		}
 	};
@@ -467,14 +467,20 @@ export class Miners {
 		}
 	};
 
-	showHistory = (asset) => {
-		const _MinersInterface = get(MinersInterface);
-		multiUpdateStore.store = MinersInterface;
-		multiUpdateStore.set = [
-			{ object: 'miners.history.open', value: true },
-			{ object: 'miners.history.data', value: asset.history },
-		];
-		multiUpdateStore.update();
+	showHistory = async (asset) => {
+        const _MinersInterface = get(MinersInterface);
+        const response = await fetch.POSTJSON('GetNFTAssetDetails', { assetID: asset.id });
+        if (response.ok) {
+            let res = await response.json();
+            console.log("GetNFTAssetDetails", res);
+            multiUpdateStore.store = MinersInterface;
+            multiUpdateStore.set = [
+                { object: 'miners.history.open', value: true },
+                { object: 'miners.history.data', value: res.history },
+            ];
+            multiUpdateStore.update();
+        }
+        
     };
     
     uploadCSV = async () => {
@@ -484,7 +490,6 @@ export class Miners {
                 await Papa.parse(file, {
                     delimiter: ";",
                     complete: async function (results) {
-                        console.log("CSV:",results);
                         let Columns = results.data[0];
                         let Rows = results.data.slice(1);
                         const response = await fetch.POSTJSON('saveNFTAssetBulk', { Columns, Rows });
@@ -586,5 +591,33 @@ export class Miners {
         let passObj = { ..._MinersInterface.asana.apiParameters, fields }
 
         const response = await fetch.POSTJSON('saveAsanaTask', passObj);
+        if (response.ok) {
+            let res = await response.json();
+
+            let task = res.tasks && res.tasks.length ? res.tasks[0] : undefined;
+
+            modal.modalType = 'success';
+            modal.modalTitle = 'Asana task assigned';
+            if (task) {
+                modal.modalText = "Asana Task ID: " + task.id
+                modal.modalHTML = `<a href='${task.url}' class='dt AlignCenter btn btn-default mt-3 round btn-sm' target='_blank'>Open Asana</a>`;
+            }
+            modal.modalOpen = true;
+            modal.modalOnClose = () => {
+                multiUpdateStore.store = MinersInterface;
+                multiUpdateStore.set = [
+                    {object: "asana.open", value: false},
+                ];
+                multiUpdateStore.update();
+            }
+			modal.create();
+
+        }
+    }
+
+    considerLocking = async(assets) => {
+
+        // saveMiner
+
     }
 }

@@ -99,7 +99,6 @@ const handlePlaceAutocomplete = (place) => {
     let postcode: any = document.getElementById('kyc_zip');
     let state: any = document.getElementById('kyc_state');
     let locality: any = document.getElementById('kyc_city');
-    console.log(place);
 
     address1.value = place.address.address1;
     postcode.value = place.address.postcode;
@@ -267,7 +266,6 @@ export class Register {
             }
 
             RegisterInterface.update((value) => (value = _RegisterInterface));
-            console.log(_RegisterInterface.objects.registerObj);
         } else {
             _RegisterInterface.objects.error = await response.json();
 
@@ -428,7 +426,6 @@ export const loginState = (state) => {
     LoginInterface.update((value) => {
         value.states = { ...LoginMethods.states };
         value.states[state] = true;
-        console.log("state " + state);
         return value;
     });
 };
@@ -545,7 +542,6 @@ export class Login {
                 } else {
                     loginState('reset');
                 }
-                console.log("loginState('reset');");
             }
 
             // KYC NEEDED
@@ -768,7 +764,6 @@ export class KYC {
 
             return true;
         } else {
-            console.log(await res.json());
             return false;
         }
     };
@@ -814,8 +809,6 @@ export class KYC {
             if (this.kycObj['data']) {
                 _KYCInterface.objects.kycDataNew = this.kycObj['data'];
             }
-
-            console.log(this.kycObj);
 
             if (_KYCInterface.objects.kycData && _KYCInterface.objects.kycData.sumSubToken && _KYCInterface.objects.kycData.kycMode == 'user') {
                 this.wizardStep(2);
@@ -890,8 +883,6 @@ export class KYC {
             if (einDocs.length > 0) {
                 data.objects.EINDocument = { accepted: einDocs };
             }
-            console.log(businessDocs);
-            console.log(einDocs);
 
             KYCInterface.update((value) => (value = data));
         }

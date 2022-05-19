@@ -474,7 +474,7 @@
 			class:dashSettings
 			class:ns={dashSettings}>
 			{#each $accounts as a, i}
-				{#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (!balanceFilter || (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) || (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) || (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) && (dashSettings || ((!hideEmpty || (hideEmpty && a.balanceFiat != 0)) && (!filtering || (filterChecking && a.typeAccount == 'primarywallet') || (filterRegularAccount && a.typeAccount == 'wallet') || (filterRewards && a.typeAccount == 'rewardswallet') || (filterBankAccounts && a.typeAccount == 'bankconnector') || (filterConnectors && a.typeAccount == 'apiconnector') || (filterDebitCards && a.typeAccount == 'debitcard')) && (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && filterredAssets.includes(ac.coinCode))))))}
+				{#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!balanceFilter || (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) || (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) || (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) && (!hideEmpty || (hideEmpty && a.balanceFiat != 0)) && (!filtering || (filterChecking && a.typeAccount == 'primarywallet') || (filterRegularAccount && a.typeAccount == 'wallet') || (filterRewards && a.typeAccount == 'rewardswallet') || (filterBankAccounts && a.typeAccount == 'bankconnector') || (filterConnectors && a.typeAccount == 'apiconnector') || (filterDebitCards && a.typeAccount == 'debitcard')) && (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && filterredAssets.includes(ac.coinCode))))))}
 					<div class="account_wrp">
 						<div
 							data-id={a.id}
@@ -722,6 +722,8 @@
 					</div>
 				{/if}
 			{/each}
+
+			<!-- <p class="text-center fs80 text-muted t-6">Showing 10 Wallets out of 255</p> -->
 		</div>
 	{:else}
 		<WalletLoader width="100%" />

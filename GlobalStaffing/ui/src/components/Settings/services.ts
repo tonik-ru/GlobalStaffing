@@ -98,7 +98,6 @@ export class Settings {
 			_SettingsInterface.data.customer = res.customer;
 			_SettingsInterface.data.loggedUser = res.user;
 			_SettingsInterface.data.initialCustomerData = clone(_SettingsInterface.data.customer);
-			console.log(res.customer);
 			_updateStore(_SettingsInterface);
 		}
 	};
@@ -163,12 +162,9 @@ export class Settings {
 
 		if (response.ok) {
 			let res = await response.json();
-			console.log(res);
-
 			if (res.authentication && !res.authentication.success) {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
-				console.log('whats going on');
 			} else {
 				// success here
 				_SettingsInterface.data.authentication = undefined;
@@ -244,7 +240,6 @@ export class Settings {
 
 		if (QBresponse.ok) {
 			let res = await QBresponse.json();
-			console.log(res);
 			_SettingsInterface.objects.qburl = res;
 		}
 
@@ -268,7 +263,6 @@ export class Settings {
 			// _SettingsInterface.data.transactionFees = res;
 			// updateStore.store = SettingsInterface;
 			// updateStore.value = _SettingsInterface;
-			console.log(res);
 		}
 	};
 
@@ -660,12 +654,10 @@ export class UserSettings {
 			_SettingsInterface.states.payeesRestrict = true;
 			_updateStore(_SettingsInterface);
 		}
-		console.log(ids);
 	};
 
 	changeMasterUser = async (askModal = false) => {
 		const _SettingsInterface = get(SettingsInterface);
-		console.log(_SettingsInterface.data.changeMasterUserID);
 		if (askModal) {
 			_SettingsInterface.modal.changeMaster = true;
 			_updateStore(_SettingsInterface);
@@ -880,7 +872,6 @@ export class Billing {
 
 		if (response.ok) {
 			let res = await response.json();
-			console.log(res);
 			_SettingsInterface.data.gateway = res.Settings;
 			_updateStore(_SettingsInterface);
 		}

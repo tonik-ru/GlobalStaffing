@@ -35,6 +35,7 @@
 	if (!id) id = 'bbModal' + randomN;
 	export let title: string = '';
 	export let text: string = '';
+	export let html: string = ''; // BE CAREFUL HOW THIS IS USED, AVOID XSS
 	export let kind: any = '';
 	export let actionKind: any = 'primary';
 	export let look: any = 'default';
@@ -308,7 +309,10 @@
 						<form class="w100" autocomplete="off">
 							{#if text != ''}
 								<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
-									{@html text}
+									{text}
+									{#if html}
+										{@html html}
+									{/if}
 								</div>
 							{/if}
 							<slot />

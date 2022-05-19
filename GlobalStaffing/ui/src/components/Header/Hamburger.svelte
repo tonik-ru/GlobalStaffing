@@ -43,7 +43,7 @@
 		location.replace('/settings');
 	};
 
-	console.log({ menus });
+	// console.log({ menus });
 </script>
 
 <div class="bbHam {className}">

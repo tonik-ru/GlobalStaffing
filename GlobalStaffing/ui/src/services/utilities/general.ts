@@ -341,7 +341,6 @@ export class filterTable {
 	filter = (event) => {
 		if (this.ref && event.target && event.target.classList.contains('dots')) {
 			// this.changeSort(event);
-			console.log('filter');
 		}
 	};
 

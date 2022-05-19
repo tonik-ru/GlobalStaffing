@@ -146,7 +146,7 @@
 	{/if}
 	<div class="p-r d-flex w100">
 		{#if searchCategories.length == 0}
-			<div class="searchIcon p-a ms-3 l-t50 ns ni z3" style="width:16px; height:16px;">
+			<div class="searchIcon p-a ms-3 l-t50 ns z3 c-p" style="width:16px; height:16px;">
 				{#if isSearching}
 					<SvgIcon icon="animated-fixed-loader" className="svg-16 align-vt" />
 				{:else}

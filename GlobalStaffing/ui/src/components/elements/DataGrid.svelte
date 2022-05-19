@@ -66,7 +66,6 @@
 			THs.push({ text: tc, value: i });
 		}
 		THs = THs;
-		console.log(THs);
 	};
 
 	let searchString = '';

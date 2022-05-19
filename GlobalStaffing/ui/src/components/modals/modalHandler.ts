@@ -9,6 +9,7 @@ class ModalInterface {
     modalProps? = undefined;
     modalTitle? : string = "";
     modalText? :string = "";
+    modalHTML? :string = "";
     modalActionText?: string = "";
     modalOnClose?: any = undefined;
     modalOnSubmit?: any = undefined;
@@ -27,6 +28,7 @@ export class ModalInsert extends ModalInterface {
             modalProps: this.modalProps ? this.modalProps : undefined,
             modalTitle: this.modalTitle ? this.modalTitle : undefined,
             modalText: this.modalText ? this.modalText : undefined,
+            modalHTML: this.modalHTML ? this.modalHTML : undefined,
             modalActionText: this.modalActionText ? this.modalActionText : undefined,
         }
         return this._modalObj;
@@ -52,6 +54,7 @@ export class ModalCreate extends ModalInterface {
             modalProps: this.modalProps ? this.modalProps : undefined, // {title: "sample title"}
             modalTitle: this.modalTitle ? this.modalTitle : undefined,
             modalText: this.modalText ? this.modalText : undefined,
+            modalHTML: this.modalHTML ? this.modalHTML : undefined,
             modalActionText: this.modalActionText ? this.modalActionText : undefined,
             modalOnClose: this.modalOnClose ? this.modalOnClose : undefined,
             modalOnSubmit: this.modalOnSubmit ? this.modalOnSubmit : undefined

@@ -8,6 +8,7 @@
 		CheckboxBasic,
 		Input,
 		ChartsMinimal,
+		ToggleSwitch,
 		Tags,
 		Dropdown,
 		Label,
@@ -46,7 +47,6 @@
 
 	$: checkedRows = $MinersInterface.ui.checkedRows.filter((i) => i.checked);
 	$: checkedRowsCount = checkedRows.length;
-	$: console.log(checkedRows);
 
 	onMount(async () => {
 		let assets = await core.loadAssets();
@@ -297,6 +297,33 @@
 							itemsConstructor="text:tag,value:id"
 							on:select={() => core.loadAssets()} />
 					</div>
+					<div class="flex-1">
+						<Dropdown
+							label="Status"
+							createSelectedValueArray
+							bind:selectedValueArray={$MinersInterface.search.apiParameters.activeStatus}
+							items={[
+								{ text: 'Running', value: 1 },
+								{ text: 'Partially Running', value: 2 },
+								{ text: 'Running with Interruptions', value: 3 },
+								{ text: 'Not Running', value: 4 },
+							]}
+							on:select={() => core.loadAssets()} />
+					</div>
+					<div class="flex-1">
+						<Dropdown
+							label="Locks"
+							createSelectedValueArray
+							bind:selectedValue={$MinersInterface.search.apiParameters.lockState}
+							items={[
+								{ text: 'Any', value: 0 },
+								{ text: 'Not Locked', value: 1 },
+								{ text: 'Locked', value: 3 },
+								{ text: 'Locked by me', value: 2 },
+								{ text: 'Locked by others', value: 4 },
+							]}
+							on:select={() => core.loadAssets()} />
+					</div>
 				</div>
 			</div>
 		{/if}
@@ -320,7 +347,7 @@
 				{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
 				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
 				!compactView ? { text: '', class: '' } : null,
-				{ text: '', class: 'w3' },
+				{ text: 'Status', class: 'w3' },
 			]}
 			sortable
 			bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
@@ -425,8 +452,8 @@
 											<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
 											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 										{/if}
-										<Button icon="log" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
 										<Button icon="asana" size="sm" kind="default" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
+										<Button icon="log" className="ms-4" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
 									</div>
 									<div class="d-flex flex-row gap-5 fs90 mb-2">
 										{#if item.lock.LockBy}
@@ -525,7 +552,7 @@
 				</div>
 				<div class="col-12">
 					<Label text="Images:" />
-					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" itemsConstructor="image:name" className="mb-3" />
+					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" itemsConstructor="image:filename" className="mb-3" />
 					<Dropzone maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
 				</div>
 			{/if}

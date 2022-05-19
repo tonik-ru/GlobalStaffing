@@ -68,7 +68,6 @@ export default class Format {
             //     mask.destroy();
             // });
         } else {
-            console.log("format update handler ms-add");
             // const event = new Event('IMASKDestroy');
             // ref.dispatchEvent(event);
             // mask = IMask(ref, maskOptions);
@@ -134,10 +133,10 @@ export default class Format {
             
         // };
 
-        ref.onchange = function (e) {
-            console.log("chnaagwe");
+        // ref.onchange = function (e) {
+        //     console.log("chnaagwe");
             
-        }
+        // }
     }
 }
 

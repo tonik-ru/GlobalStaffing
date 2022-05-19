@@ -58,8 +58,6 @@
 		}
 	});
 
-	console.log(data);
-
 	let promise = Promise.resolve(undefined);
 	const activity = async (walletAddress, days) => {
 		promise = core.accountDetailsGetTransactions(walletAddress, days);
@@ -317,7 +315,7 @@
 																		<ImageGallery
 																			images={asset.images}
 																			pathPrefix="/asset/"
-																			itemsConstructor="image:name"
+																			itemsConstructor="image:filename"
 																			dynamicGallery={true}
 																			className=""
 																			buttonText=""

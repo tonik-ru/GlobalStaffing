@@ -30,8 +30,6 @@
 		}
 
 		loaded = true;
-		console.log(data);
-
 		// * handle TASK ID
 		// 1 = Account Issue
 		// 2 = Transaction Issue

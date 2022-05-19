@@ -21,6 +21,7 @@
 	export let data: any = undefined;
 	export let title: string = '';
 	export let text: string = '';
+	export let html: string = '';
 	export let uniqueID = 0;
 
 	let component = undefined;
@@ -70,9 +71,6 @@
 	};
 
 	$: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {
-		console.log('modalhandler create');
-		console.log($modalHandler.modalType);
-		console.log(propKind);
 		importModule($modalHandler.modalType);
 	}
 
@@ -99,6 +97,7 @@
 		data={data ? data : undefined}
 		title={title ? title : undefined}
 		text={text ? text : undefined}
+		html={html ? html : undefined}
 		caller="mh-i"
 		kind={propKind || undefined}
 		on:submit={() => dispatch('submit')}
@@ -121,6 +120,7 @@
 		data={$modalHandler.modalData ? $modalHandler.modalData : undefined}
 		title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
 		text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
+		html={$modalHandler.modalHTML ? $modalHandler.modalHTML : undefined}
 		actionText={$modalHandler.modalActionText ? $modalHandler.modalActionText : undefined}
 		caller="mh-c"
 		kind={propKind || undefined}

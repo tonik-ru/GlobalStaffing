@@ -47,8 +47,8 @@
 		}
 		acceptedFiles = optimizedFiles;
 		rejectedFiles = node.detail.rejectedFiles;
-		console.log(acceptedFiles);
-		console.log(rejectedFiles);
+		// console.log(acceptedFiles);
+		// console.log(rejectedFiles);
 		return { acceptedFiles, rejectedFiles };
 	};
 

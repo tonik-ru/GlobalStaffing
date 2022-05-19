@@ -106,16 +106,6 @@ export class Payments {
             let maxInWallet = res["maxCoinCurrency"];
             let decimal = res.CoinCurrency ? res.CoinCurrency.coinCode.startsWith("USD") ? 2 : res.CoinCurrency.decimals : 6;
             let prefilled = Number((maxInWallet * prefill) / 100);
-            // _PaymentsInterface.transactionInput.amount = prefilled;
-
-            
-            // multiUpdateStore.store = PaymentsInterface;
-            // multiUpdateStore.set = [
-            //     { object: "transactionInput", key: "amount", value: _PaymentsInterface.transactionInput.amount }
-            // ];
-            // multiUpdateStore.update();
-
-            console.log(prefilled);
 
             const event = new CustomEvent('IMASKUpdate', { detail: {amount:round(prefilled,2)} });
             let wiz_amount:any = document.getElementById("wiz_amount")
@@ -220,7 +210,6 @@ export class Payments {
         let res;
         if (response.ok) {
             res = await response.json();
-            console.log(res);
             _PaymentsInterface.objects.transferSettings.transferEstimate = res;
         }
         return res;
@@ -264,8 +253,6 @@ export class Payments {
     }
 
     wizardAccounts = async (type?) => {
-        console.log("wizard accounts");
-        
         const _PaymentsInterface = get(PaymentsInterface);
         let _accounts = get(accounts);
 
@@ -326,7 +313,6 @@ export class Payments {
             // set coin currency
             if (_PaymentsInterface.transactionInput.fromAccountID == a.id) {
                 _PaymentsInterface.objects.transferSettings.fromAccount = a;
-                console.log(a);
                 
                 _PaymentsInterface.transactionInput.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
                 _PaymentsInterface.transactionInput.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;

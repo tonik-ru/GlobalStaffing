@@ -6,79 +6,128 @@
 
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { Search } from '../../services/elements';
-  import {device, mobilesearch } from '../../services/utilities/general'
-    
-  export let className = "";
-  export let componentClass = "";
-  export let width = 40;
-  export let side = "left";
-  export let searchString = '';
-  export let expanded = false;
-  export let maxWidth = 250;
-  
-  let ref;
-  let open = false;
+	import { onMount } from 'svelte';
+	import { Search } from '../../services/elements';
+	import { device, mobilesearch } from '../../services/utilities/general';
 
-    $: if ($device.change) {
-        open = false;
-        $mobilesearch.search = false;
-        if ($device.desktop && expanded) {
-            open = true;
-        }
-    }
+	export let className = '';
+	export let componentClass = '';
+	export let width = 40;
+	export let side = 'left';
+	export let searchString = '';
+	export let expanded = false;
+	export let maxWidth = 250;
 
-  $: if (open) {
-      document.addEventListener('click', documentClick, true);
-      if (ref && ref.querySelector("input")) {
-        ref.querySelector("input").focus();
-        if($device.mobile && $$props.element && $$props.child){
-          // setting mobilesearch true only for mobile
-          $mobilesearch.search = true;
-          $mobilesearch.searchParent = $$props.element;
-          $mobilesearch.searchChild = $$props.child;
+	let ref;
+	let open = false;
 
-        }
-      }
-  } else {
-      document.removeEventListener('click', documentClick, true);
-  }
+	$: if ($device.change) {
+		open = false;
+		$mobilesearch.search = false;
+		if ($device.desktop && expanded) {
+			open = true;
+		}
+	}
 
-  const documentClick = event => {
-    if (!expanded && event.target && !searchString && (!event.target.classList.contains("bbSearchMini") && !event.target.closest(".bbSearchMini"))) {
-      open = false;
-    }
-  }
+	$: if (open) {
+		document.addEventListener('click', documentClick, true);
+		if (ref && ref.querySelector('input')) {
+			ref.querySelector('input').focus();
+			if ($device.mobile && $$props.element && $$props.child) {
+				// setting mobilesearch true only for mobile
+				$mobilesearch.search = true;
+				$mobilesearch.searchParent = $$props.element;
+				$mobilesearch.searchChild = $$props.child;
+			}
+		}
+	} else {
+		document.removeEventListener('click', documentClick, true);
+	}
 
-  onMount(()=> {
-    if (ref) {
-      let searchIcon = ref.querySelector(".searchIcon");
-      searchIcon.style.maxWidth = width + "px";
-      searchIcon.style.maxHeight = width + "px";
-    }
-  });
+	const documentClick = (event) => {
+		if (!expanded && event.target && !searchString && !event.target.classList.contains('bbSearchMini') && !event.target.closest('.bbSearchMini')) {
+			open = false;
+		}
+	};
 
+	onMount(() => {
+		if ($device.desktop && expanded) {
+			open = true;
+		}
+		if (ref) {
+			let searchIcon = ref.querySelector('.searchIcon');
+			searchIcon.style.maxWidth = width + 'px';
+			searchIcon.style.maxHeight = width + 'px';
+		}
+	});
 </script>
 
 <div style="width: 100%; display:inline-block;">
-  <div bind:this={ref} class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right'? 'float-end' : ''}" class:active={open && !$mobilesearch.search} style="width:{width}px; height:{width}px;" on:click={()=>open = true}>
-    {#if !$mobilesearch.search}
-      <Search isExpanded={open} maxWidth={maxWidth} bind:searchString className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
-    {/if}
-  </div>
+	<div
+		bind:this={ref}
+		class="bbSearchMini p-r d-flex justify-content-center align-items-center {className} {side == 'right' ? 'float-end' : ''}"
+		class:active={open && !$mobilesearch.search}
+		style="width:{width}px; height:{width}px;"
+		on:click={() => (open = true)}>
+		{#if !$mobilesearch.search}
+			<Search isExpanded={open} {maxWidth} bind:searchString className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
+		{/if}
+	</div>
 </div>
 
 <style>
-  .bbSearchMini {cursor: pointer;}
-  :global(.bbSearchMini .bbSearch) {top:0; width:100%; height:100%; transition:all 0.25s cubic-bezier(0, 0.48, 0, 0.99);}
-  :global(.bbSearchMini.active .bbSearch) {width:300px;}
-  :global(.bbSearchMini.mobile.active .bbSearch) {top:1px; width:100%; height: 7%; transition:all 0.2s cubic-bezier(0, 0.48, 0, 0.99);}
-  :global(.bbSearchMini.mobile.active .bbSearch) {position: fixed !important; width: 100% !important;}
-  :global(.bbSearchMini.active .btn-white-default) {background:var(--bg-white) !important;}
-  :global(.bbSearchMini .bbSearch input.form-control) {border:none !important; background:none !important;}
-  :global(.bbSearchMini.active .bbSearch input.form-control) {padding-right:37px !important;}
-  :global(.bbSearchMini .bbSearch .bbInput ) {position:relative; overflow: hidden !important; width:0px; background:none !important;}
-  :global(.bbSearchMini.active .bbSearch .bbInput ) {width:100%;}
-  :global(.bbSearchMini .bbSearch .searchIcon ) {margin:0 !important; z-index:10; position:absolute !important; top:0 !important; left:0 !important; transform:none !important; width:100% !important; height:100% !important; display:flex; justify-content:center; align-items: center;}
+	.bbSearchMini {
+		cursor: pointer;
+	}
+	:global(.bbSearchMini .bbSearch) {
+		top: 0;
+		width: 100%;
+		height: 100%;
+		transition: all 0.25s cubic-bezier(0, 0.48, 0, 0.99);
+	}
+	:global(.bbSearchMini.active .bbSearch) {
+		width: 300px;
+	}
+	:global(.bbSearchMini.mobile.active .bbSearch) {
+		top: 1px;
+		width: 100%;
+		height: 7%;
+		transition: all 0.2s cubic-bezier(0, 0.48, 0, 0.99);
+	}
+	:global(.bbSearchMini.mobile.active .bbSearch) {
+		position: fixed !important;
+		width: 100% !important;
+	}
+	:global(.bbSearchMini.active .btn-white-default) {
+		background: var(--bg-white) !important;
+	}
+	:global(.bbSearchMini .bbSearch input.form-control) {
+		border: none !important;
+		background: none !important;
+	}
+	:global(.bbSearchMini.active .bbSearch input.form-control) {
+		padding-right: 37px !important;
+	}
+	:global(.bbSearchMini .bbSearch .bbInput) {
+		position: relative;
+		overflow: hidden !important;
+		width: 0px;
+		background: none !important;
+	}
+	:global(.bbSearchMini.active .bbSearch .bbInput) {
+		width: 100%;
+	}
+	:global(.bbSearchMini .bbSearch .searchIcon) {
+		margin: 0 !important;
+		z-index: 10;
+		position: absolute !important;
+		top: 0 !important;
+		left: 0 !important;
+		transform: none !important;
+		width: 100% !important;
+		height: 100% !important;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
 </style>
