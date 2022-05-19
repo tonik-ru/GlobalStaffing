@@ -32,7 +32,9 @@
     Public Property upTimeMinutes As Integer
     Public Property upTime As String
     Public Property history As List(Of AccountNFTAssetHistory) '1-unlock / 2-lock / 3-remove tags / 4-change tags / 5-change asset
+    Public Property historyCount As Integer
     Public Property tasks As List(Of AccountNFTAssetTask)
+    Public Property tasksCount As Integer
 
     Public Property forceSaveTags As Boolean 'write only
     Public Property status As eStatus
@@ -72,8 +74,19 @@
             .upTime = upTime
             .activeStatus = Common.ConvertInteger(R("activeStatus"))
 
-            .history = R.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory() With {.type = z("changeType"), .createDate = z("createDate"), .createBy = z("createBy").ToString, .notes = z("notes").ToString, .status = eStatus.Existing}).ToList
-            .tasks = R.GetChildRows("tasks").Select(Function(z) New AccountNFTAssetTask With {.closeDate = Common.ConvertDate(z("closeDate")), .createBy = z("createBy").ToString, .createDate = z("createDate"), .title = z("title").ToString, .url = z("url").ToString}).ToList
+            If R.Table.DataSet.Tables("history").Columns.Contains("ct") Then 'only count available
+                Dim rows = R.GetChildRows("history")
+                If rows.Count > 0 Then
+                    .historyCount = rows(0)("ct")
+                End If
+                rows = R.GetChildRows("tasks")
+                If rows.Count > 0 Then
+                    .tasksCount = rows(0)("ct")
+                End If
+            Else 'full details
+                .history = R.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory() With {.type = z("changeType"), .createDate = z("createDate"), .createBy = z("createBy").ToString, .notes = z("notes").ToString, .status = eStatus.Existing}).ToList
+                .tasks = R.GetChildRows("tasks").Select(Function(z) New AccountNFTAssetTask With {.closeDate = Common.ConvertDate(z("closeDate")), .createBy = z("createBy").ToString, .createDate = z("createDate"), .title = z("title").ToString, .url = z("url").ToString}).ToList
+            End If
             .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(R("versionStamp"))}
             .status = eStatus.Existing
         End With

@@ -20,7 +20,7 @@ Public Class AccountNFTAttachment
         id = R("id")
         name = R("name").ToString
         type = Common.ConvertInteger(R("type"))
-
+        filename = R("filename").ToString
         status = eStatus.Existing
     End Sub
 

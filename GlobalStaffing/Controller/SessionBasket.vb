@@ -634,9 +634,13 @@ Public Class SessionBasket
         If brands IsNot Nothing AndAlso brands.Count > 0 Then params.Add(New SqlParameter("@brands", String.Join(",", brands.ToArray)))
         If models IsNot Nothing AndAlso models.Count > 0 Then params.Add(New SqlParameter("@models", String.Join(",", models.ToArray)))
         If clients IsNot Nothing AndAlso clients.Count > 0 Then params.Add(New SqlParameter("@ownerCustomerID", String.Join(",", clients.ToArray)))
-        If assets IsNot Nothing AndAlso assets.Count > 0 Then params.Add(New SqlParameter("@assets", String.Join(",", assets.ToArray)))
         If activeStatus IsNot Nothing AndAlso activeStatus.Count > 0 Then params.Add(New SqlParameter("@activeStatus", String.Join(",", activeStatus.ToArray)))
         If lockState > GetNFTAssetInput.eLock.None Then params.Add(New SqlParameter("@lockState", lockState))
+        If assets IsNot Nothing AndAlso assets.Count = 1 Then
+            params.Add(New SqlParameter("@assetID", assets(0)))
+        ElseIf assets IsNot Nothing AndAlso assets.Count > 1 Then
+            params.Add(New SqlParameter("@assets", String.Join(",", assets.ToArray)))
+        End If
         If CurrentVisitor.User IsNot Nothing Then
             params.Add(New SqlParameter("@operatorUerId", CurrentVisitor.User?.ID))
         Else

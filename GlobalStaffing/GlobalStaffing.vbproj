@@ -522,6 +522,7 @@
     <Compile Include="Controller\Objects\Dto\GenerateMerchantAPIResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetKycResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetMerchantSettingsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTAssetDetailsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTAssetInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTAssetResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTAssetTagsResult.vb" />
