@@ -26,7 +26,7 @@ Public Class AccountNFTAttachment
 
     Public Function Save(NftID As Integer, AssetID As Integer) As Boolean
         If bytes IsNot Nothing Then
-            If type = eType.Agreement Then
+            If type = eType.NftAgreement Then
                 Using file = New IO.FileStream(filename, IO.FileMode.Create, IO.FileAccess.Write)
                     Dim ms = New IO.MemoryStream(bytes)
                     ms.CopyTo(file)
@@ -72,7 +72,7 @@ Public Class AccountNFTAttachment
 
     Public Enum eType
         General = 0
-        Agreement = 1
+        NftAgreement = 1
         Shipping = 2
         Facility = 3
         Customer = 4

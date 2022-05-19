@@ -359,14 +359,14 @@ Public Class restNFT
             End If
             Dim filename As String = req.name & "." & output.nftID & ".pdf"
 
-            Dim att = New AccountNFTAttachment With {
+            Dim attachment = New AccountNFTAttachment With {
                                 .id = -1,
                                 .filename = attachmentPath & filename,
                                 .name = req.name & "." & output.nftID,
-                                .type = AccountNFTAttachment.eType.Agreement,
+                                .type = AccountNFTAttachment.eType.NftAgreement,
                                 .bytes = req.legalAgreementPDF
                             }
-            att.Save(output.nftID, 0)
+            attachment.Save(output.nftID, 0)
 
             Using file = New IO.FileStream(attachmentPath & filename, IO.FileMode.Create, IO.FileAccess.Write)
                 Dim ms = New IO.MemoryStream(req.legalAgreementPDF)
