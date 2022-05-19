@@ -285,7 +285,7 @@ Public Class Account
         End Sub
         Public Sub New(Source As Account)
             id = Source.ID
-            name = Source.DisplayNameShort
+            name = Source.Name
             address = Source.Address
             coins = Source.Coins.
                         Where(Function(x) x.coinCode.ToLower.StartsWith("bb") = False).
