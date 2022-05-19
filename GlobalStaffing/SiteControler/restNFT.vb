@@ -362,7 +362,7 @@ Public Class restNFT
             Dim attachment = New AccountNFTAttachment With {
                                 .id = -1,
                                 .filename = attachmentPath & filename,
-                                .name = req.name & "." & output.nftID,
+                                .name = req.name,
                                 .type = AccountNFTAttachment.eType.NftAgreement,
                                 .bytes = req.legalAgreementPDF
                             }
@@ -772,7 +772,7 @@ Public Class restNFT
         End If
         If basket Is Nothing Then
             Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, False, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState)
+            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
             If req.noCache = False Then

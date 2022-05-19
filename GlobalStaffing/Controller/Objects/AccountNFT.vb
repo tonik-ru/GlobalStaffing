@@ -6,7 +6,7 @@ Public Class AccountNFT
     Public Property nftType As Models.eNftContractType
     Public Property owners As List(Of NFTOwner)
     Public Property id As Integer
-    Public Property location As String
+    Public Property location As AccountNFTLocation.AccountNFTLocationView1
     Public Property attachments As List(Of AccountNFTAttachment)
 
     Public Property poolMinWithdrawAmount As Decimal
@@ -20,7 +20,7 @@ Public Class AccountNFT
     Public Sub New(R As DataRow, FiatCode As String)
         id = R("id")
         name = R("name").ToString
-        location = R("locationName").ToString
+        location = New AccountNFTLocation.AccountNFTLocationView1 With {.id = R("locationID"), .name = R("locationName").ToString}
         nftType = Models.eNftContractType.WattumMiningMachine
         coinCode = "BTC"
 

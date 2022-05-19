@@ -651,7 +651,23 @@ Public Class Form1
         Next
     End Sub
 
-    Private Sub Button9_Click(sender As Object, e As EventArgs) Handles Button9.Click
+    Private Async Sub Button9_Click(sender As Object, e As EventArgs) Handles Button9.Click
+        'Dim CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        'Dim DT = Await DB.ExecuteDTAsyncV2(CN, "select * from customerNft", Nothing).ConfigureAwait(False)
+
+        'For Each filename In IO.Directory.GetFiles("c:\nftContract")
+        '    Dim parts = Split(IO.Path.GetFileNameWithoutExtension(filename), ".")
+        '    Dim id = parts(parts.Count - 1)
+        '    Dim name = IO.Path.GetFileNameWithoutExtension(filename).Substring(0, IO.Path.GetFileNameWithoutExtension(filename).Length - id.Length - 1)
+        '    Dim rows = DT.Select($"id = {id}")
+        '    If rows.Count > 0 Then
+        '        Dim sql = $"insert into customerNftAttachment (type, nftID, name, filename, createBy, createDate)
+        '                    select 1,{rows(0)("id")},'{name}','{IO.Path.GetFileName(filename)}',14,getdate()"
+
+        '        Await DB.ExecuteDTAsyncV2(CN, sql, Nothing).ConfigureAwait(False)
+        '    End If
+        'Next
+
         Dim F As New JsonConverter
         F.Show()
     End Sub
