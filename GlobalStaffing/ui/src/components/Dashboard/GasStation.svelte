@@ -26,8 +26,8 @@
 		await getSessionSettings({ escrow: true });
 		isMounted = true;
 
-		await getSessionSettings({ gasPrices: true });
-		console.log('gasinfo', $gasInfo);
+		await getSessionSettings({ gasPrices: isProduction });
+
 		if ($gasInfo && $gasInfo.gasPrices && $gasInfo.gasPrices.length > 0) {
 			$gasInfo.gasPrices.forEach((gas) => {
 				if (gas.ID.includes('ERC20unit')) {
