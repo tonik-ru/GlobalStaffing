@@ -37,6 +37,7 @@
     <Content Include="public\content\icons\asana.svg" />
     <Content Include="public\content\icons\edit-full.svg" />
     <Content Include="public\content\icons\log.svg" />
+    <Content Include="public\content\icons\menu-dots-straight.svg" />
     <Content Include="public\content\icons\tag.svg" />
     <Content Include="rollup.config.iconsViewer.js" />
     <Content Include="src\components\elements\CheckboxBasic.svelte" />

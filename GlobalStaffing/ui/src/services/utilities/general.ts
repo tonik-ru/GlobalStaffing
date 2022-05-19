@@ -109,13 +109,13 @@ export function arraysEqual(a, b) {
 }
 
 export const removeItemFromArray = (array, item) => {
-    return array.filter(f => f !== item)
-}
+	return array.filter((f) => f !== item);
+};
 
 let hcTmr;
 interface hcOptions {
 	disabled?: boolean;
-    setMaxWidth?: boolean;
+	setMaxWidth?: boolean;
 }
 export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: false, setMaxWidth: false }) => {
 	node.onmouseover = (event) => {
@@ -133,7 +133,7 @@ export const hoverClass = (node: HTMLElement, options: hcOptions = { disabled: f
 					let el: any = node.children[i];
 					el.style.maxWidth = el.clientWidth + 'px';
 				}
-            }
+			}
 			node.classList.add('hover');
 		}, 0);
 	};
@@ -277,10 +277,10 @@ export class sortTable {
 
 	changeSort = (event) => {
 		if (event && event.target) {
-            let th = event.target.closest('th');
-            if (!th) return;
-            let thImg = th.querySelector('img');
-            if (!thImg) return;
+			let th = event.target.closest('th');
+			if (!th) return;
+			let thImg = th.querySelector('img');
+			if (!thImg) return;
 
 			if (thImg.classList.contains('sort-asc')) {
 				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
@@ -314,7 +314,7 @@ export class sortTable {
 		// rows = rows.slice(1);
 
 		let qs = `td:nth-child(${column})`;
-		rows.sort((r1:any, r2:any) => {
+		rows.sort((r1: any, r2: any) => {
 			let t1 = r1.querySelector(qs);
 			let t2 = r2.querySelector(qs);
 			if (desc) {
@@ -325,4 +325,33 @@ export class sortTable {
 
 		rows.forEach((row) => this.ref.appendChild(row));
 	}
+}
+
+export class filterTable {
+	ref;
+
+	constructor(ref, filterColumns) {
+		this.ref = ref;
+		let THs = ref.querySelectorAll('thead > tr> th');
+
+		document.addEventListener('click', this.filter);
+		this.addFilterIcons(THs, filterColumns);
+	}
+
+	filter = (event) => {
+		if (this.ref && event.target && event.target.classList.contains('dots')) {
+			// this.changeSort(event);
+			console.log('filter');
+		}
+	};
+
+	addFilterIcons = (THs, filterColumns) => {
+		if (THs.length) {
+			for (let i = 0; i < THs.length; i++) {
+				if (filterColumns.includes(i.toString())) {
+					THs[i].insertAdjacentHTML('beforeend', `<span class='dots'><img class='dots' src='/ui/public/content/icons/menu-dots-straight.svg' alt='filter' /></span>`);
+				}
+			}
+		}
+	};
 }
