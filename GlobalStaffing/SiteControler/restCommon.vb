@@ -122,7 +122,6 @@ Public Class restCommon
                     list.Add(New LookupItem() With {.ID = "gasPriceBTCunit", .Value = GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat"})
                     output.gasPrices = list
                 Catch ex As Exception
-                    Debug.Print(ex.ToString)
                 End Try
             End If
             If req.customers Then

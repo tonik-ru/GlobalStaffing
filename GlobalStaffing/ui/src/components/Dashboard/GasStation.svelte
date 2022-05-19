@@ -8,6 +8,7 @@
 	import { ModalHandler, Tip } from '../../services/elements';
 	import Storage from '../../services/utilities/storage';
 	import { getSessionSettings } from '../../main-shared';
+	import { isProduction } from '../../services/utilities/general';
 
 	const storage = new Storage();
 	const gas = new Gas();
@@ -25,7 +26,7 @@
 		await getSessionSettings({ escrow: true });
 		isMounted = true;
 
-		await getSessionSettings({ gasPrices: false });
+		await getSessionSettings({ gasPrices: true });
 		console.log('gasinfo', $gasInfo);
 		if ($gasInfo && $gasInfo.gasPrices && $gasInfo.gasPrices.length > 0) {
 			$gasInfo.gasPrices.forEach((gas) => {
