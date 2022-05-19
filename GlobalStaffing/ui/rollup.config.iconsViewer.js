@@ -93,6 +93,9 @@ export default [
 			}),
 			replace({
 				'process.env.ICON_FILES': JSON.stringify(ICON_FILES),
+				'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
+				'process.env.DEVICE': JSON.stringify('desktop'),
+				'process.env.PRODUCTION': production ? true : false,
 			}),
 			resolve({
 				browser: true,
