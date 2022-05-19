@@ -41,7 +41,7 @@ Public Class AccountNFT
                                                       Return a
                                                   End Function).ToList
 
-        attachments = R.GetChildRows("attachmentN").Select(Function(x) New AccountNFTAttachment(x))
+        attachments = R.GetChildRows("attachmentN").Select(Function(x) New AccountNFTAttachment(x)).ToList
 
         If R("harvestData").ToString = "" Then
             harvestList = New List(Of NFTHarvestData)

@@ -65,7 +65,7 @@
             .sellerWarrantyDate = Common.ConvertDate(R("sellerWarrantyDate"))
             .manufWarrantyDate = Common.ConvertDate(R("manufWarrantyDate"))
             .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
-            .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x))
+            .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x)).ToList
             .currentHashrate = CDec(Math.Round(Common.ConvertLong(R("currentHashrate")) / Math.Pow(10, 12), 1))
             .avgHashrate = CDec(Math.Round(Common.ConvertLong(R("avgHashrate")) / Math.Pow(10, 12), 1))
             .upTimeMinutes = upTimeMinutes
