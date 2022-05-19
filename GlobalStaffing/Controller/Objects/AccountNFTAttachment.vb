@@ -45,15 +45,17 @@ Public Class AccountNFTAttachment
             bytes = Nothing
         End If
 
+        Dim UserID = Common.ConvertInteger(SessionBasket.CurrentVisitor?.User?.ID)
+
         If NftID > 0 OrElse AssetID > 0 Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
 
             params.Add(New SqlParameter("@id", id))
             params.Add(New SqlParameter("@type", type))
-            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            If UserID > 0 Then params.Add(New SqlParameter("@createBy", UserID))
             If status = eStatus.Deleted Then
-                params.Add(New SqlParameter("@deleteBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@deleteBy", UserID))
             End If
             If NftID > 0 Then params.Add(New SqlParameter("@nftID", NftID))
             If AssetID > 0 Then params.Add(New SqlParameter("@assetID", AssetID))

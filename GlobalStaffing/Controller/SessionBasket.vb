@@ -725,6 +725,61 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property NFTLocations() As DataSet
+        Get
+            Dim output As DataSet
+            output = CType(Web.HttpContext.Current.Items("_nftLocations"), DataSet)
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim key As String = "nftLocations" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim DS = CType(cache.Retrieve(key, False), DataSet)
+
+            If DS Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim params As New List(Of SqlParameter)
+
+                            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                            DS = DB.ExecuteDS(CN, "spGetCustomerNftLocation", params.ToArray)
+                            DS.Tables(0).TableName = "location"
+                            DS.Tables(1).TableName = "attachment"
+                            DS.Relations.Add(New DataRelation("attachments", DS.Tables("location").Columns("id"), DS.Tables("attachment").Columns("locationID")))
+                            DS.RemotingFormat = SerializationFormat.Binary
+                        End Using
+
+                        cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DS = CType(PollForCachedObj(key), DataSet)
+                Catch ex As Exception
+                    Throw New Exception("Error getting NFT Locations", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items("_nftLocations") = DS
+            Return DS
+        End Get
+        Set(value As DataSet)
+            If value Is Nothing Then
+                Dim key As String = "nftLocations" & CurrentVisitor.ActiveCustomer.ID
+                Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+                cache.Remove(key)
+            End If
+        End Set
+    End Property
+
     Public Shared Property NFTTagsRaw() As DataSet
         Get
             Dim output As DataSet

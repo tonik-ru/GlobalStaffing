@@ -52,6 +52,17 @@ Public Class restNFT
         End If
     End Function
 
+    Public Shared Function GetNFTLocations(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DS As DataSet = SessionBasket.NFTLocations()
+
+        Dim output = DS.Tables("location").Select.Select(Function(x) New AccountNFTLocation(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -87,8 +98,13 @@ Public Class restNFT
             dsNFT.Tables(0).TableName = "nft"
             dsNFT.Tables(1).TableName = "details"
             dsNFT.Tables(2).TableName = "customer"
+            dsNFT.Tables(6).TableName = "attachment"
             If dsNFT.Tables("details").Rows.Count > 0 AndAlso dsNFT.Tables("nft")(0)("tokenID").ToString <> "" Then
-                Throw New gsException("One or more serial numbers already belong to another NFT")
+                For Each owner In req.owners
+                    If dsNFT.Tables("customer").Select("customerID = " & owner.customerID).Count = 0 Then
+                        Throw New gsException("One or more serial numbers already belong to another NFT")
+                    End If
+                Next
             End If
 
 
@@ -196,6 +212,8 @@ Public Class restNFT
                 params.Add(New SqlParameter("@appID", appID))
                 params.Add(New SqlParameter("@favorite ", 0))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+                SessionBasket.Apps(dtOwners.Rows(0)("masterCustomerID")) = Nothing
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
@@ -332,24 +350,27 @@ Public Class restNFT
 
 
             'mint NFT
-            Dim nft As New Models.MintNftRequestData
-            nft.ContractDate = Now
-            nft.ExternalId = output.nftID
-            nft.NftContract = req.nftType
-            nft.SerialNumbers = req.assets.Select(Function(x) New Models.MintTaskSerialNumber With {.SerialNumber = x.SerialNumber}).ToList
-            nft.TokenDistributions = output.owners.Select(Function(x) New Models.MintTaskTokenDistribution With {.Address = x.storageAddress, .Shares = x.ownership}).ToList
-            nft.WaitForResult = True
+            If dsNFT.Tables("nft")(0)("tokenID").ToString = "" Then
+                Dim nft As New Models.MintNftRequestData
+                nft.ContractDate = Now
+                nft.ExternalId = output.nftID
+                nft.NftContract = req.nftType
+                nft.SerialNumbers = req.assets.Select(Function(x) New Models.MintTaskSerialNumber With {.SerialNumber = x.SerialNumber}).ToList
+                nft.TokenDistributions = output.owners.Select(Function(x) New Models.MintTaskTokenDistribution With {.Address = x.storageAddress, .Shares = x.ownership}).ToList
+                nft.WaitForResult = True
 
-            Dim nftRes = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.MintNft(nft)).GetAwaiter.GetResult()
-            Dim nftRes2 = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetMintNftTaskStatus(nftRes.TaskId)).GetAwaiter.GetResult()
-            params.Clear()
-            params.Add(New SqlParameter("@id", output.nftID))
-            params.Add(New SqlParameter("@mintTaskID", nftRes.TaskId))
-            params.Add(New SqlParameter("@tokenID", nftRes2.MintedToken.TokenId))
-            params.Add(New SqlParameter("@contractTokenID", nftRes2.MintedToken.ContractTokenId))
-            params.Add(New SqlParameter("@contractAddress", nftRes2.MintedToken.ContractAddress))
-            DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
-            SessionBasket.NFTLookup = Nothing
+                Dim nftRes = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.MintNft(nft)).GetAwaiter.GetResult()
+                Dim nftRes2 = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetMintNftTaskStatus(nftRes.TaskId)).GetAwaiter.GetResult()
+                params.Clear()
+                params.Add(New SqlParameter("@id", output.nftID))
+                params.Add(New SqlParameter("@mintTaskID", nftRes.TaskId))
+                params.Add(New SqlParameter("@tokenID", nftRes2.MintedToken.TokenId))
+                params.Add(New SqlParameter("@contractTokenID", nftRes2.MintedToken.ContractTokenId))
+                params.Add(New SqlParameter("@contractAddress", nftRes2.MintedToken.ContractAddress))
+                DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
+                SessionBasket.NFTLookup = Nothing
+            End If
+
 
 
             'save legal document
@@ -359,19 +380,22 @@ Public Class restNFT
             End If
             Dim filename As String = req.name & "." & output.nftID & ".pdf"
 
-            Dim attachment = New AccountNFTAttachment With {
+            If dsNFT.Tables("attachment").Select($"filename = '{filename}'").Count = 0 Then
+                Dim attachment = New AccountNFTAttachment With {
                                 .id = -1,
                                 .filename = attachmentPath & filename,
                                 .name = req.name,
                                 .type = AccountNFTAttachment.eType.NftAgreement,
                                 .bytes = req.legalAgreementPDF
                             }
-            attachment.Save(output.nftID, 0)
+                attachment.Save(output.nftID, 0)
 
-            Using file = New IO.FileStream(attachmentPath & filename, IO.FileMode.Create, IO.FileAccess.Write)
-                Dim ms = New IO.MemoryStream(req.legalAgreementPDF)
-                ms.CopyTo(file)
-            End Using
+                Using file = New IO.FileStream(attachmentPath & filename, IO.FileMode.Create, IO.FileAccess.Write)
+                    Dim ms = New IO.MemoryStream(req.legalAgreementPDF)
+                    ms.CopyTo(file)
+                End Using
+            End If
+
 
             Return output
         Catch ex As gsException

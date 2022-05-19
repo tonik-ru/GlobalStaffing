@@ -118,7 +118,7 @@ Public Class Account
             ElseIf subAccount Then 'multi-coin
                 Return CoinCode() & " (" & Right(Address, 4) & ")"
             Else
-                Return DisplayNameShort
+                Return DisplayName
             End If
         End Get
     End Property
