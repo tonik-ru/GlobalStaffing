@@ -90,16 +90,8 @@
 		if (ref && ref.classList.contains('error')) {
 			hadErrorState = true;
 		}
-
-		if (ref && ref.value) {
-			// preventing multiple spaces in input
-			if (ref.value.includes('  ')) {
-				ref.setAttribute('maxlength', ref.value.length - 1);
-				error = true;
-				errorMessage = 'Multiple spaces are not allowed';
-			} else {
-				ref.setAttribute('maxlength', null);
-			}
+		if (value && value.includes('  ')) {
+			hadErrorState = true;
 		}
 	});
 	afterUpdate(() => {
@@ -295,6 +287,11 @@
 	const errorHandler = () => {
 		if (!value && !rejectPattern && required != 'silent' && required != 'ignorePattern') {
 			error = true;
+		} else if (value.includes('  ')) {
+			// preventing multiple spaces in input
+			ref.setAttribute('maxlength', ref.value.length - 1);
+			error = true;
+			errorMessage = 'Multiple spaces are not allowed';
 		} else if (type == 'email') {
 			error = !Regex.Email().test(value);
 		} else if (type == 'pin') {
@@ -350,6 +347,8 @@
 				}
 			} else {
 				error = false;
+				errorMessage = '';
+				ref.setAttribute('maxlength', null);
 			}
 		}
 
