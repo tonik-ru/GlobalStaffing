@@ -303,6 +303,7 @@
 							createSelectedValueArray
 							bind:selectedValueArray={$MinersInterface.search.apiParameters.activeStatus}
 							items={[
+								{ text: 'Any', value: -1 },
 								{ text: 'Running', value: 1 },
 								{ text: 'Partially Running', value: 2 },
 								{ text: 'Running with Interruptions', value: 3 },
