@@ -200,5 +200,27 @@ namespace PaymentGateway.Controllers
                 throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
+
+        [Route("api/User/GetNFTLocations")]
+        [HMACAuthentication]
+        [HttpGet]
+        public GetNFTLocationsResponse GetNFTLocations()
+        {
+            try
+            {
+                var res = GS.restNFT.GetNFTLocations();
+                return new GetNFTLocationsResponse { IsSuccessful = true, GetNFTLocations = res };
+            }
+            catch (GS.gsException e)
+            {
+                return new GetNFTLocationsResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "GetNFTLocations", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
     }
 }

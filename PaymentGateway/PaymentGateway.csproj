@@ -134,6 +134,7 @@
     <Compile Include="Models\BBA\Payments\CreateChargeResponse.cs" />
     <Compile Include="Models\BBA\Payments\CreateRefundResponse.cs" />
     <Compile Include="Models\BBA\Payments\CreateSettleResponse.cs" />
+    <Compile Include="Models\BBA\User\GetNFTLocationsResponse.cs" />
     <Compile Include="Models\BBA\User\GetNFTRequest.cs" />
     <Compile Include="Models\BBA\User\GetNFTResponse.cs" />
     <Compile Include="Models\BBA\User\MintNFTRequest.cs" />

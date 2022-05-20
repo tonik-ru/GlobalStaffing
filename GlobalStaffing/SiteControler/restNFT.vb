@@ -53,14 +53,20 @@ Public Class restNFT
     End Function
 
     Public Shared Function GetNFTLocations(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output = GetNFTLocations()
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetNFTLocations() As List(Of AccountNFTLocation)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DS As DataSet = SessionBasket.NFTLocations()
 
         Dim output = DS.Tables("location").Select.Select(Function(x) New AccountNFTLocation(x)).ToList
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
-        Return res
+        Return output
     End Function
 
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
