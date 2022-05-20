@@ -90,7 +90,7 @@
 		if (ref && ref.classList.contains('error')) {
 			hadErrorState = true;
 		}
-		if (value && value.includes('  ')) {
+		if (typeof value == 'string' && value.includes('  ')) {
 			hadErrorState = true;
 		}
 	});

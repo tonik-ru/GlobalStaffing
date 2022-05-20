@@ -5,7 +5,7 @@ import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
 import { accountInformation, accounts, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
-import { generatePDFfromBlob } from '../../services/utilities/general'
+import { generatePDFfromBlob } from '../../services/utilities/general';
 import { ModalCreate } from '../modals/modalHandler';
 
 let data = new Data();
@@ -16,8 +16,8 @@ const accInfo = get(accountInformation);
 const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '');
 
 const AccountsMethods = {
-    objects: {
-        accounts : [],
+	objects: {
+		accounts: [],
 		accountsTotal: 0,
 		accountsVersion: 0,
 		largeList: false,
@@ -30,16 +30,16 @@ const AccountsMethods = {
 			recent: [],
 			pending: [],
 			transactionsExist: false,
-        },
-        machinesPendingBalance: {},
+		},
+		machinesPendingBalance: {},
 		detailsTransactions: undefined,
-    },
-    modals: {
-        NFTModal: {
-            modalOpen: false,
-            nftIndex: undefined
-        }
-    }
+	},
+	modals: {
+		NFTModal: {
+			modalOpen: false,
+			nftIndex: undefined,
+		},
+	},
 };
 export const AccountsInterface = writable(clone(AccountsMethods));
 
@@ -61,68 +61,68 @@ export const updateAccounts = {
 };
 
 export const getAccounts = async (forceRerender?) => {
-    if (forceRerender) { // reset accounts view to recreate after store updates
-        updateStore.store = accounts;
-        updateStore.value = [];
-        updateStore.update();
-    }
+	if (forceRerender) {
+		// reset accounts view to recreate after store updates
+		updateStore.store = accounts;
+		updateStore.value = [];
+		updateStore.update();
+	}
 
 	const request = await data.download('getAccounts', { dashboard: true });
 	let d = await processAccounts(request);
-    updateStore.store = accounts;
-    updateStore.value = d;
-    updateStore.update();
+	updateStore.store = accounts;
+	updateStore.value = d;
+	updateStore.update();
 	return d;
 };
 
 export const processAccounts = async (accounts) => {
 	const _AccountsInterface = get(AccountsInterface);
-    let countDashboardList = 0;
-    
-    _AccountsInterface.objects.accounts = accounts;
-    _AccountsInterface.objects.accountsTotal = 0;
-    
+	let countDashboardList = 0;
+
+	_AccountsInterface.objects.accounts = accounts;
+	_AccountsInterface.objects.accountsTotal = 0;
+
 	for (let a of _AccountsInterface.objects.accounts) {
-        a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
-        
+		a.showSubAccounts = true; // currently showing subs, add logic to hide >3 later... add to accounts object to be used to toggle sub accounts on multi wallet accounts
+
 		if (a.favorite) countDashboardList += 1;
-        
+
 		if (a.typeName) {
 			a['typeAccount'] = a.typeName.toLowerCase().replace(Regex.Space(), '').trim();
 			if (!_AccountsInterface.objects.availableAccTypes.includes(a['typeAccount'])) {
-                _AccountsInterface.objects.availableAccTypes.push(a['typeAccount']);
+				_AccountsInterface.objects.availableAccTypes.push(a['typeAccount']);
 			}
 			if (a.nftStore) {
-                a.typeName = 'Mining Machines';
-                
-                let nfts = a.nfts;
-                let pendingBalanceCoin;
-                let pendingBalanceFiat;
-                if (nfts && nfts.length > 0) {
-                    for (let nft of nfts) {
-                        let matchAsset = _AccountsInterface.objects.machinesPendingBalance[nft.coinCode];
-                        if (matchAsset) {
-                            matchAsset["pendingCoin"] += nft.pendingBalance;
-                            matchAsset["pendingFiat"] += nft.pendingBalanceFiat;
-                        } else {
-                            _AccountsInterface.objects.machinesPendingBalance[nft.coinCode] = {
-                                pendingCoin: nft.pendingBalance,
-                                pendingFiat: nft.pendingBalanceFiat
-                            }
-                        }
-                    }
-                }
+				a.typeName = 'Mining Machines';
 
-            }
-            if (a.multiCoin) {
-                let sumMultiCoins = 0;
-                for (let coin of a.coins) {
-                    if (coin.balanceFiat) {
-                        sumMultiCoins += coin.balanceFiat
-                    }
-                }
-                a.balanceFiat = sumMultiCoins   
-            }
+				let nfts = a.nfts;
+				let pendingBalanceCoin;
+				let pendingBalanceFiat;
+				if (nfts && nfts.length > 0) {
+					for (let nft of nfts) {
+						let matchAsset = _AccountsInterface.objects.machinesPendingBalance[nft.coinCode];
+						if (matchAsset) {
+							matchAsset['pendingCoin'] += nft.pendingBalance;
+							matchAsset['pendingFiat'] += nft.pendingBalanceFiat;
+						} else {
+							_AccountsInterface.objects.machinesPendingBalance[nft.coinCode] = {
+								pendingCoin: nft.pendingBalance,
+								pendingFiat: nft.pendingBalanceFiat,
+							};
+						}
+					}
+				}
+			}
+			if (a.multiCoin) {
+				let sumMultiCoins = 0;
+				for (let coin of a.coins) {
+					if (coin.balanceFiat) {
+						sumMultiCoins += coin.balanceFiat;
+					}
+				}
+				a.balanceFiat = sumMultiCoins;
+			}
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
 				for (let c of a.coins) {
 					if (!_AccountsInterface.objects.availableAssets.includes(c['coinCode'])) {
@@ -140,25 +140,24 @@ export const processAccounts = async (accounts) => {
 		} else {
 			_AccountsInterface.objects.largeList = false;
 		}
-    }
-    // update global availableassets store
-    updateStore.store = availableAssets;
-    updateStore.value = _AccountsInterface.objects.availableAssets;
-    updateStore.update();
+	}
+	// update global availableassets store
+	updateStore.store = availableAssets;
+	updateStore.value = _AccountsInterface.objects.availableAssets;
+	updateStore.update();
 
-    updateStore.store = AccountsInterface;
-    updateStore.object = "objects";
-    updateStore.value = _AccountsInterface.objects;
-    updateStore.update();
+	updateStore.store = AccountsInterface;
+	updateStore.object = 'objects';
+	updateStore.value = _AccountsInterface.objects;
+	updateStore.update();
 
 	return _AccountsInterface.objects.accounts;
 };
 
 export class Accounts {
-    
 	favoriteAccount = async (account) => {
 		const _accounts = get(accounts);
-        let currentObject = _accounts;
+		let currentObject = _accounts;
 		let currentState = account.favorite;
 		let accound_id = account.id;
 		account.favorite = !currentState;
@@ -166,26 +165,31 @@ export class Accounts {
 		let findIndex = currentObject.findIndex((a) => a.id == accound_id);
 		currentObject[findIndex] = { ...account };
 		await fetch.POSTJSONSILENT('saveAccount', { data: account });
-        updateStore.store = accounts;
-        updateStore.value = currentObject;
-        updateStore.update();
+		updateStore.store = accounts;
+		updateStore.value = currentObject;
+		updateStore.update();
 		// data.remove('getAccounts');
 	};
 
-    sortAccounts = async (AccountsInterfaceAccounts) => {
-		const _accounts:object = get(accounts);
-		let accountsStore:any = clone(_accounts)
+	sortAccounts = async (AccountsInterfaceAccounts) => {
+		const _accounts: object = get(accounts);
+		let accountsStore: any = clone(_accounts);
 		let ids = AccountsInterfaceAccounts.length ? AccountsInterfaceAccounts : [];
 		await fetch.POSTJSONSILENT('saveAccountSortOrder', { IDs: ids });
 		// data.remove('getAccounts');
 
-		let result = accountsStore.map(function (item) {
-		    var n = ids.indexOf(String(item.id));
-		    ids[n] = '';
-		    return [n, item]
-        }).sort().map(function (j) { return j[1] });
+		let result = accountsStore
+			.map(function (item) {
+				var n = ids.indexOf(String(item.id));
+				ids[n] = '';
+				return [n, item];
+			})
+			.sort()
+			.map(function (j) {
+				return j[1];
+			});
 
-        return result;
+		return result;
 
 		// _AccountsInterface.objects.accounts = result;
 		// console.log(result);
@@ -197,53 +201,52 @@ export class Accounts {
 	};
 
 	details = (account) => {
-        if (account.multiCoin) {
-            const _accounts = get(accounts)
-            let accountIndex = _accounts.findIndex(a => a.id === account.id);
-            if (accountIndex > -1) {
-                _accounts[accountIndex].showSubAccounts = !_accounts[accountIndex].showSubAccounts;
-                updateStore.store = accounts;
-                updateStore.value = _accounts;
-                updateStore.update();
-            }
-        } else {
-            const _AccountsInterface = get(AccountsInterface);
-            let obj = clone(account)
-            if (obj.nfts && obj.nfts.length > 0) {
-                let _NFTs = get(NFTs);
-                _NFTs = obj.nfts;
-                updateStore.store = NFTs;
-                updateStore.value = _NFTs;
-                updateStore.update();
-    
-                this.loadMachineStats(obj);
-            }
-    
-            _AccountsInterface.objects.detailsData = obj;
-            _AccountsInterface.objects.details = true;
-            updateAccounts.objects('', _AccountsInterface.objects);
-        }
+		if (account.multiCoin) {
+			const _accounts = get(accounts);
+			let accountIndex = _accounts.findIndex((a) => a.id === account.id);
+			if (accountIndex > -1) {
+				_accounts[accountIndex].showSubAccounts = !_accounts[accountIndex].showSubAccounts;
+				updateStore.store = accounts;
+				updateStore.value = _accounts;
+				updateStore.update();
+			}
+		} else {
+			const _AccountsInterface = get(AccountsInterface);
+			let obj = clone(account);
+			if (obj.nfts && obj.nfts.length > 0) {
+				let _NFTs = get(NFTs);
+				_NFTs = obj.nfts;
+				updateStore.store = NFTs;
+				updateStore.value = _NFTs;
+				updateStore.update();
+
+				this.loadMachineStats(obj);
+			}
+
+			_AccountsInterface.objects.detailsData = obj;
+			_AccountsInterface.objects.details = true;
+			updateAccounts.objects('', _AccountsInterface.objects);
+		}
 	};
 
 	detailsClose = () => {
-        let _AccountsInterface = get(AccountsInterface);
-        let _NFTs = get(NFTs);
-        let _MachinesData = get(MachinesData);
+		let _AccountsInterface = get(AccountsInterface);
+		let _NFTs = get(NFTs);
+		let _MachinesData = get(MachinesData);
 		_AccountsInterface.objects.detailsData = undefined;
 		_AccountsInterface.objects.details = false;
-        updateAccounts.objects('', _AccountsInterface.objects);
-        
-        if (_NFTs.length > 0) {
-            updateStore.store = NFTs;
-            updateStore.value = [];
-            updateStore.update();
-        }
-        if (_MachinesData.length > 0) {
-            updateStore.store = MachinesData;
-            updateStore.value = [];
-            updateStore.update();
-        }
-        
+		updateAccounts.objects('', _AccountsInterface.objects);
+
+		if (_NFTs.length > 0) {
+			updateStore.store = NFTs;
+			updateStore.value = [];
+			updateStore.update();
+		}
+		if (_MachinesData.length > 0) {
+			updateStore.store = MachinesData;
+			updateStore.value = [];
+			updateStore.update();
+		}
 	};
 
 	getFilters = () => {
@@ -260,9 +263,9 @@ export class Accounts {
 
 	removeFilter = () => {
 		storage.remove(filterKey);
-    };
-    
-    loadMachineStats = async (data, type = 2) => {
+	};
+
+	loadMachineStats = async (data, type = 2) => {
 		let _MachinesData = get(MachinesData);
 
 		let nfts = data['nfts'];
@@ -301,50 +304,49 @@ export class Accounts {
 		} else {
 			return undefined;
 		}
-    };
+	};
 
-    expandMachines = async (nftIndex) => {
-        let _NFTs = get(NFTs);
-        let nft = _NFTs[nftIndex];
+	expandMachines = async (nftIndex) => {
+		let _NFTs = get(NFTs);
+		let nft = _NFTs[nftIndex];
 
-        if (nft.expand) {
-            nft.expand = false;
-        } else {
-            nft.expand = true;
-        }
+		if (nft.expand) {
+			nft.expand = false;
+		} else {
+			nft.expand = true;
+		}
 
-        updateStore.store = NFTs;
-        updateStore.value = _NFTs;
-        updateStore.update();
+		updateStore.store = NFTs;
+		updateStore.value = _NFTs;
+		updateStore.update();
+	};
 
-    }
-    
-    currentMinWithdraw: number;
-    changeMinWithdraw = (nftIndex) => {
-        let _AccountsInterface = get(AccountsInterface);
-        let _NFTs = get(NFTs);
-        _AccountsInterface.modals.NFTModal.modalOpen = true;
-        _AccountsInterface.modals.NFTModal.nftIndex = nftIndex;
+	currentMinWithdraw: number;
+	changeMinWithdraw = (nftIndex) => {
+		let _AccountsInterface = get(AccountsInterface);
+		let _NFTs = get(NFTs);
+		_AccountsInterface.modals.NFTModal.modalOpen = true;
+		_AccountsInterface.modals.NFTModal.nftIndex = nftIndex;
 
-        this.currentMinWithdraw = _NFTs[nftIndex].poolMinWithdrawAmount;
+		this.currentMinWithdraw = _NFTs[nftIndex].poolMinWithdrawAmount;
 
-        updateStore.store = AccountsInterface;
-        updateStore.object = "modals";
-        updateStore.value = _AccountsInterface.modals;
-        updateStore.update();
-    };
-    
-    modifyMinWithdrawal = async (nftID:string|number, amount: number, coinCode:string) => {
-        const request = await fetch.POSTJSON('saveNFTWithdrawAmount', { nftID, amount });
-        if (request.ok) {
-            this.currentMinWithdraw = amount;
-            modal.modalType = 'Success';
-            modal.modalOpen = true;
-            modal.modalTitle = 'Payment Modified';
-            modal.modalText = `Auto withdrawal amount set to ${amount} ${coinCode}`;
-            modal.create();
-        }
-    }
+		updateStore.store = AccountsInterface;
+		updateStore.object = 'modals';
+		updateStore.value = _AccountsInterface.modals;
+		updateStore.update();
+	};
+
+	modifyMinWithdrawal = async (nftID: string | number, amount: number, coinCode: string) => {
+		const request = await fetch.POSTJSON('saveNFTWithdrawAmount', { nftID, amount });
+		if (request.ok) {
+			this.currentMinWithdraw = amount;
+			modal.modalType = 'Success';
+			modal.modalOpen = true;
+			modal.modalTitle = 'Payment Modified';
+			modal.modalText = `Auto withdrawal amount set to ${amount} ${coinCode}`;
+			modal.create();
+		}
+	};
 }
 
 export class Transactions {
@@ -358,7 +360,7 @@ export class Transactions {
 		}
 		let sendObj: object = walletAddress ? { walletAddress: walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
 		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
-		let transactions :any= {};
+		let transactions: any = {};
 		if (request.ok) {
 			transactions = await request.json();
 			tObject.recent = [];
@@ -405,25 +407,22 @@ export class Transactions {
 		return transactions;
 	};
 
-	
-
 	getReceipt = async (id, groupItems = true) => {
-		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false, groupItems  });
+		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false, groupItems });
 		if (request.ok) {
 			let invoice = await request.text();
-            generatePDFfromBlob(invoice, `Receipt ${id}`);
+			generatePDFfromBlob(invoice, `Receipt ${id}`);
 		}
-    };
-    
-    getNFTContract = async (nft) => {
-        let id = nft.id;
-        const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1 });
-        if (request.ok) {
-			let contract = await request.text();
-            generatePDFfromBlob(contract, `Contract ${id}`);
-		}
-    }
+	};
 
+	getNFTContract = async (nft) => {
+		let id = nft.id;
+		const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1 });
+		if (request.ok) {
+			let contract = await request.text();
+			generatePDFfromBlob(contract, `Contract ${id}`);
+		}
+	};
 }
 
 let gasObject = {
