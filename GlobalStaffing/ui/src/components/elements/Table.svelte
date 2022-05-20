@@ -30,7 +30,7 @@
 	import { onMount } from 'svelte';
 
 	import { SvgIcon } from '../../services/elements';
-	import { device, sortTable } from '../../services/utilities/general';
+	import { device, sortTable, filterTable } from '../../services/utilities/general';
 
 	export let tiny: boolean = false,
 		search: boolean = false,
@@ -40,7 +40,8 @@
 		clickable: boolean = false,
 		onClickWeb: any = undefined,
 		clearStoreWeb: any = undefined,
-		sortableColumnsIndex = undefined;
+		sortableColumnsIndex = undefined,
+		filterColumns = undefined;
 
 	//mobileColumnsIndex is those column index show on mobile view
 
@@ -49,6 +50,9 @@
 	}
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
+	}
+	if (filterColumns && filterColumns.indexOf(',') > -1) {
+		filterColumns = filterColumns.split(',');
 	}
 
 	let mobileColumnsClass = '',
@@ -67,6 +71,9 @@
 		if (ref) {
 			if (sortableColumnsIndex && sortableColumnsIndex.length) {
 				new sortTable(ref, sortableColumnsIndex);
+			}
+			if (filterColumns && filterColumns.length) {
+				new filterTable(ref, filterColumns);
 			}
 		}
 	});
@@ -233,6 +240,18 @@
 		margin: 0px 5px;
 		cursor: pointer;
 	}
+	:global(span.dots > img) {
+		width: 15px;
+		height: 15px;
+		margin: 0px 5px;
+	}
+
+	:global(span.close > img) {
+		height: 10px;
+		top: 5px;
+		right: 3px;
+	}
+
 	:global(tr.gridRowToggled, .tempWeb) {
 		background: white;
 	}

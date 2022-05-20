@@ -338,9 +338,39 @@ export class filterTable {
 		this.addFilterIcons(THs, filterColumns);
 	}
 
+	removePopup = () => {
+		let filter_popup = document.getElementById('filter_popup');
+		if (filter_popup) {
+			filter_popup.remove();
+		}
+	};
 	filter = (event) => {
 		if (this.ref && event.target && event.target.classList.contains('dots')) {
 			// this.changeSort(event);
+			this.removePopup();
+
+			let th = event.target.closest('th');
+			th.insertAdjacentHTML(
+				'beforeend',
+				`
+            <div id="filter_popup" class="bg-white shadow-ticket gap-3 flex-column p-3" style="width: 310px; position: absolute; display: block;">
+                <span class="close" onclick="document.getElementById('filter_popup').style.display = 'none';"> <img class="p-a c-p" src='/ui/public/content/icons/close.svg' alt='close' /></span>
+                <div class="d-flex flex-row gap-2">
+			        <div class="flex-1">
+			            <select class="form-control">
+			                <option value="contains">Contains</option>
+			                <option value="Equal">Equal</option>
+			                <option value="Greater">Greater</option>
+			                <option value="Less">Less</option>
+			            </select>
+			        </div>
+			        <div class="flex-1">
+			            <input class="form-control md" placeholder="Fiter value" />
+			        </div>
+			    </div>
+			</div>
+            `
+			);
 		}
 	};
 
@@ -348,7 +378,7 @@ export class filterTable {
 		if (THs.length) {
 			for (let i = 0; i < THs.length; i++) {
 				if (filterColumns.includes(i.toString())) {
-					THs[i].insertAdjacentHTML('beforeend', `<span class='dots'><img class='dots' src='/ui/public/content/icons/menu-dots-straight.svg' alt='filter' /></span>`);
+					THs[i].insertAdjacentHTML('beforeend', `<span class='dots'><img class='c-p dots' src='/ui/public/content/icons/menu-dots-straight.svg' alt='filter' /></span>`);
 				}
 			}
 		}

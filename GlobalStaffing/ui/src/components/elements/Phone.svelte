@@ -75,7 +75,7 @@
 			{disabled}
 			ID="codeDDIn"
 			type="tel"
-			pattern="^\+?[0-9]+$"
+			pattern="^\+?[0-9-]+$"
 			className="flex-1"
 			{required}
 			onInput={() => handleInput()}
