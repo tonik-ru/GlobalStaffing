@@ -298,6 +298,22 @@ export class Transactions {
     };
 
     cancelPayment = async id => {
-
+        fullPageLoader();
+        const response = await fetch.POSTJSONSILENT('SaveTransaction', 
+            { 
+                ID: id, 
+                Cancel: true
+            }
+        );
+        if (response.ok) {
+            modal.modalType = 'Success';
+            modal.modalTitle = 'Successfully cancelled!';
+        } else {
+            modal.modalType = 'Error';
+            modal.modalTitle = 'Error occurred';
+        }
+        modal.modalOpen = true;
+        modal.create();
+        fullPageLoader(false);
     }
 }
