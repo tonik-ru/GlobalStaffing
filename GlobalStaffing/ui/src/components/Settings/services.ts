@@ -274,6 +274,7 @@ export class Settings {
 			// let res =  await response.json();
 			_SettingsInterface.states.removeQB = true;
 			_updateStore(_SettingsInterface);
+			window.location.reload();
 		}
 	};
 
