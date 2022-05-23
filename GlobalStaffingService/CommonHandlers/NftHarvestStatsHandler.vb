@@ -205,10 +205,48 @@ Public Class NftHarvestStatsHandler
                 Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Left(Msg.ToString, 4095)).ConfigureAwait(False)
             End If
 
+            Await CollectBlockchainStats().ConfigureAwait(False)
+
         Catch ex As Exception
             Logger.Log("NftHarvestStatsHandler.RunAsync", ex)
         End Try
 
+
+    End Function
+
+    Private Async Function CollectBlockchainStats() As Task
+        Dim obj As cryptoRootobject
+        Dim obj2 As cryptoRootobject2
+        Using client = New Net.WebClient()
+            client.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
+            client.Headers.Add("authorization", "Apikey 1edba5e6aab1036a24f703b4cc8bce44febac19cb79ff5b153afc65023c9d797")
+            Dim wresult As String = Await client.DownloadStringTaskAsync("https://min-api.cryptocompare.com/data/blockchain/mining/calculator?fsyms=BTC,ETH,LTC&tsyms=USD").ConfigureAwait(False)
+            obj = Newtonsoft.Json.JsonConvert.DeserializeObject(Of cryptoRootobject)(wresult)
+
+            wresult = Await client.DownloadStringTaskAsync("https://min-api.cryptocompare.com/data/blockchain/latest?fsym=btc").ConfigureAwait(False)
+            obj2 = Newtonsoft.Json.JsonConvert.DeserializeObject(Of cryptoRootobject2)(wresult)
+        End Using
+
+        Dim params As List(Of SqlParameter)
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@code", "BTC"))
+        params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.BTC.CoinInfo.BlockReward, 6)))
+        params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.BTC.CoinInfo.BlockTime)))
+        params.Add(New SqlParameter("@difficulty", Math.Round(obj2.Data.difficulty, 4)))
+        Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@code", "ETH"))
+        params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.ETH.CoinInfo.BlockReward, 6)))
+        params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.ETH.CoinInfo.BlockTime)))
+        Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@code", "LTC"))
+        params.Add(New SqlParameter("@blockReward", Math.Round(obj.Data.LTC.CoinInfo.BlockReward, 6)))
+        params.Add(New SqlParameter("@blockTime", Math.Round(obj.Data.LTC.CoinInfo.BlockTime)))
+        Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
     End Function
 
     Private Class viaBTCResponse
@@ -224,7 +262,6 @@ Public Class NftHarvestStatsHandler
         Public Property total As Integer
         Public Property unactive As Integer
     End Class
-
     Private Class viaBTCChartResponse
         Public Property code As Integer
         Public Property data As viaBTCChartResponseData
@@ -236,19 +273,16 @@ Public Class NftHarvestStatsHandler
         Public Property start As Long
         Public Property unit As String
     End Class
-
     Private Class dataPoint
         Public Property dt As DateTime
         Public Property hashrate As Decimal
         Public Property rejectrate As Decimal
     End Class
-
     Public Class viaBTCWorkerResponse
         Public Property code As Integer
         Public Property data As viaBTCWorkerData
         Public Property message As String
     End Class
-
     Public Class viaBTCWorkerData
         Public Property count As Integer
         Public Property curr_page As Integer
@@ -257,7 +291,6 @@ Public Class NftHarvestStatsHandler
         Public Property total As Integer
         Public Property total_page As Integer
     End Class
-
     Public Class viaBTCWorkerDetail
         Public Property coin As String
         Public Property group_id As Integer
@@ -272,11 +305,84 @@ Public Class NftHarvestStatsHandler
         Public Property status As String
         Public Property user As String
     End Class
-
     Public Class viaBTCWorkerDetailshort
         Public Property minHashrate As Long
         Public Property hourHashrate As Long
         Public Property name As String
+    End Class
+
+
+
+
+    Public Class cryptoRootobject
+        Public Property Response As String
+        Public Property Message As String
+        Public Property HasWarning As Boolean
+        Public Property Type As Integer
+        Public Property Data As cryptoData
+    End Class
+
+    Public Class cryptoData
+        Public Property BTC As Coin
+        Public Property ETH As Coin
+        Public Property LTC As Coin
+    End Class
+
+    Public Class Coin
+        Public Property CoinInfo As Coininfo
+        Public Property Price As Price
+    End Class
+
+    Public Class Coininfo
+        Public Property Id As String
+        Public Property Name As String
+        Public Property FullName As String
+        Public Property Internal As String
+        Public Property ImageUrl As String
+        Public Property Url As String
+        Public Property NetHashesPerSecond As Double
+        Public Property BlockNumber As Double
+        Public Property BlockTime As Double
+        Public Property BlockReward As Double
+        Public Property TotalCoinsMined As Double
+        Public Property AssetLaunchDate As String
+        Public Property MaxSupply As Double
+    End Class
+
+    Public Class Price
+        Public Property USD As Single
+    End Class
+
+
+
+    Public Class cryptoRootobject2
+        Public Property Response As String
+        Public Property Message As String
+        Public Property HasWarning As Boolean
+        Public Property Type As Integer
+        Public Property Data As cryptoData2
+    End Class
+
+
+    Public Class cryptoData2
+        Public Property id As Integer
+        Public Property time As Integer
+        Public Property symbol As String
+        Public Property partner_symbol As String
+        Public Property zero_balance_addresses_all_time As Double
+        Public Property unique_addresses_all_time As Double
+        Public Property new_addresses As Double
+        Public Property active_addresses As Double
+        Public Property average_transaction_value As Double
+        Public Property block_height As Double
+        Public Property hashrate As Double
+        Public Property difficulty As Double
+        Public Property block_time As Double
+        Public Property block_size As Double
+        Public Property current_supply As Double
+        Public Property transaction_count As Double
+        Public Property transaction_count_all_time As Double
+        Public Property large_transaction_count As Double
     End Class
 End Class
 

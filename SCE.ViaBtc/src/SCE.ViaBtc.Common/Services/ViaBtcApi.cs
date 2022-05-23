@@ -175,7 +175,7 @@ namespace SCE.ViaBtc.Common.Services
                 {
                     SubAccountId = newAcc.Data.Id,
                     Message = "Success!",
-                    WatcherLink = $"https://www.viabtc.net/observer/worker?access_key={user.BBASettings.HarvestDataAccessKey}&coin=BTC&type=active&userid={newAcc.Data.Id}"
+                    WatcherLink = $"https://www.viabtc.net/observer/worker?access_key={user.BBASettings.HarvestDataAccessKey}&coin=BTC&type=active&user_id={newAcc.Data.Id}"
                 };
             }
             catch (ServiceException exc)

@@ -35,7 +35,7 @@
         country = R("country").ToString
         versionStamp = Common.ConvertInteger(R("versionStamp"))
 
-        attachments = R.GetChildRows("attachments").Select(Function(x) New AccountNFTAttachment(x))
+        attachments = R.GetChildRows("attachments").Select(Function(x) New AccountNFTAttachment(x)).ToList
         status = eStatus.Existing
     End Sub
 

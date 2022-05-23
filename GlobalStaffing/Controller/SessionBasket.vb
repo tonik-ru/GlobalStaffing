@@ -725,7 +725,7 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Property NFTLocations() As DataSet
+    Public Shared Property NFTLocations(CustomerID As Integer) As DataSet
         Get
             Dim output As DataSet
             output = CType(Web.HttpContext.Current.Items("_nftLocations"), DataSet)
@@ -733,7 +733,7 @@ Public Class SessionBasket
                 Return output
             End If
 
-            Dim key As String = "nftLocations" & CurrentVisitor.ActiveCustomer.ID
+            Dim key As String = "nftLocations" & CustomerID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Dim DS = CType(cache.Retrieve(key, False), DataSet)
 
@@ -746,7 +746,7 @@ Public Class SessionBasket
                         Using CN
                             Dim params As New List(Of SqlParameter)
 
-                            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                            params.Add(New SqlParameter("@customerID", CustomerID))
                             DS = DB.ExecuteDS(CN, "spGetCustomerNftLocation", params.ToArray)
                             DS.Tables(0).TableName = "location"
                             DS.Tables(1).TableName = "attachment"
@@ -773,7 +773,7 @@ Public Class SessionBasket
         End Get
         Set(value As DataSet)
             If value Is Nothing Then
-                Dim key As String = "nftLocations" & CurrentVisitor.ActiveCustomer.ID
+                Dim key As String = "nftLocations" & CustomerID
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
                 cache.Remove(key)
             End If

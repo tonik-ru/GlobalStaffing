@@ -208,7 +208,7 @@ namespace PaymentGateway.Controllers
         {
             try
             {
-                var res = GS.restNFT.GetNFTLocations();
+                var res = GS.restNFT.GetNFTLocations(int.Parse(GetUserClaim(ClaimTypes.NameIdentifier)));
                 return new GetNFTLocationsResponse { IsSuccessful = true, GetNFTLocations = res };
             }
             catch (GS.gsException e)
