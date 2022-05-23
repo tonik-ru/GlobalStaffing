@@ -73,7 +73,7 @@
 						<Input pattern="^[a-zA-Z ]+$" type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
 					</div>
 					<div class="mb-3">
-						<Input required type="text" pattern="^[a-zA-Z ]+$" label="City" bind:value={$SettingsInterface.data.customer.city} />
+						<Input required type="text" pattern="^[a-zA-Z ']+$" label="City" bind:value={$SettingsInterface.data.customer.city} />
 					</div>
 					<div class="mb-3">
 						<Dropdown
