@@ -90,7 +90,7 @@
 		if (ref && ref.classList.contains('error')) {
 			hadErrorState = true;
 		}
-		if (typeof value == 'string' && value.includes('  ')) {
+		if (value && typeof value == 'string' && (value.includes('  ') || (pattern && !value.match(pattern)))) {
 			hadErrorState = true;
 		}
 	});
@@ -292,6 +292,8 @@
 			ref.setAttribute('maxlength', ref.value.length - 1);
 			error = true;
 			errorMessage = 'Multiple spaces are not allowed';
+		} else if (pattern && !value.match(pattern)) {
+			error = true;
 		} else if (type == 'email') {
 			error = !Regex.Email().test(value);
 		} else if (type == 'pin') {
