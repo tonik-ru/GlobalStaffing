@@ -20,7 +20,9 @@ Public Class ReserveWallet
             ReplenishCustomerID = Common.ConvertInteger(R("ReplenishCustomerID"))
             ReplenishProfileID = Common.ConvertInteger(R("replenishProfileID"))
         End If
-        WalletData = Common.ConvertString(R("WalletData"))
+        If R.Table.Columns.Contains("WalletData") Then
+            WalletData = Common.ConvertString(R("WalletData"))
+        End If
     End Sub
 
     Public Property ID As Integer
