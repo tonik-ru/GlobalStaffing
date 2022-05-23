@@ -25,6 +25,11 @@ const AccountsMethods = {
 		availableAssets: [],
 		filterredAssets: [],
 		filteringAssets: false,
+		balanceFilter: {
+			isActive: false,
+			filterMod: '>',
+			filterAmount: undefined,
+		},
 		details: false,
 		detailsData: undefined,
 		transactions: {
@@ -251,6 +256,32 @@ export class Accounts {
 		}
 	};
 
+	showAccount = (a, dashSettings) => {
+		// a = account
+		let _AccountsInterface = get(AccountsInterface);
+		// let dashSettings = true;
+		let balanceFilter = _AccountsInterface.objects.balanceFilter.isActive,
+			balanceFilterMod = _AccountsInterface.objects.balanceFilter.filterMod,
+			balanceFilterAmount = _AccountsInterface.objects.balanceFilter.filterAmount;
+
+		if (
+			(a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
+			(dashSettings ||
+				((!balanceFilter ||
+					(balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) ||
+					(balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) ||
+					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
+					a.balanceFiat != 0 &&
+					(!_AccountsInterface.objects.filteringAssets ||
+						(a.coins && a.coins.length == 1
+							? _AccountsInterface.objects.filterredAssets.includes(a.coins[0].coinCode)
+							: a.coins.some((ac) => ac.balanceCoin > 0 && _AccountsInterface.objects.filterredAssets.includes(ac.coinCode))))))
+		) {
+			return true;
+		}
+		return false;
+	};
+
 	filterAsset = (asset) => {
 		let _AccountsInterface = get(AccountsInterface);
 
@@ -285,8 +316,34 @@ export class Accounts {
 		return false;
 	};
 
-	saveFilters = (filters) => {
-		storage.set(filterKey, JSON.stringify(filters));
+	saveFilters = (filters?) => {
+		let _AccountsInterface = get(AccountsInterface);
+		let _filters = {
+			filterredAssets: _AccountsInterface.objects.filterredAssets,
+			filteringAssets: _AccountsInterface.objects.filteringAssets,
+			balanceFilter: _AccountsInterface.objects.balanceFilter.isActive,
+			balanceFilterMod: _AccountsInterface.objects.balanceFilter.filterMod,
+			balanceFilterAmount: _AccountsInterface.objects.balanceFilter.filterAmount,
+		};
+		storage.set(filterKey, JSON.stringify(_filters));
+	};
+
+	setAllFilters = (existingFilters) => {
+		let _AccountsInterface = get(AccountsInterface);
+		if (typeof existingFilters == 'object') {
+			_AccountsInterface.objects.filterredAssets = existingFilters.filterredAssets;
+			_AccountsInterface.objects.filteringAssets = existingFilters.filteringAssets;
+			_AccountsInterface.objects.balanceFilter.isActive = existingFilters.balanceFilter;
+			_AccountsInterface.objects.balanceFilter.filterMod = existingFilters.balanceFilterMod;
+			_AccountsInterface.objects.balanceFilter.filterAmount = existingFilters.balanceFilterAmount;
+			// if (balanceFilterRef) {
+			// 	balanceFilterRef.value = $AccountsInterface.objects.balanceFilter.filterAmount;
+			// }
+
+			updateStore.store = AccountsInterface;
+			updateStore.value = _AccountsInterface;
+			updateStore.update();
+		}
 	};
 
 	removeFilter = () => {
