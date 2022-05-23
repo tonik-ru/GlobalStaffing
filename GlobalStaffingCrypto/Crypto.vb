@@ -21,7 +21,10 @@ Public Class Crypto
         Catch
         End Try
         Try
-            blockchainAccessors.Add(CryptoCoin.NetworkWyre, BlockchainAccessorFactory.GetWyreAccessor())
+            Dim wa = BlockchainAccessorFactory.GetWyreAccessor()
+            If wa IsNot Nothing Then
+                blockchainAccessors.Add(CryptoCoin.NetworkWyre, wa)
+            End If
         Catch
         End Try
     End Sub
