@@ -458,7 +458,7 @@ Public Class restNFT
                 For Each d In A.Images
                     Dim att = New AccountNFTAttachment With {
                                 .id = -1,
-                                .filename = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".jpg",
+                                .filename = A.SerialNumber & "-" & counter & ".jpg",
                                 .name = A.SerialNumber & "-" & counter,
                                 .type = AccountNFTAttachment.eType.General,
                                 .bytes = d
@@ -616,7 +616,7 @@ Public Class restNFT
                 For Each d In A.imagesData
                     Dim att = New AccountNFTAttachment With {
                                 .id = -1,
-                                .filename = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.serialNumber & "-" & counter & ".jpg",
+                                .filename = A.serialNumber & "-" & counter & ".jpg",
                                 .name = A.serialNumber & "-" & counter,
                                 .type = AccountNFTAttachment.eType.General,
                                 .bytes = Convert.FromBase64String(HttpUtility.UrlDecode(d)).ToArray
