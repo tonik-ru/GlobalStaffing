@@ -551,6 +551,7 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetTagOrderInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveNFTLocationsResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTWithdrawAmountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveScheduleResult.vb" />

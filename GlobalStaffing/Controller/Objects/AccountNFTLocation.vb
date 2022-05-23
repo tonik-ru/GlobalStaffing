@@ -11,6 +11,9 @@
     Public Property state As String
     Public Property zip As String
     Public Property country As String
+    Public Property offline As Integer
+    Public Property online As Integer
+    Public Property repair As Integer
     Public Property versionStamp As String
 
     Public Property attachments As List(Of AccountNFTAttachment)
@@ -33,6 +36,10 @@
         state = R("state").ToString
         zip = R("zip").ToString
         country = R("country").ToString
+        offline = Common.ConvertInteger(R("offline"))
+        online = Common.ConvertInteger(R("online"))
+        repair = Common.ConvertInteger(R("repair"))
+
         versionStamp = Common.ConvertInteger(R("versionStamp"))
 
         attachments = R.GetChildRows("attachments").Select(Function(x) New AccountNFTAttachment(x)).ToList

@@ -61,12 +61,25 @@ Public Class restNFT
     End Function
 
     Public Shared Function GetNFTLocations(CustomerID As Integer) As List(Of AccountNFTLocation)
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DS As DataSet = SessionBasket.NFTLocations(CustomerID)
 
         Dim output = DS.Tables("location").Select.Select(Function(x) New AccountNFTLocation(x)).ToList
 
         Return output
+    End Function
+
+    Public Shared Function SaveNFTLocations(Request As HttpRequestMessage, req As List(Of AccountNFTLocation)) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim output As New SaveNFTLocationsResult With {.errors = New List(Of DataItem), .locations = New List(Of AccountNFTLocation)}
+        For Each L In req
+            If L.status <> eStatus.Existing Then
+
+            End If
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
     End Function
 
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
@@ -148,7 +161,7 @@ Public Class restNFT
                         For Each d In A.Images
                             Dim att = New AccountNFTAttachment With {
                                 .id = -1,
-                                .filename = ConfigurationManager.AppSettings.Item("nftAssetPath") & A.SerialNumber & "-" & counter & ".jpg",
+                                .filename = A.SerialNumber & "-" & counter & ".jpg",
                                 .name = A.SerialNumber & "-" & counter,
                                 .type = AccountNFTAttachment.eType.General,
                                 .bytes = d

@@ -754,7 +754,7 @@ Public Class SessionBasket
                             DS.RemotingFormat = SerializationFormat.Binary
                         End Using
 
-                        cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
+                        cache.Insert(key, DS, New CreatePolicy(180, True), True, False)
 
                     Catch ex As Exception
                         Throw New Exception("Populate Cache Error", ex)
