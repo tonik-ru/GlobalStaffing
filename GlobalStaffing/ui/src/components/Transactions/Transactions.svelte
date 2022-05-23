@@ -8,6 +8,7 @@
 	import { accounts } from '../../services/utilities/stores';
 	import { getAccounts } from '../Dashboard/services';
 	import Dropdown from '../elements/Dropdown.svelte';
+	import Progress from '../elements/Progress.svelte';
 	import SvgIcon from '../elements/SvgIcon.svelte';
 	import Tabs from '../elements/Tabs.svelte';
 	import fullPageLoader from '../loaders/FullpageLoader';
@@ -566,6 +567,8 @@
 														<span class="mt-1 mb-1 dib t_status_label">
 															{#if getStatus(item).type === 1}
 																{_.GetLabel('Scheduled')}-${Dates.DateText(item.createDate, 2)}
+															{:else if getStatus(item).type === 2}
+																{_.GetLabel(getStatus(item).value2)}
 															{:else if getStatus(item).type === 3}
 																{_.GetLabel('Waiting Admin Confirmation')}
 															{:else if getStatus(item).type === 4}
@@ -576,6 +579,9 @@
 																{_.GetLabel(getStatus(item).statusValue)}
 															{/if}
 														</span>
+														{#if getStatus(item).type === 2}
+															<Progress className="trans_p_prog" progress={getStatus(item).value} />
+														{/if}
 														{#if getStatus(item).allowCancel}
 															<Button
 																text={_.GetLabel('Cancel Payment')}
