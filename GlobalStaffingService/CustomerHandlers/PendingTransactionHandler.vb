@@ -733,6 +733,8 @@ Public Class PendingTransactionHandler
                                         'let it go negative if manually replenishing fee account
                                     ElseIf T.type = eTransactionType.Consolidation Then
                                         'don't care if we send 100% (for consolidation)
+                                    ElseIf T.type = eTransactionType.VendorAutoPay Then
+                                        'let it go negative if we cannot cancel auto transactions
                                     Else
                                         pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
                                         feeFailed = True
