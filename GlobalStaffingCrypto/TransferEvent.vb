@@ -79,4 +79,12 @@ Public Class TransferEvent
     Public Property GasLimit As BigInteger
     Public Property GasPrice As BigInteger
     Public Property Nonce As BigInteger
+    Public Property Direction As eTransferEventDirection
 End Class
+
+
+Public Enum eTransferEventDirection
+    Unknown = 0
+    Incoming = 1
+    Outgoing = 2
+End Enum

@@ -251,6 +251,7 @@
     <Compile Include="CommonHandlers\GasPriceHandler.vb" />
     <Compile Include="CustomerHandlers\HandlerBase.vb" />
     <Compile Include="CustomerHandlers\IncomingTransactionHandler.vb" />
+    <Compile Include="DTO\WalletChangeInfo.vb" />
     <Compile Include="DTO\WalletTransferRequest.vb" />
     <Compile Include="FeeHelper.vb" />
     <Compile Include="FloatingWalletHandler.vb" />

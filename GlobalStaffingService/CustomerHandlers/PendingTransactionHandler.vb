@@ -1011,7 +1011,7 @@ Public Class PendingTransactionHandler
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                             Dim toAmount As Decimal = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
-                            Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, toAmount).ConfigureAwait(False)
+                            Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, toAmount, Wfrom.App).ConfigureAwait(False)
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
                                     Anonymous <> eAnonymousType.Monero AndAlso
@@ -1704,16 +1704,22 @@ Public Class PendingTransactionHandler
 
                 If detail.Network.ToLower <> "bb" Then
                     Dim gasUsed = FeeHelper.GetGasAmount(details, coin)
-                    Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.NativeCoinCode, detail.FiatCode, gasUsed).ConfigureAwait(False)
+                    Dim gasCoinCode = If(details.GasCoinCode, coin.NativeCoinCode)
+                    Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(gasCoinCode, detail.FiatCode, gasUsed).ConfigureAwait(False)
                     detail.GasFiat = gasUsedFiat
                     detail.GasUsed = gasUsed
                     pDetail.Add(New SqlParameter("@gasUsed", gasUsed))
                     pDetail.Add(New SqlParameter("@gasFiat", gasUsedFiat))
                 End If
+                detail.BlockNumber = CULng(details.blockNum)
             End If
 
+            pDetail.Add(New SqlParameter("@txID", detail.txID))
             pDetail.Add(New SqlParameter("@id", detail.id))
             pDetail.Add(New SqlParameter("@status", If(newConfirmStatus = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete)))
+            If detail.BlockNumber > 0 Then pDetail.Add(New SqlParameter("@blockNumber", CLng(detail.BlockNumber)))
+            pDetail.Add(New SqlParameter("@updateOnly", True))
+
             Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
             If newConfirmStatus = eTransactionStatus.Complete Then detail.Status = True

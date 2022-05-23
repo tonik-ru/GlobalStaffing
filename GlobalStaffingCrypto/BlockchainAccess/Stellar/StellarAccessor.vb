@@ -298,7 +298,11 @@ Namespace BlockchainAccess.Stellar
             coin.Decimals = CoinDecimals
         End Function
 
-        Public Function GetWalletAddress(pk As String) As String Implements IBlockchainAccess.GetWalletAddress
+        Public Function GetWalletAddress(pk As String, coin As CryptoCoin) As Task(Of String) Implements IBlockchainAccess.GetWalletAddress
+            Return Task.FromResult(GetWalletAddress(pk))
+        End Function
+
+        Private Function GetWalletAddress(pk As String) As String
             Return KeyPair.FromSecretSeed(pk).AccountId
         End Function
 
@@ -427,12 +431,12 @@ Namespace BlockchainAccess.Stellar
             Return result
         End Function
 
-        Public Function CreateWallet() As NewWallet Implements IBlockchainAccess.CreateWallet
+        Public Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet) Implements IBlockchainAccess.CreateWallet
             Dim keypair As KeyPair = KeyPair.Random()
             Dim result = New NewWallet()
             result.address = keypair.AccountId
             result.privateKey = keypair.SecretSeed
-            Return result
+            Return Task.FromResult(result)
         End Function
 
         Public Async Function CreateAccountAsync(fromAddress As String, privateKey As String, newWallet As NewWallet, amount As Decimal) As Task(Of TransferEvent)
@@ -527,6 +531,10 @@ Namespace BlockchainAccess.Stellar
 
         Function FindStartBlock(dt As Date, zero As BigInteger) As Task(Of BigInteger) Implements IBlockchainAccess.FindStartBlock
             Return FindBlockByDate(dt)
+        End Function
+
+        Public Function NormalizeToAddress(toAddress As String, toCoin As CryptoCoin) As String Implements IBlockchainAccess.NormalizeToAddress
+            Return toAddress
         End Function
     End Class
 End Namespace

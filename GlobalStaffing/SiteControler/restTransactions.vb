@@ -1485,7 +1485,14 @@ Public Class restTransactions
     Public Shared Function MapTransactionToInvoice(Request As HttpRequestMessage, req As MapTransactionToInvoiceInput) As HttpResponseMessage
         If req.transactionId <= 0 Then
             Dim tes = Biz.Services.ServiceFactory.GetTokensExchangeService()
-            tes.MapTransactionToInvoice(New ExchangeService.MapTransactionToInvoiceRequest With {.InvoiceId = req.invoiceId, .TxId = req.txId})
+            Try
+                tes.MapTransactionToInvoice(New ExchangeService.MapTransactionToInvoiceRequest With {.InvoiceId = req.invoiceId, .TxId = req.txId})
+            Catch ex As Exception
+                If ex.Message.StartsWith("TES:") Then
+                    Dim msg = ex.Message.Substring(5)
+                    Throw New ApplicationException(msg)
+                End If
+            End Try
         Else
             Dim pl = ParametersList.Create("id", req.transactionId) _
                 .Add("externalPrivateInvoiceID", req.invoiceId)

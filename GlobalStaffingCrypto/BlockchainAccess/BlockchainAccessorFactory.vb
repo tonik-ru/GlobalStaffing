@@ -1,4 +1,6 @@
 ﻿Option Strict On
+Imports GlobalStaffingCrypto.BlockchainAccess.Wyre
+Imports GlobalStaffingCrypto.Services
 
 Namespace BlockchainAccess
     Public Class BlockchainAccessorFactory
@@ -18,6 +20,20 @@ Namespace BlockchainAccess
 
             Dim apiUrl = CStr(reader.GetValue("tronExplorerUrl", GetType(String)))
             Return New TronAccessor(apiUrl, apiSecret)
+        End Function
+
+        Public Shared Function GetWyreAccessor() As WyreAccessor
+            Try
+                Dim ws = ServiceFactory.GetService(Of IWyreWalletService)()
+                Dim reader = New Configuration.AppSettingsReader()
+                Dim apiKey = CStr(reader.GetValue("WyreReserveWalletApiKey", GetType(String)))
+                Dim apiSecret = CStr(reader.GetValue("WyreReserveWalletApiSecret", GetType(String)))
+                Dim apiEnv = DirectCast([Enum].Parse(GetType(WyreApi.Model.ApiEnvironment), CStr(reader.GetValue("WyreReserveWalletApiEnv", GetType(String)))), WyreApi.Model.ApiEnvironment)
+
+                Return New WyreAccessor(ws, apiKey, apiSecret, apiEnv)
+            Catch ex As Exception
+                Return Nothing
+            End Try
         End Function
     End Class
 End Namespace

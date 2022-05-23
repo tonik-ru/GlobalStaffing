@@ -7,6 +7,7 @@ Namespace Biz.Services
     Public Class ServiceFactory
         'actually we don't need singleton, but let it be singletons
         Private Shared services As Dictionary(Of Type, Object)
+        Private Shared jsonCache As NamedCache
 
         Shared Sub New()
             services = New Dictionary(Of Type, Object)()
@@ -16,11 +17,18 @@ Namespace Biz.Services
             RegisterSingletonService(Of ConsolidationTransactionService)()
             RegisterSingletonService(Of EtherTokenService)()
             RegisterSingletonService(Of Nft.NftTokenService)()
+            RegisterSingletonService(Of WyreCustomerWalletService)()
 
+            jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
+            jsonCache.SetCustomSerialization(AddressOf JsonCacheSerializer.Serialize, AddressOf JsonCacheSerializer.Deserialize)
         End Sub
 
         Public Shared Sub RegisterSingletonService(Of T)()
             services.Add(GetType(T), New Lazy(Of T))
+        End Sub
+
+        Public Shared Sub RegisterSingletonService(Of T)(value As T)
+            services.Add(GetType(T), New Lazy(Of T)(Function() value))
         End Sub
 
         Public Shared Sub RegisterSingletonService(Of T)(serviceFactory As Func(Of T))
@@ -34,6 +42,10 @@ Namespace Biz.Services
 
         Public Shared Function GetCache() As NamedCache
             Return CacheFactory.GetCache(SessionBasket.CacheName)
+        End Function
+
+        Public Shared Function GetJsonCache() As NamedCache
+            Return jsonCache
         End Function
 
         Public Shared Function GetCoinService() As CoinService
@@ -62,6 +74,10 @@ Namespace Biz.Services
 
         Public Shared Function GetTokensExchangeService() As ExchangeService.TokensExchangeServiceClient
             Return New ExchangeService.TokensExchangeServiceClient
+        End Function
+
+        Public Shared Function GetWyreCustomerWalletService() As WyreCustomerWalletService
+            Return GetService(Of WyreCustomerWalletService)()
         End Function
     End Class
 End Namespace

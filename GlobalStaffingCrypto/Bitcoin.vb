@@ -511,7 +511,7 @@ Public Class Bitcoin
 
     Public Shared Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger))
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, network)
-        Dim height = Await GetBlockCount().ConfigureAwait(False)
+        Dim height = Await Executor.ExecuteWithRetryAsync(Function() GetBlockCount(), 3).ConfigureAwait(False)
         Dim response = Await client.SendCommandAsync("getblockstats", height).ConfigureAwait(False)
         Dim p0 = CDec(response.Result("feerate_percentiles")(0))
         Dim p1 = CDec(response.Result("feerate_percentiles")(1))

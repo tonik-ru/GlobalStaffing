@@ -147,5 +147,16 @@ Namespace Core.CacheManager
             Throw New ApplicationException("Failed to poll from cache")
             Return Nothing
         End Function
+
+        <Extension()>
+        Public Function [Get](Of T)(cache As NamedCache, key As String) As T
+            Dim x = cache.Get(key)
+            If TypeOf x Is Newtonsoft.Json.Linq.JObject Then
+                Dim jo = DirectCast(x, Newtonsoft.Json.Linq.JObject)
+                Dim r = jo.ToObject(Of T)
+                Return r
+            End If
+            Return CType(cache(key), T)
+        End Function
     End Module
 End Namespace

@@ -13,11 +13,15 @@ Public Class Crypto
 
     Shared Sub New()
         Try
-            blockchainAccessors.Add("TRX", BlockchainAccessorFactory.GetTronAccessor())
+            blockchainAccessors.Add(CryptoCoin.NetworkTron, BlockchainAccessorFactory.GetTronAccessor())
         Catch
         End Try
         Try
-            blockchainAccessors.Add("XLM", BlockchainAccessorFactory.GetStellarAccessor())
+            blockchainAccessors.Add(CryptoCoin.NetworkStellar, BlockchainAccessorFactory.GetStellarAccessor())
+        Catch
+        End Try
+        Try
+            blockchainAccessors.Add(CryptoCoin.NetworkWyre, BlockchainAccessorFactory.GetWyreAccessor())
         Catch
         End Try
     End Sub
@@ -187,6 +191,16 @@ Public Class Crypto
                         teList.AddRange(lst)
                     End If
                 End If
+
+                For Each ba In blockchainAccessors.Values
+                    Dim baCoins = coins.Where(Function(x) ba.IsValidCoin(x)).ToList()
+                    If Not baCoins.Any() Then
+                        Continue For
+                    End If
+                    Dim lst = Await ba.GetAllTransactionsAsync(AddressList, baCoins, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
+                    teList.AddRange(lst)
+                Next
+
                 Return teList
             Catch ex As Net.WebException When (i < 3 AndAlso ex.ToString.Contains("Unable to connect to the remote server"))
                 'do nothing
@@ -279,7 +293,7 @@ Public Class Crypto
         Await bbEth.PeriodicMaintenance
     End Function
 
-    Public Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
+    Public Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
         Dim accessor = ResolveChainAccessor(coin)
         If accessor IsNot Nothing Then
             Return Await accessor.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
@@ -600,6 +614,15 @@ Public Class Crypto
         Return wallet
     End Function
 
+    Public Shared Async Function CreateWallet(coin As CryptoCoin, Optional name As String = Nothing) As Task(Of NewWallet)
+        Dim accessor = ResolveChainAccessor(coin)
+        If accessor IsNot Nothing Then
+            Return Await accessor.CreateWallet(coin, name).ConfigureAwait(False)
+        Else
+            Throw New ApplicationException("Accessor not found")
+        End If
+    End Function
+
     Public Shared Async Function CreateMultisigWalletAsync(privateKey As String, signer2 As String, coinCode As String, Optional gasSpeed As String = Nothing) As Task(Of String)
         If coinCode.ToLower = "btc" OrElse coinCode.ToLower.StartsWith("bb") Then
             Return Nothing
@@ -843,7 +866,7 @@ Public Class Crypto
     Public Shared Function GetWalletAddress(pk As String, coin As CryptoCoin) As String
         Dim accessor = ResolveChainAccessor(coin)
         If accessor IsNot Nothing Then
-            Return accessor.GetWalletAddress(pk)
+            Return accessor.GetWalletAddress(pk, coin).GetAwaiter().GetResult()
         ElseIf coin.isEthBlockchain Then
             Return Eth.GetWalletAddress(pk)
         ElseIf coin.isbbEthBlockchain Then
@@ -960,6 +983,12 @@ Public Class Crypto
             })
     End Function
 
+    Public Shared Function NormalizeDestinationAddress(toAddress As String, toCoin As CryptoCoin, providerNetwork As String) As String
+        Dim accessor = ResolveChainAccessor(providerNetwork)
+        If accessor Is Nothing Then Return toAddress
+
+        Return accessor.NormalizeToAddress(toAddress, toCoin)
+    End Function
 End Class
 
 <Serializable>
@@ -967,4 +996,5 @@ Public Class NewWallet
     Public Property address As String
     Public Property privateKey As String
     Public Property signerKey As String
+    Public Property walletData As String
 End Class

@@ -219,11 +219,14 @@
     <Compile Include="BlockchainAccess\BlockchainAccessorFactory.vb" />
     <Compile Include="BlockchainAccess\BlockStateManager.vb" />
     <Compile Include="BlockchainAccess\Model\ConfirmationStatus.vb" />
+    <Compile Include="BlockchainAccess\Model\CustomerCryptoWalletInfo.vb" />
     <Compile Include="BlockchainAccess\Model\TransactionStatus.vb" />
     <Compile Include="BlockchainAccess\Stellar\ServerType.vb" />
     <Compile Include="BlockchainAccess\Stellar\StellarAccessor.vb" />
     <Compile Include="BlockchainAccess\Tron\TronAccessor.vb" />
     <Compile Include="BlockchainAccess\Tron\TronTxLoader.vb" />
+    <Compile Include="BlockchainAccess\Wyre\Model\WalletInfo.vb" />
+    <Compile Include="BlockchainAccess\Wyre\WyreAccessor.vb" />
     <Compile Include="Connected Services\ExchangeService\Reference.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -264,6 +267,8 @@
     </Compile>
     <Compile Include="NodeNotReadyException.vb" />
     <Compile Include="SendTxLogRecord.vb" />
+    <Compile Include="Services\IWyreWalletService.vb" />
+    <Compile Include="Services\ServiceFactory.vb" />
     <Compile Include="TransactionDetail.vb" />
     <Compile Include="TransactionX.vb" />
     <Compile Include="TransferEvent.vb" />
@@ -439,6 +444,10 @@
       <Project>{95F74C0B-352A-4756-94E4-A0D1EFF82507}</Project>
       <Name>Tron.Api</Name>
     </ProjectReference>
+    <ProjectReference Include="..\WyreApi\WyreApi.csproj">
+      <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>
+      <Name>WyreApi</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="Connected Services\NftService\configuration91.svcinfo" />
@@ -457,6 +466,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Connected Services\ExchangeService\item.disco" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Core\Net\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

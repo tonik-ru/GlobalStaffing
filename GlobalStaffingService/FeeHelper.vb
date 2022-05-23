@@ -3,7 +3,7 @@ Imports GlobalStaffingCrypto
 
 Public Class FeeHelper
     Public Shared Function GetGasAmount(details As BlockchainDetail, coin As CryptoCoin) As Decimal
-        Dim gasUsed = 0D
+        Dim gasUsed = CDec(details.gasUsed) / CDec(Math.Pow(10, coin.Decimals))
         If coin.isEthBlockchain Then
             gasUsed = details.gasUsedEth
         ElseIf coin.isTronBlockchain() Then

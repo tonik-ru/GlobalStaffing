@@ -31,7 +31,7 @@ namespace WyreApi.Model
         public string DestCurrency { get; set; }
         public string Status { get; set; }
         public string Message { get; set; }
-        public object CustomId { get; set; }
+        public string CustomId { get; set; }
         public double? ExchangeRate { get; set; }
         [JsonConverter(typeof(EpochTimeConverter))]
         public DateTime CreatedAt { get; set; }
@@ -68,6 +68,7 @@ namespace WyreApi.Model
         public string DestNickname { get; set; }
         public string SourceName { get; set; }
         public string Type { get; set; }
+        public bool Send { get; set; }
     }
 
     public class Fees : Dictionary<string, decimal>

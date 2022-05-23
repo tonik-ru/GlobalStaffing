@@ -265,7 +265,7 @@ Public Class ReserveHandler
 
         Dim bbRest = If((Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode))?.BalanceRest, 0)
         bbRest = Math.Max(0, bbRest)
-        If r.Network = "TRX" Then
+        If r.Network = CryptoCoin.NetworkTron Then
             bbRest = 0
         End If
 
@@ -680,7 +680,7 @@ Public Class ReserveHandler
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountToConvert)
 
             Dim pws = poolWallets.Where(Function(x) x.Balance <> 0).ToList()
-            Dim pwsStr = String.Join(Environment.NewLine, pws.Select(Function(x) $"{Environment.NewLine}{vbTab}Id: {x.ID}, Balance: {x.Balance}, Pending: {x.PendingBalance}"))
+            Dim pwsStr = String.Join(Environment.NewLine, pws.Select(Function(x) $"{Environment.NewLine}{vbTab}Id: {x.ID}, Balance: {x.Balance}, Pending: {x.PendingBalance}, WalletBalance: {x.WalletBalance}"))
             Logger.Info("GetAmountToConvertFromMasterWallet", $"poolBalanceCoin: {poolBalanceCoin}, totalAmountRequired: {totalAmountRequired}, amountToConvert: {amountToConvert}, freeAmount: {freeAmount}, pws: {pwsStr}")
 
             If masterWallet.Balance < amountRequiredSrcCoin Then

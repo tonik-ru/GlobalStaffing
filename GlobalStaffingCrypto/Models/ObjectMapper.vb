@@ -36,5 +36,18 @@ Namespace Models
             }
         End Function
 
+        Public Shared Function Stringify(value As Object) As String
+            If value Is Nothing Then
+                Return Nothing
+            End If
+            Return Newtonsoft.Json.JsonConvert.SerializeObject(value)
+        End Function
+
+        Public Shared Function RestoreFromString(Of T)(strVal As String) As T
+            If String.IsNullOrEmpty(strVal) Then
+                Return Nothing
+            End If
+            Return Newtonsoft.Json.JsonConvert.DeserializeObject(Of T)(strVal)
+        End Function
     End Class
 End Namespace

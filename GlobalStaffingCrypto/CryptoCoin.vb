@@ -6,6 +6,12 @@ Public Class CryptoCoin
     Implements IComparable
     Implements IComparable(Of CryptoCoin)
 
+    Public Const NetworkEth As String = "ETH"
+    Public Const NetworkBtc As String = "BTC"
+    Public Const NetworkTron As String = "TRX"
+    Public Const NetworkStellar As String = "XLM"
+    Public Const NetworkWyre As String = "WYRE"
+
     Public Property CoinCode As String
     Public Property ContractAddress As String
     Public Property Decimals As Integer
@@ -45,6 +51,10 @@ Public Class CryptoCoin
     Public Function isBinanceBlockchain() As Boolean
         Return String.Compare(Network, "bnb", True) = 0
     End Function
+    Public Function isWyreBlockchain() As Boolean
+        Return String.Compare(Network, NetworkWyre, True) = 0
+    End Function
+
 
     Public Function isStableCoin() As Boolean
         Select Case CoinCode.ToLower
@@ -126,6 +136,20 @@ Public Class CryptoCoin
             Return Nothing
         End Get
     End Property
+
+    Public Function Clone() As CryptoCoin
+        Dim r = New CryptoCoin With
+        {
+            .bbCoinCode = bbCoinCode,
+            .bbContractAddress = bbContractAddress,
+            .CoinCode = CoinCode,
+            .ContractAddress = ContractAddress,
+            .Decimals = Decimals,
+            .isBBNetwork = isBBNetwork,
+            .Network = Network
+        }
+        Return r
+    End Function
 End Class
 
 Public Module extListOfCryptoCoin

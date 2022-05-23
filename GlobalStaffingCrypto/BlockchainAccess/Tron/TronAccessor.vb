@@ -46,7 +46,7 @@ Namespace BlockchainAccess
                 Return Nothing
             End If
 
-            Return New TransferEvent(coin, EnsureHexPrefix(txID)) With
+            Return New TransferEvent(coin, txID) With
             {
                 .Amount = tx.Amount,
                 .BlockNumber = tx.BlockNum,
@@ -122,7 +122,7 @@ Namespace BlockchainAccess
                 Else
                     pt = Await w.PrepareTransfer(toAddress, CLng(amount)).ConfigureAwait(False)
                 End If
-                Return New TransferEvent(coin, EnsureHexPrefix(pt.transaction.txID)) With
+                Return New TransferEvent(coin, pt.transaction.txID) With
                 {
                     .Amount = amount,
                     .From = fromAddress,
@@ -175,13 +175,13 @@ Namespace BlockchainAccess
             Return Task.FromResult(New BigInteger(0))
         End Function
 
-        Public Function CreateWallet() As NewWallet Implements IBlockchainAccess.CreateWallet
+        Public Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet) Implements IBlockchainAccess.CreateWallet
             Dim w = New Wallet()
-            Return New NewWallet With
+            Return Task.FromResult(New NewWallet With
             {
                 .address = w.Address,
                 .privateKey = w.PrivateKey
-            }
+            })
         End Function
 
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
@@ -196,7 +196,7 @@ Namespace BlockchainAccess
                 .ContractAddress = coin.ContractAddress,
                 .From = tx.FromAddress,
                 .To = tx.ToAddress,
-                .txID = EnsureHexPrefix(tx.TxId),
+                .txID = tx.TxId,
                 .gasPrice = tx.Fee
             }
             If res.blockNum > 0 Then
@@ -219,9 +219,9 @@ Namespace BlockchainAccess
             Return Nothing
         End Function
 
-        Public Function GetWalletAddress(pk As String) As String Implements IBlockchainAccess.GetWalletAddress
+        Public Function GetWalletAddress(pk As String, coin As CryptoCoin) As Task(Of String) Implements IBlockchainAccess.GetWalletAddress
             Dim w = GetWallet(pk)
-            Return w.Address
+            Return Task.FromResult(w.Address)
         End Function
 
         Public Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetAllTransactionsAsync
@@ -284,6 +284,10 @@ Namespace BlockchainAccess
             End While
 
             Return result
+        End Function
+
+        Public Function NormalizeToAddress(toAddress As String, toCoin As CryptoCoin) As String Implements IBlockchainAccess.NormalizeToAddress
+            Return toAddress
         End Function
     End Class
 End Namespace

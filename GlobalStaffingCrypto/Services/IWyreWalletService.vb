@@ -1,0 +1,9 @@
+﻿Option Strict On
+
+Imports GlobalStaffingCrypto.BlockchainAccess.Model
+
+Namespace Services
+    Public Interface IWyreWalletService
+        Function FindWalletByAddress(address As String) As Task(Of CustomerCryptoWalletInfo)
+    End Interface
+End Namespace

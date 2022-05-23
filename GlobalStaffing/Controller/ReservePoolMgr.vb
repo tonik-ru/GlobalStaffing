@@ -324,12 +324,18 @@ Public Class ReservePoolMgr
     '    End Using
     'End Function
 
-    Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal) As Task(Of eReserveAvailability)
+    'TODO: we need to calculate available amount using funds from ALL networks
+    'if we minted 200 USDT, we may have 100 USDT in TRX and 150 USDT in ETH (250 total)
+    'and if we need 50 USDT in TRX, we should return eReserveAvailability.AvailableInSingleWallet
+    'but now this is wrong. should fix this
+    Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, Optional app As CustomerApp = Nothing) As Task(Of eReserveAvailability)
         'use ReservePoolAsyncImp instead of ReservePoolAsync because we do not care about pool lock
-        Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, coin.Network).ConfigureAwait(False)
+        Dim network = GetReserveProviderNetwork(coin, app)
+        Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, network).ConfigureAwait(False)
         Dim mintedAmount = Await GetBBMintedAmountRest(coin.CoinCode)
-        Dim poolWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = coin.Network.ToLower())
-        Dim availableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmount.BalanceRest
+        Dim mintedAmountCoin = Math.Max(0D, mintedAmount.BalanceRest)
+        Dim poolWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower())
+        Dim availableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmountCoin
         If availableAmount < amountCoin Then
             Return eReserveAvailability.NotAvailable
         ElseIf poolWallets.Any(Function(x) x.Balance >= amountCoin) Then
@@ -339,9 +345,12 @@ Public Class ReservePoolMgr
         End If
     End Function
 
-    Public Shared Async Function GetEstimatedReserve(poolId As Integer, coinCode As String, network As String, amountUsd As Decimal, transferSpeed As eTransferSpeed) As Task(Of ReserveAmount)
+    'do we need this? or we should use ReserveAvailable instead?
+    Public Shared Async Function GetEstimatedReserve(poolId As Integer, coinCode As String, network As String, amountUsd As Decimal, transferSpeed As eTransferSpeed, Optional app As CustomerApp = Nothing) As Task(Of ReserveAmount)
+        Dim coin = New CryptoCoin() With {.Network = network}
+        Dim network2 = GetReserveProviderNetwork(coin, app)
         Dim amount = Await CoinRates.GetAmountFromFiatAsync(coinCode, "USDC", amountUsd)
-        Dim r = Await GetReserveV2(0, poolId, coinCode, network, amount, amount, False, 0, 0, transferSpeed = eTransferSpeed.Immediate)
+        Dim r = Await GetReserveV2(0, poolId, coinCode, network2, amount, amount, False, 0, 0, transferSpeed = eTransferSpeed.Immediate)
         Return r.FirstOrDefault()
     End Function
 
@@ -392,7 +401,7 @@ Public Class ReservePoolMgr
                 CacheWallet(w)
                 Dim res = Await SaveReserveLock(customerID, parentTransactionID, New List(Of ReserveAmount) From {a})
 
-                Dim token = Await tokenService.ResolveEtherTokenAsync(coinCode, network)
+                'Dim token = Await tokenService.ResolveEtherTokenAsync(coinCode, network)
                 RemoveReserveConversionTask(parentTransactionID)
 
                 Return res
@@ -765,5 +774,11 @@ Public Class ReservePoolMgr
                 .Add("balanceLastcheck", DateTime.Now)
 
         Await DB.ExecuteNonQueryAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
+    End Function
+
+    'TODO: we need some real code here instead of "-5"
+    Public Shared Function GetReserveProviderNetwork(coin As CryptoCoin, app As CustomerApp) As String
+        If app?.wyreUserID = "-5" Then Return CryptoCoin.NetworkWyre
+        Return coin.Network
     End Function
 End Class

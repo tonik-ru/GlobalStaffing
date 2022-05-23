@@ -239,6 +239,7 @@ Public MustInherit Class HandlerBase
         TempWalletLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("tempWalletLastBlock"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("refundWalletLastBlock"))
         RefundWalletBTCLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BTC")?("refundWalletLastBlock"))
+        LastBlockWyre = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = CryptoCoin.NetworkWyre)?("storageLastBlock"))
 
         'CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -378,6 +379,7 @@ Public MustInherit Class HandlerBase
     Property LastBlockBB As ULong
     Property LastBlockBTC As ULong
     Property apiKey As String
+    Property LastBlockWyre As ULong
 
     Private secretKeyID As String
     Private _apiSecretKey As String

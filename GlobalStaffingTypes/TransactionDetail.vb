@@ -29,6 +29,7 @@ Public Class TransactionDetail
     Public Property GasUsed As Decimal
     Public Property GasFiat As Decimal
     Public Property Network As String
+    Public Property BlockNumber As ULong
     Public Sub New()
     End Sub
     Public Sub New(CustomerID As Integer, transactionSpeed As eTransferSpeed, R As DataRow)
@@ -67,6 +68,7 @@ Public Class TransactionDetail
         GasUsed = Common.ConvertDecimal(R("gasUsed"))
         GasFiat = Common.ConvertDecimal(R("gasFiat"))
         Network = Common.ConvertString(R("network"))
+        BlockNumber = Common.ConvertULong(R("blockNumber"))
 
         EnsureHexPrefixes()
     End Sub
@@ -76,12 +78,12 @@ Public Class TransactionDetail
     End Function
 
     Private Sub EnsureHexPrefixes()
-        If String.Compare(Network, "TRX", True) = 0 Then Return
-        If String.Compare(Network, "BTC", True) = 0 Then Return
-
-        txID = txID.EnsureHexPrefix
-        rawTx = rawTx.EnsureHexPrefix
-        fromWallet = fromWallet.EnsureHexPrefix
-        toWallet = toWallet.EnsureHexPrefix
+        Dim networksWithHexPrefix = {"ETH", "BB"}
+        If networksWithHexPrefix.Any(Function(x) String.Compare(x, Network, True) = 0) Then
+            txID = txID.EnsureHexPrefix
+            rawTx = rawTx.EnsureHexPrefix
+            fromWallet = fromWallet.EnsureHexPrefix
+            toWallet = toWallet.EnsureHexPrefix
+        End If
     End Sub
 End Class

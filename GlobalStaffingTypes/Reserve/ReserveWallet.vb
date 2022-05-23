@@ -20,6 +20,7 @@ Public Class ReserveWallet
             ReplenishCustomerID = Common.ConvertInteger(R("ReplenishCustomerID"))
             ReplenishProfileID = Common.ConvertInteger(R("replenishProfileID"))
         End If
+        WalletData = Common.ConvertString(R("WalletData"))
     End Sub
 
     Public Property ID As Integer
@@ -36,6 +37,7 @@ Public Class ReserveWallet
     Property ReplenishCustomerID As Integer
     Property ReplenishProfileID As Integer
     Public Property PendingIncome As Decimal
+    Public Property WalletData As String
 
     Public ReadOnly Property Balance As Decimal
         Get

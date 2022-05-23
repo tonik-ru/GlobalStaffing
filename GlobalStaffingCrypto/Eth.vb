@@ -26,7 +26,7 @@ Public Class EthBase
             Return _NodeURL
         End Get
     End Property
-    Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
+    Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .network = "ETH"}
 
     Protected blockDates As Dictionary(Of BigInteger, DateTime)
     Protected blockRemoveDates As Dictionary(Of BigInteger, DateTime)
@@ -101,11 +101,13 @@ Public Class EthBase
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             Debug.Print(incomingAddress & " " & coin.CoinCode)
+            Dim block = New BlockParameter()
+            If blockNumber > 0 Then block.SetValue(blockNumber)
             If coin.CoinCode.ToLower = "eth" Then
-                result = (Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.GetBalance.SendRequestAsync(incomingAddress), 3).ConfigureAwait(False)).Value
+                result = (Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.GetBalance.SendRequestAsync(incomingAddress, block), 3).ConfigureAwait(False)).Value
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
-                result = Await Executor.ExecuteWithRetryAsync(Function() service.BalanceOfQueryAsync(incomingAddress), 3).ConfigureAwait(False)
+                result = Await Executor.ExecuteWithRetryAsync(Function() service.BalanceOfQueryAsync(incomingAddress, block), 3).ConfigureAwait(False)
             End If
         Finally
             NodeAccessLimit.Release(1)
@@ -356,7 +358,7 @@ Public Class EthBase
             Throw New Exception("Error on preparing transaction. ", lastException)
         End If
 
-        Return New TransferEvent(Coin, txID) With {.RawTx = rawtx,
+        Return New TransferEvent(Coin, txID) With {.rawtx = rawtx,
                                                         .GasLimit = ti.Gas.Value,
                                                         .GasPrice = ti.GasPrice.Value,
                                                         .Nonce = ti.Nonce.Value,
@@ -1342,7 +1344,7 @@ Public Class EthBase
         End Try
 
         If T IsNot Nothing Then
-            Dim ret As New BlockchainDetail With {.Network = network}
+            Dim ret As New BlockchainDetail With {.network = network}
             Dim tr As TransactionReceipt
 
             Await Log("GetTransactionDetailsAsync").ConfigureAwait(False)

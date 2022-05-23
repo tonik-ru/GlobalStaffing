@@ -6,6 +6,7 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
+Imports GlobalStaffingService.Dto
 
 <WorkingPeriod(60, 180)>
 Public Class IncomingTransactionHandler
@@ -61,6 +62,18 @@ Public Class IncomingTransactionHandler
                 blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
             End If
 
+            '*******************************************
+            '* Get new transactions from WYRE blockchain
+            '*******************************************
+
+            sameBlockchainCoins = Coins.Where(Function(x) x.isWyreBlockchain()).ToList()
+            If sameBlockchainCoins.Count > 0 Then
+                startBlock = LastBlockWyre + 1
+
+                lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
+                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
+            End If
+
         Catch ex As TaskNotReadyException
             Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
         Catch ex As Exception
@@ -72,6 +85,8 @@ Public Class IncomingTransactionHandler
 
     Private Async Function LookupNewIncomingTransactions(sameBlockchainCoins As List(Of CryptoCoin), startBlock As Decimal, lastBlockRead As ULong, skipWallets As HashSet(Of String)) As Task(Of ULong)
         If startBlock > lastBlockRead Then Return 0
+
+        Dim affectedWallets = New List(Of WalletChangeInfo)()
         Dim endblock As ULong = 0
         Dim coin As CryptoCoin = sameBlockchainCoins.FirstOrDefault()
         Dim bbCoin As CryptoCoin = Nothing
@@ -101,16 +116,18 @@ Public Class IncomingTransactionHandler
             startBlock = Await GlobalStaffingCrypto.Crypto.GetBlockByDate(sameBlockchainCoins(0), StartDate.ToUniversalTime).ConfigureAwait(False)
         End If
 
+        Dim lastProcessedBlock = startBlock
+
         While endblock < lastBlockRead AndAlso Not ExitRequested AndAlso AddressList.Count > 0
 
-            If lastBlockRead - startBlock > 999 And coin.CoinCode <> "BTC" Then
+            If lastBlockRead - startBlock > 999 And Not coin.isBtcBlockchain() Then
                 endblock = startBlock + 999
             Else
                 endblock = lastBlockRead
             End If
             Dim trans As List(Of TransferEvent) = Nothing
             Try
-                trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, getOutgoing:=False).ConfigureAwait(False)
+                trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, getOutgoing:=True).ConfigureAwait(False)
             Catch ex As GlobalStaffingCrypto.NodeNotReadyException
                 Return 0
             End Try
@@ -150,6 +167,14 @@ Public Class IncomingTransactionHandler
             If trList IsNot Nothing AndAlso trList.Count > 0 Then
                 'Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower).ToList
                 For Each T In trList
+                    lastProcessedBlock = Math.Max(lastProcessedBlock, CDec(T.BlockNumber))
+
+                    If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
+                        Await ProcessOutgoingTx(T)
+                        affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .Coin = T.Coin})
+                        If T.From.ToLower() <> T.To.ToLower() Then Continue For
+                    End If
+
                     If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey)) Then
                         ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                     End If
@@ -171,7 +196,6 @@ Public Class IncomingTransactionHandler
                     If (T.From.ToLower = ethReplAddr OrElse T.From.ToLower = ethReplAddr2) AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
                     Dim taskID As Integer = 0
-
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim eCoin As CryptoCoin = T.Coin
                     If bbCoin IsNot Nothing Then
@@ -427,15 +451,28 @@ Public Class IncomingTransactionHandler
             End If
 
             If skipWallets.Count = 0 Then
+                'if we didn't load any block from Wyre, do not change block number in database
+                'this is because we don't have 'blockNumber' for wyre, but we use transaction date as blockNumber
+                'and we actually load all new transaction in reverse order (latest to oldest)
+                If coin.isWyreBlockchain() AndAlso startBlock >= lastProcessedBlock Then
+                    Continue While
+                End If
+                Dim curLastBlock = endblock
+                If coin.isWyreBlockchain() Then
+                    curLastBlock = lastProcessedBlock
+                End If
+
                 Dim pLst As New List(Of SqlParameter)
                 pLst.Add(New SqlParameter("@id", CustomerID))
-                pLst.Add(New SqlParameter("@storageLastBlock", CLng(endblock)))
+                pLst.Add(New SqlParameter("@storageLastBlock", CLng(curLastBlock)))
                 If sameBlockchainCoins(0).isEthBlockchain Then
                     pLst.Add(New SqlParameter("@blockchain", "ETH"))
                 ElseIf sameBlockchainCoins(0).isbbEthBlockchain Then
                     pLst.Add(New SqlParameter("@blockchain", "BBETH"))
                 ElseIf sameBlockchainCoins(0).isBtcBlockchain Then
                     pLst.Add(New SqlParameter("@blockchain", "BTC"))
+                Else
+                    pLst.Add(New SqlParameter("@blockchain", coin.Network))
                 End If
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pLst.ToArray()).ConfigureAwait(False)
             End If
@@ -444,7 +481,31 @@ Public Class IncomingTransactionHandler
         Return endblock
     End Function
 
+    Private Async Function ProcessOutgoingTx(t As TransferEvent) As Task
+        Dim coin = t.Coin
+        Dim detail = New TransactionDetail With
+        {
+            .txID = t.TxID,
+            .fromAmount = t.Amount * CDec(Math.Pow(10, coin.Decimals)),
+            .fromWallet = t.From,
+            .toWallet = t.To,
+            .fromCoinCode = coin.CoinCode,
+            .Network = coin.Network,
+            .FiatCode = FiatCode
+        }
+        Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, detail).ConfigureAwait(False)
 
+    End Function
+
+    Private Async Function RefreshBalances(wallets As IEnumerable(Of WalletChangeInfo), blockNumber As ULong) As Task
+        'NOT IMPLEMENTED YET
+
+        'For Each w In wallets
+        '    Dim pool = ReservePoolMgr.ReservePoolAsync()
+        '    Dim rw = ReservePoolMgr.GetReserveWalletAsync()
+        '    ReserveHandler.RefreshWalletBalance()
+        'Next
+    End Function
 
     Private Async Function ProcessIncomingTxForNft(t As TransferEvent, amountCoin As Decimal) As Task
         If t.From <> "0x0000000000000000000000000000000000000000" Then Return

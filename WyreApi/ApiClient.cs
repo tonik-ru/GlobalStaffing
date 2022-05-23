@@ -203,6 +203,14 @@ namespace WyreApi
             return res;
         }
 
+        public async Task<TransferResponse> GetTransferByCustomId(string clientId)
+        {
+            var req = new RestRequest("/v2/transfer", Method.GET, DataFormat.Json);
+            req.AddQueryParameter("customId", clientId);
+            var res = await ExecuteRequest<TransferResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
         public async Task<ListTransfersResponse> ListTransfersForWallet(string walletId, int limit = 100, int offset = 0)
         {
             var req = new RestRequest($"/v2/transfers/wallet:{walletId}", Method.GET, DataFormat.Json);
