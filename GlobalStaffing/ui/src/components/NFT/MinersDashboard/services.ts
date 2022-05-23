@@ -2,7 +2,7 @@ import { writable, get, derived } from 'svelte/store';
 import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation } from '../../../services/utilities/stores';
-import { removeItemFromArray } from '../../../services/utilities/general';
+import { removeItemFromArray, URLParams } from '../../../services/utilities/general';
 import Papa from 'papaparse'
 
 import { ModalCreate } from '../../modals/modalHandler';
@@ -92,6 +92,41 @@ export const Assets = writable([]);
 export const NFTs = writable([]);
 
 export class Miners {
+
+    setURL = async () => {
+        let _MinersInterface = get(MinersInterface);
+
+        let _URLParams = new URLParams;
+
+        _URLParams.set("brands", _MinersInterface.search.apiParameters.brands);
+        _URLParams.set("models", _MinersInterface.search.apiParameters.models);
+        _URLParams.push();
+    }
+
+    getURL = async () => {
+        let _MinersInterface = get(MinersInterface);
+
+        let _URLParams = new URLParams;
+        let params = _URLParams.entries();
+        for (let param of params) {
+            let filter = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
+            if (filter && typeof filter != "object") {
+                filter = Object.values(param)[0]
+            } else if (Array.isArray(filter)) {
+                filter = [Object.values(param)[0]]
+
+            }
+            _MinersInterface.search.apiParameters[Object.keys(param)[0]] = filter;
+        }
+
+        multiUpdateStore.store = MinersInterface;
+        multiUpdateStore.set = [
+            {object: "search.apiParameters", value:_MinersInterface.search.apiParameters}
+        ];
+        multiUpdateStore.update();
+    }
+
+
 	handleAPIResponse = async (detail) => {
 		await this.spreadAPIData(detail.detail);
 	};
@@ -142,6 +177,8 @@ export class Miners {
 		if (response.ok) {
             let res = await response.json();
             await this.spreadAPIData(res);
+
+            this.setURL()
 		}
 
 		await this.loadUserTags();
@@ -496,8 +533,7 @@ export class Miners {
                         
                         if (response.ok) {
                             let res = await response.json();
-
-                            res.matchNotFound = res.matchNotFound.filter(i => i != "");
+                            res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter(i => i != "") : undefined;
 
                             if (res && res.errors && res.errors.length) {
                                 modal.modalType = 'error';

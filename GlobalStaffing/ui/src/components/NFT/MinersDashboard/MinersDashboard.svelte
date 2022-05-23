@@ -49,6 +49,7 @@
 	$: checkedRowsCount = checkedRows.length;
 
 	onMount(async () => {
+		await core.getURL();
 		let assets = await core.loadAssets();
 		menus = await data.get('bbMenus');
 

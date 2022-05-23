@@ -32,8 +32,8 @@ export default class Data {
             scope - will look for specific object key in the response and store only this isolated object
             store - will store into storage (default true)
         */
-		const response = await fetch.POSTJSONSILENT(actionName, arg ? arg : {});
-		if (response.ok) {
+        const response = await fetch.POSTJSONSILENT(actionName, arg ? arg : {});
+		if (typeof response !== undefined && response.ok) {
 			let r = await response.json();
 			let store = options && options.store != undefined && options.store == false ? false : true;
 			if (store && options && options.storageName) {

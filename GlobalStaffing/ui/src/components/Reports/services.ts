@@ -61,6 +61,7 @@ export class Reports {
         let request = await fetch.POSTJSON("runReport", { responseType: _ReportsInterface.reports.generateType, Report: _ReportsInterface.reports.buildUI });
         if (request.ok) {
             let res = await request.json();
+            debugger
         }
     }
 

@@ -287,7 +287,7 @@
 	const errorHandler = () => {
 		if (!value && !rejectPattern && required != 'silent' && required != 'ignorePattern') {
 			error = true;
-		} else if (value.includes('  ')) {
+		} else if (typeof value === 'string' && value.includes('  ')) {
 			// preventing multiple spaces in input
 			ref.setAttribute('maxlength', ref.value.length - 1);
 			error = true;
