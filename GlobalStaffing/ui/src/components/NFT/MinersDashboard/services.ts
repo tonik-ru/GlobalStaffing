@@ -632,6 +632,8 @@ export class Miners {
 
             let task = res.tasks && res.tasks.length ? res.tasks[0] : undefined;
 
+            this.loadAssets(true);
+
             modal.modalType = 'success';
             modal.modalTitle = 'Asana task assigned';
             if (task) {

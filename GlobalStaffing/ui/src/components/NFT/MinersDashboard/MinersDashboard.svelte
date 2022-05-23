@@ -425,17 +425,22 @@
 							</div>
 						{/if}
 						<div class="g-c align-vm text-center">
-							{#if item.activeStatus == 0}
-								--
-							{:else if item.activeStatus == 1}
-								<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
-							{:else if item.activeStatus == 2}
-								<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
-							{:else if item.activeStatus == 3}
-								<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
-							{:else}
-								<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
-							{/if}
+							<div class="d-flex gap-1 flex-row align-items-center">
+								{#if item.activeStatus == 0}
+									--
+								{:else if item.activeStatus == 1}
+									<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
+								{:else if item.activeStatus == 2}
+									<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+								{:else if item.activeStatus == 3}
+									<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+								{:else}
+									<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
+								{/if}
+								{#if item.tasksCount != undefined && item.tasksCount > 0}
+									<SvgIcon icon="screwdriver" size={14} data-tip="Asana Task Assigned" />
+								{/if}
+							</div>
 						</div>
 					</div>
 					{#if item.ui_active}
@@ -477,23 +482,23 @@
 											<Label text="Details" className="fs70 mb-2" />
 											<div class="d-flex flex-row gap-5">
 												<div>
-													<span class="db lh-1 mb-1"><span class="text-muted">Power:</span> {item.power}</span>
+													<span class="db lh-1 mb-1 nowrap"><span class="text-muted">Power:</span> {item.power}</span>
 												</div>
 												<div>
-													<span class="db lh-1 mb-1"><span class="text-muted">PSU:</span> {item.psuSerialNumber}</span>
-													<span class="db lh-1 mb-1"><span class="text-muted">S/N:</span> {item.serialNumber}</span>
+													<span class="db lh-1 mb-1 nowrap"><span class="text-muted">PSU:</span> {item.psuSerialNumber}</span>
+													<span class="db lh-1 mb-1 nowrap"><span class="text-muted">S/N:</span> {item.serialNumber}</span>
 												</div>
 												<div>
 													{#if item.ipAddress}
-														<span class="db lh-1 mb-1"><span class="text-muted">IP:</span> {item.ipAddress}</span>
+														<span class="db lh-1 mb-1 nowrap"><span class="text-muted">IP:</span> {item.ipAddress}</span>
 													{/if}
 													{#if item.macAddress}
-														<span class="db lh-1"><span class="text-muted">MAC:</span> {item.macAddress}</span>
+														<span class="db lh-1 nowrap"><span class="text-muted">MAC:</span> {item.macAddress}</span>
 													{/if}
 												</div>
 												{#if item.description}
 													<div>
-														<span class="db lh-1 mb-1"><span class="text-muted">Description:</span> {item.description}</span>
+														<span class="db lh-1 mb-1 d-flex flex-row gap-1"><span class="text-muted">Description:</span>{item.description}</span>
 													</div>
 												{/if}
 											</div>
