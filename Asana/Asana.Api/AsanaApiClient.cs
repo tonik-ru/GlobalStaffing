@@ -46,10 +46,14 @@ namespace Asana.Api
         /// Accepts an optional workspace ID parameter.
         /// Results are sorted by user ID.
         /// </summary>
+        /// <param name="workspace">The workspace or organization ID to filter users on.</param>
+        /// <param name="team">The team ID to filter users on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetUsers()
+        public AsanaResponse<IEnumerable<AsanaBase>> GetUsers(string workspace = "", string team = "", int limit = 0, string offset = "")
         {
-            return GetUsersAsync().GetAwaiter().GetResult();
+            return GetUsersAsync(workspace, team, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -68,10 +72,11 @@ namespace Asana.Api
         /// For more results use the /users endpoint.
         /// </summary>
         /// <param name="gid"></param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetUsersInTeam(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetUsersInTeam(string gid, string offset = "")
         {
-            return GetUsersInTeamAsync(gid).GetAwaiter().GetResult();
+            return GetUsersInTeamAsync(gid, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -80,10 +85,11 @@ namespace Asana.Api
         /// For more results use the /users endpoint.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetUsersInWorkspaceOrOrganization(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetUsersInWorkspaceOrOrganization(string gid, string offset = "")
         {
-            return GetUsersInWorkspaceOrOrganizationAsync(gid).GetAwaiter().GetResult();
+            return GetUsersInWorkspaceOrOrganizationAsync(gid, offset).GetAwaiter().GetResult();
         }
 
         #endregion
@@ -118,10 +124,12 @@ namespace Asana.Api
         /// <summary>
         /// Returns the compact records for all workspaces visible to the authorized user.
         /// </summary>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetWorkspaces()
+        public AsanaResponse<IEnumerable<AsanaBase>> GetWorkspaces(int limit = 0, string offset = "")
         {
-            return GetWorkspacesAsync().GetAwaiter().GetResult();
+            return GetWorkspacesAsync(limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -152,10 +160,12 @@ namespace Asana.Api
         /// Returns the compact records for all teams in the workspace visible to the authorized user.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetTeamsInWorkspace(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetTeamsInWorkspace(string gid, int limit = 0, string offset = "")
         {
-            return GetTeamsInWorkspaceAsync(gid).GetAwaiter().GetResult();
+            return GetTeamsInWorkspaceAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -163,10 +173,12 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">A string identifying a user. This can either be the string "me", an email, or the gid of a user.</param>
         /// <param name="organization">The workspace or organization to filter teams on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetTeamsForUser(string gid, string organization)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetTeamsForUser(string gid, string organization, int limit = 0, string offset = "")
         {
-            return GetTeamsForUserAsync(gid, organization).GetAwaiter().GetResult();
+            return GetTeamsForUserAsync(gid, organization, limit, offset).GetAwaiter().GetResult();
         }
 
         #endregion
@@ -178,10 +190,15 @@ namespace Asana.Api
         /// Use one or more of the parameters provided to filter the projects returned.
         /// Note: This endpoint may timeout for large domains. Try filtering by team!
         /// </summary>
+        /// <param name="workspace">The workspace or organization ID to filter users on.</param>
+        /// <param name="team">The team ID to filter users on.</param>
+        /// <param name="archived">Only return projects whose archived field takes on the value of this parameter.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetProjects()
+        public AsanaResponse<IEnumerable<AsanaBase>> GetProjects(string workspace = "", string team = "", bool archived = false, int limit = 0, string offset = "")
         {
-            return GetProjectsAsync().GetAwaiter().GetResult();
+            return GetProjectsAsync(workspace, team, archived, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -200,20 +217,26 @@ namespace Asana.Api
         /// Prefer the /teams/{team_gid}/projects endpoint.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
+        /// <param name="archived">Only return projects whose archived field takes on the value of this parameter.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetProjectsInWorkspace(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetProjectsInWorkspace(string gid, bool archived = false, int limit = 0, string offset = "")
         {
-            return GetProjectsInWorkspaceAsync(gid).GetAwaiter().GetResult();
+            return GetProjectsInWorkspaceAsync(gid, archived, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
         /// Returns the compact project records for all projects in the team.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the team.</param>
+        /// <param name="archived">Only return projects whose archived field takes on the value of this parameter.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetTeamProjects(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetTeamProjects(string gid, bool archived = false, int limit = 0, string offset = "")
         {
-            return GetTeamProjectsAsync(gid).GetAwaiter().GetResult();
+            return GetTeamProjectsAsync(gid, archived, limit, offset).GetAwaiter().GetResult();
         }
 
         #endregion
@@ -243,10 +266,12 @@ namespace Asana.Api
         /// See the getting started guide on input/output options for more information.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the project.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaCustomFieldSetting>> GetProjectCustomFieldSetting(string gid)
+        public AsanaResponse<IEnumerable<AsanaCustomFieldSetting>> GetProjectCustomFieldSetting(string gid, int limit = 0, string offset = "")
         {
-            return GetProjectCustomFieldSettingAsync(gid).GetAwaiter().GetResult();
+            return GetProjectCustomFieldSettingAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         #endregion
@@ -269,10 +294,14 @@ namespace Asana.Api
         /// Returns the compact status update records for all updates on the object.
         /// </summary>
         /// <param name="gid">Globally unique identifier for object to fetch statuses from.</param>
+        /// <param name="createdSince">Only return statuses that have been created since the given time.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
+
         /// <returns></returns>
-        public string GetStatusUpdatesFromObject(string gid)
+        public string GetStatusUpdatesFromObject(string gid, DateTime? createdSince = null, int limit = 0, string offset = "")
         {
-            return GetStatusUpdatesFromObjectAsync(gid).GetAwaiter().GetResult();
+            return GetStatusUpdatesFromObjectAsync(gid, createdSince, limit, offset).GetAwaiter().GetResult();
         }
 
 
@@ -292,10 +321,15 @@ namespace Asana.Api
         /// <param name="project">The project to filter tasks on.</param>
         /// <param name="section">The section to filter tasks on.</param>
         /// <param name="workspace">The workspace to filter tasks on.</param>
+        /// <param name="completedSince">Only return tasks that are either incomplete or that have been completed since this time.</param>
+        /// <param name="modifiedSince">Only return tasks that have been modified since the given time.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetTasks(string assignee = "", string project = "", string section = "", string workspace = "")
+        public AsanaResponse<IEnumerable<AsanaBase>> GetTasks(string assignee = "", string project = "", string section = "", string workspace = ""
+             , DateTime? completedSince = null, DateTime? modifiedSince = null, int limit = 0, string offset = "")
         {
-            return GetTasksAsync(assignee, project, section, workspace).GetAwaiter().GetResult();
+            return GetTasksAsync(assignee, project, section, workspace, completedSince, modifiedSince, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -312,10 +346,12 @@ namespace Asana.Api
         /// Returns a compact representation of all of the subtasks of a task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetSubtasksFromTask(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetSubtasksFromTask(string gid, int limit = 0, string offset = "")
         {
-            return GetSubtasksFromTaskAsync(gid).GetAwaiter().GetResult();
+            return GetSubtasksFromTaskAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -323,40 +359,48 @@ namespace Asana.Api
         /// Tasks can exist in more than one project at a time.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the project.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetTasksFromProject(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetTasksFromProject(string gid, int limit = 0, string offset = "")
         {
-            return GetTasksFromProjectAsync(gid).GetAwaiter().GetResult();
+            return GetTasksFromProjectAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
         /// Returns the compact representations of all of the dependencies of a task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetDependenciesFromTask(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetDependenciesFromTask(string gid, int limit = 0, string offset = "")
         {
-            return GetDependenciesFromTaskAsync(gid).GetAwaiter().GetResult();
+            return GetDependenciesFromTaskAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
         /// Returns the compact representations of all of the dependents of a task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetDependentsFromTask(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetDependentsFromTask(string gid, int limit = 0, string offset = "")
         {
-            return GetDependentsFromTaskAsync(gid).GetAwaiter().GetResult();
+            return GetDependentsFromTaskAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
         /// Board view only: Returns the compact section records for all tasks within the given section.
         /// </summary>
         /// <param name="gid">The globally unique identifier for the section.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetTasksFromSection(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetTasksFromSection(string gid, int limit = 0, string offset = "")
         {
-            return GetTasksFromSectionAsync(gid).GetAwaiter().GetResult();
+            return GetTasksFromSectionAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         #endregion
@@ -452,20 +496,24 @@ namespace Asana.Api
         /// Returns the full record for a single story.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the story.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<AsanaStoryDetail> GetStory(string gid)
+        public AsanaResponse<AsanaStoryDetail> GetStory(string gid, int limit = 0, string offset = "")
         {
-            return GetStoryAsync(gid).GetAwaiter().GetResult();
+            return GetStoryAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
         /// Returns the compact records for all stories on the task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaStory>> GetStoriesFromTask(string gid)
+        public AsanaResponse<IEnumerable<AsanaStory>> GetStoriesFromTask(string gid, int limit = 0, string offset = "")
         {
-            return GetStoriesFromTaskAsync(gid).GetAwaiter().GetResult();
+            return GetStoriesFromTaskAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         #endregion
@@ -486,10 +534,12 @@ namespace Asana.Api
         /// Returns the compact records for all attachments on the task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaBase>> GetAttachmentsForTask(string gid)
+        public AsanaResponse<IEnumerable<AsanaBase>> GetAttachmentsForTask(string gid, int limit = 0, string offset = "")
         {
-            return GetAttachmentsForTaskAsync(gid).GetAwaiter().GetResult();
+            return GetAttachmentsForTaskAsync(gid, limit, offset).GetAwaiter().GetResult();
         }
 
         #endregion
@@ -500,10 +550,13 @@ namespace Asana.Api
         /// Get the compact representation of all webhooks your app has registered for the authenticated user in the given workspace.
         /// </summary>
         /// <param name="gid">The workspace to query for webhooks in.</param>
+        /// <param name="resource">	Only return webhooks for the given resource.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public AsanaResponse<IEnumerable<AsanaWebhook>> GetWebhooksForWorkspace(string gid)
+        public AsanaResponse<IEnumerable<AsanaWebhook>> GetWebhooksForWorkspace(string gid, string resource = "", int limit = 0, string offset = "")
         {
-            return GetWebhooksForWorkspaceAsync(gid).GetAwaiter().GetResult();
+            return GetWebhooksForWorkspaceAsync(gid, resource, limit, offset).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -516,7 +569,7 @@ namespace Asana.Api
             return GetWebhookAsync(gid).GetAwaiter().GetResult();
         }
 
-        public string EstablishWebhook(object req)
+        public AsanaResponse<AsanaWebhookDetail> EstablishWebhook(AsanaRequest<PushAsanaWebhook> req)
         {
             return EstablishWebhookAsync(req).GetAwaiter().GetResult();
         }
@@ -550,12 +603,22 @@ namespace Asana.Api
         /// Accepts an optional workspace ID parameter.
         /// Results are sorted by user ID.
         /// </summary>
+        /// <param name="workspace">The workspace or organization ID to filter users on.</param>
+        /// <param name="team">The team ID to filter users on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetUsersAsync()
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetUsersAsync(string workspace = "", string team = "", int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest("/users", httpRequestMessage).ConfigureAwait(false);
+            if (!string.IsNullOrEmpty(workspace)) queryString.Add(nameof(workspace), workspace);
+            if (!string.IsNullOrEmpty(team)) queryString.Add(nameof(team), team);
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/users{ToQueryString(queryString)}", httpRequestMessage).ConfigureAwait(false);
             var users = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return users;
         }
@@ -580,12 +643,16 @@ namespace Asana.Api
         /// For more results use the /users endpoint.
         /// </summary>
         /// <param name="gid"></param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetUsersInTeamAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetUsersInTeamAsync(string gid, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/teams/{gid}/users", httpRequestMessage).ConfigureAwait(false);
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/teams/{gid}/users{ToQueryString(queryString)}", httpRequestMessage).ConfigureAwait(false);
             var usersInTeam = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return usersInTeam;
         }
@@ -596,12 +663,17 @@ namespace Asana.Api
         /// For more results use the /users endpoint.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetUsersInWorkspaceOrOrganizationAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetUsersInWorkspaceOrOrganizationAsync(string gid, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
-            var response = await SendRequest($"/workspaces/{gid}/users", httpRequestMessage).ConfigureAwait(false);
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
+
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/workspaces/{gid}/users{ToQueryString(queryString)}", httpRequestMessage).ConfigureAwait(false);
             var users = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return users;
         }
@@ -646,12 +718,18 @@ namespace Asana.Api
         /// <summary>
         /// Returns the compact records for all workspaces visible to the authorized user.
         /// </summary>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetWorkspacesAsync()
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetWorkspacesAsync(int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest("/workspaces", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/workspaces{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var workspaces = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
@@ -698,12 +776,18 @@ namespace Asana.Api
         /// Returns the compact records for all teams in the workspace visible to the authorized user.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTeamsInWorkspaceAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTeamsInWorkspaceAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/workspaces/{gid}/teams", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/workspaces/{gid}/teams{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var teams = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
@@ -715,12 +799,19 @@ namespace Asana.Api
         /// </summary>
         /// <param name="gid">A string identifying a user. This can either be the string "me", an email, or the gid of a user.</param>
         /// <param name="organization">The workspace or organization to filter teams on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTeamsForUserAsync(string gid, string organization)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTeamsForUserAsync(string gid, string organization, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/users/{gid}/teams?organization={organization}", httpRequestMessage)
+            queryString.Add(nameof(organization), organization);
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/users/{gid}/teams{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
             var teams = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return teams;
@@ -735,12 +826,24 @@ namespace Asana.Api
         /// Use one or more of the parameters provided to filter the projects returned.
         /// Note: This endpoint may timeout for large domains. Try filtering by team!
         /// </summary>
+        /// <param name="workspace">The workspace or organization ID to filter users on.</param>
+        /// <param name="team">The team ID to filter users on.</param>
+        /// <param name="archived">Only return projects whose archived field takes on the value of this parameter.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetProjectsAsync()
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetProjectsAsync(string workspace = "", string team = "", bool archived = false, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest("/projects", httpRequestMessage)
+            if (!string.IsNullOrEmpty(workspace)) queryString.Add(nameof(workspace), workspace);
+            if (!string.IsNullOrEmpty(team)) queryString.Add(nameof(team), team);
+            if (archived) queryString.Add(nameof(archived), "true");
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/projects{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
             var projects = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return projects;
@@ -768,12 +871,20 @@ namespace Asana.Api
         /// Prefer the /teams/{team_gid}/projects endpoint.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the workspace or organization.</param>
+        /// <param name="archived">Only return projects whose archived field takes on the value of this parameter.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetProjectsInWorkspaceAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetProjectsInWorkspaceAsync(string gid, bool archived = false, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/workspaces/{gid}/projects", httpRequestMessage).ConfigureAwait(false);
+            if (archived) queryString.Add(nameof(archived), "true");
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/workspaces/{gid}/projects{ToQueryString(queryString)}", httpRequestMessage).ConfigureAwait(false);
             var projects = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return projects;
         }
@@ -782,12 +893,20 @@ namespace Asana.Api
         /// Returns the compact project records for all projects in the team.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the team.</param>
+        /// <param name="archived">Only return projects whose archived field takes on the value of this parameter.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTeamProjectsAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTeamProjectsAsync(string gid, bool archived = false, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/teams/{gid}/projects", httpRequestMessage).ConfigureAwait(false);
+            if (archived) queryString.Add(nameof(archived), "true");
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/teams/{gid}/projects{ToQueryString(queryString)}", httpRequestMessage).ConfigureAwait(false);
             var projects = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
             return projects;
         }
@@ -824,12 +943,18 @@ namespace Asana.Api
         /// See the getting started guide on input/output options for more information.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the project.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaCustomFieldSetting>>> GetProjectCustomFieldSettingAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaCustomFieldSetting>>> GetProjectCustomFieldSettingAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/projects/{gid}/custom_field_settings", httpRequestMessage).ConfigureAwait(false);
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/projects/{gid}/custom_field_settings{ToQueryString(queryString)}", httpRequestMessage).ConfigureAwait(false);
             var fields = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaCustomFieldSetting>>>(ContentToString(response.Content));
             return fields;
         }
@@ -856,12 +981,21 @@ namespace Asana.Api
         /// Returns the compact status update records for all updates on the object.
         /// </summary>
         /// <param name="gid">Globally unique identifier for object to fetch statuses from.</param>
+        /// <param name="createdSince">Only return statuses that have been created since the given time.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<string> GetStatusUpdatesFromObjectAsync(string gid)
+        public async Task<string> GetStatusUpdatesFromObjectAsync(string gid, DateTime? createdSince = null, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/status_updates?parent={gid}", httpRequestMessage).ConfigureAwait(false);
+            queryString.Add("parent", gid);
+            if (createdSince != null) queryString.Add("created_since ", $"{createdSince.Value:yyyy-MM-dd}");
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/status_updates{ToQueryString(queryString)}", httpRequestMessage).ConfigureAwait(false);
             string statusUpdates = ContentToString(response.Content);
             return statusUpdates;
         }
@@ -883,8 +1017,13 @@ namespace Asana.Api
         /// <param name="project">The project to filter tasks on.</param>
         /// <param name="section">The section to filter tasks on.</param>
         /// <param name="workspace">The workspace to filter tasks on.</param>
+        /// <param name="completedSince">Only return tasks that are either incomplete or that have been completed since this time.</param>
+        /// <param name="modifiedSince">Only return tasks that have been modified since the given time.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTasksAsync(string assignee = "", string project = "", string section = "", string workspace = "")
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTasksAsync(string assignee = "", string project = "", string section = "", string workspace = ""
+            , DateTime? completedSince = null, DateTime? modifiedSince = null, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
 
@@ -894,7 +1033,10 @@ namespace Asana.Api
             if (!string.IsNullOrEmpty(project)) queryString.Add(nameof(project), project);
             if (!string.IsNullOrEmpty(section)) queryString.Add(nameof(section), section);
             if (!string.IsNullOrEmpty(workspace)) queryString.Add(nameof(workspace), workspace);
-
+            if (completedSince != null) queryString.Add("completed_since", $"{completedSince.Value:yyyy-MM-dd}");
+            if (modifiedSince != null) queryString.Add("modified_since", $"{modifiedSince.Value:yyyy-MM-dd}");
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
 
             var response = await SendRequest($"/tasks{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
@@ -923,12 +1065,18 @@ namespace Asana.Api
         /// Returns a compact representation of all of the subtasks of a task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetSubtasksFromTaskAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetSubtasksFromTaskAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/tasks/{gid}/subtasks", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/tasks/{gid}/subtasks{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var subtasks = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
@@ -940,12 +1088,18 @@ namespace Asana.Api
         /// Tasks can exist in more than one project at a time.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the project.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTasksFromProjectAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTasksFromProjectAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/projects/{gid}/tasks", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/projects/{gid}/tasks{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var tasks = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
@@ -956,12 +1110,18 @@ namespace Asana.Api
         /// Returns the compact representations of all of the dependencies of a task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetDependenciesFromTaskAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetDependenciesFromTaskAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/tasks/{gid}/dependencies", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/tasks/{gid}/dependencies{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var dependencies = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
@@ -972,12 +1132,18 @@ namespace Asana.Api
         /// Returns the compact representations of all of the dependents of a task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetDependentsFromTaskAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetDependentsFromTaskAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/tasks/{gid}/dependents", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/tasks/{gid}/dependents{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var dependents = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
@@ -988,12 +1154,18 @@ namespace Asana.Api
         /// Board view only: Returns the compact section records for all tasks within the given section.
         /// </summary>
         /// <param name="gid">The globally unique identifier for the section.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTasksFromSectionAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetTasksFromSectionAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/sections/{gid}/tasks", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/sections/{gid}/tasks{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var tasks = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
@@ -1163,12 +1335,18 @@ namespace Asana.Api
         /// Returns the full record for a single story.
         /// </summary>
         /// <param name="gid">Globally unique identifier for the story.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<AsanaStoryDetail>> GetStoryAsync(string gid)
+        public async Task<AsanaResponse<AsanaStoryDetail>> GetStoryAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/stories/{gid}", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/stories/{gid}{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var story = JsonConvert.DeserializeObject<AsanaResponse<AsanaStoryDetail>>(ContentToString(response.Content));
@@ -1179,12 +1357,18 @@ namespace Asana.Api
         /// Returns the compact records for all stories on the task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaStory>>> GetStoriesFromTaskAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaStory>>> GetStoriesFromTaskAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/tasks/{gid}/stories", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/tasks/{gid}/stories{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var stories = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaStory>>>(ContentToString(response.Content));
@@ -1215,12 +1399,18 @@ namespace Asana.Api
         /// Returns the compact records for all attachments on the task.
         /// </summary>
         /// <param name="gid">The task to operate on.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetAttachmentsForTaskAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaBase>>> GetAttachmentsForTaskAsync(string gid, int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/tasks/{gid}/attachments", httpRequestMessage)
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/tasks/{gid}/attachments{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var attachments = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaBase>>>(ContentToString(response.Content));
@@ -1235,12 +1425,21 @@ namespace Asana.Api
         /// Get the compact representation of all webhooks your app has registered for the authenticated user in the given workspace.
         /// </summary>
         /// <param name="gid">The workspace to query for webhooks in.</param>
+        /// <param name="resource">	Only return webhooks for the given resource.</param>
+        /// <param name="limit">Results per page.</param>
+        /// <param name="offset">Offset token.</param>
         /// <returns></returns>
-        public async Task<AsanaResponse<IEnumerable<AsanaWebhook>>> GetWebhooksForWorkspaceAsync(string gid)
+        public async Task<AsanaResponse<IEnumerable<AsanaWebhook>>> GetWebhooksForWorkspaceAsync(string gid, string resource = "", int limit = 0, string offset = "")
         {
             var httpRequestMessage = new HttpRequestMessage { Method = HttpMethod.Get };
+            var queryString = HttpUtility.ParseQueryString(string.Empty);
 
-            var response = await SendRequest($"/webhooks?workspace={gid}", httpRequestMessage)
+            queryString.Add("workspace", gid);
+            if (!string.IsNullOrEmpty(resource)) queryString.Add(nameof(resource), resource);
+            if (limit > 0) queryString.Add(nameof(limit), limit.ToString());
+            if (!string.IsNullOrEmpty(offset)) queryString.Add(nameof(offset), offset);
+
+            var response = await SendRequest($"/webhooks?{ToQueryString(queryString)}", httpRequestMessage)
                 .ConfigureAwait(false);
 
             var webhooks = JsonConvert.DeserializeObject<AsanaResponse<IEnumerable<AsanaWebhook>>>(ContentToString(response.Content));
@@ -1263,7 +1462,7 @@ namespace Asana.Api
             return webhook;
         }
 
-        public async Task<string> EstablishWebhookAsync(object req)
+        public async Task<AsanaResponse<AsanaWebhookDetail>> EstablishWebhookAsync(AsanaRequest<PushAsanaWebhook> req)
         {
             var httpRequestMessage = new HttpRequestMessage()
             {
@@ -1278,7 +1477,7 @@ namespace Asana.Api
             var response = await SendRequest($"/webhooks", httpRequestMessage)
                 .ConfigureAwait(false);
 
-            string webhook = ContentToString(response.Content);
+            var webhook = JsonConvert.DeserializeObject<AsanaResponse<AsanaWebhookDetail>>(ContentToString(response.Content));
             return webhook;
         }
 

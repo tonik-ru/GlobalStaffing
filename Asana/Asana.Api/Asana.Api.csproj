@@ -59,6 +59,7 @@
     <Compile Include="Models\DTO\AsanaError.cs" />
     <Compile Include="Models\DTO\AsanaFilter.cs" />
     <Compile Include="Models\DTO\AsanaMembership.cs" />
+    <Compile Include="Models\DTO\AsanaNextPage.cs" />
     <Compile Include="Models\DTO\AsanaProject.cs" />
     <Compile Include="Models\DTO\AsanaResponse.cs" />
     <Compile Include="Models\DTO\AsanaResponseBase.cs" />
