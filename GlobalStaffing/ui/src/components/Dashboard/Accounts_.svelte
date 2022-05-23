@@ -218,7 +218,7 @@
 	};
 	$: if (balanceFilterMod && rememberFilter) saveFilters();
 
-	$: anyFilter = filtering || filteringAssets || balanceFilter;
+	$: anyFilter = filtering || $AccountsInterface.objects.filteringAssets || balanceFilter;
 	/* ---------- END FILTERS ---------- */
 
 	const accountClick = (node, account) => {
@@ -236,6 +236,8 @@
 	const handleNewAccount = () => {
 		openWizard = true;
 	};
+
+	$: console.log($AccountsInterface.objects.filterredAssets);
 </script>
 
 {#if openWizard}
@@ -276,8 +278,10 @@
 
 						<Label text="Asset" className="px-3 mt-3" />
 						{#each $AccountsInterface.objects.availableAssets as asset}
-							<span class="gs_cm_item" class:active={filterredAssets.length > 0 && filterredAssets.includes(asset)} on:click={() => filterAsset(asset)}
-								><SvgIcon coinCode={asset} showCoinCode={false} /> {asset}</span>
+							<span
+								class="gs_cm_item"
+								class:active={$AccountsInterface.objects.filterredAssets.length > 0 && $AccountsInterface.objects.filterredAssets.includes(asset)}
+								on:click={() => core.filterAsset(asset)}><SvgIcon coinCode={asset} showCoinCode={false} /> {asset}</span>
 						{/each}
 
 						<Label text="Balance" className="px-3 mt-3" />
@@ -340,7 +344,7 @@
 			class:dashSettings
 			class:ns={dashSettings}>
 			{#each $accounts as a, i}
-				{#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!balanceFilter || (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) || (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) || (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) && a.balanceFiat != 0 && (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && filterredAssets.includes(ac.coinCode))))))}
+				{#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!balanceFilter || (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) || (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) || (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) && a.balanceFiat != 0 && (!$AccountsInterface.objects.filteringAssets || (a.coins && a.coins.length == 1 ? $AccountsInterface.objects.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && $AccountsInterface.objects.filterredAssets.includes(ac.coinCode))))))}
 					<div class="account_wrp">
 						<div
 							data-id={a.id}

@@ -23,6 +23,8 @@ const AccountsMethods = {
 		largeList: false,
 		availableAccTypes: [],
 		availableAssets: [],
+		filterredAssets: [],
+		filteringAssets: false,
 		details: false,
 		detailsData: undefined,
 		transactions: {
@@ -247,6 +249,32 @@ export class Accounts {
 			updateStore.value = [];
 			updateStore.update();
 		}
+	};
+
+	filterAsset = (asset) => {
+		let _AccountsInterface = get(AccountsInterface);
+
+		_AccountsInterface.objects.filteringAssets = false; // helps retrigger svelte html condition
+		if (!_AccountsInterface.objects.filterredAssets.includes(asset)) {
+			_AccountsInterface.objects.filterredAssets.push(asset);
+		} else {
+			const index = _AccountsInterface.objects.filterredAssets.indexOf(asset);
+			if (index > -1) {
+				_AccountsInterface.objects.filterredAssets.splice(index, 1);
+			}
+		}
+		_AccountsInterface.objects.filterredAssets = _AccountsInterface.objects.filterredAssets;
+		if (_AccountsInterface.objects.filterredAssets.length > 0) {
+			_AccountsInterface.objects.filteringAssets = true;
+		} else {
+			_AccountsInterface.objects.filteringAssets = false;
+		}
+		// checkFiltering();
+		console.log(_AccountsInterface.objects.filterredAssets);
+		updateStore.store = AccountsInterface;
+		updateStore.object = 'objects';
+		updateStore.value = _AccountsInterface.objects;
+		updateStore.update();
 	};
 
 	getFilters = () => {
