@@ -78,7 +78,7 @@
 	};
 
 	const exchangeTaskState = {
-		'[New]': 0,
+		New: 0,
 		NewV2: 1,
 		NewDirect: 2,
 		PreparingIntermediate: 5,
@@ -107,10 +107,10 @@
 	const publicTransactionTypeIDs = [5, 6, 7, 9];
 
 	const getStatus = (transaction) => {
-		let status = null;
 		let inputNeeded: boolean = false;
 		let inputResetNeeded: boolean = false;
 		let cancelAllowed: boolean = false;
+		const state = transaction.exchangeState;
 		const confirmStatus = transaction.confirmStatus;
 
 		if (confirmStatus !== eTransactionStatus.Cancelled) {
@@ -145,18 +145,92 @@
 			allowCancel,
 			finished,
 			statusValue: '',
+			value: 0,
+			value2: '',
 		};
 
 		if (new Date(transaction.createDate).getTime() > new Date().getTime()) {
 			ret.type = 1;
-		} else if (confirmStatus === eTransactionStatus.AdminConfirmation) {
+		} else if (
+			(confirmStatus === eTransactionStatus.Processing ||
+				confirmStatus === eTransactionStatus.ProcessingInt ||
+				confirmStatus === eTransactionStatus.Step6 ||
+				confirmStatus === eTransactionStatus.Step7 ||
+				confirmStatus === eTransactionStatus.SentToDestination ||
+				(confirmStatus === eTransactionStatus.Pending && transaction.exchangeState > 10)) &&
+			transaction.exchangeState !== ''
+		) {
 			ret.type = 2;
-		} else if (confirmStatus === eTransactionStatus.Pending && transaction.gasStatus !== eTransactionStatus.Complete) {
+			switch (state) {
+				case exchangeTaskState.New:
+				case exchangeTaskState.NewV2:
+				case exchangeTaskState.NewDirect:
+					ret.value = 5;
+					ret.value2 = 'Transfer Started';
+				case exchangeTaskState.PreparingIntermediate:
+					ret.value = 10;
+					ret.value2 = 'Preparing Wallet';
+				case exchangeTaskState.PreparingDone:
+					ret.value = 15;
+					ret.value2 = 'Preparing Transfer';
+				case exchangeTaskState.ReadyForWalletTransfer:
+					ret.value = 20;
+					ret.value2 = 'Transferring to Wallet';
+				case exchangeTaskState.PrepareReserve:
+					ret.value = 25;
+					ret.value2 = 'Preparing Reserve';
+				case exchangeTaskState.TransferingBB:
+					ret.value = 26;
+					ret.value2 = 'Internal Transfer';
+				case exchangeTaskState.TransferingReserve:
+					ret.value = 27;
+					ret.value2 = 'Transferring Reserve';
+				case exchangeTaskState.BurnBB:
+					ret.value = 28;
+					ret.value2 = 'Internal Ledger sync';
+				case exchangeTaskState.MoneySentFromWallet:
+					ret.value = 30;
+					ret.value2 = 'Confirming Transfer';
+				case exchangeTaskState.MoneySentFromWalletNetConfirmed:
+					ret.value = 40;
+					ret.value2 = 'Transferring to Exchange';
+				case exchangeTaskState.MoneyArrivedToExchange:
+					ret.value = 50;
+					ret.value2 = 'Exchanging';
+				case exchangeTaskState.ExchangeDone:
+					ret.value = 60;
+					ret.value2 = 'Withdrawing from Exchange';
+				case exchangeTaskState.WitdrawnFromExchange:
+				case exchangeTaskState.AwaitingConsolidation:
+				case exchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange:
+					ret.value = 70;
+					ret.value2 = 'Withdrawing from Exchange';
+				case exchangeTaskState.MoneyArrivedToBankWithdrawalExchange:
+					ret.value = 80;
+					ret.value2 = 'Waiting to Withdraw to Bank';
+				case exchangeTaskState.ExchangeDoneOnBankWithdrawalExchange:
+				case exchangeTaskState.WithdrawalToBankCreated:
+					ret.value = 90;
+					ret.value2 = 'Withdrawing to Bank';
+				case exchangeTaskState.Complete:
+				case exchangeTaskState.FinalSendingFromImmediate:
+					ret.value = 95;
+					ret.value2 = 'Completing Transfer';
+				case exchangeTaskState.Cancelled:
+					ret.value = 0;
+					ret.value2 = 'Cancelled';
+				default:
+					ret.value = 0;
+					ret.value2 = 'unknown';
+			}
+		} else if (confirmStatus === eTransactionStatus.AdminConfirmation) {
 			ret.type = 3;
-		} else if (confirmStatus === eTransactionStatus.Pending && transaction.feeStatus !== eTransactionStatus.Complete && transaction.feeStatus !== eTransactionStatus.Unknown) {
+		} else if (confirmStatus === eTransactionStatus.Pending && transaction.gasStatus !== eTransactionStatus.Complete) {
 			ret.type = 4;
-		} else {
+		} else if (confirmStatus === eTransactionStatus.Pending && transaction.feeStatus !== eTransactionStatus.Complete && transaction.feeStatus !== eTransactionStatus.Unknown) {
 			ret.type = 5;
+		} else {
+			ret.type = 6;
 			ret.statusValue = transactionStatuses[confirmStatus];
 		}
 		return ret;
@@ -492,13 +566,13 @@
 														<span class="mt-1 mb-1 dib t_status_label">
 															{#if getStatus(item).type === 1}
 																{_.GetLabel('Scheduled')}-${Dates.DateText(item.createDate, 2)}
-															{:else if getStatus(item).type === 2}
-																{_.GetLabel('Waiting Admin Confirmation')}
 															{:else if getStatus(item).type === 3}
-																{_.GetLabel('refillingGas')}
+																{_.GetLabel('Waiting Admin Confirmation')}
 															{:else if getStatus(item).type === 4}
-																{_.GetLabel('refillingEscrow')}
+																{_.GetLabel('refillingGas')}
 															{:else if getStatus(item).type === 5}
+																{_.GetLabel('refillingEscrow')}
+															{:else if getStatus(item).type === 6}
 																{_.GetLabel(getStatus(item).statusValue)}
 															{/if}
 														</span>
