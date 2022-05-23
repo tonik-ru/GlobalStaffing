@@ -525,7 +525,7 @@ export class Miners {
             const _MinersInterface = get(MinersInterface);
             for (let file of _MinersInterface.csv.files) {
                 await Papa.parse(file, {
-                    delimiter: ";",
+                    delimiter: "",
                     complete: async function (results) {
                         let columns = results.data[0];
                         let rows = results.data.slice(1);
