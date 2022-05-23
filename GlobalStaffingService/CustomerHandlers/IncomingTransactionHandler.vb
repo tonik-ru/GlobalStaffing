@@ -482,6 +482,7 @@ Public Class IncomingTransactionHandler
     End Function
 
     Private Async Function ProcessOutgoingTx(t As TransferEvent) As Task
+        Return
         Dim coin = t.Coin
         Dim detail = New TransactionDetail With
         {
