@@ -527,9 +527,9 @@ export class Miners {
                 await Papa.parse(file, {
                     delimiter: ";",
                     complete: async function (results) {
-                        let Columns = results.data[0];
-                        let Rows = results.data.slice(1);
-                        const response = await fetch.POSTJSON('saveNFTAssetBulk', { Columns, Rows });
+                        let columns = results.data[0];
+                        let rows = results.data.slice(1);
+                        const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows });
                         
                         if (response.ok) {
                             let res = await response.json();

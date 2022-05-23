@@ -425,7 +425,7 @@
 							</div>
 						{/if}
 						<div class="g-c align-vm text-center">
-							<div class="d-flex gap-1 flex-row align-items-center">
+							<div class="d-flex gap-1 flex-row align-items-center justify-content-center">
 								{#if item.activeStatus == 0}
 									--
 								{:else if item.activeStatus == 1}
@@ -612,7 +612,16 @@
 	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets()} kind="crystal" centerAlign={false} width={700}>
 		<div class="d-flex flex-row gap-1 mb-3">
 			<ColorSelector bind:selectedColor={newColor} className="align-self-center" />
-			<Input placeholder="Emoji" className="w15" nativeAutocomplete={false} bind:value={newEmoji} />
+			<div class="w15 p-r">
+				<Input placeholder="Emoji..." className="w100" nativeAutocomplete={false} bind:value={newEmoji} />
+				<span class="fs70 p-a" style="left:0; bottom:-20px;">
+					{#if navigator.platform.toUpperCase().indexOf('MAC') >= 0}
+						Ctrl + Cmd + Space
+					{:else}
+						WIN + .
+					{/if}
+				</span>
+			</div>
 			<Input placeholder="New tag..." className="flex-1" nativeAutocomplete={false} bind:value={newTag} />
 			<Input placeholder="Expire date..." type="date" className="w20" style="min-width:130px" bind:value={newDate} />
 			<Button
