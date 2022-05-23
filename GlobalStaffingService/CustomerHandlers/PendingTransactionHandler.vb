@@ -1741,7 +1741,7 @@ Public Class PendingTransactionHandler
             pDetail.Add(New SqlParameter("@id", detail.id))
             pDetail.Add(New SqlParameter("@status", If(newConfirmStatus = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete)))
             If detail.BlockNumber > 0 Then pDetail.Add(New SqlParameter("@blockNumber", CLng(detail.BlockNumber)))
-            pDetail.Add(New SqlParameter("@updateOnly", True))
+            pDetail.Add(New SqlParameter("@updateOnly", 1))
 
             Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
