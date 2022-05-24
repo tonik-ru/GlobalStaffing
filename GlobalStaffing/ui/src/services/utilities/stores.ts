@@ -9,7 +9,6 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings) =>
 	const newObj = {
 		uid: $sessionSettings.uid,
 		cid: $sessionSettings.cid,
-		escrow: $sessionSettings.escrow,
 		emailAddress: $sessionSettings.emailAddress,
 		customerName: $sessionSettings.customerName,
 		customerState: $sessionSettings.customerState,
@@ -29,6 +28,7 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings) =>
 	};
 	return newObj;
 });
+export const escrow = writable(0);
 export const approvals = derived(sessionSettings, ($sessionSettings) => $sessionSettings.approvals);
 export const tokenDate = derived(sessionSettings, ($sessionSettings) => $sessionSettings.tokenDt);
 export const themeID = derived(sessionSettings, ($sessionSettings) => $sessionSettings.theme);

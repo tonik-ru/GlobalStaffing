@@ -3,7 +3,7 @@
 	import { Gas } from './services';
 	import HeatCharts from './HeatCharts.svelte';
 	import { FormatString } from '../../services/utilities/format';
-	import { accountInformation, gasInfo } from '../../services/utilities/stores';
+	import { escrow, gasInfo } from '../../services/utilities/stores';
 	import { ActivityLoader } from '../../services/loaders';
 	import { ModalHandler, Tip } from '../../services/elements';
 	import Storage from '../../services/utilities/storage';
@@ -106,7 +106,7 @@
 		<div class="d-flex flex-row mp0">
 			<div class="col shadow-ticket b-r d-flex justify-content-between bg-white p-3">
 				<span class="d-flex align-items-center">
-					<span class="muted fs80 lh-1">Balance: </span><span class="t-6"> &nbsp; {FormatString.Currency($accountInformation.escrow)}</span>
+					<span class="muted fs80 lh-1">Balance: </span><span class="t-6"> &nbsp; {FormatString.Currency($escrow)}</span>
 				</span>
 				<span class="d-flex">
 					<span class="btn btn-xxxs round btn-default fr mmt--1" on:click={() => gotoBilling()}>Manage</span>

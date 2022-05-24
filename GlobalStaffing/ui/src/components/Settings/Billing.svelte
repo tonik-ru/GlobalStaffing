@@ -4,8 +4,9 @@
 	import _ from '../../services/utilities/languages';
 	import { Billing, SettingsInterface } from './services';
 	import { FormatString } from '../../services/utilities/format';
-	import { accountInformation } from '../../services/utilities/stores';
+	import { accountInformation, escrow } from '../../services/utilities/stores';
 	import { LOCATION_ORIGIN } from '../../services/utilities/urls';
+	import { getSessionSettings } from '../../main-shared';
 
 	export let permissions = undefined;
 	const coreSettings = new Billing();
@@ -14,6 +15,7 @@
 		amount;
 
 	onMount(async () => {
+		await getSessionSettings({ escrow: true });
 		await coreSettings.getTransactionFees();
 	});
 
@@ -46,7 +48,7 @@
 		<div class="billing_acc_info p30 mp0 mb-4">
 			<div class="form_regular mb-0 borderRadius shadow-normal p-r pt-4 pb-4" style="max-width: 400px; z-index: 2;">
 				<span class="h2 t-6 db mb-0 text-center">
-					<span>{FormatString.Currency($accountInformation.escrow)}</span>
+					<span>{FormatString.Currency($escrow)}</span>
 				</span>
 				<span class="db text-center">{_.GetLabel('Gas Account Balance')}</span>
 			</div>

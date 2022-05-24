@@ -1,7 +1,7 @@
 import Data from './services/utilities/data';
 import Storage from './services/utilities/storage';
 import _ from './services/utilities/languages';
-import { sessionSettings, balanceChange } from './services/utilities/stores'
+import { sessionSettings, escrow } from './services/utilities/stores'
 import { refreshToken, startSessionExpireCountdown, getToken } from './services/utilities/fetch'
 import { clearSession, userLogoff } from './components/Login/services'
 import { isProduction } from './services/utilities/general';
@@ -65,8 +65,10 @@ export const getSessionSettings = async (payload?:Object) => {
 		} else {
 			await getToken();
 		}
-	}
-
+    }
+    if (requestObj && requestObj["escrow"]) {
+        await escrow.update(value => value = set.escrow)
+    }
 	await sessionSettings.update(value => value = set);
 	return set;
 }
