@@ -317,7 +317,7 @@ export class Transactions {
         }
     };
 
-    cancelPayment = async id => {
+    cancelTransaction = async id => {
         fullPageLoader();
         const response = await fetch.POSTJSONSILENT('SaveTransaction', 
             { 
@@ -328,6 +328,17 @@ export class Transactions {
         if (response.ok) {
             modal.modalType = 'Success';
             modal.modalTitle = 'Successfully cancelled!';
+            const _TransactionsInterface = get(TransactionsInterface);
+            _TransactionsInterface.data.scheduled.transactions.forEach(item => {
+                if (item.ID === id) {
+                    item.allowCancel = false;
+                    item.processState = 100;
+                    item.processStateText = "Cancelled";
+                }
+            });
+            updateStore.store = TransactionsInterface;
+            updateStore.value = _TransactionsInterface;
+            updateStore.update();
         } else {
             modal.modalType = 'Error';
             modal.modalTitle = 'Error occurred';
@@ -335,5 +346,5 @@ export class Transactions {
         modal.modalOpen = true;
         modal.create();
         fullPageLoader(false);
-    }
+    };
 }
