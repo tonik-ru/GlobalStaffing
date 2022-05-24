@@ -253,7 +253,7 @@
 				balanceFilterAmount,
 			});
 		} else {
-			core.removeFilter();
+			core.removeFilters();
 		}
 	};
 	$: if (balanceFilterMod && rememberFilter) saveFilters();
