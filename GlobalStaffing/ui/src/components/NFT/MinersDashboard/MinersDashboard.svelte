@@ -146,6 +146,9 @@
 
 <PageTitle title="Mining Workers">
 	<svelte:fragment slot="button">
+		{#if checkedRowsCount > 0}
+			<Button text="Download" size="lg" className="btn-glow btn-w2" disabled />
+		{/if}
 		<label id="" for="w_csvFile">
 			<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
 			<input

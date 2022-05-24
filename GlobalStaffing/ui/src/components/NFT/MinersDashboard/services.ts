@@ -94,36 +94,36 @@ export const NFTs = writable([]);
 export class Miners {
 
     setURL = async () => {
-        let _MinersInterface = get(MinersInterface);
+    //     let _MinersInterface = get(MinersInterface);
 
-        let _URLParams = new URLParams;
+    //     let _URLParams = new URLParams;
 
-        _URLParams.set("brands", _MinersInterface.search.apiParameters.brands);
-        _URLParams.set("models", _MinersInterface.search.apiParameters.models);
-        _URLParams.push();
+    //     _URLParams.set("brands", _MinersInterface.search.apiParameters.brands);
+    //     _URLParams.set("models", _MinersInterface.search.apiParameters.models);
+    //     _URLParams.push();
     }
 
     getURL = async () => {
-        let _MinersInterface = get(MinersInterface);
+        // let _MinersInterface = get(MinersInterface);
 
-        let _URLParams = new URLParams;
-        let params = _URLParams.entries();
-        for (let param of params) {
-            let filter = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
-            if (filter && typeof filter != "object") {
-                filter = Object.values(param)[0]
-            } else if (Array.isArray(filter)) {
-                filter = [Object.values(param)[0]]
+        // let _URLParams = new URLParams;
+        // let params = _URLParams.entries();
+        // for (let param of params) {
+        //     let filter = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
+        //     if (filter && typeof filter != "object") {
+        //         filter = Object.values(param)[0]
+        //     } else if (Array.isArray(filter)) {
+        //         filter = [Object.values(param)[0]]
 
-            }
-            _MinersInterface.search.apiParameters[Object.keys(param)[0]] = filter;
-        }
+        //     }
+        //     _MinersInterface.search.apiParameters[Object.keys(param)[0]] = filter;
+        // }
 
-        multiUpdateStore.store = MinersInterface;
-        multiUpdateStore.set = [
-            {object: "search.apiParameters", value:_MinersInterface.search.apiParameters}
-        ];
-        multiUpdateStore.update();
+        // multiUpdateStore.store = MinersInterface;
+        // multiUpdateStore.set = [
+        //     {object: "search.apiParameters", value:_MinersInterface.search.apiParameters}
+        // ];
+        // multiUpdateStore.update();
     }
 
 
