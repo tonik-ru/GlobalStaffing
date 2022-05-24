@@ -535,7 +535,7 @@
 		bind:open={$MinersInterface.miners.edit.edit}
 		title="Edit Worker{$MinersInterface.miners.edit.bulk && checkedRowsCount > 1 ? 's' : ''}"
 		on:submit={() => core.saveMiner($MinersInterface.miners.edit.bulk)}>
-		<div class="row g-3">
+		<div id="w_dzone" class="row g-3">
 			<div class="col-12">
 				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
 			</div>
@@ -560,7 +560,7 @@
 				<div class="col-12">
 					<Label text="Images:" />
 					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" itemsConstructor="image:filename" className="mb-3" />
-					<Dropzone maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
+					<Dropzone dropParent="w_dzone" maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
 				</div>
 			{/if}
 		</div>
