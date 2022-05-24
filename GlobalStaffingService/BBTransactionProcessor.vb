@@ -1041,9 +1041,24 @@ Public Class BBTransactionProcessor
                 End If
                 Throw New Exception("Not enough reserve to execute reserve transaction tID: " & T.id)
             Else
-                list(0).Transaction.toWallet = GlobalStaffingCrypto.Crypto.NormalizeDestinationAddress(toAddress, targetCoin, rCoin.Network)
-                list(0).Transaction.confirmStatus = eTransactionStatus.Pending
-                ret = list(0).Transaction
+                If lockAmount Then
+                    list(0).Transaction.toWallet = GlobalStaffingCrypto.Crypto.NormalizeDestinationAddress(toAddress, targetCoin, rCoin.Network)
+                    list(0).Transaction.confirmStatus = eTransactionStatus.Pending
+                    ret = list(0).Transaction
+                Else
+                    ret = New ReserveTransaction With {
+                                        .amount = amount,
+                                        .coinCode = rCoin.CoinCode,
+                                        .confirmDate = Now,
+                                        .confirmStatus = eTransactionStatus.Pending,
+                                        .customerID = T.CustomerID,
+                                        .fromWallet = list(0).Wallet.address,
+                                        .id = -1,
+                                        .parentTransactionID = T.id,
+                                        .reserveWalletID = list(0).Wallet.ID,
+                                        .toWallet = toAddress
+                                        }
+                End If
             End If
         Else
             Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
