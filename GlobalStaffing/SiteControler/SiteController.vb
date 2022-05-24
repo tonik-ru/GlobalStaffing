@@ -925,7 +925,7 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveNFTClient(<FromBody> req As SaveNFTClientInput) As HttpResponseMessage
-        Return restNFT.saveNFTClient(Request, req)
+        Return restNFT.SaveNFTClient(Request, req)
     End Function
 
     <HttpPost>

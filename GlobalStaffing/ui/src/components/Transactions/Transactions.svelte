@@ -603,8 +603,8 @@
 													<Context
 														items={[
 															{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
-															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.toCoinCode) },
-															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.fromCoinCode) },
+															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.network) },
+															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.network) },
 														]} />
 												</td>
 											</tr>

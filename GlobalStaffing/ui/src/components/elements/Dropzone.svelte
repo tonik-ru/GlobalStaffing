@@ -10,6 +10,8 @@
 	import { blobToURL, urlToBlob, fromBlob, fromURL } from 'image-resize-compress';
 	import { SvgIcon, Button } from '../../services/elements';
 	import { onMount } from 'svelte';
+	import { createEventDispatcher } from 'svelte';
+	import { scale } from 'svelte/transition';
 
 	export let maxSize: any = 6000000; //bytes 6mb
 	export let accept: object = ['image/png', 'image/jpeg', 'image/heic', 'image/heif'];
@@ -19,6 +21,8 @@
 	export let dropParent: string = ''; // id or class
 	export let acceptedFiles = [];
 	let rejectedFiles = [];
+
+	const dispatch = createEventDispatcher();
 
 	const readFileAsync = async (file) => {
 		return new Promise((resolve, reject) => {
@@ -30,6 +34,8 @@
 			reader.readAsDataURL(file);
 		});
 	};
+
+	let flashRejectedFiles = false;
 
 	const handleFileDrop = async (node) => {
 		if (!node) return;
@@ -48,9 +54,14 @@
 			}
 		}
 		acceptedFiles = optimizedFiles;
-		rejectedFiles = node.detail.rejectedFiles;
-		// console.log(acceptedFiles);
-		// console.log(rejectedFiles);
+		rejectedFiles = node.detail.fileRejections;
+		if (rejectedFiles && rejectedFiles.length) {
+			dispatch('reject');
+			flashRejectedFiles = true;
+			setTimeout(() => {
+				flashRejectedFiles = false;
+			}, 4000);
+		}
 		return { acceptedFiles, rejectedFiles };
 	};
 
@@ -126,6 +137,11 @@
 			</li>
 		{/each}
 	</ol>
+{/if}
+{#if flashRejectedFiles}
+	<span transition:scale={{ start: 0.8, duration: 300, opacity: 0 }} class="db bg-danger bg-danger-text br-100 p-2 text-center ">
+		{rejectedFiles.length} file{rejectedFiles.length > 1 ? 's' : ''} rejected
+	</span>
 {/if}
 
 <svelte:window on:dragover={handleWindowDrag} on:drop={handleWindowDrop} />

@@ -376,7 +376,7 @@
 							<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[index]['checked']} size={18} />
 						</div>
 						<div class="g-c align-vm" data-tip={item.lock.LockBy ? 'Locked by: ' + item.lock.LockBy.Value : undefined}>
-							<SvgIcon className={item.lock.LockBy ? 'text-warning' : 'text-muted-light'} icon={item.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
+							<SvgIcon className={item.lock.LockBy ? 'text-warning' : 'text-muted-light opacity-25'} icon={item.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
 						</div>
 						<div class="g-c align-vm nowrap">
 							<span class="db fs90">
@@ -470,7 +470,7 @@
 												<span class="fs80">{FormatString.Date(item.lock.LockDate)}</span>
 											</div>
 										{/if}
-										<div class="d-flex flex-column">
+										<div class="d-flex flex-column minW10">
 											<Label text="Ownership" className="fs70 mb-2" />
 											{#each item.owners as owner}
 												<span class="lh-1 mb-1">
@@ -560,7 +560,7 @@
 				<div class="col-12">
 					<Label text="Images:" />
 					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" itemsConstructor="image:filename" className="mb-3" />
-					<Dropzone dropParent="w_dzone" maxSize="6000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
+					<Dropzone dropParent="w_dzone" maxSize="20000000" bind:acceptedFiles={$MinersInterface.miners.edit.newImages} imageFormat="jpeg" />
 				</div>
 			{/if}
 		</div>

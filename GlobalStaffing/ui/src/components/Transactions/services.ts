@@ -289,12 +289,32 @@ export class Transactions {
             modal.modalOpen = true;
             modal.create();
         } else {
-            window.open((toCoinCode === 'BTC' ? 'https://www.blockchain.com/btc/tx/' : 'https://etherscan.io/tx/') + txID, '_blank');
+            switch (toCoinCode) {
+                case "BTC": {
+                    window.open('https://www.blockchain.com/btc/tx/' + txID, '_blank');
+                }
+                case "ETH": {
+                    window.open('https://etherscan.io/tx/' + txID, '_blank');
+                }
+                case "TRX": {
+                    window.open('https://tronscan.org/#/transaction/' + txID, '_blank');
+                }
+            }
         }
     };
 
     sourceWallet = (fromAddress, fromCoinCode) => {
-        window.open((fromCoinCode === 'BTC' ? 'https://www.blockchain.com/btc/address/' : 'https://etherscan.io/address/') + fromAddress, '_blank');
+        switch (fromCoinCode) {
+            case "BTC": {
+                window.open('https://www.blockchain.com/btc/address/' + fromAddress, '_blank');
+            }
+            case "ETH": {
+                window.open('https://etherscan.io/address/' + fromAddress, '_blank');
+            }
+            case "TRX": {
+                window.open('https://tronscan.org/#/address/' + fromAddress, '_blank');
+            }
+        }
     };
 
     cancelPayment = async id => {

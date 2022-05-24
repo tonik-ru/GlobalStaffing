@@ -242,8 +242,12 @@
 		bodyScroll = false;
 	}
 	const setSize = () => {
-		modalWidth = modalBox.offsetWidth;
-		setTopPosition = window.scrollY;
+		clearTimeout(mTmr);
+		mTmr = setTimeout(() => {
+			modalWidth = modalBox.offsetWidth;
+			modalHeight = modalBox.offsetHeight;
+			setTopPosition = window.scrollY;
+		}, 50);
 	};
 	/* End Modal Size Logic */
 
@@ -261,7 +265,7 @@
 		<div
 			in:fade={{ duration: 100 }}
 			bind:this={modalBox}
-			class="OBoxWrapper d-flex justify-content-center {centerAlign ? 'align-items-center' : 'align-items-start'} p15{className != '' ? ' ' + className : ''}"
+			class="OBoxWrapper p15 d-flex justify-content-center {centerAlign ? 'align-items-center' : 'align-items-start'} {className != '' ? ' ' + className : ''}"
 			class:widget
 			class:opacity0={!fullSize && !sizeSet}
 			class:hideOBContent={hideContent}
@@ -275,7 +279,7 @@
 				in:animate
 				class="OBox d-flex flex-row flex-wrap flex-dc {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' ? 'bg-transparent' : ''} w100 {componentClass}"
 				class:align-items-center={fullSize && centerAlign}
-				style={fullSize && $device.desktop ? (!centerAlign ? 'padding-top:8vh; max-width:' + width + 'px;' : 'max-width:' + width + 'px;') : undefined}
+				style={fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined}
 				bind:offsetWidth={modalWidth}
 				bind:offsetHeight={modalHeight}>
 				<!-- OB TITLE AND ICON -->
