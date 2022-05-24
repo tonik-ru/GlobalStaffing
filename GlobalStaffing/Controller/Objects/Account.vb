@@ -1,4 +1,6 @@
-﻿<Serializable()>
+﻿Imports System.Runtime.CompilerServices
+
+<Serializable()>
 Public Class Account
     Implements IComparable(Of Account)
     Implements ICloneable
@@ -426,3 +428,14 @@ Public Class Account
 
 End Class
 
+Public Module extListOfAccount
+    <Extension()>
+    Public Function FindAccount(L As List(Of Account), ID As Integer) As Account
+        Dim A = L.FirstOrDefault(Function(x) x.ID = ID OrElse x.subAccounts.Any(Function(z) z.ID = ID))
+        If A IsNot Nothing AndAlso A.ID <> ID Then
+            Return A.subAccounts.FirstOrDefault(Function(x) x.ID = ID)
+        Else
+            Return A
+        End If
+    End Function
+End Module

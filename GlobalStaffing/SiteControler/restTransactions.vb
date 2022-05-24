@@ -461,7 +461,7 @@ Public Class restTransactions
         ElseIf req.qboSyncStatus >= 0 Then
             Return GetTransactionQBO(Request, req)
         ElseIf req.accountID > 0 Then
-            Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.accountID)
+            Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(req.accountID)
             If account.Type = eAccountType.DebitCard Then
                 Return GetTransactionDebitCard(Request, req, account)
             ElseIf account.Type = eAccountType.Bank Then
@@ -576,7 +576,7 @@ Public Class restTransactions
         End If
 
         If req.ChangeSource Then
-            Dim walletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(X) X.ID = req.NewSourceAccountID)
+            Dim walletFrom = ActiveCustomer.Accounts.FindAccount(req.NewSourceAccountID)
             params.Clear()
             params.Add(New SqlParameter("@id", req.ID))
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
@@ -606,7 +606,7 @@ Public Class restTransactions
         Dim allReceivingFee As Boolean
 
         If req.fromAccountID > 0 Then
-            WalletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.fromAccountID)
+            WalletFrom = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
 
             If WalletFrom.Type = eAccountType.Exchange Then
                 If SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
@@ -618,7 +618,7 @@ Public Class restTransactions
         End If
 
         If req.toAccountID > 0 Then
-            WalletTo = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.toAccountID)
+            WalletTo = ActiveCustomer.Accounts.FindAccount(req.toAccountID)
 
             If WalletTo.Type = eAccountType.DebitCard Then
                 Profile = restProfiles.GetProfileDebitCart(WalletTo)
@@ -1053,7 +1053,7 @@ Public Class restTransactions
         Dim allReceivingFee As Boolean
 
         If req.transaction.fromAccountID > 0 Then
-            WalletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.transaction.fromAccountID)
+            WalletFrom = ActiveCustomer.Accounts.FindAccount(req.transaction.fromAccountID)
 
             If WalletFrom.Type = eAccountType.Exchange Then
                 If SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
@@ -1065,7 +1065,7 @@ Public Class restTransactions
         End If
 
         If req.transaction.toAccountID > 0 Then
-            WalletTo = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.transaction.toAccountID)
+            WalletTo = ActiveCustomer.Accounts.FindAccount(req.transaction.toAccountID)
             req.includeNetworks = False
 
             If WalletTo.Type = eAccountType.DebitCard Then

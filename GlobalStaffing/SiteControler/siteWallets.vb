@@ -22,7 +22,7 @@ Public Class siteWallets
                     Dim W As Account = list(counter)
                     If W.ID <> idOrder(counter) Then
                         Dim z As Integer = counter
-                        W = .Accounts.FirstOrDefault(Function(x) x.ID = idOrder(z))
+                        W = .Accounts.FindAccount(idOrder(z))
                         W.DisplayOrder = prevOrder + 1
                         changed = True
 
@@ -71,8 +71,8 @@ Public Class siteWallets
     End Function
 
     Private Shared Function GetProfile() As DestinationProfile
-        Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Web.HttpContext.Current.Request.Params("cboFrom"))
-        Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Web.HttpContext.Current.Request.Params("cboTo"))
+        Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(Web.HttpContext.Current.Request.Params("cboFrom"))
+        Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(Web.HttpContext.Current.Request.Params("cboTo"))
 
         Dim rows As DataRow()
         Dim defaultProfile As String = "BitPay Debit " & WalletTo.DisplayName
@@ -387,7 +387,7 @@ Public Class siteWallets
         Dim errors As New List(Of DataItem)
         Dim WalletFrom As Account
         If ReqParams("cboFrom") <> "" Then
-            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
+            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
         Else
             WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         End If
@@ -570,7 +570,7 @@ Public Class siteWallets
             Dim WalletFrom As Account
             Dim WalletTo As Account = Nothing
             If ReqParams("cboTo") <> "" Then 'coming from tranfer funds
-                WalletTo = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+                WalletTo = ActiveCustomer.Accounts.FindAccount(ReqParams("cboTo"))
             ElseIf ReqParams("hProfileID") <> "" Then 'coming from quickpay
                 Dim pR As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
                 WalletTo = New Account
@@ -578,7 +578,7 @@ Public Class siteWallets
             End If
 
             If ReqParams("cboFrom") <> "" Then
-                WalletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
+                WalletFrom = ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
             Else
                 WalletFrom = ActiveCustomer.EntryWallet
             End If
@@ -862,27 +862,8 @@ Public Class siteWallets
         Dim fromCurrency As String = ""
         Dim fromCurrencyFull As String = ""
         For Each X As Account In ActiveCustomer.Accounts
-            If X.IsTransferAllowed Then
-                Dim coin As CryptoCoin
-                If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode & "-" & X.Network, True) = 0) Then
-                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(X.CoinCode, X.Network)
-                Else
-                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
-                End If
 
-                Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, coin.CoinCode)
-                Dim balance As Decimal = item.availableFiat
-                Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
-                Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
-
-                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & coin.CoinCode & "-" & coin.Network & "' data-type='" & X.Type & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
-                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' data-type='" & X.Type & "' ><span class='tf_bn'>" & X.DisplayNameShort & "</span><span class='tf_ba'>" & coinText & "</span></span>")
-                If X.ID = ID Then
-                    fromCurrency = coin.CoinCode
-                    fromCurrencyFull = coin.CoinCode & "-" & coin.Network
-                    initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
-                End If
-            ElseIf X.multiCoin Then
+            If X.multiCoin Or X.nftStorage Then
                 For Each XX In X.subAccounts
                     Dim coin As CryptoCoin
                     If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, XX.CoinCode & "-" & XX.Network, True) = 0) Then
@@ -904,6 +885,26 @@ Public Class siteWallets
                         initTitle = "<span class='tf_bn'>" & XX.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                     End If
                 Next
+            ElseIf X.IsTransferAllowed Then
+                Dim coin As CryptoCoin
+                If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode & "-" & X.Network, True) = 0) Then
+                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(X.CoinCode, X.Network)
+                Else
+                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
+                End If
+
+                Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, coin.CoinCode)
+                Dim balance As Decimal = item.availableFiat
+                Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
+                Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
+
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & coin.CoinCode & "-" & coin.Network & "' data-type='" & X.Type & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' data-type='" & X.Type & "' ><span class='tf_bn'>" & X.DisplayNameShort & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+                If X.ID = ID Then
+                    fromCurrency = coin.CoinCode
+                    fromCurrencyFull = coin.CoinCode & "-" & coin.Network
+                    initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
+                End If
             End If
         Next
         If fromCurrency = "" Then
@@ -1094,8 +1095,8 @@ Public Class siteWallets
         Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
 
         If ReqParams("cboFrom") <> "" AndAlso ReqParams("cboTo") <> "" Then
-            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
-            WalletTo = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
+            WalletTo = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ReqParams("cboTo"))
         Else 'if quickpay transfer,  walletFrom and walletTo is missing
             WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         End If
@@ -1182,8 +1183,14 @@ Public Class siteWallets
                 End If
 
                 If WalletFrom.CoinCode.ToLower = "btc" AndAlso prefill >= 0 Then
-                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin("BTC", "BTC")
-                    Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
+                    Dim C As CryptoCoin
+                    If WalletFrom.IsBB Then
+                        C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(WalletFrom.Coins(0).bbCoinCode, "BB")
+                    Else
+                        C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(WalletFrom.Coins(0).coinCode, WalletFrom.Coins(0).network)
+                    End If
+
+                    Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(WalletFrom.IsBB, WalletFrom.bbWallet, WalletFrom.Address), C)).GetAwaiter.GetResult())
                     Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                     Dim neededAmount As Decimal
                     If CoinCurrency.CoinCode.ToLower <> "btc" Then
@@ -1247,8 +1254,8 @@ Public Class siteWallets
 
         Dim validateResponse = StartTransferValidate(Request)
         If validateResponse.StatusCode = Net.HttpStatusCode.OK Then
-            Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
-            Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+            Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
+            Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ReqParams("cboTo"))
             Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
             Dim feeType As eFeeType = Val(ReqParams("hFeeType"))
             Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")

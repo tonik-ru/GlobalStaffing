@@ -18,7 +18,7 @@ Public Class ArchiveAppHandler
             If Not GasPriceHandler.GasPriceReady OrElse Customer.ActiveStatus <> Customer.eActiveStatus.Active Then Return
             Try
                 Dim grpList = Wallets.Select(Function(x) x.appGroupID).ToList
-                Dim coins = CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").ToList 'TODO ask If we need another eth coins then change to isETHBlockchain
+                Dim coins = Me.Coins.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").ToList 'TODO ask If we need another eth coins then change to isETHBlockchain
                 Dim addresses As New List(Of String)
 
                 Dim a = Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID)).

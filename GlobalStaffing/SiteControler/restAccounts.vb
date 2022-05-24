@@ -30,7 +30,7 @@ Public Class restAccounts
                 Dim W As Account = list(counter)
                 If W.ID <> req.IDs(counter) Then
                     Dim z As Integer = counter
-                    W = .Accounts.FirstOrDefault(Function(x) x.ID = req.IDs(z))
+                    W = .Accounts.FindAccount(req.IDs(z))
                     W.DisplayOrder = prevOrder + 1
                     changed = True
 
@@ -78,7 +78,7 @@ Public Class restAccounts
             errors.Add(New DataItem With {.ID = "critical", .Value = "Status is not supported"})
         End If
         If req.data.id > 0 Then
-            W = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = req.data.id)
+            W = ActiveCustomer.Accounts.FindAccount(req.data.id)
         Else
             W = New Account
             W.ID = -1
@@ -174,7 +174,12 @@ Public Class restAccounts
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
 
                     If req.data.type = eAccountType.StorageWallet Then
-                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.CoinCode, W.Network)
+                        Dim C As CryptoCoin
+                        If W.IsBB Then
+                            C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).bbCoinCode, "BB")
+                        Else
+                            C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).coinCode, W.Coins(0).network)
+                        End If
                         Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
                         Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                         Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult

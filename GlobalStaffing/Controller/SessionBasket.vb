@@ -899,6 +899,61 @@ Public Class SessionBasket
         Return output
     End Function
 
+    Public Shared Property GetNFTClients(CustomerID As Integer) As List(Of AccountNFTAssetTag)
+        Get
+            Dim output As List(Of AccountNFTAssetTag)
+            output = CType(Web.HttpContext.Current.Items("_GetNFTClients"), List(Of AccountNFTAssetTag))
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim key As String = "nftclients" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim Dt = CType(cache.Retrieve(key, False), DataTable)
+
+            If Dt Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim params As New List(Of SqlParameter)
+
+                            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                            Dt = DB.ExecuteDT(CN, "spGetNFTClients", params.ToArray)
+                            Dt.TableName = "clients"
+                            Dt.RemotingFormat = SerializationFormat.Binary
+                        End Using
+
+                        cache.Insert(key, Dt, New CreatePolicy(60, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    Dt = CType(PollForCachedObj(key), DataTable)
+                Catch ex As Exception
+                    Throw New Exception("Error getting NFT tags", ex)
+                End Try
+            End If
+
+            output = Dt.Select.Select(Function(x) New AccountNFTAssetTag With {.id = x("nftID"), .tag = x("user").ToString, .tag2 = x("name").ToString, .parent = x("id").ToString})
+            Web.HttpContext.Current.Items("_GetNFTClients") = output
+            Return output
+        End Get
+        Set(value As List(Of AccountNFTAssetTag))
+            If value Is Nothing Then
+                Dim key As String = "nftclients" & CurrentVisitor.ActiveCustomer.ID
+                Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+                cache.Remove(key)
+            End If
+        End Set
+
+    End Property
+
     Public Shared Property Plaids() As DataSet
         Get
             Dim DS As DataSet = CType(Web.HttpContext.Current.Items("_Plaids"), DataSet)

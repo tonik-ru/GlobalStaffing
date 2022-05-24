@@ -82,6 +82,27 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function GetNFTClients(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim output = SessionBasket.GetNFTClients(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Public Shared Function SaveNFTClient(Request As HttpRequestMessage, req As SaveNFTClientInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@assetIDs", String.Join(",", req.assetIDs.ToArray)))
+        params.Add(New SqlParameter("@newNftID", req.nftID))
+        params.Add(New SqlParameter("@newCustomerID", req.customerID))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+        DB.ExecuteDT(CN, "spSaveNFTClient", params.ToArray)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -426,7 +447,7 @@ Public Class restNFT
     Public Shared Function GetNFTs(req As GetNFTsInput) As GetNFTsResult
         Dim output As New GetNFTsResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DS = SessionBasket.LoadNFTs(0, req.customerID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None)
+        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, (New Integer() {req.customerID}).ToList, Nothing, Nothing, GetNFTAssetInput.eLock.None)
         output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
         Return output
     End Function
@@ -593,6 +614,7 @@ Public Class restNFT
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", A.id))
+            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
             If A.nftID > 0 Then params.Add(New SqlParameter("@nftID", A.nftID))
             If A.name <> "" Then params.Add(New SqlParameter("@name", A.name))
             If A.serialNumber <> "" Then params.Add(New SqlParameter("@serialNumber", A.serialNumber))
@@ -727,7 +749,10 @@ Public Class restNFT
         If output.errors.Count = 0 Then
             Dim subjects As New List(Of AccountNFTAsset)
 
-            For Each row In req.Rows
+            For Each row In req.rows
+                If row(colSerial).Trim = "" Then
+                    Continue For
+                End If
                 subjects.Add(New AccountNFTAsset With {.serialNumber = row(colSerial).Trim})
             Next
 

@@ -1234,6 +1234,7 @@ Public Class restUsers
                 params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(U.allowDepositSchedule)))
                 params.Add(New SqlParameter("@allowInternalInvoices", Convert.ToInt16(U.allowInternalInvoices)))
                 params.Add(New SqlParameter("@allowNftAssets", Convert.ToInt16(U.allowNftAssets)))
+                params.Add(New SqlParameter("@allowNftAssetsEdit", Convert.ToInt16(U.allowNftAssetsEdit)))
                 params.Add(New SqlParameter("@allowReportPL", Convert.ToInt16(U.allowReportPL)))
                 params.Add(New SqlParameter("@allowReportTransactions", Convert.ToInt16(U.allowReportTransactions)))
 

@@ -898,7 +898,7 @@ Public Class siteAccounts
         End If
 
         If ID <> "-1" AndAlso ID <> "" Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ID)
         Else
             W = New Account
             W.ID = -1
@@ -1146,7 +1146,7 @@ Public Class siteAccounts
         Dim syncWallet As Boolean = False
 
         If ID > 0 Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ID)
         Else
             W = New Account
             W.ID = -1
@@ -1218,7 +1218,7 @@ Public Class siteAccounts
         Dim syncWallet As Boolean = False
 
         If ID > 0 Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ID)
         Else
             W = New Account
             W.ID = -1
@@ -1308,8 +1308,14 @@ Public Class siteAccounts
                 If newRecord Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
                     If mode = "accountW" Then
-                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.CoinCode, W.Network)
-                        Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
+                        Dim C As CryptoCoin
+                        If W.IsBB Then
+                            C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).bbCoinCode, "BB")
+                        Else
+                            C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).coinCode, W.Coins(0).network)
+                        End If
+
+                        Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(W.IsBB, W.bbWallet, W.Address), C)).GetAwaiter.GetResult())
                         Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                         Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult
                         SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, ID, W.Address, W.CoinCode, fiatAmount, coinAmount)

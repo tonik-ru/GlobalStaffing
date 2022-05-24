@@ -224,13 +224,13 @@ Namespace Controller.Auth
                         End If
                     Case "gettickets", "getticketboards", "addticket", "createwyreuser", "getcustomersbyemail"
                         Return True
-                    Case "mintnft", "savenft", "savenftwithdrawamount", "getnftdocument", "getnftstats"
+                    Case "savenft", "savenftwithdrawamount", "getnftdocument", "getnftstats", "getnfts"
                         Return True
                     Case "getnftasset", "getnftassetdetails", "getnftassettags", "getasanaprojectdata", "saveasanatask"
                         If p.IsInRole("AllowNftAssets") Then
                             Return True
                         End If
-                    Case "savenftasset", "savenftassettag", "savenftassettagorder", "savenftassetbulk"
+                    Case "savenftasset", "savenftassettag", "savenftassettagorder", "savenftassetbulk", "getnftclients", "savenftclient", "mintnft", "getnftlocations", "savenftlocations"
                         If p.IsInRole("AllowNftAssetsEdit") Then
                             Return True
                         End If

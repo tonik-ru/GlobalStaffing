@@ -39,7 +39,7 @@ Public MustInherit Class HandlerBase
             instance.StartTime = Now
             instance.EndTime = DateTime.MinValue
             instance.Init(R)
-            instance.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
+            instance.CoinList = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network")}).ToList() 'Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
             Return instance
         End If
         Return Nothing
@@ -147,7 +147,7 @@ Public MustInherit Class HandlerBase
                     instance.Init(R)
 
                     If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
-                        instance.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
+                        instance.CoinList = New List(Of CryptoCoin)(instance.Coins) ' Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
                     End If
 
                     Await instance.RunAsync().ConfigureAwait(False)

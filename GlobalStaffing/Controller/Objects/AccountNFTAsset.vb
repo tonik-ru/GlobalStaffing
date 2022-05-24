@@ -74,7 +74,7 @@
             .upTime = upTime
             .activeStatus = Common.ConvertInteger(R("activeStatus"))
 
-            If R.Table.DataSet.Tables("history").Columns.Contains("ct") Then 'only count available
+            If R.Table.DataSet.Tables("history")?.Columns?.Contains("ct") Then 'only count available
                 Dim rows = R.GetChildRows("history")
                 If rows.Count > 0 Then
                     .historyCount = rows(0)("ct")

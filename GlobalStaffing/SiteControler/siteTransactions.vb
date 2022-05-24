@@ -12,7 +12,7 @@ Public Class siteTransactions
 
         Dim html As String = ""
         If ReqParams(FindKey("hAccount")) <> "" Then
-            Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Val(ReqParams(FindKey("hAccount"))))
+            Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(Val(ReqParams(FindKey("hAccount"))))
             If account.Type = eAccountType.DebitCard Then
                 html = DebitCardTransaction(account)
             ElseIf account.Type = eAccountType.Bank Then

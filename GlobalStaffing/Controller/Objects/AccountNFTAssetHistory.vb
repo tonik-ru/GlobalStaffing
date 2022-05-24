@@ -18,6 +18,7 @@
         CustomNote = 6
         ChangeOwnership = 7
         PhysicalMove = 8
+
     End Enum
     Public Enum eChangeReason
         Invalid = 0

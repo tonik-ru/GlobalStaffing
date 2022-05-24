@@ -892,7 +892,7 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function mintNFT(<FromBody> req As MintNFTInput) As HttpResponseMessage
-        '       Throw New Exception("not available through json")
+        Throw New Exception("not available through json")
         restNFT.MintNFT(req)
         Return Nothing
     End Function
@@ -903,6 +903,24 @@ Public Class SiteController
         Throw New Exception("not available through json")
         restNFT.SaveNFT(req)
         Return Nothing
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetNFTs(<FromBody> req As GetNFTsInput) As HttpResponseMessage
+        Throw New Exception("not available through json")
+        restNFT.GetNFTs(req)
+        Return Nothing
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getNFTClients() As HttpResponseMessage
+        Return restNFT.GetNFTClients(Request)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTClient(<FromBody> req As SaveNFTClientInput) As HttpResponseMessage
+        Return restNFT.saveNFTClient(Request, req)
     End Function
 
     <HttpPost>
