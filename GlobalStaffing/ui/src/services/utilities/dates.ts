@@ -8,71 +8,71 @@ export class Dates {
 		return 'Due in ' + dueD + ' day' + (dueD > 1 ? 's' : '');
 	}
 
-    static DateText(dt, showTime = 0) {
-        const oneDay = 24 * 60 * 60 * 1000;
-        const oneHour = 60 * 60 * 1000;
-        const oneMinute = 60 * 1000;
-        const today = new Date();
-        const date = new Date(dt);
-        const todayTime = today.getTime();
-        const dateTime = date.getTime();
+	static DateText(dt, showTime = 0) {
+		const oneDay = 24 * 60 * 60 * 1000;
+		const oneHour = 60 * 60 * 1000;
+		const oneMinute = 60 * 1000;
+		const today = new Date();
+		const date = new Date(dt);
+		const todayTime = today.getTime();
+		const dateTime = date.getTime();
 
-        const range = Math.abs(dateTime - todayTime);
-        const totalHours = Math.floor(range / oneHour);
-        const totalMinutes = Math.floor(range / oneMinute);
+		const range = Math.abs(dateTime - todayTime);
+		const totalHours = Math.floor(range / oneHour);
+		const totalMinutes = Math.floor(range / oneMinute);
 
-        if (dateTime > todayTime && dateTime < todayTime + oneDay) {
-            if (showTime === 1) {
-                return `Today at ${date.toLocaleTimeString('en-US')}`;
-            } else if (showTime === 2) {
-                if (dateTime > todayTime) {
-                    if (totalHours > 2) {
-                        return `Today in ${totalHours} hrs`;
-                    } else if (totalHours > 0) {
-                        return `Today in ${totalHours} hrs ${totalMinutes - totalHours * 60} min`;
-                    } else {
-                        return `Today in ${totalMinutes} min`;
-                    }
-                } else {
-                    if (totalHours > 2) {
-                        return `${totalHours} hrs ago`;
-                    } else if (totalHours > 1) {
-                        return `${totalHours} hrs and ${totalMinutes - totalHours * 60} min ago`;
-                    } else if (totalMinutes > 1) {
-                        return `${totalMinutes} min ago`;
-                    } else {
-                        return 'few sec ago';
-                    }
-                }
-            } else {
-                return 'Today';
-            }
-        } else if (dateTime < todayTime && dateTime > todayTime - oneDay) {
-            if (showTime) {
-                return `Yesterday at ${date.toLocaleTimeString('en-US')}`
-            } else {
-                return 'Yesterday';
-            }
-        } else if (dateTime < todayTime) {
-            return `${Math.floor((todayTime - dateTime) / oneDay)} days ago`;
-        } else if (dateTime >= todayTime + oneDay * 2) {
-            return `In ${Math.floor((dateTime - todayTime) / oneDay)} days`;
-        } else if (dateTime >= todayTime + oneDay) {
-            if (showTime === 1) {
-                return `Tomorrow at ${date.toLocaleTimeString('en-US')}`;
-            } else if (showTime === 2) {
-                if (totalHours > 2) {
-                    return `Tomorrow in ${totalHours} hrs`
-                } else if (totalHours > 0) {
-                    return `Tomorrow in ${totalHours} hrs ${totalMinutes - totalHours * 60} min`;
-                } else {
-                    return `Tomorrow ${totalMinutes} min`;
-                }
-            } else {
-                return 'Tomorrow';
-            }
-        } else {
-            return 'Unknown';
-        }
-    }
+		if (dateTime > todayTime && dateTime < todayTime + oneDay) {
+			if (showTime === 1) {
+				return `Today at ${date.toLocaleTimeString('en-US')}`;
+			} else if (showTime === 2) {
+				if (dateTime > todayTime) {
+					if (totalHours > 2) {
+						return `Today in ${totalHours} hrs`;
+					} else if (totalHours > 0) {
+						return `Today in ${totalHours} hrs ${totalMinutes - totalHours * 60} min`;
+					} else {
+						return `Today in ${totalMinutes} min`;
+					}
+				} else {
+					if (totalHours > 2) {
+						return `${totalHours} hrs ago`;
+					} else if (totalHours > 1) {
+						return `${totalHours} hrs and ${totalMinutes - totalHours * 60} min ago`;
+					} else if (totalMinutes > 1) {
+						return `${totalMinutes} min ago`;
+					} else {
+						return 'few sec ago';
+					}
+				}
+			} else {
+				return 'Today';
+			}
+		} else if (dateTime < todayTime && dateTime > todayTime - oneDay) {
+			if (showTime) {
+				return `Yesterday at ${date.toLocaleTimeString('en-US')}`;
+			} else {
+				return 'Yesterday';
+			}
+		} else if (dateTime < todayTime) {
+			return `${Math.floor((todayTime - dateTime) / oneDay)} days ago`;
+		} else if (dateTime >= todayTime + oneDay * 2) {
+			return `In ${Math.floor((dateTime - todayTime) / oneDay)} days`;
+		} else if (dateTime >= todayTime + oneDay) {
+			if (showTime === 1) {
+				return `Tomorrow at ${date.toLocaleTimeString('en-US')}`;
+			} else if (showTime === 2) {
+				if (totalHours > 2) {
+					return `Tomorrow in ${totalHours} hrs`;
+				} else if (totalHours > 0) {
+					return `Tomorrow in ${totalHours} hrs ${totalMinutes - totalHours * 60} min`;
+				} else {
+					return `Tomorrow ${totalMinutes} min`;
+				}
+			} else {
+				return 'Tomorrow';
+			}
+		} else {
+			return 'Unknown';
+		}
+	}
 }

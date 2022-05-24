@@ -175,53 +175,52 @@ export const removeURLQuery = (query) => {
 };
 
 export class URLParams {
-    params = new URLSearchParams(window.location.search);
+	params = new URLSearchParams(window.location.search);
 
-    getParams = () => {
-        this.params = new URLSearchParams(window.location.search);
-    }
+	getParams = () => {
+		this.params = new URLSearchParams(window.location.search);
+	};
 
-    set = (key, value) => {
-        if ((typeof value != "object" && value)) {
-            this.params.set(key, value);
-        } else if (Array.isArray(value) && value.length && value.toString() !== "") {
-            this.params.set(key, value.join(","));
-        }
-    }
+	set = (key, value) => {
+		if (typeof value != 'object' && value) {
+			this.params.set(key, value);
+		} else if (Array.isArray(value) && value.length && value.toString() !== '') {
+			this.params.set(key, value.join(','));
+		}
+	};
 
-    append = (key,value) => {
-        if ((typeof value != "object" && value)) {
-            this.params.set(key, value);
-        } else if (Array.isArray(value) && value.length && value.toString() !== "") {
-            this.params.set(key, value.join(","));
-        }
-    }
+	append = (key, value) => {
+		if (typeof value != 'object' && value) {
+			this.params.set(key, value);
+		} else if (Array.isArray(value) && value.length && value.toString() !== '') {
+			this.params.set(key, value.join(','));
+		}
+	};
 
-    delete = (key) => {
-        this.params.delete(key);
-    }
+	delete = (key) => {
+		this.params.delete(key);
+	};
 
-    entries = () => {
-        let entries = [];
-        for(let entry of this.params.entries()) {
-            // console.log(entry[0] + ', ' + entry[1]);
-            // entries.push(entry[0] + ', ' + paentryir[1])
-            // entries[entry[0]] = entry[1]
-            entries.push({ [entry[0]]: entry[1] })
-        }
-        return entries;
-    }
+	entries = () => {
+		let entries = [];
+		for (let entry of this.params.entries()) {
+			// console.log(entry[0] + ', ' + entry[1]);
+			// entries.push(entry[0] + ', ' + paentryir[1])
+			// entries[entry[0]] = entry[1]
+			entries.push({ [entry[0]]: entry[1] });
+		}
+		return entries;
+	};
 
-    push = () => {
-        let locationSearch = window.location.search;
-        let newParams = this.params.toString();
-        if (locationSearch) {
-            locationSearch = locationSearch.startsWith("?") ? locationSearch.substring(1) : locationSearch;
-            if (locationSearch === newParams) return;
-        }
-        window.history.pushState({}, "", decodeURIComponent(`${window.location.pathname}${newParams ? "?" : ""}${this.params}`));
-    }
-    
+	push = () => {
+		let locationSearch = window.location.search;
+		let newParams = this.params.toString();
+		if (locationSearch) {
+			locationSearch = locationSearch.startsWith('?') ? locationSearch.substring(1) : locationSearch;
+			if (locationSearch === newParams) return;
+		}
+		window.history.pushState({}, '', decodeURIComponent(`${window.location.pathname}${newParams ? '?' : ''}${this.params}`));
+	};
 }
 
 var loadedSrcs = {};
