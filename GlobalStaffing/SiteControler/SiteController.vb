@@ -914,6 +914,11 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function AddNFTAssets(<FromBody> req As AddNFTAssetsInput) As HttpResponseMessage
+        Return restNFT.AddNFTAssets(Request, req)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getNFTClients() As HttpResponseMessage
         Return restNFT.GetNFTClients(Request)
     End Function

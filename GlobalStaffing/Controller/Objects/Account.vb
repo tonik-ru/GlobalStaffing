@@ -431,7 +431,7 @@ End Class
 Public Module extListOfAccount
     <Extension()>
     Public Function FindAccount(L As List(Of Account), ID As Integer) As Account
-        Dim A = L.FirstOrDefault(Function(x) x.ID = ID OrElse x.subAccounts.Any(Function(z) z.ID = ID))
+        Dim A = L.FirstOrDefault(Function(x) x.ID = ID OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.ID = ID)))
         If A IsNot Nothing AndAlso A.ID <> ID Then
             Return A.subAccounts.FirstOrDefault(Function(x) x.ID = ID)
         Else

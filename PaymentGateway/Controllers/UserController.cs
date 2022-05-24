@@ -186,7 +186,7 @@ namespace PaymentGateway.Controllers
         {
             try
             {
-                GS.restNFT.AddNFTAssets (req.AddNFTAssetsInput);
+                GS.restNFT.AddNFTAssets (Request, req.AddNFTAssetsInput);
                 return new AddNFTAssetsResponse { IsSuccessful = true };
             }
             catch (GS.gsException e)

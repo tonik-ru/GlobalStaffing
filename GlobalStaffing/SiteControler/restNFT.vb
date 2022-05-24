@@ -451,7 +451,7 @@ Public Class restNFT
         output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
         Return output
     End Function
-    Public Shared Sub AddNFTAssets(req As AddNFTAssetsInput)
+    Public Shared Function AddNFTAssets(Request As HttpRequestMessage, req As AddNFTAssetsInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As List(Of SqlParameter)
 
@@ -470,6 +470,9 @@ Public Class restNFT
             If A.MinerPower > 0 Then params.Add(New SqlParameter("@power", A.MinerPower))
             If A.OutputTH > 0 Then params.Add(New SqlParameter("@output", A.OutputTH))
             If A.Brand <> "" Then params.Add(New SqlParameter("@brand", A.Brand))
+            If A.IP <> "" Then params.Add(New SqlParameter("@ipAddress", A.IP))
+            If A.Mac <> "" Then params.Add(New SqlParameter("@macAddress", A.Mac))
+            If A.Address <> "" Then params.Add(New SqlParameter("@address", A.Address))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
             Dim id As Integer = DT.Rows(0).Item("id")
@@ -490,7 +493,10 @@ Public Class restNFT
                 Next
             End If
         Next
-    End Sub
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 
     Public Shared Function SaveNFTWithdrawAmount(Request As HttpRequestMessage, req As SaveNFTWithdrawAmountInput) As HttpResponseMessage
         Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(x) x.id = req.nftID)
