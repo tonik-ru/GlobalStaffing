@@ -14,7 +14,7 @@
     Public Property offline As Integer
     Public Property online As Integer
     Public Property repair As Integer
-    Public Property versionStamp As String
+    Public Property versionStamp As Int64
 
     Public Property attachments As List(Of AccountNFTAttachment)
 
@@ -40,7 +40,7 @@
         online = Common.ConvertInteger(R("online"))
         repair = Common.ConvertInteger(R("repair"))
 
-        versionStamp = Common.ConvertInteger(R("versionStamp"))
+        versionStamp = Common.ConvertLong(R("versionStamp"))
 
         attachments = R.GetChildRows("attachments").Select(Function(x) New AccountNFTAttachment(x)).ToList
         status = eStatus.Existing

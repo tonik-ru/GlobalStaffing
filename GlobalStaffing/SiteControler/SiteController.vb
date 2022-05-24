@@ -933,7 +933,11 @@ Public Class SiteController
     Public Function getNFTLocations() As HttpResponseMessage
         Return restNFT.GetNFTLocations(Request)
     End Function
-
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTLocation(<FromBody> req As List(Of AccountNFTLocation)) As HttpResponseMessage
+        Return restNFT.SaveNFTLocations(Request, req)
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

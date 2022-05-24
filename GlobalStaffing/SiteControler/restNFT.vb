@@ -73,9 +73,37 @@ Public Class restNFT
         Dim output As New SaveNFTLocationsResult With {.errors = New List(Of DataItem), .locations = New List(Of AccountNFTLocation)}
         For Each L In req
             If L.status <> eStatus.Existing Then
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", L.id))
+                params.Add(New SqlParameter("@name", L.name))
+                params.Add(New SqlParameter("@contactName", L.name))
+                params.Add(New SqlParameter("@hostingSpaces", L.hostingSpaces))
+                params.Add(New SqlParameter("@phone", L.phone))
+                params.Add(New SqlParameter("@company", L.company))
+                params.Add(New SqlParameter("@address1", L.address1))
+                params.Add(New SqlParameter("@address2", L.address2))
+                params.Add(New SqlParameter("@city", L.city))
+                params.Add(New SqlParameter("@state", L.state))
+                params.Add(New SqlParameter("@zip", L.zip))
+                params.Add(New SqlParameter("@country", L.country))
+                params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@versionStamp", L.versionStamp))
 
+                Try
+                    Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftLocation", params.ToArray)
+                    L.versionStamp = DT.Rows(0)("versionStamp")
+                    L.id = DT.Rows(0)("id")
+
+                    output.locations.Add(L)
+                Catch ex As Exception
+                    output.errors.Add(New DataItem With {.ID = "critical", .Value = "Location cannot be saved. id:  " & L.id & vbCrLf & ex.Message})
+                End Try
             End If
         Next
+
+        If output.locations.Count > 0 Then
+            SessionBasket.NFTLocations(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
