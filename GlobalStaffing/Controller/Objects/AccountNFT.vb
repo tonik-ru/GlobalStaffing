@@ -67,10 +67,10 @@ Public Class AccountNFT
         Me.New(R, Owners(0)("fiatCode").ToString)
         Me.owners = Owners.Select(Function(x) New NFTOwner With {.customerID = x("customerID"), .ownershipPercent = x("ownership"), .customerName = x("Name"), .userName = x("user").ToString}).ToList
     End Sub
-    Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String, CustomerName As String)
+    Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String, CustomerName As String, MappingID As Integer, paymentAccountID As Integer)
         Me.New(R, FiatCode)
         owners = New List(Of NFTOwner)
-        owners.Add(New NFTOwner With {.ownershipPercent = Ownership, .customerName = CustomerName})
+        owners.Add(New NFTOwner With {.mappingID = MappingID, .ownershipPercent = Ownership, .customerName = CustomerName, .paymentAccountID = paymentAccountID})
     End Sub
 End Class
 

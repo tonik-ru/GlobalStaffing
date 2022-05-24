@@ -131,6 +131,20 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function SaveNFTPaymentAccount(Request As HttpRequestMessage, req As SaveNFTPaymentAccountInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        If req.mappingID <= 0 Then
+            Throw New gsException("Mapping ID is missing")
+        End If
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.mappingID))
+        params.Add(New SqlParameter("@preferredFeeAccountID", req.paymentAccountID))
+        DB.ExecuteDT(CN, "spSaveNFTmapping", params.ToArray)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -771,6 +785,8 @@ Public Class restNFT
                     colSellerWarrantyDate = i
                 Case "manufwarrantywate", "manufaturerwarrantydate"
                     colManufWarrantyDate = i
+                Case "id"
+                    Continue For
                 Case Else
                     output.errors.Add(New DataItem With {.ID = "critical", .Value = "Unexpected Column: " & req.Columns(i)})
             End Select
@@ -992,6 +1008,59 @@ Public Class restNFT
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function ExportNFTAssets(Request As HttpRequestMessage, req As ExportNFTAssetsInput) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, req.assetIDs, Nothing, GetNFTAssetInput.eLock.None)
+
+        Dim DT As New DataTable
+        DT.Columns.Add(New DataColumn("ID", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Serial Number", GetType(String)))
+        DT.Columns.Add(New DataColumn("Internal Name", GetType(String)))
+        DT.Columns.Add(New DataColumn("IP Address", GetType(String)))
+        DT.Columns.Add(New DataColumn("Address", GetType(String)))
+        DT.Columns.Add(New DataColumn("MAC Address", GetType(String)))
+        DT.Columns.Add(New DataColumn("PSU Serial Number", GetType(String)))
+        DT.Columns.Add(New DataColumn("Description", GetType(String)))
+        DT.Columns.Add(New DataColumn("Hosting Type", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Seller Warranty Date", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Manufaturer Warranty Date", GetType(Integer)))
+
+        For Each sourceR In DS.Tables("details").Rows
+            Dim R = DT.NewRow
+            R("id") = R("assetID")
+            R("Serial Number") = R("serialnumber").ToString
+            R("Address") = R("minerName").ToString
+            R("Internal Name") = R("internalName").ToString
+            R("IP Address") = R("ipAddress").ToString
+            R("MAC Address") = R("macAddress").ToString
+            R("PSU Serial Number") = R("psuSerialNumber").ToString
+            R("Hosting Type") = Common.ConvertInteger(R("hostingType"))
+            R("Seller Warranty Date") = Common.ConvertDate(R("sellerWarrantyDate"))
+            R("Manufaturer Warranty Date") = Common.ConvertDate(R("manufWarrantyDate"))
+
+            DT.Rows.Add(R)
+        Next
+
+        Dim output As String
+        Select Case req.responseType
+            Case RunReportInput.eResponseType.CSV
+                output = restReports.BuildDelimited(New List(Of DataRow())(DT.Select), ",")
+            Case RunReportInput.eResponseType.Pdf
+                output = restReports.BuildPDF(New List(Of DataRow())(DT.Select))
+            Case RunReportInput.eResponseType.RawData
+                output = restReports.ConvertDataset(New List(Of DataRow())(DT.Select))
+            Case RunReportInput.eResponseType.Tab
+                output = restReports.BuildDelimited(New List(Of DataRow())(DT.Select), vbTab)
+            Case RunReportInput.eResponseType.Excel
+                output = restReports.BuildExcel(New List(Of DataRow())(DT.Select), Nothing)
+        End Select
+
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 

@@ -941,6 +941,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTPaymentAccount(<FromBody> req As SaveNFTPaymentAccountInput) As HttpResponseMessage
+        Return restNFT.SaveNFTPaymentAccount(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getNFTStats(<FromBody> req As GetNFTStatsInput) As HttpResponseMessage
         Return restNFT.GetNFTStats(Request, req)
     End Function
@@ -971,6 +977,11 @@ Public Class SiteController
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveNFTAssetBulk(<FromBody> req As SaveNFTAssetBulkInput) As HttpResponseMessage
         Return restNFT.SaveNFTAssetBulk(Request, req)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function exportNFTAssets(<FromBody> req As ExportNFTAssetsInput) As HttpResponseMessage
+        Return restNFT.ExportNFTAssets(Request, req)
     End Function
 
 

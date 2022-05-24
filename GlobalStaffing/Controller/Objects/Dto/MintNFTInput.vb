@@ -16,11 +16,13 @@ Public Class AddNFTAssetsInput
 End Class
 
 Public Class NFTOwner
+    Public Property mappingID As Integer
     Public Property emailAddress As String
     Public Property customerID As Integer
     Public Property ownershipPercent As Integer
     Public Property customerName As String
     Public Property userName As String
+    Public Property paymentAccountID As Integer
 
     Public Class compareByName
         Implements IEqualityComparer(Of NFTOwner)

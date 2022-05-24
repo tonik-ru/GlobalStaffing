@@ -94,7 +94,7 @@ Public Class restReports
         Return res
     End Function
 
-    Private Shared Function BuildDelimited(breakdownList As List(Of DataRow()), delimiter As String) As String
+    Friend Shared Function BuildDelimited(breakdownList As List(Of DataRow()), delimiter As String) As String
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
             Return ""
         End If
@@ -135,7 +135,7 @@ Public Class restReports
         Return output.ToString
     End Function
 
-    Private Shared Function BuildPDF(breakdownList As List(Of DataRow())) As String
+    Friend Shared Function BuildPDF(breakdownList As List(Of DataRow())) As String
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
             Return ""
         End If
@@ -172,7 +172,7 @@ Public Class restReports
         Return Convert.ToBase64String(raw)
     End Function
 
-    Private Shared Function BuildExcel(breakdownList As List(Of DataRow()), DateColumn As DataColumn) As String
+    Friend Shared Function BuildExcel(breakdownList As List(Of DataRow()), DateColumn As DataColumn) As String
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
             Return ""
         End If
@@ -213,7 +213,7 @@ Public Class restReports
         Return Convert.ToBase64String(output)
     End Function
 
-    Private Shared Function ConvertDataset(breakdownList As List(Of DataRow())) As String
+    Friend Shared Function ConvertDataset(breakdownList As List(Of DataRow())) As String
         Dim output As New List(Of ExportSheet)
 
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
