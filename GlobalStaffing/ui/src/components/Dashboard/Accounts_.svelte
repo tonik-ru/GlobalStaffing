@@ -25,11 +25,11 @@
 		}
 
 		if (hasFilter) {
-			rememberFilter = true;
+			$AccountsInterface.objects.rememberFilter = true;
 			if (hasFilter.balanceFilter && hasFilter.balanceFilterAmount) {
 				autoHideZeroAccounts = false;
 			}
-			setAllFilters(hasFilter);
+			core.setAllFilters(hasFilter);
 		}
 
 		if (autoHideZeroAccounts) {
@@ -39,9 +39,6 @@
 		isMounted = true;
 	});
 
-	const withdrawAccount = (id) => {
-		location.replace('/Pay/Withdraw');
-	};
 	const transferFromAccount = (id) => {
 		window['prepareTransfer']('', id);
 	};
@@ -58,71 +55,49 @@
 	};
 
 	/* ---------- FILTERS ---------- */
-	let filtering = false;
 
-	const checkFiltering = () => {
-		// if (filterChecking || filterRegularAccount || filterRewards || filterBankAccounts || filterConnectors || filterDebitCards) {
-		// 	filtering = true;
-		// } else {
-		// 	filtering = false;
-		// }
+	// const checkFiltering = () => {
+	// 	if ($AccountsInterface.objects.rememberFilter) {
+	// 		core.saveFilters();
+	// 	}
+	// };
 
-		if (rememberFilter) {
-			saveFilters();
-		}
-	};
+	// let filterredAssets = [];
+	// let filteringAssets = false;
+	// const filterAsset = (asset) => {
+	// 	filteringAssets = false; // helps retrigger svelte html condition
+	// 	if (!filterredAssets.includes(asset)) {
+	// 		filterredAssets.push(asset);
+	// 	} else {
+	// 		const index = filterredAssets.indexOf(asset);
+	// 		if (index > -1) {
+	// 			filterredAssets.splice(index, 1);
+	// 		}
+	// 	}
+	// 	filterredAssets = filterredAssets;
+	// 	if (filterredAssets.length > 0) {
+	// 		filteringAssets = true;
+	// 	} else {
+	// 		filteringAssets = false;
+	// 	}
+	// 	checkFiltering();
+	// };
 
-	let filterredAssets = [];
-	let filteringAssets = false;
-	const filterAsset = (asset) => {
-		filteringAssets = false; // helps retrigger svelte html condition
-		if (!filterredAssets.includes(asset)) {
-			filterredAssets.push(asset);
-		} else {
-			const index = filterredAssets.indexOf(asset);
-			if (index > -1) {
-				filterredAssets.splice(index, 1);
-			}
-		}
-		filterredAssets = filterredAssets;
-		if (filterredAssets.length > 0) {
-			filteringAssets = true;
-		} else {
-			filteringAssets = false;
-		}
-		checkFiltering();
-	};
-
-	const clearAllFilters = () => {
-		filtering = false;
-		filterredAssets = [];
-		filteringAssets = false;
-		balanceFilter = false;
-		balanceFilterAmount = undefined;
-		if (balanceFilterRef) {
-			balanceFilterRef.value = '';
-		}
-	};
-
-	const setAllFilters = (existingFilters) => {
-		if (typeof existingFilters == 'object') {
-			filtering = existingFilters.filtering;
-			filterredAssets = existingFilters.filterredAssets;
-			filteringAssets = existingFilters.filteringAssets;
-			balanceFilter = existingFilters.balanceFilter;
-			balanceFilterMod = existingFilters.balanceFilterMod;
-			balanceFilterAmount = existingFilters.balanceFilterAmount;
-			if (balanceFilterRef) {
-				balanceFilterRef.value = balanceFilterAmount;
-			}
-		}
-	};
+	// const clearAllFilters = () => {
+	// 	// filterredAssets = [];
+	// 	// filteringAssets = false;
+	// 	balanceFilter = false;
+	// 	balanceFilterAmount = undefined;
+	// 	if (balanceFilterRef) {
+	// 		balanceFilterRef.value = '';
+	// 	}
+	// };
 
 	const setAutoHideZeroAccounts = () => {
-		balanceFilter = true;
-		balanceFilterAmount = 1;
+		$AccountsInterface.objects.balanceFilter.isActive = true;
+		$AccountsInterface.objects.balanceFilter.filterAmount = 1;
 		if (balanceFilterRef) {
-			balanceFilterRef.value = balanceFilterAmount;
+			balanceFilterRef.value = $AccountsInterface.objects.balanceFilter.filterAmount;
 		}
 	};
 
@@ -132,7 +107,7 @@
 	let balanceFilter = false;
 	let balanceFilterMod = '>';
 	let balanceFilterAmount = undefined;
-	let rememberFilter = false;
+	// let rememberFilter = false;
 
 	$: if (!dashSettings) {
 		accountSmallList = false;
@@ -193,32 +168,25 @@
 	const handleBalanceFilter = () => {
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
-			if (balanceFilterAmount) {
-				balanceFilter = true;
+			if ($AccountsInterface.objects.balanceFilter.filterAmount) {
+				$AccountsInterface.objects.balanceFilter.isActive = true;
 			} else {
-				balanceFilter = false;
+				$AccountsInterface.objects.balanceFilter.isActive = false;
 			}
-			saveFilters();
+			core.handleFilters();
 		}, 50);
 	};
 
-	const saveFilters = () => {
-		if (rememberFilter) {
-			core.saveFilters({
-				filtering,
-				filterredAssets,
-				filteringAssets,
-				balanceFilter,
-				balanceFilterMod,
-				balanceFilterAmount,
-			});
-		} else {
-			core.removeFilter();
-		}
-	};
-	$: if (balanceFilterMod && rememberFilter) saveFilters();
+	// const saveFilters = () => {
+	// 	if (rememberFilter) {
+	// 		core.saveFilters();
+	// 	} else {
+	// 		core.removeFilter();
+	// 	}
+	// };
+	$: if ($AccountsInterface.objects.balanceFilter.filterMod && $AccountsInterface.objects.rememberFilter) core.handleFilters();
 
-	$: anyFilter = filtering || $AccountsInterface.objects.filteringAssets || balanceFilter;
+	$: anyFilter = $AccountsInterface.objects.filteringAssets || $AccountsInterface.objects.balanceFilter.isActive;
 	/* ---------- END FILTERS ---------- */
 
 	const accountClick = (node, account) => {
@@ -236,8 +204,6 @@
 	const handleNewAccount = () => {
 		openWizard = true;
 	};
-
-	$: console.log($AccountsInterface.objects.filterredAssets);
 </script>
 
 {#if openWizard}
@@ -273,7 +239,7 @@
 					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0">
 						<span class="gs_cm_title d-flex align-items-center w100">
 							Filters
-							<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={clearAllFilters} />
+							<Button text="Clear All" size="xs" kind="white" className="ms-auto" onClick={() => core.clearFilters()} />
 						</span>
 
 						<Label text="Asset" className="px-3 mt-3" />
@@ -295,21 +261,21 @@
 									{ text: 'Show =', value: '=' },
 								]}
 								size="sm"
-								bind:selectedValue={balanceFilterMod} />
+								bind:selectedValue={$AccountsInterface.objects.balanceFilter.filterMod} />
 							<Input
 								size="sm"
 								autoFocus={$device.desktop}
 								className="w100"
 								format="currency"
 								placeholder="Amount..."
-								bind:valueUnmasked={balanceFilterAmount}
+								bind:valueUnmasked={$AccountsInterface.objects.balanceFilter.filterAmount}
 								bind:this={balanceFilterRef}
 								onInput={handleBalanceFilter} />
 						</div>
 
 						<!-- <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span> -->
 						<div class="d-flex w100 align-items-center justify-content-center p-2 bg-default mt-4">
-							<Checkbox text="Remember" className="AlignCenter" size="sm" on:checked={saveFilters} bind:checked={rememberFilter} />
+							<Checkbox text="Remember" className="AlignCenter" size="sm" on:checked={core.saveFilters} checked={true} />
 						</div>
 					</Context>
 					<Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? 'active' : ''}" icon="settings" iconSize="xxs" onClick={enableSortable} />
@@ -344,7 +310,8 @@
 			class:dashSettings
 			class:ns={dashSettings}>
 			{#each $accounts as a, i}
-				{#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!balanceFilter || (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) || (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) || (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) && a.balanceFiat != 0 && (!$AccountsInterface.objects.filteringAssets || (a.coins && a.coins.length == 1 ? $AccountsInterface.objects.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && $AccountsInterface.objects.filterredAssets.includes(ac.coinCode))))))}
+				<!-- {#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!$AccountsInterface.objects.balanceFilter.isActive || ($AccountsInterface.objects.balanceFilter.filterMod == '<' && a.balanceFiat < $AccountsInterface.objects.balanceFilter.filterAmount) || ($AccountsInterface.objects.balanceFilter.filterMod == '>' && a.balanceFiat > $AccountsInterface.objects.balanceFilter.filterAmount) || ($AccountsInterface.objects.balanceFilter.filterMod == '=' && a.balanceFiat == $AccountsInterface.objects.balanceFilter.filterAmount)) && a.balanceFiat != 0 && (!$AccountsInterface.objects.filteringAssets || (a.coins && a.coins.length == 1 ? $AccountsInterface.objects.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && $AccountsInterface.objects.filterredAssets.includes(ac.coinCode))))))} -->
+				{#if core.showAccount(a, $AccountsInterface, dashSettings)}
 					<div class="account_wrp">
 						<div
 							data-id={a.id}

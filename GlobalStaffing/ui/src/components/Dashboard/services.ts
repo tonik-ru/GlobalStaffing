@@ -25,6 +25,7 @@ const AccountsMethods = {
 		availableAssets: [],
 		filterredAssets: [],
 		filteringAssets: false,
+		rememberFilter: false,
 		balanceFilter: {
 			isActive: false,
 			filterMod: '>',
@@ -256,10 +257,11 @@ export class Accounts {
 		}
 	};
 
-	showAccount = (a, dashSettings) => {
+	showAccount = (a, storeInterface, dashSettings?) => {
 		// a = account
-		let _AccountsInterface = get(AccountsInterface);
-		// let dashSettings = true;
+		let _AccountsInterface = storeInterface || null;
+		if (!_AccountsInterface.objects) return false;
+
 		let balanceFilter = _AccountsInterface.objects.balanceFilter.isActive,
 			balanceFilterMod = _AccountsInterface.objects.balanceFilter.filterMod,
 			balanceFilterAmount = _AccountsInterface.objects.balanceFilter.filterAmount;
@@ -325,7 +327,17 @@ export class Accounts {
 			balanceFilterMod: _AccountsInterface.objects.balanceFilter.filterMod,
 			balanceFilterAmount: _AccountsInterface.objects.balanceFilter.filterAmount,
 		};
+
 		storage.set(filterKey, JSON.stringify(_filters));
+	};
+
+	handleFilters = () => {
+		let _AccountsInterface = get(AccountsInterface);
+		if (_AccountsInterface.objects.rememberFilter) {
+			this.saveFilters();
+		} else {
+			this.removeFilters();
+		}
 	};
 
 	setAllFilters = (existingFilters) => {
@@ -346,7 +358,20 @@ export class Accounts {
 		}
 	};
 
-	removeFilter = () => {
+	clearFilters = () => {
+		let _AccountsInterface = get(AccountsInterface);
+		_AccountsInterface.objects.filterredAssets = [];
+		_AccountsInterface.objects.filteringAssets = false;
+		_AccountsInterface.objects.balanceFilter.isActive = false;
+		_AccountsInterface.objects.balanceFilter.filterMod = '>';
+		_AccountsInterface.objects.balanceFilter.filterAmount = undefined;
+
+		updateStore.store = AccountsInterface;
+		updateStore.value = _AccountsInterface;
+		updateStore.update();
+	};
+
+	removeFilters = () => {
 		storage.remove(filterKey);
 	};
 
