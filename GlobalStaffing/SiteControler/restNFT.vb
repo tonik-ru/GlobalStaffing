@@ -1025,8 +1025,8 @@ Public Class restNFT
         DT.Columns.Add(New DataColumn("PSU Serial Number", GetType(String)))
         DT.Columns.Add(New DataColumn("Description", GetType(String)))
         DT.Columns.Add(New DataColumn("Hosting Type", GetType(Integer)))
-        DT.Columns.Add(New DataColumn("Seller Warranty Date", GetType(Integer)))
-        DT.Columns.Add(New DataColumn("Manufaturer Warranty Date", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Seller Warranty Date", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("Manufaturer Warranty Date", GetType(DateTime)))
 
         For Each sourceR In DS.Tables("details").Rows
             Dim R = DT.NewRow
