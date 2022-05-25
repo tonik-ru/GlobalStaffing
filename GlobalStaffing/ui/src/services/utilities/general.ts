@@ -314,6 +314,43 @@ export const generatePDFfromBlob = (blob, name?) => {
 	return fileURL;
 };
 
+export const generateCSVFile = (csvString) => {
+    var encodedUri = "data:text/csv;charset=utf-8," + encodeURI(csvString);
+    window.open(encodedUri, "_blank");
+}
+
+export const generateExcelFile = (csvString, fileName?) => {
+    let saveAs;
+    import('file-saver').then((component) => {
+        saveAs = component.default;
+
+        let blob = new Blob([base64toBlob(csvString, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')], {});
+        saveAs.saveAs(blob, `${fileName ? fileName : "BBA-generated-excel"}.xlsx`);
+    });
+    var encodedUri = "data:application/vnd.ms-excel;base64," + encodeURI(csvString);
+    window.open(encodedUri, "_blank");
+}
+
+function base64toBlob(base64Data, contentType) {
+    contentType = contentType || '';
+    let sliceSize = 1024;
+    let byteCharacters = atob(base64Data);
+    let bytesLength = byteCharacters.length;
+    let slicesCount = Math.ceil(bytesLength / sliceSize);
+    let byteArrays = new Array(slicesCount);
+    for (let sliceIndex = 0; sliceIndex < slicesCount; ++sliceIndex) {
+        let begin = sliceIndex * sliceSize;
+        let end = Math.min(begin + sliceSize, bytesLength);
+
+        let bytes = new Array(end - begin);
+        for (var offset = begin, i = 0; offset < end; ++i, ++offset) {
+            bytes[i] = byteCharacters[offset].charCodeAt(0);
+        }
+        byteArrays[sliceIndex] = new Uint8Array(bytes);
+    }
+    return new Blob(byteArrays, { type: contentType });
+}
+
 export class sortTable {
 	ref;
 

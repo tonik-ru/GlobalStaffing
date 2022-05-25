@@ -2,7 +2,7 @@ import { writable, get, derived } from 'svelte/store';
 import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation } from '../../../services/utilities/stores';
-import { removeItemFromArray, URLParams, generatePDFfromBlob } from '../../../services/utilities/general';
+import { removeItemFromArray, URLParams, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../../services/utilities/general';
 import Papa from 'papaparse'
 
 import { ModalCreate } from '../../modals/modalHandler';
@@ -708,6 +708,12 @@ export class Miners {
 
             if (type == 2) {
                 generatePDFfromBlob(res, "Assets");
+            } else if (type == 3) {
+                generateCSVFile(res);
+            } else if (type == 4) {
+                generateCSVFile(res);
+            } else if (type == 5) {
+                generateExcelFile(res, "Assets");
             }
         }
     }

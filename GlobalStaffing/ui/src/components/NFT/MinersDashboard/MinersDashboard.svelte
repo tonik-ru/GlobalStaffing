@@ -700,7 +700,7 @@
 							</span>
 						</div>
 						{#if history.notes}
-							<span class="fs85 lh-sm">{history.type === 6 ? 'Note: ' : ''}{history.notes}</span>
+							<span class="fs85 lh-sm">{history.type === 6 ? 'Note: ' : ''}{history.notes.replace('->', ' → ')}</span>
 						{/if}
 					</div>
 				{/each}
