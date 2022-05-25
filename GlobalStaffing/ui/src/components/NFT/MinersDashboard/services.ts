@@ -37,7 +37,8 @@ const MinersMethods = {
         },
         owner: {
             edit:false,
-            owner: undefined,
+            customerID: undefined,
+            nftID: undefined,
             listOfAllCustomers : [],
             affectedAssets : []
         }
@@ -721,7 +722,8 @@ export class Miners {
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
                 {object: "miners.owner.listOfAllCustomers", value: res},
-                {object: "miners.owner.owner", value: undefined},
+                {object: "miners.owner.customerID", value: undefined},
+                {object: "miners.owner.nftID", value: undefined},
                 {object: "miners.owner.edit", value: true},
             ];
             multiUpdateStore.update();
@@ -730,11 +732,22 @@ export class Miners {
 
     saveOwner = async () => {
         const _MinersInterface = get(MinersInterface);
-    
-        const response = await fetch.POSTJSON('saveNFTClient', {assetIDs: [..._MinersInterface.miners.owner.affectedAssets], customerID: _MinersInterface.miners.owner.owner});
+        let assetIDs = _MinersInterface.miners.owner.affectedAssets.map(i => i.id);
+        const response = await fetch.POSTJSON('saveNFTClient', {assetIDs: assetIDs, customerID: _MinersInterface.miners.owner.customerID, nftID: _MinersInterface.miners.owner.nftID});
         if (response.ok) { 
-            let res = await response.json();
-            console.log(res);
+            modal.modalType = 'success';
+            modal.modalTitle = 'Asset Moved to a New Owner';
+            modal.modalText = `Asset was moved to new customer ID: ${_MinersInterface.miners.owner.customerID}, NFT ID: ${_MinersInterface.miners.owner.nftID}`
+            modal.modalOpen = true;
+            modal.modalOnClose = () => {
+                multiUpdateStore.store = MinersInterface;
+                multiUpdateStore.set = [
+                    {object: "miners.owner.edit", value: false},
+                ];
+                multiUpdateStore.update();
+                this.loadAssets(true);
+            }
+            modal.create();
         }
     }
 }

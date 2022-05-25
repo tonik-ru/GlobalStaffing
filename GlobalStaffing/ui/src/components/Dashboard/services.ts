@@ -7,12 +7,17 @@ import Storage from '../../services/utilities/storage';
 import { accountInformation, accounts, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
 import { generatePDFfromBlob } from '../../services/utilities/general';
 import { ModalCreate } from '../modals/modalHandler';
+import { getSessionSettings   } from '../../main-shared'
 
 let data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
-const accInfo = get(accountInformation);
+let accInfo = get(accountInformation);
+if (accInfo == undefined) {
+    await getSessionSettings();
+    accInfo = get(accountInformation);
+}
 const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '_filters');
 
 console.log(accInfo);

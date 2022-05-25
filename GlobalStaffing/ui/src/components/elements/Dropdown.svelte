@@ -313,6 +313,12 @@
 								itemValueKey = 'value';
 							}
 							break;
+						case 'value2':
+							itemValue2Key = cRepl;
+							if (items.length > 0 && items[0][itemValue2Key] == undefined) {
+								itemValue2Key = 'value2';
+							}
+							break;
 					}
 				}
 			}

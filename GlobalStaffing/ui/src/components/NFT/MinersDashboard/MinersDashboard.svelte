@@ -791,8 +791,10 @@
 				required
 				placeholder="Select new owner"
 				items={$MinersInterface.miners.owner.listOfAllCustomers}
-				itemsConstructor="text:tag,value:id"
-				bind:selectedValue={$MinersInterface.miners.owner.owner} />
+				itemsConstructor="text:tag,value:parent,value2:id"
+				itemAddonSubText="tag2"
+				bind:selectedValue={$MinersInterface.miners.owner.customerID}
+				bind:selectedValue2={$MinersInterface.miners.owner.nftID} />
 		</div>
 	</Modal>
 {/if}

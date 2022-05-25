@@ -11,7 +11,6 @@ let firstLoad = true;
 
 const runApp = async () => {
 	await handleInit();
-
 	findIncluded.forEach(function (component) {
 		componentName = component.id.replace("bbaSvelte-", "");
 		let dict = {};
