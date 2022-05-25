@@ -10,6 +10,7 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
+	import { accounts } from '../../services/utilities/stores';
 	import { fly } from 'svelte/transition';
 	import { delegate } from 'tippy.js';
 
@@ -161,6 +162,9 @@
 						{#if data.typeAccount == 'debitcard'}
 							<Button text="Fund Card" size="md" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => window['prepareFundCard'](data.id)} />
 						{/if}
+					{/if}
+					{#if data.nftStore}
+						<Button text="Change Payments Account" size="md" className="btn-md-sm" kind="default round btn-w1" onClick={() => coreAccounts.modifyNFTPaymentsAccount()} />
 					{/if}
 				</div>
 			</div>
@@ -516,6 +520,28 @@
 				{ text: 0.1, value: 0.1 },
 				{ text: 1, value: 1 },
 			]} />
+	</ModalHandler>
+{/if}
+
+{#if $AccountsInterface.modals.modifyNFTPayments.open}
+	<ModalHandler
+		bind:open={$AccountsInterface.modals.modifyNFTPayments.open}
+		title="NFT Payments Account"
+		actionText="Confirm"
+		singleAction={false}
+		widget
+		width={450}
+		on:submit={() => coreAccounts.saveNFTPaymentsAccount()}>
+		<div class="d-flex flex-column gap-2 flex-wrap">
+			<Dropdown
+				label="Receiving Account"
+				forceDefault={[{ displayNameShort: 'Automatic', id: 0 }]}
+				required
+				placeholder="Select receiving account"
+				items={$accounts}
+				itemsConstructor="text:displayNameShort,value:id"
+				bind:selectedValue={$AccountsInterface.modals.modifyNFTPayments.selectedID} />
+		</div>
 	</ModalHandler>
 {/if}
 

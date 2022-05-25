@@ -12,6 +12,7 @@ import { getSessionSettings   } from '../../main-shared'
 let data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
+const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 let accInfo = get(accountInformation);
 if (accInfo == undefined) {
@@ -53,7 +54,12 @@ const AccountsMethods = {
 		NFTModal: {
 			modalOpen: false,
 			nftIndex: undefined,
-		},
+        },
+        modifyNFTPayments: {
+            open: false,
+            selectedID: 0,
+            owners : []
+        }
 	},
 };
 export const AccountsInterface = writable(clone(AccountsMethods));
@@ -416,54 +422,91 @@ export class Accounts {
 		//type  None = 0 Hourly = 1 Daily = 2
 		const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: nftID, type: type });
 		if (request.ok) {
-			let machineStats = await request.json();
+            let machineStats = await request.json();
 			return machineStats;
 		} else {
-			return undefined;
+            return undefined;
 		}
 	};
-
+    
 	expandMachines = async (nftIndex) => {
-		let _NFTs = get(NFTs);
+        let _NFTs = get(NFTs);
 		let nft = _NFTs[nftIndex];
-
+        
 		if (nft.expand) {
-			nft.expand = false;
+            nft.expand = false;
 		} else {
-			nft.expand = true;
+            nft.expand = true;
 		}
-
+        
 		updateStore.store = NFTs;
 		updateStore.value = _NFTs;
 		updateStore.update();
 	};
-
+    
 	currentMinWithdraw: number;
 	changeMinWithdraw = (nftIndex) => {
-		let _AccountsInterface = get(AccountsInterface);
+        let _AccountsInterface = get(AccountsInterface);
 		let _NFTs = get(NFTs);
 		_AccountsInterface.modals.NFTModal.modalOpen = true;
 		_AccountsInterface.modals.NFTModal.nftIndex = nftIndex;
-
+        
 		this.currentMinWithdraw = _NFTs[nftIndex].poolMinWithdrawAmount;
-
+        
 		updateStore.store = AccountsInterface;
 		updateStore.object = 'modals';
 		updateStore.value = _AccountsInterface.modals;
 		updateStore.update();
 	};
-
+    
 	modifyMinWithdrawal = async (nftID: string | number, amount: number, coinCode: string) => {
-		const request = await fetch.POSTJSON('saveNFTWithdrawAmount', { nftID, amount });
+        const request = await fetch.POSTJSON('saveNFTWithdrawAmount', { nftID, amount });
 		if (request.ok) {
-			this.currentMinWithdraw = amount;
+            this.currentMinWithdraw = amount;
 			modal.modalType = 'Success';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Payment Modified';
 			modal.modalText = `Auto withdrawal amount set to ${amount} ${coinCode}`;
 			modal.create();
 		}
-	};
+    };
+    
+    modifyNFTPaymentsAccount = () => {
+        let _NFTs = get(NFTs);
+        let selectedID = 0;
+        if (_NFTs && _NFTs[0] && _NFTs[0]["owners"] && _NFTs[0]["owners"].length && _NFTs[0]["owners"][0].paymentAccountID) {
+            selectedID = _NFTs[0]["owners"][0].paymentAccountID;
+        }
+        console.log(_NFTs);
+        
+        multiUpdateStore.store = AccountsInterface;
+        multiUpdateStore.set = [
+            { object: "modals.modifyNFTPayments.open", value: true },
+            { object: "modals.modifyNFTPayments.selectedID", value: selectedID },
+            { object: "modals.modifyNFTPayments.owners", value: _NFTs && _NFTs[0] && _NFTs[0]["owners"] && _NFTs[0]["owners"].length ? _NFTs[0]["owners"] : [] }
+            
+        ];
+        multiUpdateStore.update();
+    }
+    
+    saveNFTPaymentsAccount = async () => {
+        let _AccountsInterface = get(AccountsInterface);
+
+        const request = await fetch.POSTJSON('saveNFTPaymentAccount', { paymentAccountID: _AccountsInterface.modals.modifyNFTPayments.selectedID , mappingID: _AccountsInterface.modals.modifyNFTPayments.owners[0].mappingID});
+        if (request.ok) {
+            modal.modalType = 'success';
+            modal.modalTitle = 'Payment Destination Changed';
+            modal.modalOpen = true;
+            modal.modalOnClose = () => {
+                multiUpdateStore.store = AccountsInterface;
+                multiUpdateStore.set = [
+                    {object: "modals.modifyNFTPayments.open", value: false},
+                ];
+                multiUpdateStore.update();
+            }
+            modal.create();
+        }
+    }
 }
 
 export class Transactions {
