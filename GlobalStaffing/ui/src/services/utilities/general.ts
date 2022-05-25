@@ -181,12 +181,28 @@ export class URLParams {
 		this.params = new URLSearchParams(window.location.search);
 	};
 
-	set = (key, value) => {
+    set = (key, value) => {
+        if (Array.isArray(value) && value.length && typeof value[0] === "string" && value[0].indexOf(",") > -1) {
+            let fixArray0 = value[0].split(",");
+            value = value.splice(1);
+            value = [...fixArray0, ...value]
+        }
+        let existing: any = this.params.getAll(key);
+        if (Array.isArray(existing) && existing.length == 1) {
+            existing = existing[0].split(",");
+        }
+
+        // let valueArray = Array.isArray(value) && value.length ? value : [];
+
 		if (typeof value != 'object' && value) {
 			this.params.set(key, value);
-		} else if (Array.isArray(value) && value.length && value.toString() !== '') {
+        } else if (Array.isArray(value) && value.length && value.toString() !== '') {
+            value = [...new Set(value)];
+            
 			this.params.set(key, value.join(','));
-		}
+        } else if ((typeof value != 'object' && !value) || (Array.isArray(value) && !value.length)) {
+            this.delete(key);
+        }
 	};
 
 	append = (key, value) => {

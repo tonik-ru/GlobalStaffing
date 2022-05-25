@@ -94,40 +94,64 @@ export const NFTs = writable([]);
 export class Miners {
 
     setURL = async () => {
-    //     let _MinersInterface = get(MinersInterface);
+        let _MinersInterface = get(MinersInterface);
 
-    //     let _URLParams = new URLParams;
+        let _URLParams = new URLParams;
 
-    //     _URLParams.set("brands", _MinersInterface.search.apiParameters.brands);
-    //     _URLParams.set("models", _MinersInterface.search.apiParameters.models);
-    //     _URLParams.push();
+        _URLParams.set("brands", _MinersInterface.search.apiParameters.brands);
+        _URLParams.set("models", _MinersInterface.search.apiParameters.models);
+        _URLParams.set("locations", _MinersInterface.search.apiParameters.locations);
+        _URLParams.set("clients", _MinersInterface.search.apiParameters.clients);
+        _URLParams.set("activeStatus", _MinersInterface.search.apiParameters.activeStatus);
+        _URLParams.set("lockState", _MinersInterface.search.apiParameters.lockState);
+        _URLParams.set("tagIDs", _MinersInterface.search.apiParameters.tagIDs);
+        _URLParams.set("searchPhrase", _MinersInterface.search.apiParameters.searchPhrase);
+        _URLParams.set("searchType", _MinersInterface.search.apiParameters.searchType);
+        _URLParams.push();
     }
 
     getURL = async () => {
-        // let _MinersInterface = get(MinersInterface);
+        let _MinersInterface = get(MinersInterface);
 
-        // let _URLParams = new URLParams;
-        // let params = _URLParams.entries();
-        // for (let param of params) {
-        //     let filter = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
-        //     if (filter && typeof filter != "object") {
-        //         filter = Object.values(param)[0]
-        //     } else if (Array.isArray(filter)) {
-        //         filter = [Object.values(param)[0]]
+        let _URLParams = new URLParams;
+        let params = _URLParams.entries();
+        for (let param of params) {
+            let filters = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
+            let parameters = Array.isArray(param) ? param.length == 1 && param[0].indexOf(",") > -1 ? param[0].split(",") : param : typeof param === "object" ? param[Object.keys(param)[0]] : param;
+            if (typeof parameters === "string" && parameters.indexOf(",") > -1) parameters = parameters.split(",") // converts array's or objects value with commas into array
+            if (Array.isArray(filters)) {
+                if (filters.length) {
+                    filters.push(parameters);
+                } else {
+                    filters = Array.isArray(parameters) ? parameters : [parameters]
+                }
+            } else if ((typeof filters == "string" || typeof filters == "number") && typeof parameters === "string") {
+                filters = parameters
+            }
 
-        //     }
-        //     _MinersInterface.search.apiParameters[Object.keys(param)[0]] = filter;
-        // }
+            _MinersInterface.search.apiParameters[Object.keys(param)[0]] = filters;
+        }
 
-        // multiUpdateStore.store = MinersInterface;
-        // multiUpdateStore.set = [
-        //     {object: "search.apiParameters", value:_MinersInterface.search.apiParameters}
-        // ];
-        // multiUpdateStore.update();
+        multiUpdateStore.store = MinersInterface;
+        multiUpdateStore.set = [
+            {object: "search.apiParameters", value:_MinersInterface.search.apiParameters}
+        ];
+        multiUpdateStore.update();
     }
 
+    clearFilters = () => {
+        const _MinersMethods = clone(MinersMethods);
+        multiUpdateStore.store = MinersInterface;
+        multiUpdateStore.set = [
+            {object: "search.apiParameters", value:_MinersMethods.search.apiParameters}
+        ];
+        multiUpdateStore.update();
+        this.setURL();
+        this.loadAssets();
+    }
 
-	handleAPIResponse = async (detail) => {
+    handleAPIResponse = async (detail) => {
+        this.setURL();
 		await this.spreadAPIData(detail.detail);
 	};
 
@@ -178,7 +202,7 @@ export class Miners {
             let res = await response.json();
             await this.spreadAPIData(res);
 
-            this.setURL()
+            this.setURL();
 		}
 
 		await this.loadUserTags();

@@ -31,6 +31,7 @@
 	import { device, arraysEqual } from '../../services/utilities/general';
 	import { Search, SvgIcon } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
+	import clone from 'just-clone';
 
 	const dispatch = createEventDispatcher();
 	let randomN = Math.floor(Math.random() * 10000);
@@ -59,6 +60,7 @@
 	export let selectedValue2: string | number = undefined; // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
 	export let createSelectedValueArray = false;
 	export let selectedValueArray: Array<string | number> = undefined;
+	export let prevValueArray: Array<string | number> = undefined;
 	export let placeholder: string = '';
 	export let preselectItem: any = !placeholder ? 0 : false;
 
@@ -106,7 +108,7 @@
 
 	let error = false;
 	let pass = required != undefined ? !required : true;
-	let searchString = '';
+	// let searchString = '';
 	let dd = null; // dropdown ref for getting all text from dropdown
 
 	/* code specific for DropdownGroup parent wrapper */
@@ -219,11 +221,22 @@
 		selectedValue = selValue;
 	};
 
+	let iteration = 0;
 	$: {
 		if ((items.length == 0 && accounts.length > 0) || (items.length > 0 && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))) {
 			items = accounts;
 			itemTextKey = 'name';
 			itemValueKey = 'id';
+		}
+
+		// when binded array changes not selectedValue
+		if (createSelectedValueArray && currentValue === selectedValue) {
+			// only allows single item for now
+			if (selectedValueArray && selectedValueArray.length && selectedValue !== selectedValueArray[0]) {
+				selectedValue = selectedValueArray[0];
+			} else if (selectedValueArray && !selectedValueArray.length && prevValueArray && prevValueArray.length) {
+				selectedValue = undefined;
+			}
 		}
 
 		let process = true;
@@ -266,7 +279,6 @@
 			process = true;
 			ddReset = true;
 		}
-
 		if (process && ref) {
 			if (selectedValue !== undefined) {
 				currentValue = selectedValue;
@@ -317,9 +329,9 @@
 
 			processForceDefault();
 
-			if (!interacted && !process && prevItems.length && items.length && prevItems.length != items.length) {
-				debugger;
-			}
+			// if (!interacted && !process && prevItems.length && items.length && prevItems.length != items.length) {
+			// 	debugger;
+			// }
 			// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
 			if (preselectItem !== false && (selectedValue == undefined || selectedValue === '') && placeholder == '' && items.length > 0) {
 				selectedValue = preselectItem !== false && preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey];
@@ -446,12 +458,21 @@
 
 			if (createSelectedValueArray && selectedValue != undefined) {
 				if (typeof selectedValue == 'number' && selectedValue < 0) {
-					selectedValueArray = [];
+					selectedValueArray = []; // currently only data's values are allowed, not forceDefault or placeholder or "ANY"
 				} else {
 					selectedValueArray = [selectedValue];
 				}
+				prevValueArray = clone(selectedValueArray);
 			}
-			console.log('dd updated');
+
+			iteration += 1;
+			console.log('dd updated', iteration);
+			if (iteration > 1000) {
+				// prevent hidden infinite loop
+				selectedValue = -999;
+				selectedValueArray = [];
+				prevValueArray = [];
+			}
 			/* Save previous items to compare if different to reset selected value */
 			prevItems = items;
 			interacted = false;
@@ -620,7 +641,7 @@
 
 	function ddClickOpen(target) {
 		open = ref.contains(target) ? !open : false;
-		if (search) searchString = ''; // resetting search value
+		// if (search) searchString = ''; // resetting search value
 	}
 
 	let mountRun = true;

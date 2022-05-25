@@ -19,6 +19,7 @@
 		Search,
 		ColorSelector,
 		TextArea,
+		Link,
 	} from '../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import PageTitle from '../../PageTitle.svelte';
@@ -333,8 +334,12 @@
 			</div>
 		{/if}
 
-		<span class="fs80 t-6 align-self-center mb-1">Found: {$Assets.length}</span>
-		<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
+		<div class="d-flex flex-row">
+			<span class="fs80 t-6 align-self-center mb-1">Found: {$Assets.length}</span>
+			<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
+
+			<Link class="fs80 t-6 ms-auto" onClick={() => core.clearFilters()}>Clear Filters</Link>
+		</div>
 
 		<DataGrid
 			id="workersGrid"
