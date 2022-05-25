@@ -138,6 +138,9 @@ Public Class restAccounts
                     W.bbWallet = req.App.bbWalletAddress
                     W.Address = req.App.bankID
                     W.Coins.Add(New AccountCoin With {.coinCode = req.App.bankName, .network = req.App.network})
+                    If W.IsBB Then
+                        W.Coins(0).bbCoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).coinCode, W.Coins(0).network).bbCoinCode
+                    End If
                 ElseIf req.data.appID > 0 Then
                     Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & req.data.appID)
 
@@ -155,7 +158,7 @@ Public Class restAccounts
                     End If
                     If req.data.status = eStatus.NewAdded Then
                         Dim c = W.Coins.FirstOrDefault(Function(x) x.coinCode.ToUpper = rows(0)("bankName").ToString.ToUpper AndAlso x.network.ToUpper = rows(0)("network").ToString.ToUpper)
-                        If c Is Nothing Then
+                        If c IsNot Nothing Then
                             W.Coins.Add(New AccountCoin With {.bbCoinCode = rows(0)("bbCoinCode").ToString.ToUpper, .coinCode = rows(0)("bankName").ToString.ToUpper, .network = rows(0)("network").ToString.ToUpper})
                         End If
                     End If
@@ -442,12 +445,18 @@ Public Class restAccounts
 
             If createWallet Then
                 Dim newAccountName = app.name
+                Dim wallets As New Dictionary(Of String, WalletBasket)
                 For Each coinView In app.coins
                     Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(x)
                                                                           Return String.Compare(coinView.coinCode, x.Value.CoinCode, True) = 0 AndAlso
                                                                                 String.Compare(coinView.network, x.Value.Network, True) = 0
                                                                       End Function).Value
-                    Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+                    Dim newWallet As WalletBasket = Nothing
+                    If wallets.TryGetValue(coin.Network, newWallet) = False Then
+                        newWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+                        wallets.Add(coin.Network, newWallet)
+                    End If
+
                     app.id = -1
                     app.name = newAccountName & If(app.coins.Count > 1, $" {coin.CoinCode}", "")
                     app.bankID = newWallet.Address

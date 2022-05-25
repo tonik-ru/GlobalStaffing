@@ -41,26 +41,52 @@ Public Class NftFeeHandler
                 For Each rNFT As DataRow In rC.GetChildRows("nfts")
 
                     Dim tranR = rNFT.GetChildRows("trans")(0)
-                    Dim coinCode = tranR("toCoinCode")
-                    Dim network = tranR("network")
-                    Dim fromAddress = tranR("toWallet")
-                    Dim tID = tranR("id")
+                    Dim origCoinCode = tranR("toCoinCode").ToString
+                    Dim origNetwork = tranR("network").ToString
+                    Dim coinCode = If(rNFT("prefFromAccounID").ToString <> "", rNFT("prefFromCoinCode").ToString, tranR("toCoinCode").ToString)
+                    Dim network = If(rNFT("prefFromAccounID").ToString <> "", rNFT("prefFromNetwork").ToString, tranR("network").ToString)
+                    Dim fromAddress = If(rNFT("prefFromAccounID").ToString <> "", rNFT("prefFromWallet").ToString, tranR("toWallet").ToString)
+                    Dim fromAddressBB = If(rNFT("prefFromAccounID").ToString <> "", rNFT("prefFromWalletBB").ToString, tranR("toWallet").ToString)
+                    Dim tID = GlobalStaffing.Common.ConvertInteger(tranR("id"))
                     Dim createDate As DateTime = tranR("createDate")
 
                     Dim amountCoin As Decimal = rNFT("totalCoin")
                     Dim fiatCode As String = rNFT("fiatCode")
                     Dim customerID As Integer = rNFT("customerID")
 
-                    Dim coin = Coins.FindCoin(coinCode, network)
+                    Dim coin = Coins.FindCoin(origCoinCode, origNetwork)
                     Dim serviceTransactionID As Integer
                     Dim vendorTransactionID As Integer
 
                     Dim serviceFee As Decimal = Val(rNFT("serviceFee"))
                     If serviceFee > 0 AndAlso createDate > GlobalStaffing.Common.ConvertDate(rNFT("lastServiceBillDate")) AndAlso GlobalStaffing.Common.ConvertInteger(rNFT("extServiceFeeID")) = 0 Then
-                        Dim feeAmount As Decimal = Math.Round(amountCoin * serviceFee / 100, coin.Decimals)
-                        Dim feeAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coinCode, fiatCode, feeAmount).ConfigureAwait(False)
+                        Dim fromFeeAmount As Decimal
+                        Dim toFeeAmount As Decimal = Math.Round(amountCoin * serviceFee / 100, coin.Decimals)
+                        Dim feeAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(origCoinCode, fiatCode, toFeeAmount).ConfigureAwait(False)
 
-                        Profile = Await GetProfileAsync(customerID, "System Fee", coinCode, network, "Cochain OU", "", "", "", "", "", "EE").ConfigureAwait(False)
+                        If origCoinCode <> coinCode Then 'paying in different coin
+                            fromFeeAmount = Await CoinRates.GetAmountFromFiatAsync(coinCode, fiatCode, feeAmountFiat).ConfigureAwait(False)
+                            Dim C As CryptoCoin
+                            If fromAddressBB <> "" Then
+                                C = Coins.FindCoin(Coins.FindCoin(coinCode, network).bbCoinCode, "BB")
+                            Else
+                                C = Coins.FindCoin(coinCode, network)
+                            End If
+                            Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False))
+                            If avail < fromFeeAmount Then
+                                'not enough funds in the preferred wallet.  take funds from original source
+                                coinCode = tranR("toCoinCode").ToString
+                                network = tranR("network").ToString
+                                fromAddress = tranR("toWallet").ToString
+                                fromAddressBB = tranR("toWallet").ToString
+
+                                fromFeeAmount = toFeeAmount
+                            End If
+                        Else
+                            fromFeeAmount = toFeeAmount
+                        End If
+
+                        Profile = Await GetProfileAsync(customerID, "System Fee", rNFT("serviceCoinCode"), rNFT("serviceNetwork"), "Cochain OU", "", "", "", "", "", "EE").ConfigureAwait(False)
 
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", -1))
@@ -69,8 +95,8 @@ Public Class NftFeeHandler
                         pList.Add(New SqlParameter("@toWallet", rNFT("serviceWallet")))
                         pList.Add(New SqlParameter("@fromCoinCode", coinCode))
                         pList.Add(New SqlParameter("@toCoinCode", rNFT("serviceCoinCode")))
-                        pList.Add(New SqlParameter("@fromAmount", feeAmount))
-                        pList.Add(New SqlParameter("@toAmount", feeAmount))
+                        pList.Add(New SqlParameter("@fromAmount", fromFeeAmount))
+                        pList.Add(New SqlParameter("@toAmount", toFeeAmount))
                         pList.Add(New SqlParameter("@fromAmountFiat", feeAmountFiat))
                         pList.Add(New SqlParameter("@toAmountFiat", feeAmountFiat))
                         pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
@@ -83,7 +109,7 @@ Public Class NftFeeHandler
                         pList.Add(New SqlParameter("@notes", "service"))
                         pList.Add(New SqlParameter("@fromNetwork", network))
                         pList.Add(New SqlParameter("@network", rNFT("serviceNetwork")))
-                        pList.Add(New SqlParameter("@fromWalletBB", fromAddress))
+                        pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
                         If Not String.IsNullOrEmpty(rNFT("serviceWalletBB").ToString) Then
                             pList.Add(New SqlParameter("@toWalletBB", rNFT("serviceWalletBB")))
                         End If
@@ -110,7 +136,6 @@ Public Class NftFeeHandler
                             Dim feesDetails As List(Of NFTFeeDetail) = serializer.Deserialize(temp)
 
                             If feesDetails.Any(Function(x) x.valueF > 0 OrElse x.valueP > 0) Then
-                                Profile = Await GetProfileAsync(customerID, "Service Fee", coinCode, network, "Wattum Management Inc.", "200 S Biscayne Blvd", "20th Floor", "Miami", "FL", 33131, "US").ConfigureAwait(False)
 
                                 Dim previousDistribution = GlobalStaffing.Common.ConvertDate(rNFT("lastVendorBillDate"))
                                 previousDistribution = New DateTime(previousDistribution.Year, previousDistribution.Month, previousDistribution.Day)
@@ -276,18 +301,33 @@ Public Class NftFeeHandler
                                     Await f.PopulateAmount(amountCoin, coin, fiatCode).ConfigureAwait(False)
                                 Next
 
-                                Dim totalCoin As Decimal = fees.Sum(Function(x) x.totalCoin)
                                 Dim totalFiat As Decimal = fees.Sum(Function(x) x.totalFiat)
+                                Dim toTotalCoin As Decimal = fees.Sum(Function(x) x.totalCoin)
+                                Dim fromTotalCoin As Decimal
+                                If origCoinCode <> coinCode Then 'paying in different coin
+                                    fromTotalCoin = Await CoinRates.GetAmountFromFiatAsync(coinCode, fiatCode, totalFiat).ConfigureAwait(False)
 
-                                'If totalCoin = 0 AndAlso totalFiat > 0 Then
-                                '    totalCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync(fiatCode, coin.CoinCode, totalFiat).ConfigureAwait(False)
-                                'ElseIf totalCoin > 0 AndAlso totalFiat = 0 Then
-                                '    totalCoin = Math.Round(totalCoin, coin.Decimals)
-                                '    totalFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, fiatCode, totalCoin).ConfigureAwait(False)
-                                'ElseIf totalCoin > 0 AndAlso totalFiat > 0 Then
-                                '    totalFiat += Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, fiatCode, totalCoin).ConfigureAwait(False)
-                                '    totalCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync(fiatCode, coin.CoinCode, totalFiat).ConfigureAwait(False)
-                                'End If
+                                    Dim C As CryptoCoin
+                                    If fromAddressBB <> "" Then
+                                        C = Coins.FindCoin(Coins.FindCoin(coinCode, network).bbCoinCode, "BB")
+                                    Else
+                                        C = Coins.FindCoin(coinCode, network)
+                                    End If
+                                    Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False))
+                                    If avail < fromTotalCoin Then
+                                        'not enough funds in the preferred wallet.  take funds from original source
+                                        coinCode = tranR("toCoinCode").ToString
+                                        network = tranR("network").ToString
+                                        fromAddress = tranR("toWallet").ToString
+                                        fromAddressBB = tranR("toWallet").ToString
+
+                                        fromTotalCoin = toTotalCoin
+                                    End If
+                                Else
+                                    fromTotalCoin = toTotalCoin
+                                End If
+
+                                Profile = Await GetProfileAsync(customerID, "Service Fee", rNFT("vendorCoinCode"), rNFT("vendorNetwork"), "Wattum Management Inc.", "200 S Biscayne Blvd", "20th Floor", "Miami", "FL", 33131, "US").ConfigureAwait(False)
 
 
                                 pList.Clear()
@@ -297,8 +337,8 @@ Public Class NftFeeHandler
                                 pList.Add(New SqlParameter("@toWallet", rNFT("vendorWallet")))
                                 pList.Add(New SqlParameter("@fromCoinCode", coinCode))
                                 pList.Add(New SqlParameter("@toCoinCode", rNFT("vendorCoinCode")))
-                                pList.Add(New SqlParameter("@fromAmount", totalCoin))
-                                pList.Add(New SqlParameter("@toAmount", totalCoin))
+                                pList.Add(New SqlParameter("@fromAmount", fromTotalCoin))
+                                pList.Add(New SqlParameter("@toAmount", toTotalCoin))
                                 pList.Add(New SqlParameter("@fromAmountFiat", totalFiat))
                                 pList.Add(New SqlParameter("@toAmountFiat", totalFiat))
                                 pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
@@ -311,7 +351,7 @@ Public Class NftFeeHandler
                                 pList.Add(New SqlParameter("@notes", "hosting"))
                                 pList.Add(New SqlParameter("@fromNetwork", network))
                                 pList.Add(New SqlParameter("@network", rNFT("vendorNetwork")))
-                                pList.Add(New SqlParameter("@fromWalletBB", fromAddress))
+                                pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
                                 If Not String.IsNullOrEmpty(rNFT("vendorWalletBB").ToString) Then
                                     pList.Add(New SqlParameter("@toWalletBB", rNFT("vendorWalletBB")))
                                 End If
