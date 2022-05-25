@@ -664,35 +664,58 @@
 {/if}
 
 {#if $MinersInterface.miners.history.open && $MinersInterface.miners.history.data.length}
-	<Modal bind:open={$MinersInterface.miners.history.open} title="Asset History" kind="crystal" message width={800}>
-		<div class="d-flex flex-column gap-2 flex-wrap">
-			{#each $MinersInterface.miners.history.data as history, i}
-				<div class="d-flex flex-column gap-1 flex-wrap mb-2">
-					<div class="d-flex flex-row gap-2 lh-1">
-						<span class="fs90 text-muted">{FormatString.Date(history.createDate)} by {history.createBy} -</span>
-						<span class="fs90">
-							{#if history.type === 0}
-								Unknown operation
-							{:else if history.type === 1}
-								Worker unlocked
-							{:else if history.type === 2}
-								Worker locked
-							{:else if history.type === 3}
-								Tags removed
-							{:else if history.type === 4}
-								Tags changed
-							{:else if history.type === 5}
-								Asset changed
-							{:else if history.type === 6}
-								Custom note
-							{/if}
-						</span>
+	<Modal bind:open={$MinersInterface.miners.history.open} title="Asset History" kind="crystal" message width={1000}>
+		<div class="d-flex flex-row gap-1">
+			<div class="d-flex flex-column gap-2 flex-wrap flex-1">
+				{#each $MinersInterface.miners.history.data as history, i}
+					<div class="d-flex flex-column gap-1 flex-wrap mb-2">
+						<div class="d-flex flex-row gap-2 lh-1">
+							<span class="fs90 text-muted">{FormatString.Date(history.createDate)} by {history.createBy} -</span>
+							<span class="fs90">
+								{#if history.type === 0}
+									Unknown operation
+								{:else if history.type === 1}
+									Worker unlocked
+								{:else if history.type === 2}
+									Worker locked
+								{:else if history.type === 3}
+									Tags removed
+								{:else if history.type === 4}
+									Tags changed
+								{:else if history.type === 5}
+									Asset changed
+								{:else if history.type === 6}
+									Custom note
+								{/if}
+							</span>
+						</div>
+						{#if history.note}
+							<span class="fs90 lh-sm">Note: {history.note}</span>
+						{/if}
 					</div>
-					{#if history.note}
-						<span class="fs90 lh-sm">Note: {history.note}</span>
-					{/if}
+				{/each}
+			</div>
+
+			{#if $MinersInterface.miners.history.tasks && $MinersInterface.miners.history.tasks.length}
+				<div class="bg-default ms-auto b-r p-3 minW30 maxW30 align-self-start">
+					<Label text="Asana Tasks" />
+					<div class="d-flex flex-column gap-2">
+						{#each $MinersInterface.miners.history.tasks as task}
+							<div class="w100">
+								<span class="fs70 dt w100 text-muted">
+									{#if task.closeDate && !task.closeDate.startsWith('000')}
+										<SvgIcon icon="check-circle-green" className="me-1" size={12} data-tip={`Task closed on ${FormatString.Date(task.closeDate)}`} />
+									{/if}
+									{FormatString.Date(task.createDate)} by {task.createBy}</span>
+								<div class="d-flex flex-row gap-1">
+									<span class="fs90 flex-1">{task.title}</span>
+									<Button icon="network" size="xs" kind="default" iconSize={12} />
+								</div>
+							</div>
+						{/each}
+					</div>
 				</div>
-			{/each}
+			{/if}
 		</div>
 	</Modal>
 {/if}

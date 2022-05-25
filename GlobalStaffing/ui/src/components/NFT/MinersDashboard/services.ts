@@ -33,7 +33,8 @@ const MinersMethods = {
 		history: {
 			open: false,
 			data: [],
-		},
+            tasks: []
+        },
 	},
 	search: {
 		userTags: [],
@@ -541,6 +542,7 @@ export class Miners {
             multiUpdateStore.set = [
                 { object: 'miners.history.open', value: true },
                 { object: 'miners.history.data', value: res.history },
+                { object: 'miners.history.tasks', value: res.tasks },
             ];
             multiUpdateStore.update();
         }
