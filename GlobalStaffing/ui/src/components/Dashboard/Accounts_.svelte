@@ -56,43 +56,6 @@
 
 	/* ---------- FILTERS ---------- */
 
-	// const checkFiltering = () => {
-	// 	if ($AccountsInterface.objects.rememberFilter) {
-	// 		core.saveFilters();
-	// 	}
-	// };
-
-	// let filterredAssets = [];
-	// let filteringAssets = false;
-	// const filterAsset = (asset) => {
-	// 	filteringAssets = false; // helps retrigger svelte html condition
-	// 	if (!filterredAssets.includes(asset)) {
-	// 		filterredAssets.push(asset);
-	// 	} else {
-	// 		const index = filterredAssets.indexOf(asset);
-	// 		if (index > -1) {
-	// 			filterredAssets.splice(index, 1);
-	// 		}
-	// 	}
-	// 	filterredAssets = filterredAssets;
-	// 	if (filterredAssets.length > 0) {
-	// 		filteringAssets = true;
-	// 	} else {
-	// 		filteringAssets = false;
-	// 	}
-	// 	checkFiltering();
-	// };
-
-	// const clearAllFilters = () => {
-	// 	// filterredAssets = [];
-	// 	// filteringAssets = false;
-	// 	balanceFilter = false;
-	// 	balanceFilterAmount = undefined;
-	// 	if (balanceFilterRef) {
-	// 		balanceFilterRef.value = '';
-	// 	}
-	// };
-
 	const setAutoHideZeroAccounts = () => {
 		$AccountsInterface.objects.balanceFilter.isActive = true;
 		$AccountsInterface.objects.balanceFilter.filterAmount = 1;
@@ -104,10 +67,6 @@
 	let dashSettings = false;
 	let accountSmallList = false;
 	let balanceFilterRef;
-	let balanceFilter = false;
-	let balanceFilterMod = '>';
-	let balanceFilterAmount = undefined;
-	// let rememberFilter = false;
 
 	$: if (!dashSettings) {
 		accountSmallList = false;
@@ -177,13 +136,6 @@
 		}, 50);
 	};
 
-	// const saveFilters = () => {
-	// 	if (rememberFilter) {
-	// 		core.saveFilters();
-	// 	} else {
-	// 		core.removeFilter();
-	// 	}
-	// };
 	$: if ($AccountsInterface.objects.balanceFilter.filterMod && $AccountsInterface.objects.rememberFilter) core.handleFilters();
 
 	$: anyFilter = $AccountsInterface.objects.filteringAssets || $AccountsInterface.objects.balanceFilter.isActive;
