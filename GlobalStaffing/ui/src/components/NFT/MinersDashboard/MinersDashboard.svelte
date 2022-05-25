@@ -695,8 +695,8 @@
 								{/if}
 							</span>
 						</div>
-						{#if history.note}
-							<span class="fs90 lh-sm">Note: {history.note}</span>
+						{#if history.notes}
+							<span class="fs90 lh-sm">Note: {history.notes}</span>
 						{/if}
 					</div>
 				{/each}
@@ -715,7 +715,7 @@
 									{FormatString.Date(task.createDate)} by {task.createBy}</span>
 								<div class="d-flex flex-row gap-1">
 									<span class="fs90 flex-1">{task.title}</span>
-									<Button icon="network" size="xs" kind="default" iconSize={12} />
+									<Button icon="network" size="xs" kind="default" onClick={() => window.open(task.url, '_blank')} iconSize={12} />
 								</div>
 							</div>
 						{/each}
