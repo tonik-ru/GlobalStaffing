@@ -943,7 +943,7 @@ Public Class SessionBasket
                 End Try
             End If
 
-            output = Dt.Select.Select(Function(x) New AccountNFTAssetTag With {.id = x("nftID"), .tag = x("user").ToString, .tag2 = x("name").ToString, .parent = x("id").ToString})
+            output = Dt.Select.Select(Function(x) New AccountNFTAssetTag With {.id = x("nftID"), .tag = x("user").ToString, .tag2 = x("name").ToString, .parent = x("id").ToString}).ToList
             Web.HttpContext.Current.Items("_GetNFTClients") = output
             Return output
         End Get
