@@ -1030,16 +1030,16 @@ Public Class restNFT
 
         For Each sourceR In DS.Tables("details").Rows
             Dim R = DT.NewRow
-            R("id") = R("assetID")
-            R("Serial Number") = R("serialnumber").ToString
-            R("Address") = R("minerName").ToString
-            R("Internal Name") = R("internalName").ToString
-            R("IP Address") = R("ipAddress").ToString
-            R("MAC Address") = R("macAddress").ToString
-            R("PSU Serial Number") = R("psuSerialNumber").ToString
-            R("Hosting Type") = Common.ConvertInteger(R("hostingType"))
-            R("Seller Warranty Date") = Common.ConvertDate(R("sellerWarrantyDate"))
-            R("Manufaturer Warranty Date") = Common.ConvertDate(R("manufWarrantyDate"))
+            R("id") = sourceR("assetID")
+            R("Serial Number") = sourceR("serialnumber").ToString
+            R("Address") = sourceR("minerName").ToString
+            R("Internal Name") = sourceR("internalName").ToString
+            R("IP Address") = sourceR("ipAddress").ToString
+            R("MAC Address") = sourceR("macAddress").ToString
+            R("PSU Serial Number") = sourceR("psuSerialNumber").ToString
+            R("Hosting Type") = Common.ConvertInteger(sourceR("hostingType"))
+            R("Seller Warranty Date") = Common.ConvertDate(sourceR("sellerWarrantyDate"))
+            R("Manufaturer Warranty Date") = Common.ConvertDate(sourceR("manufWarrantyDate"))
 
             DT.Rows.Add(R)
         Next
