@@ -717,7 +717,7 @@ Public Class SessionBasket
             End If
 
             Dim rowC = DS.Tables("customer").Rows(0)
-            Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, rowC("ownership"), CurrentVisitor.ActiveCustomer.fiatCode, "", rowC("id"), Common.ConvertInteger(rowC("preferredFeeAccountID")))).ToList
+            Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, rowC("ownership"), CurrentVisitor.ActiveCustomer.fiatCode, "", rowC("customerid"), Common.ConvertInteger(rowC("preferredFeeAccountID")))).ToList
         End Get
         Set(value As List(Of AccountNFT))
             If value Is Nothing Then
@@ -939,7 +939,7 @@ Public Class SessionBasket
                 Catch ex As Soss.Client.ObjectExistsException
                     Dt = CType(PollForCachedObj(key), DataTable)
                 Catch ex As Exception
-                    Throw New Exception("Error getting NFT tags", ex)
+                    Throw New Exception("Error getting NFT GetNFTClients", ex)
                 End Try
             End If
 
