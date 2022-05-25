@@ -35,6 +35,12 @@ const MinersMethods = {
 			data: [],
             tasks: []
         },
+        owner: {
+            edit:false,
+            owner: undefined,
+            listOfAllCustomers : [],
+            affectedAssets : []
+        }
 	},
 	search: {
 		userTags: [],
@@ -214,14 +220,15 @@ export class Miners {
 
     editMiner = async (miner) => {
         await this.considerLocking(miner);
-
 		let minerEdit = {
 			edit: true,
             data: miner,
             bulk: false
 		};
 		multiUpdateStore.store = MinersInterface;
-		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
+        multiUpdateStore.set = [
+            { object: 'miners.edit', value: minerEdit }
+        ];
 		multiUpdateStore.update();
     };
     
@@ -686,5 +693,48 @@ export class Miners {
 
         // saveMiner
 
+    }
+
+    exportAssets = async (type) => {
+        const _MinersInterface = get(MinersInterface);
+        let selectedAssets = _MinersInterface.ui.checkedRows.filter(a => a.checked === true);
+        let selectedAssetsIDs = Array.from(selectedAssets, i => i.id);
+
+        const response = await fetch.POSTJSON('ExportNFTAssets', {assetIDs: [...selectedAssetsIDs] ,responseType: type});
+        if (response.ok) { 
+            let res = await response.json();
+            console.log(res);
+        }
+    }
+
+    changeOwner = async (asset?) => {
+        const _MinersInterface = get(MinersInterface);
+        const response = await fetch.POSTJSON('getNFTClients', {});
+        if (asset) {
+            _MinersInterface.miners.owner.affectedAssets = [asset]
+        } else {
+            let selectedAssets = _MinersInterface.ui.checkedRows.filter(a => a.checked === true);
+            _MinersInterface.miners.owner.affectedAssets = selectedAssets;
+        }
+        if (response.ok) {
+            let res = await response.json();
+            multiUpdateStore.store = MinersInterface;
+            multiUpdateStore.set = [
+                {object: "miners.owner.listOfAllCustomers", value: res},
+                {object: "miners.owner.owner", value: undefined},
+                {object: "miners.owner.edit", value: true},
+            ];
+            multiUpdateStore.update();
+        }
+    }
+
+    saveOwner = async () => {
+        const _MinersInterface = get(MinersInterface);
+    
+        const response = await fetch.POSTJSON('saveNFTClient', {assetIDs: [..._MinersInterface.miners.owner.affectedAssets], customerID: _MinersInterface.miners.owner.owner});
+        if (response.ok) { 
+            let res = await response.json();
+            console.log(res);
+        }
     }
 }

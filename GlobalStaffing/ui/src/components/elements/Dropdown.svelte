@@ -279,7 +279,7 @@
 			process = true;
 			ddReset = true;
 		}
-		if (process && ref) {
+		if (process && ref && iteration < 1000) {
 			if (selectedValue !== undefined) {
 				currentValue = selectedValue;
 			}
@@ -466,10 +466,11 @@
 			}
 
 			iteration += 1;
-			console.log('dd updated', iteration);
+			console.log('dd updated', iteration, selectedValue);
+			// prevent hidden infinite loop
 			if (iteration > 1000) {
-				// prevent hidden infinite loop
 				selectedValue = -999;
+				currentValue = -999;
 				selectedValueArray = [];
 				prevValueArray = [];
 			}

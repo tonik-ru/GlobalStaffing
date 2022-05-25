@@ -45,6 +45,8 @@
 	let tippyIntance = [];
 	let menus = undefined;
 	let mounted = false;
+	let exportAssetsModal = false;
+	let exportAssetstType = 3;
 
 	$: checkedRows = $MinersInterface.ui.checkedRows.filter((i) => i.checked);
 	$: checkedRowsCount = checkedRows.length;
@@ -148,7 +150,7 @@
 <PageTitle title="Mining Workers">
 	<svelte:fragment slot="button">
 		{#if checkedRowsCount > 0}
-			<Button text="Download" size="lg" className="btn-glow btn-w2" disabled />
+			<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
 		{/if}
 		<label id="" for="w_csvFile">
 			<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
@@ -176,17 +178,20 @@
 				on:apiReponse={(detail) => core.handleAPIResponse(detail)} />
 
 			<div class="d-flex ms-auto gap-1">
-				{#if checkedRowsCount && menus['NFT Assets Edit']}
+				{#if checkedRowsCount}
 					<div class="d-flex me-3 gap-1">
-						<Button
-							icon={checkedRows.length && checkedRows[0].lock.LockBy ? 'unlock-alt' : 'lock'}
-							size="md"
-							data-tip={checkedRows.length && checkedRows[0].lock.LockBy ? 'Unlock' : 'Lock'}
-							kind="default"
-							className={checkedRows.length && checkedRows[0].lock.LockBy ? 'text-success' : 'text-danger'}
-							onClick={() => core.lockAssetBulk()} />
-						<Button icon="edit-full" size="md" kind="default" data-tip="Edit" onClick={() => core.editMinerBulk()} />
-						<Button icon="tag" size="md" kind="default" data-tip="Assign/Unassign Tags" onClick={() => core.editMinerTagsBulk()} />
+						{#if menus['NFT Assets Edit']}
+							<Button
+								icon={checkedRows.length && checkedRows[0].lock.LockBy ? 'unlock-alt' : 'lock'}
+								size="md"
+								data-tip={checkedRows.length && checkedRows[0].lock.LockBy ? 'Unlock' : 'Lock'}
+								kind="default"
+								className={checkedRows.length && checkedRows[0].lock.LockBy ? 'text-success' : 'text-danger'}
+								onClick={() => core.lockAssetBulk()} />
+							<Button icon="edit-full" size="md" kind="default" data-tip="Edit" onClick={() => core.editMinerBulk()} />
+							<Button icon="tag" size="md" kind="default" data-tip="Assign/Unassign Tags" onClick={() => core.editMinerTagsBulk()} />
+							<Button icon="payees" size="md" kind="default" data-tip="Change Owner" onClick={() => core.changeOwner()} />
+						{/if}
 						<Button icon="asana" size="md" kind="default" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
 					</div>
 				{/if}
@@ -466,6 +471,7 @@
 												onClick={() => core.lockAsset(item)} />
 											<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
 											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
+											<Button icon="payees" size="sm" kind="default" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
 										{/if}
 										<Button icon="asana" size="sm" kind="default" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
 										<Button icon="log" className="ms-4" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
@@ -756,6 +762,37 @@
 					{/if}
 				{/if}
 			{/each}
+		</div>
+	</Modal>
+{/if}
+
+{#if exportAssetsModal}
+	<Modal bind:open={exportAssetsModal} title="Assets Export" kind="crystal" actionText="Download" width={400} on:submit={() => core.exportAssets(exportAssetstType)}>
+		<div class="d-flex flex-column gap-2 flex-wrap">
+			<Dropdown
+				label="Export format"
+				required
+				items={[
+					{ text: 'PDF', value: 2 },
+					{ text: 'CSV', value: 3 },
+					{ text: 'TAB', value: 4 },
+					{ text: 'Excel', value: 5 },
+				]}
+				bind:selectedValue={exportAssetstType} />
+		</div>
+	</Modal>
+{/if}
+
+{#if $MinersInterface.miners.owner.edit}
+	<Modal bind:open={$MinersInterface.miners.owner.edit} title="Change Owner" kind="crystal" actionText="Change" width={400} validate on:submit={() => core.saveOwner()}>
+		<div class="d-flex flex-column gap-2 flex-wrap">
+			<Dropdown
+				label="New Owner"
+				required
+				placeholder="Select new owner"
+				items={$MinersInterface.miners.owner.listOfAllCustomers}
+				itemsConstructor="text:tag,value:id"
+				bind:selectedValue={$MinersInterface.miners.owner.owner} />
 		</div>
 	</Modal>
 {/if}
