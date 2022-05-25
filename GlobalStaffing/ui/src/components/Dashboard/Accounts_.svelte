@@ -227,7 +227,7 @@
 
 						<!-- <span class="gs_cm_item" on:click={()=> {hideEmpty = !hideEmpty; checkFiltering()}} class:active={hideEmpty} >Hide Empty Accounts</span> -->
 						<div class="d-flex w100 align-items-center justify-content-center p-2 bg-default mt-4">
-							<Checkbox text="Remember" className="AlignCenter" size="sm" on:checked={core.saveFilters} checked={true} />
+							<Checkbox text="Remember" className="AlignCenter" size="sm" on:checked={() => core.handleFilters()} bind:checked={$AccountsInterface.objects.rememberFilter} />
 						</div>
 					</Context>
 					<Button kind="white-default" className="p0 br-100 btl0 bbl0 dash_setBtn {dashSettings ? 'active' : ''}" icon="settings" iconSize="xxs" onClick={enableSortable} />

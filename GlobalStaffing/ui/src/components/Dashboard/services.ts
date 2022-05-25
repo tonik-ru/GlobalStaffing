@@ -13,7 +13,9 @@ const storage = new Storage();
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
 const accInfo = get(accountInformation);
-const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '');
+const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '_filters');
+
+console.log(accInfo);
 
 const AccountsMethods = {
 	objects: {
