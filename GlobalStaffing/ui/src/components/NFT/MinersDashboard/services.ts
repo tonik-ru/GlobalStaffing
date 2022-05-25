@@ -141,6 +141,9 @@ export class Miners {
 
     clearFilters = () => {
         const _MinersMethods = clone(MinersMethods);
+        const _MinersInterface = get(MinersInterface);
+        _MinersMethods.search.apiParameters.searchID = _MinersInterface.search.apiParameters.searchID;
+        
         multiUpdateStore.store = MinersInterface;
         multiUpdateStore.set = [
             {object: "search.apiParameters", value:_MinersMethods.search.apiParameters}
