@@ -1044,18 +1044,20 @@ Public Class restNFT
             DT.Rows.Add(R)
         Next
 
-        Dim output As String
+        Dim breakdown As New List(Of DataRow())
+        breakdown.Add(DT.Select.ToArray)
+        Dim output As String = ""
         Select Case req.responseType
             Case RunReportInput.eResponseType.CSV
-                output = restReports.BuildDelimited(New List(Of DataRow())(DT.Select.ToList), ",")
+                output = restReports.BuildDelimited(breakdown, ",")
             Case RunReportInput.eResponseType.Pdf
-                output = restReports.BuildPDF(New List(Of DataRow())(DT.Select.ToList))
+                output = restReports.BuildPDF(breakdown)
             Case RunReportInput.eResponseType.RawData
-                output = restReports.ConvertDataset(New List(Of DataRow())(DT.Select.ToList))
+                output = restReports.ConvertDataset(breakdown)
             Case RunReportInput.eResponseType.Tab
-                output = restReports.BuildDelimited(New List(Of DataRow())(DT.Select.ToList), vbTab)
+                output = restReports.BuildDelimited(breakdown, vbTab)
             Case RunReportInput.eResponseType.Excel
-                output = restReports.BuildExcel(New List(Of DataRow())(DT.Select.ToList), Nothing)
+                output = restReports.BuildExcel(breakdown, Nothing)
         End Select
 
 
