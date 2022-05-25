@@ -692,11 +692,15 @@
 									Asset changed
 								{:else if history.type === 6}
 									Custom note
+								{:else if history.type === 7}
+									Owner changed
+								{:else if history.type === 8}
+									Physical move
 								{/if}
 							</span>
 						</div>
 						{#if history.notes}
-							<span class="fs90 lh-sm">Note: {history.notes}</span>
+							<span class="fs85 lh-sm">{history.type === 6 ? 'Note: ' : ''}{history.notes}</span>
 						{/if}
 					</div>
 				{/each}
@@ -715,7 +719,7 @@
 									{FormatString.Date(task.createDate)} by {task.createBy}</span>
 								<div class="d-flex flex-row gap-1">
 									<span class="fs90 flex-1">{task.title}</span>
-									<Button icon="network" size="xs" kind="default" onClick={() => window.open(task.url, '_blank')} iconSize={12} />
+									<Button icon="network" size="sm" kind="default" className="align-self-center" onClick={() => window.open(task.url, '_blank')} iconSize={14} />
 								</div>
 							</div>
 						{/each}
