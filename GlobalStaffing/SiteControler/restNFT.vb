@@ -1047,15 +1047,15 @@ Public Class restNFT
         Dim output As String
         Select Case req.responseType
             Case RunReportInput.eResponseType.CSV
-                output = restReports.BuildDelimited(New List(Of DataRow())(DT.Select), ",")
+                output = restReports.BuildDelimited(New List(Of DataRow())(DT.Select.ToList), ",")
             Case RunReportInput.eResponseType.Pdf
-                output = restReports.BuildPDF(New List(Of DataRow())(DT.Select))
+                output = restReports.BuildPDF(New List(Of DataRow())(DT.Select.ToList))
             Case RunReportInput.eResponseType.RawData
-                output = restReports.ConvertDataset(New List(Of DataRow())(DT.Select))
+                output = restReports.ConvertDataset(New List(Of DataRow())(DT.Select.ToList))
             Case RunReportInput.eResponseType.Tab
-                output = restReports.BuildDelimited(New List(Of DataRow())(DT.Select), vbTab)
+                output = restReports.BuildDelimited(New List(Of DataRow())(DT.Select.ToList), vbTab)
             Case RunReportInput.eResponseType.Excel
-                output = restReports.BuildExcel(New List(Of DataRow())(DT.Select), Nothing)
+                output = restReports.BuildExcel(New List(Of DataRow())(DT.Select.ToList), Nothing)
         End Select
 
 
