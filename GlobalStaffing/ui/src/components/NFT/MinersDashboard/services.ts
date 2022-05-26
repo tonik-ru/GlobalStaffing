@@ -142,7 +142,7 @@ export class Miners {
 
         multiUpdateStore.store = MinersInterface;
         multiUpdateStore.set = [
-            {object: "search.apiParameters", value:_MinersInterface.search.apiParameters}
+            { object: "search.apiParameters", value: _MinersInterface.search.apiParameters }
         ];
         multiUpdateStore.update();
     }
@@ -154,7 +154,7 @@ export class Miners {
         
         multiUpdateStore.store = MinersInterface;
         multiUpdateStore.set = [
-            {object: "search.apiParameters", value:_MinersMethods.search.apiParameters}
+            { object: "search.apiParameters", value: _MinersMethods.search.apiParameters }
         ];
         multiUpdateStore.update();
         this.setURL();
@@ -163,21 +163,22 @@ export class Miners {
 
     handleAPIResponse = async (detail) => {
         this.setURL();
-		await this.spreadAPIData(detail.detail);
-	};
+        await this.spreadAPIData(detail.detail);
+    };
 
-	spreadAPIData = async (response) => {
-		if (!response) return;
+    spreadAPIData = async (response) => {
+        if (!response) return;
         
         Assets.update((value) => (value = response.assets));
         
         let _MinersInterface = get(MinersInterface);
-        let previousCheckedRows = clone(_MinersInterface.ui.checkedRows);
-        let previousCheckedRowsIDs = previousCheckedRows.filter(r => r.checked === true);
-        previousCheckedRowsIDs = Array.from(previousCheckedRowsIDs, i => i.id);
+        await this.reinitCheckedRows();
+        // let previousCheckedRows = clone(_MinersInterface.ui.checkedRows);
+        // let previousCheckedRowsIDs = previousCheckedRows.filter(r => r.checked === true);
+        // previousCheckedRowsIDs = Array.from(previousCheckedRowsIDs, i => i.id);
+        // _MinersInterface.ui.checkedRows = response.assets.map((item) => Object.assign({ id: item['id'], checked: previousCheckedRowsIDs.includes(item['id']) ? true : false, lock: item["lock"] })); // necessary for svelte value bind to work!
+        
         _MinersInterface.search.apiParameters.searchID = response.searchID;
-
-        _MinersInterface.ui.checkedRows = response.assets.map((item) => Object.assign({ id: item['id'], checked: previousCheckedRowsIDs.includes(item['id']) ? true: false, lock: item["lock"] })); // necessary for svelte value bind to work!
 
         let activeIDs: Array<number> = _MinersInterface.ui.activeRows;
         if (activeIDs.length) {
@@ -190,34 +191,50 @@ export class Miners {
             this.handleActiveRowWidth();
         }
 
-        
         multiUpdateStore.store = MinersInterface;
         multiUpdateStore.set = [
-            { object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows },
+            // { object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows },
             { object: 'search.tags', value: response.searchTags },
             { object: 'search.apiParameters', value: _MinersInterface.search.apiParameters },
         ];
         multiUpdateStore.update();
 
-		NFTs.update((value) => (value = response.nfts));
-		delete response['assets'];
-		delete response['nfts'];
-		AssetsData.update((value) => (value = response));
-	};
+        NFTs.update((value) => (value = response.nfts));
+        delete response['assets'];
+        delete response['nfts'];
+        AssetsData.update((value) => (value = response));
+    };
 
-	loadAssets = async (refresh = false) => {
+    loadAssets = async (refresh = false) => {
         let _MinersInterface = get(MinersInterface);
         
-		const response = await fetch.POSTJSON('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
-		if (response.ok) {
+        const response = await fetch.POSTJSON('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
+        if (response.ok) {
             let res = await response.json();
             await this.spreadAPIData(res);
 
             this.setURL();
-		}
+        }
 
-		await this.loadUserTags();
-	};
+        await this.loadUserTags();
+    };
+
+    reinitCheckedRows = async () => {
+        let _MinersInterface = get(MinersInterface);
+        let _Assets = get(Assets);
+        let checkedRows = _MinersInterface.ui.checkedRows.filter(i => i.checked);
+        let checkedRowsIDs = Array.from(checkedRows, i => i.id);
+        _MinersInterface.ui.checkedRows = _Assets.map((item) => Object.assign({ id: item['id'], checked: checkedRowsIDs.includes(item['id']) ? true : false, lock: item["lock"] })); // necessary for svelte value bind to work!
+
+        multiUpdateStore.store = MinersInterface;
+        multiUpdateStore.set = [
+            { object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows },
+        ];
+        multiUpdateStore.update();
+        
+        return _MinersInterface.ui.checkedRows;
+
+    }
 
     editMiner = async (miner) => {
         await this.considerLocking(miner);

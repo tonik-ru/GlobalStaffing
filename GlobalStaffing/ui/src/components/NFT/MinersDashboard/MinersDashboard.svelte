@@ -32,6 +32,8 @@
 	import Format, { FormatString } from '../../../services/utilities/format';
 	import { assign } from 'svelte/internal';
 	import Tabs from '../../elements/Tabs.svelte';
+	import clone from 'just-clone';
+	import { AccountsInterface } from '../../Dashboard/services';
 
 	const core = new Miners();
 	let data = new Data();
@@ -143,6 +145,44 @@
 			if (sortResults) {
 			}
 			sortResults = undefined;
+		}
+	};
+
+	let lastClickedCheckbox = undefined;
+	let shiftIsHeld = false;
+	const handleRowCheckboxClicks = (index, checked) => {
+		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
+			let extractRanged = [];
+			if (lastClickedCheckbox < index) {
+				extractRanged = $MinersInterface.ui.checkedRows.slice(lastClickedCheckbox, index + 1);
+			} else {
+				extractRanged = $MinersInterface.ui.checkedRows.slice(index, lastClickedCheckbox + 1);
+			}
+			if (extractRanged.length) {
+				for (let rA of extractRanged) {
+					if (checked) {
+						rA.checked = true;
+					} else {
+						rA.checked = false;
+					}
+				}
+			}
+			console.log(extractRanged);
+			core.reinitCheckedRows();
+		}
+		lastClickedCheckbox = index;
+	};
+
+	const handleKeydown = (event) => {
+		if (event.key === 'Shift') {
+			shiftIsHeld = true;
+		} else {
+			shiftIsHeld = false;
+		}
+	};
+	const handleKeyup = (event) => {
+		if (event.key === 'Shift') {
+			shiftIsHeld = false;
 		}
 	};
 </script>
@@ -368,8 +408,14 @@
 			bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
 			bind:sortDecending={$MinersInterface.search.apiParameters.sortDecending}
 			on:sorted={() => core.loadAssets()}
-			on:check={() => core.checkAllRows(true)}
-			on:uncheck={() => core.checkAllRows(false)}>
+			on:check={() => {
+				core.checkAllRows(true);
+				lastClickedCheckbox = undefined;
+			}}
+			on:uncheck={() => {
+				core.checkAllRows(false);
+				lastClickedCheckbox = undefined;
+			}}>
 			{#if $Assets.length > 0}
 				<VirtualList
 					itemClass="ffff"
@@ -386,7 +432,11 @@
 					on:refresh={() => core.handleActiveRowWidth(true)}>
 					<div class="ffff g-r c-p" on:click={(event) => handleDetailsClick(event, index, item.id)} class:active={item.ui_active}>
 						<div class="g-c wrkr_cb align-vm">
-							<CheckboxBasic bind:checked={$MinersInterface.ui.checkedRows[index]['checked']} size={18} />
+							<CheckboxBasic
+								bind:checked={$MinersInterface.ui.checkedRows[index]['checked']}
+								on:check={() => handleRowCheckboxClicks(index, true)}
+								on:uncheck={() => handleRowCheckboxClicks(index, false)}
+								size={18} />
 						</div>
 						<div class="g-c align-vm" data-tip={item.lock.LockBy ? 'Locked by: ' + item.lock.LockBy.Value : undefined}>
 							<SvgIcon className={item.lock.LockBy ? 'text-warning' : 'text-muted-light opacity-25'} icon={item.lock.LockBy ? 'lock' : 'unlock-alt'} size={14} />
@@ -803,7 +853,7 @@
 	</Modal>
 {/if}
 
-<svelte:window on:resize={() => core.handleActiveRowWidth(true)} />
+<svelte:window on:resize={() => core.handleActiveRowWidth(true)} on:keydown={handleKeydown} on:keyup={handleKeyup} />
 
 <style>
 </style>
