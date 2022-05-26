@@ -470,7 +470,7 @@
 	{#if $accounts.length > 0}
 		<div
 			id="accountsList"
-			class="d-flex {dashSettings || $device.mobile ? 'gap-0' : $AccountsInterface.objects.largeList ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
+			class="d-flex {dashSettings || $device.mobile ? 'gap-0' : $AccountsInterface.ui.largeList ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
 			class:dashSettings
 			class:ns={dashSettings}>
 			{#each $accounts as a, i}
@@ -488,14 +488,7 @@
 							class:c-p={a.subAccounts && a.subAccounts.length > 0 && !dashSettings}>
 							<div class="account_i d-flex flex-row align-items-center w100 gap-2 w100 px-3 justify-content-between c-p" on:click={(el) => accountClick(el, a)}>
 								<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
-								<div
-									class="d-flex acc_tl flex-row align-items-center gap-2 {dashSettings
-										? accountSmallList
-											? 'py-2'
-											: 'py-3'
-										: $AccountsInterface.objects.largeList
-										? 'py-3'
-										: 'py-4'}">
+								<div class="d-flex acc_tl flex-row align-items-center gap-2 {dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : $AccountsInterface.ui.largeList ? 'py-3' : 'py-4'}">
 									<div class="acc_i">
 										<div class="acc_i_c br-100 d-flex align-items-center justify-content-center" style="width:35px; height:35px;">
 											{#if a.nftStore || a.typeAccount == 'apiconnector' || a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard'}
@@ -537,7 +530,7 @@
                                     {/if} -->
 
 									<div class="acc_balance d-flex flex-column align-items-end flex-wrap gap-1 ms-auto nowrap text-end">
-										<span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={dashSettings} class:fs110={$AccountsInterface.objects.largeList && !dashSettings}>
+										<span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={dashSettings} class:fs110={$AccountsInterface.ui.largeList && !dashSettings}>
 											{#if a.balanceLastError}
 												<SvgIcon icon="warning-red" size={14} data-tip="Balance Error. Click for more information and help." />
 											{/if}
@@ -604,21 +597,21 @@
 
 							{#if a.typeAccount == 'rewardswallet'}
 								<hr class="m0 p0" />
-								<div class="d-flex {$AccountsInterface.objects.largeList ? 'px20 py-2' : 'p20'} flex-wrap acc_psec">
+								<div class="d-flex {$AccountsInterface.ui.largeList ? 'px20 py-2' : 'p20'} flex-wrap acc_psec">
 									{#if a.typeAccount == 'rewardswallet'}
 										<div class="d-flex flex-{$device.mobile ? 'column' : 'row'} justify-content-around w100 align-items-start">
 											<div class="d-flex flex-row justify-content-start {$device.mobile ? 'w100' : 'flex-2'}">
 												<div class="d-flex flex-row {$device.mobile ? 'gap-x-1 w100 justify-content-between mt-2' : 'gap-x-5 justify-content-start'}">
 													<div class="d-flex flex-column justify-content-start">
-														<span class="{$AccountsInterface.objects.largeList ? 'fs110' : 'fs120'} mfs100">{a.investAPR}%</span>
+														<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{a.investAPR}%</span>
 														<span class="text-muted fs70 w100">Reward</span>
 													</div>
 													<div class="d-flex flex-column justify-content-start">
-														<span class="{$AccountsInterface.objects.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
+														<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(a.coins[0].investedEarnedFiat)}</span>
 														<span class="text-muted fs70 w100">Life-time Earnings</span>
 													</div>
 													<div class="d-flex flex-column justify-content-start">
-														<span class="{$AccountsInterface.objects.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
+														<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{FormatString.Currency(a.coins[0].investedUnpaidFiat)}</span>
 														<span class="text-muted fs70 w100">
 															Unpaid Earnings
 															{#if a.coins[0].investedUnpaidFiat > 0}

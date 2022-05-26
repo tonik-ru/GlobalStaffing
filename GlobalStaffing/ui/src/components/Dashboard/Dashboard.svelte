@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Accounts from './Accounts.svelte';
+	import Accounts from './Accounts_.svelte';
 	import Activity from './Activity.svelte';
 
 	import fetch from '../../services/utilities/fetch';
