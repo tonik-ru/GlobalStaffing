@@ -709,6 +709,18 @@ html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color:
 .btn-xl {height: 50px; font-size:16px;}
 
 .btn-white {background: var(--bg-white); color: var(--text-color);}
+.btn-white:hover,
+.btn-white.active {
+    background: var(--bg-default-hover);
+}
+.btn-transparent {
+    background: transparent;
+    color: var(--text-color);
+}
+.btn-transparent:hover,
+.btn-transparent.active {
+    background: var(--bg-default-hover);
+}
 .btn-default { background: var(--bg-default); color: var(--text-color); }
 .btn-default:hover, .btn-default.active {background: var(--bg-default-hover);}
 

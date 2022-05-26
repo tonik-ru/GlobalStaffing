@@ -219,20 +219,20 @@
 
 			<div class="d-flex ms-auto gap-1">
 				{#if checkedRowsCount}
-					<div class="d-flex me-3 gap-1">
+					<div class="d-flex me-2">
 						{#if menus['NFT Assets Edit']}
 							<Button
 								icon={checkedRows.length && checkedRows[0].lock.LockBy ? 'unlock-alt' : 'lock'}
 								size="md"
 								data-tip={checkedRows.length && checkedRows[0].lock.LockBy ? 'Unlock' : 'Lock'}
-								kind="default"
+								kind="transparent"
 								className={checkedRows.length && checkedRows[0].lock.LockBy ? 'text-success' : 'text-danger'}
 								onClick={() => core.lockAssetBulk()} />
-							<Button icon="edit-full" size="md" kind="default" data-tip="Edit" onClick={() => core.editMinerBulk()} />
-							<Button icon="tag" size="md" kind="default" data-tip="Assign/Unassign Tags" onClick={() => core.editMinerTagsBulk()} />
-							<Button icon="payees" size="md" kind="default" data-tip="Change Owner" onClick={() => core.changeOwner()} />
+							<Button icon="edit-full" size="md" kind="transparent" data-tip="Edit" onClick={() => core.editMinerBulk()} />
+							<Button icon="tag" size="md" kind="transparent" data-tip="Assign/Unassign Tags" onClick={() => core.editMinerTagsBulk()} />
+							<Button icon="payees" size="md" kind="transparent" data-tip="Change Owner" onClick={() => core.changeOwner()} />
 						{/if}
-						<Button icon="asana" size="md" kind="default" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
+						<Button icon="asana" size="md" kind="transparent" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
 					</div>
 				{/if}
 
@@ -250,7 +250,7 @@
 						}} />
 				{/if}
 				<Dropdown
-					className="wfc ms-3"
+					className="wfc ms-2"
 					items={[
 						{ text: 50, value: 50 },
 						{ text: 100, value: 100 },
@@ -510,23 +510,23 @@
 						<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
 							<div class="" style="max-width:0px; overflow:visible;">
 								<div class="g-r-active-temp-content px-4 py-2 bg-white">
-									<div class="d-flex flex-row gap-1 mb-3">
+									<div class="d-flex flex-row mb-3">
 										{#if menus['NFT Assets Edit']}
 											<Button
 												icon={!item.lock.LockBy ? 'lock' : 'unlock-alt'}
 												size="sm"
-												kind="default"
-												className="{!item.lock.LockBy ? 'text-danger' : 'text-success'} px-1"
+												kind="white"
+												className={!item.lock.LockBy ? 'text-danger' : 'text-success'}
 												data-tip={!item.lock.LockBy ? 'Lock Worker' : 'Unlock Worker'}
 												onClick={() => core.lockAsset(item)} />
-											<Button icon="edit-full" kind="default" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
-											<Button icon="tag" size="sm" kind="default" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
-											<Button icon="payees" size="sm" kind="default" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
+											<Button icon="edit-full" kind="white" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
+											<Button icon="tag" size="sm" kind="white" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
+											<Button icon="payees" size="sm" kind="white" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
 										{/if}
-										<Button icon="asana" size="sm" kind="default" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
-										<Button icon="log" className="ms-4" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
+										<Button icon="asana" size="sm" kind="white" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
+										<Button icon="log" className="ms-auto" size="sm" kind="white" data-tip="History" onClick={() => core.showHistory(item)} />
 									</div>
-									<div class="d-flex flex-row gap-5 fs90 mb-2 bg-white p-3 shadow-ticket b-r">
+									<div class="d-flex flex-row gap-4 fs90 mb-2 bg-white p-3 shadow-ticket b-r">
 										{#if item.lock.LockBy}
 											<div class="d-flex flex-column">
 												<Label text="Locks" className="fs70 mb-2" />
@@ -544,7 +544,7 @@
 										</div>
 										<div class="d-flex flex-column flex-1 fs90">
 											<Label text="Details" className="fs70 mb-2" />
-											<div class="d-flex flex-row gap-5">
+											<div class="d-flex flex-row gap-4">
 												<div>
 													<span class="db lh-1 mb-1 nowrap"><span class="text-muted">Power:</span> {item.power}</span>
 												</div>

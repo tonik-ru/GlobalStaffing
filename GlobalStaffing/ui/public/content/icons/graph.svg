@@ -1,1 +1,8 @@
-<svg id="Layer_1" height="512" viewBox="0 0 32 32" width="512" xmlns="http://www.w3.org/2000/svg" data-name="Layer 1"><rect height="12" rx="1" width="8" x="2" y="18"/><rect height="20" rx="1" width="8" x="22" y="10"/><rect height="28" rx="1" width="8" x="12" y="2"/></svg>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 26.3.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 448 448" style="enable-background:new 0 0 448 448;" xml:space="preserve">
+<path d="M16,256h96c8.8,0,16,7.2,16,16v160c0,8.8-7.2,16-16,16H16c-8.8,0-16-7.2-16-16V272C0,263.2,7.2,256,16,256z"/>
+<path d="M336,128h96c8.8,0,16,7.2,16,16v288c0,8.8-7.2,16-16,16h-96c-8.8,0-16-7.2-16-16V144C320,135.2,327.2,128,336,128z"/>
+<path d="M176,0h96c8.8,0,16,7.2,16,16v416c0,8.8-7.2,16-16,16h-96c-8.8,0-16-7.2-16-16V16C160,7.2,167.2,0,176,0z"/>
+</svg>
