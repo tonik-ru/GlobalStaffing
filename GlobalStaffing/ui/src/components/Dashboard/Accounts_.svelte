@@ -2,7 +2,7 @@
 	import { Context, Link, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, ChartsMinimal } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import { device, src } from '../../services/utilities/general';
-	import { AccountsInterface } from './services';
+	import { AccountsInterface, VisibleAccountsCount } from './services';
 	import { accounts } from '../../services/utilities/stores';
 	import WalletLoader from '../loaders/WalletLoader.svelte';
 	import { scale, fly } from 'svelte/transition';
@@ -269,7 +269,7 @@
 			class:ns={$AccountsInterface.ui.dashSettings}>
 			{#each $accounts as a, i}
 				<!-- {#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!$AccountsInterface.ui.balanceFilter.isActive || ($AccountsInterface.ui.balanceFilter.filterMod == '<' && a.balanceFiat < $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '>' && a.balanceFiat > $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '=' && a.balanceFiat == $AccountsInterface.ui.balanceFilter.filterAmount)) && a.balanceFiat != 0 && (!$AccountsInterface.ui.filteringAssets || (a.coins && a.coins.length == 1 ? $AccountsInterface.ui.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && $AccountsInterface.ui.filterredAssets.includes(ac.coinCode))))))} -->
-				{#if core.showAccount(a, $AccountsInterface.ui)}
+				{#if core.showAccount(a, $AccountsInterface.ui, i)}
 					<div class="account_wrp">
 						<div
 							data-id={a.id}
@@ -521,7 +521,14 @@
 				{/if}
 			{/each}
 
-			<!-- <p class="text-center fs80 text-muted t-6">Showing 10 Wallets out of 255</p> -->
+			{#if $VisibleAccountsCount < $accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length}
+				<div class="d-flex flex-column gap-0 justify-content-center align-items-center">
+					<p class="text-center fs80 text-muted-light t-6 mt-2 mb-2">
+						Showing {$VisibleAccountsCount} out of {$accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length} Wallets
+					</p>
+					<Button text="Show All" kind="default" size="xs" className="round btn-w1 AlignCenter" onClick={() => core.clearFilters(true)} />
+				</div>
+			{/if}
 		</div>
 	{:else}
 		<WalletLoader width="100%" />

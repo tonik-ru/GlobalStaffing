@@ -1,11 +1,11 @@
-import { writable, get } from 'svelte/store';
+import { writable, get, derived } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
 import { accountInformation, accounts, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
-import { generatePDFfromBlob } from '../../services/utilities/general';
+import { generatePDFfromBlob, scrollTo } from '../../services/utilities/general';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
 
@@ -14,6 +14,7 @@ const storage = new Storage();
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
+
 let accInfo = get(accountInformation);
 if (accInfo == undefined) {
 	await getSessionSettings();
@@ -21,9 +22,10 @@ if (accInfo == undefined) {
 }
 const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '_filters');
 
-console.log(accInfo);
+let accountsLength = 0;
 
 const AccountsMethods = {
+    
     ui: {
         dashSettings: false,
         largeList: false,
@@ -34,7 +36,7 @@ const AccountsMethods = {
 			isActive: false,
 			filterMod: '>',
 			filterAmount: undefined,
-		},
+        }
     },
 	objects: {
 		accounts: [],
@@ -66,6 +68,7 @@ const AccountsMethods = {
 	},
 };
 export const AccountsInterface = writable(clone(AccountsMethods));
+export let VisibleAccountsCount = writable(0);
 
 export const MachinesData = writable([]);
 export const NFTs = writable([]);
@@ -93,7 +96,8 @@ export const getAccounts = async (forceRerender?) => {
 	}
 
 	const request = await data.download('getAccounts', { dashboard: true });
-	let d = await processAccounts(request);
+    let d = await processAccounts(request);
+    accountsLength = d.length;
 	updateStore.store = accounts;
 	updateStore.value = d;
 	updateStore.update();
@@ -272,9 +276,10 @@ export class Accounts {
 		}
 	};
 
-	showAccount = (a, uiStore) => {
+	showAccount = (a, uiStore, index) => {
 		// a = account
 		if (!uiStore) return false;
+        let visible = true;
 
 		let balanceFilter = uiStore.balanceFilter.isActive,
 			balanceFilterMod = uiStore.balanceFilter.filterMod,
@@ -293,22 +298,31 @@ export class Accounts {
         
         
         
-		if (
-			(a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
-			(uiStore.dashSettings ||
-				((!balanceFilter ||
-					(balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) ||
-					(balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) ||
-					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
-					// a.balanceFiat != 0 &&
-					(!uiStore.filteringAssets ||
-						(a.coins && a.coins.length == 1
-							? uiStore.filterredAssets.includes(a.coins[0].coinCode)
-							: a.coins.some((ac) => ac.balanceCoin > 0 && uiStore.filterredAssets.includes(ac.coinCode))))))
-		) {
-			return true;
-		}
-		return false;
+        if (
+            (a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
+            (uiStore.dashSettings ||
+                ((!balanceFilter ||
+                    (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) ||
+                    (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) ||
+                    (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
+                    // a.balanceFiat != 0 &&
+                    (!uiStore.filteringAssets ||
+                        (a.coins && a.coins.length == 1
+                            ? uiStore.filterredAssets.includes(a.coins[0].coinCode)
+                            : a.coins.some((ac) => ac.balanceCoin > 0 && uiStore.filterredAssets.includes(ac.coinCode))))))
+        ) {
+            a._ui_hidden = false;
+            visible = true;
+        } else {
+            a._ui_hidden = true;
+            visible = false;
+        }
+
+        if (accountsLength === index+1) {
+            this.filteredAccountsMessage();
+        }
+        
+        return visible;
 	};
 
 	filterAsset = (asset) => {
@@ -385,7 +399,7 @@ export class Accounts {
 		}
 	};
 
-	clearFilters = () => {
+	clearFilters = (scroll?) => {
 		let _AccountsInterface = get(AccountsInterface);
 		_AccountsInterface.ui.filterredAssets = [];
 		_AccountsInterface.ui.filteringAssets = false;
@@ -395,12 +409,27 @@ export class Accounts {
 
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
-		updateStore.update();
+        updateStore.update();
+        
+        if (scroll)
+            scrollTo(0)
+
 	};
 
 	removeFilters = () => {
 		storage.remove(filterKey);
 	};
+
+    filteredAccountsMessage = async () => {
+        setTimeout(() => {
+            let _AccountsInterface = get(AccountsInterface);
+            let countVisible = _AccountsInterface.objects.accounts.filter(a => !a._ui_hidden && (a.favorite ||a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet'));
+            updateStore.store = VisibleAccountsCount;
+            updateStore.value = countVisible.length
+            updateStore.update();
+        }, 10);
+
+    }
 
 	loadMachineStats = async (data, type = 2) => {
 		let _MachinesData = get(MachinesData);

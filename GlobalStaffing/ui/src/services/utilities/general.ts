@@ -83,9 +83,18 @@ export const isProduction: boolean = process.env.PRODUCTION && !location.hostnam
 const src = process.env.DEVICE === 'mobile' ? './src/assets' : isProduction ? '/ui/public' : location.host.startsWith('localhost') ? 'ui/public' : '/ui/public';
 export { src };
 
-export const scrollTo = (top?, smooth: boolean = true) => {
+export const scrollTo = (top?: number | string, smooth: boolean = true) => {
+    let topPos = undefined;
+    if (typeof top == "number") {
+        topPos = top;
+    } else {
+        let topEl:any = document.getElementById("top") || document.getElementsByClassName(top)[0];
+        if (!topEl) return;
+        topPos = topEl.offsetTop;
+    }
+
 	window.scrollTo({
-		top: top ? top : 0,
+		top: topPos ? topPos : 0,
 		left: 0,
 		behavior: smooth ? 'smooth' : 'auto',
 	});

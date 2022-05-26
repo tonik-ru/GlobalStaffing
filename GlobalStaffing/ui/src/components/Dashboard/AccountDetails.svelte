@@ -538,7 +538,7 @@
 				forceDefault={[{ displayNameShort: 'Automatic', id: 0 }]}
 				required
 				placeholder="Select receiving account"
-				items={$accounts.filter((a) => a.isTransferAllowed)}
+				items={$accounts.filter((a) => a.isTransferAllowed && !a.nftStore && !a.multiCoin)}
 				itemsConstructor="text:displayNameShort,value:id"
 				bind:selectedValue={$AccountsInterface.modals.modifyNFTPayments.selectedID} />
 		</div>
