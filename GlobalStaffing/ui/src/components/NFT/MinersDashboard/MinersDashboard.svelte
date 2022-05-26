@@ -29,11 +29,8 @@
 	import { device } from '../../../services/utilities/general';
 	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
-	import Format, { FormatString } from '../../../services/utilities/format';
-	import { assign } from 'svelte/internal';
+	import { FormatString } from '../../../services/utilities/format';
 	import Tabs from '../../elements/Tabs.svelte';
-	import clone from 'just-clone';
-	import { AccountsInterface } from '../../Dashboard/services';
 
 	const core = new Miners();
 	let data = new Data();

@@ -60,23 +60,46 @@ class Fetch {
 	}
 
 	static _config(config: RequestInit = {}) {
-		let sid = '';
+        let sid = '';
+        let lin = '0'; // user logged in
 		if (window['sid']) {
 			sid = window['sid'];
-		}
+        }
+
+        lin = window['sessionSettings'] && window['sessionSettings'].isLoggedIn ? '1' : '0';
+        
 		let _config: RequestInit = {
 			// setting default values here
 			method: 'POST', // *GET, POST, PUT, DELETE, etc.
 			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
 			credentials: 'same-origin', // include, *same-origin, omit
-			headers: sid ? { 'Content-Type': 'application/json', sid: sid } : { 'Content-Type': 'application/json' },
+			headers: sid ? { 'Content-Type': 'application/json', sid: sid, lin: lin } : { 'Content-Type': 'application/json' },
 			redirect: 'follow', // manual, *follow, error
 			referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
 			//body: "" // body data type must match "Content-Type" header
 		};
 		let final = { ..._config, ...config };
 		return final;
-	}
+    }
+    
+    static _configMW(config: RequestInit = {}) {
+        let sid = '';
+        let lin = '0'; // user logged in
+		if (window['sid']) {
+			sid = window['sid'];
+        }
+
+        lin = window['sessionSettings'] && window['sessionSettings'].isLoggedIn ? '1' : '0';
+
+		let headers = new Headers(); // Currently empty
+        headers.append('sid', sid);
+        headers.append('lin', lin);
+
+        let _config: RequestInit = {}
+        debugger
+
+		return _config;
+    }
 
 	public async GETTOKEN(actionName = '') {
 		actionName = handleURL(actionName);
@@ -152,7 +175,7 @@ class Fetch {
 		actionName = actionName.startsWith('/') ? actionName.substring(1) : actionName;
 		actionName = MW + '/' + actionName;
 
-		return fetch(actionName, config);
+		return fetch(actionName, Fetch._configMW());
 	}
 }
 
