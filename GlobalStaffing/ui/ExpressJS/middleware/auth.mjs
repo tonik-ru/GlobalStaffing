@@ -1,7 +1,7 @@
 const auth = (req, res, next) => {
 	try {
-		const { sid, isLoggedIn } = req.headers;
-		if (!sid || !isLoggedIn) {
+		const { sid, lin } = req.headers;
+		if (!sid || !lin || lin === 'false') {
 			throw new Error('Invalid User');
 		}
 		next();

@@ -8,6 +8,6 @@ router.get('/', (req, res) => {
 	res.send('BBA Middleware ExpressJS Running');
 });
 
-router.use('/google-places', googlePlacesRoutes);
+router.use('/google-places', auth, googlePlacesRoutes);
 
 export default router;
