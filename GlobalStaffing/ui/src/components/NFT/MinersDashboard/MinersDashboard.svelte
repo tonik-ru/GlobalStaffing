@@ -509,7 +509,7 @@
 					{#if item.ui_active}
 						<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
 							<div class="" style="max-width:0px; overflow:visible;">
-								<div class="g-r-active-temp-content px-5 py-2 bg-white">
+								<div class="g-r-active-temp-content px-4 py-2 bg-white">
 									<div class="d-flex flex-row gap-1 mb-3">
 										{#if menus['NFT Assets Edit']}
 											<Button
@@ -526,7 +526,7 @@
 										<Button icon="asana" size="sm" kind="default" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
 										<Button icon="log" className="ms-4" size="sm" kind="default" data-tip="History" onClick={() => core.showHistory(item)} />
 									</div>
-									<div class="d-flex flex-row gap-5 fs90 mb-2">
+									<div class="d-flex flex-row gap-5 fs90 mb-2 bg-white p-3 shadow-ticket b-r">
 										{#if item.lock.LockBy}
 											<div class="d-flex flex-column">
 												<Label text="Locks" className="fs70 mb-2" />
@@ -542,7 +542,7 @@
 												</span>
 											{/each}
 										</div>
-										<div class="d-flex flex-column flex-1">
+										<div class="d-flex flex-column flex-1 fs90">
 											<Label text="Details" className="fs70 mb-2" />
 											<div class="d-flex flex-row gap-5">
 												<div>

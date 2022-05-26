@@ -187,8 +187,8 @@
 		</div>
 	{/if}
 	<div class="dataGrid {componentClass}" class:flex class:layout_columns={col}>
-		{#if dynamicHeaders}
-			<div class="g-h">
+		{#if dynamicHeaders.length}
+			<div class="g-h dynamic_h">
 				{#each dynamicHeaders as header}
 					{#if header}
 						<div

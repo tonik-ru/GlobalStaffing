@@ -65,7 +65,7 @@
 	{#if $InvoicesInterface.states.hasIncoming && $InvoicesInterface.objects.incomingInvoices.length > 0 && !$InvoicesInterface.states.editInvoice}
 		<h6 class="mb-0 mb-md-3">Received Invoices</h6>
 		<div class="mb-4 dt w100">
-			<DataGrid search>
+			<DataGrid search sortable>
 				<Device type="desktop,tablet">
 					<div class="g-h">
 						<div class="g-c">Invoice Date</div>
@@ -115,7 +115,7 @@
 	{#if !$InvoicesInterface.states.editInvoice}
 		{#if $InvoicesInterface.states.hasOutgoing && $InvoicesInterface.objects.outgoingInvoices.length > 0}
 			<h6 class="mb-0 mb-md-3">Outgoing Invoices</h6>
-			<DataGrid search>
+			<DataGrid search sortable>
 				<Device type="desktop,tablet">
 					<div class="g-h">
 						<div class="g-c">Invoice Date</div>
