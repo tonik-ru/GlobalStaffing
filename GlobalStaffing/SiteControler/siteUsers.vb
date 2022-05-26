@@ -1549,6 +1549,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@network", "ETH"))
         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
         appID = DT.Rows(0).Item("id")
+        SessionBasket.Apps(output.CustomerID) = Nothing
 
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", -1))

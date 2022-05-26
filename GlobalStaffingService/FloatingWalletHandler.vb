@@ -14,7 +14,7 @@ Public Class FloatingWalletHandler
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim ds As DataSet
                 If System.Reflection.Assembly.GetEntryAssembly().GetName().Name = "Tester" Then
-                    ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", 6)}).ConfigureAwait(False)
+                    ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", 40)}).ConfigureAwait(False)
                 Else
                     ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
                 End If
@@ -267,6 +267,9 @@ Public Class FloatingWalletHandler
                                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                 End If
                             Next
+                            If walletsToProcess.Count > 0 Then
+                                SessionBasket.Apps(CustomerID) = Nothing
+                            End If
 
                         Finally
                             Service1.CustomerSetPause(CustomerID, False)

@@ -285,6 +285,7 @@ Public Class restNFT
                 params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 Dim appID As Integer = DT.Rows(0).Item("id")
+                SessionBasket.Apps(dtOwners.Rows(0)("masterCustomerID")) = Nothing
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
@@ -361,6 +362,7 @@ Public Class restNFT
                     params.Add(New SqlParameter("@tag", "asset"))
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     appID = DT.Rows(0)("id")
+                    SessionBasket.Apps(R("CustomerID")) = Nothing
 
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))
@@ -415,6 +417,8 @@ Public Class restNFT
 
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     appID = DT.Rows(0)("id")
+
+                    SessionBasket.Apps(R("CustomerID")) = Nothing
 
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))

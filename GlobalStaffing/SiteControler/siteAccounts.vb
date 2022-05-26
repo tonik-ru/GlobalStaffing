@@ -1634,7 +1634,7 @@ Public Class siteAccounts
 
             ID = DT.Rows(0).Item("id") 'refresh if new record
 
-            SessionBasket.Apps = Nothing
+            SessionBasket.Apps(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             If Not Delete Then 'not delete
@@ -1860,6 +1860,7 @@ Public Class siteAccounts
         params.Add(New SqlParameter("@secretKeyExposedBy", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+        SessionBasket.Apps(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(output)

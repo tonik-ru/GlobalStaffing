@@ -617,6 +617,8 @@ Public Class restAccounts
             End If
         End Try
 
+        SessionBasket.Apps(ActiveCustomer.ID) = Nothing
+
         If app.id <= 0 Then
             app.id = DT.Rows(0).Item("id") 'refresh if new record
             app.groupID = DT.Rows(0).Item("groupID")
@@ -681,6 +683,7 @@ Public Class restAccounts
                         params.Add(New SqlParameter("@lockedType", eAppLockType.SystemAccount))
 
                         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                        SessionBasket.Apps(ActiveCustomer.ID) = Nothing
                     Else
                         'user never had wyre user. create new
                         'Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
@@ -743,7 +746,7 @@ Public Class restAccounts
 
                     SessionBasket.Profiles = Nothing
                     SessionBasket.DepositSchedule = Nothing
-                    SessionBasket.Apps = Nothing
+                    SessionBasket.Apps(ActiveCustomer.ID) = Nothing
                 End If
             Else
                 Throw New gsException("Only account owner with approved KYC is able to create withdraw link")
@@ -899,6 +902,7 @@ Public Class restAccounts
             params.Add(New SqlParameter("@secretKeyExposedBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
             DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            SessionBasket.Apps(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
