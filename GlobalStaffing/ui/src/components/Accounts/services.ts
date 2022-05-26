@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore, accounts, accountInformation } from '../../services/utilities/stores';
+import { UpdateStore, accounts, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
 
 const updateStore = new UpdateStore();
@@ -77,7 +77,7 @@ let handleAPIInput_tmr;
 export class Accounts {
     init = async () => {
         const _AccountsInterface = get(AccountsInterface);
-        const _accounts = get(accounts);
+        const _accounts = get(accountsIncludingSub);
 
         let wallets = [];
         for (let account of _accounts) {

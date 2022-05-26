@@ -5,7 +5,7 @@
 	import { FormatString } from '../../services/utilities/format';
 	import { isProduction } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
-	import { accounts } from '../../services/utilities/stores';
+	import { accounts, accountsIncludingSub } from '../../services/utilities/stores';
 	import { getAccounts } from '../Dashboard/services';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Progress from '../elements/Progress.svelte';
@@ -117,7 +117,7 @@
 						<h2>{_.GetLabel('Transactions')}</h2>
 						<div class="ms-3">
 							<Dropdown
-								items={$accounts.filter((account) => account.type === 1 || account.type === 2)}
+								items={$accountsIncludingSub.filter((account) => account.type === 1 || account.type === 2)}
 								itemsConstructor="text:name,value:address"
 								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
 								on:select={() => core.switchAccount($TransactionsInterface.ui.walletAddress)} />

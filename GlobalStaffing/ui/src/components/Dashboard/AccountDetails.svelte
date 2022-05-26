@@ -10,7 +10,7 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
-	import { accounts } from '../../services/utilities/stores';
+	import { accounts, accountsIncludingSub } from '../../services/utilities/stores';
 	import { fly } from 'svelte/transition';
 	import { delegate } from 'tippy.js';
 
@@ -538,7 +538,7 @@
 				forceDefault={[{ displayNameShort: 'Automatic', id: 0 }]}
 				required
 				placeholder="Select receiving account"
-				items={$accounts.filter((a) => a.isTransferAllowed && !a.nftStore && !a.multiCoin)}
+				items={$accountsIncludingSub.filter((a) => a.isTransferAllowed && !a.nftStore && !a.multiCoin)}
 				itemsConstructor="text:displayNameShort,value:id"
 				bind:selectedValue={$AccountsInterface.modals.modifyNFTPayments.selectedID} />
 		</div>

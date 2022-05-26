@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accounts, publicTokens, accountLocale } from '../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale } from '../../services/utilities/stores';
 import { loadScript } from '../../services/utilities/general';
 import { FormatString, round } from '../../services/utilities/format';
 import { getAccounts} from '../Dashboard/services'
@@ -254,7 +254,7 @@ export class Payments {
 
     wizardAccounts = async (type?) => {
         const _PaymentsInterface = get(PaymentsInterface);
-        let _accounts = get(accounts);
+        let _accounts = get(accountsIncludingSub);
 
         if (!_accounts || _accounts.length == 0) {
             _accounts = await getAccounts();
@@ -268,16 +268,6 @@ export class Payments {
         _PaymentsInterface.objects.toAccounts = [];
         _PaymentsInterface.objects.transferSettings.toAccount = undefined;
 
-        // extract subaccounts and push to list
-        const with_subAccounts = _accounts.filter(a => (a.subAccounts || a.multiCoin) && a.subAccounts.length > 0);
-        if (with_subAccounts.length > 0) {
-            for (let sub of with_subAccounts) {
-                for (let subacc of sub.subAccounts) {
-                    _accounts.push(subacc);
-                }
-            }
-            _accounts = _accounts;
-        }
         for (let a of _accounts) {
             let isPush = false;
             if (a.isTransferAllowed && (!a.nftStore || a.subAccount) && a.typeAccount != "apiconnector") {

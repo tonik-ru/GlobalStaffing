@@ -101,13 +101,21 @@ export const getAccounts = async (forceRerender?) => {
 
     // preprocess accounts list with subaccounts
     let as = [];
+    for (let account of d) {
+        as.push(account)
+        if (account.subAccounts) { 
+            for (let sub of account.subAccounts) {
+                as.push(sub);
+            }
+        }
+    }
     
-    // updateStore.store = accountsIncludingSub;
-    // updateStore.value = d;
-	// updateStore.update();
-
 	updateStore.store = accounts;
 	updateStore.value = d;
+    updateStore.update();
+    
+    updateStore.store = accountsIncludingSub;
+    updateStore.value = as;
 	updateStore.update();
 	return d;
 };
