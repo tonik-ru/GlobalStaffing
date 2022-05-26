@@ -13,4 +13,11 @@ export class Regex {
 	static Space() {
 		return /\s/g;
 	}
+	static Zip() {
+		//can contains Letters, numbers
+		return /^[\/a-zA-Z0-9 -]+$/g;
+	}
+	static LettersNumbers() {
+		return /^[a-zA-Z0-9 ]+$/g;
+	}
 }
