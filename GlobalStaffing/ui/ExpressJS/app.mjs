@@ -1,10 +1,14 @@
-import express from 'express';
-import fetch from 'node-fetch';
+import bodyParser from 'body-parser';
 import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import fetch from 'node-fetch';
+import config from './config/index.mjs';
 
 const app = express();
-const port = 5557;
-const production = process.env.NODE_ENV ? process.env.NODE_ENV.indexOf('production') > -1 : true;
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(bodyParser.json());
+app.use(helmet());
 
 app.get('/', (req, res) => {
 	res.send('BBA Middleware ExpressJS Running');
@@ -16,7 +20,7 @@ app.get('/zammadGetTickets', cors(), (req, res) => {
 		.then((text) => res.send(text.text));
 });
 
-app.listen(port, () => {
-	console.log(`Example app listening on port ${port}`);
-	console.log('Production: ' + production);
+app.listen(config.PORT, () => {
+	console.log(`Example app listening on port ${config.PORT}`);
+	console.log('Production: ' + config.PRODUCTION);
 });

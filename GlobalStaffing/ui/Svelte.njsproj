@@ -29,7 +29,10 @@
     <Content Include=".routify\__layout_svelte.js" />
     <Content Include="bba-worker\.gitignore" />
     <Content Include="bba-worker\wrangler.toml" />
+    <Content Include="ExpressJS\.env.development" />
+    <Content Include="ExpressJS\.env.production" />
     <Content Include="ExpressJS\app.mjs" />
+    <Content Include="ExpressJS\config\index.mjs" />
     <Content Include="ExpressJS\fetch.mjs" />
     <Content Include="ExpressJS\Instructions.txt" />
     <Content Include="ExpressJS\package-lock.json" />
@@ -578,6 +581,7 @@
     <Folder Include="bba-worker\" />
     <Folder Include="bba-worker\src\" />
     <Folder Include="ExpressJS\" />
+    <Folder Include="ExpressJS\config\" />
     <Folder Include="iconsViewer\" />
     <Folder Include="public" />
     <Folder Include="public\build" />
