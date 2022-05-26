@@ -192,16 +192,18 @@
 		{#if checkedRowsCount > 0}
 			<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
 		{/if}
-		<label id="" for="w_csvFile">
-			<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
-			<input
-				id="w_csvFile"
-				type="file"
-				class="dn-i"
-				on:change={() => core.uploadCSV()}
-				bind:files={$MinersInterface.csv.files}
-				accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
-		</label>
+		{#if menus['NFT Assets Edit']}
+			<label id="" for="w_csvFile">
+				<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
+				<input
+					id="w_csvFile"
+					type="file"
+					class="dn-i"
+					on:change={() => core.uploadCSV()}
+					bind:files={$MinersInterface.csv.files}
+					accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+			</label>
+		{/if}
 	</svelte:fragment>
 </PageTitle>
 
