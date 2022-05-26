@@ -95,7 +95,11 @@
 	on:click={handleClick}
 	{...$$restProps}
 	style={bgColor && pill && !checked ? `background-color:${bgColor}; color:${matchingTextColor(bgColor)}` : ''}>
-	<input {id} type="checkbox" bind:checked {name} bind:group value={value || undefined} />
+	{#if group}
+		<input {id} type="checkbox" bind:checked {name} bind:group value={value || undefined} />
+	{:else}
+		<input {id} type="checkbox" bind:checked {name} value={value || undefined} />
+	{/if}
 	<div class="d-flex flow-column align-items-{align} gap-1 {componentClass}">
 		{#if !pill}
 			<div class="cb db p-r" />
