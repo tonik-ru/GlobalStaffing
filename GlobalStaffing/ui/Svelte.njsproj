@@ -33,10 +33,15 @@
     <Content Include="ExpressJS\.env.production" />
     <Content Include="ExpressJS\app.mjs" />
     <Content Include="ExpressJS\config\index.mjs" />
+    <Content Include="ExpressJS\controllers\google-places.mjs" />
+    <Content Include="ExpressJS\controllers\index.mjs" />
     <Content Include="ExpressJS\fetch.mjs" />
     <Content Include="ExpressJS\Instructions.txt" />
+    <Content Include="ExpressJS\middleware\auth.mjs" />
     <Content Include="ExpressJS\package-lock.json" />
     <Content Include="ExpressJS\package.json" />
+    <Content Include="ExpressJS\routes\google-places.mjs" />
+    <Content Include="ExpressJS\routes\index.mjs" />
     <Content Include="iconsViewer\index.html" />
     <Content Include="package-lock.json" />
     <Content Include="package.json" />
@@ -582,6 +587,9 @@
     <Folder Include="bba-worker\src\" />
     <Folder Include="ExpressJS\" />
     <Folder Include="ExpressJS\config\" />
+    <Folder Include="ExpressJS\middleware\" />
+    <Folder Include="ExpressJS\controllers\" />
+    <Folder Include="ExpressJS\routes\" />
     <Folder Include="iconsViewer\" />
     <Folder Include="public" />
     <Folder Include="public\build" />
