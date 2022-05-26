@@ -88,18 +88,24 @@
 
 		bottom = remaining * average_height;
 		height_map.length = items.length;
-
-		dispatch('refresh');
+		setTimeout(() => {
+			console.log('refresh');
+			dispatch('refresh');
+		}, 0);
 	}
 
+	let scrollRefreshTmr;
 	async function handle_scroll() {
 		const scrollY = viewport.scrollY - contents.offsetTop;
 
 		const old_start = start;
 
+		let refresh = false;
+
 		for (let v = 0; v < rows.length; v += 1) {
 			let rowHeight = rows[v].offsetHeight;
 			if (activeRows && activeRows.length) {
+				refresh = true;
 				if (rows[v].classList.contains('active')) {
 					let activeSibling = rows[v].nextElementSibling;
 					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
@@ -154,6 +160,13 @@
 
 			const d = actual_height - expected_height;
 			// viewport.scrollTo(0, scrollY + d);
+		}
+
+		if (refresh) {
+			clearTimeout(scrollRefreshTmr);
+			scrollRefreshTmr = setTimeout(() => {
+				refreshVirtualList();
+			}, 20);
 		}
 
 		// TODO if we overestimated the space these

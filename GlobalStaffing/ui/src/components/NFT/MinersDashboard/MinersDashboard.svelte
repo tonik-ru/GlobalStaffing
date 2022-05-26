@@ -848,6 +848,7 @@
 			<Dropdown
 				label="New Owner"
 				required
+				search
 				placeholder="Select new owner"
 				items={$MinersInterface.miners.owner.listOfAllCustomers}
 				itemsConstructor="text:tag,value:parent,value2:id"

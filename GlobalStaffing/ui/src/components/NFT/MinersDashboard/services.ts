@@ -174,11 +174,7 @@ export class Miners {
         
         let _MinersInterface = get(MinersInterface);
         await this.reinitCheckedRows();
-        // let previousCheckedRows = clone(_MinersInterface.ui.checkedRows);
-        // let previousCheckedRowsIDs = previousCheckedRows.filter(r => r.checked === true);
-        // previousCheckedRowsIDs = Array.from(previousCheckedRowsIDs, i => i.id);
-        // _MinersInterface.ui.checkedRows = response.assets.map((item) => Object.assign({ id: item['id'], checked: previousCheckedRowsIDs.includes(item['id']) ? true : false, lock: item["lock"] })); // necessary for svelte value bind to work!
-        
+
         _MinersInterface.search.apiParameters.searchID = response.searchID;
 
         let activeIDs: Array<number> = _MinersInterface.ui.activeRows;
@@ -496,8 +492,9 @@ export class Miners {
 		const _MinersInterface = get(MinersInterface);
 		const _Assets = get(Assets);
 		const _NFTs = get(NFTs);
-		// if (!_MinersInterface.miners.data) return;
-		_Assets[index].ui_active = !_Assets[index].ui_active;
+
+        _Assets[index].ui_active = !_Assets[index].ui_active;
+        
 		if (_Assets[index].ui_active) {
 			_MinersInterface.ui.activeRows.push(id);
 			_Assets[index].owners = this.getOwners(_NFTs, _Assets, index);
@@ -518,7 +515,7 @@ export class Miners {
 	};
 
 	harwTmr;
-	handleActiveRowWidth = (resize?) => {
+    handleActiveRowWidth = (resize?) => {
 		let grid = document.getElementById('workersGrid');
 		if (!grid) return;
 		let gridWidth = grid.clientWidth;
@@ -527,19 +524,19 @@ export class Miners {
 			i.style.width = gridWidth + 'px';
 		}
 		return;
-		clearTimeout(this.harwTmr);
-		this.harwTmr = setTimeout(
-			() => {
-				let grid = document.getElementById('workersGrid');
-				if (!grid) return;
-				let gridWidth = grid.clientWidth;
-				let tempTRs: any = grid.querySelectorAll('.g-r-active-temp-content');
-				for (let i of tempTRs) {
-					i.style.width = gridWidth + 'px';
-				}
-			},
-			resize ? 80 : 0
-		);
+		// clearTimeout(this.harwTmr);
+		// this.harwTmr = setTimeout(
+		// 	() => {
+		// 		let grid = document.getElementById('workersGrid');
+		// 		if (!grid) return;
+		// 		let gridWidth = grid.clientWidth;
+		// 		let tempTRs: any = grid.querySelectorAll('.g-r-active-temp-content');
+		// 		for (let i of tempTRs) {
+		// 			i.style.width = gridWidth + 'px';
+		// 		}
+		// 	},
+		// 	resize ? 80 : 0
+		// );
 	};
 
 	checkAllRows = (checked) => {
