@@ -26,6 +26,7 @@ const MinersMethods = {
 			edit: false,
 			editTags: false,
 			data: undefined,
+            existingImages: [],
             newImages: [],
             bulk: false,
             bulkAssignedTags: [],
@@ -238,9 +239,13 @@ export class Miners {
 
     editMiner = async (miner) => {
         await this.considerLocking(miner);
+
+        let existingImages = miner.images.map(i => i.filename);
+
 		let minerEdit = {
 			edit: true,
             data: miner,
+            existingImages: existingImages,
             bulk: false
 		};
 		multiUpdateStore.store = MinersInterface;

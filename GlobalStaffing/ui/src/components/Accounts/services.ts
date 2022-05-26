@@ -75,18 +75,6 @@ export const AccountsInterface = writable(clone(AccountsMethods));
 
 let handleAPIInput_tmr;
 export class Accounts {
-    
-    // test = async () => {
-    //     const _AccountsInterface = get(AccountsInterface);
-    //     _AccountsInterface.objects.modal.type = 'success';
-    //                 _AccountsInterface.objects.modal.title = `TEST Created`;
-    //                 _AccountsInterface.objects.modal.text = '';
-    //             _AccountsInterface.objects.modal.open = true;
-
-    //             updateStore.store = AccountsInterface;
-    //             updateStore.value = _AccountsInterface;
-    //             updateStore.update();
-    // }
     init = async () => {
         const _AccountsInterface = get(AccountsInterface);
         const _accounts = get(accounts);

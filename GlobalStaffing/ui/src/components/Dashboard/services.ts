@@ -4,7 +4,7 @@ import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
-import { accountInformation, accounts, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
+import { accountInformation, accounts, accountsIncludingSub , UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
 import { generatePDFfromBlob, scrollTo } from '../../services/utilities/general';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
@@ -98,6 +98,14 @@ export const getAccounts = async (forceRerender?) => {
 	const request = await data.download('getAccounts', { dashboard: true });
     let d = await processAccounts(request);
     accountsLength = d.length;
+
+    // preprocess accounts list with subaccounts
+    let as = [];
+    
+    // updateStore.store = accountsIncludingSub;
+    // updateStore.value = d;
+	// updateStore.update();
+
 	updateStore.store = accounts;
 	updateStore.value = d;
 	updateStore.update();

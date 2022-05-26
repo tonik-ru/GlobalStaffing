@@ -20,6 +20,7 @@
 	export let imageFormat: string = 'jpeg'; // file format: png, jpeg, bmp, gif, webp
 	export let dropParent: string = ''; // id or class
 	export let acceptedFiles = [];
+	export let existingFiles = []; // optionally can check for array of existing images and prevent upload
 	let rejectedFiles = [];
 
 	const dispatch = createEventDispatcher();
@@ -35,15 +36,24 @@
 		});
 	};
 
+	let rejectedDueExisting = 0;
 	let flashRejectedFiles = false;
 
 	const handleFileDrop = async (node) => {
 		if (!node) return;
 		acceptedFiles = [];
 		rejectedFiles = [];
+
 		let files = node.detail.acceptedFiles;
 		let optimizedFiles = [];
+
 		for (let file of files) {
+			if (existingFiles.length) {
+				if (existingFiles.includes(file.name)) {
+					rejectedDueExisting += 1;
+					continue;
+				}
+			}
 			if (optimizeImage) {
 				let oI = await handleBlob(file);
 				optimizedFiles.push({ file, blob: oI });
@@ -55,11 +65,12 @@
 		}
 		acceptedFiles = optimizedFiles;
 		rejectedFiles = node.detail.fileRejections;
-		if (rejectedFiles && rejectedFiles.length) {
+		if ((rejectedFiles && rejectedFiles.length) || rejectedDueExisting > 0) {
 			dispatch('reject');
 			flashRejectedFiles = true;
 			setTimeout(() => {
 				flashRejectedFiles = false;
+				rejectedDueExisting = 0;
 			}, 4000);
 		}
 		return { acceptedFiles, rejectedFiles };
@@ -69,7 +80,7 @@
 		// quality value for webp and jpeg formats.
 		const quality = 80;
 		// output width. 0 will keep its original width and 'auto' will calculate its scale from height.
-		const width = 1500;
+		const width = 2000;
 		// output height. 0 will keep its original height and 'auto' will calculate its scale from width.
 		const height = 'auto';
 		// file format: png, jpeg, bmp, gif, webp. If null, original format will be used.
@@ -140,7 +151,7 @@
 {/if}
 {#if flashRejectedFiles}
 	<span transition:scale={{ start: 0.8, duration: 300, opacity: 0 }} class="db bg-danger bg-danger-text br-100 p-2 text-center ">
-		{rejectedFiles.length} file{rejectedFiles.length > 1 ? 's' : ''} rejected
+		{rejectedFiles.length + rejectedDueExisting} file{rejectedFiles.length > 1 ? 's' : ''} rejected
 	</span>
 {/if}
 
