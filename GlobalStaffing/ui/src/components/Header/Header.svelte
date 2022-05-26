@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { themeID, accountInformation, documentTitle } from '../../services/utilities/stores';
+	import { themeID, accountInformation, documentTitle, menus } from '../../services/utilities/stores';
 	import Data from '../../services/utilities/data';
 	import Storage from '../../services/utilities/storage';
 	import CompanySwitch from './CompanySwitch.svelte';
@@ -12,16 +12,15 @@
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy } from 'svelte';
 
-	let menus;
 	let data = new Data();
 	let hamburgerActive = false;
 
 	let openWizard = false;
 
 	const headerInit = async () => {
-		menus = await data.get('bbMenus');
-		if ($accountInformation.isLoggedIn && (!menus || (menus && !menus.Accounts))) {
-			menus = await data.download('sessionSettings', { menu: true }, { storageName: 'bbMenus', scope: 'headerMenu' });
+		$menus = await data.get('bbMenus');
+		if ($accountInformation.isLoggedIn && (!$menus || ($menus && !$menus['Accounts']))) {
+			$menus = await data.download('sessionSettings', { menu: true }, { storageName: 'bbMenus', scope: 'headerMenu' });
 		}
 
 		setTimeout(() => {
@@ -98,7 +97,7 @@
 		<Notifications />
 	{/if}
 
-	{#if menus}
+	{#if $menus}
 		{#if scrollY > 90}
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
@@ -114,7 +113,7 @@
 					</Device>
 					<div class="container">
 						<div class="d-flex justify-content-start gap-2 p-r">
-							<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive {menus} />
+							<Hamburger className="flex-shrink-0 align-self-center" bind:hamburgerActive menus={$menus} />
 							<Device type="desktop">
 								<div class="bbMenu d-flex gap-4 p-r align-items-center">
 									<!-- MENUS-->
@@ -124,7 +123,7 @@
 										<span class="link" on:click={() => (openWizard = true)}>Wizard</span>
 									{/if}
 
-									{#if menus['Pay Bills'] || menus['Transfer Funds'] || menus['Invoices'] || menus['Withdraw To Bank'] || menus['Send Wire Transfer']}
+									{#if $menus['Pay Bills'] || $menus['Transfer Funds'] || $menus['Invoices'] || $menus['Withdraw To Bank'] || $menus['Send Wire Transfer']}
 										<span class="link" use:subMenu class:active={showSubMenu && subID == 'payments'} data-id="payments">Payments</span>
 									{/if}
 									<!-- {#if menus["Onetime Deposit"]}
@@ -140,11 +139,11 @@
                         <a href="{menus["Gift Cards"]}">Gift Cards</a>
                         {/if} -->
 
-									{#if menus['NFT Assets']}
-										<span class="link" on:click={() => location.replace(menus['NFT Assets'])}>Workers</span>
+									{#if $menus['NFT Assets']}
+										<span class="link" on:click={() => location.replace($menus['NFT Assets'])}>Workers</span>
 									{/if}
 
-									{#if menus['New Customer'] || menus['Compliance'] || menus['Reserves'] || menus['Exchanges'] || menus['Blocked IPs'] || menus['Reports'] || menus['Cashflow']}
+									{#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
 										<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
 									{/if}
 
@@ -158,20 +157,20 @@
 											class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start"
 											style="left:{subPositionLeft}px">
 											{#if subID == 'payments'}
-												{#if menus['Pay Bills']}
-													<a href={menus['Pay Bills']}>Pay</a>
+												{#if $menus['Pay Bills']}
+													<a href={$menus['Pay Bills']}>Pay</a>
 												{/if}
-												{#if menus['Transfer Funds']}
-													<a href={menus['Transfer Funds']}>Transfer</a>
+												{#if $menus['Transfer Funds']}
+													<a href={$menus['Transfer Funds']}>Transfer</a>
 												{/if}
-												{#if menus['Invoices']}
-													<a href={menus['Invoices']}>Invoices</a>
+												{#if $menus['Invoices']}
+													<a href={$menus['Invoices']}>Invoices</a>
 												{/if}
-												{#if menus['Withdraw To Bank']}
-													<a href={menus['Withdraw To Bank']}>Withdraw to Bank</a>
+												{#if $menus['Withdraw To Bank']}
+													<a href={$menus['Withdraw To Bank']}>Withdraw to Bank</a>
 												{/if}
-												{#if menus['Send Wire Transfer']}
-													<a href={menus['Send Wire Transfer']}>Send Wire</a>
+												{#if $menus['Send Wire Transfer']}
+													<a href={$menus['Send Wire Transfer']}>Send Wire</a>
 												{/if}
 											{/if}
 											<!-- {#if subID == "deposit"}
@@ -182,29 +181,29 @@
 												<div class="row g-5">
 													<div class="col-6">
 														<Label text="System" />
-														{#if menus['New Customer']}
-															<a href={menus['New Customer']}>New Customer</a>
+														{#if $menus['New Customer']}
+															<a href={$menus['New Customer']}>New Customer</a>
 														{/if}
-														{#if menus['Compliance']}
-															<a href={menus['Compliance']}>Compliance</a>
+														{#if $menus['Compliance']}
+															<a href={$menus['Compliance']}>Compliance</a>
 														{/if}
-														{#if menus['Reserves']}
-															<a href={menus['Reserves']}>Reserves</a>
+														{#if $menus['Reserves']}
+															<a href={$menus['Reserves']}>Reserves</a>
 														{/if}
-														{#if menus['Exchanges']}
-															<a href={menus['Exchanges']}>Exchanges</a>
+														{#if $menus['Exchanges']}
+															<a href={$menus['Exchanges']}>Exchanges</a>
 														{/if}
-														{#if menus['Blocked IPs']}
-															<a href={menus['Blocked IPs']}>Blocked IPs</a>
+														{#if $menus['Blocked IPs']}
+															<a href={$menus['Blocked IPs']}>Blocked IPs</a>
 														{/if}
-														{#if menus['Reports']}
-															<a href={menus['Reports']}>Reports</a>
+														{#if $menus['Reports']}
+															<a href={$menus['Reports']}>Reports</a>
 														{/if}
 													</div>
 													<div class="col-6">
 														<Label text="Operation" />
-														{#if menus['Cashflow']}
-															<a href={menus['Cashflow']}>Cashflow</a>
+														{#if $menus['Cashflow']}
+															<a href={$menus['Cashflow']}>Cashflow</a>
 														{/if}
 													</div>
 												</div>
@@ -233,7 +232,7 @@
 		{:else}
 			<div class="p-r">
 				<div class="hdr_ham_title d-flex flex-row align-items-center gap-2 pt-3 ps-3">
-					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive {menus} />
+					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive menus={$menus} />
 					<div class="pageName t-6 fs110">{pageTitle}</div>
 				</div>
 			</div>

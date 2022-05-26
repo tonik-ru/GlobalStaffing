@@ -7,9 +7,9 @@ import Papa from 'papaparse'
 
 import { ModalCreate } from '../../modals/modalHandler';
 
-const updateStore = new UpdateStore();
-const multiUpdateStore = new MultiUpdateStore();
-const modal = new ModalCreate();
+const updateStore = new UpdateStore;
+const multiUpdateStore = new MultiUpdateStore;
+const modal = new ModalCreate;
 
 const MinersMethods = {
 	ui: {
@@ -575,6 +575,7 @@ export class Miners {
     };
     
     uploadCSV = async () => {
+
         setTimeout(async () => {
             const _MinersInterface = get(MinersInterface);
             for (let file of _MinersInterface.csv.files) {

@@ -9,6 +9,7 @@
 	import Gateway from './Gateway.svelte';
 	import { device } from '../../services/utilities/general';
 	import Storage from '../../services/utilities/storage';
+	import { menus } from '../../services/utilities/stores';
 	import Data from '../../services/utilities/data';
 	import { onDestroy, onMount } from 'svelte';
 	import { Settings } from './services';
@@ -19,12 +20,10 @@
 	const storage = new Storage();
 
 	let activeComponent = '';
-	let menus = undefined;
 	let mounted = false;
 
 	onMount(async () => {
 		await coreSettings.getSettingsData();
-		menus = await data.get('bbMenus');
 		activeComponent = storage.getCookie('settingsActiveTab') != null ? storage.getCookie('settingsActiveTab') : 'Security';
 		mounted = true;
 	});
@@ -50,7 +49,7 @@
 					{ title: 'Security', name: 'Security', icon: 'shield' },
 					// {name: 'Users', icon: 'payees', url: '/Users'},
 					//   {title: 'Customer Information', name: 'CustomerInfo', icon: 'customer', visibility: $accountInformation.isSuperUser },
-					{ title: 'Users', name: 'Users', icon: 'payees', visibility: menus && menus.Users != undefined },
+					{ title: 'Users', name: 'Users', icon: 'payees', visibility: $menus && $menus['Users'] != undefined },
 					{ title: 'Notifications', name: 'Notifications', icon: 'commenting-o' },
 					// {name: 'Gas Account', icon: 'invest', url: '/Billing'},
 					{ title: 'Gas Account', name: 'Billing', icon: 'invest' },
@@ -76,7 +75,7 @@
 					<Notification />
 				</div>
 				<div class={activeComponent == 'Billing' ? '' : 'dn'}>
-					<Billing permissions={menus} />
+					<Billing permissions={$menus} />
 				</div>
 				<div class={activeComponent == 'QuickBooks' ? '' : 'dn'}>
 					<QuickBooks />
@@ -102,7 +101,7 @@
 					<Notification />
 				{/if}
 				{#if activeComponent == 'Billing'}
-					<Billing permissions={menus} />
+					<Billing permissions={$menus} />
 				{/if}
 				{#if activeComponent == 'QuickBooks'}
 					<QuickBooks />

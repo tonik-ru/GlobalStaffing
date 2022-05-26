@@ -22,10 +22,10 @@
 		Link,
 	} from '../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
+	import { menus } from '../../../services/utilities/stores';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
 	import { fly } from 'svelte/transition';
-	import { itemsTotal } from '../../Invoices/services';
 	import { device } from '../../../services/utilities/general';
 	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
@@ -45,7 +45,6 @@
 	let newColor = '';
 	let newDate = '';
 	let tippyIntance = [];
-	let menus = undefined;
 	let mounted = false;
 	let exportAssetsModal = false;
 	let exportAssetstType = 3;
@@ -56,7 +55,6 @@
 	onMount(async () => {
 		await core.getURL();
 		let assets = await core.loadAssets();
-		menus = await data.get('bbMenus');
 
 		tippyIntance = delegate('body', {
 			target: '[data-t]',
@@ -192,7 +190,7 @@
 		{#if checkedRowsCount > 0}
 			<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
 		{/if}
-		{#if menus['NFT Assets Edit']}
+		{#if $menus['NFT Assets Edit']}
 			<label id="" for="w_csvFile">
 				<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
 				<input
@@ -222,7 +220,7 @@
 			<div class="d-flex ms-auto gap-1">
 				{#if checkedRowsCount}
 					<div class="d-flex me-2">
-						{#if menus['NFT Assets Edit']}
+						{#if $menus['NFT Assets Edit']}
 							<Button
 								icon={checkedRows.length && checkedRows[0].lock.LockBy ? 'unlock-alt' : 'lock'}
 								size="md"
@@ -239,7 +237,7 @@
 				{/if}
 
 				<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" size="sm" onClick={() => (filters = !filters)} />
-				{#if menus['NFT Assets Edit']}
+				{#if $menus['NFT Assets Edit']}
 					<Button
 						text="Tags"
 						kind={editTags ? 'primary' : 'default'}
@@ -513,7 +511,7 @@
 							<div class="" style="max-width:0px; overflow:visible;">
 								<div class="g-r-active-temp-content px-4 py-2 bg-white">
 									<div class="d-flex flex-row mb-3">
-										{#if menus['NFT Assets Edit']}
+										{#if $menus['NFT Assets Edit']}
 											<Button
 												icon={!item.lock.LockBy ? 'lock' : 'unlock-alt'}
 												size="sm"

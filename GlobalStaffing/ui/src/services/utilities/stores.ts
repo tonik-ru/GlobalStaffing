@@ -46,6 +46,9 @@ export const accountLocale = derived(sessionSettings, ($sessionSettings) => {
 	};
 	return newObj;
 });
+
+export const menus = writable([]);
+
 export const gasInfo = derived(sessionSettings, ($sessionSettings) => {
 	if ($sessionSettings == undefined) {
 		return undefined;

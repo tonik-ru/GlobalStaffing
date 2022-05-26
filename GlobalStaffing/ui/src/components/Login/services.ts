@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import Storage from '../../services/utilities/storage';
-import { UpdateStore, themeID } from '../../services/utilities/stores';
+import { UpdateStore, themeID, menus } from '../../services/utilities/stores';
 import { collectFingerprint } from './../../services/utilities/fingerprint';
 import fullPageLoader from '../../components/loaders/FullpageLoader';
 import clone from 'just-clone';
@@ -24,7 +24,12 @@ export const clearSession = (auto = false) => {
     if (auto == false) {
         storage.deleteCookie('lauc');
     }
+    
     storage.remove('bbMenus');
+    updateStore.store = menus;
+    updateStore.value = [];
+    updateStore.update();
+
     storage.remove('bbHdr');
     storage.remove('sessionSettings');
     storage.remove('getAccounts');

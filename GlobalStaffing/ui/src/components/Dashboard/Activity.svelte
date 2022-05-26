@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { balanceChange } from '../../services/utilities/stores';
+	import { balanceChange, menus } from '../../services/utilities/stores';
 	import { Button } from '../../services/elements';
 	import Data from '../../services/utilities/data';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
@@ -19,9 +19,8 @@
 
 	let showMoreTransactions = false;
 	const openTransactions = async () => {
-		let menus = await data.get('bbMenus');
-		if (menus && menus['Transaction']) {
-			location.replace(menus['Transaction']);
+		if ($menus && $menus['Transaction']) {
+			location.replace($menus['Transaction']);
 		}
 	};
 </script>
