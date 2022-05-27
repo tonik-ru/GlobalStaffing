@@ -7,6 +7,7 @@ Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService.Dto
+Imports VaultClient
 
 <WorkingPeriod(60, 180)>
 Public Class IncomingTransactionHandler
@@ -225,9 +226,12 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@toWalletBB", T.To))
                         pList.Add(New SqlParameter("@txIDBB", T.TxID))
                         pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
-                        Dim w = Wallets.FirstOrDefault(Function(x) x.bbAddress = T.To AndAlso x.CoinCode.ToLower = eCoin.CoinCode.ToLower)
+                        Dim w = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = eCoin.CoinCode.ToLower AndAlso x.network.ToLower = eCoin.Network.ToLower)
                         If w IsNot Nothing Then
                             pList.Add(New SqlParameter("@toWallet", w.address))
+                        Else
+                            Dim newWallet = Await CreateWalletForCoin(eCoin, T.To).ConfigureAwait(False)
+                            pList.Add(New SqlParameter("@toWallet", newWallet))
                         End If
                     Else
                         If eCoin.isBtcBlockchain AndAlso T.From.Contains(","c) Then
@@ -807,6 +811,97 @@ Public Class IncomingTransactionHandler
             docMoves.Add(ar2)
         End If
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
+    End Function
+
+    Private Async Function CreateWalletForCoin(coin As CryptoCoin, toWalletBB As String) As Task(Of String)
+        Dim W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.network.ToLower = coin.Network.ToLower AndAlso x.CoinCode.ToLower = coin.CoinCode.ToLower)
+        If W IsNot Nothing Then Return W.address
+        W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.network.ToLower = coin.Network.ToLower)
+        If W IsNot Nothing Then
+            ' Wallet exists but different coin on the same network -> Create same data but new coin
+            Dim A = W.App.Clone()
+            A.name = W.name & " " & coin.CoinCode & " (auto)"
+            A.bankName = coin.CoinCode
+            Await SaveWallet(A, W).ConfigureAwait(False)
+            Return A.bankID
+        Else
+            ' Wallet doesn't exists on target network. Create new wallet on target network
+            Dim basket As WalletBasket
+            If coin.isbbEthBlockchain OrElse coin.isBtcBlockchain OrElse coin.isEthBlockchain Then
+                basket = Await WalletPoolMgr.GetWalletsAsync(coin).ConfigureAwait(False)
+            Else
+                Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+                basket = New WalletBasket With {.CreateDate = Now}
+                basket.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(coin).ConfigureAwait(False)
+                Dim key1 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
+                basket.EncodedKey = key1.EncodedKey
+            End If
+            Dim A = W.App.Clone(basket)
+            A.name = W.name & " " & coin.CoinCode & " (auto)"
+            A.bankName = coin.CoinCode
+            A.Network = coin.Network
+            Await SaveWallet(A, W).ConfigureAwait(False)
+            Return A.bankID
+        End If
+    End Function
+
+    Private Async Function SaveWallet(A As CustomerApp, W As CustomerAccount) As Task
+        'Save app, then account, then add new wallet to Wallets
+        Dim pl As New List(Of SqlParameter)
+        pl.Add(New SqlParameter("@id", A.ID))
+        pl.Add(New SqlParameter("@customerID", A.customerID))
+        pl.Add(New SqlParameter("@name", A.name))
+        pl.Add(New SqlParameter("@updateBy", DBNull.Value))
+        pl.Add(New SqlParameter("@groupID", DBNull.Value)) ' let it create new one
+        pl.Add(New SqlParameter("@recreateInterval", A.recreateInterval))
+        pl.Add(New SqlParameter("@secretKeyID", A.secretKeyID))
+        If Not String.IsNullOrEmpty(A.signerKeyID) Then pl.Add(New SqlParameter("@signerKeyID", A.signerKeyID))
+        pl.Add(New SqlParameter("@bankID", A.bankID))
+        pl.Add(New SqlParameter("@bankName", A.bankName))
+        pl.Add(New SqlParameter("@autoreplenish", A.autoReplinish))
+        pl.Add(New SqlParameter("@locked", A.locked))
+        pl.Add(New SqlParameter("@network", A.Network))
+        pl.Add(New SqlParameter("@useIntermediate", A.useIntermediate))
+        pl.Add(New SqlParameter("@clearGas", A.clearGas))
+        If A.bbWallet <> "" Then pl.Add(New SqlParameter("@BBwallet", A.bbWallet))
+        If A.bbSecretKeyID <> "" Then pl.Add(New SqlParameter("@bbSecretKeyID", A.bbSecretKeyID))
+        If A.forwardToGroupID > 0 Then pl.Add(New SqlParameter("@forwardToGroupID", A.forwardToGroupID))
+        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pl.ToArray).ConfigureAwait(False)
+        A.groupID = CInt(DT.Rows(0)("groupID"))
+        A.ID = CInt(DT.Rows(0)("ID"))
+
+        pl.Clear()
+        pl.Add(New SqlParameter("@id", -1))
+        pl.Add(New SqlParameter("@customerID", CustomerID))
+        pl.Add(New SqlParameter("@typeID", W.typeID))
+        pl.Add(New SqlParameter("@name", W.name))
+        pl.Add(New SqlParameter("@appID", A.ID))
+        If W.investAPR > 0 Then pl.Add(New SqlParameter("@investAPR", W.investAPR))
+        If W.autoInvest Then pl.Add(New SqlParameter("@autoInvest", W.autoInvest))
+        If W.favorite Then pl.Add(New SqlParameter("@favorite", W.favorite))
+        If W.checkBalance Then pl.Add(New SqlParameter("@checkBalance", W.checkBalance))
+        pl.Add(New SqlParameter("@updateBy", 1))
+        DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccount", pl.ToArray).ConfigureAwait(False)
+        Dim newID = CInt(DT.Rows(0)("id"))
+        Wallets.Add(New CustomerAccount With {
+                        .App = A,
+                        .autoInvest = W.autoInvest,
+                        .checkBalance = W.checkBalance,
+                        .favorite = W.favorite,
+                        .ID = newID,
+                        .investAPR = W.investAPR,
+                        .name = W.name,
+                        .typeID = W.typeID,
+                        .customerID = CustomerID,
+                        .appID = A.ID,
+                        .appGroupID = A.groupID,
+                        .CoinCode = A.bankName
+                     })
+        SessionBasket.Apps(CustomerID) = Nothing
+
     End Function
 
 End Class
