@@ -333,10 +333,31 @@ export class Accounts {
 		if (accountsLength === index + 1) {
 			this.filteredAccountsMessage();
 		}
+		this.countVisibleAccounts();
 
 		return visible;
 	};
 
+	countVisibleAccounts = () => {
+		let hasResult = [],
+			_element: HTMLElement = document.getElementById('accountsList'),
+			child = 'account_wrp',
+			_child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);
+
+		if (!_element) return;
+		if (_child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected
+		_child &&
+			_child.forEach((element) => {
+				if (!element.classList.contains('dn-i')) {
+					hasResult.push(1);
+				}
+			});
+
+		setTimeout(function () {
+			VisibleAccountsCount.set(hasResult.length);
+			return hasResult.length;
+		}, 150);
+	};
 	filterAsset = (asset) => {
 		let _AccountsInterface = get(AccountsInterface);
 
