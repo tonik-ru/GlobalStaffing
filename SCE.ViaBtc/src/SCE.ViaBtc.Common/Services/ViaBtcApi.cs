@@ -1,6 +1,7 @@
 ﻿#region using
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using SCE.ViaBtc.Common.Interfaces;
@@ -65,6 +66,32 @@ namespace SCE.ViaBtc.Common.Services
                     $"Error with {methodName}! Code [{response.Code}]. Message [{response.Message}]");
         }
 
+        private int GetExistingAccountId(ViaBtcClient viaBtc, string subAccountName, ViaBtcUser user)
+        {
+            int existingAccountId = 0;
+            int page = 1;
+            var existingUsers = new List<SCE.ViaBtc.Common.Models.ViaBtc.AccountInfo>();
+            while (true)
+            {
+                var getAccountUsers = viaBtc.GetAccountUsers(page).GetAwaiter().GetResult();
+                CheckResponseError("GetAccountUsers", getAccountUsers, user);
+                if (getAccountUsers.data == null)
+                    break;
+
+                existingUsers.AddRange(getAccountUsers.data.data);
+                if (!getAccountUsers.data.has_next)
+                    break;
+
+                page++;
+            }
+
+            var existingAccount = existingUsers.Find(i => i.account == subAccountName);
+            if (existingAccount != null)
+                existingAccountId = existingAccount.id;
+
+            return existingAccountId;
+        }
+
         #endregion
 
         public SubAccountResponse CreateSubAccount(SubAccountRequest request)
@@ -96,9 +123,19 @@ namespace SCE.ViaBtc.Common.Services
 
                 if (request.SubAccountId == 0)
                 {
-                    newAcc = viaBtc.CreateSubAccount(request.SubAccountName).GetAwaiter().GetResult();
-                    CheckResponseError("CreateSubAccount", newAcc, user);
-                    user.ViaBtcSomeAccToPushApis = newAcc.Data.Id;
+                    int existingAccountId = GetExistingAccountId(viaBtc, request.SubAccountName, user);
+                    if (existingAccountId == 0)
+                    {
+                        newAcc = viaBtc.CreateSubAccount(request.SubAccountName).GetAwaiter().GetResult();
+                        CheckResponseError("CreateSubAccount", newAcc, user);
+                        user.ViaBtcSomeAccToPushApis = newAcc.Data.Id;
+                    }
+                    else
+                        newAcc = new CreateSubAccountResponse
+                        {
+                            Data = new SubAccount
+                            { Account = request.SubAccountName, Id = existingAccountId }
+                        };
                 }
                 else
                     newAcc = new CreateSubAccountResponse

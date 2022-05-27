@@ -112,6 +112,19 @@ namespace SCE.ViaBtc.Common.Services
             return getUserInfo;
         }
 
+        public async Task<GetAccountUsersResponse> GetAccountUsers(int page = 1)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("GET"),
+            };
+
+            var response = await SendRequest($"/res/account/user?page={page}&limit=50&visible=true", httpRequestMessage)
+                .ConfigureAwait(false);
+            var getAccountUsers = JsonConvert.DeserializeObject<GetAccountUsersResponse>(ContentToString(response.Content));
+            return getAccountUsers;
+        }
+
         public async Task<BaseResponse> RequestEmailCode()
         {
             var httpRequestMessage = new HttpRequestMessage()
