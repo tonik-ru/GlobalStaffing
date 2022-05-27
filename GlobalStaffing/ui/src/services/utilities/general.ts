@@ -84,14 +84,14 @@ const src = process.env.DEVICE === 'mobile' ? './src/assets' : isProduction ? '/
 export { src };
 
 export const scrollTo = (top?: number | string, smooth: boolean = true) => {
-    let topPos = undefined;
-    if (typeof top == "number") {
-        topPos = top;
-    } else {
-        let topEl:any = document.getElementById("top") || document.getElementsByClassName(top)[0];
-        if (!topEl) return;
-        topPos = topEl.offsetTop;
-    }
+	let topPos = undefined;
+	if (typeof top == 'number') {
+		topPos = top;
+	} else {
+		let topEl: any = document.getElementById('top') || document.getElementsByClassName(top)[0];
+		if (!topEl) return;
+		topPos = topEl.offsetTop;
+	}
 
 	window.scrollTo({
 		top: topPos ? topPos : 0,
@@ -190,28 +190,28 @@ export class URLParams {
 		this.params = new URLSearchParams(window.location.search);
 	};
 
-    set = (key, value) => {
-        if (Array.isArray(value) && value.length && typeof value[0] === "string" && value[0].indexOf(",") > -1) {
-            let fixArray0 = value[0].split(",");
-            value = value.splice(1);
-            value = [...fixArray0, ...value]
-        }
-        let existing: any = this.params.getAll(key);
-        if (Array.isArray(existing) && existing.length == 1) {
-            existing = existing[0].split(",");
-        }
+	set = (key, value) => {
+		if (Array.isArray(value) && value.length && typeof value[0] === 'string' && value[0].indexOf(',') > -1) {
+			let fixArray0 = value[0].split(',');
+			value = value.splice(1);
+			value = [...fixArray0, ...value];
+		}
+		let existing: any = this.params.getAll(key);
+		if (Array.isArray(existing) && existing.length == 1) {
+			existing = existing[0].split(',');
+		}
 
-        // let valueArray = Array.isArray(value) && value.length ? value : [];
+		// let valueArray = Array.isArray(value) && value.length ? value : [];
 
 		if (typeof value != 'object' && value) {
 			this.params.set(key, value);
-        } else if (Array.isArray(value) && value.length && value.toString() !== '') {
-            value = [...new Set(value)];
-            
+		} else if (Array.isArray(value) && value.length && value.toString() !== '') {
+			value = [...new Set(value)];
+
 			this.params.set(key, value.join(','));
-        } else if ((typeof value != 'object' && !value) || (Array.isArray(value) && !value.length)) {
-            this.delete(key);
-        }
+		} else if ((typeof value != 'object' && !value) || (Array.isArray(value) && !value.length)) {
+			this.delete(key);
+		}
 	};
 
 	append = (key, value) => {
@@ -324,175 +324,38 @@ export const generatePDFfromBlob = (blob, name?) => {
 };
 
 export const generateCSVFile = (csvString) => {
-    var encodedUri = "data:text/csv;charset=utf-8," + encodeURI(csvString);
-    window.open(encodedUri, "_blank");
-}
+	var encodedUri = 'data:text/csv;charset=utf-8,' + encodeURI(csvString);
+	window.open(encodedUri, '_blank');
+};
 
 export const generateExcelFile = (csvString, fileName?) => {
-    let saveAs;
-    import('file-saver').then((component) => {
-        saveAs = component.default;
+	let saveAs;
+	import('file-saver').then((component) => {
+		saveAs = component.default;
 
-        let blob = new Blob([base64toBlob(csvString, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')], {});
-        saveAs.saveAs(blob, `${fileName ? fileName : "BBA-generated-excel"}.xlsx`);
-    });
-    var encodedUri = "data:application/vnd.ms-excel;base64," + encodeURI(csvString);
-    window.open(encodedUri, "_blank");
-}
+		let blob = new Blob([base64toBlob(csvString, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')], {});
+		saveAs.saveAs(blob, `${fileName ? fileName : 'BBA-generated-excel'}.xlsx`);
+	});
+	var encodedUri = 'data:application/vnd.ms-excel;base64,' + encodeURI(csvString);
+	window.open(encodedUri, '_blank');
+};
 
 function base64toBlob(base64Data, contentType) {
-    contentType = contentType || '';
-    let sliceSize = 1024;
-    let byteCharacters = atob(base64Data);
-    let bytesLength = byteCharacters.length;
-    let slicesCount = Math.ceil(bytesLength / sliceSize);
-    let byteArrays = new Array(slicesCount);
-    for (let sliceIndex = 0; sliceIndex < slicesCount; ++sliceIndex) {
-        let begin = sliceIndex * sliceSize;
-        let end = Math.min(begin + sliceSize, bytesLength);
+	contentType = contentType || '';
+	let sliceSize = 1024;
+	let byteCharacters = atob(base64Data);
+	let bytesLength = byteCharacters.length;
+	let slicesCount = Math.ceil(bytesLength / sliceSize);
+	let byteArrays = new Array(slicesCount);
+	for (let sliceIndex = 0; sliceIndex < slicesCount; ++sliceIndex) {
+		let begin = sliceIndex * sliceSize;
+		let end = Math.min(begin + sliceSize, bytesLength);
 
-        let bytes = new Array(end - begin);
-        for (var offset = begin, i = 0; offset < end; ++i, ++offset) {
-            bytes[i] = byteCharacters[offset].charCodeAt(0);
-        }
-        byteArrays[sliceIndex] = new Uint8Array(bytes);
-    }
-    return new Blob(byteArrays, { type: contentType });
-}
-
-export class sortTable {
-	ref;
-
-	constructor(ref, sortableColumnsIndex) {
-		this.ref = ref;
-		let THs = ref.querySelectorAll('thead > tr> th');
-
-		document.addEventListener('click', this.sort);
-		this.addSortIcons(THs, sortableColumnsIndex);
+		let bytes = new Array(end - begin);
+		for (var offset = begin, i = 0; offset < end; ++i, ++offset) {
+			bytes[i] = byteCharacters[offset].charCodeAt(0);
+		}
+		byteArrays[sliceIndex] = new Uint8Array(bytes);
 	}
-
-	sort = (event) => {
-		if (this.ref && event.target && (event.target.classList.contains('sort-asc') || event.target.classList.contains('sort-desc'))) {
-			this.changeSort(event);
-		}
-	};
-
-	addSortIcons = (THs, sortableColumnsIndex) => {
-		if (THs.length) {
-			for (let i = 0; i < THs.length; i++) {
-				if (sortableColumnsIndex.includes(i.toString())) {
-					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='/ui/public/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
-				}
-			}
-		}
-	};
-
-	changeSort = (event) => {
-		if (event && event.target) {
-			let th = event.target.closest('th');
-			if (!th) return;
-			let thImg = th.querySelector('img');
-			if (!thImg) return;
-
-			if (thImg.classList.contains('sort-asc')) {
-				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
-				thImg.classList.remove('sort-asc');
-				thImg.classList.add('sort-desc');
-				// sort that column ascending
-				this.sortRows(th.cellIndex + 1, true);
-			} else {
-				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
-				thImg.classList.add('sort-asc');
-				thImg.classList.remove('sort-desc');
-				// sort that column descending
-				this.sortRows(th.cellIndex + 1);
-			}
-			return;
-		}
-	};
-
-	compareValues(a, b) {
-		return a < b ? -1 : a > b ? 1 : 0;
-	}
-
-	compareValuesDesc(a, b) {
-		return a > b ? -1 : a < b ? 1 : 0;
-	}
-
-	sortRows(column, desc = false) {
-		// get all the rows in this table:
-		let rows = Array.from(this.ref.querySelectorAll(`tr.gridRow`));
-		// but ignore the heading row:
-		// rows = rows.slice(1);
-
-		let qs = `td:nth-child(${column})`;
-		rows.sort((r1: any, r2: any) => {
-			let t1 = r1.querySelector(qs);
-			let t2 = r2.querySelector(qs);
-			if (desc) {
-				return this.compareValuesDesc(t1.textContent, t2.textContent);
-			}
-			return this.compareValues(t1.textContent, t2.textContent);
-		});
-
-		rows.forEach((row) => this.ref.appendChild(row));
-	}
-}
-
-export class filterTable {
-	ref;
-
-	constructor(ref, filterColumns) {
-		this.ref = ref;
-		let THs = ref.querySelectorAll('thead > tr> th');
-
-		document.addEventListener('click', this.filter);
-		this.addFilterIcons(THs, filterColumns);
-	}
-
-	removePopup = () => {
-		let filter_popup = document.getElementById('filter_popup');
-		if (filter_popup) {
-			filter_popup.remove();
-		}
-	};
-	filter = (event) => {
-		if (this.ref && event.target && event.target.classList.contains('dots')) {
-			// this.changeSort(event);
-			this.removePopup();
-
-			let th = event.target.closest('th');
-			th.insertAdjacentHTML(
-				'beforeend',
-				`
-            <div id="filter_popup" class="bg-white shadow-ticket gap-3 flex-column p-3" style="width: 310px; position: absolute; display: block;">
-                <span class="close" onclick="document.getElementById('filter_popup').style.display = 'none';"> <img class="p-a c-p" src='/ui/public/content/icons/close.svg' alt='close' /></span>
-                <div class="d-flex flex-row gap-2">
-			        <div class="flex-1">
-			            <select class="form-control">
-			                <option value="contains">Contains</option>
-			                <option value="Equal">Equal</option>
-			                <option value="Greater">Greater</option>
-			                <option value="Less">Less</option>
-			            </select>
-			        </div>
-			        <div class="flex-1">
-			            <input class="form-control md" placeholder="Fiter value" />
-			        </div>
-			    </div>
-			</div>
-            `
-			);
-		}
-	};
-
-	addFilterIcons = (THs, filterColumns) => {
-		if (THs.length) {
-			for (let i = 0; i < THs.length; i++) {
-				if (filterColumns.includes(i.toString())) {
-					THs[i].insertAdjacentHTML('beforeend', `<span class='dots'><img class='c-p dots' src='/ui/public/content/icons/menu-dots-straight.svg' alt='filter' /></span>`);
-				}
-			}
-		}
-	};
+	return new Blob(byteArrays, { type: contentType });
 }

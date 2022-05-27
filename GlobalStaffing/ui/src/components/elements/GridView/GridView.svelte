@@ -1,7 +1,7 @@
 <script>
 	import GridRow from './GridRow.svelte';
 	import { CheckboxBasic } from '../../../services/elements';
-	import { sortTable } from '../../../services/utilities/general';
+	import { sortTable } from '../../../services/utilities/tablehandler';
 
 	import { createEventDispatcher, onMount } from 'svelte';
 

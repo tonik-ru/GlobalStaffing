@@ -30,7 +30,8 @@
 	import { onMount } from 'svelte';
 
 	import { SvgIcon } from '../../services/elements';
-	import { device, sortTable, filterTable } from '../../services/utilities/general';
+	import { device } from '../../services/utilities/general';
+	import { sortTable, filterTable } from '../../services/utilities/tablehandler';
 
 	export let tiny: boolean = false,
 		search: boolean = false,
