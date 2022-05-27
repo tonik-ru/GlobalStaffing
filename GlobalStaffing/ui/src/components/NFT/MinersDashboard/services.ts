@@ -65,7 +65,8 @@ const MinersMethods = {
 			brands: [],
 			models: [],
 			clients: [],
-			activeStatus: [],
+            activeStatus: [],
+            taskState: 0,
 			sortColumn: 0,
 			sortDecending: true,
 			itemPerPage: 300,
@@ -116,6 +117,7 @@ export class Miners {
         _URLParams.set("tagIDs", _MinersInterface.search.apiParameters.tagIDs);
         _URLParams.set("searchPhrase", _MinersInterface.search.apiParameters.searchPhrase);
         _URLParams.set("searchType", _MinersInterface.search.apiParameters.searchType);
+        _URLParams.set("taskState", _MinersInterface.search.apiParameters.taskState);
         _URLParams.push();
     }
 

@@ -1,5 +1,0 @@
-name = "bba-worker"
-main = "src/index.ts"
-compatibility_date = "2022-05-23"
-account_id = "f40c7a53992248ea07ffe4bcb6d10a98"
-workers_dev = true

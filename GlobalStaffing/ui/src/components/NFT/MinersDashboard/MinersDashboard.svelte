@@ -368,7 +368,20 @@
 								{ text: 'Not Locked', value: 1 },
 								{ text: 'Locked', value: 3 },
 								{ text: 'Locked by me', value: 2 },
-								{ text: 'Locked by others', value: 4 },
+								{ text: 'Locked by others', value: 4 }
+							]}
+							on:select={() => core.loadAssets()} />
+					</div>
+                    <div class="flex-1">
+						<Dropdown
+							label="Tasks"
+							createSelectedValueArray
+							bind:selectedValue={$MinersInterface.search.apiParameters.taskState}
+							items={[
+								{ text: 'Any', value: 0 },
+								{ text: 'No Tasks', value: 1 },
+								{ text: 'Open Tasks', value: 2 },
+								{ text: 'Closed Tasks', value: 3 },
 							]}
 							on:select={() => core.loadAssets()} />
 					</div>
