@@ -89,14 +89,21 @@ class Fetch {
 			sid = window['sid'];
         }
 
-        lin = window['sessionSettings'] && window['sessionSettings'].isLoggedIn ? '1' : '0';
+        lin = window['sessionSettings'] && window['sessionSettings'].isLoggedIn ? 'true' : 'false';
 
-		let headers = new Headers(); // Currently empty
-        headers.append('sid', sid);
-        headers.append('lin', lin);
-
+        // var myHeaders = new Headers(); // Currently empty
+        // myHeaders.append('sid', sid); 
+        // myHeaders.append('lin', lin);
+        // myHeaders.append('Content-Type', "application/json");
+  
+        // let _config: RequestInit = {
+        //     credentials: "include",
+        //     mode: 'cors',
+        //     method: 'get',
+        //     headers: myHeaders
+        // }
+        
         let _config: RequestInit = {}
-        debugger
 
 		return _config;
     }
