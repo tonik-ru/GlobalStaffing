@@ -4,7 +4,7 @@
 	import lgZoom from 'lightgallery/plugins/zoom';
 
 	import { onDestroy, onMount } from 'svelte';
-	import { Button } from '../../services/elements';
+	import { Button, SvgIcon } from '../../services/elements';
 	export let className = '';
 	export let images = []; // [{src:"", thumb?:"", alt?:""}]
 	export let itemsConstructor = '';
@@ -14,6 +14,10 @@
 	export let buttonClass = '';
 	export let buttonIcon = '';
 	export let buttonIconSize: string | number = '';
+
+	export let allowRemove = false;
+	export let removedImages = [];
+
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbIG-' + randomN;
 
@@ -80,6 +84,7 @@
 			dynamicEl: dynamicGallery ? dynamicArray : [],
 			plugins: [lgZoom, lgThumbnail],
 			speed: 500,
+			scale: 3,
 			licenseKey: 'B42DF53C-B4564257-80A81D2F-2A74F9DA',
 		});
 	});
@@ -99,7 +104,10 @@
 		<Button text={buttonText} className={buttonClass} icon={buttonIcon || undefined} iconSize={buttonIconSize || undefined} onClick={() => gallery.openGallery(0)} />
 	{:else if imgArray.length > 0 && imgArray[0].src}
 		{#each imgArray as image}
-			<a href={image.src}>
+			<a href={image.src} class="p-r db">
+				{#if allowRemove}
+					<span class="p-a" style="bottom:0; right:0; z-index:5;"><SvgIcon icon="trash-o" className="text-danger" size={18} /></span>
+				{/if}
 				<img src={image.thumb ? image.thumb : image.src} alt={image.alt ? image.alt : 'Gallery Image'} />
 			</a>
 		{/each}

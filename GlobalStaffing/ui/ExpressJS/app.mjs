@@ -2,7 +2,6 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import fetch from 'node-fetch';
 import config from './config/index.mjs';
 import routes from './routes/index.mjs';
 

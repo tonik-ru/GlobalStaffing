@@ -368,11 +368,11 @@
 								{ text: 'Not Locked', value: 1 },
 								{ text: 'Locked', value: 3 },
 								{ text: 'Locked by me', value: 2 },
-								{ text: 'Locked by others', value: 4 }
+								{ text: 'Locked by others', value: 4 },
 							]}
 							on:select={() => core.loadAssets()} />
 					</div>
-                    <div class="flex-1">
+					<div class="flex-1">
 						<Dropdown
 							label="Tasks"
 							createSelectedValueArray
@@ -534,7 +534,13 @@
 											<Button icon="payees" size="sm" kind="white" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
 										{/if}
 										<Button icon="asana" size="sm" kind="white" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
-										<Button icon="log" className="ms-auto" size="sm" kind="white" data-tip="History" onClick={() => core.showHistory(item)} />
+
+										<div class="d-flex ms-auto">
+											<Button icon="log" size="sm" kind="white" data-tip="History" onClick={() => core.showHistory(item)} />
+											{#if item.poolURL}
+												<Button text="Pool" size="sm" kind="default" className="px-2 round" data-tip="Pool" onClick={() => window.open(item.poolURL, '_blank')} />
+											{/if}
+										</div>
 									</div>
 									<div class="d-flex flex-row gap-4 fs90 mb-2 bg-white p-3 shadow-ticket b-r">
 										{#if item.lock.LockBy}
@@ -633,7 +639,7 @@
 				</div>
 				<div class="col-12">
 					<Label text="Images:" />
-					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" itemsConstructor="image:filename" className="mb-3" />
+					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" itemsConstructor="image:filename" className="mb-3" allowRemove />
 					<Dropzone
 						dropParent="w_dzone"
 						maxSize="20000000"

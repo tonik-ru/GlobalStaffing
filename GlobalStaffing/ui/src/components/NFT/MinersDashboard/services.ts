@@ -482,9 +482,11 @@ export class Miners {
 	getOwners = (nfts, assets, assetIndex) => {
 		let ownersArray = [];
 		let nftOwners: any = nfts.filter((nft) => nft.id == assets[assetIndex].nftID);
-		assets[assetIndex].owners = [];
+        assets[assetIndex].owners = [];
+        assets[assetIndex].poolURL = "";
 		if (nftOwners.length > 0 && nftOwners[0].owners && nftOwners[0].owners.length > 0) {
 			assets[assetIndex].owners = nftOwners[0].owners;
+            assets[assetIndex].poolURL = nftOwners[0].poolURL;
 			ownersArray = assets[assetIndex].owners;
 		}
 		return ownersArray;
