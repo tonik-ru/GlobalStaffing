@@ -218,7 +218,7 @@
 							new res.default().Currency(ref);
 							//if (valueUnmasked && !value) {
 							if (value && valueUnmasked) {
-								value = FormatString.Currency(valueUnmasked);
+								// value = FormatString.Currency(valueUnmasked);
 							}
 						}
 					} else if (t_format.toLowerCase().startsWith('currency-')) {
