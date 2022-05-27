@@ -34,7 +34,7 @@
     <Content Include="ExpressJS\controllers\google-places.mjs" />
     <Content Include="ExpressJS\controllers\index.mjs" />
     <Content Include="ExpressJS\controllers\zammad.mjs" />
-    <Content Include="ExpressJS\fetch.mjs" />
+    <Content Include="ExpressJS\helpers\fetch.mjs" />
     <Content Include="ExpressJS\Instructions.txt" />
     <Content Include="ExpressJS\middleware\auth.mjs" />
     <Content Include="ExpressJS\package-lock.json" />
@@ -587,6 +587,7 @@
     <Folder Include="ExpressJS\config\" />
     <Folder Include="ExpressJS\middleware\" />
     <Folder Include="ExpressJS\controllers\" />
+    <Folder Include="ExpressJS\helpers\" />
     <Folder Include="ExpressJS\routes\" />
     <Folder Include="iconsViewer\" />
     <Folder Include="public" />
