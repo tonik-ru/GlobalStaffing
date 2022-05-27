@@ -22,6 +22,7 @@
 		maxWidth = undefined,
 		searchCategories = [],
 		selectedCategory = undefined,
+		totalVisible = null,
 		api = '',
 		apiPayload = undefined,
 		apiResponse = undefined;
@@ -69,6 +70,7 @@
 
 			setTimeout(function () {
 				isSearching = false;
+				totalVisible = hasResult.length;
 				dispatch('complete');
 			}, 150);
 		}, 1);

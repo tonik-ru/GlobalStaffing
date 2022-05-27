@@ -4,7 +4,7 @@ import Data from '../../services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '../../services/utilities/regex';
 import Storage from '../../services/utilities/storage';
-import { accountInformation, accounts, accountsIncludingSub , UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
+import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets } from '../../services/utilities/stores';
 import { generatePDFfromBlob, scrollTo } from '../../services/utilities/general';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
@@ -25,19 +25,18 @@ const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') 
 let accountsLength = 0;
 
 const AccountsMethods = {
-    
-    ui: {
-        dashSettings: false,
-        largeList: false,
-        filterredAssets: [],
+	ui: {
+		dashSettings: false,
+		largeList: false,
+		filterredAssets: [],
 		filteringAssets: false,
 		rememberFilter: false,
 		balanceFilter: {
 			isActive: false,
 			filterMod: '>',
 			filterAmount: undefined,
-        }
-    },
+		},
+	},
 	objects: {
 		accounts: [],
 		accountsTotal: 0,
@@ -96,26 +95,26 @@ export const getAccounts = async (forceRerender?) => {
 	}
 
 	const request = await data.download('getAccounts', { dashboard: true });
-    let d = await processAccounts(request);
-    accountsLength = d.length;
+	let d = await processAccounts(request);
+	accountsLength = d.length;
 
-    // preprocess accounts list with subaccounts
-    let as = [];
-    for (let account of d) {
-        as.push(account)
-        if (account.subAccounts) { 
-            for (let sub of account.subAccounts) {
-                as.push(sub);
-            }
-        }
-    }
-    
+	// preprocess accounts list with subaccounts
+	let as = [];
+	for (let account of d) {
+		as.push(account);
+		if (account.subAccounts) {
+			for (let sub of account.subAccounts) {
+				as.push(sub);
+			}
+		}
+	}
+
 	updateStore.store = accounts;
 	updateStore.value = d;
-    updateStore.update();
-    
-    updateStore.store = accountsIncludingSub;
-    updateStore.value = as;
+	updateStore.update();
+
+	updateStore.store = accountsIncludingSub;
+	updateStore.value = as;
 	updateStore.update();
 	return d;
 };
@@ -295,50 +294,47 @@ export class Accounts {
 	showAccount = (a, uiStore, index) => {
 		// a = account
 		if (!uiStore) return false;
-        let visible = true;
+		let visible = true;
 
 		let balanceFilter = uiStore.balanceFilter.isActive,
 			balanceFilterMod = uiStore.balanceFilter.filterMod,
 			balanceFilterAmount = uiStore.balanceFilter.filterAmount;
 
+		// a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
+		//     (dashSettings ||
+		//         (
+		//             (!balanceFilter || (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) || (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) || (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
+		//             (!hideEmpty || (hideEmpty && a.balanceFiat != 0)) &&
+		//             (!filtering || (filterChecking && a.typeAccount == 'primarywallet') || (filterRegularAccount && a.typeAccount == 'wallet') || (filterRewards && a.typeAccount == 'rewardswallet') || (filterBankAccounts && a.typeAccount == 'bankconnector') || (filterConnectors && a.typeAccount == 'apiconnector') || (filterDebitCards && a.typeAccount == 'debitcard')) &&
+		//             (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && filterredAssets.includes(ac.coinCode))))
+		//         )
+		// )
 
-        // a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
-        //     (dashSettings ||
-        //         (
-        //             (!balanceFilter || (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) || (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) || (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
-        //             (!hideEmpty || (hideEmpty && a.balanceFiat != 0)) &&
-        //             (!filtering || (filterChecking && a.typeAccount == 'primarywallet') || (filterRegularAccount && a.typeAccount == 'wallet') || (filterRewards && a.typeAccount == 'rewardswallet') || (filterBankAccounts && a.typeAccount == 'bankconnector') || (filterConnectors && a.typeAccount == 'apiconnector') || (filterDebitCards && a.typeAccount == 'debitcard')) &&
-        //             (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && filterredAssets.includes(ac.coinCode))))
-        //         )
-        // )
-        
-        
-        
-        if (
-            (a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
-            (uiStore.dashSettings ||
-                ((!balanceFilter ||
-                    (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) ||
-                    (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) ||
-                    (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
-                    // a.balanceFiat != 0 &&
-                    (!uiStore.filteringAssets ||
-                        (a.coins && a.coins.length == 1
-                            ? uiStore.filterredAssets.includes(a.coins[0].coinCode)
-                            : a.coins.some((ac) => ac.balanceCoin > 0 && uiStore.filterredAssets.includes(ac.coinCode))))))
-        ) {
-            a._ui_hidden = false;
-            visible = true;
-        } else {
-            a._ui_hidden = true;
-            visible = false;
-        }
+		if (
+			(a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
+			(uiStore.dashSettings ||
+				((!balanceFilter ||
+					(balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) ||
+					(balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) ||
+					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
+					// a.balanceFiat != 0 &&
+					(!uiStore.filteringAssets ||
+						(a.coins && a.coins.length == 1
+							? uiStore.filterredAssets.includes(a.coins[0].coinCode)
+							: a.coins.some((ac) => ac.balanceCoin > 0 && uiStore.filterredAssets.includes(ac.coinCode))))))
+		) {
+			a._ui_hidden = false;
+			visible = true;
+		} else {
+			a._ui_hidden = true;
+			visible = false;
+		}
 
-        if (accountsLength === index+1) {
-            this.filteredAccountsMessage();
-        }
-        
-        return visible;
+		if (accountsLength === index + 1) {
+			this.filteredAccountsMessage();
+		}
+
+		return visible;
 	};
 
 	filterAsset = (asset) => {
@@ -425,27 +421,24 @@ export class Accounts {
 
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
-        updateStore.update();
-        
-        if (scroll)
-            scrollTo(0)
+		updateStore.update();
 
+		if (scroll) scrollTo(0);
 	};
 
 	removeFilters = () => {
 		storage.remove(filterKey);
 	};
 
-    filteredAccountsMessage = async () => {
-        setTimeout(() => {
-            let _AccountsInterface = get(AccountsInterface);
-            let countVisible = _AccountsInterface.objects.accounts.filter(a => !a._ui_hidden && (a.favorite ||a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet'));
-            updateStore.store = VisibleAccountsCount;
-            updateStore.value = countVisible.length
-            updateStore.update();
-        }, 10);
-
-    }
+	filteredAccountsMessage = async () => {
+		setTimeout(() => {
+			let _AccountsInterface = get(AccountsInterface);
+			let countVisible = _AccountsInterface.objects.accounts.filter((a) => !a._ui_hidden && (a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet'));
+			updateStore.store = VisibleAccountsCount;
+			updateStore.value = countVisible.length;
+			updateStore.update();
+		}, 10);
+	};
 
 	loadMachineStats = async (data, type = 2) => {
 		let _MachinesData = get(MachinesData);

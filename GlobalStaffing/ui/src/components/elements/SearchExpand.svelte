@@ -10,16 +10,17 @@
 	import { Search } from '../../services/elements';
 	import { device, mobilesearch } from '../../services/utilities/general';
 
-	export let className = '';
-	export let componentClass = '';
-	export let width = 40;
-	export let side = 'left';
-	export let searchString = '';
-	export let expanded = false;
-	export let maxWidth = 250;
+	export let className = '',
+		componentClass = '',
+		width = 40,
+		side = 'left',
+		searchString = '',
+		expanded = false,
+		maxWidth = 250,
+		totalVisible = null;
 
-	let ref;
-	let open = false;
+	let ref,
+		open = false;
 
 	$: if ($device.change) {
 		open = false;
@@ -70,7 +71,14 @@
 		style="width:{width}px; height:{width}px;"
 		on:click={() => (open = true)}>
 		{#if !$mobilesearch.search}
-			<Search isExpanded={open} {maxWidth} bind:searchString className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}" {...$$restProps} />
+			<Search
+				on:complete
+				bind:totalVisible
+				isExpanded={open}
+				{maxWidth}
+				bind:searchString
+				className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}"
+				{...$$restProps} />
 		{/if}
 	</div>
 </div>
