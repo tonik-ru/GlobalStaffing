@@ -343,7 +343,7 @@ Public Class IncomingTransactionHandler
                             params.Add(New SqlParameter("@createBy", DBNull.Value))
                             params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
 
-                            dt = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                            dt = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
                             Dim transactionID As Integer = dt.Rows(0).Item("id")
                         End If
                     End If
@@ -548,7 +548,7 @@ Public Class IncomingTransactionHandler
             .Add("status", GlobalStaffing.Nft.eNftIncomeStatus.Pending) _
             .Add("etherTokenId", etherToken.Id)
 
-        Dim id = Await DB.ExecuteScalarAsync(Of Integer)(CN, "spSaveNftIncome", pl.ToArray()).ConfigureAwait(False)
+        Dim id = Await GlobalStaffing.DB.ExecuteScalarAsync(Of Integer)(CN, "spSaveNftIncome", pl.ToArray()).ConfigureAwait(False)
         Logger.Info($"ProcessIncomingTxForNft", $"Found Nft Tx: {t.TxID}")
     End Function
 
@@ -592,18 +592,18 @@ Public Class IncomingTransactionHandler
             .Add("opTxId", result.TxId) _
             .Add("confirmStatus", If(result.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled))
 
-        Dim res = Await DB.ExecuteListAsync(Of BBCoinBook)(CN, "spSaveBBCoinBookStatus", pl.ToArray()).ConfigureAwait(False)
+        Dim res = Await GlobalStaffing.DB.ExecuteListAsync(Of BBCoinBook)(CN, "spSaveBBCoinBookStatus", pl.ToArray()).ConfigureAwait(False)
         Return res.FirstOrDefault()
     End Function
 
     Private Async Function FindBBCoinBookByOpTxId(opTxId As String) As Task(Of BBCoinBook)
         Dim pl = ParametersList.Create("opTxId", opTxId)
-        Dim r = Await DB.ExecuteListAsync(Of BBCoinBook)(CN, "spGetBBCoinBook", pl.ToArray())
+        Dim r = Await GlobalStaffing.DB.ExecuteListAsync(Of BBCoinBook)(CN, "spGetBBCoinBook", pl.ToArray())
         Return r.FirstOrDefault()
     End Function
 
     Private Async Function FindTransactionById(id As Integer, customerId As Integer) As Task(Of Transaction)
-        Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("id", id).Add("customerID", customerId).Add("type", -1).ToArray()).ConfigureAwait(False)
+        Dim ds = Await GlobalStaffing.DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("id", id).Add("customerID", customerId).Add("type", -1).ToArray()).ConfigureAwait(False)
         Dim tx = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).FirstOrDefault()
         Return tx
     End Function
