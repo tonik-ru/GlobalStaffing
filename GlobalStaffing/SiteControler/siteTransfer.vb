@@ -1427,6 +1427,7 @@ Public Class siteTransfer
 
     Public Shared Function PrepareQuickpay(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         Dim ID As String = ReqParams("id")
         'Dim errors As String = ""
@@ -1606,7 +1607,29 @@ Public Class siteTransfer
                 If count = 0 Then
                     fromID = X.ID
                 End If
-                If X.IsPaymentAllowed Then
+                If X.multiCoin Or X.nftStorage Then
+                    For Each XX In X.subAccounts
+                        Dim coin As CryptoCoin
+                        If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, XX.CoinCode & "-" & XX.Network, True) = 0) Then
+                            coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(XX.CoinCode, XX.Network)
+                        Else
+                            coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
+                        End If
+
+                        Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, XX.Address, coin.CoinCode)
+                        Dim balance As Decimal = item.availableFiat
+                        Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
+                        Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
+
+                        fromOpt &= ("<option value='" & XX.ID & "' " & If(XX.ID = ID, " selected='selected'", "") & " data-asset='" & coin.CoinCode & "-" & coin.Network & "' data-type='" & XX.Type & "' data-av='" & balance & "'>" & XX.DisplayName & "</Option>")
+                        fromOpt2 &= ("<span class='gs_cm_item " & If(XX.ID = ID, "active", "") & "' value='" & XX.ID & "' data-type='" & XX.Type & "' ><span class='tf_bn'>" & XX.DisplayNameShort & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+                        If XX.ID = ID Then
+                            fromCurrency = coin.CoinCode
+                            fromCurrencyFull = coin.CoinCode & "-" & coin.Network
+                            initTitle = "<span class='tf_bn'>" & XX.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
+                        End If
+                    Next
+                ElseIf X.IsPaymentAllowed Then
                     Dim coin As CryptoCoin
                     If SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode & "-" & X.Network, True) = 0) Then
                         coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(X.CoinCode, X.Network)

@@ -42,10 +42,13 @@ Public Class AccountNFTAttachment
                 End Using
             End If
 
+            filename = IO.Path.GetFileName(filename)
+
             bytes = Nothing
         End If
 
         Dim UserID = Common.ConvertInteger(SessionBasket.CurrentVisitor?.User?.ID)
+        If UserID = 0 Then UserID = 1 'system
 
         If NftID > 0 OrElse AssetID > 0 Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

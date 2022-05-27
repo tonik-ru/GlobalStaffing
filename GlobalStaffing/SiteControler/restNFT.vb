@@ -757,6 +757,14 @@ Public Class restNFT
                 params.Add(New SqlParameter("@type", 0))
                 params.Add(New SqlParameter("@deleteBy", SessionBasket.CurrentVisitor.User.ID))
                 Dim DT = DB.ExecuteDT(CN, "spSaveNftAttachment", params.ToArray)
+
+                Dim filename = ConfigurationManager.AppSettings.Item("nftAssetPath") & Att.filename
+                If IO.File.Exists(filename) Then
+                    Try
+                        IO.File.Delete(filename)
+                    Catch
+                    End Try
+                End If
             Next
         Next
 
