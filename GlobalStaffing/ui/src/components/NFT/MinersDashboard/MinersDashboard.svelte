@@ -639,7 +639,14 @@
 				</div>
 				<div class="col-12">
 					<Label text="Images:" />
-					<ImageGallery images={$MinersInterface.miners.edit.data.images} pathPrefix="/asset/" itemsConstructor="image:filename" className="mb-3" allowRemove disallowFirstImageRemoval />
+					<ImageGallery
+						images={$MinersInterface.miners.edit.data.images}
+						pathPrefix="/asset/"
+						itemsConstructor="image:filename"
+						className="mb-3"
+						allowRemove
+						disallowFirstImageRemoval
+						bind:removedImages={$MinersInterface.miners.edit.removedImages} />
 					<Dropzone
 						dropParent="w_dzone"
 						maxSize="20000000"

@@ -28,6 +28,7 @@ const MinersMethods = {
 			data: undefined,
             existingImages: [],
             newImages: [],
+            removedImages: [],
             bulk: false,
             bulkAssignedTags: [],
 		},
@@ -244,6 +245,7 @@ export class Miners {
 			edit: true,
             data: miner,
             existingImages: existingImages,
+            removedImages: [],
             bulk: false
 		};
 		multiUpdateStore.store = MinersInterface;
@@ -315,6 +317,17 @@ export class Miners {
                     imagesData.push(encodeURIComponent(img));
                 }
             }
+
+            
+            if (_MinersInterface.miners.edit.removedImages.length) {
+                for (let image of assets["images"]) {
+                    if (_MinersInterface.miners.edit.removedImages.includes(image.filename)) {
+                        image["status"] = 4;
+                    }
+                }
+            }
+
+
         } else {
             let selectedAssets = await this.getBulkAssets();
 
@@ -326,6 +339,7 @@ export class Miners {
             assets = newAssetsData;
         }
 
+        
 		const response = await fetch.POSTJSON('saveNFTAsset', { assets: bulk ? assets : [{ ...assets, imagesData, status: 3 }] });
 		if (response.ok) {
 			let minerEdit = {

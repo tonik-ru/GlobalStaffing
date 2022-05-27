@@ -99,6 +99,7 @@
 		e.stopPropagation();
 		if (!removedImages.includes(name)) {
 			removedImages.push(name);
+			removedImages = removedImages;
 			imgArray = imgArray;
 		}
 	};
