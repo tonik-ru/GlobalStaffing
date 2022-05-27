@@ -36,6 +36,7 @@
             If(assets Is Nothing, "", String.Join(",", assets.ToArray)) & "~" &
             If(activeStatus Is Nothing, "", String.Join(",", activeStatus.ToArray)) & "~" &
             lockState & "~" &
+            taskState & "~" &
             includeStats
     End Function
     Public Function ShallowCompare(x As GetNFTAssetInput) As Boolean
@@ -67,6 +68,9 @@
             Return False
         End If
         If x.lockState <> lockState Then
+            Return False
+        End If
+        If x.taskState <> taskState Then
             Return False
         End If
         If x.includeStats <> includeStats Then

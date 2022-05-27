@@ -930,7 +930,9 @@ Public Class restNFT
             Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
             DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState)
 
-            basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
+            basket = New AccountNFTBasket With {.reqCode = req.CompareCode,
+                                                .DS = DS,
+                                                .sortColumn = req.sortColumn}
             If req.noCache = False Then
                 SessionBasket.SessionData(output.searchID) = basket
             End If
