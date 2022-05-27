@@ -15,6 +15,7 @@ const config = {
 	PORT: process.env.PORT || 5557,
 	GOOGLE_API_KEY: process.env.GOOGLE_API_KEY || '',
 	ZAMMAD_API_URL: process.env.ZAMMAD_API_URL || '',
+	ZAMMAD_API_KEY: process.env.ZAMMAR_API_KEY || '',
 };
 
 export default config;

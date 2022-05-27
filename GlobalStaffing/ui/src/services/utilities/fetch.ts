@@ -152,11 +152,17 @@ class Fetch {
 	}
 
 	// fetch to middleware expressjs server
-	public async MW(actionName = '', config = {}) {
+	public async MW(actionName = '', data = null) {
 		actionName = actionName.startsWith('/') ? actionName.substring(1) : actionName;
 		actionName = MW + '/' + actionName;
-
-		return fetch(actionName, Fetch._config());
+        
+        console.log(Fetch._config(), Fetch._config({ body: data }), data, Fetch._config());
+		// return fetch(actionName, Fetch._config());
+        // let config = Fetch._config();
+        // config.body = mapData(data);
+        // return fetch(actionName, config);
+        return fetch(actionName, Fetch._config({ body: data }));
+		// return fetch(actionName, cfg);
 	}
 }
 

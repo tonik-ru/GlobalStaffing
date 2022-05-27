@@ -5,7 +5,7 @@
 	import { HelpdeskInterface, Helpdesk } from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { FormatString } from '../../services/utilities/format';
-	import { SvgIcon, Button, TextArea, Dropdown, ColorCircle, ModalHandler } from '../../services/elements';
+	import { SvgIcon, Button, TextArea, Dropdown, ColorCircle, ModalHandler, Input } from '../../services/elements';
 	import PageTitle from '../PageTitle.svelte';
 	import MissingData from '../MissingData.svelte';
 	import { accountInformation } from '../../services/utilities/stores';
@@ -14,6 +14,7 @@
 	//export let data = undefined;
 	export let taskID = 0;
 	export let addonData = undefined;
+	export let zammadGroup = false;
 
 	const dispatch = createEventDispatcher();
 	const core = new Helpdesk();
@@ -23,7 +24,7 @@
 		loadingTickets = true;
 		await core.loadTickets();
 		loadingTickets = false;
-		// await core.zammadGroups();
+		await core.zammadGroups();
 	});
 
 	if (isModal && taskID) {
@@ -57,6 +58,25 @@
 
 	const handleViewTicket = (i) => {
 		viewTicket = $HelpdeskInterface.objects.tickets[i];
+	};
+
+	const handleZammadFeildClick = (e) => {
+		if (e == 4) {
+			if ($HelpdeskInterface.objects.groups.length > 0) {
+				return (zammadGroup = true);
+			}
+			$HelpdeskInterface.ticket.zammadSubCategory = 'General';
+			return (zammadGroup = false);
+		}
+		$HelpdeskInterface.ticket.zammadSubCategory = 'General';
+		return (zammadGroup = false);
+	};
+
+	const getSummary = (e) => {
+		249;
+		if (e.length >= 246) {
+			return e.substr(0, 246) + '...';
+		}
 	};
 </script>
 
@@ -95,12 +115,12 @@
 								<div class="ticket d-flex bg-white b-r ss h-shadow-ticket p-4 flex-row align-items-center c-p w100 gap-3" data-ticket={ticket.id} on:click={() => handleViewTicket(i)}>
 									<div class="d-flex flex-column flex-1">
 										<div class="summary">
-											<span>{ticket.summary}</span>
+											<span>{getSummary(ticket.summary)}</span>
 										</div>
 										<div class="d-flex w100 flex-row align-items-center fs90 gap-3 mt-2">
 											<span class="category text-muted">Technical Support</span>
 											<span class="date text-muted">Ticket Date: {FormatString.Date(ticket.createDate)}</span>
-											<span class="date text-muted">Last Updated: {FormatString.Date(ticket.lastUpdateDate)}</span>
+											<span class="date text-muted">Last Updated: {FormatString.Date(ticket.lastUpdateDate)} - {ticket.lastUpdateDate}</span>
 											<span class="id text-muted">ID: {ticket.id}</span>
 											<span class="status t-6 {ticket.statusName.toString().toLowerCase()}">{ticket.statusName}</span>
 										</div>
@@ -196,10 +216,19 @@
 				<!-- new ticket -->
 				<Dropdown
 					bind:selectedValue={$HelpdeskInterface.ticket.TaskID}
+					on:select={() => handleZammadFeildClick($HelpdeskInterface.ticket.TaskID)}
 					label={'Issue category'}
 					items={$HelpdeskInterface.objects.boards[0].tasks}
 					itemsConstructor="text:Value,value:ID"
 					className={'mb-3'} />
+				{#if zammadGroup}
+					<Dropdown
+						bind:selectedValue={$HelpdeskInterface.ticket.zammadSubCategory}
+						label={'Issue type'}
+						items={$HelpdeskInterface.objects.groups}
+						itemsConstructor="text:name,value:name"
+						className={'mb-3'} />
+				{/if}
 				<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={'mb-3'} />
 				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
 					<div class="p-2 d-flex gap-2 align-items-center ns ni">
