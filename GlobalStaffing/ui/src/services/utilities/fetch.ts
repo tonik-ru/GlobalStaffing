@@ -156,13 +156,7 @@ class Fetch {
 		actionName = actionName.startsWith('/') ? actionName.substring(1) : actionName;
 		actionName = MW + '/' + actionName;
         
-        console.log(Fetch._config(), Fetch._config({ body: data }), data, Fetch._config());
-		// return fetch(actionName, Fetch._config());
-        // let config = Fetch._config();
-        // config.body = mapData(data);
-        // return fetch(actionName, config);
-        return fetch(actionName, Fetch._config({ body: data }));
-		// return fetch(actionName, cfg);
+        return fetch(actionName, Fetch._config({ body: JSON.stringify(data) }));
 	}
 }
 
