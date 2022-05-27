@@ -11,6 +11,7 @@
 	import { Dropdown, Input, Label } from '../../services/elements';
 	import _ from '../../services/utilities/languages';
 	import { getCountries } from '../../services/misc/getCountriesStates';
+	import { Regex } from '../../services/utilities/regex';
 
 	export let className = '',
 		label = '',
@@ -75,7 +76,7 @@
 			{disabled}
 			ID="codeDDIn"
 			type="tel"
-			pattern="^\+?[0-9-()]+$"
+			pattern={Regex.Phone()}
 			className="flex-1"
 			{required}
 			onInput={() => handleInput()}

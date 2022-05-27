@@ -15,7 +15,10 @@ export class Regex {
 	}
 	static Zip() {
 		//can contains Letters, numbers
-		return /^[\/a-zA-Z0-9 -]+$/g;
+		return /^[/a-zA-Z0-9 -]+$/g;
+	}
+	static Phone() {
+		return /^\+?[0-9-()+]+$/g;
 	}
 	static LettersNumbers() {
 		return /^[a-zA-Z0-9 ]+$/g;

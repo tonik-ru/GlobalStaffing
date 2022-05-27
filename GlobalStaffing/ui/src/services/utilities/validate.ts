@@ -24,18 +24,26 @@ export function Validate(parent: string | object) {
 
 				if (elParent) {
 					elParentClass = elParent.classList;
-
-					if (elParentClass.contains('bbInput') && !el.getAttribute('aria-disabled')) {
+					if (el.classList.contains('error')) {
+						valid = false;
+						continue;
+					} else if (elParentClass.contains('bbInput') && !el.getAttribute('aria-disabled')) {
 						// INPUT
 						if (el['value'] == '') {
 							el.classList.add('error');
 							valid = false;
 							continue;
-						}
-						if (el.getAttribute('pattern') && !el['value'].match(el.getAttribute('pattern'))) {
-							el.classList.add('error');
-							valid = false;
-							continue;
+						} else if (el.getAttribute('pattern')) {
+							// el.getAttribute('pattern') is becoming string
+							// making regex string to seperate parts
+							var parts = /\/(.*)\/(.*)/.exec(el.getAttribute('pattern'));
+							var pattern = new RegExp(parts[1], parts[2]); // making them actual RegexExp object to use test()
+
+							if (!pattern.test(el['value'])) {
+								el.classList.add('error');
+								valid = false;
+								continue;
+							}
 						} else if (el['value'] != '' && el['type'] == 'email') {
 							// EMAIL
 							if (!Regex.Email().test(el['value'])) {
