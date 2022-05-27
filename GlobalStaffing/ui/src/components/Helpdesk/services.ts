@@ -64,16 +64,14 @@ export class Helpdesk {
 		}
         let acc = get(accountInformation);        
   
+        /*
         const responseZammad =  await fetch.MW('zammadGetTickets', { email: acc.emailAddress });
-
-        // console.log('ZammadTickets:', responseZammad.json());
+        
         if (responseZammad.ok) {
             let zammadResponse = await responseZammad.json(); 
             if (zammadResponse) {
 				zammadTickets = zammadResponse.sort().reverse();
-				//console.log(tickets);
-                
-                
+				
                 for (let i = 0; i < zammadTickets.length; i++){
                     let obj;
                     obj = {
@@ -109,7 +107,7 @@ export class Helpdesk {
 				updateStore.update();
 			}
         }
-        console.log('ZammadTicketsAfter:', tickets);
+        */
 		if (getBoards) {
 			const boards = await fetch.POSTJSONSILENT('getTicketBoards', {});
 			if (boards.ok) {
@@ -123,11 +121,11 @@ export class Helpdesk {
 				}
 			}
 		}
-        let zammadField = {
-            ID: "4", 
-            Value: 'Mining Issue'
-        };
-        _boards[0].tasks.push(zammadField);
+        // let zammadField = {
+        //     ID: "4", 
+        //     Value: 'Mining Issue'
+        // };
+        // _boards[0].tasks.push(zammadField);
         return { boards: _boards, tickets: tickets, zammadTickets: zammadTickets };
 	};
 
@@ -169,7 +167,7 @@ export class Helpdesk {
 			passObj.status = 3;
 		}
         if (_HelpdeskInterface.ticket.TaskID == 4){
-            console.log('zammad');
+            // console.log('zammad');
         }
         
 		if (_HelpdeskInterface.objects.ticketAttachment && _HelpdeskInterface.objects.ticketAttachment.accepted.FILES) {
@@ -186,10 +184,10 @@ export class Helpdesk {
 				});
 			}
 		}
-        this.zammadSend(passObj);
+        //this.zammadSend(passObj);
         // console.log(passObj);
         
-        return ;
+        // return ;
 
 		const response = await fetch.POSTJSON('addTicket', passObj);
 		if (response.ok) {

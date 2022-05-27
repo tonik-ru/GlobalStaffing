@@ -24,7 +24,7 @@
 		loadingTickets = true;
 		await core.loadTickets();
 		loadingTickets = false;
-		await core.zammadGroups();
+		// await core.zammadGroups();
 	});
 
 	if (isModal && taskID) {
@@ -73,10 +73,10 @@
 	};
 
 	const getSummary = (e) => {
-		249;
 		if (e.length >= 246) {
 			return e.substr(0, 246) + '...';
 		}
+		return e;
 	};
 </script>
 
