@@ -6,9 +6,9 @@ const handleError = (error) => {
 		error: null,
 	};
 	if (error.response) {
-		const { status, headers, data } = error.response;
+		const { status, data } = error.response;
 		ret.status = status;
-		ret.error = headers['x-failure'] ? headers['x-failure'] : data;
+		ret.error = data;
 	} else if (error.request) {
 		ret.status = 500;
 		ret.error = 'Request was made, but no response was received';
