@@ -4,7 +4,9 @@
 
 	import fetch from '../../services/utilities/fetch';
 	const handleMW = async () => {
-		fetch.MW('zammadGetTickets');
+		const response = await fetch.MW('zammadGetTickets');
+		const json = await response.json();
+		console.log('test', json);
 	};
 </script>
 

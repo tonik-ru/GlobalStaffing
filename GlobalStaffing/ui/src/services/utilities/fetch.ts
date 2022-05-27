@@ -81,32 +81,6 @@ class Fetch {
 		let final = { ..._config, ...config };
 		return final;
     }
-    
-    static _configMW(config: RequestInit = {}) {
-        let sid = '';
-        let lin = '0'; // user logged in
-		if (window['sid']) {
-			sid = window['sid'];
-        }
-
-        lin = window['sessionSettings'] && window['sessionSettings'].isLoggedIn ? 'true' : 'false';
-
-        // var myHeaders = new Headers(); // Currently empty
-        // myHeaders.append('sid', sid); 
-        // myHeaders.append('lin', lin);
-        // myHeaders.append('Content-Type', "application/json");
-  
-        // let _config: RequestInit = {
-        //     credentials: "include",
-        //     mode: 'cors',
-        //     method: 'get',
-        //     headers: myHeaders
-        // }
-        
-        let _config: RequestInit = {}
-
-		return _config;
-    }
 
 	public async GETTOKEN(actionName = '') {
 		actionName = handleURL(actionName);
@@ -182,7 +156,7 @@ class Fetch {
 		actionName = actionName.startsWith('/') ? actionName.substring(1) : actionName;
 		actionName = MW + '/' + actionName;
 
-		return fetch(actionName, Fetch._configMW());
+		return fetch(actionName, Fetch._config());
 	}
 }
 

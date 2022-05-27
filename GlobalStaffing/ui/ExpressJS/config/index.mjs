@@ -14,6 +14,7 @@ const config = {
 	HOST: process.env.HOST || '127.0.0.1',
 	PORT: process.env.PORT || 5557,
 	GOOGLE_API_KEY: process.env.GOOGLE_API_KEY || '',
+	ZAMMAD_API_URL: process.env.ZAMMAD_API_URL || '',
 };
 
 export default config;

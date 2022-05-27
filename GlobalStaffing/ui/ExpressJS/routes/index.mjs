@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import auth from '../middleware/auth.mjs';
 import googlePlacesRoutes from './google-places.mjs';
+import zammadRoutes from './zammad.mjs';
 
 const router = Router();
 
@@ -9,5 +10,6 @@ router.get('/', (req, res) => {
 });
 
 router.use('/google-places', auth, googlePlacesRoutes);
+router.use('/zammadGetTickets', auth, zammadRoutes);
 
 export default router;
