@@ -103,8 +103,20 @@
 			{#if $AccountsInterface.ui.createType == 1}
 				<div class="col-12">
 					<ToggleButton
+						label="Wallet Type"
+						bind:selectedValue={$AccountsInterface.ui.newMultiCoinWallet}
+						className="mt-1"
+						preselectItem
+						items={[
+							{ text: 'Single Coin', value: false },
+							{ text: 'Multi Coin', value: true },
+						]} />
+				</div>
+				<div class="col-12">
+					<ToggleButton
 						label="Coin"
 						multiple
+						maxSelect={$AccountsInterface.ui.newMultiCoinWallet ? 999 : 1}
 						coins
 						required
 						preselectItem
@@ -179,6 +191,13 @@
 							itemsConstructor="text:name,value:GroupID"
 							bind:selectedValue={$AccountsInterface.account.forwardToGroupID} />
 					</div>
+
+					{#if $AccountsInterface.ui.createType == 1}
+						<div class="col-12 mt-2">
+							<ToggleSwitch label="Force Original Blockchain" bind:checked={$AccountsInterface.account.forceOriginalBlockchain} />
+							<span class="fs70 text-muted db mt-1">Forcing original blockchain will create a non-BB wallet!</span>
+						</div>
+					{/if}
 				</div>
 			</SectionReveal>
 		{/if}

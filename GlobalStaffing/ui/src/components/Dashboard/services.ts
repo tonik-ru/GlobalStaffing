@@ -35,7 +35,8 @@ const AccountsMethods = {
 			isActive: false,
 			filterMod: '>',
 			filterAmount: undefined,
-		},
+        },
+        searchString: ""
 	},
 	objects: {
 		accounts: [],
@@ -433,7 +434,7 @@ export class Accounts {
 	};
 
 	clearFilters = (scroll?) => {
-		let _AccountsInterface = get(AccountsInterface);
+        let _AccountsInterface = get(AccountsInterface);
 		_AccountsInterface.ui.filterredAssets = [];
 		_AccountsInterface.ui.filteringAssets = false;
 		_AccountsInterface.ui.balanceFilter.isActive = false;
@@ -442,7 +443,15 @@ export class Accounts {
 
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
-		updateStore.update();
+        updateStore.update();
+        
+        // TEMP SOLUTION
+        // retrigger search box if filters are cleared (on show all button case below accounts)
+        let searchInput = document.getElementById("recSearchA");
+        if (searchInput) {
+            searchInput.dispatchEvent(new CustomEvent('input'));
+        }
+        // TEMP SOLUTION
 
 		if (scroll) scrollTo(0);
 	};

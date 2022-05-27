@@ -10,6 +10,7 @@ const AccountsMethods = {
     ui: {
         createType: 1, // used on UI to determine what account type is being created
         wizardTitle: 'New Wallet',
+        newMultiCoinWallet:false,
         apiConnectors: [
             { text: 'Binance', value: 1 },
             { text: 'Coinbase', value: 2 },
@@ -42,6 +43,7 @@ const AccountsMethods = {
         threatMonitor: false,
         clearGas: 2, // 2 is NO
         forwardToGroupID: undefined,
+        forceOriginalBlockchain: false
     },
     objects: {
         bankAccounts: [],
@@ -218,10 +220,12 @@ export class Accounts {
                     (_AccountsInterface.account.name.startsWith('My') && _AccountsInterface.account.name.endsWith('Wallet'))
                 ) {
                     // _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
-                    if (_AccountsInterface.account.coins.length == 1) {
-                        _AccountsInterface.account.name = `My ${_AccountsInterface.account.coins[0].coinCode} Wallet`;
-                    } else if (_AccountsInterface.account.coins.length > 1) {
-                        _AccountsInterface.account.name = `My Multicoin Wallet`;
+                    if (_AccountsInterface.account.coins.length) {
+                        if (!_AccountsInterface.ui.newMultiCoinWallet || _AccountsInterface.account.coins.length == 1) {
+                            _AccountsInterface.account.name = `My ${_AccountsInterface.account.coins[0].coinCode} Wallet`;
+                        } else if (_AccountsInterface.account.coins.length > 1) {
+                            _AccountsInterface.account.name = `My Multicoin Wallet`;
+                        }
                     }
                 }
             } else if (_AccountsInterface.ui.createType == 2) {

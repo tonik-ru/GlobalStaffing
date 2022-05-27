@@ -185,7 +185,14 @@
 			</Device>
 			<div class="d-flex flex-row gap-2 dash_settings_tb justify-content-between justify-content-md-end px-3 px-md-0 mb-3 mb-md-0">
 				<Device type="desktop">
-					<SearchExpand on:complete={() => core.countVisibleAccounts()} expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={230} />
+					<SearchExpand
+						on:complete={() => core.countVisibleAccounts()}
+						bind:searchString={$AccountsInterface.ui.searchString}
+						expanded={$device.desktop}
+						element="accounts_w"
+						child="account_wrp"
+						side="right"
+						maxWidth={230} />
 				</Device>
 
 				<div class="d-flex flex-row bg-white mbg-none p0 ss mshadow-0 br-100 mor2">

@@ -164,7 +164,7 @@
 			className="d-flex w100"
 			componentClass="{searchCategories.length == 0 ? 'pl40' : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
-			onKeyUp={handleSearch}
+			onInput={handleSearch}
 			placeholder="Search..."
 			autocomplete="off" />
 

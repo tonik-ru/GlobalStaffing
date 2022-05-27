@@ -17,6 +17,7 @@
 	export let selectedValue = undefined;
 	export let selectedValue2 = undefined;
 	export let multiple = false;
+	export let maxSelect = 999;
 	export let valueToArray = false;
 	export let className = '';
 	export let buttonClass = '';
@@ -156,6 +157,10 @@
 			selectedValueArray = [];
 		}
 
+		if (selectedValueArray.length >= maxSelect) {
+			selectedValueArray.pop();
+		}
+
 		if (!valueExists) {
 			if (singleValue) {
 				selectedValueArray.push(value);
@@ -211,6 +216,12 @@
 			selectedValue = undefined;
 			selectedValue2 = undefined;
 		}
+	}
+
+	let prevMaxSelect = maxSelect;
+	$: if (isMounted && multiple && maxSelect && maxSelect !== prevMaxSelect) {
+		selectedValueArray = [];
+		prevMaxSelect = maxSelect;
 	}
 
 	const initSelect = (mount = false) => {
