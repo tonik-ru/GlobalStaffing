@@ -16,6 +16,7 @@
     Public Property clients As List(Of Integer)
     Public Property assets As List(Of Integer)
     Public Property activeStatus As List(Of Integer)
+    Public Property taskState As AccountNFTAsset.eTaskState
     Public Property includeStats As Boolean
 
     Public Property sortColumn As eSearchType

@@ -119,9 +119,9 @@ Public Class restReports
                     If counter > 0 Then output.Append(delimiter)
                     Select Case C.DataType
                         Case GetType(String), GetType(Char), GetType(Boolean), GetType(DateTime)
-                            output.Append(quote & R.Item(C) & quote)
+                            output.Append(quote & R.Item(C).ToString & quote)
                         Case Else
-                            output.Append(R.Item(C))
+                            output.Append(R.Item(C).ToString)
                     End Select
 
                     counter += 1
@@ -156,7 +156,7 @@ Public Class restReports
             For Each R In list
                 output.Append("<tr>")
                 For Each C As DataColumn In list(0).Table.Columns
-                    output.Append("<td align='left' valign='top' style='padding: 5px 10px; border-bottom: 1px solid #ccc;'>" & R.Item(C) & "</td>")
+                    output.Append("<td align='left' valign='top' style='padding: 5px 10px; border-bottom: 1px solid #ccc;'>" & R.Item(C).ToString & "</td>")
                 Next
                 output.Append("</tr>")
             Next
@@ -203,7 +203,7 @@ Public Class restReports
                     row += 1
                     col = 1
                     For Each C As DataColumn In list(0).Table.Columns
-                        sheet.Cells(row, col).Value = R.Item(C)
+                        sheet.Cells(row, col).Value = R.Item(C).ToString
                         col += 1
                     Next
                 Next

@@ -663,7 +663,7 @@ Public MustInherit Class HandlerBase
             End If
             ret.fromCoin = fromCoin
             If toCoin Is Nothing Then
-                Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
+                Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
                 If wal IsNot Nothing Then
                     toCoin = CoinList.FindCoin(wal.BBcoinCode, "BB")
                     If toCoin Is Nothing Then ' if no BB support on this account then execute on regular blockchain

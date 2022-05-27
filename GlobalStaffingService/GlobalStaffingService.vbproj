@@ -222,6 +222,7 @@
     <Compile Include="AccountingService.vb" />
     <Compile Include="BBTransactionProcessor.vb" />
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
+    <Compile Include="CommonHandlers\AsanaHandler.vb" />
     <Compile Include="CommonHandlers\BatchHandler.vb" />
     <Compile Include="CommonHandlers\FiatAmountHandler.vb" />
     <Compile Include="CommonHandlers\GasStationCollectionHandler.vb" />
@@ -327,6 +328,10 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Asana\Asana.Api\Asana.Api.csproj">
+      <Project>{9ec3fe91-d538-4eb8-ba41-52e4c75d1b80}</Project>
+      <Name>Asana.Api</Name>
+    </ProjectReference>
     <ProjectReference Include="..\CoinLoanApi\CoinLoanApi.csproj">
       <Project>{a1d43a70-83ef-463e-8a7e-79407e2ed415}</Project>
       <Name>CoinLoanApi</Name>

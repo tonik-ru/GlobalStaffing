@@ -9,6 +9,7 @@ Public Class AccountNFT
     Public Property location As AccountNFTLocation.AccountNFTLocationView1
     Public Property attachments As List(Of AccountNFTAttachment)
 
+    Public Property poolURL As String
     Public Property poolMinWithdrawAmount As Decimal
     Public Property pendingBalance As Decimal
     Public Property pendingBalanceFiat As Decimal
@@ -50,6 +51,8 @@ Public Class AccountNFT
             Using temp = New IO.StringReader(R("harvestData").ToString)
                 harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
             End Using
+
+            poolURL = "https://www.viabtc.net/observer/worker?access_key=" & harvestList(0).accessKey & "&user_id=" & harvestList(0).userID & "&coin=BTC&type=all"
         End If
 
         If harvestList.Count > 0 Then

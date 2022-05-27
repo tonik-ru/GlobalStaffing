@@ -350,7 +350,7 @@ Public Class ReplenishmentHandler
                 If CheckingWallet.bbAddress <> "" Then
                     params.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
                 End If
-                Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+                Dim bbW = SessionBasket.AppBB(Profile.toAddress, "ETH")
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                 End If
@@ -522,7 +522,7 @@ Public Class ReplenishmentHandler
                 If CheckingWallet.bbAddress <> "" Then
                     params.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
                 End If
-                Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+                Dim bbW = SessionBasket.AppBB(Profile.toAddress, pair.Value.Asset)
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                 End If

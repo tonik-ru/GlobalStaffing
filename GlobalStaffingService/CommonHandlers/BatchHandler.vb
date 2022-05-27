@@ -40,11 +40,11 @@ Public Class BatchHandler
                     params.Add(New SqlParameter("@confirmDate", Now))
                     params.Add(New SqlParameter("@createBy", DBNull.Value))
                     params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
-                    Dim bbW = Await WalletPoolMgr.bbWallet(R("fromWallet").ToString).ConfigureAwait(False)
+                    Dim bbW = Await WalletPoolMgr.bbWallet(R("fromWallet").ToString, R("fromCoinCode").ToString).ConfigureAwait(False)
                     If bbW IsNot Nothing Then
                         params.Add(New SqlParameter("@fromWalletBB", bbW.BBaddress))
                     End If
-                    bbW = Await WalletPoolMgr.bbWallet(R("toWallet").ToString).ConfigureAwait(False)
+                    bbW = Await WalletPoolMgr.bbWallet(R("toWallet").ToString, R("coinCode").ToString).ConfigureAwait(False)
                     If bbW IsNot Nothing Then
                         params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                     End If

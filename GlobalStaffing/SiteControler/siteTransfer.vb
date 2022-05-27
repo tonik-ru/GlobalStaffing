@@ -446,7 +446,7 @@ Public Class siteTransfer
             If Customer.EntryWallet.IsBB Then
                 params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
             End If
-            Dim bbW = SessionBasket.AppBB(T.DestinationWallet)
+            Dim bbW = SessionBasket.AppBB(T.DestinationWallet, Profile.toCoinCode)
             If bbW IsNot Nothing Then
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If
@@ -904,7 +904,7 @@ Public Class siteTransfer
             If WalletFrom.IsBB Then
                 params.Add(New SqlParameter("@fromWalletBB", WalletFrom.bbWallet))
             End If
-            Dim bbW = SessionBasket.AppBB(toAddress)
+            Dim bbW = SessionBasket.AppBB(toAddress, toCoin)
             If bbW IsNot Nothing Then
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If

@@ -142,6 +142,7 @@ Public Class restNFT
         params.Add(New SqlParameter("@preferredFeeAccountID", req.paymentAccountID))
         DB.ExecuteDT(CN, "spSaveNFTmapping", params.ToArray)
 
+        SessionBasket.NFTs = Nothing
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
@@ -285,7 +286,6 @@ Public Class restNFT
                 params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 Dim appID As Integer = DT.Rows(0).Item("id")
-                SessionBasket.Apps(dtOwners.Rows(0)("masterCustomerID")) = Nothing
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
@@ -493,7 +493,7 @@ Public Class restNFT
     Public Shared Function GetNFTs(req As GetNFTsInput) As GetNFTsResult
         Dim output As New GetNFTsResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, (New Integer() {req.customerID}).ToList, Nothing, Nothing, GetNFTAssetInput.eLock.None)
+        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, (New Integer() {req.customerID}).ToList, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None)
         output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
         Return output
     End Function
@@ -588,6 +588,29 @@ Public Class restNFT
         SessionBasket.NFTs = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function GetNFTStatsByGroup(Request As HttpRequestMessage, req As GetNFTStatsByGroupInput) As HttpResponseMessage
+        Dim output As New GetNFTStatsResult With {.categories = New List(Of String), .activeMinerData = New List(Of Decimal), .hashrateData = New List(Of Decimal)}
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim pList = New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@assetIDs", String.Join(",", req.assetIDs)))
+        pList.Add(New SqlParameter("@type", req.type))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetNFTMiningStatsByGroup", pList.ToArray)
+
+        For Each R As DataRow In DT.Rows
+            If req.type = eGetNFTStatsType.Daily Then
+                output.categories.Add(CDate(R("dt")).ToString("MMM dd"))
+            Else
+                output.categories.Add(CDate(R("dt")).ToString("ddd HH"))
+            End If
+
+            output.hashrateData.Add(R("hashrate"))
+            output.activeMinerData.Add(R("active"))
+        Next
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -726,6 +749,17 @@ Public Class restNFT
             Next
         Next
 
+        For Each A In req.assets.Where(Function(x) x.images IsNot Nothing AndAlso x.images.Exists(Function(z) z.status = eStatus.Deleted))
+            For Each Att In A.images.Where(Function(x) x.status = eStatus.Deleted)
+                Dim params As List(Of SqlParameter)
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", Att.id))
+                params.Add(New SqlParameter("@type", 0))
+                params.Add(New SqlParameter("@deleteBy", SessionBasket.CurrentVisitor.User.ID))
+                Dim DT = DB.ExecuteDT(CN, "spSaveNftAttachment", params.ToArray)
+            Next
+        Next
+
         Dim errors As New List(Of DataItem)
         For Each A In req.assets.Where(Function(x) x.lock.status <> eStatus.Existing AndAlso x.status <> eStatus.Invalid)
             Dim params As List(Of SqlParameter)
@@ -860,7 +894,7 @@ Public Class restNFT
 
     Public Shared Function GetNFTAssetDetails(Request As HttpRequestMessage, req As GetNFTAssetDetailsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, True, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None)
+        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, True, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None)
 
         Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
@@ -894,7 +928,7 @@ Public Class restNFT
         End If
         If basket Is Nothing Then
             Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState)
+            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode, .DS = DS, .sortColumn = req.sortColumn}
             If req.noCache = False Then
@@ -1017,7 +1051,7 @@ Public Class restNFT
 
     Public Shared Function ExportNFTAssets(Request As HttpRequestMessage, req As ExportNFTAssetsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, req.assetIDs, Nothing, GetNFTAssetInput.eLock.None)
+        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, req.assetIDs, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None)
 
         Dim DT As New DataTable
         DT.Columns.Add(New DataColumn("ID", GetType(Integer)))
@@ -1041,9 +1075,9 @@ Public Class restNFT
             R("IP Address") = sourceR("ipAddress").ToString
             R("MAC Address") = sourceR("macAddress").ToString
             R("PSU Serial Number") = sourceR("psuSerialNumber").ToString
-            R("Hosting Type") = Common.ConvertInteger(sourceR("hostingType"))
-            R("Seller Warranty Date") = Common.ConvertDate(sourceR("sellerWarrantyDate"))
-            R("Manufaturer Warranty Date") = Common.ConvertDate(sourceR("manufWarrantyDate"))
+            If Common.ConvertInteger(sourceR("hostingType")) > 0 Then R("Hosting Type") = Common.ConvertInteger(sourceR("hostingType"))
+            If Common.ConvertDate(sourceR("sellerWarrantyDate")) > #1/1/2000# Then R("Seller Warranty Date") = Common.ConvertDate(sourceR("sellerWarrantyDate"))
+            If Common.ConvertDate(sourceR("manufWarrantyDate")) > #1/1/2000# Then R("Manufaturer Warranty Date") = Common.ConvertDate(sourceR("manufWarrantyDate"))
 
             DT.Rows.Add(R)
         Next

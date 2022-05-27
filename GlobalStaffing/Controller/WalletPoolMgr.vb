@@ -203,7 +203,7 @@ Public Class WalletPoolMgr
     End Function
 
 
-    Public Shared Async Function bbWallet(walletAddress As String) As Threading.Tasks.Task(Of BBwallet)
+    Public Shared Async Function bbWallet(walletAddress As String, coinCode As String) As Threading.Tasks.Task(Of BBwallet)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim key As String = "bbWallets"
 
@@ -223,7 +223,7 @@ Public Class WalletPoolMgr
                         DT = Await DB.ExecuteDTAsync(CN, "spGetCustomerApps", params.ToArray).ConfigureAwait(False)
                     End Using
 
-                    dict = DT.Select("bbWallet is not null").ToDictionary(Function(r) r("bankID").ToString.ToLower,
+                    dict = DT.Select("bbWallet is not null").ToDictionary(Function(r) r("bankID").ToString.ToLower & r("bankName").ToString.ToLower,
                                                   Function(r)
                                                       Return New BBwallet With {
                                                           .AppID = r("id"),
@@ -253,7 +253,7 @@ Public Class WalletPoolMgr
         End If
 
         Dim out As BBwallet = Nothing
-        dict.TryGetValue(walletAddress.ToLower, out)
+        dict.TryGetValue(walletAddress.ToLower & coinCode.ToLower, out)
 
         Return out
     End Function

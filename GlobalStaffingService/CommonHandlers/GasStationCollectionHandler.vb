@@ -39,11 +39,11 @@ Public Class GasStationCollectionHandler
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", DBNull.Value))
-                Dim bbW = Await WalletPoolMgr.bbWallet(R("walletAddress").ToString).ConfigureAwait(False)
+                Dim bbW = Await WalletPoolMgr.bbWallet(R("walletAddress").ToString, R("coinCode").ToString).ConfigureAwait(False)
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@fromWalletBB", bbW.BBaddress))
                 End If
-                bbW = Await WalletPoolMgr.bbWallet(R("feeServiceWallet").ToString).ConfigureAwait(False)
+                bbW = Await WalletPoolMgr.bbWallet(R("feeServiceWallet").ToString, "USDC").ConfigureAwait(False)
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                 End If

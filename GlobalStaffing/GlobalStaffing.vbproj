@@ -474,6 +474,8 @@
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
     <Compile Include="Controller\Objects\Dto\ExportNFTAssetsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
     <Compile Include="Core\CacheManager\JsonCacheSerializer.vb" />

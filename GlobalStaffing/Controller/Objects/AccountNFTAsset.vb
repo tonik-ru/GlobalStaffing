@@ -130,6 +130,13 @@
         Hydro = 3
     End Enum
 
+    Public Enum eTaskState
+        None = 0
+        NoTask = 1
+        OpenTask = 2
+        ClosedTask = 3
+    End Enum
+
     Public Class compareByBrand
         Implements IEqualityComparer(Of AccountNFTAsset)
 

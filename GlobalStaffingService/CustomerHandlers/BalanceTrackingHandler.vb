@@ -478,7 +478,7 @@ Public Class BalanceTrackingHandler
             If walletFrom.IsBB Then
                 params.Add(New SqlParameter("@fromWalletBB", walletFrom.bbWallet))
             End If
-            Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+            Dim bbW = SessionBasket.AppBB(Profile.toAddress, Profile.toCoinCode)
             If bbW IsNot Nothing Then
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If

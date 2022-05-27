@@ -640,7 +640,7 @@ Public Class IncomingTransactionHandler
             If Not String.IsNullOrEmpty(CheckingWallet.bbAddress) Then
                 pList.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
             End If
-            Dim wal = Await WalletPoolMgr.bbWallet(ServiceWallet).ConfigureAwait(False)
+            Dim wal = Await WalletPoolMgr.bbWallet(ServiceWallet, ev.Coin.CoinCode).ConfigureAwait(False)
             If wal IsNot Nothing AndAlso Not String.IsNullOrEmpty(wal.BBaddress) Then
                 pList.Add(New SqlParameter("@toWalletBB", wal.BBaddress))
             End If
@@ -704,7 +704,7 @@ Public Class IncomingTransactionHandler
             If Not String.IsNullOrEmpty(CheckingWallet.bbAddress) Then
                 pList.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
             End If
-            Dim wal = Await WalletPoolMgr.bbWallet(ServiceWallet).ConfigureAwait(False)
+            Dim wal = Await WalletPoolMgr.bbWallet(ServiceWallet, ev.Coin.CoinCode).ConfigureAwait(False)
             If wal IsNot Nothing AndAlso Not String.IsNullOrEmpty(wal.BBaddress) Then
                 pList.Add(New SqlParameter("@toWalletBB", wal.BBaddress))
             End If

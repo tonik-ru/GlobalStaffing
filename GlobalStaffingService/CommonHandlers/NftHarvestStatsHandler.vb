@@ -206,7 +206,6 @@ Public Class NftHarvestStatsHandler
             End If
 
             Await CollectBlockchainStats().ConfigureAwait(False)
-
         Catch ex As Exception
             Logger.Log("NftHarvestStatsHandler.RunAsync", ex)
         End Try

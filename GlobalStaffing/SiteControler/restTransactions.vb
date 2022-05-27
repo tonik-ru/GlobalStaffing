@@ -1012,7 +1012,7 @@ Public Class restTransactions
             If WalletFrom.IsBB Then
                 params.Add(New SqlParameter("@fromWalletBB", WalletFrom.bbWallet))
             End If
-            Dim bbW = SessionBasket.AppBB(req.toAddress)
+            Dim bbW = SessionBasket.AppBB(req.toAddress, CoinTo.CoinCode)
             If bbW IsNot Nothing Then
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If

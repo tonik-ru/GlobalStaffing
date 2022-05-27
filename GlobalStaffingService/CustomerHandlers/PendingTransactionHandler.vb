@@ -619,7 +619,7 @@ Public Class PendingTransactionHandler
                 Throw New Exception("Customer: " & CustomerID & ". From Coin was not found")
             End If
 
-            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
+            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
             If wal IsNot Nothing Then
                 toCoin = Coins.FindCoin(wal.BBcoinCode, "BB")
                 If toCoin Is Nothing Then ' if no BB support on this account then execute on regular blockchain
@@ -1477,7 +1477,7 @@ Public Class PendingTransactionHandler
                 Throw New Exception("From Coin was not found")
             End If
 
-            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
+            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
             Dim code = If(wal IsNot Nothing, wal.BBcoinCode, T.toCoinCode)
             Dim toCoin As CryptoCoin = Coins.FindCoin(code, If(wal IsNot Nothing, "BB", T.Network))
             If Not fromCoin.isbbEthBlockchain AndAlso toCoin?.isbbEthBlockchain Then
@@ -2299,7 +2299,7 @@ Public Class PendingTransactionHandler
 
 
                         Dim fromAmount = T.fromAmount + rsrvamnt
-                        Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
+                        Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
                         code = If(wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode.ToLower), wal.BBcoinCode, T.toCoinCode)
                         Dim toCoin As CryptoCoin = Coins.FindCoin(code, If(wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode.ToLower), "BB", T.Network))
                         Dim bbToCoin As CryptoCoin = Nothing
@@ -3191,7 +3191,7 @@ Public Class PendingTransactionHandler
                         resetCache = True
                     Else
                         If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
-                            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
+                            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
                             Dim reserveDest = wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode.ToLower)
 
                             If P.Type = eDestinationProfileType.Wallet AndAlso Not String.IsNullOrEmpty(T.toWalletBB) AndAlso ((Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) OrElse reserveDest) Then
@@ -3686,11 +3686,11 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@destinationProfileID", T.profileID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
-            Dim bbW = Await WalletPoolMgr.bbWallet(IncomingAddress).ConfigureAwait(False)
+            Dim bbW = Await WalletPoolMgr.bbWallet(IncomingAddress, coin.CoinCode).ConfigureAwait(False)
             If bbW IsNot Nothing Then
                 pList.Add(New SqlParameter("@fromWalletBB", bbW.BBaddress))
             End If
-            bbW = Await WalletPoolMgr.bbWallet(FeeServiceWallet).ConfigureAwait(False)
+            bbW = Await WalletPoolMgr.bbWallet(FeeServiceWallet, coin.CoinCode).ConfigureAwait(False)
             If bbW IsNot Nothing Then
                 pList.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If
@@ -3822,7 +3822,7 @@ Public Class PendingTransactionHandler
 
     Public Async Function GetBalanceAsync(fromAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
         If coin.isbbEthBlockchain Then
-            Dim fromW = Await WalletPoolMgr.bbWallet(fromAddress).ConfigureAwait(False)
+            Dim fromW = Await WalletPoolMgr.bbWallet(fromAddress, coin.CoinCode).ConfigureAwait(False)
             If fromW IsNot Nothing Then
                 Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromW.BBaddress, coin).ConfigureAwait(False)
             End If

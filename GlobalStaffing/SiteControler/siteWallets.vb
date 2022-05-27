@@ -526,7 +526,7 @@ Public Class siteWallets
             If WalletFrom.IsBB Then
                 params.Add(New SqlParameter("@fromWalletBB", WalletFrom.bbWallet))
             End If
-            Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+            Dim bbW = SessionBasket.AppBB(Profile.toAddress, Profile.toCoinCode)
             If bbW IsNot Nothing Then
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If

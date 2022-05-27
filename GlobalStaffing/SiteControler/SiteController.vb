@@ -950,6 +950,12 @@ Public Class SiteController
     Public Function getNFTStats(<FromBody> req As GetNFTStatsInput) As HttpResponseMessage
         Return restNFT.GetNFTStats(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getNFTStatsByGroup(<FromBody> req As GetNFTStatsByGroupInput) As HttpResponseMessage
+        Return restNFT.GetNFTStatsByGroup(Request, req)
+    End Function
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

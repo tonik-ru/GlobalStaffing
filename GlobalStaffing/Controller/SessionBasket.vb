@@ -518,7 +518,7 @@ Public Class SessionBasket
             End If
         End Set
     End Property
-    Public Shared Property AppBB(walletAddress As String) As BBwallet
+    Public Shared Property AppBB(walletAddress As String, coinCode As String) As BBwallet
         Get
             Dim out As BBwallet = Nothing
             If Web.HttpContext.Current IsNot Nothing Then
@@ -530,7 +530,7 @@ Public Class SessionBasket
                 End If
             End If
 
-            out = Task.Run(Async Function() Await WalletPoolMgr.bbWallet(walletAddress)).GetAwaiter.GetResult()
+            out = Task.Run(Async Function() Await WalletPoolMgr.bbWallet(walletAddress, coinCode)).GetAwaiter.GetResult()
 
             If Web.HttpContext.Current IsNot Nothing Then
                 If out IsNot Nothing Then
@@ -617,7 +617,7 @@ Public Class SessionBasket
     Public Shared Function LoadNFTs(ownerCustomerID As Integer, depositCustomerID As Integer, CustomerAppID As Integer, IncludeCharts As Boolean, IncludeFilters As Boolean, IncludeHistory As Boolean,
                                     searchType As GetNFTAssetInput.eSearchType, searchPhrase As String, tagIDs As List(Of Integer), logicalOperator As GetNFTAssetInput.eLogicalOperator,
                                     locations As List(Of String), brands As List(Of String), models As List(Of String), clients As List(Of Integer), assets As List(Of Integer),
-                                    activeStatus As List(Of Integer), lockState As GetNFTAssetInput.eLock) As DataSet
+                                    activeStatus As List(Of Integer), lockState As GetNFTAssetInput.eLock, taskState As AccountNFTAsset.eTaskState) As DataSet
         Dim params As New List(Of SqlParameter)
 
         If ownerCustomerID > 0 Then params.Add(New SqlParameter("@ownerCustomerID", ownerCustomerID))
@@ -636,6 +636,7 @@ Public Class SessionBasket
         If clients IsNot Nothing AndAlso clients.Count > 0 Then params.Add(New SqlParameter("@ownerCustomerID", String.Join(",", clients.ToArray)))
         If activeStatus IsNot Nothing AndAlso activeStatus.Count > 0 Then params.Add(New SqlParameter("@activeStatus", String.Join(",", activeStatus.ToArray)))
         If lockState > GetNFTAssetInput.eLock.None Then params.Add(New SqlParameter("@lockState", lockState))
+        If taskState > AccountNFTAsset.eTaskState.None Then params.Add(New SqlParameter("@tafskState", taskState))
         If assets IsNot Nothing AndAlso assets.Count = 1 Then
             params.Add(New SqlParameter("@assetID", assets(0)))
         ElseIf assets IsNot Nothing AndAlso assets.Count > 1 Then
@@ -699,7 +700,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0)
+                            DS = LoadNFTs(CurrentVisitor.ActiveCustomer.ID, 0, r("id"), False, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0, 0)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
@@ -894,6 +895,15 @@ Public Class SessionBasket
                                         .Tags = (New AccountNFTAssetTag() {New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.Active, .tag = AccountNFTAsset.eActiveStatus.Active.ToString},
                                                                            New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.Inactive, .tag = AccountNFTAsset.eActiveStatus.Inactive.ToString},
                                                                            New AccountNFTAssetTag() With {.id = AccountNFTAsset.eActiveStatus.PartialActive, .tag = AccountNFTAsset.eActiveStatus.PartialActive.ToString}
+                                                }).ToList
+                                        }
+                  )
+
+        output.Add(New AccountNFTAssetTagCategory With {
+                                        .Name = "Task",
+                                        .Tags = (New AccountNFTAssetTag() {New AccountNFTAssetTag() With {.id = AccountNFTAsset.eTaskState.NoTask, .tag = AccountNFTAsset.eTaskState.NoTask.ToString},
+                                                                           New AccountNFTAssetTag() With {.id = AccountNFTAsset.eTaskState.OpenTask, .tag = AccountNFTAsset.eTaskState.OpenTask.ToString},
+                                                                           New AccountNFTAssetTag() With {.id = AccountNFTAsset.eTaskState.ClosedTask, .tag = AccountNFTAsset.eTaskState.ClosedTask.ToString}
                                                 }).ToList
                                         }
                   )
@@ -3168,14 +3178,14 @@ Public Class SessionBasket
                     x.Amount -= gas
                     gas = 0
                 ElseIf ToWalletAddress <> "" Then
-                    Dim bbW = AppBB(ToWalletAddress)
+                    Dim bbW = AppBB(ToWalletAddress, OutputCoin.CoinCode)
                     If bbW IsNot Nothing Then
                         'deduct ETH gas 
                         x.Amount -= gas
                         gas = 0
                     End If
                 ElseIf toAddress <> "" Then
-                    Dim bbW = AppBB(toAddress)
+                    Dim bbW = AppBB(toAddress, OutputCoin.CoinCode)
                     If bbW IsNot Nothing Then
                         'deduct ETH gas 
                         x.Amount -= gas

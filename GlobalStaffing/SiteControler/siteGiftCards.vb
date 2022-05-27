@@ -693,7 +693,7 @@ Public Class siteGiftCards
         If Customer.EntryWallet.IsBB Then
             params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
         End If
-        Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+        Dim bbW = SessionBasket.AppBB(Profile.toAddress, Profile.toCoinCode)
         If bbW IsNot Nothing Then
             params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
         End If
