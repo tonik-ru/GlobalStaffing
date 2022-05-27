@@ -43,6 +43,10 @@ const MinersMethods = {
             nftID: undefined,
             listOfAllCustomers : [],
             affectedAssets : []
+        },
+        stats: {
+            open: false,
+            data: undefined
         }
 	},
 	search: {
@@ -797,5 +801,26 @@ export class Miners {
             }
             modal.create();
         }
+    }
+
+    showStats = async (asset?) => {
+        let assetIDs = [];
+        if (asset) {
+            assetIDs.push(asset.id);
+        } else {
+            let selectedAssets = await this.getBulkAssets();
+            assetIDs = selectedAssets.map(i => i.id);
+        }
+        const response = await fetch.POSTJSON('getNFTStatsByGroup', { type: 1, assetIDs });
+        if (response.ok) {
+            let res = await response.json();
+            multiUpdateStore.store = MinersInterface;
+            multiUpdateStore.set = [
+                { object: "miners.stats.open", value: true},
+                { object: "miners.stats.data", value: res}
+            ];
+            multiUpdateStore.update();
+        }
+        
     }
 }

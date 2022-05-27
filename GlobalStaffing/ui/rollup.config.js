@@ -39,6 +39,7 @@ function serve() {
 export default [
 	{
 		input: 'src/main.ts',
+		preserveEntrySignatures: 'strict',
 		output: {
 			sourcemap: !production,
 			format: 'esm', //iife // esm

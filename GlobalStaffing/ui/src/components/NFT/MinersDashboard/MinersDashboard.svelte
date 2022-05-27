@@ -230,6 +230,7 @@
 							<Button icon="payees" size="md" kind="transparent" data-tip="Change Owner" onClick={() => core.changeOwner()} />
 						{/if}
 						<Button icon="asana" size="md" kind="transparent" data-tip="Assign Asana Task" onClick={() => core.viewAsana()} />
+						<Button icon="equalizer" size="md" kind="transparent" data-tip="Stats" onClick={() => core.showStats()} />
 					</div>
 				{/if}
 
@@ -536,6 +537,7 @@
 										<Button icon="asana" size="sm" kind="white" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
 
 										<div class="d-flex ms-auto">
+											<Button icon="equalizer" size="sm" kind="white" data-tip="Stats" onClick={() => core.showStats(item)} />
 											<Button icon="log" size="sm" kind="white" data-tip="History" onClick={() => core.showHistory(item)} />
 											{#if item.poolURL}
 												<Button text="Pool" size="sm" kind="default" className="px-2 round" data-tip="Pool" onClick={() => window.open(item.poolURL, '_blank')} />
