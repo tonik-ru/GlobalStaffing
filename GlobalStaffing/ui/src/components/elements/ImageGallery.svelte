@@ -17,6 +17,7 @@
 
 	export let allowRemove = false;
 	export let removedImages = [];
+	export let disallowFirstImageRemoval = false;
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbIG-' + randomN;
@@ -57,16 +58,16 @@
 		for (let img of images) {
 			if (!img.src) {
 				if (itemsConstructor) {
-					newImagesObj.push({ src: pathPrefix + img[itemImageKey], alt: '', thumb: '' });
+					newImagesObj.push({ src: pathPrefix + img[itemImageKey], alt: '', thumb: '', name: img[itemImageKey] });
 				} else {
-					newImagesObj.push({ src: pathPrefix + img, alt: '', thumb: '' });
+					newImagesObj.push({ src: pathPrefix + img, alt: '', thumb: '', name: img });
 				}
 			}
 			if (dynamicGallery) {
 				if (itemsConstructor) {
-					dynamicArray.push({ src: pathPrefix + img[itemImageKey], thumb: img[itemThumbKey] ? pathPrefix + img[itemThumbKey] : pathPrefix + img[itemImageKey] });
+					dynamicArray.push({ src: pathPrefix + img[itemImageKey], thumb: img[itemThumbKey] ? pathPrefix + img[itemThumbKey] : pathPrefix + img[itemImageKey], name: img[itemImageKey] });
 				} else {
-					dynamicArray.push({ src: pathPrefix + img, thumb: img.thumb ? pathPrefix + img.thumb : pathPrefix + img });
+					dynamicArray.push({ src: pathPrefix + img, thumb: img.thumb ? pathPrefix + img.thumb : pathPrefix + img, name: img });
 				}
 			}
 		}
@@ -92,6 +93,15 @@
 	onDestroy(() => {
 		gallery.destroy();
 	});
+
+	const handleDelete = (name, e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		if (!removedImages.includes(name)) {
+			removedImages.push(name);
+			imgArray = imgArray;
+		}
+	};
 </script>
 
 <svelte:head>
@@ -104,12 +114,17 @@
 		<Button text={buttonText} className={buttonClass} icon={buttonIcon || undefined} iconSize={buttonIconSize || undefined} onClick={() => gallery.openGallery(0)} />
 	{:else if imgArray.length > 0 && imgArray[0].src}
 		{#each imgArray as image}
-			<a href={image.src} class="p-r db">
-				{#if allowRemove}
-					<span class="p-a" style="bottom:0; right:0; z-index:5;"><SvgIcon icon="trash-o" className="text-danger" size={18} /></span>
-				{/if}
-				<img src={image.thumb ? image.thumb : image.src} alt={image.alt ? image.alt : 'Gallery Image'} />
-			</a>
+			{#if !removedImages.includes(image.name)}
+				<a href={image.src} class="p-r db">
+					{#if allowRemove && (!disallowFirstImageRemoval || (disallowFirstImageRemoval && imgArray.length - removedImages.length > 1))}
+						<span
+							class="p-a bg-white br-100 d-flex align-items-center justify-content-center"
+							style="width:22px; height:22px; bottom:0; right:0; z-index:5;"
+							on:click|preventDefault={(e) => handleDelete(image.name, e)}><SvgIcon icon="trash-o" className="text-danger" size={15} /></span>
+					{/if}
+					<img src={image.thumb ? image.thumb : image.src} alt={image.alt ? image.alt : 'Gallery Image'} />
+				</a>
+			{/if}
 		{/each}
 	{/if}
 </div>
