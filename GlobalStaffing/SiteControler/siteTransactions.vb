@@ -203,7 +203,9 @@ Public Class siteTransactions
             html.Append("<tr><th class='bb-1 t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</th>")
             For Each c In columns
                 If c <> "Total" Then
-                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI(c)) & "</td>")
+                    Dim value As Decimal
+                    totalsI.TryGetValue(c, value)
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(value) & "</td>")
                 Else
                     html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI.Values.ToList.Sum) & "</td>")
                 End If
@@ -323,7 +325,9 @@ Public Class siteTransactions
             html.Append("<tr><th class='bb-1'>Total Expense</th>")
             For Each c In columns
                 If c <> "Total" Then
-                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsE(c)) & "</td>")
+                    Dim value As Decimal
+                    totalsE.TryGetValue(c, value)
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(value) & "</td>")
                 Else
                     html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsE.Values.ToList.Sum) & "</td>")
                 End If
@@ -334,7 +338,10 @@ Public Class siteTransactions
             html.Append("<tr><th class='bb-1'>NET</th>")
             For Each c In columns
                 If c <> "Total" Then
-                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI(c) - totalsE(c)) & "</td>")
+                    Dim valueI As Decimal, valueE As Decimal
+                    totalsI.TryGetValue(c, valueI)
+                    totalsE.TryGetValue(c, valueE)
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(valueI - valueE) & "</td>")
                 Else
                     html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI.Values.ToList.Sum - totalsE.Values.ToList.Sum) & "</td>")
                 End If

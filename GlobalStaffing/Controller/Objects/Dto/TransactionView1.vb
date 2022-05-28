@@ -137,9 +137,9 @@
         If R("type") = 8 Then 'refund
             W = ActiveCustomer.EntryWallet
         Else
-            W = ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
+            W = ActiveCustomer.Accounts.FindAccount(fromAddress, fromCoinCode)
             If W Is Nothing Then
-                W = ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
+                W = ActiveCustomer.Accounts.FindAccount(toAddress, toCoinCode)
             Else
                 outgoing = True
             End If

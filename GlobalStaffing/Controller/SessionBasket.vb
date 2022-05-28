@@ -1351,7 +1351,7 @@ Public Class SessionBasket
         Dim Customer As Customer = Nothing
         If Web.HttpContext.Current IsNot Nothing AndAlso CurrentVisitor() IsNot Nothing AndAlso CurrentVisitor.ActiveCustomer IsNot Nothing Then 'website
             Customer = CurrentVisitor.ActiveCustomer
-            W = Customer.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = WalletAddress.ToLower)
+            W = Customer.Accounts.FindAccount(WalletAddress, CoinCode)
             If CoinCode = "" Then
                 CoinCode = W.CoinCode
             End If

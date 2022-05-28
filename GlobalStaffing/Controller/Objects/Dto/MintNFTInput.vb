@@ -23,6 +23,8 @@ Public Class NFTOwner
     Public Property customerName As String
     Public Property userName As String
     Public Property paymentAccountID As Integer
+    Public Property nftName As String
+    Public Property nftDate As DateTime
 
     Public Class compareByName
         Implements IEqualityComparer(Of NFTOwner)

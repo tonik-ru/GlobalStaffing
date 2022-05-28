@@ -1306,7 +1306,7 @@ Public Class restTransactions
                     confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmation").Replace("XXX", FormatCurrency(req.transaction.amount)) & " " & P("name").ToString
                 End If
             ElseIf req.transaction.toAccountID > 0 Then
-                Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.ID = req.transaction.toAccountID)
+                Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(req.transaction.toAccountID)
                 If W IsNot Nothing Then
                     If W.PrivateKeyID = "" Then
                         confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmationRO").Replace("XXX", FormatCurrency(req.transaction.amount))
