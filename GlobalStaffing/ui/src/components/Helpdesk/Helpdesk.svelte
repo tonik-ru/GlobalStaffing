@@ -23,8 +23,8 @@
 	onMount(async () => {
 		loadingTickets = true;
 		await core.loadTickets();
+		await core.zammadGroups();
 		loadingTickets = false;
-		// await core.zammadGroups();
 	});
 
 	if (isModal && taskID) {
@@ -45,6 +45,7 @@
 	const switchNewTicket = () => {
 		newTicket = !newTicket;
 		viewTicket = undefined;
+		// core.setURL({ option: 'ticket', value: 'New' });
 	};
 
 	const handleClose = () => {
@@ -54,10 +55,12 @@
 		if (isModal) {
 			dispatch('close');
 		}
+		// core.deleteURL('ticket');
 	};
 
 	const handleViewTicket = (i) => {
 		viewTicket = $HelpdeskInterface.objects.tickets[i];
+		// core.setURL({ option: 'ticket', value: $HelpdeskInterface.objects.tickets[i].id });
 	};
 
 	const handleZammadFeildClick = (e) => {

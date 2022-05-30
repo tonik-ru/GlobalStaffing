@@ -11,5 +11,6 @@ router.get('/', (req, res) => {
 
 router.use('/google-places', auth, googlePlacesRoutes);
 router.use('/zammadGetTickets', auth, zammadRoutes);
+// router.use('/zammadGetTicketsGroups', auth, zammadRoutes);
 
 export default router;

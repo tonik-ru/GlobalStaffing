@@ -155,8 +155,10 @@ class Fetch {
 	public async MW(actionName = '', data = null) {
 		actionName = actionName.startsWith('/') ? actionName.substring(1) : actionName;
 		actionName = MW + '/' + actionName;
-        
-        return fetch(actionName, Fetch._config({ body: JSON.stringify(data) }));
+        if (data !== null){
+            return fetch(actionName, Fetch._config({ body: JSON.stringify(data) }));
+        }
+        return fetch(actionName, Fetch._config());
 	}
 }
 

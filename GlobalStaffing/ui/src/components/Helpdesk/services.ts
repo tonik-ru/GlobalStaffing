@@ -3,6 +3,7 @@ import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores';
 import { accountInformation } from '../../services/utilities/stores';
+import { URLParams } from '../../services/utilities/general';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -37,7 +38,7 @@ const HelpdeskMethods = {
 		boards: [],
 		modal: undefined,
 		ticketAttachment: undefined,
-        groups: []
+        groups: [],
 	},
 };
 
@@ -54,65 +55,108 @@ export class Helpdesk {
 			tickets = await response.json();
 			if (tickets) {
 				tickets = tickets.sort().reverse();
-				//console.log(tickets);
+
+                let acc = get(accountInformation); 
+                const responseZammad =  await fetch.MW('zammadGetTickets', { email: acc.emailAddress });
+                if (responseZammad.ok) {
+                    let zammadResponse = await responseZammad.json(); 
+                    if (zammadResponse) {
+                        if (zammadResponse.code == 200) {
+                            zammadTickets = zammadResponse.data.sort().reverse();
+                            for (let i = 0; i < zammadTickets.length; i++){
+                                let obj;
+                                obj = {
+                                    attachments: [],
+                                    boardID: zammadTickets[i].state_id <= 3 ? 1 : 2 ,
+                                    closeBy: null,
+                                    closeDate: zammadTickets[i].close_at,
+                                    createDate: zammadTickets[i].created_at,
+                                    id: zammadTickets[i].id,
+                                    impactName: "",
+                                    isClosed: false,
+                                    lastUpdateDate: zammadTickets[i].updated_at.replace('Z', ''),
+                                    notes: [],
+                                    prioirtyID: zammadTickets[i].priority_id,
+                                    status: zammadTickets[i].state_id,
+                                    statusName: this.getZammadStatusName(zammadTickets[i].state_id),
+                                    summary: zammadTickets[i].title,
+                                    taskID: 4,
+                                }
+                                tickets.push(obj);
+                            }
+                            tickets.sort(function(a,b){
+                                // Turn your strings into dates, and then subtract them
+                                // to get a value that is either negative, positive, or zero.
+                                let result = (<any>new Date(b.lastUpdateDate) - <any>new Date(a.lastUpdateDate));
+                                return result;
+                            });
+                        }
+                    }
+                }
+				
 				updateStore.store = HelpdeskInterface;
 				updateStore.object = 'objects';
 				updateStore.key = 'tickets';
 				updateStore.value = tickets == null ? [] : tickets;
 				updateStore.update();
-			}
-		}
-        let acc = get(accountInformation);        
-  
-        /*
-        const responseZammad =  await fetch.MW('zammadGetTickets', { email: acc.emailAddress });
-        
-        if (responseZammad.ok) {
-            let zammadResponse = await responseZammad.json(); 
-            if (zammadResponse) {
-				zammadTickets = zammadResponse.sort().reverse();
-				
-                for (let i = 0; i < zammadTickets.length; i++){
-                    let obj;
-                    obj = {
-                        attachments: [],
-                        boardID: zammadTickets[i].state_id <= 3 ? 1 : 2 ,
-                        closeBy: null,
-                        closeDate: zammadTickets[i].close_at,
-                        createDate: zammadTickets[i].created_at,
-                        id: zammadTickets[i].id,
-                        impactName: "",
-                        isClosed: false,
-                        lastUpdateDate: zammadTickets[i].updated_at.replace('Z', ''),
-                        notes: [],
-                        prioirtyID: zammadTickets[i].priority_id,
-                        status: zammadTickets[i].state_id,
-                        statusName: this.getZammadStatusName(zammadTickets[i].state_id),
-                        summary: zammadTickets[i].title,
-                        taskID: 4,
-                    }
-                    tickets.push(obj);
-                }
-                tickets.sort(function(a,b){
-                    // Turn your strings into dates, and then subtract them
-                    // to get a value that is either negative, positive, or zero.
-                    let result = (<any>new Date(b.lastUpdateDate) - <any>new Date(a.lastUpdateDate));
-                    return result;
-                });
+			}else{
+                let acc = get(accountInformation); 
+                const responseZammad =  await fetch.MW('zammadGetTickets', { email: acc.emailAddress });
+                if (responseZammad.ok) {
+                    let zammadResponse = await responseZammad.json(); 
+                    if (zammadResponse) {
+                        if (zammadResponse.code == 200) {
+                            zammadTickets = zammadResponse.data.sort().reverse();
+                            for (let i = 0; i < zammadTickets.length; i++){
+                                let obj;
+                                obj = {
+                                    attachments: [],
+                                    boardID: zammadTickets[i].state_id <= 3 ? 1 : 2 ,
+                                    closeBy: null,
+                                    closeDate: zammadTickets[i].close_at,
+                                    createDate: zammadTickets[i].created_at,
+                                    id: zammadTickets[i].id,
+                                    impactName: "",
+                                    isClosed: false,
+                                    lastUpdateDate: zammadTickets[i].updated_at.replace('Z', ''),
+                                    notes: [],
+                                    prioirtyID: zammadTickets[i].priority_id,
+                                    status: zammadTickets[i].state_id,
+                                    statusName: this.getZammadStatusName(zammadTickets[i].state_id),
+                                    summary: zammadTickets[i].title,
+                                    taskID: 4,
+                                }
+                                tickets.push(obj);
+                            }
+                            tickets.sort(function(a,b){
+                                // Turn your strings into dates, and then subtract them
+                                // to get a value that is either negative, positive, or zero.
+                                let result = (<any>new Date(b.lastUpdateDate) - <any>new Date(a.lastUpdateDate));
+                                return result;
+                            });
 
-				updateStore.store = HelpdeskInterface;
-				updateStore.object = 'objects';
-				updateStore.key = 'tickets';
-				updateStore.value = tickets;
-				updateStore.update();
-			}
-        }
-        */
+                            updateStore.store = HelpdeskInterface;
+                            updateStore.object = 'objects';
+                            updateStore.key = 'tickets';
+                            updateStore.value = tickets;
+                            updateStore.update();
+                        }
+                    }
+                }
+            }
+		}
+        
 		if (getBoards) {
 			const boards = await fetch.POSTJSONSILENT('getTicketBoards', {});
 			if (boards.ok) {
 				_boards = await boards.json();
 				if (_boards) {
+                    let zammadField = {
+                        ID: "4", 
+                        Value: 'Mining Issue'
+                    };
+                    _boards[0].tasks.push(zammadField);
+
 					updateStore.store = HelpdeskInterface;
 					updateStore.object = 'objects';
 					updateStore.key = 'boards';
@@ -121,11 +165,7 @@ export class Helpdesk {
 				}
 			}
 		}
-        // let zammadField = {
-        //     ID: "4", 
-        //     Value: 'Mining Issue'
-        // };
-        // _boards[0].tasks.push(zammadField);
+        
         return { boards: _boards, tickets: tickets, zammadTickets: zammadTickets };
 	};
 
@@ -166,9 +206,7 @@ export class Helpdesk {
 			passObj.notes.push(_HelpdeskInterface.ticket.notes[0]); // binded to textarea on edit
 			passObj.status = 3;
 		}
-        if (_HelpdeskInterface.ticket.TaskID == 4){
-            // console.log('zammad');
-        }
+        
         
 		if (_HelpdeskInterface.objects.ticketAttachment && _HelpdeskInterface.objects.ticketAttachment.accepted.FILES) {
 			for (let f in _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles) {
@@ -184,49 +222,120 @@ export class Helpdesk {
 				});
 			}
 		}
-        //this.zammadSend(passObj);
-        // console.log(passObj);
+        if (_HelpdeskInterface.ticket.TaskID == 4){
+            let acc = get(accountInformation);
+            console.log(acc);
+            let images ="";
+            if (passObj.attachments.length > 0){
+                let type;
+                for (let i = 0; i < passObj.attachments.length; i++){
+                    type = passObj.attachments[i].filename.split('.').pop();
+                    images += '<br><img src="data:image/'+type+';base64, '+passObj.attachments[i].data+'">';
+                }
+            }
+            let passObj_ = { 
+                "title": passObj.summary,
+                "group": passObj.zammadSubCategory,
+                "Group": passObj.zammadSubCategory,
+                "customer_id": "guess:"+acc.emailAddress,
+                "article": {
+                "body": passObj.summary+''+images,
+                //    "type": "note",
+                "internal": false
+                }
+            }
+            const response = await fetch.MW('zammadGetTickets/zammadSubmitTickets', passObj_ );
+            let zammadResponse = await response.json(); 
+            if (zammadResponse) {
+                if (zammadResponse.code == 201){
+                    let modalData = {
+                        id: 1,
+                        open: true,
+                        type: 'success',
+                        title: 'Ticket Submitted Successfully',
+                    };
+                    updateStore.store = HelpdeskInterface;
+                    updateStore.object = 'objects';
+                    updateStore.key = 'modal';
+                    updateStore.value = modalData;
+                    updateStore.update();                
+                }
+            }
+            
+        }else{
+            const response = await fetch.POSTJSON('addTicket', passObj);
+            if (response.ok) {
+                let modalData = {
+                    id: 1,
+                    open: true,
+                    type: 'success',
+                    title: 'Ticket Submitted Successfully',
+                };
+                updateStore.store = HelpdeskInterface;
+                updateStore.object = 'objects';
+                updateStore.key = 'modal';
+                updateStore.value = modalData;
+                updateStore.update();
+            }
+        }
         
-        // return ;
+       
 
-		const response = await fetch.POSTJSON('addTicket', passObj);
-		if (response.ok) {
-			let modalData = {
-				id: 1,
-				open: true,
-				type: 'success',
-				title: 'Ticket Submitted Successfully',
-			};
-			updateStore.store = HelpdeskInterface;
-			updateStore.object = 'objects';
-			updateStore.key = 'modal';
-			updateStore.value = modalData;
-			updateStore.update();
-		}
+		
 		//returns ticketID
 	};
 
 	resolveTicket = async (ticketObj) => {
 		let passObj = clone(ticketObj);
+        // console.log(passObj);
+        // return;
+
+        
 		if (passObj) {
-			passObj.isClosed = true;
-			passObj.status = 3;
-			passObj.attachments = [];
-			passObj.notes = [];
-			const response = await fetch.POSTJSON('addTicket', passObj);
-			if (response.ok) {
-				let modalData = {
-					id: 1,
-					open: true,
-					type: 'success',
-					title: 'Ticket is now resolved',
-				};
-				updateStore.store = HelpdeskInterface;
-				updateStore.object = 'objects';
-				updateStore.key = 'modal';
-				updateStore.value = modalData;
-				updateStore.update();
-			}
+            if (passObj.taskID == 4){
+                // passObj.state = "closed";
+
+                const response = await fetch.MW('zammadGetTickets/zammadUpdateTickets', {ticketID: passObj.id, body: {state: "closed"}} );
+                let zammadResponse = await response.json(); 
+                
+                // const response = await fetch.POSTJSON('addTicket', passObj);
+                if (zammadResponse) {
+                    if (zammadResponse.code == 200){
+                        let modalData = {
+                            id: 1,
+                            open: true,
+                            type: 'success',
+                            title: 'Ticket is now resolved',
+                        };
+                        updateStore.store = HelpdeskInterface;
+                        updateStore.object = 'objects';
+                        updateStore.key = 'modal';
+                        updateStore.value = modalData;
+                        updateStore.update();
+                    }
+                }
+
+            }else{
+                passObj.isClosed = true;
+                passObj.status = 3;
+                passObj.attachments = [];
+                passObj.notes = [];
+                const response = await fetch.POSTJSON('addTicket', passObj);
+                if (response.ok) {
+                    let modalData = {
+                        id: 1,
+                        open: true,
+                        type: 'success',
+                        title: 'Ticket is now resolved',
+                    };
+                    updateStore.store = HelpdeskInterface;
+                    updateStore.object = 'objects';
+                    updateStore.key = 'modal';
+                    updateStore.value = modalData;
+                    updateStore.update();
+                }
+            }
+			
 		}
 	};
 
@@ -313,61 +422,31 @@ export class Helpdesk {
 	// Zammad API
 
 	zammadGroups = async () => {
-   		const response = await fetch.fetch('https://cors-anywhere.herokuapp.com/https://zammad-staging.wattum.pro/api/v1/groups', {
-			method: 'GET',
-            headers: {
-                origin: 'x-requested-with',
-				Authorization: 'Bearer gRMVqBUoR2wVaC8iHeJEFO8L7DkUn8hGXUwPNUawne0',
-			},
-		});
+        const response =  await fetch.MW('zammadGetTickets/zammadGetTicketsGroups');
+   		// const response = await fetch.fetch('https://cors-anywhere.herokuapp.com/https://zammad-staging.wattum.pro/api/v1/groups', {
+		// 	method: 'GET',
+        //     headers: {
+        //         origin: 'x-requested-with',
+		// 		Authorization: 'Bearer gRMVqBUoR2wVaC8iHeJEFO8L7DkUn8hGXUwPNUawne0',
+		// 	},
+		// });
+        let zammadResponse = await response.json(); 
+  
+		if (zammadResponse) {
+            if (zammadResponse.code == 200){
+                 
+                updateStore.store = HelpdeskInterface;
+                updateStore.object = 'objects';
+                updateStore.key = 'groups';
+                updateStore.value = zammadResponse.data;
+                updateStore.update();
 
-		if (response.ok) {
-			let groups = await response.json();
-            updateStore.store = HelpdeskInterface;
-            updateStore.object = 'objects';
-            updateStore.key = 'groups';
-            updateStore.value = groups;
-            updateStore.update();
-
-			console.log(groups);
-            return groups;
+                console.log(zammadResponse.data);
+                return zammadResponse.data;
+            }
+			
 		}
 	};
-
-    zammadSend = async(data) => {
-        let acc = get(accountInformation);
-        console.log(acc);
-        let images ="";
-        if (data.attachments.length > 0){
-            let type;
-            for (let i = 0; i < data.attachments.length; i++){
-                type = data.attachments[i].filename.split('.').pop();
-                images += '<br><img src="data:image/'+type+';base64, '+data.attachments[i].data+'">';
-            }
-        }
-        let passObj = { 
-            "title": data.summary,
-            "group": data.zammadSubCategory,
-            "Group": data.zammadSubCategory,
-            "customer_id": "guess:"+acc.emailAddress,
-            "article": {
-               "body": data.summary+''+images,
-            //    "type": "note",
-               "internal": false
-            }
-         }
-         const response = await fetch.fetch('https://cors-anywhere.herokuapp.com/https://zammad-staging.wattum.pro/api/v1/tickets', {
-			method: 'POST',
-            headers: {
-                origin: 'x-requested-with',
-				Authorization: 'Bearer gRMVqBUoR2wVaC8iHeJEFO8L7DkUn8hGXUwPNUawne0',
-			},
-            body: JSON.stringify(passObj)
-		});
-        if (response.ok) {
-            console.log(response);
-        }
-    }
 
     getZammadStatusName = (data) => {
         switch (data) {
@@ -386,6 +465,23 @@ export class Helpdesk {
                 return "new";
                 break;
         }
+    };
+
+    setURL = async (e) => {
+        let _URLParams = new URLParams;
+        _URLParams.set(e.option, e.value);
+        _URLParams.push();
     }
+    deleteURL = async (e) => {
+        let _URLParams = new URLParams;
+        _URLParams.delete(e);
+        _URLParams.push();
+    }
+    getParams = async () => {
+        let _URLParams = new URLParams;
+        return _URLParams.getParams();
+    }
+
+
      
 }
