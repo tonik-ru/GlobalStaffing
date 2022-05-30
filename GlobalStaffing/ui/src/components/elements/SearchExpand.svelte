@@ -30,7 +30,8 @@
 		}
 	}
 
-	$: if (open) {
+	let alwaysOpenedMode = false;
+	$: if (open && !alwaysOpenedMode) {
 		document.addEventListener('click', documentClick, true);
 		if (ref && ref.querySelector('input')) {
 			ref.querySelector('input').focus();
@@ -54,6 +55,7 @@
 	onMount(() => {
 		if ($device.desktop && expanded) {
 			open = true;
+			alwaysOpenedMode = true;
 		}
 		if (ref) {
 			let searchIcon = ref.querySelector('.searchIcon');
