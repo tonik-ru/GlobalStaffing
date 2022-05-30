@@ -439,7 +439,8 @@ export class Accounts {
 		_AccountsInterface.ui.filteringAssets = false;
 		_AccountsInterface.ui.balanceFilter.isActive = false;
 		_AccountsInterface.ui.balanceFilter.filterMod = '>';
-		_AccountsInterface.ui.balanceFilter.filterAmount = undefined;
+        _AccountsInterface.ui.balanceFilter.filterAmount = "";
+        
 
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;

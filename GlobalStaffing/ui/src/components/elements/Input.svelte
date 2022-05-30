@@ -11,7 +11,7 @@
 <script lang="ts">
 	import { accountLocale } from '../../services/utilities/stores';
 	import _ from '../../services/utilities/languages';
-	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher } from 'svelte';
+	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
 	import { Label } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
@@ -94,7 +94,9 @@
 			hadErrorState = true;
 		}
 	});
-	afterUpdate(() => {
+	afterUpdate(async () => {
+		await tick();
+		console.log('updated input');
 		// if (value && value != ref.value) value = ref.value;
 		if (hadErrorState) {
 			hadErrorState = errorHandler();

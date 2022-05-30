@@ -1,9 +1,9 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { UpdateStore, MultiUpdateStore } from '../../services/utilities/stores';
+import { UpdateStore, MultiUpdateStore, themeID } from '../../services/utilities/stores';
 import { accountInformation } from '../../services/utilities/stores';
-import { URLParams } from '../../services/utilities/general';
+import { URLParams, isProduction } from '../../services/utilities/general';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -45,6 +45,8 @@ const HelpdeskMethods = {
 export const HelpdeskInterface = writable(clone(HelpdeskMethods));
 
 export class Helpdesk {
+    themeID = get(themeID);
+
 	loadTickets = async (getBoards: boolean = true) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		const response = await fetch.POSTJSONSILENT('gettickets', {});
@@ -56,40 +58,42 @@ export class Helpdesk {
 			if (tickets) {
 				tickets = tickets.sort().reverse();
 
-                let acc = get(accountInformation); 
-                const responseZammad =  await fetch.MW('zammadGetTickets', { email: acc.emailAddress });
-                if (responseZammad.ok) {
-                    let zammadResponse = await responseZammad.json(); 
-                    if (zammadResponse) {
-                        if (zammadResponse.code == 200) {
-                            zammadTickets = zammadResponse.data.sort().reverse();
-                            for (let i = 0; i < zammadTickets.length; i++){
-                                let obj;
-                                obj = {
-                                    attachments: [],
-                                    boardID: zammadTickets[i].state_id <= 3 ? 1 : 2 ,
-                                    closeBy: null,
-                                    closeDate: zammadTickets[i].close_at,
-                                    createDate: zammadTickets[i].created_at,
-                                    id: zammadTickets[i].id,
-                                    impactName: "",
-                                    isClosed: false,
-                                    lastUpdateDate: zammadTickets[i].updated_at.replace('Z', ''),
-                                    notes: [],
-                                    prioirtyID: zammadTickets[i].priority_id,
-                                    status: zammadTickets[i].state_id,
-                                    statusName: this.getZammadStatusName(zammadTickets[i].state_id),
-                                    summary: zammadTickets[i].title,
-                                    taskID: 4,
+                if (this.themeID == 5 && !isProduction) {
+                    let acc = get(accountInformation); 
+                    const responseZammad =  await fetch.MW('zammadGetTickets', { email: acc.emailAddress });
+                    if (responseZammad.ok) {
+                        let zammadResponse = await responseZammad.json(); 
+                        if (zammadResponse) {
+                            if (zammadResponse.code == 200) {
+                                zammadTickets = zammadResponse.data.sort().reverse();
+                                for (let i = 0; i < zammadTickets.length; i++){
+                                    let obj;
+                                    obj = {
+                                        attachments: [],
+                                        boardID: zammadTickets[i].state_id <= 3 ? 1 : 2 ,
+                                        closeBy: null,
+                                        closeDate: zammadTickets[i].close_at,
+                                        createDate: zammadTickets[i].created_at,
+                                        id: zammadTickets[i].id,
+                                        impactName: "",
+                                        isClosed: false,
+                                        lastUpdateDate: zammadTickets[i].updated_at.replace('Z', ''),
+                                        notes: [],
+                                        prioirtyID: zammadTickets[i].priority_id,
+                                        status: zammadTickets[i].state_id,
+                                        statusName: this.getZammadStatusName(zammadTickets[i].state_id),
+                                        summary: zammadTickets[i].title,
+                                        taskID: 4,
+                                    }
+                                    tickets.push(obj);
                                 }
-                                tickets.push(obj);
+                                tickets.sort(function(a,b){
+                                    // Turn your strings into dates, and then subtract them
+                                    // to get a value that is either negative, positive, or zero.
+                                    let result = (<any>new Date(b.lastUpdateDate) - <any>new Date(a.lastUpdateDate));
+                                    return result;
+                                });
                             }
-                            tickets.sort(function(a,b){
-                                // Turn your strings into dates, and then subtract them
-                                // to get a value that is either negative, positive, or zero.
-                                let result = (<any>new Date(b.lastUpdateDate) - <any>new Date(a.lastUpdateDate));
-                                return result;
-                            });
                         }
                     }
                 }
@@ -99,7 +103,7 @@ export class Helpdesk {
 				updateStore.key = 'tickets';
 				updateStore.value = tickets == null ? [] : tickets;
 				updateStore.update();
-			}else{
+			}else if (this.themeID == 5 && !isProduction){
                 let acc = get(accountInformation); 
                 const responseZammad =  await fetch.MW('zammadGetTickets', { email: acc.emailAddress });
                 if (responseZammad.ok) {
@@ -150,12 +154,14 @@ export class Helpdesk {
 			const boards = await fetch.POSTJSONSILENT('getTicketBoards', {});
 			if (boards.ok) {
 				_boards = await boards.json();
-				if (_boards) {
-                    let zammadField = {
-                        ID: "4", 
-                        Value: 'Mining Issue'
-                    };
-                    _boards[0].tasks.push(zammadField);
+                if (_boards) {
+                    if (this.themeID == 5 && !isProduction) {
+                        let zammadField = {
+                            ID: "4", 
+                            Value: 'Mining Issue'
+                        };
+                        _boards[0].tasks.push(zammadField);
+                    }
 
 					updateStore.store = HelpdeskInterface;
 					updateStore.object = 'objects';
@@ -181,7 +187,6 @@ export class Helpdesk {
 				cid: _account.cid,
 				customerName: _account.customerName,
 				firstName: _account.firstName,
-				escrow: _account.escrow,
 				kycApproved: _account.kycApproved,
 			};
 			let mergedAddonData = Object.assign(addonData, _HelpdeskInterface.ticket.addonData);

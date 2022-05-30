@@ -8,7 +8,8 @@
 	import { SvgIcon, Button, TextArea, Dropdown, ColorCircle, ModalHandler, Input } from '../../services/elements';
 	import PageTitle from '../PageTitle.svelte';
 	import MissingData from '../MissingData.svelte';
-	import { accountInformation } from '../../services/utilities/stores';
+	import { accountInformation, themeID } from '../../services/utilities/stores';
+	import { isProduction } from '../../services/utilities/general';
 
 	export let isModal = false;
 	//export let data = undefined;
@@ -23,7 +24,9 @@
 	onMount(async () => {
 		loadingTickets = true;
 		await core.loadTickets();
-		await core.zammadGroups();
+		if ($themeID == 5 && !isProduction) {
+			await core.zammadGroups();
+		}
 		loadingTickets = false;
 	});
 
@@ -64,6 +67,8 @@
 	};
 
 	const handleZammadFeildClick = (e) => {
+		if ($themeID != 5 && isProduction) return;
+
 		if (e == 4) {
 			if ($HelpdeskInterface.objects.groups.length > 0) {
 				return (zammadGroup = true);
