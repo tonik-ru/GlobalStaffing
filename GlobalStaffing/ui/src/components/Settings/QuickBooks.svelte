@@ -74,10 +74,10 @@
 						</div>
 
 						<div class="mb-3">
-							<Input pattern={Regex.LettersNumbers()} type="text" label="Address 1" bind:value={$SettingsInterface.data.customer.address1} />
+							<Input type="text" label="Address 1" bind:value={$SettingsInterface.data.customer.address1} />
 						</div>
 						<div class="mb-3">
-							<Input pattern={Regex.LettersNumbers()} type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
+							<Input type="text" label="Address 2" bind:value={$SettingsInterface.data.customer.address2} />
 						</div>
 						<div class="mb-3">
 							<Input required type="text" label="City" bind:value={$SettingsInterface.data.customer.city} />
