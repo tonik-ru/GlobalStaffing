@@ -39,6 +39,7 @@
     <Content Include="ExpressJS\middleware\auth.mjs" />
     <Content Include="ExpressJS\package-lock.json" />
     <Content Include="ExpressJS\package.json" />
+    <Content Include="ExpressJS\Readme.md" />
     <Content Include="ExpressJS\routes\google-places.mjs" />
     <Content Include="ExpressJS\routes\index.mjs" />
     <Content Include="ExpressJS\routes\zammad.mjs" />
