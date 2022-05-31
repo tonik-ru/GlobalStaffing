@@ -2617,7 +2617,7 @@ Public Class PendingTransactionHandler
                             iwa = New ExchangeService.IntermediateWyreAccount()
                             iwa.UserId = P.withdrawUserID 'wyreuserid
                         End If
-                        Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(fromWallet.address, If(bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount))
+                        Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount))
 
                         If SessionBasket.TransactionCancelPending(T.id) OrElse Not balanceEnough Then
                             Dim coin = Coins.FindCoin(T.fromCoinCode, wFrom.network)
