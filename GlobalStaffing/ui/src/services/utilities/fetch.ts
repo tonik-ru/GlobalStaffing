@@ -265,7 +265,6 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 
 const sessionErrorsHandler = (error) => {
 	if (!error) return;
-
 	if (error.Message) {
 		if (error.Message.toLowerCase() == 'session expired') {
 			redirectToLogin();
@@ -296,6 +295,11 @@ const sessionErrorsHandler = (error) => {
 			modal.modalType = 'Error';
 			modal.modalOpen = true;
 			modal.modalData = error;
+			modal.create();
+		} else if (error && error.ID && error.ID == 'critical') {
+			modal.modalType = 'Error';
+			modal.modalOpen = true;
+			modal.modalText = error.Value;
 			modal.create();
 		}
 	}

@@ -573,7 +573,7 @@ export class Login {
             // LOGIN SUCCESSFUL
             if (_LoginInterface.objects.loginObj.status == 200) {
 
-                if (this.tempPass) {
+                if (this.passObj['tempPass'] && this.passObj['tempData']) {
                     removeURLQuery('temp');
                     this.tempPass = ""
                 }
