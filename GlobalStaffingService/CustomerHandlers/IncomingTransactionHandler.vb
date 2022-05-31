@@ -240,7 +240,19 @@ Public Class IncomingTransactionHandler
                             pList.Add(New SqlParameter("@fromWallet", T.From))
                         End If
                         pList.Add(New SqlParameter("@txID", T.TxID))
-                        pList.Add(New SqlParameter("@toWallet", T.To))
+                        Dim w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso x.network.ToLower = T.Coin.Network.ToLower)
+                        If w IsNot Nothing Then
+                            pList.Add(New SqlParameter("@toWallet", T.To))
+                        Else
+                            w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso Not String.IsNullOrEmpty(x.bbAddress))
+                            If w IsNot Nothing Then
+                                Dim newWallet = Await CreateWalletForCoin(T.Coin, w.bbAddress).ConfigureAwait(False)
+                                pList.Add(New SqlParameter("@toWallet", newWallet))
+                            Else
+                                pList.Clear()
+                                Continue For
+                            End If
+                        End If
                     End If
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     If fromAmountFiat <> CoinAmount OrElse Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) Then
@@ -894,7 +906,7 @@ Public Class IncomingTransactionHandler
                         .ID = newID,
                         .investAPR = W.investAPR,
                         .name = W.name,
-                        .typeID = W.typeID,
+                        .typeID = If(W.typeID <> eAccountType.IncomeWallet, W.typeID, eAccountType.StorageWallet),
                         .customerID = CustomerID,
                         .appID = A.ID,
                         .appGroupID = A.groupID,
