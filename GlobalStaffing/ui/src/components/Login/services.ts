@@ -132,7 +132,6 @@ export const loadState = async (query) => {
     } else if (query.indexOf('temp=') > -1) {
         let tempData = query.split('temp=')[1];
         const response = await fetch.POSTJSON('usersTempInfo', tempData);
-        removeURLQuery('temp');
         if (response  && response.ok) {
             loginScreen('login');
             if (tempData) {
@@ -642,6 +641,7 @@ export class Login {
         // this.tempPass = ""
         passObj["tempData"] = undefined;
         passObj["tempPass"] = undefined;
+        removeURLQuery('temp');
         this.authentication.sms = "";
     }
 
