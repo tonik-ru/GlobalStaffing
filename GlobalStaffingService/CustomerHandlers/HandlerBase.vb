@@ -569,7 +569,7 @@ Public MustInherit Class HandlerBase
 
     End Class
 
-    Protected Function FindWallet(address As String) As CustomerAccount
+    Protected Function FindWallet(address As String, coinCode As String, network As String) As CustomerAccount
         If String.IsNullOrEmpty(address) Then
             Return Nothing
         End If
@@ -580,7 +580,7 @@ Public MustInherit Class HandlerBase
                                               If address.StartsWith("accID:") Then
                                                   Return x.ID = address.Replace("accID:", "")
                                               Else
-                                                  Return x.address.ToLower() = address.ToLower()
+                                                  Return x.address.ToLower() = address.ToLower() AndAlso x.CoinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()
                                               End If
                                           End Function)
         Finally
@@ -632,7 +632,7 @@ Public MustInherit Class HandlerBase
             End If
             ret.P = P
             If Wfrom Is Nothing Then
-                Wfrom = handler.FindWallet(T.fromAddress)
+                Wfrom = handler.FindWallet(T.fromAddress, fromCoin.CoinCode, fromCoin.Network)
                 If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                     Wfrom = handler.FindFromWalletAsync(T).GetAwaiter().GetResult
                 End If
@@ -646,7 +646,7 @@ Public MustInherit Class HandlerBase
             End If
             ret.Wfrom = Wfrom
             If Wto Is Nothing Then
-                Wto = handler.FindWallet(T.toAddress)
+                Wto = handler.FindWallet(T.toAddress, toCoin.CoinCode, toCoin.Network)
             End If
             ret.Wto = Wto
             If fromCoin Is Nothing Then

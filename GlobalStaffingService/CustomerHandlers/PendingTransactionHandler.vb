@@ -594,8 +594,8 @@ Public Class PendingTransactionHandler
             'starting of transaction through reserves
             Dim pList As New List(Of SqlParameter)
 
-            Dim Wfrom = FindWallet(T.fromAddress)
-            Dim Wto = FindWallet(T.toAddress)
+            Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+            Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim fromCoin As CryptoCoin, toCoin As CryptoCoin
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
@@ -1455,8 +1455,8 @@ Public Class PendingTransactionHandler
 
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Processing
             Dim resetCache As Boolean = False
-            Dim Wfrom = FindWallet(T.fromAddress)
-            Dim Wto = FindWallet(T.toAddress)
+            Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+            Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
 
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                 Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
@@ -1645,7 +1645,7 @@ Public Class PendingTransactionHandler
                 Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
                 If fromCoin.isEthBlockchain AndAlso (newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.Cancelled) AndAlso T.ActiveTransactions = 1 Then 'clear gas
-                    Dim fromWallet = FindWallet(T.fromAddress)
+                    Dim fromWallet = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                     If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
                         Dim gasTxID = Await SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                         If gasTxID <> "" AndAlso fromWallet.App.clearGas = eChoice.Yes Then
@@ -1772,8 +1772,8 @@ Public Class PendingTransactionHandler
         SubTask.Enter("ProcessStep5")
         Try
 
-            Dim Wfrom = FindWallet(T.fromAddress)
-            Dim Wto = FindWallet(T.toAddress)
+            Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+            Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
 
             'intermidiate ready.  start collecting reserves
             Dim resetCache As Boolean = False
@@ -2185,11 +2185,11 @@ Public Class PendingTransactionHandler
             Dim dt = Await DB.ExecuteDTAsync(CN, "spGetReserveTransaction", pList.ToArray).ConfigureAwait(False)
             pList.Clear()
 
-            Dim wFrom = FindWallet(T.fromAddress)
+            Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
             If wFrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                 wFrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
             End If
-            Dim wTo = FindWallet(T.toAddress)
+            Dim wTo = FindWallet(T.toAddress, T.toCoinCode, T.Network)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
 
             If wFrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
@@ -2866,8 +2866,8 @@ Public Class PendingTransactionHandler
 
             'waiting for sending coins to destination
             Dim pList As New List(Of SqlParameter)
-            Dim Wfrom = FindWallet(T.fromAddress)
-            Dim Wto = FindWallet(T.toAddress)
+            Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+            Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                 Wfrom = Await FindFromWalletAsync(T)
             End If
@@ -3117,7 +3117,7 @@ Public Class PendingTransactionHandler
             End If
 
             If newConfirmStatus = eTransactionStatus.SentToDestination AndAlso T.ActiveTransactions = 1 Then
-                Dim fromWallet = FindWallet(T.fromAddress)
+                Dim fromWallet = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                 If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
                     Await SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                 End If
@@ -3137,8 +3137,8 @@ Public Class PendingTransactionHandler
             If T.confirmDate.AddMinutes(1) < Now Then
                 Dim errText As String = Nothing
                 Dim resetCache = False
-                Dim Wfrom = FindWallet(T.fromAddress)
-                Dim Wto = FindWallet(T.toAddress)
+                Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+                Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
                 If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                     Wfrom = Await FindFromWalletAsync(T)
                 End If
@@ -3497,8 +3497,8 @@ Public Class PendingTransactionHandler
             End If
             If newConfirmStatus = eTransactionStatus.Cancelled Then
                 Try
-                    Dim Wfrom = FindWallet(T.fromAddress)
-                    Dim Wto = FindWallet(T.toAddress)
+                    Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+                    Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
                     Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
                     GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                 Catch ex As Exception
