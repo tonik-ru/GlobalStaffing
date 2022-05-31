@@ -59,7 +59,7 @@ export default class Format {
 		let maskOptions = imaskCurrencyFormat(ref, currency);
 
 		let mask;
-		if (setNew) {
+        if (setNew) {
 			mask = IMask(ref, maskOptions);
 			// ref.addEventListener('IMASKDestroy', () => {
 			//     mask.destroy();
@@ -71,14 +71,15 @@ export default class Format {
 			mask.updateValue();
 		}
 
-		ref.addEventListener('IMASKUpdate', (event) => {
+        ref.addEventListener('IMASKUpdate', (event) => {
 			if (event.detail.format) currency = event.detail.format;
 			if (event.detail.amount) {
 				mask.value = String(event.detail.amount);
 			} else {
 				if (ref.value) {
 					// only if amount there, otherwise it was cleared
-					ref.value = mask.unmaskedValue;
+                    ref.value = mask.unmaskedValue;
+                    
 				} else {
 					mask.value = '';
 				}
@@ -92,12 +93,12 @@ export default class Format {
 			}, 10);
 		});
 
-		mask.on('complete', function () {
+        mask.on('complete', function () {
 			if (ref) {
 				ref.setAttribute('value-nomask', mask.unmaskedValue);
 				const event = new CustomEvent('IMASK_UPDATED_UPDATEREF');
 				ref.dispatchEvent(event);
-			}
+            }
 		});
 
 		mask.on('accept', () => {
@@ -152,36 +153,35 @@ const imaskCurrencyFormat = (ref, currency?) => {
 	if (ref != undefined && ref.value != undefined && ref.value.indexOf(format.split('x')[0]) > -1) {
 		ref.value = ref.value.replace(format.split('x')[0], '').replace(thousandsSep == '.' ? /./g : /,/g, '');
 	}
-
-	let maskOptions = {
-		mask: [
-			{ mask: '' },
-			{
-				mask: format,
-				prepare: function (str, event) {
-					if (ref.dataset.prepare) {
-						return str.replace(thousandsSep, '');
-					} else {
-						return str;
-					}
-				},
-				lazy: false,
-				blocks: {
-					x: {
-						mask: Number,
-						scale: 8, // digits after point, 0 for integers
-						signed: false, // disallow negative
-						thousandsSeparator: thousandsSep, // any single char
-						padFractionalZeros: false, // if true, then pads zeros at end to the length of scale
-						normalizeZeros: true, // appends or removes zeros at ends
-						radix: decimal == '.' ? '.' : ',', // fractional delimiter
-						mapToRadix: [',', '.'], // symbols to process as radix
-					},
-				},
-			},
-		],
-	};
-
+    let maskOptions = {
+            mask: [
+                { mask: '' },
+                {
+                    mask: format,
+                    prepare: function (str, event) {
+                        if (ref.dataset.prepare) {
+                            return str.replace(thousandsSep, '');
+                        } else {
+                            return str;
+                        }
+                    },
+                    lazy: false,
+                    blocks: {
+                        x: {
+                            mask: Number,
+                            scale: 8, // digits after point, 0 for integers
+                            signed: false, // disallow negative
+                            thousandsSeparator: thousandsSep, // any single char
+                            padFractionalZeros: false, // if true, then pads zeros at end to the length of scale
+                            normalizeZeros: true, // appends or removes zeros at ends
+                            radix: decimal == '.' ? '.' : ',', // fractional delimiter
+                            mapToRadix: [',', '.'], // symbols to process as radix
+                        },
+                    },
+                },
+            ],
+        };
+    
 	return maskOptions;
 };
 

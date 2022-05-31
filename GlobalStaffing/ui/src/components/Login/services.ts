@@ -131,10 +131,17 @@ export const loadState = async (query) => {
         updateStore.update();
     } else if (query.indexOf('temp=') > -1) {
         let tempData = query.split('temp=')[1];
-        loginScreen('login');
-        if (tempData) {
-            loginState('tempPassLink');
+        const response = await fetch.POSTJSON('usersTempInfo', tempData);
+        removeURLQuery('temp');
+        if (response  && response.ok) {
+            loginScreen('login');
+            if (tempData) {
+                loginState('tempPassLink');
+            } else {
+                loginState('login');
+            }
         } else {
+            loginScreen('login');
             loginState('login');
         }
     } else if (query.indexOf('getKYC') > -1) {

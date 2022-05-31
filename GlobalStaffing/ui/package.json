@@ -43,7 +43,7 @@
         "typescript": "^4.6.3"
     },
     "dependencies": {
-        "@imask/svelte": "^6.1.0",
+        "@imask/svelte": "^6.4.2",
         "@sentry/browser": "^6.19.7",
         "@sentry/tracing": "^6.19.7",
         "bootstrap": "^5.1.1",

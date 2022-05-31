@@ -301,6 +301,7 @@ export class Accounts {
 			balanceFilterMod = uiStore.balanceFilter.filterMod,
 			balanceFilterAmount = uiStore.balanceFilter.filterAmount;
 
+        console.log(balanceFilterAmount);
 		// a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 		//     (dashSettings ||
 		//         (

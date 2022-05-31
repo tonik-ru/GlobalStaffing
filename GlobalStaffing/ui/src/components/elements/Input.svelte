@@ -92,7 +92,6 @@
 		}
 	});
 	afterUpdate(async () => {
-		await tick();
 		// console.log('updated input');
 		prevValue = value;
 		prevValueUnmasked = valueUnmasked;
@@ -100,7 +99,6 @@
 		if (hadErrorState) {
 			hadErrorState = errorHandler();
 		}
-
 		checkFormatDate(false);
 	});
 
@@ -218,9 +216,9 @@
 						} else {
 							new res.default().Currency(ref);
 							//if (valueUnmasked && !value) {
-							if (value && valueUnmasked) {
-								// value = FormatString.Currency(valueUnmasked);
-							}
+							// if (value && valueUnmasked) {
+							// 	// value = FormatString.Currency(valueUnmasked);
+							// }
 						}
 					} else if (t_format.toLowerCase().startsWith('currency-')) {
 						if (ref.dataset.imask) {
@@ -243,9 +241,10 @@
 		}
 	};
 
+	//format changes ... example currency change
 	$: if (format != '') {
-		setTimeout(() => {
-			handleFormat();
+		setTimeout(async () => {
+			await handleFormat();
 		}, 30);
 	}
 

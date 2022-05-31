@@ -231,7 +231,7 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 	let run = await fetch(actionName, config);
 	if (!run.ok) {
 		if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type').startsWith('application/json')) {
-			console.error('Server did not return application/json object');
+			console.log('Server did not return application/json object');
 			fullPageLoader(false);
 			return;
 		}
