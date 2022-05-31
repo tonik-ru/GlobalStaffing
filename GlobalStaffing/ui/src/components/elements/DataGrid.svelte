@@ -5,23 +5,24 @@
 	import { device } from './../../services/utilities/general';
 
 	let randomN = Math.floor(Math.random() * 10000);
-	export let id: string = 'dg-' + randomN;
-	export let search: boolean | Array<number> = false; // [0,1,2] will only allow to search TD indexes from this array
-	export let className: string = '';
-	export let componentClass: string = '';
-	export let kind = ''; // minimal
-	export let flex = false;
-	export let col = false;
-	export let compact = false;
-	export let selectable = false;
-	export let sortable = false;
-	export let sortingID = undefined;
-	export let sortDecending = false;
+	export let id: string = 'dg-' + randomN,
+		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array
+		className: string = '',
+		componentClass: string = '',
+		kind = '', // minimal
+		flex = false,
+		col = false,
+		compact = false,
+		selectable = false,
+		sortable = false,
+		sortingID = undefined,
+		sortDecending = false,
+		headerCheckboxChecked = false,
+		noApiSorting: boolean = false,
+		sortableColumnsIndex = undefined,
+		// dynamic tables
+		dynamicData = undefined;
 
-	export let headerCheckboxChecked = false;
-
-	// dynamic tables
-	export let dynamicData = undefined;
 	interface header {
 		text: string;
 		col?: number;
@@ -39,8 +40,18 @@
 
 	const dispatch = createEventDispatcher();
 
-	let ref;
-	let THs = [];
+	let ref,
+		gridRows,
+		THs = [],
+		searchString = '',
+		isSearching = false,
+		recSearchTmr,
+		searchIsolate,
+		prevSortingID = undefined;
+
+	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
+		sortableColumnsIndex = sortableColumnsIndex.split(',');
+	}
 
 	onMount(() => {
 		if (selectable && !dynamicData) {
@@ -50,7 +61,82 @@
 		}
 
 		collectTHs();
+
+		if (noApiSorting && sortableColumnsIndex && sortableColumnsIndex.length) {
+			let THs = ref.querySelectorAll('div.g-h > div.g-c');
+
+			document.addEventListener('click', sort);
+			addSortIcons(THs, sortableColumnsIndex);
+		}
 	});
+
+	const sort = (event) => {
+		if (ref && event.target && (event.target.classList.contains('sort-asc') || event.target.classList.contains('sort-desc'))) {
+			changeSort(event);
+		}
+	};
+
+	const addSortIcons = (THs, sortableColumnsIndex) => {
+		if (THs.length) {
+			for (let i = 0; i < THs.length; i++) {
+				if (sortableColumnsIndex.includes(i.toString())) {
+					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='/ui/public/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
+				}
+			}
+		}
+	};
+
+	const changeSort = (event) => {
+		if (event && event.target) {
+			let th = event.target.closest('div.g-c');
+			if (!th) return;
+			let thImg = th.querySelector('img');
+			if (!thImg) return;
+
+			if (thImg.classList.contains('sort-asc')) {
+				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-desc.svg');
+				thImg.classList.remove('sort-asc');
+				thImg.classList.add('sort-desc');
+				// sort that column ascending
+				//TODO: need to pass div index
+				sortRows(3, true);
+			} else {
+				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
+				thImg.classList.add('sort-asc');
+				thImg.classList.remove('sort-desc');
+				// sort that column descending
+				//TODO: need to pass div index
+				sortRows(3);
+			}
+			return;
+		}
+	};
+
+	const compareValues = (a, b) => {
+		return a < b ? -1 : a > b ? 1 : 0;
+	};
+
+	const compareValuesDesc = (a, b) => {
+		return a > b ? -1 : a < b ? 1 : 0;
+	};
+
+	const sortRows = (column, desc = false) => {
+		// get all the rows in this grid:
+		let rows = Array.from(ref.querySelectorAll('div.g-r'));
+
+		let qs = `div:nth-child(${column})`;
+		rows.sort((r1: any, r2: any) => {
+			let t1 = r1.querySelector(qs);
+			let t2 = r2.querySelector(qs);
+			if (!t1 || !t2) return;
+			if (desc) {
+				return compareValuesDesc(t1.firstChild.textContent, t2.firstChild.textContent);
+			}
+			return compareValues(t1.firstChild.textContent, t2.firstChild.textContent);
+		});
+
+		rows.forEach((row) => gridRows.appendChild(row));
+	};
 
 	const collectTHs = () => {
 		if (!ref) return;
@@ -68,10 +154,6 @@
 		THs = THs;
 	};
 
-	let searchString = '';
-	let isSearching = false;
-	let recSearchTmr;
-	let searchIsolate;
 	function searchTable() {
 		clearTimeout(recSearchTmr);
 		recSearchTmr = setTimeout(function () {
@@ -143,7 +225,6 @@
 		}
 	};
 
-	let prevSortingID = undefined;
 	const handleSorting = (id) => {
 		sortingID = id;
 		if (prevSortingID != sortingID) {
@@ -186,7 +267,7 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
-	<div class="dataGrid {componentClass}" class:flex class:layout_columns={col}>
+	<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 		{#if dynamicHeaders.length}
 			<div class="g-h dynamic_h">
 				{#each dynamicHeaders as header}
@@ -194,7 +275,7 @@
 						<div
 							class="g-c {col ? `col-${header.col}` : ''} {header.text.toLowerCase() == 'action' ? 'action' : ''} {header.class ? header.class : ''}"
 							class:sortable={sortable && header.id}
-							on:click={sortable && header.id ? () => handleSorting(header.id) : undefined}>
+							on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
 							{#if header.component}
 								{#if header.component == 'CheckboxBasic'}
 									<CheckboxBasic bind:checked={headerCheckboxChecked} on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />
