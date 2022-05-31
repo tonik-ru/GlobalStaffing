@@ -142,6 +142,7 @@ export const loadState = async (query) => {
         } else {
             loginScreen('login');
             loginState('login');
+            removeURLQuery('temp');
         }
     } else if (query.indexOf('getKYC') > -1) {
         let account = get(accountInformation);
