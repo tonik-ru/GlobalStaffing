@@ -241,8 +241,6 @@ export class Miners {
     }
 
     editMiner = async (miner) => {
-        await this.considerLocking(miner);
-
         let existingImages = miner.images.map(i => i.filename);
 
 		let minerEdit = {
@@ -256,7 +254,9 @@ export class Miners {
         multiUpdateStore.set = [
             { object: 'miners.edit', value: minerEdit }
         ];
-		multiUpdateStore.update();
+        multiUpdateStore.update();
+
+        await this.considerLocking(miner.id);
     };
     
     editMinerBulk = async () => {
@@ -267,7 +267,9 @@ export class Miners {
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
-		multiUpdateStore.update();
+        multiUpdateStore.update();
+        
+        await this.considerLocking();
     }
 
 	editMinerTags = async (asset) => {
@@ -322,7 +324,6 @@ export class Miners {
                 }
             }
 
-            
             if (_MinersInterface.miners.edit.removedImages.length) {
                 for (let image of assets["images"]) {
                     if (_MinersInterface.miners.edit.removedImages.includes(image.filename)) {
@@ -331,21 +332,19 @@ export class Miners {
                 }
             }
 
-
         } else {
             let selectedAssets = await this.getBulkAssets();
-
             let newAssetsData = []
             for (let asset of selectedAssets) {
                 newAssetsData.push({ ...asset,  ..._MinersInterface.miners.edit.data, status: 3 })
             }
-
             assets = newAssetsData;
         }
-
         
 		const response = await fetch.POSTJSON('saveNFTAsset', { assets: bulk ? assets : [{ ...assets, imagesData, status: 3 }] });
-		if (response.ok) {
+        if (response.ok) {
+            await this.considerUnlocking();
+            
 			let minerEdit = {
 				edit: false,
                 data: undefined,
@@ -358,9 +357,11 @@ export class Miners {
 			modal.modalType = 'success';
 			modal.modalTitle = 'Worker Updated';
 			modal.modalOpen = true;
-			modal.create();
-
-			await this.loadAssets(true);
+            modal.create();
+            
+            await this.loadAssets(true);
+            
+           
 		}
 	};
 
@@ -461,36 +462,40 @@ export class Miners {
 		if (tags.ok) await this.loadUserTags();
 	};
 
-	lockAsset = async (asset) => {
-		const _MinersInterface = get(MinersInterface);
+	lockAsset = async (ID) => {
 		const _accountInformation = get(accountInformation);
-
-		let lockBy = { ...asset.lock.LockBy };
-		asset.lock.LockBy = { ID: 0 };
-		if (lockBy && lockBy.ID) {
-			asset.lock.LockBy.ID = 0;
-			asset.lock.status = 3;
-		} else {
-			asset.lock.LockBy.ID = _accountInformation.uid;
-			asset.lock.status = 3;
-		}
-
-		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset }] });
-		if (response.ok) {
-			await this.loadAssets(true);
-		}
-	};
-
-    lockAssetBulk = async () => {
-        const _MinersInterface = get(MinersInterface);
-        const _accountInformation = get(accountInformation);
-        let selectedAssets = await this.getBulkAssets();
-        let locking = selectedAssets[0].lock.LockBy ? false : true;
-        for (let asset of selectedAssets) {
-                asset.lock.LockBy = { ID: 0 };
-                asset.lock.LockBy.ID = locking ? _accountInformation.uid : 0;
+        const _Assets = get(Assets);
+        let asset:any = _Assets.filter(i => i.id === ID);
+        if (asset.length) {
+            asset = asset[0]
+            let lockBy = { ...asset.lock.LockBy };
+            asset.lock.LockBy = { ID: 0 };
+            if (lockBy && lockBy.ID) {
+                asset.lock.LockBy.ID = 0;
+                asset.lock.status = 3;
+            } else {
+                asset.lock.LockBy.ID = _accountInformation.uid;
                 asset.lock.status = 3;
             }
+    
+            const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset }] });
+            if (response.ok) {
+                await this.loadAssets(true);
+            }
+        }
+	};
+
+    lockAssetBulk = async (ids?) => {
+        const _MinersInterface = get(MinersInterface);
+        const _accountInformation = get(accountInformation);
+        let selectedAssets;
+        selectedAssets = await this.getBulkAssets();
+        let locking = selectedAssets[0].lock.LockBy ? false : true;
+        for (let asset of selectedAssets) {
+            asset.lock.LockBy = { ID: 0 };
+            asset.lock.LockBy.ID = locking ? _accountInformation.uid : 0;
+            asset.lock.status = 3;
+        }
         const response = await fetch.POSTJSON('saveNFTAsset', { assets: selectedAssets });
 		if (response.ok) {
 			await this.loadAssets(true);
@@ -732,10 +737,46 @@ export class Miners {
         }
     }
 
-    considerLocking = async(assets) => {
+    consideredLockIDs = [];
+    considerLocking = async (id?) => {
+        let ids = [];
+        if (!id) {
+            let selectedAssets = await this.getBulkAssets();
+            selectedAssets = selectedAssets.filter(i => !i.lock.LockBy);
+            ids = selectedAssets.map(i => i.id);
+        } else {
+            let _MinersInterface = get(MinersInterface);
+            if (!_MinersInterface.miners.edit.data.lock.LockBy) {
+                ids = [id];
+            }
+        }
 
-        // saveMiner
+        if (ids.length == 1) {
+            await this.lockAsset(ids[0]);
+        } else if (ids.length > 1) {
+            await this.lockAssetBulk(ids);
+        }
+        this.consideredLockIDs = ids;
+    }
 
+    considerUnlocking = async () => {
+        let _MinersInterface = get(MinersInterface);
+        let ids = [];
+        if (_MinersInterface.miners.edit.bulk) {
+            let selectedAssets = await this.getBulkAssets();
+            ids = selectedAssets.map(i => i.id);
+        } else if (_MinersInterface.miners.edit.data && _MinersInterface.miners.edit.data.id) {
+            ids = [_MinersInterface.miners.edit.data.id];
+        }
+        ids = ids.filter(i => this.consideredLockIDs.includes(i));
+
+        if (ids.length == 1) {
+            await this.lockAsset(ids[0])
+        } else if (ids.length > 1) {
+            await this.lockAssetBulk(ids)
+        }
+
+        this.consideredLockIDs = [];
     }
 
     exportAssets = async (type) => {

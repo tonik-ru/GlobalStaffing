@@ -139,7 +139,7 @@
 		<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
 	</div>
 </Dropzone>
-{#if acceptedFiles.length > 0}
+{#if acceptedFiles && acceptedFiles.length > 0}
 	<ol class="m0 p0">
 		{#each acceptedFiles as item, i}
 			<li class="d-flex align-items-center justify-content-between gap-2">

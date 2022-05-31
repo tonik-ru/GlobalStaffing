@@ -536,7 +536,7 @@
 												kind="white"
 												className={!item.lock.LockBy ? 'text-danger' : 'text-success'}
 												data-tip={!item.lock.LockBy ? 'Lock Worker' : 'Unlock Worker'}
-												onClick={() => core.lockAsset(item)} />
+												onClick={() => core.lockAsset(item.id)} />
 											<Button icon="edit-full" kind="white" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
 											<Button icon="tag" size="sm" kind="white" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
 											<Button icon="payees" size="sm" kind="white" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
@@ -623,12 +623,15 @@
 	<Modal
 		bind:open={$MinersInterface.miners.edit.edit}
 		title="Edit Worker{$MinersInterface.miners.edit.bulk && checkedRowsCount > 1 ? 's' : ''}"
-		on:submit={() => core.saveMiner($MinersInterface.miners.edit.bulk)}>
+		on:submit={() => core.saveMiner($MinersInterface.miners.edit.bulk)}
+		differentiateCloseClick
+		on:clickclose={() => core.considerUnlocking()}>
 		<div id="w_dzone" class="row g-3">
 			<div class="col-12">
 				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
 			</div>
 			{#if !$MinersInterface.miners.edit.bulk}
+				{JSON.stringify($MinersInterface.miners.edit.data.lock)}
 				<div class="col-12">
 					<Input label="Internal Name:" bind:value={$MinersInterface.miners.edit.data.internalName} />
 				</div>

@@ -97,8 +97,6 @@
 		prevValue = value;
 		prevValueUnmasked = valueUnmasked;
 
-		console.log('updated input');
-		// if (value && value != ref.value) value = ref.value;
 		if (hadErrorState) {
 			hadErrorState = errorHandler();
 		}
