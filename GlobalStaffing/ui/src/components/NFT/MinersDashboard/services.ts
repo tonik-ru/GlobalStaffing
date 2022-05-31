@@ -240,12 +240,12 @@ export class Miners {
 
     }
 
-    editMiner = async (miner) => {
-        let existingImages = miner.images.map(i => i.filename);
+    editMiner = async (asset) => {
+        let existingImages = asset.images.map(i => i.filename);
 
 		let minerEdit = {
 			edit: true,
-            data: miner,
+            data: asset,
             existingImages: existingImages,
             removedImages: [],
             bulk: false
@@ -256,7 +256,7 @@ export class Miners {
         ];
         multiUpdateStore.update();
 
-        await this.considerLocking(miner.id);
+        await this.considerLocking(asset.id);
     };
     
     editMinerBulk = async () => {
@@ -280,7 +280,9 @@ export class Miners {
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
-		multiUpdateStore.update();
+        multiUpdateStore.update();
+        
+        await this.considerLocking(asset.id);
 	};
 
     editMinerTagsBulk = async () => {
@@ -296,7 +298,9 @@ export class Miners {
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
-		multiUpdateStore.update();
+        multiUpdateStore.update();
+        
+        await this.considerLocking();
     }
 
     getBulkAssets = async () => {

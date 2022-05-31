@@ -678,7 +678,9 @@
 		title="Assign/Unassign Tags"
 		width={650}
 		kind="crystal"
-		on:submit={() => core.assignTags($MinersInterface.miners.edit.bulk ? true : false)}>
+		on:submit={() => core.assignTags($MinersInterface.miners.edit.bulk ? true : false)}
+		differentiateCloseClick
+		on:clickclose={() => core.considerUnlocking()}>
 		<div class="row g-3">
 			<div class="col-12">
 				{#if $MinersInterface.miners.edit.bulk}
