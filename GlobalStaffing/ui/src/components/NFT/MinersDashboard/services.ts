@@ -463,7 +463,7 @@ export class Miners {
 		if (tags.ok) await this.loadUserTags();
 	};
 
-	lockAsset = async (ID) => {
+	lockAsset = async (ID, systemLock?) => {
 		const _accountInformation = get(accountInformation);
         const _Assets = get(Assets);
         let asset:any = _Assets.filter(i => i.id === ID);
@@ -478,6 +478,9 @@ export class Miners {
                 asset.lock.LockBy.ID = _accountInformation.uid;
                 asset.lock.status = 3;
             }
+            if (systemLock) {
+                asset.lock.systemLock = true;
+            }
     
             const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset }] });
             if (response.ok) {
@@ -486,7 +489,7 @@ export class Miners {
         }
 	};
 
-    lockAssetBulk = async (ids?) => {
+    lockAssetBulk = async (ids?, systemLock?) => {
         const _MinersInterface = get(MinersInterface);
         const _accountInformation = get(accountInformation);
         let selectedAssets;
@@ -496,6 +499,9 @@ export class Miners {
             asset.lock.LockBy = { ID: 0 };
             asset.lock.LockBy.ID = locking ? _accountInformation.uid : 0;
             asset.lock.status = 3;
+            if (systemLock) {
+                    asset.lock.systemLock = true;
+                }
         }
         const response = await fetch.POSTJSON('saveNFTAsset', { assets: selectedAssets });
 		if (response.ok) {
@@ -752,9 +758,9 @@ export class Miners {
         }
 
         if (ids.length == 1) {
-            await this.lockAsset(ids[0]);
+            await this.lockAsset(ids[0], true);
         } else if (ids.length > 1) {
-            await this.lockAssetBulk(ids);
+            await this.lockAssetBulk(ids, true);
         }
         this.consideredLockIDs = ids;
     }
@@ -771,9 +777,9 @@ export class Miners {
         ids = ids.filter(i => this.consideredLockIDs.includes(i));
 
         if (ids.length == 1) {
-            await this.lockAsset(ids[0])
+            await this.lockAsset(ids[0], true)
         } else if (ids.length > 1) {
-            await this.lockAssetBulk(ids)
+            await this.lockAssetBulk(ids, true)
         }
 
         this.consideredLockIDs = [];

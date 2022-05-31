@@ -562,8 +562,12 @@
 										<div class="d-flex flex-column minW10">
 											<Label text="Ownership" className="fs70 mb-2" />
 											{#each item.owners as owner}
-												<span class="lh-1 mb-1">
+												<span class="lh-1 mb-1 db">
 													{owner.customerName} ({owner.ownershipPercent}%)
+												</span>
+												<span class="lh-1 mb-1 db fs80">
+													<span class="text-muted-light">NFT: </span>
+													{owner.nftName} - {FormatString.Date(owner.nftDate)}
 												</span>
 											{/each}
 										</div>
