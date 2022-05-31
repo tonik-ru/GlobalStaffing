@@ -9,7 +9,7 @@
 		Input,
 		ChartsMinimal,
 		Charts,
-		ToggleSwitch,
+		ToggleButton,
 		Tags,
 		Dropdown,
 		Label,
@@ -916,6 +916,19 @@
 
 {#if $MinersInterface.miners.stats.open}
 	<Modal bind:open={$MinersInterface.miners.stats.open} title="Asset Stats" kind="crystal" message width={900}>
+		<ToggleButton
+			nav
+			size="sm"
+			iconPosition="left"
+			iconSize={18}
+			className="AlignCenter p-r"
+			items={[
+				{ text: 'Hourly', value: 1, icon: 'equalizer' },
+				{ text: 'Daily', value: 2, icon: 'graph' },
+			]}
+			bind:selectedValue={$MinersInterface.miners.stats.type}
+			on:select={() => core.showStats()} />
+
 		<div class="row g-2 mt-3">
 			<div class="col col-12 col-md-6">
 				<Label text="Active Units" />
