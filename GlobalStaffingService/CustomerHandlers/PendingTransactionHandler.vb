@@ -739,7 +739,7 @@ Public Class PendingTransactionHandler
                                     ElseIf T.type = eTransactionType.VendorAutoPay Then
                                         'let it go negative if we cannot cancel auto transactions
                                     Else
-                                        pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
+                                        pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount." & If(cf.ContainsKey("needed"), " Need $" & cf("needed") & " available on primary wallet", "")))
                                         feeFailed = True
                                     End If
                                 Case "confirm", "success"
