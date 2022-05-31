@@ -929,16 +929,18 @@
 			bind:selectedValue={$MinersInterface.miners.stats.type}
 			on:select={() => core.showStats()} />
 
-		<div class="row g-2 mt-3">
-			<div class="col col-12 col-md-6">
-				<Label text="Active Units" />
-				<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.activeMinerData} height={210} title="Active Units" />
+		{#key $MinersInterface.miners.stats.data.categories}
+			<div class="row g-2 mt-3">
+				<div class="col col-12 col-md-6">
+					<Label text="Active Units" />
+					<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.activeMinerData} height={210} title="Active Units" />
+				</div>
+				<div class="col col-12 col-md-6">
+					<Label text="Average Hash Rate" />
+					<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.hashrateData} height={210} title="Hash Rate" />
+				</div>
 			</div>
-			<div class="col col-12 col-md-6">
-				<Label text="Average Hash Rate" />
-				<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.hashrateData} height={210} title="Hash Rate" />
-			</div>
-		</div>
+		{/key}
 	</Modal>
 {/if}
 

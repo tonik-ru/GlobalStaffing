@@ -46,6 +46,7 @@ const MinersMethods = {
         },
         stats: {
             open: false,
+            assetIDs: [],
             type: 1,
             data: undefined
         }
@@ -859,6 +860,9 @@ export class Miners {
         } else {
             let selectedAssets = await this.getBulkAssets();
             assetIDs = selectedAssets.map(i => i.id);
+            if (!assetIDs.length) {
+                assetIDs = _MinersInterface.miners.stats.assetIDs;
+            }
         }
         const response = await fetch.POSTJSON('getNFTStatsByGroup', { type: _MinersInterface.miners.stats.type, assetIDs });
         if (response.ok) {
@@ -866,7 +870,8 @@ export class Miners {
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
                 { object: "miners.stats.open", value: true},
-                { object: "miners.stats.data", value: res}
+                { object: "miners.stats.data", value: res},
+                { object: "miners.stats.assetIDs", value: assetIDs},
             ];
             multiUpdateStore.update();
         }
