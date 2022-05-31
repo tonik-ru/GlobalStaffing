@@ -148,7 +148,7 @@ Public Class BBTransactionProcessor
         End If
         If (rtList.Count = 1 OrElse bbCoinTo IsNot Nothing) AndAlso String.IsNullOrEmpty(T.txIDBB) Then
             ' send BB sequеnce step (3)
-            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
+            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankName='" & T.fromCoinCode & "' and network = '" & T.fromNetwork & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
                 Dim app = wList(0)
                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bbWallet, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
