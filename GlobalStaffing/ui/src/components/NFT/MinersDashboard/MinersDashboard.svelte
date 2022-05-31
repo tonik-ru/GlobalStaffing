@@ -787,7 +787,21 @@
 							</span>
 						</div>
 						{#if history.notes}
-							<span class="fs85 lh-sm">{history.type === 6 ? 'Note: ' : ''}{history.notes.replace('->', ' → ')}</span>
+							<span class="fs85 lh-sm d-flex gap-1 flex-row flex-wrap"
+								>{history.type === 6 ? 'Note: ' : ''}
+								{#each history.notes.split(' / ') as note}
+									<span class="bg-default px-2 py-1 br-100 d-flex gap-1 flex-row">
+										{#if note.indexOf('->') > -1}
+											<span>{note.split('->')[0]}</span>
+											<span class="fs110 lh-1 px-1">→</span>
+											<span>{note.split('->')[1]}</span>
+										{:else}
+											{note}
+										{/if}
+									</span>
+								{/each}
+								<!-- {history.notes.replace(/->/g, ' → ')} -->
+							</span>
 						{/if}
 					</div>
 				{/each}
