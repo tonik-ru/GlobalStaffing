@@ -313,7 +313,9 @@ export class Miners {
         let imagesData = undefined
         let assets = []
         if (!bulk) {
-            assets = _MinersInterface.miners.edit.data;
+            let assetID = _MinersInterface.miners.edit.data.id;
+            assets = get(Assets);
+            assets = assets.filter(i => i.id == assetID)[0];
             let images = _MinersInterface.miners.edit.newImages;
             imagesData = undefined;
             if (images && images.length > 0) {
@@ -323,7 +325,6 @@ export class Miners {
                     imagesData.push(encodeURIComponent(img));
                 }
             }
-
             if (_MinersInterface.miners.edit.removedImages.length) {
                 for (let image of assets["images"]) {
                     if (_MinersInterface.miners.edit.removedImages.includes(image.filename)) {
@@ -331,7 +332,6 @@ export class Miners {
                     }
                 }
             }
-
         } else {
             let selectedAssets = await this.getBulkAssets();
             let newAssetsData = []
@@ -341,8 +341,9 @@ export class Miners {
             assets = newAssetsData;
         }
         
-		const response = await fetch.POSTJSON('saveNFTAsset', { assets: bulk ? assets : [{ ...assets, imagesData, status: 3 }] });
+        const response = await fetch.POSTJSON('saveNFTAsset', { assets: bulk ? assets : [{ ...assets, imagesData, status: 3 }] });
         if (response.ok) {
+            await this.loadAssets(true);
             await this.considerUnlocking();
             
 			let minerEdit = {
@@ -357,11 +358,7 @@ export class Miners {
 			modal.modalType = 'success';
 			modal.modalTitle = 'Worker Updated';
 			modal.modalOpen = true;
-            modal.create();
-            
-            await this.loadAssets(true);
-            
-           
+            modal.create();  
 		}
 	};
 
@@ -591,7 +588,6 @@ export class Miners {
         const response = await fetch.POSTJSON('GetNFTAssetDetails', { assetID: asset.id });
         if (response.ok) {
             let res = await response.json();
-            console.log("GetNFTAssetDetails", res);
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
                 { object: 'miners.history.open', value: true },
