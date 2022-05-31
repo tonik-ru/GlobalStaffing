@@ -19,6 +19,7 @@ const ReportsMethods = {
         generateType: 3
         
     },
+    generatedReports : {},
     objects: {
     }
 }
@@ -58,10 +59,14 @@ export class Reports {
 
     generate = async () => {
         const _ReportsInterface = get(ReportsInterface);
-        let request = await fetch.POSTJSON("runReport", { responseType: _ReportsInterface.reports.generateType, Report: _ReportsInterface.reports.buildUI });
+        let request = await fetch.POSTJSON("runReport", { responseType: 1, Report: _ReportsInterface.reports.buildUI });
         if (request.ok) {
             let res = await request.json();
-            debugger
+            multiUpdateStore.store = ReportsInterface;
+            multiUpdateStore.set = [
+                {object: "generatedReports", value: res}
+            ];
+            multiUpdateStore.update();
         }
     }
 

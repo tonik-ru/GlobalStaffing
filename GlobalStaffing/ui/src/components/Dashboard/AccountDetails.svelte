@@ -295,8 +295,8 @@
 											{#key $MachinesData[i]}
 												<div class="row {$device.mobile ? 'g-1' : 'g-3'}" style={$device.mobile ? 'zoom:0.65' : ''}>
 													<div class="col col-6 col-md-6">
-														<Label text="Active Machines" />
-														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].activeMinerData} height={210} title="Active Machines" />
+														<Label text="Active Units" />
+														<Charts categories={$MachinesData[i].categories} series={$MachinesData[i].activeMinerData} height={210} title="Active Units" />
 													</div>
 													<div class="col col-6 col-md-6">
 														<Label text="Hash Rate" />

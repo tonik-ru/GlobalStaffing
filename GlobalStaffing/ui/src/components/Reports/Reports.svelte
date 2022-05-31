@@ -39,7 +39,7 @@
 				<div class="flex-1">
 					<div class="row g-2">
 						{#each $ReportsInterface.reports.buildUI.creterias as criteria}
-							<div class="reports_cols col-md-3 col-12 d-flex">
+							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
 								{#if criteria.dataType == 1}
 									<Input label={criteria.name} required={criteria.required} bind:value={criteria.value} />
 								{:else if criteria.dataType == 2}
@@ -70,7 +70,7 @@
 					</div>
 				</div>
 				<div class=" d-flex align-items-end justify-content-end gap-1" style="min-width:210px">
-					<Dropdown
+					<!-- <Dropdown
 						className="wfc"
 						bind:selectedValue={$ReportsInterface.reports.generateType}
 						items={[
@@ -79,7 +79,7 @@
 							{ text: 'Tab', value: 4 },
 							{ text: 'Raw Data', value: 1 },
 							{ text: 'Excel', value: 5 },
-						]} />
+						]} /> -->
 					<Button text="Generate" size="lg" className={$device.desktop ? '' : 'flex-1'} validate="bbReport" on:submit={() => core.generate()} />
 				</div>
 			</div>
@@ -90,7 +90,4 @@
 </div>
 
 <style>
-	:global(.reports_cols > *) {
-		flex: 1;
-	}
 </style>

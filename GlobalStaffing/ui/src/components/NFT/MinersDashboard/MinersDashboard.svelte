@@ -914,11 +914,11 @@
 	<Modal bind:open={$MinersInterface.miners.stats.open} title="Asset Stats" kind="crystal" message width={900}>
 		<div class="row g-2 mt-3">
 			<div class="col col-12 col-md-6">
-				<Label text="Active Machines" />
-				<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.activeMinerData} height={210} title="Active Machines" />
+				<Label text="Active Units" />
+				<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.activeMinerData} height={210} title="Active Units" />
 			</div>
 			<div class="col col-12 col-md-6">
-				<Label text="Hash Rate" />
+				<Label text="Average Hash Rate" />
 				<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.hashrateData} height={210} title="Hash Rate" />
 			</div>
 		</div>
