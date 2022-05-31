@@ -1042,7 +1042,9 @@ Public Class SiteController
             SessionBasket.CurrentVisitor.GetUserInfoFromString(CN, 1, req)
             Return Request.CreateResponse(Net.HttpStatusCode.OK)
         Catch ex As Exception
-            Return Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            Dim res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New DataItem() With {.ID = "critical", .Value = ex.Message}), Encoding.UTF8, "application/json")
+            Return res
         End Try
     End Function
 

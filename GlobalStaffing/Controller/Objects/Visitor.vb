@@ -660,7 +660,7 @@ Public Class Visitor
         Try
             rawData = Split(Common.Decrypt(HttpUtility.UrlDecode(Param)), ",")
         Catch ex As Exception
-            Throw New gsException("Request is not available")
+            Throw New gsException("Reset Link is not valid")
         End Try
 
         Dim expireDate As DateTime
@@ -682,11 +682,11 @@ Public Class Visitor
                 username = rawData(2)
                 email = rawData(3)
             Case 3
-                Throw New Exception("not supported route")
+                Throw New Exception("Reset Link is not valid")
         End Select
 
         If expireDate < Now Then
-            Throw New gsException("Link expired")
+            Throw New gsException("Reset Link is expired")
         End If
 
         Try
@@ -707,7 +707,7 @@ Public Class Visitor
 
             Return output
         Catch ex As Exception
-            Throw New gsException("Request is not available")
+            Throw New gsException("Reset Link is not valid")
         End Try
 
         Return Nothing
