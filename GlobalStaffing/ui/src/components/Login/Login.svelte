@@ -379,9 +379,9 @@
 						<Input required label="Security Answer 3" placeholder="Answer 3" className="mb-4" bind:value={core.a3} />
 
 						<Button text="Continue" size="lg" className="w100" validate="_secQ" onClick={() => core.submitSecQ()} />
-						<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 					</div>
 				</div>
+				<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 			{/if}
 
 			<!-- RESET PASSWORD -->
