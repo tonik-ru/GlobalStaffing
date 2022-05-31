@@ -1036,6 +1036,18 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function usersTempInfo(<FromBody> req As String) As HttpResponseMessage
+        Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Try
+            SessionBasket.CurrentVisitor.GetUserInfoFromString(CN, 1, req)
+            Return Request.CreateResponse(Net.HttpStatusCode.OK)
+        Catch ex As Exception
+            Return Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        End Try
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function usersLogoff(<FromBody> req As LogoffInput) As HttpResponseMessage
         Return restUsers.Logoff(Request, req)
     End Function

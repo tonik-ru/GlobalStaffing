@@ -485,16 +485,16 @@ Public Class Notifications
         Return True
     End Function
 
-    Public Shared Function SendCardChargeNotification(ThemeURL As String, CustomerID As Integer, Destimation As String, Amount As String) As Boolean
+    Public Shared Function SendCardChargeNotification(ThemeURL As String, CustomerID As Integer, Destination As String, Amount As String) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme(ThemeURL)
         Dim Details As DataSet = SessionBasket.NotificationDetails(CustomerID)
 
         Dim rawEmails As String = SessionBasket.EmailNotifications(CustomerID, eNotificationType.PaymentComplete)
         If rawEmails <> "" Then
-            Dim body As String = "<h4>Card Change in the amount of " & Amount & " was charged by " & Destimation & "</h4>
+            Dim body As String = "<h4>Card Change in the amount of " & Amount & " was charged by " & Destination & "</h4>
                             <ul>
                                 <li><b>Amount:</b> " & Amount & "</li>
-                                <li><b>Merchant:</b> " & Destimation & "</li>
+                                <li><b>Merchant:</b> " & Destination & "</li>
                                 <li><b>Time stamp:</b> " & Now & "</li>
                             </ul>
                             <br>
@@ -532,9 +532,68 @@ Public Class Notifications
                                                            Dim rows = Details.Tables("sms").Select("phone = '" & phone & "'")
                                                            Dim text As String
                                                            If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
-                                                               text = "Card was charged by " & Destimation & " in amount of " & Amount & " from your " & Theme.Name & " account"
+                                                               text = "Card was charged by " & Destination & " in amount of " & Amount & " from your " & Theme.Name & " account"
                                                            Else
-                                                               text = "Card was charged by " & Destimation & " in amount of " & Amount & " from your " & rows(0)("name") & " account"
+                                                               text = "Card was charged by " & Destination & " in amount of " & Amount & " from your " & rows(0)("name") & " account"
+                                                           End If
+
+                                                           Return Theme.SendSMS(phone, text)
+                                                       End Function).ConfigureAwait(False)
+                                    End Sub)
+        End If
+
+        Return True
+    End Function
+    Public Shared Function SendCardDeclineNotification(ThemeURL As String, CustomerID As Integer, Destination As String, Amount As String) As Boolean
+        Dim Theme As Theme = SessionBasket.CurrentTheme(ThemeURL)
+        Dim Details As DataSet = SessionBasket.NotificationDetails(CustomerID)
+
+        Dim rawEmails As String = SessionBasket.EmailNotifications(CustomerID, eNotificationType.PaymentComplete)
+        If rawEmails <> "" Then
+            Dim body As String = "<h4>Card Change in the amount of " & Amount & " was declined by " & Destination & "</h4>
+                            <ul>
+                                <li><b>Amount:</b> " & Amount & "</li>
+                                <li><b>Merchant:</b> " & Destination & "</li>
+                                <li><b>Time stamp:</b> " & Now & "</li>
+                            </ul>
+                            <br>
+                            <p>
+                            </p><center>
+                                <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                </center>
+                            <p></p>"
+
+
+            Parallel.ForEach(Split(rawEmails, ","),
+                                    New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
+                                    Async Sub(email)
+                                        Await Task.Run(Function()
+                                                           Dim rows = Details.Tables("email").Select("emailAddress = '" & email & "'")
+                                                           Dim subject As String
+                                                           If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                               subject = "Card was declined from your " & Theme.Name & " account"
+                                                           Else
+                                                               subject = "Card " & rows(0)("name") & " was declined"
+                                                           End If
+
+                                                           Return Theme.SendEmail(email, subject, body, "")
+                                                       End Function).ConfigureAwait(False)
+                                    End Sub)
+        End If
+
+
+        Dim rawPhones As String = SessionBasket.SMSNotifications(CustomerID, eNotificationType.PaymentComplete)
+        If rawPhones <> "" Then
+            Parallel.ForEach(Split(rawPhones, ","),
+                                    New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
+                                    Async Sub(phone)
+                                        Await Task.Run(Function()
+                                                           Dim rows = Details.Tables("sms").Select("phone = '" & phone & "'")
+                                                           Dim text As String
+                                                           If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                               text = "Card was declined by " & Destination & " in amount of " & Amount & " from your " & Theme.Name & " account"
+                                                           Else
+                                                               text = "Card was declined by " & Destination & " in amount of " & Amount & " from your " & rows(0)("name") & " account"
                                                            End If
 
                                                            Return Theme.SendSMS(phone, text)

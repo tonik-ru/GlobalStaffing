@@ -319,7 +319,13 @@ Public Class BalanceTrackingHandler
                         Next
 
                         If goodList.Count > 0 Then
-                            Notifications.SendCardChargeNotification(ThemeURL, CustomerID, goodList.First.Merchant.Name, FormatCurrency(goodList.First.Amount * -1))
+                            Dim tran = goodList.First
+                            If tran.Merchant.Name.ToLower.Contains("deny code") Then
+                                Dim index = tran.Merchant.Name.LastIndexOf("<br>")
+                                Notifications.SendCardDeclineNotification(ThemeURL, CustomerID, tran.Merchant.Name.Substring(0, index - 1), FormatCurrency(tran.Amount * -1))
+                            Else
+                                Notifications.SendCardChargeNotification(ThemeURL, CustomerID, tran.Merchant.Name, FormatCurrency(tran.Amount * -1))
+                            End If
                         End If
                     End If
                 End If
