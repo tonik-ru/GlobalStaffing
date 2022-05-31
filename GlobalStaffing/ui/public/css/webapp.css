@@ -173,6 +173,7 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .w3 { width: 3% !important; }
 .w2 { width: 2% !important; }
 .w1 { width: 1% !important; }
+.w0 { width: 0% !important; }
 
 .maxW100 {max-width:100% !important;}
 .maxW95 { max-width: 95% !important; }

@@ -8,6 +8,7 @@
 		CheckboxBasic,
 		Input,
 		ChartsMinimal,
+		Charts,
 		ToggleSwitch,
 		Tags,
 		Dropdown,
@@ -146,6 +147,7 @@
 	let lastClickedCheckbox = undefined;
 	let shiftIsHeld = false;
 	const handleRowCheckboxClicks = (index, checked) => {
+		console.log('click');
 		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
 			let extractRanged = [];
 			if (lastClickedCheckbox < index) {
@@ -414,6 +416,7 @@
 				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
 				!compactView ? { text: '', class: '' } : null,
 				{ text: 'Status', class: 'w3' },
+				{ text: '', class: 'w0' },
 			]}
 			sortable
 			bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
@@ -511,6 +514,10 @@
 								{:else}
 									<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
 								{/if}
+							</div>
+						</div>
+						<div class="g-c align-vm text-center">
+							<div class="d-flex flex-row align-items-center justify-content-center">
 								{#if item.tasksCount != undefined && item.tasksCount > 0}
 									<SvgIcon icon="screwdriver" size={14} data-tip="Asana Task Assigned" />
 								{/if}
@@ -880,6 +887,21 @@
 				itemAddonSubText="tag2"
 				bind:selectedValue={$MinersInterface.miners.owner.customerID}
 				bind:selectedValue2={$MinersInterface.miners.owner.nftID} />
+		</div>
+	</Modal>
+{/if}
+
+{#if $MinersInterface.miners.stats.open}
+	<Modal bind:open={$MinersInterface.miners.stats.open} title="Asset Stats" kind="crystal" message width={900}>
+		<div class="row g-2 mt-3">
+			<div class="col col-12 col-md-6">
+				<Label text="Active Machines" />
+				<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.activeMinerData} height={210} title="Active Machines" />
+			</div>
+			<div class="col col-12 col-md-6">
+				<Label text="Hash Rate" />
+				<Charts categories={$MinersInterface.miners.stats.data.categories} series={$MinersInterface.miners.stats.data.hashrateData} height={210} title="Hash Rate" />
+			</div>
 		</div>
 	</Modal>
 {/if}

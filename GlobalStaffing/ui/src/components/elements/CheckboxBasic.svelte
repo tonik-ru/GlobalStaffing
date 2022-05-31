@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
+	import { tick } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbCB-' + randomN;
@@ -23,11 +24,20 @@
 		}
 		dispatch('change');
 	};
+
+	// taking this handleclick approach because SHIFT+CLICK not working in Firefox
+	const handleClickChange = async () => {
+		setTimeout(async () => {
+			await tick();
+			checked = !checked;
+			handleSelect();
+		}, 10);
+	};
 </script>
 
-<label {id} class="bbCB_b" style="width:{size}px; height:{size}px"
-	>{text}
-	<input type="checkbox" bind:checked on:change={handleSelect} />
+<label {id} class="bbCB_b" style="width:{size}px; height:{size}px" on:click|preventDefault|stopPropagation={handleClickChange}>
+	{text}
+	<input type="checkbox" bind:checked />
 	<span class="checkmark" style="width:{size}px; height:{size}px" />
 </label>
 

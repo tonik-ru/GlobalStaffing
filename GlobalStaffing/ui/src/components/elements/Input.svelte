@@ -60,6 +60,7 @@
 	let prevFormat = '';
 	let rejectPatternMatch = false;
 	let prevValue: any = null;
+	let prevValueUnmasked: any = null;
 	const dispatch = createEventDispatcher();
 
 	if (disabled) required = false;
@@ -80,10 +81,6 @@
 		}
 	};
 
-	const updatePreviousValue = () => {
-		prevValue = value;
-	};
-
 	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
 	let hadErrorState = false;
 	beforeUpdate(() => {
@@ -96,6 +93,10 @@
 	});
 	afterUpdate(async () => {
 		await tick();
+		// console.log('updated input');
+		prevValue = value;
+		prevValueUnmasked = valueUnmasked;
+
 		console.log('updated input');
 		// if (value && value != ref.value) value = ref.value;
 		if (hadErrorState) {
@@ -248,6 +249,13 @@
 		setTimeout(() => {
 			handleFormat();
 		}, 30);
+	}
+
+	$: if (valueUnmasked !== prevValueUnmasked) {
+		if (value === prevValue && prevValueUnmasked !== valueUnmasked && valueUnmasked === '') {
+			console.log('updating input from new unmasked bind');
+			value = valueUnmasked;
+		}
 	}
 
 	onDestroy(() => {
