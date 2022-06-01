@@ -226,7 +226,7 @@
 								data-tip={checkedRows.length && checkedRows[0].lock.LockBy ? 'Unlock' : 'Lock'}
 								kind="transparent"
 								className={checkedRows.length && checkedRows[0].lock.LockBy ? 'text-success' : 'text-danger'}
-								onClick={() => core.lockAssetBulk()} />
+								onClick={() => core.lockAsset()} />
 							<Button icon="edit-full" size="md" kind="transparent" data-tip="Edit" onClick={() => core.editMinerBulk()} />
 							<Button icon="tag" size="md" kind="transparent" data-tip="Assign/Unassign Tags" onClick={() => core.editMinerTagsBulk()} />
 							<Button icon="payees" size="md" kind="transparent" data-tip="Change Owner" onClick={() => core.changeOwner()} />
@@ -635,7 +635,6 @@
 				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
 			</div>
 			{#if !$MinersInterface.miners.edit.bulk}
-				{JSON.stringify($MinersInterface.miners.edit.data.lock)}
 				<div class="col-12">
 					<Input label="Internal Name:" bind:value={$MinersInterface.miners.edit.data.internalName} />
 				</div>
