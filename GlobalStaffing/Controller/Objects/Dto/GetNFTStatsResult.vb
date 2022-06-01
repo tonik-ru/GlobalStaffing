@@ -14,7 +14,7 @@
     Public Class worker
         Public Property minHashrate As Decimal
         Public Property hourHashrate As Decimal
-        Public Property active As Boolean
+        Public Property active As AccountNFTAsset.eActiveStatus
 
         Public Property hashrateLabels As List(Of String)
         Public Property hashrateValues As List(Of Decimal)

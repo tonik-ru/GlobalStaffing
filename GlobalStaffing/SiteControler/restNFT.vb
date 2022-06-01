@@ -639,32 +639,36 @@ Public Class restNFT
         DS.Tables(3).TableName = "Workers"
 
         If DS.Tables("Stats").Rows.Count > 0 Then
+            DS.Tables("Hashrate").PrimaryKey = New DataColumn() {DS.Tables("Hashrate").Columns("id")}
+
             Dim NFT = SessionBasket.NFTs.First(Function(x) x.id = DS.Tables("Stats").Rows(0)("nftID"))
-            Dim inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
+            'Dim inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
 
             output.poolURL = "https://www.viabtc.net/observer/worker?access_key=" & NFT.harvestList(0).accessKey & "&user_id=" & NFT.harvestList(0).userID & "&coin=BTC&type=all"
 
             output.LatestActiveMiners = DS.Tables("Stats").Rows(0)("activeMiners")
-            output.LatestHashrate = DS.Tables("Stats").Rows(0)("hashrate") OrElse
+            output.LatestHashrate = DS.Tables("Stats").Rows(0)("hashrate")
             output.LatestTimestamp = DS.Tables("Stats").Rows(0)("stamp")
-            If DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString <> "" Then
-                inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
-            End If
+            'If DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString <> "" Then
+            '    inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
+            'End If
 
             output.workers = NFT.assets.Select(Function(x)
                                                    Dim out = New GetNFTStatsResult.worker
 
-                                                   Dim rows = DS.Tables("Hashrate").Select("workerName = '" & x.minerName & "'")
-                                                   If rows.Count > 0 Then
-                                                       out.hourHashrate = Math.Round(Common.ConvertLong(rows(0)("hourHashrate")) / Math.Pow(10, 12), 3)
-                                                       out.minHashrate = Math.Round(Common.ConvertLong(rows(0)("minHashrate")) / Math.Pow(10, 12), 3)
+                                                   Dim row = DS.Tables("Hashrate").Rows.Find(x.id) '.Select("workerName = '" & x.minerName & "'")
+                                                   If row IsNot Nothing Then
+                                                       out.hourHashrate = Math.Round(Common.ConvertLong(row("hourHashrate")) / Math.Pow(10, 12), 3)
+                                                       out.minHashrate = Math.Round(Common.ConvertLong(row("minHashrate")) / Math.Pow(10, 12), 3)
+                                                       out.active = x.activeStatus
                                                    End If
 
-                                                   rows = DS.Tables("Workers").Select("workerName = '" & x.minerName & "'")
+                                                   Dim rows = DS.Tables("Workers").Select("workerName = '" & x.minerName & "'")
                                                    out.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
                                                    out.hashrateValues = rows.Select(Function(z) CDec(Math.Round(Common.ConvertLong(z("hashrate")) / Math.Pow(10, 12), 3))).ToList
 
-                                                   out.active = inactiveMiners.FirstOrDefault(Function(z) String.Compare(z, x.minerName, True) = 0) Is Nothing
+
+                                                   ' inactiveMiners.FirstOrDefault(Function(z) String.Compare(z, x.minerName, True) = 0) Is Nothing
                                                    Return out
                                                End Function).ToList
         End If
