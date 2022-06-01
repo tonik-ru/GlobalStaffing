@@ -879,7 +879,7 @@ export class Miners {
                 assetIDs = _MinersInterface.miners.stats.assetIDs;
             }
         }
-        const response = await fetch.POSTJSONSILENT('getNFTStatsByGroup', { type: _MinersInterface.miners.stats.type, assetIDs });
+        const response = await fetch.POSTJSON('getNFTStatsByGroup', { type: _MinersInterface.miners.stats.type, assetIDs });
         if (response.ok) {
             let res = await response.json();
             multiUpdateStore.store = MinersInterface;
