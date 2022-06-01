@@ -14,9 +14,11 @@ const modal = new ModalCreate;
 const PaymentsMethods = {
     ui: {
         wizardType: 0,
-        wizardStep : 1,
+        wizardStep: 1,
+        transactionSuccess: false,
         wizardTitle: "Transfer",
         wizardActionText: "Continue",
+        wizardCloseText: "Cancel",
         wizardStepsBar: {
             initial: [
                 {text:"Transfer", value:0, icon: "exchange"},
@@ -149,51 +151,56 @@ export class Payments {
 
         
         if (next) {
-            
             switch (wizardType) {
                 case 0:
-                _PaymentsInterface.ui.wizardActionText = "Continue"
-                if (activeStep == 1) {
-                    //_PaymentsInterface.ui.wizardStep = 2;
-                    let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
-                    if (coin) {
-                        _PaymentsInterface.ui.amountFormat = `currency-${coin}`
-                    }
-                    _PaymentsInterface.objects.availableAssets = await this.extractAssets();
-                } else if (activeStep == 2) {
-                    estimate = await this.estimateAmount();
-                    if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "fail") {
-                        proceed = false;
-                        modal.modalType = "Error";
-                        modal.modalOpen = true
-                        modal.modalTitle = estimate.feeConfirmations.message
-                        modal.create();
+                    if (_PaymentsInterface.ui.transactionSuccess) {
+                        await this.resetWizard();
                         return;
+                    } else {
+                        _PaymentsInterface.ui.wizardActionText = "Continue";
+                        if (activeStep == 1) {
+                            //_PaymentsInterface.ui.wizardStep = 2;
+                            let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
+                            if (coin) {
+                                _PaymentsInterface.ui.amountFormat = `currency-${coin}`
+                            }
+                            _PaymentsInterface.objects.availableAssets = await this.extractAssets();
+                        } else if (activeStep == 2) {
+                            estimate = await this.estimateAmount();
+                            if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "fail") {
+                                proceed = false;
+                                modal.modalType = "Error";
+                                modal.modalOpen = true
+                                modal.modalTitle = estimate.feeConfirmations.message
+                                modal.create();
+                                return;
+                            }
+                            _PaymentsInterface.ui.wizardActionText = "Transfer"
+                        } else if (activeStep == 3) {
+                            if (!estimate) {
+                                return;
+                            };
+                            if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm") {
+                                proceed = false;
+                                modal.modalType = "Warning";
+                                modal.modalOpen = true
+                                modal.modalTitle = "Fee Charge Confirmation"
+                                modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`
+                                modal.modalOnSubmit = () => this.confirmFees()
+                                modal.modalProps = { width: 450, actionText: "Confirm & Transfer" }
+                                modal.create();
+                                return;
+                            }
+                            let transfer = await this.createTransfer(false);
+                            if (!transfer) return;
+                        }
                     }
-                    _PaymentsInterface.ui.wizardActionText = "Transfer"
-                } else if (activeStep == 3) {
-                    if (!estimate) {
-                        return;
-                    };
-                    if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm") {
-                        proceed = false;
-                        modal.modalType = "Warning";
-                        modal.modalOpen = true
-                        modal.modalTitle = "Fee Charge Confirmation"
-                        modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`
-                        modal.modalOnSubmit = () => this.confirmFees()
-                        modal.modalProps = {width:450, actionText: "Confirm & Transfer"}
-                        modal.create();
-                        return;
-                    }
-                    let transfer = await this.createTransfer();
-                    if (!transfer) return;
-                }
                 break;
             }
             if (!proceed) return;
             activeStep += 1;
         }
+        debugger
         _PaymentsInterface.ui.wizardStep = activeStep;
 
         multiUpdateStore.store = PaymentsInterface;
@@ -219,23 +226,32 @@ export class Payments {
         alert("confirmed, pay!")
     }
 
-    createTransfer = async () => {
+    createTransfer = async (authed) => {
         const _PaymentsInterface = get(PaymentsInterface);
-        debugger
+        if (!authed) {
+            _PaymentsInterface.transactionInput.authentication = {};
+        }
         const response = await fetch.POSTJSON("CreateTransaction",  _PaymentsInterface.transactionInput );
         let success = false;
         if (response.ok) {
             let res = await response.json();
 
+            let _ui = _PaymentsInterface.ui;
+
             if (res && res.authentication && res.authentication.success) {
                 success = true;
+                _ui.transactionSuccess = true;
+                _ui.wizardCloseText = "Close";
+                _ui.wizardActionText = "New Transaction";
             } else {
                 success = false;
+                _ui.transactionSuccess = false;
             }
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
                 success ? { object: "transactionInput", value: clone(PaymentsMethods.transactionInput) } : null,
                 success ? { object: "objects", key: "transferSettings", value: clone(PaymentsMethods.objects.transferSettings) } : null,
+                success ? { object: "ui", value : _ui } : null,
                 !success && res.authentication ? { object: "transactionInput", key: "authentication", value: res.authentication } : null,
                 !success && res.authentication ? { object: "objects", key: "authOpen", value: true } : null
             ];

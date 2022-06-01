@@ -32,6 +32,7 @@
 	width="600"
 	kind="crystal"
 	actionText={$PaymentsInterface.ui.wizardActionText}
+	closeButtonText={$PaymentsInterface.ui.wizardCloseText}
 	centerAlign={false}
 	validate="wiz_transfer"
 	hideSubTitle={!$device.desktop}
@@ -49,7 +50,7 @@
 	</div>
 
 	<div class="d-flex flex-row align-items-center justify-content-between mb-4">
-		{#if $PaymentsInterface.ui.wizardStep > 1}
+		{#if $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
 			<!-- WIZARD BACK BUTTON-->
 			<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3">
 				<Button icon="arrow-left" kind="link" size="sm" text="Back" onClick={() => payments.navigate(false)} />
@@ -82,7 +83,11 @@
                 </div> -->
 			{:else}
 				<div class="d-flex flex-column gap-1 align-items-center justify-content-center">
-					<h6 class="w100 text-center m0 p0 lh-1">Transfer Estimates</h6>
+					{#if $PaymentsInterface.ui.transactionSuccess}
+						<h6 class="w100 text-center m0 p0 lh-1">Transfer Completed</h6>
+					{:else}
+						<h6 class="w100 text-center m0 p0 lh-1">Transfer Estimates</h6>
+					{/if}
 					<!-- <span class="t-6 text-muted lh-1">$x available</span> -->
 				</div>
 			{/if}
@@ -111,7 +116,7 @@
 {/if}
 
 {#if $PaymentsInterface.objects.authOpen}
-	<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={() => payments.createTransfer()} />
+	<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={() => payments.createTransfer(true)} />
 {/if}
 
 <style>
