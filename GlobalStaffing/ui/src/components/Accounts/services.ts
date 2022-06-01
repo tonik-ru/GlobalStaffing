@@ -221,10 +221,11 @@ export class Accounts {
                 ) {
                     // _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
                     if (_AccountsInterface.account.coins.length) {
-                        if (!_AccountsInterface.ui.newMultiCoinWallet || _AccountsInterface.account.coins.length == 1) {
+                        if (_AccountsInterface.account.coins.length == 1) {
                             _AccountsInterface.account.name = `My ${_AccountsInterface.account.coins[0].coinCode} Wallet`;
                         } else if (_AccountsInterface.account.coins.length > 1) {
                             _AccountsInterface.account.name = `My Multicoin Wallet`;
+                            _AccountsInterface.account.forceOriginalBlockchain = false;
                         }
                     }
                 }

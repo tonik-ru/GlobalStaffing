@@ -363,16 +363,23 @@
 																		</div>
 																	</div>
 
-																	{#if $MachinesData[i].workers[assetIndex].active}
-																		<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
-																			<SvgIcon icon="check-circle-green" data-tip="Machine is running" />
-																		</div>
-																	{:else}
-																		<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
+																	<div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
+																		{#if !$MachinesData[i].workers[assetIndex].active}
+																			--
+																		{:else if $MachinesData[i].workers[assetIndex].active == 1}
+																			<SvgIcon size={24} icon="check-circle-green" data-tip="Machine is running" />
+																		{:else if $MachinesData[i].workers[assetIndex].active == 2}
+																			<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+																		{:else if $MachinesData[i].workers[assetIndex].active == 3}
+																			<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+																		{:else}
+																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
+																		{/if}
+																	</div>
+																	<!-- <div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
 																			<SvgIcon icon="warning-red" data-tip="Machine is down" />
 																			<Link text="Support" className="fs70" />
-																		</div>
-																	{/if}
+																		</div> -->
 																</div>
 															</div>
 														{/if}

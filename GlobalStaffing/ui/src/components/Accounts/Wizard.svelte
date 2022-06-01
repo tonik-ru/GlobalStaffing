@@ -101,7 +101,7 @@
 
 			<!-- ONLY IF NEW WALLET -->
 			{#if $AccountsInterface.ui.createType == 1}
-				<div class="col-12">
+				<!-- <div class="col-12">
 					<ToggleButton
 						label="Wallet Type"
 						bind:selectedValue={$AccountsInterface.ui.newMultiCoinWallet}
@@ -111,12 +111,11 @@
 							{ text: 'Single Coin', value: false },
 							{ text: 'Multi Coin', value: true },
 						]} />
-				</div>
-				<div class="col-12">
+				</div> -->
+				<div class="col-12 mt-0">
 					<ToggleButton
-						label="Coin"
+						label="Coins"
 						multiple
-						maxSelect={$AccountsInterface.ui.newMultiCoinWallet ? 999 : 1}
 						coins
 						required
 						preselectItem
@@ -127,6 +126,11 @@
 							accounts.handleType();
 						}} />
 				</div>
+				{#if $AccountsInterface.account.coins.length > 1}
+					<div class="col-12">
+						<span class="db fs80 t-i mt-2">Multi-coin wallet will be created.</span>
+					</div>
+				{/if}
 			{:else if $AccountsInterface.ui.createType == 3}
 				<div class="col-12">
 					<ToggleButton
@@ -185,7 +189,7 @@
 
 					<div class="col-12">
 						<Dropdown
-							label="Auto-Tranfer To"
+							label="Auto-Transfer To"
 							forceDefault={[{ name: 'Off', GroupID: 0 }]}
 							items={$AccountsInterface.objects.forwardToWallets}
 							itemsConstructor="text:name,value:GroupID"
@@ -193,8 +197,8 @@
 					</div>
 
 					{#if $AccountsInterface.ui.createType == 1}
-						<div class="col-12 mt-2">
-							<ToggleSwitch label="Force Original Blockchain" bind:checked={$AccountsInterface.account.forceOriginalBlockchain} />
+						<div class="col-12 mt-3">
+							<ToggleSwitch label="Force Original Blockchain" bind:checked={$AccountsInterface.account.forceOriginalBlockchain} disabled={$AccountsInterface.account.coins.length > 1} />
 							<span class="fs70 text-muted db mt-1">Forcing original blockchain will create a non-BB wallet!</span>
 						</div>
 					{/if}
