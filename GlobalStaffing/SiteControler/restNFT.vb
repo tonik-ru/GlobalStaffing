@@ -320,6 +320,7 @@ Public Class restNFT
                 dsNFT.Tables(0).TableName = "nft"
                 dsNFT.Tables(1).TableName = "details"
                 dsNFT.Tables(2).TableName = "customer"
+                dsNFT.Tables(6).TableName = "attachment"
 
                 'attach images to assets
                 For Each R As DataRow In dsNFT.Tables("details").Rows
@@ -466,7 +467,12 @@ Public Class restNFT
             End If
             Dim filename As String = req.name & "." & output.nftID & ".pdf"
 
-            If dsNFT.Tables("attachment").Select($"filename = '{filename}'").Count = 0 Then
+            Dim attachmentFound As Boolean = False
+            Try
+                attachmentFound = dsNFT.Tables("attachment").Select($"filename = '{filename}'").Count > 0
+            Catch ex As Exception
+            End Try
+            If attachmentFound = False Then
                 Dim attachment = New AccountNFTAttachment With {
                                 .id = -1,
                                 .filename = attachmentPath & filename,
@@ -768,7 +774,8 @@ Public Class restNFT
             Next
         Next
 
-        Dim errors As New List(Of DataItem)
+
+        Dim output As New SaveNFTAssetResult With {.errors = New List(Of DataItem), .assets = New List(Of AccountNFTAsset)}
         For Each A In req.assets.Where(Function(x) x.lock.status <> eStatus.Existing AndAlso x.status <> eStatus.Invalid)
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
@@ -781,8 +788,9 @@ Public Class restNFT
             Try
                 Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetLock", params.ToArray)
                 A.lock.VersionStamp = DT.Rows(0)("timeStamp")
+                output.assets.Add(A)
             Catch ex As Exception When ex.ToString.Contains("is outdated")
-                errors.Add(New DataItem With {.ID = "critical", .Value = "Lock cannot be obtained for asset id:  " & A.id})
+                output.errors.Add(New DataItem With {.ID = "critical", .Value = "Lock cannot be obtained for asset id:  " & A.id})
             End Try
 
             resetCache = True
@@ -792,8 +800,8 @@ Public Class restNFT
             SessionBasket.SessionData(req.searchID) = Nothing
         End If
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 

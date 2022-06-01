@@ -1842,7 +1842,7 @@ Public Class restUsers
                     Throw New gsException("Error while performing email check. " & d("api-error-msg"))
                 End If
 
-                If Common.ConvertBoolean(d("valid")) = False OrElse Common.ConvertBoolean(d("is-disposable")) OrElse Common.ConvertBoolean(d("is-catch-all")) Then
+                If Common.ConvertBoolean(d("valid")) = False OrElse Common.ConvertBoolean(d("is-disposable")) Then 'OrElse Common.ConvertBoolean(d("is-catch-all"))  RU domains reporting false positive
                     Return "Not valid Email Address"
                 ElseIf Common.ConvertBoolean(d("verified")) = False Then
                     Return "Email Address could not be verified"
