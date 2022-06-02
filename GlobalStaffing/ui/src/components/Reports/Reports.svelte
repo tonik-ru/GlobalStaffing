@@ -134,6 +134,8 @@
 					</div>
 				</VirtualList>
 			</DataGrid>
+		{:else if $ReportsInterface.generatedReports === ''}
+			<h4 class="w100 db p-4 text-center">No Results</h4>
 		{/if}
 	{:else}
 		<ActivityLoader />
