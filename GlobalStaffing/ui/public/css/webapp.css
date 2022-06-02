@@ -936,7 +936,19 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 
 /* context menu */
 .gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: var(--menu-button-bg); z-index: 4; }
-.gsContextMenu:before { content: ""; width: 40px; height: 40px; background: url("/ui/public/content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); -webkit-transform: rotate(0); display: block; }
+    .gsContextMenu:before {
+        content: "";
+        width: 40px;
+        height: 40px;
+        /*background: url("/ui/public/content/icons/menu-dots.svg") center center no-repeat;*/
+        background-size: 20px 20px;
+        position: absolute;
+        top: 0px;
+        left: 0;
+        transform: rotate(0);
+        -webkit-transform: rotate(0);
+        display: block;
+    }
 .mBarContextMenuBtn .gsContextMenu:before { content: none;  }
 .mBarContextMenuBtn .gsContextMenu {background-color: #FFF; box-shadow: 0 0 10px rgba(18, 61, 136, 0.09) }
 .gsContextMenu[data-customicon]:before {background:none;}

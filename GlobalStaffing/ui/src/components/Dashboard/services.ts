@@ -301,7 +301,7 @@ export class Accounts {
 			balanceFilterMod = uiStore.balanceFilter.filterMod,
 			balanceFilterAmount = uiStore.balanceFilter.filterAmount;
 
-        console.log(balanceFilterAmount);
+		console.log(balanceFilterAmount);
 		// a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 		//     (dashSettings ||
 		//         (
@@ -440,12 +440,14 @@ export class Accounts {
 		_AccountsInterface.ui.filteringAssets = false;
 		_AccountsInterface.ui.balanceFilter.isActive = false;
 		_AccountsInterface.ui.balanceFilter.filterMod = '>';
-        _AccountsInterface.ui.balanceFilter.filterAmount = "";
-        
+		_AccountsInterface.ui.balanceFilter.filterAmount = '';
+		_AccountsInterface.ui.rememberFilter = false;
 
 		updateStore.store = AccountsInterface;
 		updateStore.value = _AccountsInterface;
 		updateStore.update();
+
+		this.removeFilters();
 
 		// TEMP SOLUTION
 		// retrigger search box if filters are cleared (on show all button case below accounts)

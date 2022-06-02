@@ -207,7 +207,11 @@
 							<span
 								class="gs_cm_item"
 								class:active={$AccountsInterface.ui.filterredAssets.length > 0 && $AccountsInterface.ui.filterredAssets.includes(asset)}
-								on:click={() => core.filterAsset(asset)}><SvgIcon coinCode={asset} showCoinCode={false} /> {asset}</span>
+								on:click={() => core.filterAsset(asset)}>
+								<span
+									><SvgIcon coinCode={asset} showCoinCode={false} />
+									<span class="p-a" style="margin-top: 5px; margin-left: 5px;">{asset}</span></span>
+							</span>
 						{/each}
 
 						<Label text="Balance" className="px-3 mt-3" />
