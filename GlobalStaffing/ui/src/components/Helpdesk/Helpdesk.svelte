@@ -24,9 +24,9 @@
 	onMount(async () => {
 		loadingTickets = true;
 		await core.loadTickets();
-		if ($themeID == 5 && !isProduction) {
-			await core.zammadGroups();
-		}
+		// if ($themeID == 5 && !isProduction) {
+		await core.zammadGroups();
+		// }
 		loadingTickets = false;
 	});
 
@@ -193,7 +193,7 @@
 											{FormatString.Date(note.createDate)}
 										</div>
 									</div>
-									{note.note}
+									{@html note.note}
 								</div>
 							{/if}
 						{/each}
