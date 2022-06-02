@@ -16,6 +16,7 @@
 	export let disabled: boolean = false;
 	export let className = '';
 	export let tip = undefined;
+	export let size = ''; //sm
 
 	let ref;
 	let randomN = Math.floor(Math.random() * 10000);
@@ -36,12 +37,12 @@
 	// });
 </script>
 
-<div class="bbToggleSwitch checkbox switcher {className}" class:c-p={!disabled}>
+<div class="bbToggleSwitch checkbox switcher {className} {size}" class:c-p={!disabled}>
 	<label for="switch{randomN}" class="d-flex flex-row gap-2 align-items-center" class:c-p={!disabled} class:disabled>
 		<input type="checkbox" bind:this={ref} id="switch{randomN}" bind:checked {disabled} on:change={handleChange} />
 		<span><small /></span>
 		{#if label}
-			<span class={tip ? 'd-flex flex-row gap-1 align-items-center' : ''}>
+			<span class="{tip ? 'd-flex flex-row gap-1 align-items-center' : ''} ns">
 				{label}
 				{#if tip}
 					<Tip title={label} text={tip} />
@@ -92,5 +93,9 @@
 	div.checkbox.switcher label input:checked + span small,
 	div.radio.switcher label input:checked + span small {
 		left: 47%;
+	}
+
+	.bbToggleSwitch.sm {
+		zoom: 0.7;
 	}
 </style>

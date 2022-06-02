@@ -32,6 +32,7 @@
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
 	import Tabs from '../../elements/Tabs.svelte';
+	import ToggleSwitch from '../../elements/ToggleSwitch.svelte';
 
 	const core = new Miners();
 	let data = new Data();
@@ -206,6 +207,8 @@
 
 <div class="container">
 	{#if mounted}
+		<ToggleSwitch label="Tech Mode" size="sm" className="dt ms-auto mb-3 mt--4" bind:checked={$MinersInterface.ui.techMode} />
+
 		<div class="d-flex gap-1 mb-2">
 			<Search
 				className="w35"
@@ -259,7 +262,7 @@
 					]}
 					bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
 					on:select={() => core.loadAssets()} />
-				<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
+				<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
 			</div>
 		</div>
 
@@ -410,7 +413,7 @@
 				{ text: '', class: 'w10 text-center' },
 				{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
 				{ text: 'Address', class: '', id: '3' },
-				{ text: 'Internal', class: 'w15', id: '5' },
+				{ text: $MinersInterface.ui.techMode ? 'Internal' : 'Location', class: 'w15', id: '5' },
 				{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
 				{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
 				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
@@ -490,7 +493,13 @@
 						</div>
 						<div class="g-c align-vm fs90 text-center nowrap">{item.OutputTH} <span class="fs70">TH</span></div>
 						<div class="g-c align-vm fs90">{item.address}</div>
-						<div class="g-c fs80 align-vm">{item.internalName}</div>
+						<div class="g-c fs80 align-vm">
+							{#if $MinersInterface.ui.techMode}
+								{item.internalName}
+							{:else}
+								--
+							{/if}
+						</div>
 						<div class="g-c align-vm fs90 text-center nowrap">{item.currentHashrate} <span class="fs70">TH</span></div>
 						<div class="g-c align-vm fs90 text-center nowrap">{item.avgHashrate} <span class="fs70">TH</span></div>
 						<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>

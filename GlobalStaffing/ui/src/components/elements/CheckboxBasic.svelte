@@ -35,7 +35,7 @@
 	};
 </script>
 
-<label {id} class="bbCB_b" style="width:{size}px; height:{size}px" on:click|preventDefault|stopPropagation={handleClickChange}>
+<label {id} class="bbCB_b" style={!text ? `width:${size}px; height:${size}px` : ''} on:click|preventDefault|stopPropagation={handleClickChange}>
 	{text}
 	<input type="checkbox" bind:checked />
 	<span class="checkmark" style="width:{size}px; height:{size}px" />

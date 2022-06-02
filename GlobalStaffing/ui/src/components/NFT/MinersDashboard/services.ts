@@ -15,7 +15,8 @@ const MinersMethods = {
 	ui: {
 		checkedRows: [],
         activeRows: [],
-        bulkAssignTagTab : undefined,
+        bulkAssignTagTab: undefined,
+        techMode : true
 	},
 	miners: {
 		// data: {
