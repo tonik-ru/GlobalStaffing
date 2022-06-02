@@ -40,6 +40,7 @@ Public Class CustomerApp
         useIntermediate = Common.ConvertInteger(R("useIntermediate"))
         isMultisig = GlobalStaffing.Common.ConvertBoolean(R("multisig"))
         forwardToGroupID = Common.ConvertInteger(R("forwardToGroupID"))
+        isCredit = GlobalStaffing.Common.ConvertBoolean(R("isCredit"))
 
         InvestTypeID = GlobalStaffing.Common.ConvertInteger(R("investTypeID"))
         InvestAccountID = GlobalStaffing.Common.ConvertString(R("investAccountID"))
@@ -122,6 +123,7 @@ Public Class CustomerApp
     Public Property bbSecretKeyID As String
 
     Public Property isMultisig As Boolean
+    Public Property isCredit As Boolean
 
     Private _SecretKey As String
     Private _SignerKey As String

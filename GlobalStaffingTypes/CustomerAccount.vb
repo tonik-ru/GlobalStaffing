@@ -131,4 +131,10 @@ Public Class CustomerAccount
             End If
         End Get
     End Property
+
+    Public ReadOnly Property isCredit As Boolean
+        Get
+            Return App?.isCredit
+        End Get
+    End Property
 End Class
