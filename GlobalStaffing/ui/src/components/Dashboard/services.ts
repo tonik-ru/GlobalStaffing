@@ -301,7 +301,6 @@ export class Accounts {
 			balanceFilterMod = uiStore.balanceFilter.filterMod,
 			balanceFilterAmount = uiStore.balanceFilter.filterAmount;
 
-		console.log(balanceFilterAmount);
 		// a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 		//     (dashSettings ||
 		//         (
@@ -312,7 +311,8 @@ export class Accounts {
 		//         )
 		// )
 
-		if (
+        if (
+            
 			(a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 			(uiStore.dashSettings ||
 				((!balanceFilter ||
@@ -323,8 +323,9 @@ export class Accounts {
 					(!uiStore.filteringAssets ||
 						(a.coins && a.coins.length == 1
 							? uiStore.filterredAssets.includes(a.coins[0].coinCode)
-							: a.coins.some((ac) => ac.balanceCoin > 0 && uiStore.filterredAssets.includes(ac.coinCode))))))
-		) {
+							: a.coins.some((ac) => uiStore.filterredAssets.includes(ac.coinCode))))))
+        ) {
+            
 			a._ui_hidden = false;
 			visible = true;
 		} else {

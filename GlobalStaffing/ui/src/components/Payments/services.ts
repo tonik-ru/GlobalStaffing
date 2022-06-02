@@ -148,8 +148,7 @@ export class Payments {
             activeStep -= 1;
             if (activeStep < 1) activeStep = 1;
         }
-
-        
+  
         if (next) {
             switch (wizardType) {
                 case 0:
@@ -200,7 +199,7 @@ export class Payments {
             if (!proceed) return;
             activeStep += 1;
         }
-        debugger
+        
         _PaymentsInterface.ui.wizardStep = activeStep;
 
         multiUpdateStore.store = PaymentsInterface;
