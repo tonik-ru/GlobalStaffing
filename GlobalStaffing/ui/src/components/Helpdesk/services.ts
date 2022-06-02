@@ -58,7 +58,7 @@ export class Helpdesk {
 			if (tickets) {
 				tickets = tickets.sort().reverse();
 
-                // if (this.themeID == 5 && !isProduction) {
+                if (this.themeID == 5 && !isProduction) {
                     let acc = get(accountInformation); 
                     const responseZammad =  await fetch.MW('zammadGetTickets', { email: acc.emailAddress });
                     if (responseZammad.ok) {
@@ -127,7 +127,7 @@ export class Helpdesk {
                             }
                         }
                     }
-                // }
+                }
 				
 				updateStore.store = HelpdeskInterface;
 				updateStore.object = 'objects';
@@ -216,13 +216,13 @@ export class Helpdesk {
 			if (boards.ok) {
 				_boards = await boards.json();
                 if (_boards) {
-                    // if (this.themeID == 5 && !isProduction) {
+                    if (this.themeID == 5 && !isProduction) {
                         let zammadField = {
                             ID: "4", 
                             Value: 'Mining Issue'
                         };
                         _boards[0].tasks.push(zammadField);
-                    // }
+                    }
 
 					updateStore.store = HelpdeskInterface;
 					updateStore.object = 'objects';
