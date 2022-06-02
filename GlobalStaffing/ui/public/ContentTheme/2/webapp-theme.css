@@ -75,6 +75,7 @@
 } 
 
 [data-theme="dark"] {
+    --body-bg: #1A1927;
     --text-color: #dfe1e3;
     --bg-default:#2f2e3a;
     --bg-white: #272633;
@@ -83,11 +84,15 @@
     --link-color:#3c7eef;
     --menu-button-bg:#464954;
     --shadow-menu:0 14px 26px rgb(0 0 0 / 28%);
+
+    --table-th-bg: #272633;
+    --table-th-border-color: #dfe2ef;
+    --table-th-text-color: #6a7286;
 }
 
 /* DEFAULTS */
-body { background: var(--body-bg); font-size: 14px; color: #13171E; transition:background 0.3s ease; }
-[data-theme="dark"] body {background:#1A1927; color:#dfe1e3;}
+body { background: var(--body-bg); font-size: 14px; color: var(--text-color); transition:background 0.3s ease; }
+[data-theme="dark"] body {background:var(--body-bg); color:var(--text-color);}
 
 .form-control:focus { border-color: #80bdff; box-shadow: none; }
 .modRadioCards > input[type="radio"]:checked + label { border-color: #91b99a; }

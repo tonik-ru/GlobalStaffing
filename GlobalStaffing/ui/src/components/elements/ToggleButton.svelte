@@ -259,15 +259,17 @@
 
 			navBGSet(selectedValue);
 		} else {
-			let hasPreselected = false;
-			for (let item of items) {
-				if (item.selected) {
-					handleValueArray(item[itemValueKey], item[itemValue2Key], true);
-					hasPreselected = true;
+			if (preselectItem) {
+				let hasPreselected = false;
+				for (let item of items) {
+					if (item.selected) {
+						handleValueArray(item[itemValueKey], item[itemValue2Key], true);
+						hasPreselected = true;
+					}
 				}
-			}
-			if (!hasPreselected && items.length && items[0][itemValueKey] != undefined) {
-				handleValueArray(items[0][itemValueKey], items[0][itemValue2Key], true);
+				if (!hasPreselected && items.length && items[0][itemValueKey] != undefined) {
+					handleValueArray(items[0][itemValueKey], items[0][itemValue2Key], true);
+				}
 			}
 		}
 	};
@@ -446,7 +448,7 @@
 		color: var(--bg-primary-text);
 	}
 	.bbTB_w:not(.nav) .bbTB_b.active {
-		background: rgba(var(--bg-primary-rgb), 0.02);
+		background: rgba(var(--bg-primary-rgb), 0.1);
 		border: 1px solid var(--bg-primary);
 		outline: 2px solid var(--bg-primary);
 		outline-offset: -2px;

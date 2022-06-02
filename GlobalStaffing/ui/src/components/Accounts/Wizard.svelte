@@ -56,7 +56,7 @@
 				className="w100"
 				on:select={() => {
 					accounts.resetWizard(1);
-					accounts.handleType();
+					accounts.handleType(true);
 				}}
 				items={[
 					{ text: 'Wallet', value: 1, icon: 'app/wallet' },
@@ -75,7 +75,7 @@
 					className="mt-3"
 					preselectItem
 					on:select={() => {
-						accounts.handleType();
+						accounts.handleType(true);
 						revealAdvanced = false;
 					}}
 					items={[
@@ -112,13 +112,13 @@
 							{ text: 'Multi Coin', value: true },
 						]} />
 				</div> -->
-				<div class="col-12 mt-0">
+				<div class="col-12">
 					<ToggleButton
 						label="Coins"
 						multiple
 						coins
 						required
-						preselectItem
+						preselectItem={false}
 						items={$publicTokens}
 						itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 						bind:selectedValueArray={$AccountsInterface.account.coins}
@@ -127,7 +127,7 @@
 						}} />
 				</div>
 				{#if $AccountsInterface.account.coins.length > 1}
-					<div class="col-12">
+					<div class="col-12 mt-0">
 						<span class="db fs80 t-i mt-2">Multi-coin wallet will be created.</span>
 					</div>
 				{/if}
@@ -213,7 +213,7 @@
 					bind:selectedValue={$AccountsInterface.account.exchangeID}
 					className="mt-3"
 					on:select={() => {
-						accounts.handleType();
+						accounts.handleType(true);
 						revealAdvanced = false;
 					}}
 					items={$AccountsInterface.ui.apiConnectors} />

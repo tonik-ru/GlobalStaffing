@@ -410,7 +410,7 @@
 		position: fixed;
 	}
 	.OBox {
-		background-color: white;
+		background-color: var(--bg-white);
 	}
 	.OBoxWrapper.full .OBox {
 		width: 100%;

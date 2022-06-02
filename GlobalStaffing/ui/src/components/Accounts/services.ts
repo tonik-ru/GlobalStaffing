@@ -208,8 +208,13 @@ export class Accounts {
         }
     };
 
-    handleType = async () => {
+    handleType = async (reset?) => {
         const _AccountsInterface = get(AccountsInterface);
+
+        if (reset) {
+            // reset selected coins
+            _AccountsInterface.account.coins = [];
+        }
 
         if (_AccountsInterface.account.type == 1) {
             // IF WALLET
