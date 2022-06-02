@@ -2,6 +2,7 @@ import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore } from '../../services/utilities/stores';
+import { generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../services/utilities/general';
 
 import { ModalCreate } from '../modals/modalHandler';
 
@@ -16,7 +17,8 @@ const ReportsMethods = {
         types: [],
         buildType: undefined,
         buildUI: undefined,
-        generateType: 3
+        generateType: 3,
+        downloadType: 3
         
     },
     generatedReports : undefined,
@@ -77,6 +79,24 @@ export class Reports {
                 {object: "generatedReports", value:resParsed}
             ];
             multiUpdateStore.update();
+        }
+    }
+
+    download = async () => {
+        const _ReportsInterface = get(ReportsInterface);
+        let request = await fetch.POSTJSON("runReport", { responseType: _ReportsInterface.reports.downloadType, Report: _ReportsInterface.reports.buildUI });
+        if (request.ok) {
+            let res = await request.json();
+            let type = _ReportsInterface.reports.downloadType;
+             if (type == 2) {
+                generatePDFfromBlob(res, "Report");
+            } else if (type == 3) {
+                generateCSVFile(res);
+            } else if (type == 4) {
+                generateCSVFile(res);
+            } else if (type == 5) {
+                generateExcelFile(res, "Report");
+            }
         }
     }
 

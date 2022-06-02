@@ -21,6 +21,7 @@
 		headerCheckboxChecked = false,
 		noApiSorting: boolean = false,
 		sortableColumnsIndex = undefined,
+		allowHorizontalScroll = false,
 		// dynamic tables
 		dynamicData = [],
 		headerConstructor = '',
@@ -306,6 +307,7 @@
 	{id}
 	bind:this={ref}
 	class="bbDG {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''}"
+	class:dg-hs={allowHorizontalScroll}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
@@ -388,6 +390,14 @@
 		position: absolute;
 		right: 0;
 		top: calc(50% - 6px);
+	}
+
+	.dg-hs {
+		display: flex !important;
+		overflow-x: auto !important;
+	}
+	:global(.dg-hs .g-h > .g-c) {
+		white-space: nowrap;
 	}
 
 	@media (min-width: 768px) {

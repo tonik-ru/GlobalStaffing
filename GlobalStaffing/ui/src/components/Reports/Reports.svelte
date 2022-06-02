@@ -87,7 +87,27 @@
 		{/if}
 
 		{#if $ReportsInterface.generatedReports}
-			<DataGrid dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
+			<div class=" d-flex justify-content-between align-items-center gap-1 mt-5 mb-3">
+				<div>
+					<h5 class="mb-0 lh-1">Generated Report</h5>
+					<span class="t-6 lh-1 fs90">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}</span>
+				</div>
+
+				<div class="d-flex align-items-end gap-1">
+					<Dropdown
+						className="wfc"
+						bind:selectedValue={$ReportsInterface.reports.downloadType}
+						items={[
+							{ text: 'CSV', value: 3 },
+							{ text: 'PDF', value: 2 },
+							{ text: 'Tab', value: 4 },
+							{ text: 'Excel', value: 5 },
+						]} />
+					<Button text="Download" size="lg" kind="default" validate="bbReport" on:submit={() => core.download()} />
+				</div>
+			</div>
+
+			<DataGrid allowHorizontalScroll dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
 				<VirtualList
 					itemClass="ffff"
 					className="g-r c-p"
