@@ -5,7 +5,7 @@
 	import { FormatString } from '../../services/utilities/format';
 	import { isProduction } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
-	import { accounts, accountsIncludingSub } from '../../services/utilities/stores';
+	import { accounts, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
 	import { getAccounts } from '../Dashboard/services';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Progress from '../elements/Progress.svelte';
@@ -108,7 +108,8 @@
 	const publicTransactionTypeIDs = [5, 6, 7, 9];
 </script>
 
-{#if !isProduction}
+{#if !isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167}
+	<span class="fs70">Testing component. Only selected users can see this component!</span>
 	<div class="w100">
 		<div class="page_top_wTabs">
 			<div class="container">

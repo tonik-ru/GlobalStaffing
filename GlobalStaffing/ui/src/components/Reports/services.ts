@@ -19,7 +19,7 @@ const ReportsMethods = {
         generateType: 3
         
     },
-    generatedReports : {},
+    generatedReports : undefined,
     objects: {
     }
 }
@@ -62,9 +62,19 @@ export class Reports {
         let request = await fetch.POSTJSON("runReport", { responseType: 1, Report: _ReportsInterface.reports.buildUI });
         if (request.ok) {
             let res = await request.json();
+            let resParsed = JSON.parse(res);
+            if (Array.isArray(resParsed)) {
+                resParsed = resParsed[0];
+            } 
+
+            if (resParsed.Items && resParsed.Items.length) {
+                resParsed.Items = resParsed.Items.map(i => i.Values);
+            }
+            
+            console.log(resParsed);
             multiUpdateStore.store = ReportsInterface;
             multiUpdateStore.set = [
-                {object: "generatedReports", value: res}
+                {object: "generatedReports", value:resParsed}
             ];
             multiUpdateStore.update();
         }

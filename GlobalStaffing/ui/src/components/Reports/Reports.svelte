@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, DataGrid } from '../../services/elements';
+	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, DataGrid, VirtualList } from '../../services/elements';
 	import PageTitle from '../PageTitle.svelte';
 	import { Reports, ReportsInterface } from './services';
 	import { ActivityLoader } from '../../services/loaders';
 	import { device } from '../../services/utilities/general';
+	import { FormatString } from '../../services/utilities/format';
 
 	const core = new Reports();
 
@@ -83,6 +84,36 @@
 					<Button text="Generate" size="lg" className={$device.desktop ? '' : 'flex-1'} validate="bbReport" on:submit={() => core.generate()} />
 				</div>
 			</div>
+		{/if}
+
+		{#if $ReportsInterface.generatedReports}
+			<DataGrid dynamicHeaders={$ReportsInterface.generatedReports.Columns} headerConstructor="text:Name,type:DataType">
+				<VirtualList
+					itemClass="ffff"
+					className="g-r c-p"
+					topElementClass="g-r"
+					bottomElementClass="g-r"
+					items={$ReportsInterface.generatedReports.Items}
+					extraLoadOffset={700}
+					let:item
+					let:index>
+					<div class="ffff g-r c-p">
+						{#each item as column}
+							<div class="g-c">
+								{#if column.DataType}
+									{#if column.DataType == 'System.DateTime'}
+										{FormatString.Date(column.Value)}
+									{:else}
+										{column.Value}
+									{/if}
+								{:else}
+									{column.Value}
+								{/if}
+							</div>
+						{/each}
+					</div>
+				</VirtualList>
+			</DataGrid>
 		{/if}
 	{:else}
 		<ActivityLoader />

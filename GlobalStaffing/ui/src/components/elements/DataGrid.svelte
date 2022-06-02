@@ -1,5 +1,6 @@
 ﻿<script lang="ts">
 	import { onMount, createEventDispatcher } from 'svelte';
+	import { FormatString } from '../../services/utilities/format';
 	import Header from '../Header/Header.svelte';
 	import { Table, Device, SvgIcon, Dropdown, CheckboxBasic } from './../../services/elements';
 	import { device } from './../../services/utilities/general';
@@ -21,7 +22,15 @@
 		noApiSorting: boolean = false,
 		sortableColumnsIndex = undefined,
 		// dynamic tables
-		dynamicData = undefined;
+		dynamicData = [],
+		headerConstructor = '',
+		columnConstructor = '';
+
+	let headerTextKey = 'text';
+	let headerTypeKey = 'type';
+	let headerClassKey = 'class';
+	let columnTextKey = 'text';
+	let columnTypeKey = 'type';
 
 	interface header {
 		text: string;
@@ -36,7 +45,7 @@
 		class?: string;
 	}
 	export let dynamicHeaders: Array<header> = [];
-	export let dynamicColumns: Array<column> = []; // must match desired key names from data object to create columns of the grid
+	// export let dynamicColumns: Array<column> = []; // must match desired key names from data object to create columns of the grid
 
 	const dispatch = createEventDispatcher();
 
@@ -53,7 +62,9 @@
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
 
-	onMount(() => {
+	onMount(async () => {
+		await runConstructors();
+
 		if (selectable && !dynamicData) {
 			setTimeout(() => {
 				slotSelectable();
@@ -69,6 +80,58 @@
 			addSortIcons(THs, sortableColumnsIndex);
 		}
 	});
+
+	const runConstructors = async () => {
+		if (headerConstructor != '') {
+			let icArr = headerConstructor.split(',');
+			for (let c of icArr) {
+				let cRepl = c.split(':')[1];
+				c = c.split(':')[0];
+				switch (c) {
+					case 'text':
+						headerTextKey = cRepl;
+						if (dynamicHeaders.length > 0 && dynamicHeaders[0][headerTextKey] == undefined) {
+							headerTextKey = 'text';
+						}
+						break;
+					case 'class':
+						headerClassKey = cRepl;
+						if (dynamicHeaders.length > 0 && dynamicHeaders[0][headerClassKey] == undefined) {
+							headerClassKey = 'class';
+						}
+						break;
+					case 'type':
+						headerTypeKey = cRepl;
+						if (dynamicHeaders.length > 0 && dynamicHeaders[0][headerTypeKey] == undefined) {
+							headerTypeKey = 'type';
+						}
+						break;
+				}
+			}
+		}
+
+		if (columnConstructor && dynamicData.length) {
+			let icArr = columnConstructor.split(',');
+			for (let c of icArr) {
+				let cRepl = c.split(':')[1];
+				c = c.split(':')[0];
+				switch (c) {
+					case 'text':
+						columnTextKey = cRepl;
+						if (dynamicData.length > 0 && dynamicData[0][columnTextKey] == undefined && dynamicData[0][0] != undefined && dynamicData[0][0][columnTextKey] == undefined) {
+							columnTextKey = 'text';
+						}
+						break;
+					case 'type':
+						columnTypeKey = cRepl;
+						if (dynamicData.length > 0 && dynamicData[0][columnTypeKey] == undefined && dynamicData[0][0] != undefined && dynamicData[0][0][columnTypeKey] == undefined) {
+							columnTypeKey = 'type';
+						}
+						break;
+				}
+			}
+		}
+	};
 
 	const sort = (event) => {
 		if (ref && event.target && (event.target.classList.contains('sort-asc') || event.target.classList.contains('sort-desc'))) {
@@ -140,7 +203,9 @@
 
 	const collectTHs = () => {
 		if (!ref) return;
-		let el_THs = ref.querySelector('.g-h').querySelectorAll('.g-c');
+		let el_Head = ref.querySelector('.g-h');
+		if (!el_Head) return;
+		let el_THs = el_Head.querySelectorAll('.g-c');
 
 		for (let i = 0; i < el_THs.length; i++) {
 			if (search && typeof search == 'object' && search.length > 0) {
@@ -273,7 +338,9 @@
 				{#each dynamicHeaders as header}
 					{#if header}
 						<div
-							class="g-c {col ? `col-${header.col}` : ''} {header.text.toLowerCase() == 'action' ? 'action' : ''} {header.class ? header.class : ''}"
+							class="g-c {col ? `col-${header.col}` : ''} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
+								? header[headerClassKey]
+								: ''}"
 							class:sortable={sortable && header.id}
 							on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
 							{#if header.component}
@@ -281,8 +348,8 @@
 									<CheckboxBasic bind:checked={headerCheckboxChecked} on:check={() => headerCheckboxHandle(true)} on:uncheck={() => headerCheckboxHandle(false)} />
 								{/if}
 							{/if}
-							{#if header.text.toLowerCase() != 'action'}
-								{header.text}
+							{#if header[headerTextKey] && header[headerTextKey].toLowerCase() != 'action'}
+								{header[headerTextKey]}
 								{#if sortable && header.id && sortingID === header.id}
 									<SvgIcon icon="sort-down" size={12} className={sortDecending ? 'r180' : ''} />
 								{/if}
@@ -292,19 +359,14 @@
 				{/each}
 			</div>
 		{/if}
-		{#if dynamicData}
+		{#if dynamicData && dynamicData.length}
 			<!-- Data processing here -->
-			{#each dynamicData as data}
+			{#each dynamicData as row}
 				<div class="g-r flex-wrap">
-					{#if typeof data == 'object' && dynamicColumns.length}
-						<!-- We Will not Show all Columns of a Object, that's why dynamicRows Array -->
-						{#each dynamicColumns as column}
-							<div class="g-c {column.class ? column.class : ''}">
-								{#if column.component}
-									<!-- <slot/> -->
-								{:else}
-									{data[column.key]}
-								{/if}
+					{#if Array.isArray(row) && row.length}
+						{#each row as column}
+							<div class="g-c">
+								{column[columnTextKey]}
 							</div>
 						{/each}
 					{/if}
