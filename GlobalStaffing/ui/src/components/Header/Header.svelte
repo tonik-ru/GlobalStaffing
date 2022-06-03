@@ -140,7 +140,7 @@
                         {/if} -->
 
 									{#if $menus['NFT Assets']}
-										<span class="link" on:click={() => location.replace($menus['NFT Assets'])}>Workers</span>
+										<span class="link" on:click={() => location.replace('/wattum')}>Wattum</span>
 									{/if}
 
 									{#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
