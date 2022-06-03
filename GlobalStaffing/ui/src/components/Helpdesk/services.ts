@@ -300,7 +300,7 @@ export class Helpdesk {
 					filename: file.name,
 					name: file.name,
 					notes: '',
-					data: encodeURIComponent(cleanfileBuffer), //blob
+					data: cleanfileBuffer, //blob
 				});
 			}
 		}
