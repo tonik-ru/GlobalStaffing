@@ -223,6 +223,8 @@ Public Class CoinRates
     Public Shared Async Function GetAmountFromFiatAsync(coinCode As String, fiatCode As String, fiatAmount As Decimal) As Task(Of Decimal)
         If coinCode.ToLower = "bbusdc" Then coinCode = "USDC"
         If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
+        If coinCode.ToLower = "bbwatt" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbwcr" Then coinCode = "USDC"
 
 
         If (coinCode.ToLower = "usdc" OrElse coinCode.ToLower = "usd") AndAlso (fiatCode.ToLower = "usdc" OrElse fiatCode.ToLower = "usd") Then Return fiatAmount
@@ -237,6 +239,8 @@ Public Class CoinRates
 
         If coinCode.ToLower = "bbusdc" Then coinCode = "USDC"
         If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
+        If coinCode.ToLower = "bbwatt" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbwcr" Then coinCode = "USDC"
 
         If coinCode.ToLower = "usdc" AndAlso fiatCode.ToLower = "usd" Then Return Amount
         If coinCode.ToLower = "usd" AndAlso fiatCode.ToLower = "usd" Then Return Amount
@@ -253,6 +257,8 @@ Public Class CoinRates
 
         If coinCode.ToLower = "bbusdc" Then coinCode = "USDC"
         If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
+        If coinCode.ToLower = "bbwatt" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbwcr" Then coinCode = "USDC"
 
         If coinCode.ToLower = "usdc" AndAlso fiatCode.ToLower = "usd" Then Return Amount
         If coinCode.ToLower = "usd" AndAlso fiatCode.ToLower = "usd" Then Return Amount
@@ -267,6 +273,9 @@ Public Class CoinRates
     Private Shared Async Function GetHistoryCoinRate(coinCode As String, fiatCode As String, amount As Decimal, dt As Date) As Task(Of Decimal)
         Dim udt As DateTime = Date.SpecifyKind(TimeZoneInfo.ConvertTimeToUtc(dt), DateTimeKind.Utc)
         udt = udt.AddMilliseconds(-udt.Millisecond).AddSeconds(-udt.Second)
+
+        If coinCode.ToLower = "bbwatt" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbwcr" Then coinCode = "USDC"
 
         Dim url As String
         If coinCode.ToLower = "usdt" Then
@@ -310,6 +319,10 @@ Public Class CoinRates
         If fromCoinCode.ToLower = "bbusdt" Then fromCoinCode = "USDT"
         If toCoinCode.ToLower = "bbusdc" Then toCoinCode = "USDC"
         If toCoinCode.ToLower = "bbusdt" Then toCoinCode = "USDT"
+        If fromCoinCode.ToLower = "bbwatt" Then fromCoinCode = "USDC"
+        If fromCoinCode.ToLower = "bbwcr" Then fromCoinCode = "USDC"
+        If toCoinCode.ToLower = "bbwatt" Then toCoinCode = "USDC"
+        If toCoinCode.ToLower = "bbwcr" Then toCoinCode = "USDC"
 
         If fromCoinCode.ToLower = "usd" Then fromCoinCode = "USDC"
         If toCoinCode.ToLower = "usd" Then toCoinCode = "USDC"

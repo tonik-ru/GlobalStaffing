@@ -99,10 +99,10 @@ Public Class IncomingTransactionHandler
         If bbCoin Is Nothing Then
             SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso y.Network.ToLower = x.network.ToLower))
         Else
-            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.bbCoinCode.ToLower))
+            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = If(String.IsNullOrEmpty(x.bbCoinCode), x.CoinCode.ToLower, x.bbCoinCode.ToLower)))
         End If
         Dim groupIDs = New HashSet(Of Integer)(SelectedWallets.Select(Function(y) y.appGroupID))
-        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).Select(Function(z) If(bbCoin IsNot Nothing, z.bbWallet, z.bankID)).ToList
+        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).Select(Function(z) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(z.bbWallet), z.bbWallet, z.bankID)).ToList
         Dim ForwardWalletApps = Apps.Where(Function(x) x.forwardToGroupID > 0 AndAlso groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False)
 
         If Customer.InvoiceForwardWallets IsNot Nothing Then
@@ -199,7 +199,7 @@ Public Class IncomingTransactionHandler
                     Dim taskID As Integer = 0
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim eCoin As CryptoCoin = T.Coin
-                    If bbCoin IsNot Nothing Then
+                    If bbCoin IsNot Nothing AndAlso Not T.Coin.isCredit Then
                         eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
                     End If
 
@@ -226,7 +226,7 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@toWalletBB", T.To))
                         pList.Add(New SqlParameter("@txIDBB", T.TxID))
                         pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
-                        Dim w = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = eCoin.CoinCode.ToLower AndAlso x.network.ToLower = eCoin.Network.ToLower)
+                        Dim w = Wallets.FirstOrDefault(Function(x) If(String.IsNullOrEmpty(x.bbAddress), x.address.ToLower, x.bbAddress.ToLower) = T.To.ToLower AndAlso x.CoinCode.ToLower = eCoin.CoinCode.ToLower AndAlso x.network.ToLower = eCoin.Network.ToLower)
                         If w IsNot Nothing Then
                             pList.Add(New SqlParameter("@toWallet", w.address))
                         Else
@@ -278,7 +278,7 @@ Public Class IncomingTransactionHandler
                     'End If
 
                     'bb mint
-                    Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing, x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing, x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
+                    Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbAddress), x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbCoinCode), x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
                     If Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
                         If oldID > 0 Then
                             pList.Clear()

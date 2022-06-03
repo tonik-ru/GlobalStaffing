@@ -639,6 +639,15 @@ Public Class PendingTransactionHandler
             If rtList.Where(Function(x) x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Processing).Count = 0 AndAlso T.cancelBy > 0 Then
                 newConfirmStatus = eTransactionStatus.Cancelled
             End If
+
+            If fromCoin.isCredit AndAlso (
+                fromCoin.CoinCode.ToLower <> toCoin.CoinCode.ToLower OrElse
+                Not Wto?.IsWalletSource OrElse
+                Not Wto?.isCredit) Then
+                newConfirmStatus = eTransactionStatus.Cancelled
+                pList.Add(New SqlParameter("@lastError", "Credit coin may be transferred to Credit Wallet only"))
+            End If
+
             'Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
             'Dim rtList = Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
             'For Each rt In rtList
@@ -720,7 +729,7 @@ Public Class PendingTransactionHandler
                             feeFailed = True
                         End If
                     End If
-                    If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown AndAlso Customer.RunBatch = False AndAlso T.type <> eTransactionType.ServiceReplenish Then
+                    If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown AndAlso Customer.RunBatch = False AndAlso T.type <> eTransactionType.ServiceReplenish AndAlso fromCoin.isCredit = False Then
                         Dim cID = (New AppSettingsReader()).GetValue("EthReplenishmentFromCustomer", GetType(Integer))
                         If T.CustomerID <> cID Then 'skip check if sending from master account. example: replenishing fees
                             Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
@@ -921,12 +930,12 @@ Public Class PendingTransactionHandler
                                 Await bp.CancelRefund().ConfigureAwait(False)
                             End If
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                             Wfrom.IsWalletSource AndAlso
+                            (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
                             ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
                                 Anonymous = eAnonymousType.None AndAlso
                                 P.Type = eDestinationProfileType.Wallet AndAlso
                                 P.exchangeSplit <= 1 AndAlso
-                                    (Wto Is Nothing OrElse Wto.IsWalletSource) Then
+                                    (Wto Is Nothing OrElse Wto.IsWalletSource)) Then
 
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
@@ -934,7 +943,7 @@ Public Class PendingTransactionHandler
                                 amount = Math.Ceiling(amount * CDec(Math.Pow(10, fromCoin.Decimals)))
 
                                 Dim te As TransferEvent
-                                If fromCoin.isbbEthBlockchain Then
+                                If fromCoin.isbbEthBlockchain AndAlso fromCoin.isCredit = False Then
                                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromWalletBB, FiatCode, 0, fromCoin, T.toAddress, True).ConfigureAwait(False)
                                     te = Await SendAsync(CN, T, 0, 0, 0, T.fromWalletBB, Wfrom.PrivateKeyBB, Nothing, Wfrom.bbPrivateKeyID, Nothing, T.toWalletBB, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
                                 Else

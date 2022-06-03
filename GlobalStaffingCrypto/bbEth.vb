@@ -6,7 +6,7 @@ Imports Nethereum.Web3
 Public Class bbEth
     Inherits EthBase
 
-    Public Shared ReadOnly bbethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .isBBNetwork = True, .Network = "BB"}
+    Public Shared ReadOnly bbethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .isBBNetwork = True, .Network = "BB", .isCredit = False}
 
     Sub New()
         Dim reader = New System.Configuration.AppSettingsReader

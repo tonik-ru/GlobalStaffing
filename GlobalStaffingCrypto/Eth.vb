@@ -26,7 +26,7 @@ Public Class EthBase
             Return _NodeURL
         End Get
     End Property
-    Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .network = "ETH"}
+    Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH", .isCredit = False}
 
     Protected blockDates As Dictionary(Of BigInteger, DateTime)
     Protected blockRemoveDates As Dictionary(Of BigInteger, DateTime)

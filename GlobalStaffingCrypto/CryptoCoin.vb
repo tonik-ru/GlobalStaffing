@@ -147,7 +147,8 @@ Public Class CryptoCoin
             .ContractAddress = ContractAddress,
             .Decimals = Decimals,
             .isBBNetwork = isBBNetwork,
-            .Network = Network
+            .Network = Network,
+            .isCredit = isCredit
         }
         Return r
     End Function
