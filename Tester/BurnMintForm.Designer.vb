@@ -66,7 +66,7 @@ Partial Class BurnMintForm
         '
         Me.cboCoin.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
         Me.cboCoin.FormattingEnabled = True
-        Me.cboCoin.Items.AddRange(New Object() {"BBUSDC", "BBUSDT", "BBETH", "BBBTC"})
+        Me.cboCoin.Items.AddRange(New Object() {"BBUSDC", "BBUSDT", "BBETH", "BBBTC", "BBWATT", "BBWCR"})
         Me.cboCoin.Location = New System.Drawing.Point(161, 6)
         Me.cboCoin.Name = "cboCoin"
         Me.cboCoin.Size = New System.Drawing.Size(333, 45)
