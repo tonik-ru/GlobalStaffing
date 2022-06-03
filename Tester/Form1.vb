@@ -58,7 +58,6 @@ Public Class Form1
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         'Dim am = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDT", "USD", 1, #2022-04-05 12:59:38 PM#).ConfigureAwait(False)
-        'testRun()
         'Try
         '    Dim endblock = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(btcCoin).ConfigureAwait(False)
         '    Dim trList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"14Ru2Pnd6VTPHXEUoKcF7iEJqAKXB4tiUB"}, New List(Of CryptoCoin)({btcCoin}), #1/1/2000#, 0, endblock).ConfigureAwait(False)
@@ -179,8 +178,8 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 163)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 129)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 9)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 40)
         ' Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 163)
@@ -206,21 +205,6 @@ Public Class Form1
         'Await CheckTx().ConfigureAwait(False)
 
     End Sub
-
-    Private Sub testRun()
-        Dim hb = GetType(HandlerBase)
-        Dim chb = GetType(CommonHandlerBase)
-        Dim types = hb.Assembly.GetTypes()
-        Dim sb As New Text.StringBuilder
-        For Each T In types
-            If T.IsSubclassOf(hb) OrElse T.IsSubclassOf(chb) Then
-                sb.AppendLine("insert handlerManagement(handler,isPaused) select '" & T.FullName & "', 0")
-            End If
-        Next
-        Dim scrpt = sb.ToString()
-
-    End Sub
-
     Private Async Function CheckTx() As Task
         Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -615,6 +599,8 @@ Public Class Form1
         Dim bbUsdtCoin = New CryptoCoin With {.CoinCode = "BBUSDT", .ContractAddress = "0x5B1871cF72b58495425316EaD58Dce5eb769b15F", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
         Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
         Dim bbEthCoin = New CryptoCoin With {.CoinCode = "BBETH", .ContractAddress = "0x25C48a1ebB90eA1817E4494f9E29640cB7444973", .Decimals = 18, .isBBNetwork = True, .Network = "BB"}
+        Dim bbWattCoin = New CryptoCoin With {.CoinCode = "BBWATT", .ContractAddress = "0x2b254dCc310F56871D44ABB976a4fA1725Eb4920", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbWCRCoin = New CryptoCoin With {.CoinCode = "BBWCR", .ContractAddress = "0x0787E22BE9Dece0E6E128FE5be6455A1D526573f", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
 
         Dim frm As New BurnMintForm
         frm.btnAction.Text = "Burn BB"
