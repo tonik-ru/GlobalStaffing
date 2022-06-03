@@ -681,7 +681,7 @@ Public Class restUsers
         Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl)
 
         Dim Theme = SessionBasket.CurrentTheme(ThemeUrl)
-        Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(1) & "," & ID & "," & username & "," & Password & "," & EmailAddress.Trim))
+        Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(5) & "," & ID & "," & Username & "," & Password & "," & EmailAddress.Trim))
         customerInfo.tempLoginUrl = link
 
         Return customerInfo
@@ -703,7 +703,7 @@ Public Class restUsers
         Return dt.Select.Select(Function(x)
                                     Dim Theme = SessionBasket.CurrentTheme(x("url"))
                                     Dim pass = Common.Decrypt(x("password"))
-                                    Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(1) & "," & x("userID") & "," & x("username").ToString & "," & pass & "," & x("email").ToString))
+                                    Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(5) & "," & x("userID") & "," & x("username").ToString & "," & pass & "," & x("email").ToString))
 
                                     Return New LookupItemEx With {.ID = x("customerID"),
                                                     .Value = x("name").ToString,

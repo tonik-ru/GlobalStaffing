@@ -466,6 +466,8 @@ Public Class restTransactions
                 Return GetTransactionDebitCard(Request, req, account)
             ElseIf account.Type = eAccountType.Bank Then
                 Return GetTransactionBank(Request, req, account)
+            ElseIf account.isCreditAccount Then
+                Return GetTransactionCredits(Request, req, account)
             Else
                 Throw New Exception("invalid account")
             End If
@@ -1582,6 +1584,27 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function CreateCredit(Request As HttpRequestMessage, req As CreateCreditInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim output As New CreateCreditResult With {.errors = New List(Of DataItem)}
+
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        If output.errors.Count = 0 Then
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "credit", 0, "Authentication Needed")
+            output.authentication = auth
+        End If
+
+        If output.errors.Count = 0 AndAlso output.authentication.success Then
+
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+
     '----------------------------
     Private Shared Function GetCN() As SqlConnection
         Return Biz.DbConnectionFactory.CreateConnection()
@@ -1846,5 +1869,9 @@ Public Class restTransactions
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
+    End Function
+
+    Private Shared Function GetTransactionCredits(Request As HttpRequestMessage, req As GetTransactionsInput, account As Account) As HttpResponseMessage
+
     End Function
 End Class

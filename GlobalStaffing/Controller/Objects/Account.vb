@@ -38,6 +38,7 @@ Public Class Account
     Public Property parentAccountID As Integer
     Public Property multiCoin As Boolean
     Public Property subAccounts As List(Of Account)
+    Public Property isCreditAccount As Boolean
 
     Public Function CoinCode() As String
         If Type = eAccountType.Exchange Then
@@ -432,7 +433,7 @@ Public Module extListOfAccount
     <Extension()>
     Public Function FindAccount(L As List(Of Account), ID As Integer) As Account
         Dim A = L.FirstOrDefault(Function(x) x.ID = ID OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.ID = ID)))
-        If A IsNot Nothing AndAlso A.subAccounts?.Count > 0 Then
+        If A IsNot Nothing AndAlso A.ID <> ID AndAlso A.subAccounts?.Count > 0 Then
             Return A.subAccounts.FirstOrDefault(Function(x) x.ID = ID)
         Else
             Return A
@@ -442,7 +443,7 @@ Public Module extListOfAccount
     <Extension()>
     Public Function FindAccount(L As List(Of Account), address As String, coinCode As String) As Account
         Dim A = L.FirstOrDefault(Function(x) (x.Address.ToLower = address.ToLower AndAlso x.CoinCode.ToLower = coinCode.ToLower) OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.Address.ToLower = address.ToLower AndAlso z.CoinCode.ToLower = coinCode.ToLower)))
-        If A IsNot Nothing AndAlso A.subAccounts?.Count > 0 Then
+        If A IsNot Nothing AndAlso A.Address.ToLower <> address.ToLower AndAlso A.CoinCode.ToLower <> coinCode.ToLower AndAlso A.subAccounts?.Count > 0 Then
             Return A.subAccounts.FirstOrDefault(Function(x) x.Address.ToLower = address.ToLower)
         Else
             If A Is Nothing Then

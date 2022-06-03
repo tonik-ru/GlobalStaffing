@@ -348,7 +348,7 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveAccount(<FromBody> req As SaveAccountInput) As HttpResponseMessage
-        Return restAccounts.SaveAccount(Request, req)
+        Return restAccounts.SaveAccount(Request, req, True)
     End Function
 
     <HttpPost>

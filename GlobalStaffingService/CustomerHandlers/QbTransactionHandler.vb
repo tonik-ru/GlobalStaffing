@@ -243,7 +243,7 @@ Public Class QbTransactionHandler
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(Customer.AccountingCompanyPrivate, Customer.AccountingTokenPrivate _
                                                                             , Customer.AccountingProxyPrivate)
 
-                Dim qbInvoices = qbOnline.GetInvoices(qbClient, Nothing, DateTime.Now.AddDays(-2), DateTime.Now)
+                Dim qbInvoices = qbOnline.GetInvoices(qbClient, Nothing, DateTime.Now.AddDays(-4), DateTime.Now)
                 For Each invoice As Intuit.Ipp.Data.Invoice In qbInvoices
                     Try
                         If Not String.IsNullOrEmpty(invoice.PrivateNote) AndAlso invoice.PrivateNote.ToLower().Contains("cryptopay option") Then
@@ -353,7 +353,7 @@ Public Class QbTransactionHandler
                             Dim invoiceV2 As Global.GlobalStaffing.InvoiceV2 = New GlobalStaffing.InvoiceV2() With {.id = -1,
                                                                         .toAccountID = Customer.AccountingInvoiceToAccountID,
                                                                         .invoiceDate = invoice.TxnDate,
-                                                                        .expirationDate = DateTime.Now.AddDays(7), ' Setting?
+                                                                        .expirationDate = If(invoice.DueDate < Now, DateTime.Now.AddDays(7), invoice.DueDate.AddDays(7)), ' Setting?
                                                                         .dueDate = invoice.DueDate,
                                                                         .status = GlobalStaffing.eStatus.NewAdded,
                                                                         .addressID = addressId,
@@ -365,13 +365,13 @@ Public Class QbTransactionHandler
                                                                         }
 
                             Dim invoiceRes = Global.GlobalStaffing.restTransactions.SaveInvoice(invoiceV2)
-                            If Not invoiceRes.errors.Any() Then
-                                Dim sendEmail = invoice.PrivateNote.ToLower().Contains("cryptopay option w/email")
-                                Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, qbCustomer(0).PrimaryEmailAddr?.Address, invoiceRes.invoice.id, invoiceRes.invoice.publicURL, sendEmail).ConfigureAwait(False)
-                            Else
-                                Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", invoiceRes.errors)}]")
+                                If Not invoiceRes.errors.Any() Then
+                                    Dim sendEmail = invoice.PrivateNote.ToLower().Contains("cryptopay option w/email")
+                                    Await UpdateInvoiceAndSendEmail(qbOnline, qbClient, invoice, qbCustomer(0).PrimaryEmailAddr?.Address, invoiceRes.invoice.id, invoiceRes.invoice.publicURL, sendEmail).ConfigureAwait(False)
+                                Else
+                                    Throw New Exception($"Can't save invoice. CustomerID: [{CustomerID}] QbInvoiceId: [{invoice.Id}] Errors - [{String.Join(",", invoiceRes.errors)}]")
+                                End If
                             End If
-                        End If
                     Catch ex As Exception
                         If Not IsSoftError(ex.ToString) Then
                             Logger.Log($"QbTransactionHandler.ImportInvoices CustomerID: {CustomerID} QboInvoiceId: {invoice.Id}", ex) 'Do we need this error?

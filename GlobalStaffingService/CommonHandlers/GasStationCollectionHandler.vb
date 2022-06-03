@@ -32,6 +32,7 @@ Public Class GasStationCollectionHandler
                 params.Add(New SqlParameter("@fromWallet", R("walletAddress").ToString))
                 params.Add(New SqlParameter("@toWallet", R("feeServiceWallet").ToString))
                 params.Add(New SqlParameter("@fromCoinCode", R("coinCode").ToString))
+                params.Add(New SqlParameter("@fromNetwork", R("network").ToString))
                 params.Add(New SqlParameter("@toCoinCode", "USDC"))
                 params.Add(New SqlParameter("@fromAmount", R("amount")))
                 params.Add(New SqlParameter("@fromAmountFiat", R("amount")))

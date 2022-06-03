@@ -28,9 +28,9 @@ Public Class restAccounts
             Dim list As List(Of Account) = .Accounts.Where(Function(x) x.subAccount = False).ToList
             For counter As Integer = 0 To req.IDs.Count - 1
                 Dim W As Account = list(counter)
-                If W.ID <> req.IDs(counter) Then
+                If W.ID <> req.IDs(counter) OrElse prevOrder > W.DisplayOrder Then
                     Dim z As Integer = counter
-                    W = .Accounts.FindAccount(req.IDs(z))
+                    W = list.FindAccount(req.IDs(z))
                     W.DisplayOrder = prevOrder + 1
                     changed = True
 
@@ -41,8 +41,8 @@ Public Class restAccounts
                     params.Add(New SqlParameter("@displayOrder", W.DisplayOrder))
                     DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 
-                    If W.nftStorage Then
-                        For Each y In .Accounts.Where(Function(x) x.subAccount AndAlso x.parentAccountID = W.ID)
+                    If W.subAccounts?.Count > 0 Then
+                        For Each y In W.subAccounts
                             y.DisplayOrder = W.DisplayOrder
 
                             params = New List(Of SqlParameter)
@@ -67,7 +67,7 @@ Public Class restAccounts
         Return res
     End Function
 
-    Public Shared Function SaveAccount(Request As HttpRequestMessage, req As SaveAccountInput) As HttpResponseMessage
+    Public Shared Function SaveAccount(Request As HttpRequestMessage, req As SaveAccountInput, checkCurrentBalance As Boolean) As HttpResponseMessage
         Dim errors As New List(Of DataItem)
 
         Dim DT As DataTable
@@ -176,7 +176,7 @@ Public Class restAccounts
                 If req.data.status = eStatus.NewAdded Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
 
-                    If req.data.type = eAccountType.StorageWallet Then
+                    If req.data.type = eAccountType.StorageWallet Then 'AndAlso checkCurrentBalance Then
                         Dim C As CryptoCoin
                         If W.IsBB Then
                             C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.Coins(0).bbCoinCode, "BB")
@@ -637,7 +637,7 @@ Public Class restAccounts
 
             accInput.App = app
 
-            SaveAccount(New HttpRequestMessage, accInput)
+            SaveAccount(New HttpRequestMessage, accInput, balanceAdjustment)
         End If
 
         Return app

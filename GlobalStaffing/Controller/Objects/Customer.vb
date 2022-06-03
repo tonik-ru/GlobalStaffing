@@ -274,7 +274,8 @@ Public Class Customer
                         .bbWallet = rr("bbWallet").ToString,
                         .secretKeyExposed = Common.ConvertDate(rr("secretKeyExposedDate")) > #1/1/2000#,
                         .nftStorage = (Val(rr("lockedType").ToString) = eAppLockType.NftStorage),
-                        .subAccount = (Val(rr("lockedType").ToString) = eAppLockType.SubApp)
+                        .subAccount = (Val(rr("lockedType").ToString) = eAppLockType.SubApp),
+                        .isCreditAccount = Common.ConvertBoolean(rr("isCredit"))
                      }
                     If a.BalanceLastError.StartsWith("Balance out of sync") AndAlso Math.Abs(Val(Split(a.BalanceLastError, "Difference:")(1).Trim)) < 2 Then
                         a.BalanceLastError = ""
