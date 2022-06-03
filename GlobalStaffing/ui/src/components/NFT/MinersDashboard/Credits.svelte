@@ -24,7 +24,7 @@
 		ToggleSwitch,
 		Tabs,
 	} from '../../../services/elements';
-	import { CreditsInterface } from './services';
+	import { CreditsInterface, Credits } from './services';
 	import { menus } from '../../../services/utilities/stores';
 	import PageTitle from '../../PageTitle.svelte';
 	import { delegate } from 'tippy.js';
@@ -35,6 +35,8 @@
 	import { FormatString } from '../../../services/utilities/format';
 
 	let mounted = false;
+	const core = new Credits();
+
 	onMount(async () => {
 		//temp move buttons until router. Use router layout when ready
 		let btns = document.getElementById('w_pt_btns');
@@ -52,12 +54,20 @@
 </div>
 
 <div class="container">
-	{#if mounted}{:else}
+	{#if mounted}
+		<div>Transactions</div>
+	{:else}
 		<ActivityLoader />
 	{/if}
 </div>
 
-{#if $CreditsInterface.ui.issueNewCredit}{/if}
+{#if $CreditsInterface.ui.issueNewCredit}
+	<Modal bind:open={$CreditsInterface.ui.issueNewCredit} contentClass="p0" title="Issue Credit" width={650} kind="crystal">
+		<div class="row g-3">
+			<div class="col-12">asdasdassda</div>
+		</div>
+	</Modal>
+{/if}
 
 <style>
 </style>
