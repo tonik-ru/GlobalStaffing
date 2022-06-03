@@ -1622,6 +1622,19 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function GetCustomersForCredit(Request As HttpRequestMessage, coinCode As String) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@coinCode", coinCode))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetBbCreditCustomers", params.ToArray)
+
+        Dim output As List(Of AccountNFTAssetTag) = DT.Select.Select(Function(x) New AccountNFTAssetTag() With {.id = x("id"), .tag = x("user").ToString, .tag2 = x("customer")}).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 
     '----------------------------
     Private Shared Function GetCN() As SqlConnection
