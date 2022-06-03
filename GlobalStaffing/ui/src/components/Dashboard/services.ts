@@ -258,7 +258,13 @@ export class Accounts {
 			let obj = clone(account);
 			if (obj.nfts && obj.nfts.length > 0) {
 				let _NFTs = get(NFTs);
-				_NFTs = obj.nfts;
+                _NFTs = obj.nfts;
+                
+                // expand nft's assets if only 1 nft exists (for easier beginner UI)
+                if (_NFTs.length == 1) {
+                    _NFTs[0]["expand"] = true;
+                }
+
 				updateStore.store = NFTs;
 				updateStore.value = _NFTs;
 				updateStore.update();

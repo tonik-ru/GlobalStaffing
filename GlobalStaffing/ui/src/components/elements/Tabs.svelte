@@ -103,6 +103,7 @@
 						<a
 							class="bbTab {activeComponent == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}"
 							on:click|preventDefault={() => handleActiveTab(tab)}
+							class:disabled={tab.disabled}
 							href={side && tab.url ? tab.url : 'javascript:void(0)'}>
 							{#if side && tab.icon}
 								<SvgIcon icon={tab.icon} className="svg-20 me-1" />
@@ -209,14 +210,14 @@
 		position: relative;
 	}
 
-	.bbTabs.full:not(.side) .bbTab.active,
-	.bbTabs.full:not(.side) .bbTab:hover,
+	.bbTabs:not(.side) .bbTab.active,
+	.bbTabs:not(.side) .bbTab:hover,
 	.bbTabs.sub .bbTab.active,
 	.bbTabs.sub .bbTab:hover {
 		color: var(--text-color) !important;
 	}
 
-	.bbTabs.full:not(.side) .bbTab:after,
+	.bbTabs:not(.side) .bbTab:after,
 	.bbTabs.sub .bbTab:after,
 	.bbTabs:not(.full):not(.side):after {
 		content: '';
@@ -229,14 +230,14 @@
 		display: block;
 		position: absolute;
 	}
-	.bbTabs.full:not(.side) .bbTab:hover:after,
+	.bbTabs:not(.side) .bbTab:hover:after,
 	.bbTabs.sub .bbTab:hover:after {
 		height: 3px;
 		background: var(--bg-primary);
 		bottom: -1px;
 		z-index: 3;
 	}
-	.bbTabs.full:not(.side) .bbTab.active:after,
+	.bbTabs:not(.side) .bbTab.active:after,
 	.bbTabs.sub .bbTab.active:after {
 		height: 3px;
 		background: var(--bg-primary);

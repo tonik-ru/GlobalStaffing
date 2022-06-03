@@ -42,7 +42,7 @@
 		<input type="checkbox" bind:this={ref} id="switch{randomN}" bind:checked {disabled} on:change={handleChange} />
 		<span><small /></span>
 		{#if label}
-			<span class="{tip ? 'd-flex flex-row gap-1 align-items-center' : ''} ns">
+			<span class="{tip ? 'd-flex flex-row gap-1 align-items-center' : ''} ns lh-1">
 				{label}
 				{#if tip}
 					<Tip title={label} text={tip} />
@@ -96,6 +96,6 @@
 	}
 
 	.bbToggleSwitch.sm {
-		zoom: 0.7;
+		zoom: 0.8;
 	}
 </style>

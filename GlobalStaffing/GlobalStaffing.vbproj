@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -271,7 +274,7 @@
   <ItemGroup>
     <Content Include="Helpdesk.aspx" />
     <Content Include="reports.aspx" />
-    <Content Include="miners.aspx" />
+    <Content Include="wattum.aspx" />
     <Content Include="Login.aspx" />
     <Content Include="UITestWrapped.aspx" />
     <Content Include="invoice.aspx" />
@@ -719,11 +722,11 @@
       <DependentUpon>reports.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="miners.aspx.designer.vb">
-      <DependentUpon>miners.aspx</DependentUpon>
+    <Compile Include="wattum.aspx.designer.vb">
+      <DependentUpon>wattum.aspx</DependentUpon>
     </Compile>
-    <Compile Include="miners.aspx.vb">
-      <DependentUpon>miners.aspx</DependentUpon>
+    <Compile Include="wattum.aspx.vb">
+      <DependentUpon>wattum.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="invoice.aspx.designer.vb">

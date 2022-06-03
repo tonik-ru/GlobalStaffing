@@ -11,5 +11,5 @@ Option Strict On
 Option Explicit On
 
 
-Partial Public Class invoicepage
+Partial Public Class wattum
 End Class

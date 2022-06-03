@@ -894,3 +894,34 @@ export class Miners {
         
     }
 }
+
+
+
+const CreditsMethods = {
+	ui: {
+		issueNewCredit: false
+    },
+    credit: {
+        authentication: {},
+        coinCode: "",
+        amount: 0,
+        reason: "",
+        toCustomerID:0
+    }
+};
+
+
+export const CreditsInterface = writable(clone(CreditsMethods));
+
+export class Credits {
+
+    loadCredits = async () => {
+        const response = await fetch.POSTJSON('saveNFTAsset', { });
+    }
+
+    createCredit = async () => {
+        let _CreditsInterface = get(CreditsInterface);
+        const response = await fetch.POSTJSON('saveNFTAsset', _CreditsInterface);
+    }
+
+}

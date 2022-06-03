@@ -370,10 +370,20 @@
 																			<SvgIcon size={24} icon="check-circle-green" data-tip="Machine is running" />
 																		{:else if $MachinesData[i].workers[assetIndex].active == 2}
 																			<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+																			<Link text="Support" className="fs70" />
 																		{:else if $MachinesData[i].workers[assetIndex].active == 3}
 																			<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+																			<Link text="Support" className="fs70" />
 																		{:else}
 																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
+																			<Button
+																				kind="default round"
+																				className="p-1"
+																				size="xxs"
+																				iconSize={12}
+																				text="Help"
+																				icon="helpdesk"
+																				onClick={() => (modalOpen = true)} />
 																		{/if}
 																	</div>
 																	<!-- <div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
@@ -396,7 +406,7 @@
 											className="w100"
 											iconAlign="right"
 											icon={$NFTs[i].expand ? 'arrow-up' : 'arrow-down'}
-											text={$NFTs[i].expand ? 'Hide Mining Machines' : 'Show Mining Machines'}
+											text={$NFTs[i].expand ? 'Hide Machines' : 'Show Machines'}
 											onClick={() => coreAccounts.expandMachines(i)} />
 									</div>
 								</div>

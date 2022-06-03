@@ -21,6 +21,8 @@
 		ColorSelector,
 		TextArea,
 		Link,
+		ToggleSwitch,
+		Tabs,
 	} from '../../../services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import { menus } from '../../../services/utilities/stores';
@@ -31,8 +33,6 @@
 	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
-	import Tabs from '../../elements/Tabs.svelte';
-	import ToggleSwitch from '../../elements/ToggleSwitch.svelte';
 
 	const core = new Miners();
 	let data = new Data();
@@ -52,8 +52,15 @@
 	$: checkedRowsCount = checkedRows.length;
 
 	onMount(async () => {
+		//temp move buttons until router. Use router layout when ready
+		let btns = document.getElementById('w_pt_btns');
+		let pageTitleSlot = document.getElementById('pt_btnSlot');
+		if (btns && pageTitleSlot) {
+			pageTitleSlot.appendChild(btns);
+		}
+
 		await core.getURL();
-		let assets = await core.loadAssets();
+		await core.loadAssets();
 
 		tippyIntance = delegate('body', {
 			target: '[data-t]',
@@ -185,29 +192,27 @@
 	};
 </script>
 
-<PageTitle title="Mining Workers">
-	<svelte:fragment slot="button">
-		{#if checkedRowsCount > 0}
-			<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
-		{/if}
-		{#if $menus['NFT Assets Edit']}
-			<label id="" for="w_csvFile">
-				<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
-				<input
-					id="w_csvFile"
-					type="file"
-					class="dn-i"
-					on:change={() => core.uploadCSV()}
-					bind:files={$MinersInterface.csv.files}
-					accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
-			</label>
-		{/if}
-	</svelte:fragment>
-</PageTitle>
+<div id="w_pt_btns">
+	{#if checkedRowsCount > 0}
+		<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
+	{/if}
+	{#if $menus['NFT Assets Edit']}
+		<label id="" for="w_csvFile">
+			<span class="btn btn-lg btn-primary btn-glow btn-w2 ">Upload CSV</span>
+			<input
+				id="w_csvFile"
+				type="file"
+				class="dn-i"
+				on:change={() => core.uploadCSV()}
+				bind:files={$MinersInterface.csv.files}
+				accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+		</label>
+	{/if}
+</div>
 
 <div class="container">
 	{#if mounted}
-		<ToggleSwitch label="Tech Mode" size="sm" className="dt ms-auto mb-3 mt--4" bind:checked={$MinersInterface.ui.techMode} />
+		<ToggleSwitch label="Tech Mode" size="sm" className="dt ms-auto mb-4 mt--4" bind:checked={$MinersInterface.ui.techMode} />
 
 		<div class="d-flex gap-1 mb-2">
 			<Search
