@@ -116,6 +116,7 @@ Public Class StorageWalletBalanceHandler
                 Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
                 If DT.Rows(0).Item("changed") = 1 Then
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(w.CustomerID, w.Address, coin.CoinCode)
+                    balances.Remove(w.ID)
                 End If
             Catch ex As Exception
                 errText = ex.ToString()

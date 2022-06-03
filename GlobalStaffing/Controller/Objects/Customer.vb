@@ -238,7 +238,8 @@ Public Class Customer
                                 .bbCoinCode = GlobalStaffing.Common.ConvertString(rr("bbCoinCode")),
                                 .bbContractAddress = GlobalStaffing.Common.ConvertString(rr("bbContractAddress")),
                                 .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb"),
-                                .Network = rr("network").ToString}))
+                                .Network = rr("network").ToString,
+                                .isCredit = GlobalStaffing.Common.ConvertBoolean(rr("isCredit"))}))
                 Next
             End If
 
@@ -351,6 +352,7 @@ Public Class Customer
             Dim subjects = g.ToArray.OrderBy(Function(x) x.ID).ToList
             Dim source = subjects.First
             Dim newGroupAccount = source.Clone(True)
+            newGroupAccount.ID = 0
             newGroupAccount.Coins.Clear()
             newGroupAccount.subAccounts = New List(Of Account)
             newGroupAccount.multiCoin = True
@@ -405,7 +407,7 @@ Public Class Customer
 
     Public ReadOnly Property PublicCoins As List(Of CryptoCoin)
         Get
-            Return AllCoins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) x.Value).ToList
+            Return AllCoins.Where(Function(x) x.Value.isBBNetwork = False OrElse x.Value.isCredit).Select(Function(x) x.Value).ToList
         End Get
     End Property
     Public ReadOnly Property bbCoin(coinCode As String) As CryptoCoin

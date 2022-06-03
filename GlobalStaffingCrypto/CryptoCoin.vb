@@ -19,6 +19,7 @@ Public Class CryptoCoin
     Public Property bbContractAddress As String
     Public Property isBBNetwork As Boolean
     Public Property Network As String
+    Public Property isCredit As Boolean
 
     Public Overrides Function ToString() As String
         Return CoinCode & " (" & Network & " blockchain)"

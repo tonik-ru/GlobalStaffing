@@ -2,6 +2,7 @@
     Public Property coinCode As String
     Public Property decimals As Integer
     Public Property network As String
+    Public Property isCredit As Boolean
 
     Public Sub New()
     End Sub
@@ -10,5 +11,6 @@
         CoinCode = C.CoinCode
         decimals = Math.Max(8, C.Decimals)
         network = C.Network
+        isCredit = C.isCredit
     End Sub
 End Class
