@@ -1585,10 +1585,16 @@ Public Class restTransactions
     End Function
 
     Public Shared Function CreateCredit(Request As HttpRequestMessage, req As CreateCreditInput) As HttpResponseMessage
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim output As New CreateCreditResult With {.errors = New List(Of DataItem)}
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        If req.amount <= 0 Then
+            output.errors.Add(New DataItem With {.ID = "amount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
+        End If
+        If req.reason = "" Then
+            output.errors.Add(New DataItem With {.ID = "reason", .Value = "Reason is required"})
+        End If
 
         If output.errors.Count = 0 Then
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "credit", 0, "Authentication Needed")
@@ -1596,7 +1602,19 @@ Public Class restTransactions
         End If
 
         If output.errors.Count = 0 AndAlso output.authentication.success Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@reason", req.reason))
+            params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+            params.Add(New SqlParameter("@coinCode", req.coinCode))
+            params.Add(New SqlParameter("@amount", req.amount))
+            If req.toCustomerID > 0 Then params.Add(New SqlParameter("@toCustomerId", req.toCustomerID))
 
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveBbCredit", params.ToArray)
+            output.id = DT.Rows(0).Item("id") 'refresh if new record
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
@@ -1872,6 +1890,20 @@ Public Class restTransactions
     End Function
 
     Private Shared Function GetTransactionCredits(Request As HttpRequestMessage, req As GetTransactionsInput, account As Account) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As List(Of TransactionViewCredit)
 
+        Dim params As New List(Of SqlParameter)
+
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+
+        Dim DT = DB.ExecuteDT(CN, "spGetBbCredit", params.ToArray)
+
+        output = DT.Select.Select(Function(x) New TransactionViewCredit(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
     End Function
 End Class

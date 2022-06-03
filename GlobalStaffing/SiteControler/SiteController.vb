@@ -829,6 +829,13 @@ Public Class SiteController
         Return restTransactions.ConvertAmount(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function createCredit(<FromBody> req As CreateCreditInput) As HttpResponseMessage
+        Return restTransactions.CreateCredit(Request, req)
+    End Function
+
+
 #End Region
 
 #Region "Transfer"

@@ -481,6 +481,7 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
+    <Compile Include="Controller\Objects\Dto\TransactionViewCredit.vb" />
     <Compile Include="Core\CacheManager\JsonCacheSerializer.vb" />
     <Compile Include="Controller\Biz\Services\Nft\NftTokenService.vb" />
     <Compile Include="Controller\Objects\AccountCoin.vb" />
