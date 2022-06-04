@@ -328,17 +328,19 @@ Public Class ReservePoolMgr
     'if we minted 200 USDT, we may have 100 USDT in TRX and 150 USDT in ETH (250 total)
     'and if we need 50 USDT in TRX, we should return eReserveAvailability.AvailableInSingleWallet
     'but now this is wrong. should fix this
-    Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, Optional app As CustomerApp = Nothing) As Task(Of eReserveAvailability)
+    Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, Optional customer As Customer = Nothing) As Task(Of eReserveAvailability)
         'use ReservePoolAsyncImp instead of ReservePoolAsync because we do not care about pool lock
-        Dim network = GetReserveProviderNetwork(coin, app)
+        Dim network = coin.Network
         Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, network).ConfigureAwait(False)
         Dim mintedAmount = Await GetBBMintedAmountRest(coin.CoinCode)
         Dim mintedAmountCoin = Math.Max(0D, mintedAmount.BalanceRest)
-        Dim poolWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower())
-        Dim availableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmountCoin
-        If availableAmount < amountCoin Then
+        Dim thisNetWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower())
+        Dim allCoinWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower())
+        Dim totalCoinAmount = allCoinWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum()
+        Dim thisNetAmount = thisNetWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum()
+        If totalCoinAmount - mintedAmountCoin < amountCoin OrElse thisNetAmount < amountCoin Then
             Return eReserveAvailability.NotAvailable
-        ElseIf poolWallets.Any(Function(x) x.Balance >= amountCoin) Then
+        ElseIf thisNetWallets.Any(Function(x) x.Balance >= amountCoin) Then
             Return eReserveAvailability.AvailableInSingleWallet
         Else
             Return eReserveAvailability.AvailableWithConsolidation
