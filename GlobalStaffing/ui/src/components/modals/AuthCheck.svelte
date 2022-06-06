@@ -6,7 +6,7 @@
 
 	export let data;
 	export let open = false;
-	export let width = 400;
+	export let width = 430;
 
 	let authentication: any = {};
 	let message = 'Please enter ';
@@ -45,7 +45,7 @@
 		widget
 		icon="/app/2fa-icon.svg"
 		iconSize={45}
-		title="Authentication Needed"
+		title="Authentication Required"
 		{width}
 		componentClass="text-center"
 		keepOpen={false}

@@ -81,6 +81,7 @@ const PaymentsMethods = {
         fromAccounts: [],
         toAccounts: [],
         availableAssets: [],
+        recipients: [],
         modal: {
             open    : false,
             title   : "",
@@ -125,6 +126,7 @@ export class Payments {
             _PaymentsInterface.ui.wizardTitle = "Transfer";
         } else if (type == 1) {
             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
+            await this.getRecipeints();
         }
 
         // UPDATE STORES
@@ -259,8 +261,6 @@ export class Payments {
         return success;
     }
 
-    
-
     resetWizard = async () => {
         updateStore.store = PaymentsInterface;
         updateStore.value = clone(PaymentsMethods)
@@ -391,5 +391,9 @@ export class Payments {
             { object: "transactionInput", key: "coinCurrency", value: _PaymentsInterface.transactionInput.coinCurrency }
         ];
         multiUpdateStore.update();
+    }
+
+    getRecipeints = async (phrase?) => {
+        const response = await fetch.POSTJSON("recipientsGet",  {} );
     }
 }

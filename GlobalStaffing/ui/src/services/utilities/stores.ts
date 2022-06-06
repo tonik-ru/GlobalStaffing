@@ -73,7 +73,18 @@ export const publicTokens = derived(sessionSettings, ($sessionSettings) => {
 	}
 	let publicTokens = $sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0 ? $sessionSettings.publicTokens : undefined;
 	if (publicTokens) {
-		publicTokens = publicTokens.filter((item) => item.network != 'TRX');
+		publicTokens = publicTokens.filter((item) => item.network != 'TRX' && !item.isCredit);
+		return publicTokens;
+	}
+});
+
+export const allTokens = derived(sessionSettings, ($sessionSettings) => {
+	if ($sessionSettings == undefined) {
+		return undefined;
+	}
+	let publicTokens = $sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0 ? $sessionSettings.publicTokens : undefined;
+	if (publicTokens) {
+		publicTokens = publicTokens.filter((item) => item.network);
 		return publicTokens;
 	}
 });

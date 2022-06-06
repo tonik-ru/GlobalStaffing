@@ -33,6 +33,7 @@
 	import Data from '../../../services/utilities/data';
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
+	import AuthCheck from '../../modals/AuthCheck.svelte';
 
 	let mounted = false;
 	const core = new Credits();
@@ -45,12 +46,14 @@
 			pageTitleSlot.appendChild(btns);
 		}
 
+		await core.loadCredits();
+
 		mounted = true;
 	});
 </script>
 
 <div id="w_pt_btns">
-	<Button text="Issue Credit" size="lg" className="btn-glow btn-w2" onClick={() => ($CreditsInterface.ui.issueNewCredit = true)} />
+	<Button text="Issue Credit" size="lg" className="btn-glow btn-w2" onClick={() => core.issueNewCredit()} />
 </div>
 
 <div class="container">
@@ -62,11 +65,51 @@
 </div>
 
 {#if $CreditsInterface.ui.issueNewCredit}
-	<Modal bind:open={$CreditsInterface.ui.issueNewCredit} contentClass="p0" title="Issue Credit" width={650} kind="crystal">
+	<Modal bind:open={$CreditsInterface.ui.issueNewCredit} actionText="Issue Credit" title="Issue Credit" validate width={450} kind="crystal" on:submit={() => core.createCredit(false)}>
 		<div class="row g-3">
-			<div class="col-12">asdasdassda</div>
+			<div class="col-12">
+				<Dropdown
+					placeholder="Select a customer"
+					label="Customer"
+					required
+					items={$CreditsInterface.ui.listOfCustomers}
+					itemsConstructor="text:tag,value:id"
+					search
+					bind:selectedValue={$CreditsInterface.credit.toCustomerID} />
+			</div>
+			<div class="col-12">
+				<Input label="Reason" placeholder="Reason..." required type="text" size="xl" bind:value={$CreditsInterface.credit.reason} />
+			</div>
+			<div class="col-12">
+				<Label text="Amount" />
+				<div class="d-flex">
+					<Input
+						className="flex-1"
+						componentClass="bbr0 btr0 br-0 nofocus"
+						placeholder="Amount..."
+						type="text"
+						inputmode="decimal"
+						size="xl"
+						required="silent"
+						format="currency"
+						bind:value={$CreditsInterface.credit.amountMasked}
+						bind:valueUnmasked={$CreditsInterface.credit.amount} />
+
+					<Dropdown coins className="wfc" elementClass="btl0 bbl0 bl-0" size="xl" items={$CreditsInterface.ui.listOfCoins} itemsConstructor="text:coinCode,value:coinCode" />
+				</div>
+			</div>
+			<div class="col-12">
+				{#if $CreditsInterface.credit.coinCode}
+					<span class="w100 db text-center t-6 fs90">Credit will be issued in {$CreditsInterface.credit.coinCode}!</span>
+					<span class="AlignCenter mt-2"><SvgIcon coinCode={$CreditsInterface.credit.coinCode} coinAmount={$CreditsInterface.credit.amount} /></span>
+				{/if}
+			</div>
 		</div>
 	</Modal>
+{/if}
+
+{#if $CreditsInterface.ui.openAuth}
+	<AuthCheck bind:open={$CreditsInterface.ui.openAuth} bind:data={$CreditsInterface.credit.authentication} on:submit={() => core.createCredit(true)} />
 {/if}
 
 <style>

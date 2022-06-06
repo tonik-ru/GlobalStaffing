@@ -1,7 +1,7 @@
 import { writable, get, derived } from 'svelte/store';
 import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accountInformation } from '../../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountInformation, allTokens } from '../../../services/utilities/stores';
 import { removeItemFromArray, URLParams, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../../services/utilities/general';
 import Papa from 'papaparse'
 
@@ -899,14 +899,23 @@ export class Miners {
 
 const CreditsMethods = {
 	ui: {
-		issueNewCredit: false
+        issueNewCredit: false,
+        listOfCustomers: [],
+        listOfCoins : [],
+        openAuth: false
     },
     credit: {
         authentication: {},
         coinCode: "",
+        amountMasked: 0,
         amount: 0,
         reason: "",
         toCustomerID:0
+    },
+    transactions: {
+        accountID: 0,
+        fromDate: undefined,
+        toDate: undefined
     }
 };
 
@@ -916,12 +925,74 @@ export const CreditsInterface = writable(clone(CreditsMethods));
 export class Credits {
 
     loadCredits = async () => {
-        const response = await fetch.POSTJSON('saveNFTAsset', { });
+        let _CreditsInterface = get(CreditsInterface);
+        const response = await fetch.POSTJSON('GetTransactions', _CreditsInterface.transactions);
     }
 
-    createCredit = async () => {
+    issueNewCredit = async () => {
         let _CreditsInterface = get(CreditsInterface);
-        const response = await fetch.POSTJSON('saveNFTAsset', _CreditsInterface);
+        let _allTokens = get(allTokens);
+        let creditCoin = _allTokens.filter(i => i.isCredit);
+        if (creditCoin.length) creditCoin.map(i => i.coinCode);
+        const customers = await this.getCustomers(creditCoin);
+
+        _CreditsInterface.ui.listOfCoins = creditCoin;
+        _CreditsInterface.ui.listOfCustomers = customers;
+        _CreditsInterface.ui.issueNewCredit = true;
+        multiUpdateStore.store = CreditsInterface;
+        multiUpdateStore.set = [
+            { object: "ui", value: _CreditsInterface.ui }
+        ];
+        multiUpdateStore.update();
+    }
+
+    createCredit = async (authed) => {
+        let _CreditsInterface = get(CreditsInterface);
+        if (!authed) {
+            _CreditsInterface.credit.authentication = {};
+        }
+        const response = await fetch.POSTJSON('createCredit', _CreditsInterface.credit);
+        if (response.ok) {
+            let res = await response.json();
+            let success = false;
+            
+            if (res && res.authentication && res.authentication.success) {
+                success = true;
+            } else {
+                success = false;
+            }
+
+            if (authed && success) {
+                modal.modalType = 'Success';
+                modal.modalOpen = true;
+                modal.modalTitle = 'Credit Issued';
+                modal.modalText = `Credit of ${_CreditsInterface.credit.amount} was issued in ${_CreditsInterface.credit.coinCode} to customer ID: ${_CreditsInterface.credit.toCustomerID}.`;
+                modal.modalOnClose = () => {
+                    multiUpdateStore.store = CreditsInterface;
+                    multiUpdateStore.set = [
+                        { object: "ui.issueNewCredit", value: false }
+                    ];
+                    multiUpdateStore.update();
+                }
+                modal.create();
+            } else if (!success) {
+                multiUpdateStore.store = CreditsInterface;
+                multiUpdateStore.set = [
+                    { object: "credit.authentication", value: res.authentication },
+                    { object: "ui.openAuth", value: true }
+                ];
+                multiUpdateStore.update();
+            }
+        }
+    }
+
+    getCustomers = async (coinCode: string) => {
+        if (!coinCode) return;
+        const response = await fetch.POSTJSON('getCustomersForCredit', coinCode);
+        if (response.ok) {
+            let res = await response.json();
+            return res;
+        }
     }
 
 }

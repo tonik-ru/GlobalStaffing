@@ -7,6 +7,7 @@
 	import { fly } from 'svelte/transition';
 
 	import Transfer from './Transfer.svelte';
+	import Pay from './Pay.svelte';
 	import { device } from '../../services/utilities/general';
 
 	export let open = false;
@@ -96,6 +97,8 @@
 
 	{#if $PaymentsInterface.ui.wizardType == 0}
 		<Transfer {PaymentsInterface} {payments} />
+	{:else if $PaymentsInterface.ui.wizardType == 1}
+		<Pay {PaymentsInterface} {payments} />
 	{/if}
 </svelte:component>
 

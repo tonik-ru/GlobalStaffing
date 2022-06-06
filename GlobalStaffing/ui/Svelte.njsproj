@@ -47,6 +47,8 @@
     <Content Include="package-lock.json" />
     <Content Include="package.json" />
     <Content Include="public\content\icons\asana.svg" />
+    <Content Include="public\content\icons\crypto\bbwcp.svg" />
+    <Content Include="public\content\icons\crypto\bbwcr.svg" />
     <Content Include="public\content\icons\edit-full.svg" />
     <Content Include="public\content\icons\log.svg" />
     <Content Include="public\content\icons\menu-dots-straight.svg" />

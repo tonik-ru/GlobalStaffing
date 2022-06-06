@@ -17,7 +17,7 @@
 			preselect
 			tabs={[
 				{ title: 'Workers', name: 'Workers' },
-				{ title: 'Credits', name: 'Credits', disabled: true },
+				{ title: 'Credits', name: 'Credits' },
 			]} />
 	</svelte:fragment>
 </PageTitle>
