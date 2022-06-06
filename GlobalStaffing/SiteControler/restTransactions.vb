@@ -1604,8 +1604,8 @@ Public Class restTransactions
             output.authentication = auth
         End If
 
-        Create mint WALLET for wattum
-        Create credit wALLET for client
+        'Create mint WALLET for wattum
+        'Create credit wALLET for client
 
         If output.errors.Count = 0 AndAlso output.authentication.success Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
