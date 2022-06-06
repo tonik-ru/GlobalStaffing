@@ -40,6 +40,7 @@ Public Class GasStationCollectionHandler
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", DBNull.Value))
+                params.Add(New SqlParameter("@network", "ETH"))
                 Dim bbW = Await WalletPoolMgr.bbWallet(R("walletAddress").ToString, R("coinCode").ToString).ConfigureAwait(False)
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@fromWalletBB", bbW.BBaddress))

@@ -11,8 +11,15 @@ Public Class CreditHandler
         Try
             Dim DS As DataSet
 
-            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetBbCredit", {New SqlParameter("@confirmStatus", eTransactionStatus.SentToDestination)}).ConfigureAwait(False)
+            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetBbCredit", {New SqlParameter("@confirmStatus", eTransactionStatus.bbBurn)}).ConfigureAwait(False)
+            If DS.Tables(0).Rows.Count > 0 Then
+                For Each R As DataRow In DS.Tables(0).Select("", "id")
+                    Dim T As New TransactionCredit(R)
+                    Await ProcessStep9(T).ConfigureAwait(False)
+                Next
+            End If
 
+            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetBbCredit", {New SqlParameter("@confirmStatus", eTransactionStatus.SentToDestination)}).ConfigureAwait(False)
             If DS.Tables(0).Rows.Count > 0 Then
                 For Each R As DataRow In DS.Tables(0).Select("", "id")
                     Dim T As New TransactionCredit(R)
@@ -73,7 +80,6 @@ Public Class CreditHandler
         pList.Add(New SqlParameter("@id", T.id))
         pList.Add(New SqlParameter("@customerID", T.customerID))
         pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
-        pList.Add(New SqlParameter("@confirmDate", Now))
         pList.Add(New SqlParameter("@bbCoinBookID", T.bbCoinBookID))
 
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBbCredit", pList.ToArray).ConfigureAwait(False)
@@ -137,7 +143,6 @@ Public Class CreditHandler
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.customerID))
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.SentToDestination))
-                pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@toTransactionID", transactionID))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBbCredit", pList.ToArray).ConfigureAwait(False)
             Else
@@ -145,7 +150,6 @@ Public Class CreditHandler
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.customerID))
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
-                pList.Add(New SqlParameter("@confirmDate", Now))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBbCredit", pList.ToArray).ConfigureAwait(False)
             End If
 
@@ -155,15 +159,12 @@ Public Class CreditHandler
     End Function
 
     Private Async Function ProcessStep8(T As TransactionCredit) As Task(Of Boolean)
-
-
         If T.toConfirmStatus = eTransactionStatus.Complete Then
             Dim pList As New List(Of SqlParameter)
 
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", T.customerID))
             pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-            pList.Add(New SqlParameter("@confirmDate", Now))
 
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBbCredit", pList.ToArray).ConfigureAwait(False)
         ElseIf T.toConfirmStatus = eTransactionStatus.Cancelled Then
@@ -200,7 +201,6 @@ Public Class CreditHandler
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.customerID))
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.bbBurn))
-                pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@bbCoinBookRefundId", T.bbCoinBookRefundId))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBbCredit", pList.ToArray).ConfigureAwait(False)
             Else
@@ -208,7 +208,6 @@ Public Class CreditHandler
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.customerID))
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
-                pList.Add(New SqlParameter("@confirmDate", Now))
 
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBbCredit", pList.ToArray).ConfigureAwait(False)
             End If
@@ -217,6 +216,36 @@ Public Class CreditHandler
         Return True
     End Function
 
+    Private Async Function ProcessStep9(T As TransactionCredit) As Task(Of Boolean)
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@ID", T.bbCoinBookRefundId))
+        Dim dtBook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
+        If dtBook.Rows.Count > 0 Then
+            Dim task = CInt(dtBook.Rows(0)("taskID"))
+            Dim result = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(task).ConfigureAwait(False)
+            If result.IsFinished AndAlso result.IsSuccessful Then
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", dtBook.Rows(0)("id")))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                pList.Add(New SqlParameter("@opTxId", result.TxId))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+            ElseIf result.IsFinished AndAlso Not result.IsSuccessful Then
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", dtBook.Rows(0)("id")))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+            End If
+            If result.IsFinished Then
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", T.id))
+                pList.Add(New SqlParameter("@customerID", T.customerID))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBbCredit", pList.ToArray).ConfigureAwait(False)
+            End If
+        End If
+        Return True
+    End Function
 
     Private Async Function GetProfileAsync(CustomerID As Integer, Name As String, coinCode As String, network As String, destinationWallet As String, incomingWallet As String) As Task(Of DestinationProfile)
         Dim DT As DataTable = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)).Tables(0)
