@@ -11,8 +11,8 @@
 	export let extraLoadOffset = 300; // extra pixels for lazyload trigger
 
 	export let className = '';
-	export let topElementClass;
-	export let bottomElementClass;
+	export let topElementClass = '';
+	export let bottomElementClass = '';
 
 	// export let wrapTag = true;
 	export let itemClass = '';

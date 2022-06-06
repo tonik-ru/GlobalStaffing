@@ -3,6 +3,7 @@ import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accountsIncludingSub } from '../../../services/utilities/stores';
 import { removeItemFromArray, URLParams, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../../services/utilities/general';
+import { getAccounts } from '../../Dashboard/services';
 import Papa from 'papaparse'
 
 import { ModalCreate } from '../../modals/modalHandler';
@@ -10,6 +11,7 @@ import { ModalCreate } from '../../modals/modalHandler';
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
 const modal = new ModalCreate;
+const _accounts = await getAccounts();
 
 const MinersMethods = {
 	ui: {
@@ -915,7 +917,8 @@ const CreditsMethods = {
         issueNewCredit: false,
         listOfCustomers: [],
         listOfCoins : [],
-        openAuth: false
+        openAuth: false,
+        transactionGrid: []
     },
     credit: {
         authentication: {},
@@ -942,9 +945,17 @@ export class Credits {
     loadCredits = async () => {
         let _CreditsInterface = get(CreditsInterface);
         let _accountsIncludingSub = get(accountsIncludingSub);
-        let creditCoins = _accountsIncludingSub.filter(i => i.isCredit);
+        let creditCoins = _accountsIncludingSub.filter(i => i.name === "Credits");
+        let accountID = creditCoins.length ? creditCoins[0].id : 0;
         if (creditCoins.length) {
-            const response = await fetch.POSTJSON('GetTransactions', _CreditsInterface.transactions);
+            const response = await fetch.POSTJSON('GetTransactions', { ..._CreditsInterface.transactions, accountID });
+            if (response.ok) {
+                let res = await response.json();
+                updateStore.store = CreditsInterface;
+                updateStore.object = "ui.transactionGrid";
+                updateStore.value = res;
+                updateStore.update();
+            }
         }
     }
 
@@ -996,6 +1007,7 @@ export class Credits {
                     multiUpdateStore.update();
                 }
                 modal.create();
+                await this.loadCredits();
             } else if (!success) {
                 multiUpdateStore.store = CreditsInterface;
                 multiUpdateStore.set = [

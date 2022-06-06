@@ -34,6 +34,7 @@
 	import { ActivityLoader } from '../../../services/loaders';
 	import { FormatString } from '../../../services/utilities/format';
 	import AuthCheck from '../../modals/AuthCheck.svelte';
+	import { transactionStatuses } from '../../Transactions/services';
 
 	let mounted = false;
 	const core = new Credits();
@@ -58,7 +59,31 @@
 
 <div class="container">
 	{#if mounted}
-		<div>Transactions</div>
+		<h6 class="mb-3">Issued Credits</h6>
+		{#if $CreditsInterface.ui.transactionGrid.length}
+			<DataGrid dynamicHeaders={[{ text: 'ID', class: 'w2' }, { text: 'Created' }, { text: 'Customer' }, { text: 'Reason' }, { text: 'Status' }]} search>
+				<VirtualList items={$CreditsInterface.ui.transactionGrid} itemClass="ffff" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" extraLoadOffset={700} let:item let:index>
+					<div class="ffff g-r c-p">
+						<div class="g-c">
+							{item.id}
+						</div>
+						<div class="g-c">
+							<span class="db lh-1">{FormatString.Date(item.createDate)}</span>
+							<span class="db fs80 lh-1">{item.createBy}</span>
+						</div>
+						<div class="g-c">
+							{item.toCustomerName}
+						</div>
+						<div class="g-c">
+							{item.reason}
+						</div>
+						<div class="g-c">
+							{transactionStatuses[item.status]}
+						</div>
+					</div>
+				</VirtualList>
+			</DataGrid>
+		{/if}
 	{:else}
 		<ActivityLoader />
 	{/if}

@@ -16,13 +16,16 @@
 
 	const core = new Transactions();
 
+	let isMounted = false;
 	onMount(async () => {
-		if (!isProduction) {
+		if (!isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167) {
 			fullPageLoader();
 			await getAccounts();
 			await core.getUserProfiles();
 			core.initData();
 			fullPageLoader(false);
+
+			isMounted = true;
 		}
 	});
 
@@ -50,65 +53,10 @@
 		'5': 'Wallet / Withdraw',
 	};
 
-	const eTransactionStatus = {
-		AdminConfirmation: -1,
-		Unknown: 0,
-		Pending: 1,
-		Complete: 2,
-		Cancelled: 3,
-		Processing: 4,
-		ProcessingInt: 5,
-		Step6: 6,
-		Step7: 7,
-		SentToDestination: 8,
-		bbBurn: 9,
-	};
-
-	const transactionStatuses = {
-		'-1': 'waiting admin confirmation',
-		'0': 'unknown',
-		'1': 'Pending',
-		'2': 'Complete',
-		'3': 'Cancelled',
-		'4': 'Processing',
-		'5': 'Processing Int',
-		'6': 'Preparing Reserve',
-		'7': 'Processing',
-		'8': 'Almost Complete',
-		'9': 'Cleanup',
-	};
-
-	const exchangeTaskState = {
-		New: 0,
-		NewV2: 1,
-		NewDirect: 2,
-		PreparingIntermediate: 5,
-		PreparingDone: 7,
-		ReadyForWalletTransfer: 10,
-		PrepareReserve: 12,
-		TransferingBB: 13,
-		TransferingReserve: 14,
-		BurnBB: 15,
-		MoneySentFromWallet: 20,
-		MoneySentFromWalletNetConfirmed: 25,
-		MoneyArrivedToExchange: 30,
-		ExchangeDone: 40,
-		ReadyForWithdrawal: 45,
-		WitdrawnFromExchange: 50,
-		AwaitingConsolidation: 55,
-		AwaitingMoneyAtBankWithdrawalExchange: 57,
-		MoneyArrivedToBankWithdrawalExchange: 60,
-		ExchangeDoneOnBankWithdrawalExchange: 65,
-		WithdrawalToBankCreated: 70,
-		Complete: 90,
-		FinalSendingFromImmediate: 95,
-		Cancelled: 100,
-	};
-
 	const publicTransactionTypeIDs = [5, 6, 7, 9];
 </script>
 
-{#if !isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167}
+{#if isMounted}
 	<span class="fs70">Testing component. Only selected users can see this component!</span>
 	<div class="w100">
 		<div class="page_top_wTabs">

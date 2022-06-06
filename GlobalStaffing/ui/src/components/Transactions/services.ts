@@ -51,6 +51,61 @@ const TransactionsMethods = {
 }
 export const TransactionsInterface = writable(clone(TransactionsMethods));
 
+export const eTransactionStatus = {
+    AdminConfirmation: -1,
+    Unknown: 0,
+    Pending: 1,
+    Complete: 2,
+    Cancelled: 3,
+    Processing: 4,
+    ProcessingInt: 5,
+    Step6: 6,
+    Step7: 7,
+    SentToDestination: 8,
+    bbBurn: 9,
+};
+
+export const transactionStatuses = {
+    '-1': 'Waiting Admin Confirmation',
+    '0': 'Unknown',
+    '1': 'Pending',
+    '2': 'Complete',
+    '3': 'Cancelled',
+    '4': 'Processing',
+    '5': 'Processing Int',
+    '6': 'Preparing Reserve',
+    '7': 'Processing',
+    '8': 'Almost Complete',
+    '9': 'Cleanup',
+};
+
+export const exchangeTaskState = {
+    New: 0,
+    NewV2: 1,
+    NewDirect: 2,
+    PreparingIntermediate: 5,
+    PreparingDone: 7,
+    ReadyForWalletTransfer: 10,
+    PrepareReserve: 12,
+    TransferingBB: 13,
+    TransferingReserve: 14,
+    BurnBB: 15,
+    MoneySentFromWallet: 20,
+    MoneySentFromWalletNetConfirmed: 25,
+    MoneyArrivedToExchange: 30,
+    ExchangeDone: 40,
+    ReadyForWithdrawal: 45,
+    WitdrawnFromExchange: 50,
+    AwaitingConsolidation: 55,
+    AwaitingMoneyAtBankWithdrawalExchange: 57,
+    MoneyArrivedToBankWithdrawalExchange: 60,
+    ExchangeDoneOnBankWithdrawalExchange: 65,
+    WithdrawalToBankCreated: 70,
+    Complete: 90,
+    FinalSendingFromImmediate: 95,
+    Cancelled: 100,
+};
+
 const formatDate = date => {
     return date.getMonth() + 1 + '/' + date.getDate() + '/' + date.getFullYear();
 }
