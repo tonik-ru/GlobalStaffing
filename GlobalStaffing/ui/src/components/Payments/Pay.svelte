@@ -12,6 +12,7 @@
 <div id="wiz_transfer" class="row g-3">
 	{#if !$PaymentsInterface.ui.transactionSuccess}
 		{#if $PaymentsInterface.ui.wizardStep == 1}
+			IN DEVELOPMENT
 			<div class="col-12">
 				<Input label="Who are you paying?" size="xl" autoComplete={$PaymentsInterface.objects.recipients || []} acConstructor="text:name" />
 			</div>

@@ -472,7 +472,6 @@
 				}
 			}
 		}
-		debugger;
 	};
 </script>
 
@@ -519,7 +518,7 @@
 	{/if}
 
 	{#if autoComplete.length > 0 && acResults.length > 0}
-		<div bind:this={acRef} class="bbInput_ac gs_cmw">
+		<div bind:this={acRef} class="bbInput_ac gs_cmw minW100">
 			{#each acResults as acItem}
 				<span class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)}>
 					{#if acConstructor}
