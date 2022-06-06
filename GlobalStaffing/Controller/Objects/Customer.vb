@@ -295,13 +295,17 @@ Public Class Customer
                                                                                                             .coinCode = x.Value.CoinCode.ToUpper,
                                                                                                             .network = x.Value.Network.ToUpper,
                                                                                                             .bbCoinCode = x.Value.bbCoinCode.ToUpper,
-                                                                                                            .isCredit = x.Value.isCredit}).ToList
+                                                                                                            .isCredit = x.Value.isCredit,
+                                                                                                            .displayName = x.Value.displayName,
+                                                                                                            .coinCodeDisplayName = x.Value.coinCodeDisplayName}).ToList
                     Else
                         a.Coins = AllCoins.Select(Function(x) New AccountCoin() With {
                                                                                                             .coinCode = x.Value.CoinCode.ToUpper,
                                                                                                             .network = x.Value.Network.ToUpper,
                                                                                                             .bbCoinCode = x.Value.bbCoinCode.ToUpper,
-                                                                                                            .isCredit = x.Value.isCredit}).ToList
+                                                                                                            .isCredit = x.Value.isCredit,
+                                                                                                            .displayName = x.Value.displayName,
+                                                                                                            .coinCodeDisplayName = x.Value.coinCodeDisplayName}).ToList
                     End If
 
                     Me.Accounts.Add(a)

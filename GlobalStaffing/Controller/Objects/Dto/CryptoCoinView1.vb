@@ -16,13 +16,7 @@
         network = C.Network
         isCredit = C.isCredit
 
-        Select Case coinCode.ToUpper
-            Case "BBWCR"
-                displayName = "Credit"
-                coinCodeDisplay = "WCR"
-            Case "BBWCP"
-                displayName = "Coupon"
-                coinCodeDisplay = "WCP"
-        End Select
+        displayName = C.displayName
+        coinCodeDisplay = C.coinCodeDisplayName
     End Sub
 End Class

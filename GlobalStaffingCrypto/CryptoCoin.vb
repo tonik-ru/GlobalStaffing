@@ -12,7 +12,7 @@ Public Class CryptoCoin
     Public Const NetworkStellar As String = "XLM"
     Public Const NetworkWyre As String = "WYRE"
 
-    Public Property CoinCode As String
+    Private _CoinCode As String
     Public Property ContractAddress As String
     Public Property Decimals As Integer
     Public Property bbCoinCode As String
@@ -20,7 +20,26 @@ Public Class CryptoCoin
     Public Property isBBNetwork As Boolean
     Public Property Network As String
     Public Property isCredit As Boolean
+    Public Property coinCodeDisplayName As String
+    Public Property displayName As String
 
+    Public Property CoinCode As String
+        Get
+            Return _CoinCode
+        End Get
+        Set(value As String)
+            _CoinCode = value
+
+            Select Case CoinCode.ToUpper
+                Case "BBWCR"
+                    displayName = "Credit"
+                    coinCodeDisplayName = "WCR"
+                Case "BBWCP"
+                    displayName = "Coupon"
+                    coinCodeDisplayName = "WCP"
+            End Select
+        End Set
+    End Property
     Public Overrides Function ToString() As String
         Return CoinCode & " (" & Network & " blockchain)"
     End Function

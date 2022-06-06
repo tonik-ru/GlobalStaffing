@@ -1,6 +1,7 @@
 ﻿Public Class GetTransactionsInput
     Public Property recentOnly As Boolean
     Public Property scheduleOnly As Boolean
+    Public Property credits As Boolean
     Public Property qboSyncStatus As InvoiceBase.eApproveStatus
 
     Public Property walletAddress As String

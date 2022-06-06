@@ -271,6 +271,9 @@ Public Class Account
         Public Property investedFiat As Decimal
         Public Property investedEarnedFiat As Decimal
         Public Property investedUnpaidFiat As Decimal
+
+        Public Property displayName As String
+        Public Property coinCodeDisplay As String
     End Class
     Public Class AccountView1
         Public Property id As Integer
@@ -292,7 +295,11 @@ Public Class Account
             address = Source.Address
             coins = Source.Coins.
                         Where(Function(x) x.coinCode.ToLower.StartsWith("bb") = False OrElse x.isCredit).
-                        Select(Function(x) New AccountCoinView With {.bbCoinCode = x.bbCoinCode, .coinCode = x.coinCode, .network = x.network}).ToList
+                        Select(Function(x) New AccountCoinView With {.bbCoinCode = x.bbCoinCode,
+                                                                    .coinCode = x.coinCode,
+                                                                    .network = x.network,
+                                                                    .displayName = x.displayName,
+                                                                    .coinCodeDisplay = x.coinCodeDisplayName}).ToList
             type = Source.Type
             nftStore = Source.nftStorage
             subAccount = Source.subAccount

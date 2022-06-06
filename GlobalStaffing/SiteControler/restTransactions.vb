@@ -460,6 +460,8 @@ Public Class restTransactions
             Return GetTransactionSchedule(Request, req)
         ElseIf req.qboSyncStatus >= 0 Then
             Return GetTransactionQBO(Request, req)
+        ElseIf req.credits Then
+            Return GetTransactionCredits(Request, req, Nothing)
         ElseIf req.accountID > 0 Then
             Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(req.accountID)
             If account.Type = eAccountType.DebitCard Then
@@ -1618,7 +1620,7 @@ Public Class restTransactions
                 Dim rows = SessionBasket.Apps(ActiveCustomer.ID).Select("network = 'BB' and isCredit=1")
                 If rows.Count > 0 Then
                     bankId = rows(0)("bankID").ToString
-                    secretKey = rows(0)("bbSecretKeyID").ToString
+                    secretKey = rows(0)("secretKeyID").ToString
                 Else
                     Dim Coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
                     Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(Coin).GetAwaiter.GetResult
@@ -1665,7 +1667,7 @@ Public Class restTransactions
                 Dim rows = SessionBasket.Apps(req.toCustomerID).Select("network = 'BB' and isCredit=1")
                 If rows.Count > 0 Then
                     bankId = rows(0)("bankID").ToString
-                    secretKey = rows(0)("bbSecretKeyID").ToString
+                    secretKey = rows(0)("secretKeyID").ToString
                 Else
                     Dim Coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
                     Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(Coin).GetAwaiter.GetResult
