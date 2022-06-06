@@ -105,7 +105,7 @@
 									{:else if data.coins.length > 1}
 										<span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span>{coins.join(', ')}</span>
 									{:else}
-										<span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCode} size={18} /></span>
+										<span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted">Asset: </span><SvgIcon coinCode={data.coins[0].coinCodeDisplay} size={18} /></span>
 									{/if}
 								</span>
 								<span class="d-flex gap-2 align-items-center"><span class="fs90 text-muted jc-c">Network:</span> {networks.join(', ')}</span>
@@ -117,7 +117,7 @@
 								{:else}
 									<span class="d-flex gap-2 align-items-center">
 										<span class="fs90 text-muted jc-c">Coin Balance:</span>
-										<span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCode}</span>
+										<span class="t-6">{data.coins[0].balanceCoin} {data.coins[0].coinCodeDisplay}</span>
 									</span>
 								{/if}
 
