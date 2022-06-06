@@ -935,7 +935,7 @@ export class Credits {
         let _allTokens = get(allTokens);
         let creditCoin = _allTokens.filter(i => i.isCredit);
         if (creditCoin.length) creditCoin.map(i => i.coinCode);
-        const customers = await this.getCustomers(creditCoin);
+        const customers = await this.getCustomers();
 
         _CreditsInterface.ui.listOfCoins = creditCoin;
         _CreditsInterface.ui.listOfCustomers = customers;
@@ -987,9 +987,8 @@ export class Credits {
         }
     }
 
-    getCustomers = async (coinCode: string) => {
-        if (!coinCode) return;
-        const response = await fetch.POSTJSON('getCustomersForCredit', coinCode);
+    getCustomers = async () => {
+        const response = await fetch.POSTJSON('getCustomersForCredit', {});
         if (response.ok) {
             let res = await response.json();
             return res;
