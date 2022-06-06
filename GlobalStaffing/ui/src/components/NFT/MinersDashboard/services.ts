@@ -180,6 +180,19 @@ export class Miners {
     spreadAPIData = async (response) => {
         if (!response) return;
         
+        /* testing if this is ok with performance */
+        if (response.assets && response.assets.length) {
+            let nftsByID = Object.assign({}, ...response.nfts.map((x) => ({ [x.id]: x })));
+            for (let asset of response.assets) {
+                let nft = nftsByID[asset.nftID];
+                if (nft) {
+                    asset["_location"] = nft.location;
+                    asset["_owners"] = nft.owners;
+                }
+            }
+        }
+        /* testing if this is ok with performance */
+
         Assets.update((value) => (value = response.assets));
         
         let _MinersInterface = get(MinersInterface);

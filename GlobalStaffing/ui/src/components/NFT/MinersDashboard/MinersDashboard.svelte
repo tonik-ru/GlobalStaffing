@@ -418,7 +418,8 @@
 				{ text: '', class: 'w10 text-center' },
 				{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
 				{ text: 'Address', class: '', id: '3' },
-				{ text: $MinersInterface.ui.techMode ? 'Internal' : 'Location', class: 'w15', id: '5' },
+				!$MinersInterface.ui.techMode ? { text: 'Owner', class: '' } : null,
+				$MinersInterface.ui.techMode ? { text: 'Internal', class: 'w15', id: '5' } : { text: 'Location', class: 'w15' },
 				{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
 				{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
 				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
@@ -498,11 +499,20 @@
 						</div>
 						<div class="g-c align-vm fs90 text-center nowrap">{item.OutputTH} <span class="fs70">TH</span></div>
 						<div class="g-c align-vm fs90">{item.address}</div>
+						{#if !$MinersInterface.ui.techMode}
+							<div class="g-c fs80 align-vm">
+								{#if item._owners && item._owners.length == 1}
+									{item._owners[0].userName}
+								{:else if item._owners && item._owners.length > 1}
+									Multiple owners
+								{/if}
+							</div>
+						{/if}
 						<div class="g-c fs80 align-vm">
 							{#if $MinersInterface.ui.techMode}
 								{item.internalName}
-							{:else}
-								--
+							{:else if item._location}
+								{item._location.name}
 							{/if}
 						</div>
 						<div class="g-c align-vm fs90 text-center nowrap">{item.currentHashrate} <span class="fs70">TH</span></div>
