@@ -1,7 +1,7 @@
 import { writable, get, derived } from 'svelte/store';
 import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accountInformation, allTokens } from '../../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accountsIncludingSub } from '../../../services/utilities/stores';
 import { removeItemFromArray, URLParams, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../../services/utilities/general';
 import Papa from 'papaparse'
 
@@ -920,6 +920,7 @@ const CreditsMethods = {
     credit: {
         authentication: {},
         coinCode: "",
+        coinCodeDisplay: "",
         amountMasked: 0,
         amount: 0,
         reason: "",
@@ -940,7 +941,11 @@ export class Credits {
 
     loadCredits = async () => {
         let _CreditsInterface = get(CreditsInterface);
-        const response = await fetch.POSTJSON('GetTransactions', _CreditsInterface.transactions);
+        let _accountsIncludingSub = get(accountsIncludingSub);
+        let creditCoins = _accountsIncludingSub.filter(i => i.isCredit);
+        if (creditCoins.length) {
+            const response = await fetch.POSTJSON('GetTransactions', _CreditsInterface.transactions);
+        }
     }
 
     issueNewCredit = async () => {
@@ -977,10 +982,12 @@ export class Credits {
             }
 
             if (authed && success) {
+                let customer = _CreditsInterface.ui.listOfCustomers.filter(i => i.id == _CreditsInterface.credit.toCustomerID);
+                let customerName = customer.length ? customer[0].tag : `ID: ${_CreditsInterface.credit.toCustomerID}`;
                 modal.modalType = 'Success';
                 modal.modalOpen = true;
                 modal.modalTitle = 'Credit Issued';
-                modal.modalText = `Credit of ${_CreditsInterface.credit.amount} was issued in ${_CreditsInterface.credit.coinCode} to customer ID: ${_CreditsInterface.credit.toCustomerID}.`;
+                modal.modalHTML = `Credit of <b>${_CreditsInterface.credit.amount} ${_CreditsInterface.credit.coinCodeDisplay}</b> was issued to <b>${customerName}</b>.`;
                 modal.modalOnClose = () => {
                     multiUpdateStore.store = CreditsInterface;
                     multiUpdateStore.set = [

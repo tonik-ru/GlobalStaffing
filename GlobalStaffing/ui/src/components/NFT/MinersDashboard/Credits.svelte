@@ -81,6 +81,16 @@
 				<Input label="Reason" placeholder="Reason..." required type="text" size="xl" bind:value={$CreditsInterface.credit.reason} />
 			</div>
 			<div class="col-12">
+				<ToggleButton
+					label="Coin"
+					spread
+					coins
+					items={$CreditsInterface.ui.listOfCoins}
+					itemsConstructor="text:coinCodeDisplay,value:coinCode,value2:coinCodeDisplay,sub:displayName"
+					bind:selectedValue={$CreditsInterface.credit.coinCode}
+					bind:selectedValue2={$CreditsInterface.credit.coinCodeDisplay} />
+			</div>
+			<div class="col-12">
 				<Label text="Amount" />
 				<div class="d-flex">
 					<Input
@@ -95,20 +105,20 @@
 						bind:value={$CreditsInterface.credit.amountMasked}
 						bind:valueUnmasked={$CreditsInterface.credit.amount} />
 
-					<Dropdown
+					<!-- <Dropdown
 						coins
 						className="wfc"
 						elementClass="btl0 bbl0 bl-0"
 						size="xl"
 						items={$CreditsInterface.ui.listOfCoins}
 						bind:selectedValue={$CreditsInterface.credit.coinCode}
-						itemsConstructor="text:coinCode,value:coinCode" />
+						itemsConstructor="text:coinCode,value:coinCode" /> -->
 				</div>
 			</div>
 			<div class="col-12">
 				{#if $CreditsInterface.credit.coinCode}
-					<span class="w100 db text-center t-6 fs90">Credit will be issued in {$CreditsInterface.credit.coinCode}!</span>
-					<span class="AlignCenter mt-2"><SvgIcon coinCode={$CreditsInterface.credit.coinCode} coinAmount={$CreditsInterface.credit.amount} /></span>
+					<span class="w100 db text-center t-6 fs90">Credit will be issued in {$CreditsInterface.credit.coinCodeDisplay}!</span>
+					<span class="AlignCenter mt-2"><SvgIcon coinCode={$CreditsInterface.credit.coinCodeDisplay} coinAmount={$CreditsInterface.credit.amount} /></span>
 				{/if}
 			</div>
 		</div>
