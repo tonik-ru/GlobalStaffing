@@ -56,7 +56,7 @@
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps} />
 			{/key}
-			<span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode ? coinCode : ''}{text}</span>
+			<span class="ms-1 nowrap lh-1 fs90 mfs80">{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode ? coinCode.toUpperCase() : ''}{text}</span>
 		</span>
 	{:else}
 		{#key icon}

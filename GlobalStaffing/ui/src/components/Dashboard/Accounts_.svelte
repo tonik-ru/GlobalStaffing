@@ -329,9 +329,10 @@
 										{#if !accountSmallList}
 											<span class="{!$AccountsInterface.ui.dashSettings ? 'fs80 mfs70' : 'fs70'} text-muted acc_typename lh-1">
 												{#if a.coins && a.coins.length > 0 && !a.nftStore && a.typeAccount != 'apiconnector' && a.typeAccount != 'rewardswallet' && a.typeAccount != 'bankconnector' && a.typeAccount != 'debitcard' && !a.isCreditAccount}
-													{a.coins[0].coinCode}
+													{a.coins[0].coinCodeDisplay}
 												{/if}
-												{a.typeName}{!a.isTransferAllowed && a.typeAccount != 'debitcard' && a.typeAccount != 'bankconnector' ? ' | View Only' : ''}
+												{a.typeName}
+												{!a.isTransferAllowed && a.typeAccount != 'debitcard' && a.typeAccount != 'bankconnector' ? ' | View Only' : ''}
 												{#if a.isBB}
 													<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"
 														><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
@@ -362,7 +363,7 @@
 											{FormatString.Currency(a.balanceFiat)}
 										</span>
 										{#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != 'USDC' && a.coins[0].coinCode != 'USDT' && !a.isCreditAccount}
-											<span class="lh-1">{a.coins[0].balanceCoin + ' ' + a.coins[0].coinCode}</span>
+											<span class="lh-1">{a.coins[0].balanceCoin + ' ' + a.coins[0].coinCodeDisplay}</span>
 										{/if}
 										{#if (a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard' || a.typeAccount == 'apiconnector') && a.balanceLastCheckDt && !a.balanceLastCheckDt.startsWith('00')}
 											<span class="lh-1 fs70">Updated on {FormatString.Date(a.balanceLastCheckDt)}</span>
@@ -390,27 +391,27 @@
 													// a.subAccounts && a.subAccounts.length > 0 ? {text: a.showSubAccounts ? "Hide Sub Accounts" : "Show Sub Accounts", value: "99", onClick: () => !a.showSubAccounts ? a.showSubAccounts = true : a.showSubAccounts = false} : null,
 													// a.subAccounts && a.subAccounts.length > 0 ? {} : null,
 													a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => window['prepareFundCard'](a.id) } : null,
-													a.typeAccount != 'apiconnector' ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) } : null,
+													a.typeAccount != 'apiconnector' && !a.isCreditAccount ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) } : null,
 													a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => location.replace('/Pay/Bill') } : null,
 													a.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => core.details(a) } : null,
 													a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => transferFromAccount(a.id) } : null,
 													// a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
 													{},
-													a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB
+													a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
 														? {
 																text: 'Internal Blockchain',
 																value: '5',
 																onClick: () => window.open(a.blockchainInternalURL, '_blank'),
 														  }
 														: null,
-													a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL
+													a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
 														? {
 																text: a.isBB ? 'External Blockchain' : 'View Blockchain',
 																value: '6',
 																onClick: () => window.open(a.blockchainExternalURL, '_blank'),
 														  }
 														: null,
-													{ text: 'Edit Account', value: a.id, onClick: () => editAccount(a) },
+													!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => editAccount(a) } : null,
 												]} />
 										{/if}
 										{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
@@ -484,7 +485,8 @@
 																				{FormatString.Currency($AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingFiat)}
 																			</span>
 																			<span class="fs80 lh-1"
-																				>{$AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin} {sub.coins[0].coinCode}</span>
+																				>{$AccountsInterface.objects.machinesPendingBalance[sub.coins[0].coinCode].pendingCoin}
+																				{sub.coins[0].coinCodeDisplay}</span>
 																		</div>
 																	</div>
 																{/if}
@@ -494,7 +496,7 @@
 															<div class="d-flex flex-row align-items-stretch justify-content-end gap-2 gap-md-3">
 																<div class="d-flex flex-column align-items-end justify-content-center">
 																	<span class="fs110 mfs80 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
-																	<span class="fs90 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCode}</span>
+																	<span class="fs90 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span>
 																</div>
 																<Context
 																	className="text-start"
@@ -543,14 +545,14 @@
 				{/if}
 			{/each}
 
-			{#if $VisibleAccountsCount < $accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length}
+			<!-- {#if $VisibleAccountsCount < $accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length}
 				<div class="d-flex flex-column gap-0 justify-content-center align-items-center">
 					<p class="text-center fs80 text-muted-light t-6 mt-2 mb-2">
 						Showing {$VisibleAccountsCount} out of {$accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length} Wallets
 					</p>
 					<Button text="Show All" kind="default" size="xs" className="round btn-w1 AlignCenter" onClick={() => core.clearFilters(true)} />
 				</div>
-			{/if}
+			{/if} -->
 		</div>
 	{:else}
 		<WalletLoader width="100%" />

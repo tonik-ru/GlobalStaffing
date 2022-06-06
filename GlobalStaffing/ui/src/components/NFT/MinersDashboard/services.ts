@@ -1,7 +1,7 @@
 import { writable, get, derived } from 'svelte/store';
 import fetch from '../../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accountsIncludingSub } from '../../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accounts } from '../../../services/utilities/stores';
 import { removeItemFromArray, URLParams, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '../../../services/utilities/general';
 import { getAccounts } from '../../Dashboard/services';
 import Papa from 'papaparse'
@@ -466,7 +466,7 @@ export class Miners {
 	};
 
 	deleteTag = async (tag) => {
-		let deleteTag = { ID: tag.ID, Value: '', status: 4 };
+		let deleteTag = { ID: tag.id, Value: '', status: 4 };
 		const tags = await fetch.POSTJSON('saveNFTAssetTag', deleteTag);
 		if (tags.ok) {
 			await this.loadUserTags();
@@ -944,11 +944,11 @@ export class Credits {
 
     loadCredits = async () => {
         let _CreditsInterface = get(CreditsInterface);
-        let _accountsIncludingSub = get(accountsIncludingSub);
-        let creditCoins = _accountsIncludingSub.filter(i => i.name === "Credits");
-        let accountID = creditCoins.length ? creditCoins[0].id : 0;
+        let _accountsIncludingSub = get(accounts);
+        let creditCoins = _accountsIncludingSub.filter(i => i.isCreditAccount);
+        // let accountID = creditCoins.length ? creditCoins[0].id : 0;
         if (creditCoins.length) {
-            const response = await fetch.POSTJSON('GetTransactions', { ..._CreditsInterface.transactions, accountID });
+            const response = await fetch.POSTJSON('GetTransactions', { ..._CreditsInterface.transactions, credits:true });
             if (response.ok) {
                 let res = await response.json();
                 updateStore.store = CreditsInterface;

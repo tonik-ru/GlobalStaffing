@@ -159,13 +159,14 @@ export const processAccounts = async (accounts) => {
 			}
 			if (a.multiCoin) {
 				let sumMultiCoins = 0;
-				for (let coin of a.coins) {
-					if (coin.balanceFiat) {
-						sumMultiCoins += coin.balanceFiat;
+                for (let sub of a.subAccounts) {
+					if (sub.coins[0].balanceFiat) {
+						sumMultiCoins += sub.coins[0].balanceFiat;
 					}
 				}
-				a.balanceFiat = sumMultiCoins;
+                a.balanceFiat = sumMultiCoins;
 			}
+            
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
 				for (let c of a.coins) {
 					if (!_AccountsInterface.objects.availableAssets.includes(c['coinCode'])) {
