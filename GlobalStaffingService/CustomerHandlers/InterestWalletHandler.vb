@@ -693,7 +693,7 @@ Public Class InterestWalletHandler
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     If newConfirmStatus = eTransactionStatus.Complete Then
-                        Dim trList = Await api.ListTransfersForWallet(A.InvestAccountID).ConfigureAwait(False)
+                        Dim trList = Await api.ListTransfers().ConfigureAwait(False)
                         Dim tr = trList.data.FirstOrDefault(Function(x) x?.BlockchainTxId = T.txID)
                         If tr IsNot Nothing AndAlso tr.Status = "COMPLETED" Then
                             T.marketTxID = tr.Id
