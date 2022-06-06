@@ -118,7 +118,7 @@ Public Class Account
         Get
             If subAccount AndAlso parentAccountID > 0 Then 'nft
                 Return Coins(0).coinCodeDisplayName
-            ElseIf subAccount Then 'multi-coin
+            ElseIf subAccount AndAlso Not isCreditAccount Then 'multi-coin
                 Return Coins(0).coinCodeDisplayName & " (" & Right(Address, 4) & ")"
             Else
                 Return DisplayName
