@@ -120,6 +120,8 @@ Public Class Account
                 Return Coins(0).coinCodeDisplayName
             ElseIf subAccount AndAlso Not isCreditAccount Then 'multi-coin
                 Return Coins(0).coinCodeDisplayName & " (" & Right(Address, 4) & ")"
+            ElseIf isCreditAccount Then
+                Return Coins(0).displayName
             Else
                 Return DisplayName
             End If
