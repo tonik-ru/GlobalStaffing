@@ -87,11 +87,17 @@
         End If
     End Sub
 
+    Public Shared LastNotification As DateTime = DateTime.MinValue
+
     Public Sub SendEmailNotification(id As String, message As String)
         Task.Run(Async Sub() Await SendEmailNotificationAsync(id, message).ConfigureAwait(False))
     End Sub
 
     Public Async Function SendEmailNotificationAsync(id As String, message As String) As Task
+        If LastNotification.AddSeconds(30) > Now Then
+            Return
+        End If
+
         If String.IsNullOrEmpty(id) = False Then
             message = id & vbCrLf & message
         End If
@@ -110,7 +116,11 @@
             End If
 
         Catch ex As Exception
-            sendEmail = True
+            If LastNotification.AddSeconds(60) < Now Then
+                sendEmail = True
+            End If
+        Finally
+            LastNotification = Now
         End Try
 
         If sendEmail Then
@@ -137,7 +147,6 @@
                 ex.ToString()
             End Try
         End If
-
     End Function
 
     Private Shared syncQueue As New Threading.SemaphoreSlim(1, 1)

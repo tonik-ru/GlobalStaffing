@@ -28,12 +28,14 @@ Public Class NftFeeHandler
             DS.Tables(4).TableName = "stat"
             DS.Tables(5).TableName = "dist"
             DS.Tables(6).TableName = "asset"
+            DS.Tables(7).TableName = "credit"
             DS.Relations.Add("coins", DS.Tables("customer").Columns("customerID"), DS.Tables("coin").Columns("customerID"))
             DS.Relations.Add("nfts", DS.Tables("customer").Columns("customerID"), DS.Tables("nft").Columns("customerID"))
             DS.Relations.Add("trans", DS.Tables("nft").Columns("id"), DS.Tables("tran").Columns("nftID"))
             DS.Relations.Add("stats", DS.Tables("nft").Columns("id"), DS.Tables("stat").Columns("nftID"))
             DS.Relations.Add("dists", DS.Tables("nft").Columns("id"), DS.Tables("dist").Columns("nftID"))
             DS.Relations.Add("assets", DS.Tables("nft").Columns("id"), DS.Tables("asset").Columns("nftID"))
+            DS.Relations.Add("credits", DS.Tables("customer").Columns("customerID"), DS.Tables("credit").Columns("customerID"))
 
             For Each rC As DataRow In DS.Tables("customer").Rows
                 Dim Coins = rC.GetChildRows("coins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit"))}).ToList()
@@ -303,60 +305,8 @@ Public Class NftFeeHandler
 
                                 Dim totalFiat As Decimal = fees.Sum(Function(x) x.totalFiat)
                                 Dim toTotalCoin As Decimal = fees.Sum(Function(x) x.totalCoin)
-                                Dim fromTotalCoin As Decimal
-                                If origCoinCode <> coinCode Then 'paying in different coin
-                                    fromTotalCoin = Await CoinRates.GetAmountFromFiatAsync(coinCode, fiatCode, totalFiat).ConfigureAwait(False)
-
-                                    Dim C As CryptoCoin
-                                    If fromAddressBB <> "" Then
-                                        C = Coins.FindCoin(Coins.FindCoin(coinCode, network).bbCoinCode, "BB")
-                                    Else
-                                        C = Coins.FindCoin(coinCode, network)
-                                    End If
-                                    Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False))
-                                    If avail < fromTotalCoin Then
-                                        'not enough funds in the preferred wallet.  take funds from original source
-                                        coinCode = tranR("toCoinCode").ToString
-                                        network = tranR("network").ToString
-                                        fromAddress = tranR("toWallet").ToString
-                                        fromAddressBB = tranR("toWallet").ToString
-
-                                        fromTotalCoin = toTotalCoin
-                                    End If
-                                Else
-                                    fromTotalCoin = toTotalCoin
-                                End If
 
                                 Profile = Await GetProfileAsync(customerID, "Service Fee", rNFT("vendorCoinCode"), rNFT("vendorNetwork"), "Wattum Management Inc.", "200 S Biscayne Blvd", "20th Floor", "Miami", "FL", 33131, "US").ConfigureAwait(False)
-
-
-                                pList.Clear()
-                                pList.Add(New SqlParameter("@id", -1))
-                                pList.Add(New SqlParameter("@customerID", customerID))
-                                pList.Add(New SqlParameter("@fromWallet", fromAddress))
-                                pList.Add(New SqlParameter("@toWallet", rNFT("vendorWallet")))
-                                pList.Add(New SqlParameter("@fromCoinCode", coinCode))
-                                pList.Add(New SqlParameter("@toCoinCode", rNFT("vendorCoinCode")))
-                                pList.Add(New SqlParameter("@fromAmount", fromTotalCoin))
-                                pList.Add(New SqlParameter("@toAmount", toTotalCoin))
-                                pList.Add(New SqlParameter("@fromAmountFiat", totalFiat))
-                                pList.Add(New SqlParameter("@toAmountFiat", totalFiat))
-                                pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
-                                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
-                                pList.Add(New SqlParameter("@confirmDate", Now))
-                                pList.Add(New SqlParameter("@parentTransactionID", tID))
-                                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
-                                pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-                                pList.Add(New SqlParameter("@notes", "hosting"))
-                                pList.Add(New SqlParameter("@fromNetwork", network))
-                                pList.Add(New SqlParameter("@network", rNFT("vendorNetwork")))
-                                pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
-                                If Not String.IsNullOrEmpty(rNFT("vendorWalletBB").ToString) Then
-                                    pList.Add(New SqlParameter("@toWalletBB", rNFT("vendorWalletBB")))
-                                End If
-                                Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-                                vendorTransactionID = dt.Rows(0)("id")
 
                                 Dim PrivateInvoice = New GlobalStaffing.Invoice
                                 PrivateInvoice.addressID = Profile.addressID
@@ -375,7 +325,140 @@ Public Class NftFeeHandler
                                                                         .GroupName = x.groupName
                                                                     }
                                                                    End Function).ToList
-                                PrivateInvoice.Save(CN, 1, vendorTransactionID, customerID)
+                                PrivateInvoice.Save(CN, 1, 0, customerID)
+
+                                Dim dt As DataTable
+                                Dim creditRows = rC.GetChildRows("credits")
+                                Dim couponRow = creditRows.FirstOrDefault(Function(x) x("bankID").ToString.ToUpper = "BBWCP" AndAlso
+                                                                               GlobalStaffing.Common.ConvertDecimal(x("balance")) > 0)
+                                If couponRow IsNot Nothing Then 'allow 15% of the bill to be paid by coupon
+                                    Dim total As Decimal = Math.Floor(Math.Min(GlobalStaffing.Common.ConvertDecimal(couponRow("balance")), totalFiat * 0.15))
+
+                                    pList.Clear()
+                                    pList.Add(New SqlParameter("@id", -1))
+                                    pList.Add(New SqlParameter("@customerID", customerID))
+                                    pList.Add(New SqlParameter("@fromWallet", couponRow("bankID").ToString))
+                                    pList.Add(New SqlParameter("@toWallet", rNFT("vendorWallet")))
+                                    pList.Add(New SqlParameter("@fromCoinCode", couponRow("bankName").ToString))
+                                    pList.Add(New SqlParameter("@toCoinCode", couponRow("bankName").ToString))
+                                    pList.Add(New SqlParameter("@fromAmount", total))
+                                    pList.Add(New SqlParameter("@toAmount", total))
+                                    pList.Add(New SqlParameter("@fromAmountFiat", total))
+                                    pList.Add(New SqlParameter("@toAmountFiat", total))
+                                    pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
+                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                                    pList.Add(New SqlParameter("@confirmDate", Now))
+                                    pList.Add(New SqlParameter("@parentTransactionID", tID))
+                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                    pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+                                    pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                                    pList.Add(New SqlParameter("@notes", "hosting"))
+                                    pList.Add(New SqlParameter("@fromNetwork", "BB"))
+                                    pList.Add(New SqlParameter("@network", "BB"))
+                                    pList.Add(New SqlParameter("@fromWalletBB", DBNull.Value))
+                                    pList.Add(New SqlParameter("@toWalletBB", DBNull.Value))
+                                    pList.Add(New SqlParameter("@externalPrivateInvoiceID", PrivateInvoice.id))
+                                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                                    vendorTransactionID = dt.Rows(0)("id")
+
+                                    totalFiat -= total
+                                End If
+
+                                Dim creditRow = creditRows.FirstOrDefault(Function(x) x("bankID").ToString.ToUpper = "BBWCR" AndAlso
+                                                                               GlobalStaffing.Common.ConvertDecimal(x("balance")) > 0)
+                                If creditRow IsNot Nothing Then 'allow to pay with credit
+                                    Dim total As Decimal = Math.Floor(Math.Min(GlobalStaffing.Common.ConvertDecimal(creditRow("balance")), totalFiat))
+
+                                    pList.Clear()
+                                    pList.Add(New SqlParameter("@id", -1))
+                                    pList.Add(New SqlParameter("@customerID", customerID))
+                                    pList.Add(New SqlParameter("@fromWallet", creditRow("bankID").ToString))
+                                    pList.Add(New SqlParameter("@toWallet", rNFT("vendorWallet")))
+                                    pList.Add(New SqlParameter("@fromCoinCode", creditRow("bankName").ToString))
+                                    pList.Add(New SqlParameter("@toCoinCode", creditRow("bankName").ToString))
+                                    pList.Add(New SqlParameter("@fromAmount", total))
+                                    pList.Add(New SqlParameter("@toAmount", total))
+                                    pList.Add(New SqlParameter("@fromAmountFiat", total))
+                                    pList.Add(New SqlParameter("@toAmountFiat", total))
+                                    pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
+                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                                    pList.Add(New SqlParameter("@confirmDate", Now))
+                                    pList.Add(New SqlParameter("@parentTransactionID", tID))
+                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                    pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+                                    pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                                    pList.Add(New SqlParameter("@notes", "hosting"))
+                                    pList.Add(New SqlParameter("@fromNetwork", "BB"))
+                                    pList.Add(New SqlParameter("@network", "BB"))
+                                    pList.Add(New SqlParameter("@fromWalletBB", DBNull.Value))
+                                    pList.Add(New SqlParameter("@toWalletBB", DBNull.Value))
+                                    pList.Add(New SqlParameter("@externalPrivateInvoiceID", PrivateInvoice.id))
+                                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                                    vendorTransactionID = dt.Rows(0)("id")
+
+                                    totalFiat -= total
+                                End If
+
+                                If totalFiat > 0 Then
+                                    If couponRow IsNot Nothing OrElse creditRow IsNot Nothing Then
+                                        'recalculate coinAmoun since fiat total decreased with use of credits
+                                        toTotalCoin = Await CoinRates.GetAmountFromFiatAsync(coinCode, fiatCode, totalFiat).ConfigureAwait(False)
+                                    End If
+
+                                    Dim fromTotalCoin As Decimal
+                                    If origCoinCode <> coinCode Then 'paying in different coin
+                                        fromTotalCoin = Await CoinRates.GetAmountFromFiatAsync(coinCode, fiatCode, totalFiat).ConfigureAwait(False)
+
+                                        Dim C As CryptoCoin
+                                        If fromAddressBB <> "" Then
+                                            C = Coins.FindCoin(Coins.FindCoin(coinCode, network).bbCoinCode, "BB")
+                                        Else
+                                            C = Coins.FindCoin(coinCode, network)
+                                        End If
+                                        Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False))
+                                        If avail < fromTotalCoin Then
+                                            'not enough funds in the preferred wallet.  take funds from original source
+                                            coinCode = tranR("toCoinCode").ToString
+                                            network = tranR("network").ToString
+                                            fromAddress = tranR("toWallet").ToString
+                                            fromAddressBB = tranR("toWallet").ToString
+
+                                            fromTotalCoin = toTotalCoin
+                                        End If
+                                    Else
+                                        fromTotalCoin = toTotalCoin
+                                    End If
+
+                                    pList.Clear()
+                                    pList.Add(New SqlParameter("@id", -1))
+                                    pList.Add(New SqlParameter("@customerID", customerID))
+                                    pList.Add(New SqlParameter("@fromWallet", fromAddress))
+                                    pList.Add(New SqlParameter("@toWallet", rNFT("vendorWallet")))
+                                    pList.Add(New SqlParameter("@fromCoinCode", coinCode))
+                                    pList.Add(New SqlParameter("@toCoinCode", rNFT("vendorCoinCode")))
+                                    pList.Add(New SqlParameter("@fromAmount", fromTotalCoin))
+                                    pList.Add(New SqlParameter("@toAmount", toTotalCoin))
+                                    pList.Add(New SqlParameter("@fromAmountFiat", totalFiat))
+                                    pList.Add(New SqlParameter("@toAmountFiat", totalFiat))
+                                    pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
+                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                                    pList.Add(New SqlParameter("@confirmDate", Now))
+                                    pList.Add(New SqlParameter("@parentTransactionID", tID))
+                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                    pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Urgent))
+                                    pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                                    pList.Add(New SqlParameter("@notes", "hosting"))
+                                    pList.Add(New SqlParameter("@fromNetwork", network))
+                                    pList.Add(New SqlParameter("@network", rNFT("vendorNetwork")))
+                                    pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
+                                    If Not String.IsNullOrEmpty(rNFT("vendorWalletBB").ToString) Then
+                                        pList.Add(New SqlParameter("@toWalletBB", rNFT("vendorWalletBB")))
+                                    End If
+                                    pList.Add(New SqlParameter("@externalPrivateInvoiceID", PrivateInvoice.id))
+                                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                                    vendorTransactionID = dt.Rows(0)("id")
+                                End If
+
                             End If
                         End If
 

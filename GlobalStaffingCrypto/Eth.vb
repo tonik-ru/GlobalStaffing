@@ -759,7 +759,7 @@ Public Class EthBase
 
         Dim p = New List(Of AbiFuncParam)(2)
         p.Add(New AbiFuncParam With {.Name = "_to", .Type = "address", .Value = NormalizeAddress(res.topics(2))})
-        p.Add(New AbiFuncParam With {.Name = "_value", .Type = "uint256", .Value = New HexBigInteger(res.data).ToUlong().ToString()})
+        p.Add(New AbiFuncParam With {.Name = "_value", .Type = "uint256", .Value = New HexBigInteger(res.data).Value.ToString()})
         fromAddress = NormalizeAddress(res.topics(1))
         Return New AbiFunc With {.Name = "transfer", .Type = "ERC20", .Params = p}
     End Function

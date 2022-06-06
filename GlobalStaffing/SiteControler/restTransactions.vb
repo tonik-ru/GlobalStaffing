@@ -1595,11 +1595,17 @@ Public Class restTransactions
         If req.reason = "" Then
             output.errors.Add(New DataItem With {.ID = "reason", .Value = "Reason is required"})
         End If
+        If req.toCustomerID = 0 Then
+            output.errors.Add(New DataItem With {.ID = "toCustomer", .Value = "Customer is required"})
+        End If
 
         If output.errors.Count = 0 Then
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "credit", 0, "Authentication Needed")
             output.authentication = auth
         End If
+
+        Create mint WALLET for wattum
+        Create credit wALLET for client
 
         If output.errors.Count = 0 AndAlso output.authentication.success Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -1611,7 +1617,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
             params.Add(New SqlParameter("@coinCode", req.coinCode))
             params.Add(New SqlParameter("@amount", req.amount))
-            If req.toCustomerID > 0 Then params.Add(New SqlParameter("@toCustomerId", req.toCustomerID))
+            params.Add(New SqlParameter("@toCustomerId", req.toCustomerID))
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveBbCredit", params.ToArray)
             output.id = DT.Rows(0).Item("id") 'refresh if new record

@@ -228,6 +228,7 @@
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
     <Compile Include="CommonHandlers\AsanaHandler.vb" />
     <Compile Include="CommonHandlers\BatchHandler.vb" />
+    <Compile Include="CommonHandlers\CreditHandler.vb" />
     <Compile Include="CommonHandlers\FiatAmountHandler.vb" />
     <Compile Include="CommonHandlers\GasStationCollectionHandler.vb" />
     <Compile Include="CommonHandlers\InvoicePaymentMapper.vb" />

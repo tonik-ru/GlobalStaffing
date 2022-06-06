@@ -193,6 +193,7 @@
     <Compile Include="Reserve\ReserveTransaction.vb" />
     <Compile Include="Reserve\ReserveWallet.vb" />
     <Compile Include="Transaction.vb" />
+    <Compile Include="TransactionCredit.vb" />
     <Compile Include="TransactionDetail.vb" />
     <Compile Include="TransactionPath.vb" />
     <Compile Include="WalletBasket.vb" />

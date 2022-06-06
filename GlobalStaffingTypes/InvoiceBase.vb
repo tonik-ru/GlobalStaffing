@@ -84,7 +84,7 @@ Public Class InvoiceBase
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", Me.ID))
         params.Add(New SqlParameter("@customerID", CustomerID))
-        params.Add(New SqlParameter("@transactionID", TransactionID))
+        If TransactionID > 0 Then params.Add(New SqlParameter("@transactionID", TransactionID))
         params.Add(New SqlParameter("@exchangeFee", Me.ExchangeFee))
         params.Add(New SqlParameter("@networkFee", Me.NetworkFee))
         params.Add(New SqlParameter("@discount", Me.Discount))
