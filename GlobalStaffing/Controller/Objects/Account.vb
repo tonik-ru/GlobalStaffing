@@ -117,9 +117,9 @@ Public Class Account
     Public ReadOnly Property DisplayNameDashboard As String
         Get
             If subAccount AndAlso parentAccountID > 0 Then 'nft
-                Return CoinCode()
+                Return Coins(0).coinCodeDisplayName
             ElseIf subAccount Then 'multi-coin
-                Return CoinCode() & " (" & Right(Address, 4) & ")"
+                Return Coins(0).coinCodeDisplayName & " (" & Right(Address, 4) & ")"
             Else
                 Return DisplayName
             End If

@@ -37,6 +37,9 @@ Public Class CryptoCoin
                 Case "BBWCP"
                     displayName = "Coupon"
                     coinCodeDisplayName = "WCP"
+                Case Else
+                    displayName = _CoinCode
+                    coinCodeDisplayName = _CoinCode
             End Select
         End Set
     End Property
