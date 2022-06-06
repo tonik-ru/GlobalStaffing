@@ -291,7 +291,7 @@ Public Class Account
             name = Source.Name
             address = Source.Address
             coins = Source.Coins.
-                        Where(Function(x) x.coinCode.ToLower.StartsWith("bb") = False).
+                        Where(Function(x) x.coinCode.ToLower.StartsWith("bb") = False OrElse x.isCredit).
                         Select(Function(x) New AccountCoinView With {.bbCoinCode = x.bbCoinCode, .coinCode = x.coinCode, .network = x.network}).ToList
             type = Source.Type
             nftStore = Source.nftStorage
@@ -375,6 +375,7 @@ Public Class Account
         Public Property isTransferAllowed As Boolean
         Public Property isPaymentAllowed As Boolean
         Public Property isDepositAllowed As Boolean
+        Public Property isCreditAccount As Boolean
         Public Property isBB As Boolean
         Public Property status As eStatus
 
@@ -411,6 +412,7 @@ Public Class Account
             isPaymentAllowed = Source.IsPaymentAllowed
             isDepositAllowed = Source.IsDepositAllowed
             isBB = Source.IsBB
+            isCreditAccount = Source.isCreditAccount
 
             If Source.subAccounts?.Count > 0 Then
                 subAccounts = Source.subAccounts.Select(Function(x) New AccountView3(x, ActiveCustomer)).ToList

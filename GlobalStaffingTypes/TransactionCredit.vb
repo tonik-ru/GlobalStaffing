@@ -35,6 +35,7 @@
         coinCode = R("coinCode")
         amount = R("amount")
         toCustomerID = Val(R("toCustomerID"))
+        toWallet = R("toWallet").ToString
         bbCoinBookID = Common.ConvertInteger(R("bbCoinBookID"))
         toTransactionID = Common.ConvertInteger(R("toTransactionID"))
         toTxID = R("toTxID").ToString

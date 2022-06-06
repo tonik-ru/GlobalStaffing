@@ -38,6 +38,10 @@ Public Class NftFeeHandler
             DS.Relations.Add("credits", DS.Tables("customer").Columns("customerID"), DS.Tables("credit").Columns("customerID"))
 
             For Each rC As DataRow In DS.Tables("customer").Rows
+                If rC("customerID") = 41 Then
+                    Continue For
+                End If
+
                 Dim Coins = rC.GetChildRows("coins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit"))}).ToList()
 
                 For Each rNFT As DataRow In rC.GetChildRows("nfts")

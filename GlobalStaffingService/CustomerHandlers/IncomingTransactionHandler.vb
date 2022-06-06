@@ -255,7 +255,7 @@ Public Class IncomingTransactionHandler
                         End If
                     End If
                     pList.Add(New SqlParameter("@amount", CoinAmount))
-                    If fromAmountFiat <> CoinAmount OrElse Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) Then
+                    If fromAmountFiat <> CoinAmount OrElse Customer.coinCode = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode) OrElse T.Coin.isCredit Then
                         pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
                     Else
                         pList.Add(New SqlParameter("@amountFiat", DBNull.Value))
@@ -530,6 +530,11 @@ Public Class IncomingTransactionHandler
         Dim bbBook = Await FindBBCoinBookByOpTxId(t.TxID)
         If bbBook Is Nothing Then
             Logger.Log("ProcessIncomingTxForNft", $"BBCoinBook not found for tx: {t.TxID}")
+            Return
+        End If
+
+        If bbBook.ParentTransactionID.HasValue = False Then
+            'can happen with Credit coins WCR WCP
             Return
         End If
 

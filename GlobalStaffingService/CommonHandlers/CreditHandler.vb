@@ -107,6 +107,7 @@ Public Class CreditHandler
         If result.IsFinished Then
 
             If result.IsSuccessful Then
+
                 Await GetProfileAsync(T.toCustomerID, "Credits " & T.fromCustomerName, T.coinCode, "BB", T.mintWallet, T.mintWallet).ConfigureAwait(False)
 
                 Dim Profile = Await GetProfileAsync(T.customerID, "Credits " & T.toCustomerName, T.coinCode, "BB", T.toWallet, "").ConfigureAwait(False)
@@ -114,7 +115,7 @@ Public Class CreditHandler
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", T.customerID))
-                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
+                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
                 params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
                 params.Add(New SqlParameter("@fromWallet", T.mintWallet.ToLower))
                 params.Add(New SqlParameter("@fromWalletBB", DBNull.Value))
@@ -240,7 +241,6 @@ Public Class CreditHandler
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.customerID))
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
-
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBbCredit", pList.ToArray).ConfigureAwait(False)
             End If
         End If

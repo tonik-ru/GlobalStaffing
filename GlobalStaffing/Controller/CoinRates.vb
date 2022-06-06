@@ -225,6 +225,7 @@ Public Class CoinRates
         If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
         If coinCode.ToLower = "bbwatt" Then coinCode = "USDC"
         If coinCode.ToLower = "bbwcr" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbwcp" Then coinCode = "USDC"
 
 
         If (coinCode.ToLower = "usdc" OrElse coinCode.ToLower = "usd") AndAlso (fiatCode.ToLower = "usdc" OrElse fiatCode.ToLower = "usd") Then Return fiatAmount
@@ -241,6 +242,7 @@ Public Class CoinRates
         If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
         If coinCode.ToLower = "bbwatt" Then coinCode = "USDC"
         If coinCode.ToLower = "bbwcr" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbwcp" Then coinCode = "USDC"
 
         If coinCode.ToLower = "usdc" AndAlso fiatCode.ToLower = "usd" Then Return Amount
         If coinCode.ToLower = "usd" AndAlso fiatCode.ToLower = "usd" Then Return Amount
@@ -259,6 +261,7 @@ Public Class CoinRates
         If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
         If coinCode.ToLower = "bbwatt" Then coinCode = "USDC"
         If coinCode.ToLower = "bbwcr" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbwcp" Then coinCode = "USDC"
 
         If coinCode.ToLower = "usdc" AndAlso fiatCode.ToLower = "usd" Then Return Amount
         If coinCode.ToLower = "usd" AndAlso fiatCode.ToLower = "usd" Then Return Amount
@@ -276,6 +279,7 @@ Public Class CoinRates
 
         If coinCode.ToLower = "bbwatt" Then coinCode = "USDC"
         If coinCode.ToLower = "bbwcr" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbwcp" Then coinCode = "USDC"
 
         Dim url As String
         If coinCode.ToLower = "usdt" Then
@@ -321,8 +325,10 @@ Public Class CoinRates
         If toCoinCode.ToLower = "bbusdt" Then toCoinCode = "USDT"
         If fromCoinCode.ToLower = "bbwatt" Then fromCoinCode = "USDC"
         If fromCoinCode.ToLower = "bbwcr" Then fromCoinCode = "USDC"
+        If fromCoinCode.ToLower = "bbwcp" Then fromCoinCode = "USDC"
         If toCoinCode.ToLower = "bbwatt" Then toCoinCode = "USDC"
         If toCoinCode.ToLower = "bbwcr" Then toCoinCode = "USDC"
+        If toCoinCode.ToLower = "bbwcp" Then toCoinCode = "USDC"
 
         If fromCoinCode.ToLower = "usd" Then fromCoinCode = "USDC"
         If toCoinCode.ToLower = "usd" Then toCoinCode = "USDC"
