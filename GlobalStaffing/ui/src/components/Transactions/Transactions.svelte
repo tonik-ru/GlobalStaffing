@@ -170,7 +170,8 @@
 											<tr class="gridRow">
 												<td>
 													{#if item.profile.description !== ''}
-														{@html `${item.profile.name}<br/><span class='muted smaller'>${item.profile.description.substring(0, 20)}</span>`}
+														{item.profile.name}<br />
+														<span class="muted smaller">{item.profile.description.substring(0, 20)}</span>
 													{:else}
 														{item.profile.name}
 													{/if}
@@ -361,9 +362,10 @@
 												<td>{FormatString.Date(item.createDate)}</td>
 												<td>
 													{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
-														{@html `${eTransactionType[item.type]}<br/>( ${item.toWalletBB.slice(-4)} )`}
+														{eTransactionType[item.type]}<br />
+														( {item.toWalletBB.slice(-4)} )
 													{:else}
-														{@html eTransactionType[item.type]}
+														{eTransactionType[item.type]}
 													{/if}
 												</td>
 												<td>{item.invoice}</td>
@@ -371,12 +373,16 @@
 												<td>
 													{#if item.description !== ''}
 														{#if item.agreement !== ''}
-															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span><br/><span class='muted smaller'>${item.agreement}</span>`}
+															{item.name}<br />
+															<span class="muted smaller">{item.description}</span><br />
+															<span class="muted smaller">{item.agreement}</span>
 														{:else}
-															{@html `${item.name}<br/><span class='muted smaller'>${item.description}</span>`}
+															{item.name}<br />
+															<span class="muted smaller">{item.description}</span>
 														{/if}
 													{:else if item.agreement !== ''}
-														{@html `${item.name}<br/><span class='muted smaller'>${item.agreement}</span>`}
+														{item.name}<br />
+														<span class="muted smaller">{item.agreement}</span>
 													{:else}
 														{item.name}
 													{/if}
