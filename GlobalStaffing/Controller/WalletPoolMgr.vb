@@ -10,12 +10,14 @@ Public Class WalletPoolMgr
     Public Const minWallets As Integer = 120
     Public Const minAge As Integer = 5400 ' 90 min
 
-    Shared Sub Load()
+    Shared Function Load() As Threading.Tasks.Task
         Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Async Function()
                                                                      Await PrepareWalletsAsync("ETH").ConfigureAwait(False)
                                                                      Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
                                                                  End Function)
-    End Sub
+
+        Return T
+    End Function
 
     Public Shared ReadOnly Property CN As SqlConnection
         Get
@@ -153,7 +155,7 @@ Public Class WalletPoolMgr
             Dim result As ICollection = cache.Query(querySpec)
             If result.Count = 0 Then
                 cache.Remove("lockWallets-" & network)
-                Load()
+                Await Load().ConfigureAwait(False)
                 retryPull = True
                 retryPulldelay = 0
             Else

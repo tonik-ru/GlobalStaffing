@@ -1604,108 +1604,108 @@ Public Class restTransactions
             output.authentication = auth
         End If
 
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim params As New List(Of SqlParameter)
 
-        'Create mint WALLET for wattum
-        If SessionBasket.Apps(ActiveCustomer.ID).Select("bankName = '" & req.coinCode & "' and network = 'BB' and isCredit=1").Count = 0 Then
-            Dim bankId As String
-            Dim secretKey As String
-            Dim rows = SessionBasket.Apps(ActiveCustomer.ID).Select("network = 'BB' and isCredit=1")
-            If rows.Count > 0 Then
-                bankId = rows(0)("bankID").ToString
-                secretKey = rows(0)("bbSecretKeyID").ToString
-            Else
-                Dim Coin = New CryptoCoin() With {.CoinCode = req.coinCode, .Network = "BB"}
-                Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(Coin).GetAwaiter.GetResult
-                bankId = newWallet.Address
-                secretKey = newWallet.EncodedKey
-            End If
-
-            params.Clear()
-            params.Add(New SqlParameter("@id", -1))
-            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-            params.Add(New SqlParameter("@groupID", DBNull.Value))
-            params.Add(New SqlParameter("@name", "Credits " & req.coinCode))
-            params.Add(New SqlParameter("@SecretKeyID", secretKey))
-            params.Add(New SqlParameter("@BankID", bankId))
-            params.Add(New SqlParameter("@bbwallet", bankId))
-            params.Add(New SqlParameter("@bbSecretKeyID", secretKey))
-            params.Add(New SqlParameter("@BankName", req.coinCode))
-            params.Add(New SqlParameter("@network", "BB"))
-            params.Add(New SqlParameter("@ClearGas", eChoice.No))
-            params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
-            params.Add(New SqlParameter("@locked", 1))
-            params.Add(New SqlParameter("@lockedType", eAppLockType.CreditAccount))
-            params.Add(New SqlParameter("@tag", "credit"))
-
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-            Dim appID = DT.Rows(0)("id")
-
-            SessionBasket.Apps(ActiveCustomer.ID) = Nothing
-
-            params.Clear()
-            params.Add(New SqlParameter("@id", -1))
-            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-            params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
-            params.Add(New SqlParameter("@name", "Credits"))
-            params.Add(New SqlParameter("@appID", appID))
-            params.Add(New SqlParameter("@favorite ", 1))
-            DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
-
-            SessionBasket.Apps(ActiveCustomer.ID) = Nothing
-        End If
-
-        'Create credit wALLET for client
-        If SessionBasket.Apps(req.toCustomerID).Select("bankName = '" & req.coinCode & "' and network = 'BB' and isCredit=1").Count = 0 Then
-            Dim bankId As String
-            Dim secretKey As String
-            Dim rows = SessionBasket.Apps(req.toCustomerID).Select("network = 'BB' and isCredit=1")
-            If rows.Count > 0 Then
-                bankId = rows(0)("bankID").ToString
-                secretKey = rows(0)("bbSecretKeyID").ToString
-            Else
-                Dim Coin = New CryptoCoin() With {.CoinCode = req.coinCode, .Network = "BB"}
-                Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(Coin).GetAwaiter.GetResult
-                bankId = newWallet.Address
-                secretKey = newWallet.EncodedKey
-            End If
-
-            params.Clear()
-            params.Add(New SqlParameter("@id", -1))
-            params.Add(New SqlParameter("@customerID", req.toCustomerID))
-            params.Add(New SqlParameter("@groupID", DBNull.Value))
-            params.Add(New SqlParameter("@name", "Credits " & req.coinCode))
-            params.Add(New SqlParameter("@SecretKeyID", secretKey))
-            params.Add(New SqlParameter("@BankID", bankId))
-            params.Add(New SqlParameter("@bbwallet", bankId))
-            params.Add(New SqlParameter("@bbSecretKeyID", secretKey))
-            params.Add(New SqlParameter("@BankName", req.coinCode))
-            params.Add(New SqlParameter("@network", "BB"))
-            params.Add(New SqlParameter("@ClearGas", eChoice.No))
-            params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
-            params.Add(New SqlParameter("@locked", 1))
-            params.Add(New SqlParameter("@lockedType", eAppLockType.CreditAccount))
-            params.Add(New SqlParameter("@tag", "credit"))
-
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-            Dim appID = DT.Rows(0)("id")
-
-            SessionBasket.Apps(req.toCustomerID) = Nothing
-
-            params.Clear()
-            params.Add(New SqlParameter("@id", -1))
-            params.Add(New SqlParameter("@customerID", req.toCustomerID))
-            params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
-            params.Add(New SqlParameter("@name", "Credits"))
-            params.Add(New SqlParameter("@appID", appID))
-            params.Add(New SqlParameter("@favorite ", 1))
-            DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
-
-            SessionBasket.Apps(req.toCustomerID) = Nothing
-        End If
 
         If output.errors.Count = 0 AndAlso output.authentication.success Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            Dim DT As DataTable
+
+            'Create mint WALLET for wattum
+            If SessionBasket.Apps(ActiveCustomer.ID).Select("bankName = '" & req.coinCode & "' and network = 'BB' and isCredit=1").Count = 0 Then
+                Dim bankId As String
+                Dim secretKey As String
+                Dim rows = SessionBasket.Apps(ActiveCustomer.ID).Select("network = 'BB' and isCredit=1")
+                If rows.Count > 0 Then
+                    bankId = rows(0)("bankID").ToString
+                    secretKey = rows(0)("bbSecretKeyID").ToString
+                Else
+                    Dim Coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
+                    Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(Coin).GetAwaiter.GetResult
+                    bankId = newWallet.Address
+                    secretKey = newWallet.EncodedKey
+                End If
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@groupID", DBNull.Value))
+                params.Add(New SqlParameter("@name", "Credits " & req.coinCode))
+                params.Add(New SqlParameter("@SecretKeyID", secretKey))
+                params.Add(New SqlParameter("@BankID", bankId))
+                params.Add(New SqlParameter("@BankName", req.coinCode))
+                params.Add(New SqlParameter("@network", "BB"))
+                params.Add(New SqlParameter("@ClearGas", eChoice.No))
+                params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
+                params.Add(New SqlParameter("@locked", 1))
+                params.Add(New SqlParameter("@lockedType", eAppLockType.CreditAccount))
+                params.Add(New SqlParameter("@tag", "credit"))
+
+                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                Dim appID = DT.Rows(0)("id")
+
+                SessionBasket.Apps(ActiveCustomer.ID) = Nothing
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
+                params.Add(New SqlParameter("@name", "Credits"))
+                params.Add(New SqlParameter("@appID", appID))
+                params.Add(New SqlParameter("@favorite ", 1))
+                DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+                SessionBasket.Apps(ActiveCustomer.ID) = Nothing
+            End If
+
+            'Create credit wALLET for client
+            If SessionBasket.Apps(req.toCustomerID).Select("bankName = '" & req.coinCode & "' and network = 'BB' and isCredit=1").Count = 0 Then
+                Dim bankId As String
+                Dim secretKey As String
+                Dim rows = SessionBasket.Apps(req.toCustomerID).Select("network = 'BB' and isCredit=1")
+                If rows.Count > 0 Then
+                    bankId = rows(0)("bankID").ToString
+                    secretKey = rows(0)("bbSecretKeyID").ToString
+                Else
+                    Dim Coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
+                    Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(Coin).GetAwaiter.GetResult
+                    bankId = newWallet.Address
+                    secretKey = newWallet.EncodedKey
+                End If
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", req.toCustomerID))
+                params.Add(New SqlParameter("@groupID", DBNull.Value))
+                params.Add(New SqlParameter("@name", "Credits " & req.coinCode))
+                params.Add(New SqlParameter("@SecretKeyID", secretKey))
+                params.Add(New SqlParameter("@BankID", bankId))
+                params.Add(New SqlParameter("@BankName", req.coinCode))
+                params.Add(New SqlParameter("@network", "BB"))
+                params.Add(New SqlParameter("@ClearGas", eChoice.No))
+                params.Add(New SqlParameter("@UseIntermediate", eChoice.No))
+                params.Add(New SqlParameter("@locked", 1))
+                params.Add(New SqlParameter("@lockedType", eAppLockType.CreditAccount))
+                params.Add(New SqlParameter("@tag", "credit"))
+
+                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                Dim appID = DT.Rows(0)("id")
+
+                SessionBasket.Apps(req.toCustomerID) = Nothing
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", req.toCustomerID))
+                params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
+                params.Add(New SqlParameter("@name", "Credits"))
+                params.Add(New SqlParameter("@appID", appID))
+                params.Add(New SqlParameter("@favorite ", 1))
+                DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+                SessionBasket.Apps(req.toCustomerID) = Nothing
+            End If
+
+
             params.Clear()
             params.Add(New SqlParameter("@id", -1))
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
@@ -1716,7 +1716,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@amount", req.amount))
             params.Add(New SqlParameter("@toCustomerId", req.toCustomerID))
 
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveBbCredit", params.ToArray)
+            DT = DB.ExecuteDT(CN, "spSaveBbCredit", params.ToArray)
             output.id = DT.Rows(0).Item("id") 'refresh if new record
         End If
 
@@ -1725,10 +1725,9 @@ Public Class restTransactions
         Return res
     End Function
 
-    Public Shared Function GetCustomersForCredit(Request As HttpRequestMessage, coinCode As String) As HttpResponseMessage
+    Public Shared Function GetCustomersForCredit(Request As HttpRequestMessage) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@coinCode", coinCode))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetBbCreditCustomers", params.ToArray)
 

@@ -837,8 +837,8 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getCustomersForCredit(<FromBody> req As String) As HttpResponseMessage
-        Return restTransactions.GetCustomersForCredit(Request, req)
+    Public Function getCustomersForCredit() As HttpResponseMessage
+        Return restTransactions.GetCustomersForCredit(Request)
     End Function
 
 #End Region
