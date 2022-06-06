@@ -57,7 +57,8 @@
 		isSearching = false,
 		recSearchTmr,
 		searchIsolate,
-		prevSortingID = undefined;
+		prevSortingID = undefined,
+		floatScroll = true;
 
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
@@ -80,6 +81,10 @@
 			document.addEventListener('click', sort);
 			addSortIcons(THs, sortableColumnsIndex);
 		}
+
+		window.addEventListener('resize', checkScroll);
+		window.addEventListener('scroll', checkScroll);
+		checkScroll();
 	});
 
 	const runConstructors = async () => {
@@ -301,13 +306,34 @@
 		prevSortingID = sortingID;
 		dispatch('sorted');
 	};
+
+	const passScroll = () => {
+		if (ref) {
+			let x = document.getElementById('scrollcontainer').scrollLeft;
+			ref.scrollLeft = x;
+		}
+	};
+
+	const checkScroll = () => {
+		if (ref) {
+			let rowsHeight = ref.getBoundingClientRect().top + ref.getBoundingClientRect().height;
+			let windowHeight = window.innerHeight;
+			console.log(windowHeight, rowsHeight);
+
+			if (windowHeight - 25 < rowsHeight) {
+				floatScroll = true;
+			} else {
+				floatScroll = false;
+			}
+		}
+	};
 </script>
 
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''}"
-	class:dg-hs={allowHorizontalScroll}
+	class="bbDG scrollbar-hide {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''}"
+	class:d-flex={allowHorizontalScroll}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
@@ -380,7 +406,36 @@
 	</div>
 </div>
 
+{#if allowHorizontalScroll}
+	<div class="scrollable-content {floatScroll ? 'float-scroll' : ''}" id="scrollcontainer" on:scroll={() => passScroll()} style="overflow-x:auto; height: 14px; width: {ref && ref.offsetWidth}px;">
+		<div style="width: {gridRows && gridRows.clientWidth}px;">&nbsp;</div>
+	</div>
+{/if}
+
 <style>
+	.float-scroll {
+		position: fixed;
+		bottom: 0px;
+	}
+	.scrollbar-hide {
+		overflow: hidden;
+	}
+	.scrollable-content::-webkit-scrollbar {
+		-webkit-appearance: none;
+	}
+	.scrollable-content::-webkit-scrollbar:horizontal {
+		height: 11px;
+	}
+	.scrollable-content::-webkit-scrollbar-thumb {
+		border-radius: 8px;
+		border: 2px solid white;
+		background-color: rgba(0, 0, 0, 0.5);
+	}
+	.scrollable-content::-webkit-scrollbar-track {
+		background-color: #fff;
+		border-radius: 8px;
+	}
+
 	:global(.g-c.sortable) {
 		cursor: pointer;
 		position: relative;

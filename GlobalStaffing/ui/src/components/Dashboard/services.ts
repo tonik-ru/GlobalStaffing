@@ -258,12 +258,12 @@ export class Accounts {
 			let obj = clone(account);
 			if (obj.nfts && obj.nfts.length > 0) {
 				let _NFTs = get(NFTs);
-                _NFTs = obj.nfts;
-                
-                // expand nft's assets if only 1 nft exists (for easier beginner UI)
-                if (_NFTs.length == 1) {
-                    _NFTs[0]["expand"] = true;
-                }
+				_NFTs = obj.nfts;
+
+				// expand nft's assets if only 1 nft exists (for easier beginner UI)
+				if (_NFTs.length == 1) {
+					_NFTs[0]['expand'] = true;
+				}
 
 				updateStore.store = NFTs;
 				updateStore.value = _NFTs;
@@ -317,8 +317,7 @@ export class Accounts {
 		//         )
 		// )
 
-        if (
-            
+		if (
 			(a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 			(uiStore.dashSettings ||
 				((!balanceFilter ||
@@ -327,11 +326,8 @@ export class Accounts {
 					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
 					// a.balanceFiat != 0 &&
 					(!uiStore.filteringAssets ||
-						(a.coins && a.coins.length == 1
-							? uiStore.filterredAssets.includes(a.coins[0].coinCode)
-							: a.coins.some((ac) => uiStore.filterredAssets.includes(ac.coinCode))))))
-        ) {
-            
+						(a.coins && a.coins.length == 1 ? uiStore.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => uiStore.filterredAssets.includes(ac.coinCode))))))
+		) {
 			a._ui_hidden = false;
 			visible = true;
 		} else {
