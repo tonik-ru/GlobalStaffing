@@ -54,7 +54,9 @@
 </script>
 
 <div id="w_pt_btns">
-	<Button text="Issue Credit" size="lg" className="btn-glow btn-w2" onClick={() => core.issueNewCredit()} />
+	{#if $menus['Transfer Funds']}
+		<Button text="Issue Credit" size="lg" className="btn-glow btn-w2" onClick={() => core.issueNewCredit()} />
+	{/if}
 </div>
 
 <div class="container">
@@ -123,10 +125,10 @@
 						componentClass="bbr0 btr0 br-0 nofocus"
 						placeholder="Amount..."
 						type="text"
-						inputmode="decimal"
 						size="xl"
 						required="silent"
 						format="currency"
+						decimals={0}
 						bind:value={$CreditsInterface.credit.amountMasked}
 						bind:valueUnmasked={$CreditsInterface.credit.amount} />
 

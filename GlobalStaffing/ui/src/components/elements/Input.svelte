@@ -29,6 +29,7 @@
 	export let componentClass: string = '';
 	export let placeholder: string = '';
 	export let format: string = ''; // supported: "currency"
+	export let decimals = undefined;
 	export let selectAll = undefined;
 	export let onInput = undefined;
 	export let onKeyPress = undefined;
@@ -212,10 +213,10 @@
 				if (t_format == 'currency' || t_format.toLowerCase().startsWith('currency-')) {
 					if (t_format.toLowerCase() == 'currency') {
 						if (ref.dataset.imask) {
-							const event = new CustomEvent('IMASKUpdate', { detail: t_format });
+							const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format, decimals: decimals } });
 							ref.dispatchEvent(event);
 						} else {
-							new res.default().Currency(ref);
+							new res.default().Currency(ref, decimals);
 							//if (valueUnmasked && !value) {
 							// if (value && valueUnmasked) {
 							// 	// value = FormatString.Currency(valueUnmasked);
@@ -223,7 +224,7 @@
 						}
 					} else if (t_format.toLowerCase().startsWith('currency-')) {
 						if (ref.dataset.imask) {
-							const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format } });
+							const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format, decimals: decimals } });
 							ref.dispatchEvent(event);
 						} else {
 							new res.default().Currency(ref, t_format);

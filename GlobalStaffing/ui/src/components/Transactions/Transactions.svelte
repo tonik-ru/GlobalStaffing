@@ -57,7 +57,7 @@
 </script>
 
 {#if isMounted}
-	<span class="fs70">Testing component. Only selected users can see this component!</span>
+	<span class="t-6">Testing component. Only selected users can see this component!</span>
 	<div class="w100">
 		<div class="page_top_wTabs">
 			<div class="container">

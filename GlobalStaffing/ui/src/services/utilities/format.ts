@@ -45,7 +45,8 @@ const getCoinDecimalLength = (currency?) => {
 };
 
 export default class Format {
-	Currency(inputElement, currency?) {
+    Currency(inputElement, format?: string | number) {
+        // format as string = currency, format as number = decimals
 		const accLocale = get(accountLocale);
 		let decimal = accLocale.decimals ? accLocale.decimals : '.';
 		let thousandsSep = decimal == '.' ? ',' : '.';
@@ -56,7 +57,7 @@ export default class Format {
 		}
 		ref.dataset.imask = true;
 
-		let maskOptions = imaskCurrencyFormat(ref, currency);
+		let maskOptions = imaskCurrencyFormat(ref, format);
 
 		let mask;
         if (setNew) {
@@ -72,7 +73,7 @@ export default class Format {
 		}
 
         ref.addEventListener('IMASKUpdate', (event) => {
-			if (event.detail.format) currency = event.detail.format;
+			if (event.detail.format) format = event.detail.format;
 			if (event.detail.amount) {
 				mask.value = String(event.detail.amount);
 			} else {
@@ -86,15 +87,15 @@ export default class Format {
 			}
 
 			setTimeout(() => {
-				if (currency && !event.detail.amount) {
-					let maskOptions = imaskCurrencyFormat(ref, currency);
+				if (format && !event.detail.amount) {
+					let maskOptions = imaskCurrencyFormat(ref, format);
 					mask.updateOptions(maskOptions);
 				}
 			}, 10);
 		});
 
         mask.on('complete', function () {
-			if (ref) {
+            if (ref) {
 				ref.setAttribute('value-nomask', mask.unmaskedValue);
 				const event = new CustomEvent('IMASK_UPDATED_UPDATEREF');
 				ref.dispatchEvent(event);
@@ -111,19 +112,21 @@ export default class Format {
 			this.select();
 		};
 
-		ref.onpaste = function (e) {
-			mask.value = '';
-			mask.destroy();
-			ref.dataset.prepare = true;
-			//ref.value = ref.value.replace(/[^0-9.]/g, '');
-			setTimeout(() => {
-				let maskOptions = imaskCurrencyFormat(ref, currency);
-				// mask.updateOptions(maskOptions);
-				mask = IMask(ref, maskOptions);
-				//mask.value = ref.value
-				// mask.updateValue();
-				delete ref.dataset.prepare;
-			}, 10);
+        ref.onpaste = function (e) {
+            console.log(mask);
+            debugger
+			// mask.value = '';
+			// mask.destroy();
+			// ref.dataset.prepare = true;
+			// //ref.value = ref.value.replace(/[^0-9.]/g, '');
+			// setTimeout(() => {
+			// 	let maskOptions = imaskCurrencyFormat(ref, format);
+			// 	// mask.updateOptions(maskOptions);
+			// 	mask = IMask(ref, maskOptions);
+			// 	//mask.value = ref.value
+			// 	// mask.updateValue();
+			// 	delete ref.dataset.prepare;
+			// }, 10);
 		};
 
 		// ref.oninput = function (e) {
@@ -138,26 +141,27 @@ export default class Format {
 	}
 }
 
-const imaskCurrencyFormat = (ref, currency?) => {
+const imaskCurrencyFormat = (ref, format?:string|number) => {
 	const accLocale = get(accountLocale);
 	let forcedCurrency = '';
 	let isStable = true;
-	if (currency) {
-		forcedCurrency = handleForceCurrency(currency);
-		isStable = isStableCoin(currency);
+	if (format && typeof format == "string") {
+		forcedCurrency = handleForceCurrency(format);
+		isStable = isStableCoin(format);
 	}
 
-	let format = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : '$x';
+	let formatSet = forcedCurrency ? forcedCurrency : accLocale.currencyFormat ? accLocale.currencyFormat : '$x';
 	let decimal = accLocale.decimals ? accLocale.decimals : '.';
 	let thousandsSep = decimal == '.' ? ',' : '.';
-	if (ref != undefined && ref.value != undefined && ref.value.indexOf(format.split('x')[0]) > -1) {
-		ref.value = ref.value.replace(format.split('x')[0], '').replace(thousandsSep == '.' ? /./g : /,/g, '');
-	}
+	if (ref != undefined && ref.value != undefined && ref.value.indexOf(formatSet.split('x')[0]) > -1) {
+		ref.value = ref.value.replace(formatSet.split('x')[0], '').replace(thousandsSep == '.' ? /./g : /,/g, '');
+    }
+    let decimals = typeof format == "number" ? format : 8;
     let maskOptions = {
             mask: [
                 { mask: '' },
                 {
-                    mask: format,
+                    mask: formatSet,
                     prepare: function (str, event) {
                         if (ref.dataset.prepare) {
                             return str.replace(thousandsSep, '');
@@ -169,7 +173,7 @@ const imaskCurrencyFormat = (ref, currency?) => {
                     blocks: {
                         x: {
                             mask: Number,
-                            scale: 8, // digits after point, 0 for integers
+                            scale: decimals, // digits after point, 0 for integers
                             signed: false, // disallow negative
                             thousandsSeparator: thousandsSep, // any single char
                             padFractionalZeros: false, // if true, then pads zeros at end to the length of scale

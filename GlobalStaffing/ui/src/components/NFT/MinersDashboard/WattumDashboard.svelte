@@ -3,6 +3,7 @@
 	import { Tabs } from '../../../services/elements';
 	import PageTitle from '../../PageTitle.svelte';
 	import MinersDashboard from './MinersDashboard.svelte';
+	import { menus } from '../../../services/utilities/stores';
 	import Credits from './Credits.svelte';
 
 	let tab;
@@ -17,7 +18,7 @@
 			preselect
 			tabs={[
 				{ title: 'Workers', name: 'Workers' },
-				{ title: 'Credits', name: 'Credits' },
+				{ title: 'Credits', name: 'Credits', disabled: !$menus['Transaction'] },
 			]} />
 	</svelte:fragment>
 </PageTitle>
