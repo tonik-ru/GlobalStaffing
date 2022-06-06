@@ -95,7 +95,14 @@
 						bind:value={$CreditsInterface.credit.amountMasked}
 						bind:valueUnmasked={$CreditsInterface.credit.amount} />
 
-					<Dropdown coins className="wfc" elementClass="btl0 bbl0 bl-0" size="xl" items={$CreditsInterface.ui.listOfCoins} itemsConstructor="text:coinCode,value:coinCode" />
+					<Dropdown
+						coins
+						className="wfc"
+						elementClass="btl0 bbl0 bl-0"
+						size="xl"
+						items={$CreditsInterface.ui.listOfCoins}
+						bind:selectedValue={$CreditsInterface.credit.coinCode}
+						itemsConstructor="text:coinCode,value:coinCode" />
 				</div>
 			</div>
 			<div class="col-12">
