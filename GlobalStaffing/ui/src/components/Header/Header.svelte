@@ -245,7 +245,7 @@
 {/if}
 
 {#if !isProduction && $device.mobile}
-	<span class="link p-a" style="bottom:0; right:0; z-index:100000; background:yellow;" on:click={() => (openWizard = true)}>Wizard</span>
+	<span class="link p-f" style="bottom:0; right:0; z-index:100000; background:yellow;" on:click={() => (openWizard = true)}>Wizard</span>
 {/if}
 
 <svelte:window bind:scrollY />
