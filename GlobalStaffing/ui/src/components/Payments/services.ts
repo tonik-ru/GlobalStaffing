@@ -394,6 +394,14 @@ export class Payments {
     }
 
     getRecipeints = async (phrase?) => {
-        const response = await fetch.POSTJSON("recipientsGet",  {} );
+        const response = await fetch.POSTJSON("recipientsGet", {});
+        if (response.ok) {
+            let res = await response.json();
+            let recipients = res["recipients"];
+            updateStore.store = PaymentsInterface;
+            updateStore.object = "objects.recipients";
+            updateStore.value = recipients;
+            updateStore.update();
+        }
     }
 }

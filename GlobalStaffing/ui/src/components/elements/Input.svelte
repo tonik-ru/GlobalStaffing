@@ -61,6 +61,7 @@
 	let rejectPatternMatch = false;
 	let prevValue: any = null;
 	let prevValueUnmasked: any = null;
+	let prevAutoComplete = [];
 	const dispatch = createEventDispatcher();
 
 	if (disabled) required = false;
@@ -197,9 +198,9 @@
 			passwordInput = passFields[passFields.length - 2]; // takes length - 1 field (2 in count) because sometimes there can be 3 password fields (old,new,confirm). Validate logic also checks the same
 		}
 
-		if (autoComplete.length > 0) {
-			initAutoComplete();
-		}
+		// if (autoComplete.length > 0) {
+		// 	initAutoComplete();
+		// }
 	});
 
 	const handleFormat = async () => {
@@ -253,6 +254,10 @@
 			console.log('updating input from new unmasked bind');
 			value = valueUnmasked;
 		}
+	}
+
+	$: if (autoComplete.length) {
+		initAutoComplete();
 	}
 
 	onDestroy(() => {
@@ -467,6 +472,7 @@
 				}
 			}
 		}
+		debugger;
 	};
 </script>
 
