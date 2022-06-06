@@ -1,0 +1,335 @@
+﻿using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
+using Zammad.Client.Core;
+using Zammad.Client.Resources;
+using Zammad.Client.Resources.Internal;
+using Zammad.Client.Services;
+
+namespace Zammad.Client
+{
+    public class TicketClient : ZammadClient, ITicketService, ITicketArticleService, ITicketPriorityService, ITicketStateService
+    {
+        public TicketClient(ZammadAccount account)
+            : base(account)
+        {
+
+        }
+
+        #region ITicketService
+
+
+        #region Sync
+
+        public IList<Ticket> GetTicketList()
+        {
+            return GetTicketListAsync().GetAwaiter().GetResult();
+        }
+
+        public IList<Ticket> GetTicketList(int page, int count)
+        {
+            return GetTicketListAsync(page, count).GetAwaiter().GetResult();
+        }
+
+        public IList<Ticket> SearchTicket(string query, int limit)
+        {
+            return SearchTicketAsync(query, limit).GetAwaiter().GetResult();
+        }
+
+        public IList<Ticket> SearchTicket(string query, int limit, string sortBy, string orderBy)
+        {
+            return SearchTicketAsync(query, limit, sortBy, orderBy).GetAwaiter().GetResult();
+        }
+
+        public Ticket GetTicket(int id)
+        {
+            return GetTicketAsync(id).GetAwaiter().GetResult();
+        }
+
+        public Ticket CreateTicket(Ticket ticket, TicketArticle article)
+        {
+            return CreateTicketAsync(ticket, article).GetAwaiter().GetResult();
+        }
+
+        public Ticket UpdateTicket(int id, Ticket ticket)
+        {
+            return UpdateTicketAsync(id, ticket).GetAwaiter().GetResult();
+        }
+
+        public bool DeleteTicket(int id)
+        {
+            return DeleteTicketAsync(id).GetAwaiter().GetResult();
+        }
+
+        #endregion
+
+        #region Async
+
+        public Task<IList<Ticket>> GetTicketListAsync()
+        {
+            return GetAsync<IList<Ticket>>("/api/v1/tickets");
+        }
+
+        public Task<IList<Ticket>> GetTicketListAsync(int page, int count)
+        {
+            return GetAsync<IList<Ticket>>("/api/v1/tickets", $"page={page}&per_page={count}");
+        }
+
+        public Task<IList<Ticket>> SearchTicketAsync(string query, int limit)
+        {
+            return GetAsync<IList<Ticket>>("/api/v1/tickets/search", $"query={query}&limit={limit}&expand=true");
+        }
+
+        public Task<IList<Ticket>> SearchTicketAsync(string query, int limit, string sortBy, string orderBy)
+        {
+            return GetAsync<IList<Ticket>>("/api/v1/tickets/search", $"query={query}&limit={limit}&expand=true&sort_by={sortBy}&order_by={orderBy}");
+        }
+
+        public Task<Ticket> GetTicketAsync(int id)
+        {
+            return GetAsync<Ticket>($"/api/v1/tickets/{id}");
+        }
+
+        public Task<Ticket> CreateTicketAsync(Ticket ticket, TicketArticle article)
+        {
+            return PostAsync<Ticket>("/api/v1/tickets", TicketWithArticle.Combine(ticket, article));
+        }
+
+        public Task<Ticket> UpdateTicketAsync(int id, Ticket ticket)
+        {
+            return PutAsync<Ticket>($"/api/v1/tickets/{id}", ticket);
+        }
+
+        public Task<bool> DeleteTicketAsync(int id)
+        {
+            return DeleteAsync<bool>($"/api/v1/tickets/{id}");
+        }
+
+        #endregion
+
+
+        #endregion
+
+        #region ITicketArticleService
+
+
+        #region Sync
+
+        public IList<TicketArticle> GetTicketArticleList()
+        {
+            return GetTicketArticleListAsync().GetAwaiter().GetResult();
+        }
+
+        public IList<TicketArticle> GetTicketArticleList(int page, int count)
+        {
+            return GetTicketArticleListAsync(page, count).GetAwaiter().GetResult();
+        }
+
+        public IList<TicketArticle> GetTicketArticleListForTicket(int ticketId)
+        {
+            return GetTicketArticleListForTicketAsync(ticketId).GetAwaiter().GetResult();
+        }
+
+        public TicketArticle GetTicketArticle(int id)
+        {
+            return GetTicketArticleAsync(id).GetAwaiter().GetResult();
+        }
+
+        public TicketArticle CreateTicketArticle(TicketArticle article)
+        {
+            return CreateTicketArticleAsync(article).GetAwaiter().GetResult();
+        }
+
+        public Stream GetTicketArticleAttachment(int ticketId, int articleId, int id)
+        {
+            return GetTicketArticleAttachmentAsync(ticketId, articleId, id).GetAwaiter().GetResult();
+        }
+
+        #endregion
+
+        #region Async
+
+        public Task<IList<TicketArticle>> GetTicketArticleListAsync()
+        {
+            return GetAsync<IList<TicketArticle>>("/api/v1/ticket_articles");
+        }
+
+        public Task<IList<TicketArticle>> GetTicketArticleListAsync(int page, int count)
+        {
+            return GetAsync<IList<TicketArticle>>("/api/v1/ticket_articles", $"page={page}&per_page={count}");
+        }
+
+        public Task<IList<TicketArticle>> GetTicketArticleListForTicketAsync(int ticketId)
+        {
+            return GetAsync<IList<TicketArticle>>($"/api/v1/ticket_articles/by_ticket/{ticketId}");
+        }
+
+        public Task<TicketArticle> GetTicketArticleAsync(int id)
+        {
+            return GetAsync<TicketArticle>($"/api/v1/ticket_articles/{id}");
+        }
+
+        public Task<TicketArticle> CreateTicketArticleAsync(TicketArticle article)
+        {
+            return PostAsync<TicketArticle>("/api/v1/ticket_articles", article);
+        }
+
+        public Task<Stream> GetTicketArticleAttachmentAsync(int ticketId, int articleId, int id)
+        {
+            return GetAsync<Stream>($"/api/v1/ticket_attachment/{ticketId}/{articleId}/{id}");
+        }
+
+        #endregion
+
+
+        #endregion
+
+        #region ITicketPriorityService
+
+
+        #region Sync
+
+        public IList<TicketPriority> GetTicketPriorityList()
+        {
+            return GetTicketPriorityListAsync().GetAwaiter().GetResult();
+        }
+
+        public IList<TicketPriority> GetTicketPriorityList(int page, int count)
+        {
+            return GetTicketPriorityListAsync(page, count).GetAwaiter().GetResult();
+        }
+
+        public TicketPriority GetTicketPriority(int id)
+        {
+            return GetTicketPriorityAsync(id).GetAwaiter().GetResult();
+        }
+
+        public TicketPriority CreateTicketPriority(TicketPriority priority)
+        {
+            return CreateTicketPriorityAsync(priority).GetAwaiter().GetResult();
+        }
+
+        public TicketPriority UpdateTicketPriority(int id, TicketPriority priority)
+        {
+            return UpdateTicketPriorityAsync(id, priority).GetAwaiter().GetResult();
+        }
+
+        public bool DeleteTicketPriority(int id)
+        {
+            return DeleteTicketPriorityAsync(id).GetAwaiter().GetResult();
+        }
+
+        #endregion
+
+        #region Async
+
+        public Task<IList<TicketPriority>> GetTicketPriorityListAsync()
+        {
+            return GetAsync<IList<TicketPriority>>("/api/v1/ticket_priorities");
+        }
+
+        public Task<IList<TicketPriority>> GetTicketPriorityListAsync(int page, int count)
+        {
+            return GetAsync<IList<TicketPriority>>("/api/v1/ticket_priorities", $"page={page}&per_page={count}");
+        }
+
+        public Task<TicketPriority> GetTicketPriorityAsync(int id)
+        {
+            return GetAsync<TicketPriority>($"/api/v1/ticket_priorities/{id}");
+        }
+
+        public Task<TicketPriority> CreateTicketPriorityAsync(TicketPriority priority)
+        {
+            return PostAsync<TicketPriority>("/api/v1/ticket_priorities", priority);
+        }
+
+        public Task<TicketPriority> UpdateTicketPriorityAsync(int id, TicketPriority priority)
+        {
+            return PutAsync<TicketPriority>($"/api/v1/ticket_priorities/{id}", priority);
+        }
+
+        public Task<bool> DeleteTicketPriorityAsync(int id)
+        {
+            return DeleteAsync<bool>($"/api/v1/ticket_priorities/{id}");
+        }
+
+        #endregion
+
+
+        #endregion
+
+        #region ITicketStateService
+
+
+        #region Sync
+
+        public IList<TicketState> GetTicketStateList()
+        {
+            return GetTicketStateListAsync().GetAwaiter().GetResult();
+        }
+
+        public IList<TicketState> GetTicketStateList(int page, int count)
+        {
+            return GetTicketStateListAsync(page, count).GetAwaiter().GetResult();
+        }
+
+        public TicketState GetTicketState(int id)
+        {
+            return GetTicketStateAsync(id).GetAwaiter().GetResult();
+        }
+
+        public TicketState CreateTicketState(TicketState state)
+        {
+            return CreateTicketStateAsync(state).GetAwaiter().GetResult();
+        }
+
+        public TicketState UpdateTicketState(int id, TicketState state)
+        {
+            return UpdateTicketStateAsync(id, state).GetAwaiter().GetResult();
+        }
+
+        public bool DeleteTicketState(int id)
+        {
+            return DeleteTicketStateAsync(id).GetAwaiter().GetResult();
+        }
+
+        #endregion
+
+        #region Async
+
+        public Task<IList<TicketState>> GetTicketStateListAsync()
+        {
+            return GetAsync<IList<TicketState>>("/api/v1/ticket_states");
+        }
+
+        public Task<IList<TicketState>> GetTicketStateListAsync(int page, int count)
+        {
+            return GetAsync<IList<TicketState>>("/api/v1/ticket_states", $"page={page}&per_page={count}");
+        }
+
+        public Task<TicketState> GetTicketStateAsync(int id)
+        {
+            return GetAsync<TicketState>($"/api/v1/ticket_states/{id}");
+        }
+
+        public Task<TicketState> CreateTicketStateAsync(TicketState state)
+        {
+            return PostAsync<TicketState>("/api/v1/ticket_states", state);
+        }
+
+        public Task<TicketState> UpdateTicketStateAsync(int id, TicketState state)
+        {
+            return PutAsync<TicketState>($"/api/v1/ticket_states/{id}", state);
+        }
+
+        public Task<bool> DeleteTicketStateAsync(int id)
+        {
+            return DeleteAsync<bool>($"/api/v1/ticket_states/{id}");
+        }
+
+        #endregion
+
+
+        #endregion
+    }
+}

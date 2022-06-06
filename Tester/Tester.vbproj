@@ -196,6 +196,12 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
     <Compile Include="WalletBalanceInfo.vb" />
+    <Compile Include="Zammad.Designer.vb">
+      <DependentUpon>Zammad.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Zammad.vb">
+      <SubType>Form</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="AsanaTest.resx">
@@ -215,6 +221,9 @@
       <LastGenOutput>Resources.Designer.vb</LastGenOutput>
       <CustomToolNamespace>My.Resources</CustomToolNamespace>
       <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Zammad.resx">
+      <DependentUpon>Zammad.vb</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
@@ -269,6 +278,10 @@
     <ProjectReference Include="..\WyreApi\WyreApi.csproj">
       <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>
       <Name>WyreApi</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Zammad\Zammad.Client\Zammad.Client.csproj">
+      <Project>{35b9610a-9878-44d2-8233-4ab9daba243c}</Project>
+      <Name>Zammad.Client</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
