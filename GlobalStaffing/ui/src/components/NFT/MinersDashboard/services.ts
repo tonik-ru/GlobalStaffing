@@ -915,7 +915,8 @@ const CreditsMethods = {
     transactions: {
         accountID: 0,
         fromDate: undefined,
-        toDate: undefined
+        toDate: undefined,
+        qboSyncStatus: -1
     }
 };
 
