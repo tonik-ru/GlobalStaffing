@@ -26,6 +26,7 @@ const TransactionsMethods = {
         txtIDMobile: '',
         walletAddress: '',
         activeComponent: 'Debit',
+        searched : false,
     },
     data: {
         hasAid: false,
@@ -202,7 +203,7 @@ export class Transactions {
     search = async type => {
         const _TransactionsInterface = get(TransactionsInterface);
         const sendObj = {};
-
+        _TransactionsInterface.ui.searched = true;
         if (type === 1) {
             sendObj['scheduleOnly'] = true;
             sendObj['fromDate'] = _TransactionsInterface.ui.txtScheduleFromDate;
@@ -210,10 +211,10 @@ export class Transactions {
             sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
         } else if (type === 2) {
             if (_TransactionsInterface.ui.walletAddress) {
-                sendObj['type'] = _TransactionsInterface.ui.cboType;
-                sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
                 sendObj['fromDate'] = _TransactionsInterface.ui.txtFromDate;
                 sendObj['toDate'] = _TransactionsInterface.ui.txtToDate;
+                sendObj['type'] = _TransactionsInterface.ui.cboType;
+                sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
                 sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
                 sendObj['status'] = _TransactionsInterface.ui.cboStatus;
                 sendObj['invoice'] = _TransactionsInterface.ui.cboInvoice;
@@ -222,8 +223,7 @@ export class Transactions {
                 sendObj['recentOnly'] = true;
             }
         }
-        fullPageLoader();
-        const response = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
+        const response = await fetch.POSTJSON('GetTransactions', sendObj);
         if (response.ok) {
             const data = await response.json();
             const pendingRefund = data && data.pendingRefund || 0;
@@ -264,9 +264,6 @@ export class Transactions {
             updateStore.value = _TransactionsInterface;
             updateStore.update();
         }
-        setTimeout(() => {
-            fullPageLoader(false);
-        }, 1000);
     };
 
     download = type => {
@@ -284,7 +281,7 @@ export class Transactions {
     };
 
     switchAccount = address => {
-        window.history.pushState(null, null, `?w=${address}`);
+        window.history.pushState(null, null, `${address ? `?w=${address}` : ``}`);
     };
 
     editNote = async (id, notes) => {

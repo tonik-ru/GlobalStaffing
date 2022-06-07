@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Input, Button, Context, Table, ModalHandler } from '../../services/elements';
+	import { Input, Button, Context, Table, ModalHandler, DataGrid } from '../../services/elements';
 	import { Dates } from '../../services/utilities/Dates';
 	import { FormatString } from '../../services/utilities/format';
 	import { isProduction } from '../../services/utilities/general';
@@ -11,6 +11,7 @@
 	import Progress from '../elements/Progress.svelte';
 	import SvgIcon from '../elements/SvgIcon.svelte';
 	import Tabs from '../elements/Tabs.svelte';
+	import { itemsTotal } from '../Invoices/services';
 	import fullPageLoader from '../loaders/FullpageLoader';
 	import { Transactions, TransactionsInterface } from './services';
 
@@ -66,8 +67,10 @@
 						<h2>{_.GetLabel('Transactions')}</h2>
 						<div class="ms-3">
 							<Dropdown
-								items={$accountsIncludingSub.filter((account) => account.type === 1 || account.type === 2)}
-								itemsConstructor="text:name,value:address"
+								search
+								forceDefault={[{ displayNameShort: 'All', address: '' }]}
+								items={$accountsIncludingSub.filter((a) => (a.type === 1 || a.type === 2) && (!a.isCreditAccount || a.subAccount))}
+								itemsConstructor="text:displayNameShort,value:address"
 								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
 								on:select={() => core.switchAccount($TransactionsInterface.ui.walletAddress)} />
 						</div>
@@ -306,124 +309,141 @@
 							</div>
 						</div>
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(2)} />
-						<div id="divResultDebit" class="trans_results">
-							<div class="trans_resultsHead">
-								<div class="trans_resLine left">
-									<span>
-										<span class="muted">{_.GetLabel('Transactions')}</span>
-										<span class="trans_res_value">{$TransactionsInterface.data.debit.totalTransactions}</span>
-									</span>
+
+						{#if $TransactionsInterface.data.debit.transactions.length === 0}
+							{#if $TransactionsInterface.ui.searched}
+								<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
+							{/if}
+						{:else}
+							<div id="divResultDebit" class="trans_results mb-5">
+								<div class="trans_resultsHead">
+									<div class="trans_resLine left">
+										<span>
+											<span class="muted">{_.GetLabel('Transactions')}</span>
+											<span class="trans_res_value">{$TransactionsInterface.data.debit.totalTransactions}</span>
+										</span>
+									</div>
+									<div class="trans_resLine left">
+										<span>
+											<span class="muted">{_.GetLabel('Credits')}</span>
+											<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalCredits)}</span>
+										</span>
+									</div>
+									<div class="trans_resLine left">
+										<span>
+											<span class="muted">{_.GetLabel('Debits')}</span>
+											<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalDebits)}</span>
+										</span>
+									</div>
+									<div class="trans_resLine left">
+										<span>
+											<span class="muted">{_.GetLabel('Pending Refund')}</span>
+											<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.pendingRefund)}</span>
+										</span>
+									</div>
+									<div class="trans_resLine right">
+										<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} />
+									</div>
 								</div>
-								<div class="trans_resLine left">
-									<span>
-										<span class="muted">{_.GetLabel('Credits')}</span>
-										<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalCredits)}</span>
-									</span>
-								</div>
-								<div class="trans_resLine left">
-									<span>
-										<span class="muted">{_.GetLabel('Debits')}</span>
-										<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalDebits)}</span>
-									</span>
-								</div>
-								<div class="trans_resLine left">
-									<span>
-										<span class="muted">{_.GetLabel('Pending Refund')}</span>
-										<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.pendingRefund)}</span>
-									</span>
-								</div>
-								<div class="trans_resLine right">
-									<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} />
-								</div>
-							</div>
-							<Table tiny mobileColumnsIndex="0,1,2,3">
-								<thead>
-									<tr>
-										<th>{_.GetLabel('Date')}</th>
-										<th>{_.GetLabel('Type')}</th>
-										<th>{_.GetLabel('Invoice')}</th>
-										<th>{_.GetLabel('PO')}</th>
-										<th>{_.GetLabel('Recipient')}</th>
-										<th>{_.GetLabel('Status')}</th>
-										<th>{_.GetLabel('Sent')}</th>
-										<th>{_.GetLabel('Received')}</th>
-										<th>{_.GetLabel('Coin')}</th>
-										<th>{_.GetLabel('Balance')}</th>
-										<th>{_.GetLabel('Note')}</th>
-										<th class="action" />
-									</tr>
-								</thead>
+
+								<DataGrid
+									search
+									dynamicHeaders={[
+										{ text: _.GetLabel('Date') },
+										{ text: _.GetLabel('Type') },
+										{ text: _.GetLabel('Invoice') },
+										{ text: _.GetLabel('PO') },
+										{ text: _.GetLabel('Recipient') },
+										{ text: _.GetLabel('Status') },
+										{ text: _.GetLabel('Sent') },
+										{ text: _.GetLabel('Received') },
+										{ text: _.GetLabel('Coin') },
+										{ text: _.GetLabel('Balance') },
+										{ text: _.GetLabel('Note') },
+										{ text: '', class: 'action' },
+									]}>
+									{#each $TransactionsInterface.data.debit.transactions as item}
+										<div class="g-r">
+											<div class="g-c">
+												{FormatString.Date(item.createDate)}
+											</div>
+
+											<div class="g-c">
+												{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
+													{eTransactionType[item.type]}<br />
+													( {item.toWalletBB.slice(-4)} )
+												{:else}
+													{eTransactionType[item.type]}
+												{/if}
+											</div>
+											<div class="g-c">{item.invoice}</div>
+											<div class="g-c">{item.po}</div>
+											<div class="g-c">
+												{#if item.description !== ''}
+													{#if item.agreement !== ''}
+														{item.name}<br />
+														<span class="muted smaller">{item.description}</span><br />
+														<span class="muted smaller">{item.agreement}</span>
+													{:else}
+														{item.name}<br />
+														<span class="muted smaller">{item.description}</span>
+													{/if}
+												{:else if item.agreement !== ''}
+													{item.name}<br />
+													<span class="muted smaller">{item.agreement}</span>
+												{:else}
+													{item.name}
+												{/if}
+											</div>
+											<div class="g-c">
+												<div class="tStatus">
+													<span class="mt-1 mb-1 dib t_status_label">
+														{_.GetLabel(item.processStateText)}
+													</span>
+													{#if item.processState != 2 && item.processState != 3}
+														<Progress className="trans_p_prog" progress={item.processState} />
+													{/if}
+													{#if item.allowCancel}
+														<Button
+															text={_.GetLabel('Cancel Payment')}
+															kind="default"
+															size="xxxs"
+															className="trans_statusLnk mb-1 round"
+															icon="close"
+															iconSize="xxxxxs"
+															onClick={() => core.cancelTransaction(item.ID)} />
+													{/if}
+												</div>
+											</div>
+											<div class="g-c">{FormatString.Currency(item.fromAmountFiat)}</div>
+											<div class="g-c">{FormatString.Currency(item.subTotal)}</div>
+											<div class="g-c">{`${item.toAmount} ${item.toCoinCode}`}</div>
+											<div class="g-c">{FormatString.Currency(item.runningBalance)}</div>
+											<div class="g-c">{item.notes}</div>
+											<div class="g-c action">
+												<Context
+													items={[
+														{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
+														{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.network) },
+														{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.network) },
+													]} />
+											</div>
+										</div>
+									{/each}
+								</DataGrid>
+
+								<!-- <Table tiny mobileColumnsIndex="0,1,2,3" search>
+								
 								<tbody>
 									{#if $TransactionsInterface.data.debit.transactions.length === 0}
 										<tr class="tbl_row_no_records"><td colspan="12">{_.GetLabel('No records were found')}</td></tr>
 									{:else}
-										{#each $TransactionsInterface.data.debit.transactions as item}
-											<tr class="gridRow">
-												<td>{FormatString.Date(item.createDate)}</td>
-												<td>
-													{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
-														{eTransactionType[item.type]}<br />
-														( {item.toWalletBB.slice(-4)} )
-													{:else}
-														{eTransactionType[item.type]}
-													{/if}
-												</td>
-												<td>{item.invoice}</td>
-												<td>{item.po}</td>
-												<td>
-													{#if item.description !== ''}
-														{#if item.agreement !== ''}
-															{item.name}<br />
-															<span class="muted smaller">{item.description}</span><br />
-															<span class="muted smaller">{item.agreement}</span>
-														{:else}
-															{item.name}<br />
-															<span class="muted smaller">{item.description}</span>
-														{/if}
-													{:else if item.agreement !== ''}
-														{item.name}<br />
-														<span class="muted smaller">{item.agreement}</span>
-													{:else}
-														{item.name}
-													{/if}
-												</td>
-												<td>
-													<div class="tStatus">
-														<span class="mt-1 mb-1 dib t_status_label">
-															{_.GetLabel(item.processStateText)}
-														</span>
-														<Progress className="trans_p_prog" progress={item.processState} />
-														{#if item.allowCancel}
-															<Button
-																text={_.GetLabel('Cancel Payment')}
-																kind="default"
-																size="xxxs"
-																className="trans_statusLnk mb-1 round"
-																icon="close"
-																iconSize="xxxxxs"
-																onClick={() => core.cancelTransaction(item.ID)} />
-														{/if}
-													</div>
-												</td>
-												<td>{FormatString.Currency(item.fromAmountFiat)}</td>
-												<td>{FormatString.Currency(item.subTotal)}</td>
-												<td>{`${item.toAmount} ${item.toCoinCode}`}</td>
-												<td>{FormatString.Currency(item.runningBalance)}</td>
-												<td>{item.notes}</td>
-												<td class="action">
-													<Context
-														items={[
-															{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
-															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.network) },
-															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.network) },
-														]} />
-												</td>
-											</tr>
-										{/each}
+										
 									{/if}
 								</tbody>
-							</Table>
-						</div>
+							</Table> -->
+							</div>
+						{/if}
 					</div>
 				</div>
 			</div>
