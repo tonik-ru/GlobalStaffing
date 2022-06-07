@@ -325,7 +325,7 @@
 		if (ref) {
 			let rowsHeight = ref.getBoundingClientRect().top + ref.getBoundingClientRect().height;
 			let windowHeight = window.innerHeight;
-			console.log(windowHeight, rowsHeight);
+			// console.log(windowHeight, rowsHeight);
 
 			if (windowHeight - 25 < rowsHeight) {
 				floatScroll = true;
