@@ -25,6 +25,7 @@ const TransactionsMethods = {
         cboQBStatus: '',
         txtIDMobile: '',
         walletAddress: '',
+        resultWalletAddress: '',
         activeComponent: 'Debit',
         searched : false,
     },

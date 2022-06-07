@@ -344,7 +344,6 @@ export class Helpdesk {
             if (_HelpdeskInterface.ticket.TaskID == 4){
                 let acc = get(accountInformation);
                 // console.log(acc);
-                
                 let passObj_ = { 
                     "title": passObj.summary,
                     "group": passObj.zammadSubCategory,
@@ -555,17 +554,18 @@ export class Helpdesk {
 	// Zammad API
 
 	zammadGroups = async () => {
-        const response =  await fetch.MW('zammadGetTickets/zammadGetTicketsGroups');
-   		// const response = await fetch.fetch('https://cors-anywhere.herokuapp.com/https://zammad-staging.wattum.pro/api/v1/groups', {
-		// 	method: 'GET',
-        //     headers: {
-        //         origin: 'x-requested-with',
-		// 		Authorization: 'Bearer gRMVqBUoR2wVaC8iHeJEFO8L7DkUn8hGXUwPNUawne0',
-		// 	},
-		// });
-        let zammadResponse = await response.json(); 
-  
-		if (zammadResponse) {
+        const response = await fetch.MW('zammadGetTickets/zammadGetTicketsGroups');
+        // const response = await fetch.fetch('https://cors-anywhere.herokuapp.com/https://zammad-staging.wattum.pro/api/v1/groups', {
+            // 	method: 'GET',
+            //     headers: {
+                //         origin: 'x-requested-with',
+                // 		Authorization: 'Bearer gRMVqBUoR2wVaC8iHeJEFO8L7DkUn8hGXUwPNUawne0',
+                // 	},
+                // });
+                let zammadResponse = await response.json(); 
+                
+                if (zammadResponse) {
+            debugger
             if (zammadResponse.code == 200){
                  
                 updateStore.store = HelpdeskInterface;

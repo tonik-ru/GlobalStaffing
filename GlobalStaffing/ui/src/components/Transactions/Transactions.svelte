@@ -66,9 +66,10 @@
 					<div class="d-flex align-items-center">
 						<h2>{_.GetLabel('Transactions')}</h2>
 						<div class="ms-3">
+							<!-- for multicoin accounts take the parent name and pass first subaccount's wallet address as value, server will merge transactions for a whole multicoin account and show all transactions for all the coins -->
 							<Dropdown
 								search
-								forceDefault={[{ displayNameShort: 'All', address: '' }]}
+								forceDefault={[{ displayNameShort: 'All', address: 'all' }]}
 								items={$accountsIncludingSub.filter((a) => (a.type === 1 || a.type === 2) && (!a.isCreditAccount || a.subAccount))}
 								itemsConstructor="text:displayNameShort,value:address"
 								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
@@ -323,27 +324,31 @@
 											<span class="trans_res_value">{$TransactionsInterface.data.debit.totalTransactions}</span>
 										</span>
 									</div>
-									<div class="trans_resLine left">
-										<span>
-											<span class="muted">{_.GetLabel('Credits')}</span>
-											<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalCredits)}</span>
-										</span>
-									</div>
-									<div class="trans_resLine left">
-										<span>
-											<span class="muted">{_.GetLabel('Debits')}</span>
-											<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalDebits)}</span>
-										</span>
-									</div>
-									<div class="trans_resLine left">
-										<span>
-											<span class="muted">{_.GetLabel('Pending Refund')}</span>
-											<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.pendingRefund)}</span>
-										</span>
-									</div>
-									<div class="trans_resLine right">
-										<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} />
-									</div>
+
+									{#if $TransactionsInterface.ui.walletAddress != 'all'}
+										<div class="trans_resLine left">
+											<span>
+												<span class="muted">{_.GetLabel('Credits')}</span>
+												<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalCredits)}</span>
+											</span>
+										</div>
+										<div class="trans_resLine left">
+											<span>
+												<span class="muted">{_.GetLabel('Debits')}</span>
+												<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalDebits)}</span>
+											</span>
+										</div>
+										<div class="trans_resLine left">
+											<span>
+												<span class="muted">{_.GetLabel('Pending Refund')}</span>
+												<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.pendingRefund)}</span>
+											</span>
+										</div>
+
+										<div class="trans_resLine right">
+											<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} />
+										</div>
+									{/if}
 								</div>
 
 								<DataGrid

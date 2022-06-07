@@ -126,7 +126,11 @@
 											<span>{getSummary(ticket.summary)}</span>
 										</div>
 										<div class="d-flex w100 flex-row align-items-center fs90 gap-3 mt-2">
-											<span class="category text-muted">Technical Support</span>
+											<span class="category text-muted">
+												{$HelpdeskInterface.objects.boards[0].tasks.length
+													? $HelpdeskInterface.objects.boards[0].tasks.filter((i) => i.ID == ticket.taskID)[0]['Value']
+													: 'Customer Support'}
+											</span>
 											<span class="date text-muted">Ticket Date: {FormatString.Date(ticket.createDate)}</span>
 											<span class="date text-muted">Last Updated: {FormatString.Date(ticket.lastUpdateDate)} - {ticket.lastUpdateDate}</span>
 											<span class="id text-muted">ID: {ticket.id}</span>
