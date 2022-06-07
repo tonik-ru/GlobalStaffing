@@ -4,6 +4,7 @@
 	import Header from '../Header/Header.svelte';
 	import { Table, Device, SvgIcon, Dropdown, CheckboxBasic } from './../../services/elements';
 	import { device } from './../../services/utilities/general';
+	import { scale } from 'svelte/transition';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
@@ -58,7 +59,8 @@
 		recSearchTmr,
 		searchIsolate,
 		prevSortingID = undefined,
-		floatScroll = true;
+		floatScroll = true,
+		scrollDivWidth;
 
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
@@ -80,6 +82,9 @@
 
 			document.addEventListener('click', sort);
 			addSortIcons(THs, sortableColumnsIndex);
+		}
+		if (gridRows) {
+			scrollDivWidth = gridRows.offsetWidth;
 		}
 
 		window.addEventListener('resize', checkScroll);
@@ -311,6 +316,8 @@
 		if (ref) {
 			let x = document.getElementById('scrollcontainer').scrollLeft;
 			ref.scrollLeft = x;
+			// its not getting the full width of gridRows on onMount
+			scrollDivWidth = gridRows && gridRows.offsetWidth;
 		}
 	};
 
@@ -407,15 +414,20 @@
 </div>
 
 {#if allowHorizontalScroll}
-	<div class="scrollable-content {floatScroll ? 'float-scroll' : ''}" id="scrollcontainer" on:scroll={() => passScroll()} style="overflow-x:auto; height: 14px; width: {ref && ref.offsetWidth}px;">
-		<div style="width: {gridRows && gridRows.clientWidth}px;">&nbsp;</div>
+	<div
+		class="scrollable-content {floatScroll ? 'float-scroll' : ''}"
+		transition:scale={{ duration: 400 }}
+		id="scrollcontainer"
+		on:scroll={() => passScroll()}
+		style="overflow-x:auto; height: 11px; width: {ref && ref.offsetWidth}px;">
+		<div style="width: {scrollDivWidth}px;">&nbsp;</div>
 	</div>
 {/if}
 
 <style>
 	.float-scroll {
 		position: fixed;
-		bottom: 0px;
+		bottom: 3px;
 	}
 	.scrollbar-hide {
 		overflow: hidden;
@@ -428,8 +440,10 @@
 	}
 	.scrollable-content::-webkit-scrollbar-thumb {
 		border-radius: 8px;
-		border: 2px solid white;
 		background-color: rgba(0, 0, 0, 0.5);
+	}
+	.scrollable-content::-webkit-scrollbar-thumb:hover {
+		background-color: var(--color-primary);
 	}
 	.scrollable-content::-webkit-scrollbar-track {
 		background-color: #fff;
