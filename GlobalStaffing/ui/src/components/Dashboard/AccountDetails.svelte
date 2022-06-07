@@ -84,19 +84,21 @@
 				<div class="d-flex i-vc justify-content-between gap-1 w100">
 					<div class="d-flex i-vc justify-content-center justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
 						{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector' && !data.nftStore && !data.multiCoin}
-							<div class="d-flex flex-column align-items-center {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
-								<QR value={data.address} size={$device.mobile ? '80' : '150'} title={data.name} text="Deposit {coins.join(', ')} only!" />
-								<span class="fs80 text-center w90 nowrap"
-									>Deposit <span class="t-6">
-										{coins.join(', ')}
-									</span> only!</span>
-							</div>
+							{#if data.isDepositAllowed}
+								<div class="d-flex flex-column align-items-center {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
+									<QR value={data.address} size={$device.mobile ? '80' : '150'} title={data.name} text="Deposit {coins.join(', ')} only!" />
+									<span class="fs80 text-center w90 nowrap"
+										>Deposit <span class="t-6">
+											{coins.join(', ')}
+										</span> only!</span>
+								</div>
+							{/if}
 						{/if}
 						<div class="mw100 {$device.mobile ? 'd-flex flex-column align-items-center gap-1' : 'gap-1'}">
 							<h5 class="mb-1">{data.displayName}</h5>
 
 							{#if !data.nftStore && !data.multiCoin}
-								{#if data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
+								{#if data.isDepositAllowed && data.typeAccount != 'debitcard' && data.typeAccount != 'bankconnector' && data.typeAccount != 'apiconnector'}
 									<WalletAddress address={data.address} className="mb-2" />
 								{/if}
 								<span class="d-flex gap-2 align-items-center">
@@ -376,14 +378,7 @@
 																			<Link text="Support" className="fs70" />
 																		{:else}
 																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
-																			<Button
-																				kind="default round"
-																				className="p-1"
-																				size="xxs"
-																				iconSize={12}
-																				text="Help"
-																				icon="helpdesk"
-																				onClick={() => (modalOpen = true)} />
+																			<Link text="Help" kind="default" className="fs90" onClick={() => (modalOpen = true)} />
 																		{/if}
 																	</div>
 																	<!-- <div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">

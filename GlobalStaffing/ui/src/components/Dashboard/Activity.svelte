@@ -70,7 +70,7 @@
 </div>
 
 <style>
-	.trans_p {
+	/* .trans_p {
 		transition: border-radius 0.19s ease, padding 0.2s ease;
 	}
 	:global(.trans_p.hover) {
@@ -89,5 +89,5 @@
 	}
 	:global(.details .trans_p_prog) {
 		margin-top: 5px;
-	}
+	} */
 </style>

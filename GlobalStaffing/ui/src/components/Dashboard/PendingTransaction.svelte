@@ -13,7 +13,7 @@
 </script>
 
 {#if data}
-	<div class="trans_p d-flex br-100 bg-default px-4 py-2 flex-column {className}" use:hoverClass class:active={expand}>
+	<div class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column {className}" use:hoverClass class:active={expand}>
 		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
@@ -83,7 +83,7 @@
 	.trans_p {
 		transition: padding 0.1s ease;
 	}
-	:global(.trans_p.hover, .trans_p.active) {
+	:global(.trans_p:not(.inDetails).hover, .trans_p:not(.inDetails).active) {
 		border-radius: 23px !important;
 		padding: 15px !important;
 	}

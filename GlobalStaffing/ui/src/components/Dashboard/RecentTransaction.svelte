@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { hoverClass } from '../../services/utilities/general';
 	import { FormatString } from '../../services/utilities/format';
-	import { SvgIcon, Button, ModalHandler } from '../../services/elements';
+	import { SvgIcon, Button, ModalHandler, Context } from '../../services/elements';
 
 	export let data = undefined;
 	export let core = undefined;
@@ -14,8 +14,8 @@
 </script>
 
 {#if data}
-	<div bind:this={ref} class="trans_rec br-100 bg-default px-3 py-2 p-r flex-column {className}" use:hoverClass class:active={expand}>
-		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between">
+	<div bind:this={ref} class="trans_rec {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 p-r flex-column {className}" use:hoverClass class:active={expand}>
+		<div class="d-flex flex-row w100 align-items-center justify-content-lg-between gap-1">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
 					<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
@@ -53,9 +53,19 @@
 					{/if}
 				</span>
 			</span>
+			{#if expand}
+				<Context
+					size="xs"
+					className="ms-1"
+					kind="white"
+					items={[
+						{ text: 'Details', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) },
+						{ text: 'Receipt', onClick: () => core.getReceipt(data.externalPrivateInvoiceID) },
+					]} />
+			{/if}
 		</div>
 
-		{#if data.externalPrivateInvoiceID || (data.lastError && data.confirmStatus != 2)}
+		{#if !expand && (data.externalPrivateInvoiceID || (data.lastError && data.confirmStatus != 2))}
 			<div class="transactionExtras d-flex justify-content-end align-items-center">
 				<div class="d-flex flex-row gap-1">
 					{#if data.externalPrivateInvoiceID && !data.lastError}
@@ -81,7 +91,7 @@
 	.trans_rec {
 		transition: padding 0.1s ease;
 	}
-	:global(.trans_rec.hover, .trans_rec.active) {
+	:global(.trans_rec:not(.inDetails).hover, .trans_rec:not(.inDetails).active) {
 		border-radius: 23px !important;
 	}
 	.transactionExtras {
