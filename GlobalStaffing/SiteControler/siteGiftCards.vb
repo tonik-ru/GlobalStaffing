@@ -214,6 +214,7 @@ Public Class siteGiftCards
         Dim fromID = ""
         Dim count As Integer = 0
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+            If X.isCreditAccount Then Continue For
             If count = 0 Then
                 fromID = X.ID
             End If

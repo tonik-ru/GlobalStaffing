@@ -140,7 +140,7 @@
             W = ActiveCustomer.Accounts.FindAccount(fromAddress, fromCoinCode)
             If W Is Nothing Then
                 W = ActiveCustomer.Accounts.FindAccount(toAddress, toCoinCode)
-            Else
+            ElseIf R("type") <> 1 Then
                 outgoing = True
             End If
         End If

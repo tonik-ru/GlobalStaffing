@@ -38,9 +38,9 @@ Public Class NftFeeHandler
             DS.Relations.Add("credits", DS.Tables("customer").Columns("customerID"), DS.Tables("credit").Columns("customerID"))
 
             For Each rC As DataRow In DS.Tables("customer").Rows
-                If rC("customerID") = 41 Then
-                    Continue For
-                End If
+                'If rC("customerID") = 41 Then
+                '    Continue For
+                'End If
 
                 Dim Coins = rC.GetChildRows("coins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network"), .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit"))}).ToList()
 
@@ -333,16 +333,17 @@ Public Class NftFeeHandler
 
                                 Dim dt As DataTable
                                 Dim creditRows = rC.GetChildRows("credits")
-                                Dim couponRow = creditRows.FirstOrDefault(Function(x) x("bankID").ToString.ToUpper = "BBWCP" AndAlso
+                                Dim couponRow = creditRows.FirstOrDefault(Function(x) x("bankName").ToString.ToUpper = "BBWCP" AndAlso
                                                                                GlobalStaffing.Common.ConvertDecimal(x("balance")) > 0)
                                 If couponRow IsNot Nothing Then 'allow 15% of the bill to be paid by coupon
-                                    Dim total As Decimal = Math.Floor(Math.Min(GlobalStaffing.Common.ConvertDecimal(couponRow("balance")), totalFiat * 0.15))
+                                    Dim total As Decimal = Math.Min(Math.Floor(GlobalStaffing.Common.ConvertDecimal(couponRow("balance")) * 10000) / 10000, totalFiat * 0.15)
+                                    total = Math.Ceiling(total * 10000) / 10000
 
                                     pList.Clear()
                                     pList.Add(New SqlParameter("@id", -1))
                                     pList.Add(New SqlParameter("@customerID", customerID))
                                     pList.Add(New SqlParameter("@fromWallet", couponRow("bankID").ToString))
-                                    pList.Add(New SqlParameter("@toWallet", rNFT("vendorWallet")))
+                                    pList.Add(New SqlParameter("@toWallet", rNFT("vendorWalletCredit")))
                                     pList.Add(New SqlParameter("@fromCoinCode", couponRow("bankName").ToString))
                                     pList.Add(New SqlParameter("@toCoinCode", couponRow("bankName").ToString))
                                     pList.Add(New SqlParameter("@fromAmount", total))
@@ -368,16 +369,17 @@ Public Class NftFeeHandler
                                     totalFiat -= total
                                 End If
 
-                                Dim creditRow = creditRows.FirstOrDefault(Function(x) x("bankID").ToString.ToUpper = "BBWCR" AndAlso
+                                Dim creditRow = creditRows.FirstOrDefault(Function(x) x("bankName").ToString.ToUpper = "BBWCR" AndAlso
                                                                                GlobalStaffing.Common.ConvertDecimal(x("balance")) > 0)
                                 If creditRow IsNot Nothing Then 'allow to pay with credit
-                                    Dim total As Decimal = Math.Floor(Math.Min(GlobalStaffing.Common.ConvertDecimal(creditRow("balance")), totalFiat))
+                                    Dim total As Decimal = Math.Min(Math.Floor(GlobalStaffing.Common.ConvertDecimal(creditRow("balance")) * 10000) / 10000, totalFiat)
+                                    total = Math.Ceiling(total * 10000) / 10000
 
                                     pList.Clear()
                                     pList.Add(New SqlParameter("@id", -1))
                                     pList.Add(New SqlParameter("@customerID", customerID))
                                     pList.Add(New SqlParameter("@fromWallet", creditRow("bankID").ToString))
-                                    pList.Add(New SqlParameter("@toWallet", rNFT("vendorWallet")))
+                                    pList.Add(New SqlParameter("@toWallet", rNFT("vendorWalletCredit")))
                                     pList.Add(New SqlParameter("@fromCoinCode", creditRow("bankName").ToString))
                                     pList.Add(New SqlParameter("@toCoinCode", creditRow("bankName").ToString))
                                     pList.Add(New SqlParameter("@fromAmount", total))

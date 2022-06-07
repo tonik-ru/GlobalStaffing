@@ -200,6 +200,7 @@ Public Class siteWallets
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         For Each X As Account In ActiveCustomer.Accounts
+            If X.isCreditAccount Then Continue For
             If X.IsTransferAllowed AndAlso X.CoinCode <> "" Then
                 Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(c) c.Value.CoinCode.ToLower = X.CoinCode.ToLower AndAlso c.Value.Network.ToLower = X.Network.ToLower OrElse (c.Key = "USDC-ETH" AndAlso X.Type = eAccountType.Exchange AndAlso X.CoinCode.Length > 6)).Value
                 Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, X.CoinCode)
@@ -862,6 +863,7 @@ Public Class siteWallets
         Dim fromCurrency As String = ""
         Dim fromCurrencyFull As String = ""
         For Each X As Account In ActiveCustomer.Accounts
+            If X.isCreditAccount Then Continue For
 
             If X.multiCoin Or X.nftStorage Then
                 For Each XX In X.subAccounts
@@ -924,6 +926,7 @@ Public Class siteWallets
                         <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         Dim toOpt As String = ""
         For Each X As Account In ActiveCustomer.Accounts
+            If X.isCreditAccount Then Continue For
             If X.IsTransferAllowed OrElse (X.Type = eAccountType.StorageWallet AndAlso X.multiCoin = False) Then
                 Dim coin As CryptoCoin
                 If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode & "-" & X.Network, True) = 0) Then

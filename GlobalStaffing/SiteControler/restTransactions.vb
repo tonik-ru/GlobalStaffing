@@ -1760,7 +1760,7 @@ Public Class restTransactions
 
         ElseIf req.walletAddress <> "" Then
             params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))
-            params.Add(New SqlParameter("@walletAddress", req.walletAddress))
+            If req.walletAddress.ToLower <> "all" Then params.Add(New SqlParameter("@walletAddress", req.walletAddress))
             If req.multiCoin Then params.Add(New SqlParameter("@multiCoin", 1))
             If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
             If req.toDate > DateTime.MinValue Then params.Add(New SqlParameter("@toDt", req.toDate))
