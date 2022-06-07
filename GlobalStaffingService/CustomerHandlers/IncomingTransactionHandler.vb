@@ -230,7 +230,7 @@ Public Class IncomingTransactionHandler
                         If w IsNot Nothing Then
                             pList.Add(New SqlParameter("@toWallet", w.address))
                         Else
-                            Dim newWallet = Await CreateWalletForCoin(eCoin, T.To).ConfigureAwait(False)
+                            Dim newWallet = Await CreateWalletForCoin(eCoin, T.To, Nothing).ConfigureAwait(False)
                             pList.Add(New SqlParameter("@toWallet", newWallet))
                         End If
                     Else
@@ -246,11 +246,17 @@ Public Class IncomingTransactionHandler
                         Else
                             w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso Not String.IsNullOrEmpty(x.bbAddress))
                             If w IsNot Nothing Then
-                                Dim newWallet = Await CreateWalletForCoin(T.Coin, w.bbAddress).ConfigureAwait(False)
+                                Dim newWallet = Await CreateWalletForCoin(T.Coin, w.bbAddress, T.To).ConfigureAwait(False)
                                 pList.Add(New SqlParameter("@toWallet", newWallet))
                             Else
-                                pList.Clear()
-                                Continue For
+                                w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.network.ToLower = T.Coin.Network.ToLower)
+                                If w IsNot Nothing Then
+                                    Dim newWallet = Await CreateWalletForCoin(T.Coin, Nothing, T.To).ConfigureAwait(False)
+                                    pList.Add(New SqlParameter("@toWallet", newWallet))
+                                Else
+                                    pList.Clear()
+                                    Continue For
+                                End If
                             End If
                         End If
                     End If
@@ -830,38 +836,57 @@ Public Class IncomingTransactionHandler
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
     End Function
 
-    Private Async Function CreateWalletForCoin(coin As CryptoCoin, toWalletBB As String) As Task(Of String)
-        Dim W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.network.ToLower = coin.Network.ToLower AndAlso x.CoinCode.ToLower = coin.CoinCode.ToLower)
-        If W IsNot Nothing Then Return W.address
-        W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.network.ToLower = coin.Network.ToLower)
-        If W IsNot Nothing Then
-            ' Wallet exists but different coin on the same network -> Create same data but new coin
-            Dim A = W.App.Clone()
-            A.name = W.name & " " & coin.CoinCode & " (auto)"
-            A.bankName = coin.CoinCode
-            Await SaveWallet(A, W).ConfigureAwait(False)
-            Return A.bankID
-        Else
-            ' Wallet doesn't exists on target network. Create new wallet on target network
-            Dim basket As WalletBasket
-            If coin.isbbEthBlockchain OrElse coin.isBtcBlockchain OrElse coin.isEthBlockchain Then
-                basket = Await WalletPoolMgr.GetWalletsAsync(coin).ConfigureAwait(False)
+    Private Async Function CreateWalletForCoin(coin As CryptoCoin, toWalletBB As String, toWallet As String) As Task(Of String)
+        If Not String.IsNullOrEmpty(toWalletBB) Then
+            Dim W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.network.ToLower = coin.Network.ToLower AndAlso x.CoinCode.ToLower = coin.CoinCode.ToLower)
+            If W IsNot Nothing Then Return W.address
+            W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.network.ToLower = coin.Network.ToLower AndAlso (String.IsNullOrEmpty(toWallet) OrElse x.address.ToLower = toWallet.ToLower))
+            If W IsNot Nothing Then
+                ' Wallet exists but different coin on the same network -> Create same data but new coin
+                Dim A = W.App.Clone()
+                A.name = W.name & " " & coin.CoinCode & " (auto)"
+                A.bankName = coin.CoinCode
+                Await SaveWallet(A, W).ConfigureAwait(False)
+                Return A.bankID
             Else
-                Dim vault As New DataManager(Nothing) With {
+                ' Wallet doesn't exists on target network. Create new wallet on target network
+                Dim basket As WalletBasket
+                If coin.isbbEthBlockchain OrElse coin.isBtcBlockchain OrElse coin.isEthBlockchain Then
+                    basket = Await WalletPoolMgr.GetWalletsAsync(coin).ConfigureAwait(False)
+                Else
+                    Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-                basket = New WalletBasket With {.CreateDate = Now}
-                basket.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(coin).ConfigureAwait(False)
-                Dim key1 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
-                basket.EncodedKey = key1.EncodedKey
+                    basket = New WalletBasket With {.CreateDate = Now}
+                    basket.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(coin).ConfigureAwait(False)
+                    Dim key1 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
+                    basket.EncodedKey = key1.EncodedKey
+                End If
+                Dim A = W.App.Clone(basket)
+                A.name = W.name & " " & coin.CoinCode & " (auto)"
+                A.bankName = coin.CoinCode
+                A.Network = coin.Network
+                Await SaveWallet(A, W).ConfigureAwait(False)
+                Return A.bankID
             End If
-            Dim A = W.App.Clone(basket)
-            A.name = W.name & " " & coin.CoinCode & " (auto)"
-            A.bankName = coin.CoinCode
-            A.Network = coin.Network
-            Await SaveWallet(A, W).ConfigureAwait(False)
-            Return A.bankID
+        ElseIf Not String.IsNullOrEmpty(toWallet) Then
+            Dim W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = toWallet.ToLower AndAlso x.network.ToLower = coin.Network.ToLower AndAlso x.CoinCode.ToLower = coin.CoinCode.ToLower)
+            If W IsNot Nothing Then Return W.address
+            W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = toWallet.ToLower AndAlso x.network.ToLower = coin.Network.ToLower)
+            If W IsNot Nothing Then
+                ' Wallet exists but different coin on the same network -> Create same data but new coin
+                Dim A = W.App.Clone()
+                A.name = W.name & " " & coin.CoinCode & " (auto)"
+                A.bankName = coin.CoinCode
+                Await SaveWallet(A, W).ConfigureAwait(False)
+                Return A.bankID
+            Else
+                ' This is impossible. If we have transaction with the coin and address then we have at least one wallet with the address
+                Return Nothing
+            End If
+        Else
+            Return Nothing
         End If
     End Function
 

@@ -3251,7 +3251,6 @@ Public Class PendingTransactionHandler
                             End If
                             pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
                             pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
-                            pList.Add(New SqlParameter("@txID", result.txID))
                             Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
                             Dim reserveFiat As Decimal = 0
                             'If T.additionalReserve - T.reserveAmount > 0 Then 'only input reserve should count 
@@ -3358,7 +3357,6 @@ Public Class PendingTransactionHandler
 
                         pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
                         pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
-                        pList.Add(New SqlParameter("@txID", result.txID))
 
                         Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
                         Dim reserveFiat As Decimal = 0
@@ -3429,6 +3427,9 @@ Public Class PendingTransactionHandler
                 End If
                 If Not String.IsNullOrEmpty(errText) Then
                     pList.Add(New SqlParameter("@lastError", errText))
+                End If
+                If Not String.IsNullOrEmpty(result.txID) Then
+                    pList.Add(New SqlParameter("@txID", result.txID))
                 End If
 
 
