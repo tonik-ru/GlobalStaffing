@@ -47,7 +47,8 @@ export const HelpdeskInterface = writable(clone(HelpdeskMethods));
 export class Helpdesk {
     themeID = get(themeID);
 
-	loadTickets = async (getBoards: boolean = true) => {
+    loadTickets = async (getBoards: boolean = true) => {
+        debugger
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		const response = await fetch.POSTJSONSILENT('gettickets', {});
 		let tickets;
@@ -236,7 +237,7 @@ export class Helpdesk {
         return { boards: _boards, tickets: tickets, zammadTickets: zammadTickets };
 	};
 
-	submitTicket = async (ticketObj?) => {
+    submitTicket = async (ticketObj?) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		let passObj;
         
@@ -283,6 +284,9 @@ export class Helpdesk {
                 };
             }else{
                 passObj = clone(ticketObj); // clone because status key is binded as data bind required by api, will cause issues with status key as update parameter
+                if (passObj.attachments.length) {
+                    passObj.attachments = [];
+                }
                 passObj.notes.push(_HelpdeskInterface.ticket.notes[0]); // binded to textarea on edit
                 passObj.status = 3;
             }
@@ -290,11 +294,11 @@ export class Helpdesk {
 		}
         
         
-		if (_HelpdeskInterface.objects.ticketAttachment && _HelpdeskInterface.objects.ticketAttachment.accepted.FILES) {
-			for (let f in _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles) {
+        if (_HelpdeskInterface.objects.ticketAttachment && _HelpdeskInterface.objects.ticketAttachment.accepted.FILES) {
+            for (let f in _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles) {
 				let file = _HelpdeskInterface.objects.ticketAttachment.accepted.FILES.acceptedFiles[f];
 				let fileBuffer: any = await this.readFileAsync(file);
-				let cleanfileBuffer = fileBuffer.split(',')[1];
+                let cleanfileBuffer = fileBuffer.split(',')[1];
 				passObj.attachments.push({
 					id: -1,
 					filename: file.name,
@@ -305,7 +309,7 @@ export class Helpdesk {
 			}
 		}
         
-        if (passObj.isReply){
+        if (passObj.isReply) {
             let images ="";
             if (passObj.attachments !== undefined){
                 if (passObj.attachments.length > 0){
@@ -353,7 +357,7 @@ export class Helpdesk {
                         "attachments": []
                     }
                 }
-                if (passObj.attachments !== undefined){
+                if (passObj.attachments !== undefined) {
                     if (passObj.attachments.length > 0){
                         let type;
                         for (let i = 0; i < passObj.attachments.length; i++){
