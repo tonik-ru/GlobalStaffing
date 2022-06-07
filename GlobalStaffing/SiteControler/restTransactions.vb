@@ -1646,8 +1646,6 @@ Public Class restTransactions
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 Dim appID = DT.Rows(0)("id")
 
-                SessionBasket.Apps(ActiveCustomer.ID) = Nothing
-
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
@@ -1692,8 +1690,6 @@ Public Class restTransactions
 
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 Dim appID = DT.Rows(0)("id")
-
-                SessionBasket.Apps(req.toCustomerID) = Nothing
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))

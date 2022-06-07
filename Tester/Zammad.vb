@@ -53,6 +53,7 @@ Public Class Zammad
 
             Dim ticketId As Integer = 143
             Dim ticket = ticketClient.GetTicketArticleListForTicket(ticketId)
+            Debug.Print(ticket.ToString)
         Catch ex As ZammadException
             Dim excMsg = ex.GetResponseContentAsString
         Catch ex As Exception

@@ -1,4 +1,5 @@
 ﻿Public Class Ticket
+    Public Property platform As eTicketPlatform
     Public Property closeBy As String
     Public Property closeDate As DateTime
     Public Property createDate As DateTime
@@ -28,8 +29,8 @@
     Public Sub New()
     End Sub
 
-    Friend Sub New(ByVal R As DataRow)
-        Me.ID = R.Item("id")
+    Friend Sub New(ByVal R As DataRow, platform As eTicketPlatform)
+        Me.id = R.Item("id")
         If Common.ConvertNumeric(R.Item("closeBy")) > 0 Then
             Me.closeBy = Common.ConvertString(R.Item("closeByName"))
             Me.closeDate = Common.ConvertDate(R.Item("closeDate")) 'dataset automatically adjust to local time ConvertToLocal(ConvertToUtcFromServer(ConvertDate(R.Item("closeDate"))))
@@ -39,17 +40,17 @@
         Me.impactName = R.Item("impactName").ToString
         Me.prioirtyID = Common.ConvertInteger(R.Item("priorityID"))
         Me.lastUpdateDate = Common.ConvertDate(R.Item("lastUpdateDate"))
-        Me.Summary = R.Item("summary").ToString()
+        Me.summary = R.Item("summary").ToString()
 
         Me.boardID = R.Item("serviceBoardID")
         Me.taskID = Common.ConvertInteger(R.Item("serviceBoardTaskID"))
 
-        Me.CustomValue1 = Common.ConvertString(R.Item("CustomValue1"))
-        Me.CustomValue2 = Common.ConvertString(R.Item("CustomValue2"))
-        Me.CustomValue3 = Common.ConvertString(R.Item("CustomValue3"))
-        Me.CustomValue4 = Common.ConvertString(R.Item("CustomValue4"))
-        Me.CustomValue5 = Common.ConvertString(R.Item("CustomValue5"))
-        Me.CustomValue6 = Common.ConvertString(R.Item("CustomValue6"))
+        Me.customValue1 = Common.ConvertString(R.Item("CustomValue1"))
+        Me.customValue2 = Common.ConvertString(R.Item("CustomValue2"))
+        Me.customValue3 = Common.ConvertString(R.Item("CustomValue3"))
+        Me.customValue4 = Common.ConvertString(R.Item("CustomValue4"))
+        Me.customValue5 = Common.ConvertString(R.Item("CustomValue5"))
+        Me.customValue6 = Common.ConvertString(R.Item("CustomValue6"))
 
         If R.Table.DataSet.Tables.Contains("LoadTime") Then
             _loadTimeStamp = R.Table.DataSet.Tables("LoadTime").Rows(0).Item(0)

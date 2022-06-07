@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1075,6 +1072,10 @@
     <ProjectReference Include="..\WyreApi\WyreApi.csproj">
       <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>
       <Name>WyreApi</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Zammad\Zammad.Client\Zammad.Client.csproj">
+      <Project>{35b9610a-9878-44d2-8233-4ab9daba243c}</Project>
+      <Name>Zammad.Client</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

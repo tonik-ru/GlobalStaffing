@@ -363,7 +363,6 @@ Public Class restNFT
                     params.Add(New SqlParameter("@tag", "asset"))
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     appID = DT.Rows(0)("id")
-                    SessionBasket.Apps(R("CustomerID")) = Nothing
 
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))
@@ -419,8 +418,6 @@ Public Class restNFT
                     DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     appID = DT.Rows(0)("id")
 
-                    SessionBasket.Apps(R("CustomerID")) = Nothing
-
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))
                     params.Add(New SqlParameter("@customerID", R("CustomerID")))
@@ -456,6 +453,7 @@ Public Class restNFT
                 params.Add(New SqlParameter("@contractAddress", nftRes2.MintedToken.ContractAddress))
                 DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
                 SessionBasket.NFTLookup = Nothing
+                SessionBasket.AppBB("", "") = Nothing
             End If
 
 
