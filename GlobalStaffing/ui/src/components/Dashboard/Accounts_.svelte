@@ -179,11 +179,11 @@
 		<div class={$device.mobile ? 'w100 flex-1' : 'pe-lg-0 pe-xl-3'}>
 			<Device type="mobile">
 				<div class="d-flex flex-column justify-content-center align-items-center mb-4 mt-5">
-					<span class="db fs120 mfs160 t-bold lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-					<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start">Total Available Balance</span>
+					<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-primary-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+					<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-md-start bg-primary-text opacity-75">Total Available Balance</span>
 				</div>
 			</Device>
-			<div class="d-flex flex-row gap-2 dash_settings_tb justify-content-between justify-content-md-end px-3 px-md-0 mb-3 mb-md-0">
+			<div class="d-flex flex-row gap-2 dash_settings_tb justify-content-between justify-content-md-end px-2 px-md-0 mb-3 mb-md-0">
 				<Device type="desktop">
 					<SearchExpand
 						on:complete={() => core.countVisibleAccounts()}
@@ -275,7 +275,8 @@
 	{#if $accounts.length > 0}
 		<div
 			id="accountsList"
-			class="d-flex {$AccountsInterface.ui.dashSettings || $device.mobile ? 'gap-0' : $AccountsInterface.ui.largeList ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
+			class="d-flex {$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
+			class:px-2={$device.mobile}
 			class:dashSettings={$AccountsInterface.ui.dashSettings}
 			class:ns={$AccountsInterface.ui.dashSettings}>
 			{#each $accounts as a, i}
@@ -285,7 +286,7 @@
 						<div
 							data-id={a.id}
 							in:scale={{ duration: 150 + (i > 5 ? 250 : i * 50), start: 0.95 }}
-							class="account_w shadow-ticket mshadow_n d-flex flex-column bg-white b-r mb-r-0 type-{a.typeAccount} account-item p-r"
+							class="account_w shadow-ticket mshadow_n d-flex flex-column bg-white b-r type-{a.typeAccount} account-item p-r"
 							class:type-nft={a.nftStore}
 							class:type-credit={a.isCreditAccount}
 							class:shadow-fly={a.coins && a.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
@@ -755,7 +756,7 @@
 
 	/* MOBILE ONLY */
 	@media (max-width: 767px) {
-		.account_wrp:first-of-type .account_w {
+		/* .account_wrp:first-of-type .account_w {
 			border-top-left-radius: 20px !important;
 			border-top-right-radius: 20px !important;
 		}
@@ -766,7 +767,7 @@
 
 		.account_wrp:not(:last-of-type) .account_w {
 			border-bottom: 1px solid var(--border-color);
-		}
+		} */
 		/* 
 		:global(.newAccountWizard_btn) {
 			position: absolute;
