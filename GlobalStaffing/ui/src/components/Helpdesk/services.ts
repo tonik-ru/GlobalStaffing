@@ -48,7 +48,6 @@ export class Helpdesk {
     themeID = get(themeID);
 
     loadTickets = async (getBoards: boolean = true) => {
-        debugger
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		const response = await fetch.POSTJSONSILENT('gettickets', {});
 		let tickets;
@@ -565,7 +564,6 @@ export class Helpdesk {
                 let zammadResponse = await response.json(); 
                 
                 if (zammadResponse) {
-            debugger
             if (zammadResponse.code == 200){
                  
                 updateStore.store = HelpdeskInterface;
