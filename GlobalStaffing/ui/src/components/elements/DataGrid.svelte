@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-	import { onMount, createEventDispatcher } from 'svelte';
+	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
 	import { FormatString } from '../../services/utilities/format';
 	import Header from '../Header/Header.svelte';
 	import { Table, Device, SvgIcon, Dropdown, CheckboxBasic } from './../../services/elements';
@@ -90,6 +90,11 @@
 		window.addEventListener('resize', checkScroll);
 		window.addEventListener('scroll', checkScroll);
 		checkScroll();
+	});
+
+	onDestroy(() => {
+		window.removeEventListener('resize', checkScroll);
+		window.removeEventListener('scroll', checkScroll);
 	});
 
 	const runConstructors = async () => {
@@ -339,7 +344,7 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG scrollbar-hide {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''}"
+	class="bbDG overflow-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''}"
 	class:d-flex={allowHorizontalScroll}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
@@ -419,8 +424,8 @@
 		transition:scale={{ duration: 400 }}
 		id="scrollcontainer"
 		on:scroll={() => passScroll()}
-		style="overflow-x:auto; height: 11px; width: {ref && ref.offsetWidth}px;">
-		<div style="width: {scrollDivWidth}px;">&nbsp;</div>
+		style="width: {ref && ref.offsetWidth}px;">
+		<div style="width: {scrollDivWidth}px;" />
 	</div>
 {/if}
 
@@ -429,8 +434,9 @@
 		position: fixed;
 		bottom: 3px;
 	}
-	.scrollbar-hide {
-		overflow: hidden;
+	.scrollable-content {
+		overflow-x: auto;
+		height: 11px;
 	}
 	.scrollable-content::-webkit-scrollbar {
 		-webkit-appearance: none;
