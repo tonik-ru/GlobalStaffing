@@ -41,7 +41,7 @@
 	}
 </script>
 
-<div class="bg-white pb20 shadow-ticket">
+<div class="bg-white pb20 shadow-ticket msn">
 	<div class="row p30">
 		<div class="d-flex justify-content-between">
 			<div>

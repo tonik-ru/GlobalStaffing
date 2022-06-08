@@ -401,7 +401,7 @@
 				{/if}
 			{/each}
 			{#if nav}
-				<span class="nav_active_bg" class:opacity-0={!isMounted || !showNavSelected} />
+				<span class="nav_active_bg msn" class:opacity-0={!isMounted || !showNavSelected} />
 			{/if}
 		</div>
 		{#if ticket && maxShowItems && items.length > maxShowItems}

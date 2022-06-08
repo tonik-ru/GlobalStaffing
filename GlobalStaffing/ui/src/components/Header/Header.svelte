@@ -154,7 +154,7 @@
 											in:fly={{ y: 30, duration: 300, easing: quintOut }}
 											on:mouseenter={subMenuEnter}
 											on:mouseleave={subMenuLeave}
-											class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start"
+											class="bbSubMenu b-r bg-white shadow-menu msn p20 p-a z5 wfc align-self-start"
 											style="left:{subPositionLeft}px">
 											{#if subID == 'payments'}
 												{#if $menus['Pay Bills']}

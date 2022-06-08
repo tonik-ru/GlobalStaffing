@@ -210,7 +210,7 @@
 	};
 </script>
 
-<div class="grid_regular borderRadius shadow-normal">
+<div class="grid_regular borderRadius shadow-normal msn">
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="recSearchWrp mt-4">

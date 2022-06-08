@@ -178,7 +178,7 @@
 					duration: 150 + (index > 10 ? 400 : index * 100),
 					start: 0.95,
 				}}
-				class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m"
+				class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m msn"
 				data-id={rule['id']}>
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>

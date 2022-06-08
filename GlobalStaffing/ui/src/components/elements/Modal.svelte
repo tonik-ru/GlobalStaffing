@@ -277,7 +277,7 @@
             {!fullSize ? (modalHeight < windowHeight ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : 'top:0px'};">
 			<div
 				in:animate
-				class="OBox d-flex flex-row flex-wrap flex-dc {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' ? 'bg-transparent' : ''} w100 {componentClass}"
+				class="OBox d-flex flex-row flex-wrap flex-dc {!fullSize ? 'b-r shadow_l' : ''} msn {look == 'crystal' ? 'bg-transparent' : ''} w100 {componentClass}"
 				class:align-items-center={fullSize && centerAlign}
 				style={fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined}
 				bind:offsetWidth={modalWidth}
