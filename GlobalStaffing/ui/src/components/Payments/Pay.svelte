@@ -14,7 +14,24 @@
 		{#if $PaymentsInterface.ui.wizardStep == 1}
 			IN DEVELOPMENT
 			<div class="col-12">
-				<Input label="Who are you paying?" size="xl" autoComplete={$PaymentsInterface.objects.recipients || []} acConstructor="text:name" />
+				<Input
+					label="Who are you paying?"
+					size="xl"
+					autoComplete={$PaymentsInterface.objects.recipients || []}
+					acConstructor="text:name"
+					bind:value={$PaymentsInterface.recipient.name}
+					bind:acItemNoMatch={$PaymentsInterface.ui.newRecipient}
+					icon={$PaymentsInterface.ui.newRecipient ? 'user-add' : 'user-full'}
+					iconSize={16}>
+					<svelte:fragment slot="acTop">
+						<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p">
+							<SvgIcon icon="user-add" size={20} />
+							<span class="fs110">
+								Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
+							</span>
+						</div>
+					</svelte:fragment>
+				</Input>
 			</div>
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
 			<div class="col-12">

@@ -10,11 +10,13 @@
 -->
 <script lang="ts">
 	import { accountLocale } from '../../services/utilities/stores';
+	import { device } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
 	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick } from 'svelte';
 	import { Regex } from '../../services/utilities/regex';
-	import { Label } from '../../services/elements';
+	import { Label, SvgIcon } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
+	import { node } from '@roxi/routify';
 
 	/* Element options */
 	let randomN = Math.floor(Math.random() * 10000);
@@ -48,13 +50,21 @@
 	export let autoComplete = []; // array to search for auto complete
 	export let acSelect = undefined;
 	export let acConstructor = '';
+	export let acItemMatch = false;
+	export let acItemNoMatch = !acItemMatch;
+	export let icon = '';
+	export let iconSize: number = 18;
+	export let iconClass = '';
+
 	let acResults = [];
 	let acTextKey = 'text';
+	let acValueKey = 'value';
 
 	// export let rejectPattern = undefined;
 	/* End element options */
 
 	let ref = undefined;
+	let refIcon = undefined;
 	let acRef = undefined;
 	let error = false;
 	let errorMessage;
@@ -184,6 +194,10 @@
 		handleFormat();
 
 		if (!value && valueUnmasked) value = valueUnmasked;
+
+		if (icon) {
+			ref.style.paddingLeft = 15 + iconSize + 'px';
+		}
 
 		if (autoFocus && ref) {
 			clearTimeout(focusTmr);
@@ -394,6 +408,7 @@
 		node.preventDefault();
 	};
 
+	let acTmr;
 	const handleKepUp = (node) => {
 		if (!node) return;
 
@@ -404,13 +419,29 @@
 			}
 		}
 
-		if (autoComplete.length > 0 && value !== '') {
-			acResults = autoComplete;
-			if (acResults.length > 0) {
+		clearTimeout(acTmr);
+		acTmr = setTimeout(() => {
+			if (autoComplete.length && value) {
+				// processedACArray.filter((i) => i.indexOf(value) > -1);
+				let results = Object.keys(processedACDict).filter((key) => processedACDict[key].indexOf(value.toLowerCase()) > -1);
+				acResults = results.map((i) => autoComplete[i]);
+				if (acResults.length == 1 && value === acResults[0][acTextKey]) {
+					acItemMatch = true;
+					acItemNoMatch = false;
+				} else {
+					acItemMatch = false;
+					acItemNoMatch = true;
+				}
+				if (acResults.length || $$slots.acTop) {
+					acOpen = true;
+				} else {
+					acOpen = false;
+				}
+			} else {
+				acResults = [];
+				acOpen = false;
 			}
-		} else {
-			acResults = [];
-		}
+		}, 20);
 	};
 
 	const handlePassTyping = () => {
@@ -442,16 +473,39 @@
 		}, 300);
 	};
 
-	const handleAutoCompleteSelect = (selectedValue) => {
-		if (!selectedValue) return;
-
-		acSelect = selectedValue;
+	const handleAutoCompleteSelect = (item) => {
+		if (!item) return;
+		let acValue = undefined;
+		if (acConstructor) {
+			if (item[acValue]) {
+				acSelect = item[acValue];
+			} else {
+				acSelect = item[acTextKey];
+			}
+			value = item[acTextKey];
+		} else {
+			acSelect = item;
+			value = item;
+		}
+		if (acResults.length == 1 && value === acResults[0][acTextKey]) {
+			acItemMatch = true;
+			acItemNoMatch = false;
+		} else {
+			acItemMatch = false;
+			acItemNoMatch = true;
+		}
 		acResults = [];
-		value = '';
-		dispatch('select', { selectedValue });
+		dispatch('select', { acSelect });
 	};
 
+	let processedACArray = [];
+	let processedACDict = {};
 	const initAutoComplete = () => {
+		if (autoComplete.length) {
+			processedACArray = autoComplete.map((i) => Object.values(i).toString().toLowerCase());
+			processedACDict = Object.assign({}, processedACArray);
+		}
+
 		if (acConstructor != '') {
 			let icArr = acConstructor.split(',');
 			for (let c of icArr) {
@@ -464,24 +518,91 @@
 							acTextKey = 'text';
 						}
 						break;
-					// case 'value':
-					// 	itemValueKey = cRepl;
-					// 	if (items.length > 0 && items[0][itemValueKey] == undefined) {
-					// 		itemValueKey = 'value';
-					// 	}
-					// 	break;
+					case 'value':
+						acValueKey = cRepl;
+						if (autoComplete.length > 0 && autoComplete[0][acValueKey] == undefined) {
+							acValueKey = 'value';
+						}
+						break;
 				}
 			}
 		}
 	};
+
+	/* autocomplete dropdown */
+	let acOpen = false;
+	var scrollBar = undefined;
+	const createScrollBar = (node) => {
+		if ($device.desktop) {
+			import('smooth-scrollbar').then((module) => {
+				module.default.attachStyle();
+				scrollBar = new module.default(node, { alwaysShowTracks: true });
+				if (acResults.length > 8) {
+					if (value) {
+						let scrollC = ref.querySelector('.scroll-content');
+						if (!scrollC) return;
+						let activeItem = scrollC.querySelector('.active');
+						if (activeItem && !scrollC.querySelector('.gs_cm_item').classList.contains('active')) {
+							scrollBar.scrollTo(0, activeItem.offsetTop, 0);
+						}
+					}
+				}
+			});
+		}
+	};
+	const destroyScrollBar = () => {
+		if (scrollBar != undefined) {
+			scrollBar.constructor.detachStyle();
+			scrollBar.destroy();
+			scrollBar = undefined;
+		}
+	};
+	/* document event to detect clicks outside element, will close context menu */
+	const documentClick = (event) => {
+		try {
+			if (
+				event.target &&
+				ref &&
+				((!scrollBarClicked && ref != event.target && !event.target.closest('#' + id)) || event.target.classList.contains('gs_cm_item') || event.target.closest('.gs_cm_item'))
+			) {
+				setTimeout(() => {
+					acOpen = false;
+					destroyScrollBar();
+					errorHandler();
+				}, 50);
+			}
+			// always set to false on any click
+			scrollBarClicked = false;
+		} catch (ex) {
+			console.log(ex);
+		}
+	};
+	let scrollBarClicked = false;
+	const scrollBarClick = (event) => {
+		if (event.target.classList.contains('scrollbar-thumb')) {
+			scrollBarClicked = true;
+		}
+	};
+	$: if (acOpen) {
+		document.addEventListener('click', documentClick, true);
+		document.addEventListener('mousedown', scrollBarClick, true);
+	} else {
+		document.removeEventListener('click', documentClick, true);
+		document.removeEventListener('mousedown', scrollBarClick, true);
+	}
 </script>
 
-<div class="bbInput {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0}>
+<div class="bbInput {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0} class:p-r={icon}>
 	{#if label != ''}
 		<Label text={label} />
 	{/if}
 
-	<!-- bind:this="{ref}" -->
+	{#if icon && ref}
+		<div class="bbInput_icon d-flex p-a {iconClass} transform-y-50" bind:this={refIcon} style="bottom:calc(0px + {ref.offsetHeight / 2}px);">
+			<SvgIcon {icon} size={iconSize || undefined} />
+		</div>
+	{/if}
+
 	<input
 		{id}
 		name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}
@@ -514,21 +635,32 @@
 		aria-invalid={rejectPatternMatch || undefined}
 		autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
 		{...$$restProps} />
+
 	{#if errorMessage && error}
 		<span class="db w100 text-danger fs80">{errorMessage}</span>
 	{/if}
 
-	{#if autoComplete.length > 0 && acResults.length > 0}
-		<div bind:this={acRef} class="bbInput_ac gs_cmw minW100">
-			{#each acResults as acItem}
-				<span class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)}>
-					{#if acConstructor}
-						{acItem[acTextKey]}
-					{:else}
-						{acItem}
-					{/if}
-				</span>
-			{/each}
+	{#if acOpen}
+		<div bind:this={acRef} class="bbInput_ac gs_cmw wfc minW100 d-flex flex-column gap-0">
+			<!-- wrapped in always existing div because of potential store binds to this slot in a component -->
+			<div class="i_ac_t" class:ni={acItemMatch} style={acItemMatch ? 'display:none;' : ''}>
+				<slot name="acTop" />
+			</div>
+			{#if acResults.length}
+				<div class="flex-1 gs_cmw_inner" use:createScrollBar>
+					<div class="scroll-content">
+						{#each acResults as acItem}
+							<span class="gs_cm_item wfc minW100 d-flex gap-2 flex-row justify-content-start align-items-center" on:click={() => handleAutoCompleteSelect(acItem)}>
+								{#if acConstructor}
+									{acItem[acTextKey]}
+								{:else}
+									{acItem}
+								{/if}
+							</span>
+						{/each}
+					</div>
+				</div>
+			{/if}
 		</div>
 	{/if}
 </div>
@@ -565,8 +697,34 @@
 		position: relative;
 	}
 	.bbInput_ac.gs_cmw {
-		display: block !important;
 		left: 0;
 		top: calc(100% + 2px);
+	}
+
+	.bbInput_icon {
+		left: 10px;
+	}
+
+	/* ==========================================================================
+   DESKTOP ONLY
+   ========================================================================== */
+	@media (min-width: 992px) {
+		.gs_cmw {
+			right: 0;
+			left: 0;
+			top: calc(100% + 2px);
+			position: absolute !important;
+			width: 100%;
+			min-width: 200px;
+			max-height: 300px;
+			box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12);
+			user-select: none;
+			overflow: hidden !important;
+			padding: 0;
+		}
+
+		.gs_cmw_inner {
+			padding: 15px 0;
+		}
 	}
 </style>

@@ -6,7 +6,6 @@
 -->
 <script lang="ts">
 	import { isProduction, src } from '../../services/utilities/general';
-
 	export let icon: string = '', // icon name from icons folder only.
 		size: string | number = 'xs',
 		sizeH: any = undefined,

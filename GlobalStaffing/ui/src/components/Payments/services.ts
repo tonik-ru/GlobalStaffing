@@ -32,7 +32,8 @@ const PaymentsMethods = {
             ]
         },
         amountFormat: undefined,
-        allowDust : false
+        allowDust: false,
+        newRecipient : false
     },
     transactionInput: {
         authentication  : {},
@@ -89,7 +90,10 @@ const PaymentsMethods = {
             type    : "success"
         },
         authOpen : false
-  }
+    },
+    recipient: {
+        name: ""
+    }
 }
 export const PaymentsInterface = writable(clone(PaymentsMethods));
 
