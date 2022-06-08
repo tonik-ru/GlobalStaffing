@@ -370,7 +370,7 @@
 					<SearchExpand expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={230} />
 				</Device>
 
-				<div class="d-flex flex-row bg-white mbg-none p0 ss mshadow-0 br-100 mor2">
+				<div class="d-flex flex-row bg-white mbg-none p0 ss msn br-100 mor2">
 					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0">
 						<span class="gs_cm_title d-flex align-items-center w100">
 							Filters

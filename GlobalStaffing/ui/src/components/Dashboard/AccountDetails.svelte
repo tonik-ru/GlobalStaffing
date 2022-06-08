@@ -172,7 +172,7 @@
 			</div>
 
 			{#if data.balanceLastError}
-				<div class="m_balanceError bg-white p-3 shadow-ticket b-r mt-3">
+				<div class="m_balanceError bg-white p-3 shadow-ticket msn b-r mt-3">
 					<div class="d-flex flex-row justify-content-between align-items-center mb-3">
 						<h6 class="m0 p0"><SvgIcon icon="warning-red" size={14} /> Balance Error</h6>
 						<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => (modalOpen = true)} />
