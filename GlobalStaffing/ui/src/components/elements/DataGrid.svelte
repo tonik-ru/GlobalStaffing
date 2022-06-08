@@ -319,12 +319,16 @@
 
 	const passScroll = () => {
 		if (ref) {
-			let x = document.getElementById('scrollcontainer').scrollLeft;
+			let x = document.getElementById('scrollcontainer').scrollLeft,
+				gridHeader = document.getElementById('gridHeader');
+
 			ref.scrollLeft = x;
+			gridHeader.scrollLeft = x;
 			// its not getting the full width of gridRows on onMount
 			scrollDivWidth = gridRows && gridRows.offsetWidth;
 		}
 	};
+	let gridRowsTop;
 
 	const checkScroll = () => {
 		if (ref) {
@@ -337,6 +341,7 @@
 			} else {
 				floatScroll = false;
 			}
+			gridRowsTop = ref.getBoundingClientRect().top;
 		}
 	};
 </script>
@@ -374,7 +379,7 @@
 	{/if}
 	<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 		{#if dynamicHeaders.length}
-			<div class="g-h dynamic_h">
+			<div id="gridHeader" class="g-h dynamic_h {gridRowsTop && gridRowsTop < 65 ? 'p-f top-55px table-responsive overflow-h' : ''}" style="width: {ref && ref.getBoundingClientRect().width}px;">
 				{#each dynamicHeaders as header}
 					{#if header}
 						<div
@@ -430,6 +435,9 @@
 {/if}
 
 <style>
+	.top-55px {
+		top: 55px;
+	}
 	.float-scroll {
 		position: fixed;
 		bottom: 3px;
