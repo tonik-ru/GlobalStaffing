@@ -2139,7 +2139,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .OverlayBox .gsContextMenu:after { background: url("/ui/public/content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }
 
     /* shadows */
-    .mshadow-0 { box-shadow: none; }
+    .mshadow-0, .msn { box-shadow: none; }
     .mshadow-normal { box-shadow: 0 3px 27px rgba(4, 28, 72, 0.05); }
     .mshadow_s { box-shadow: 0px 2px 8px -2px rgba(7, 22, 64, 0.08); }
     .mshadow_m { box-shadow: 0px 2px 19px -4px rgb(10 27 74 / 8%); }

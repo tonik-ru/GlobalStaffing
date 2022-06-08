@@ -479,7 +479,7 @@
 						<div
 							data-id={a.id}
 							in:scale={{ duration: 150 + (i > 5 ? 250 : i * 50), start: 0.95 }}
-							class="account_w shadow-ticket mshadow_n d-flex flex-column bg-white b-r mb-r-0 type-{a.typeAccount} account-item p-r"
+							class="account_w shadow-ticket msn d-flex flex-column bg-white b-r mb-r-0 type-{a.typeAccount} account-item p-r"
 							class:type-nft={a.nftStore}
 							class:shadow-fly={a.coins && a.coins.length > 1 && !dashSettings}
 							class:z10={a.coins && a.coins.length > 1 && !dashSettings}
