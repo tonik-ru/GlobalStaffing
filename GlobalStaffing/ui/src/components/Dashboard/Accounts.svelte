@@ -370,7 +370,7 @@
 					<SearchExpand expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={230} />
 				</Device>
 
-				<div class="d-flex flex-row bg-white mbg-none p0 ss msn br-100 mor2">
+				<div class="d-flex flex-row bg-white mbg-none p0 ss msn m-b-1 br-100 mor2">
 					<Context className="dashScope hasTitle btn-{anyFilter ? 'primary' : 'white-default'} btr0 bbr0" icon="filter" iconSize="xxxs" keepOpen activate contextClass="mb-0 pb-0">
 						<span class="gs_cm_title d-flex align-items-center w100">
 							Filters
@@ -479,7 +479,7 @@
 						<div
 							data-id={a.id}
 							in:scale={{ duration: 150 + (i > 5 ? 250 : i * 50), start: 0.95 }}
-							class="account_w shadow-ticket msn d-flex flex-column bg-white b-r mb-r-0 type-{a.typeAccount} account-item p-r"
+							class="account_w shadow-ticket msn m-b-1 d-flex flex-column bg-white b-r mb-r-0 type-{a.typeAccount} account-item p-r"
 							class:type-nft={a.nftStore}
 							class:shadow-fly={a.coins && a.coins.length > 1 && !dashSettings}
 							class:z10={a.coins && a.coins.length > 1 && !dashSettings}

@@ -82,7 +82,7 @@
 
 <div
 	bind:this={ref}
-	class="bbTicket bg-white b-r p-3 ss w100 {className} msn"
+	class="bbTicket bg-white b-r p-3 ss w100 {className} msn m-b-1"
 	{...$$restProps}
 	on:click={selectable != undefined ? handleSelect() : undefined}
 	on:click|preventDefault={onClick}

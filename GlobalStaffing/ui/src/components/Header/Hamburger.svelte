@@ -78,28 +78,28 @@
 			<div class="hamMenuGrid">
 				<div
 					in:fly={{ y: 15, delay: 100, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
+					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn m-b-1"
 					on:click={() => location.replace(menus['Dashboard'].toLowerCase())}>
 					<SvgIcon icon="/app/multicolor/mc-wallet" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Dashboard</span>
 				</div>
 				<div
 					in:fly={{ y: 15, delay: 120, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
+					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn m-b-1"
 					on:click={() => location.replace('/settings')}>
 					<SvgIcon icon="/app/multicolor/mc-settings" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Settings</span>
 				</div>
 				<div
 					in:fly={{ y: 15, delay: 140, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
+					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn m-b-1"
 					on:click={switchUser}>
 					<SvgIcon icon="/app/multicolor/mc-switch" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Switch Customer</span>
 				</div>
 				<div
 					in:fly={{ y: 15, delay: 160, duration: 200, easing: quadInOut }}
-					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn"
+					class="bg-lightgrey b-r p20 d-flex flex-column align-items-center justify-content-center msn m-b-1"
 					on:click={() => userLogoff()}>
 					<SvgIcon icon="/app/multicolor/mc-logoff" className="mb-3" size="sm" />
 					<span class="t-6 fs90">Logoff</span>
