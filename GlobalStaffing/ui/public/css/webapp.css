@@ -2119,6 +2119,17 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mbtn-xxxs, .mbtn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px; }
 
     /* borders */
+    .mb-0 {border: none !important;}
+    .mb-h {border-color: transparent !important;}
+    .mb-1 {border: 1px solid var(--border-color);}
+    .mbt-1 {border-top: 1px solid var(--border-color);}
+    .mbb-1 {border-bottom: 1px solid var(--border-color);}
+    .mbl-1 {border-left: 1px solid var(--border-color);}
+    .mbr-1 {border-right: 1px solid var(--border-color);}
+    .mb-1 {border: 1px solid var(--border-color);}
+    .mb-2 {border: 2px solid var(--border-color);}
+    .mb-3 {border: 3px solid var(--border-color);}
+    
     .mborderRadius, .mb-r { border-radius: 5px; }
     .mb-r-0 { border-radius: 0 !important; }
     .mb-r-tl { border-top-left-radius: 5px !important; }
