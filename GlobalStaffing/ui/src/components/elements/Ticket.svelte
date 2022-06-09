@@ -22,33 +22,27 @@
 	export let group = ''; // will allow only one selected item // removes active class from instances with same group attribute
 	export let value = '';
 	export let required = false;
-	// export let selectedValue = undefined;
 
 	const dispatch = createEventDispatcher();
 
 	let ref;
-	// let active = false;
 
 	const handleSelect = async () => {
+		let hasActive = false;
 		if (group != '') {
 			if (sharedSelectedValue == value) {
-				// active = false;
 				if (!ref) return;
 				ref.classList.remove('active');
 				ref.setAttribute('aria-selected', '');
 				sharedSelectedValue = '';
-				// elements.forEach((el) => {
-				// 	let e: any = el;
-				// 	if (e.getAttribute('aria-label') == group) {
-				// 		el['dataset'].group = '';
-				// 	}
-				// });
-				// dispatch('select', { selectedValue: undefined });
 				dispatch('unselect');
+				hasActive = false;
+				if (!hasActive) value = undefined;
+				const event = new CustomEvent(`tg-${group}`, { detail: sharedSelectedValue });
+				document.dispatchEvent(event);
 				return;
 			}
 			sharedSelectedValue = value;
-			// active = false;
 			elements.forEach((el) => {
 				let e: any = el;
 				if (e.getAttribute('aria-label') == group) {
@@ -60,11 +54,15 @@
 						// active = true;
 						e['classList'].add('active');
 						e.setAttribute('aria-selected', true);
+						hasActive = true;
 						dispatch('select', { selectedValue: sharedSelectedValue });
 					}
 				}
 			});
-			// selectedValue = value;
+
+			if (!hasActive) value = undefined;
+			const event = new CustomEvent(`tg-${group}`, { detail: sharedSelectedValue });
+			document.dispatchEvent(event);
 		}
 	};
 
@@ -82,9 +80,9 @@
 
 <div
 	bind:this={ref}
-	class="bbTicket bg-white b-r p-3 ss w100 {className} msn"
+	class="bbTicket b-r p-3 ss w100 {className} msn m-b-1"
 	{...$$restProps}
-	on:click={selectable != undefined ? handleSelect() : undefined}
+	on:click={selectable != undefined ? () => handleSelect() : undefined}
 	on:click|preventDefault={onClick}
 	aria-valuetext={value}
 	aria-label={group != '' ? group : undefined}
@@ -99,15 +97,23 @@
 
 <style>
 	.bbTicket {
-		box-shadow: var(--shadow-ticket);
-		border: 2px solid transparent;
+		font-weight: 400;
+		border-radius: var(--border-radius);
+		background: var(--bg-white);
+		color: var(--text-color);
+		border: 1px solid var(--border-color);
 		cursor: pointer;
 	}
-	.bbTicket:hover,
-	.bbTicket.active {
-		border-color: var(--ticket-border-hover);
+	.bbTicket:hover {
+		background: var(--bg-default);
 	}
 	.bbTicket.active {
-		background-color: #f9fffb !important;
+		color: var(--bg-primary-text);
+		background: rgba(var(--bg-primary-rgb), 0.1);
+		border: 1px solid var(--bg-primary);
+		outline: 2px solid var(--bg-primary);
+		outline-offset: -2px;
+		color: var(--text-color);
+		font-weight: 600;
 	}
 </style>

@@ -84,7 +84,7 @@
                     <span class="t-6 text-muted lh-1">$x available</span>
                 </div> -->
 				{:else}
-					<h6 class="w100 text-center m0 p0 lh-1">Recipient Information</h6>
+					<h6 class="w100 text-center m0 p0 lh-1">Destination</h6>
 				{/if}
 			{:else}
 				<div class="d-flex flex-column gap-1 align-items-center justify-content-center">

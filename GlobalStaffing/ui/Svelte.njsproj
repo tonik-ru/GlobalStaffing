@@ -66,6 +66,7 @@
     <Content Include="src\components\elements\GridView\GridView.svelte" />
     <Content Include="src\components\elements\ImageGallery.svelte" />
     <Content Include="src\components\elements\Tags.svelte" />
+    <Content Include="src\components\elements\TicketsGroup.svelte" />
     <Content Include="src\components\elements\VirtualList.svelte" />
     <Content Include="src\components\IconsViewer.svelte" />
     <Content Include="src\components\NFT\MinersDashboard\Credits.svelte" />

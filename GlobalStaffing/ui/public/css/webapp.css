@@ -85,6 +85,7 @@ a.bbLink:hover, span.bbLink:hover {text-decoration: underline;}
 .l-b { bottom: 0; top: auto; }
 .l-t50 { top: 50%; transform: translate(0,-50%); -webkit-transform: translate(0,-50%); }
 .transform-y-50 {transform: translate(0, 50%);}
+.transform-y--50 {transform: translate(0, -50%);}
 
 .align-vt {vertical-align:top !important;}
 .align-vm {vertical-align:middle !important;}

@@ -83,6 +83,7 @@ const PaymentsMethods = {
         toAccounts: [],
         availableAssets: [],
         recipients: [],
+        profiles: [],
         modal: {
             open    : false,
             title   : "",
@@ -93,7 +94,12 @@ const PaymentsMethods = {
     },
     recipient: {
         name: "",
-        id:-1
+        id: -1,
+        data: undefined
+    },
+    profile: {
+        data: undefined,
+        id: undefined
     }
 }
 export const PaymentsInterface = writable(clone(PaymentsMethods));
@@ -204,7 +210,29 @@ export class Payments {
                             if (!transfer) return;
                         }
                     }
-                break;
+                    break;
+                case 1: {
+                    if (activeStep == 1) {
+                        let passObj = {
+                            id: _PaymentsInterface.recipient.id,
+                            details: true
+                        };
+
+                        let recipientDetails = await this.recipientsGet(passObj);
+                        let profiles = await this.profilesGet();
+                        let recipientAssociatedProfiles = Array.isArray(profiles) && profiles.length ? profiles.filter(i=>i.addressID == _PaymentsInterface.recipient.id ) : [];
+
+                        multiUpdateStore.store = PaymentsInterface;
+                        multiUpdateStore.set = [
+                            {object: "recipient.data", value: recipientDetails},
+                            {object: "objects.profiles", value: recipientAssociatedProfiles}
+                        ];
+                        multiUpdateStore.update();
+
+                    } else if (activeStep == 2) {
+                        debugger
+                    }
+                }
             }
             if (!proceed) return;
             activeStep += 1;
@@ -406,17 +434,24 @@ export class Payments {
         multiUpdateStore.update();
     }
 
-    recipientsGet = async () => {
-        const response = await fetch.POSTJSON("recipientsGet", {});
+    recipientsGet = async (passObj?) => {
+        let pass = passObj ? passObj : {}
+        const response = await fetch.POSTJSON("recipientsGet", pass);
         let r;
         if (response.ok) {
             let res = await response.json();
             let recipients = res["recipients"];
             r = recipients;
-            // updateStore.store = PaymentsInterface;
-            // updateStore.object = "objects.recipients";
-            // updateStore.value = recipients;
-            // updateStore.update();
+        }
+        return r;
+    }
+    profilesGet = async (passObj?) => {
+        let pass = passObj ? passObj : {}
+        const response = await fetch.POSTJSON("getProfiles", pass);
+        let r = []
+        if (response.ok) {
+            let res = await response.json();
+            r = res;
         }
         return r;
     }

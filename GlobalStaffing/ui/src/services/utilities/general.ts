@@ -2,7 +2,7 @@ import { LOCAL_DOMAIN } from './urls';
 import { get } from 'svelte/store';
 
 export const Selectors = {
-	bbInput: '.bbInput > input',
+	bbInput: '.bbInput input',
 	bbTextArea: '.bbTextArea > textarea',
 	bbDD: '.bbDD > .gsContextMenu',
 	bbToggle: '.bbToggle',

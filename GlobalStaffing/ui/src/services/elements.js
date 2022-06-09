@@ -16,6 +16,7 @@ import SvgIcon from '../components/elements/SvgIcon.svelte';
 import Link from '../components/elements/Link.svelte';
 import Modal from './../components/elements/Modal.svelte';
 import Tabs from './../components/elements/Tabs.svelte';
+import TicketsGroup from './../components/elements/TicketsGroup.svelte';
 import Ticket from './../components/elements/Ticket.svelte';
 import Label from './../components/elements/Label.svelte';
 import Countdown from './../components/elements/Countdown.svelte';
@@ -75,6 +76,7 @@ export {
 	Link,
 	Table,
 	Tabs,
+	TicketsGroup,
 	Ticket,
 	Label,
 	Device,

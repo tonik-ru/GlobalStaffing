@@ -1,6 +1,6 @@
 <script type="ts">
 	import { onMount } from 'svelte';
-	import { SvgIcon, Toggle, ToggleSwitch, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ModalHandler, Label } from '../../services/elements';
+	import { SvgIcon, Toggle, ToggleSwitch, ToggleButton, Input, Dropdown, SectionReveal, Label, Step, Tip, Button, ModalHandler, Ticket, TicketsGroup } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 
 	export let PaymentsInterface: any = [];
@@ -20,6 +20,8 @@
 					autoComplete={$PaymentsInterface.objects.recipients || []}
 					acConstructor="text:name,value:id"
 					autoFocus
+					required
+					placeholder="Recipient's name"
 					bind:value={$PaymentsInterface.recipient.name}
 					bind:acItemNoMatch={$PaymentsInterface.ui.newRecipient}
 					bind:acSelect={$PaymentsInterface.recipient.id}
@@ -36,7 +38,22 @@
 				</Input>
 			</div>
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
-			<div class="col-12">step 2</div>
+			{#if $PaymentsInterface.ui.newRecipient}
+				new
+			{:else}
+				<div class="col-12">
+					<Label text="How do you want to pay?" />
+					{$PaymentsInterface.profile.id}
+					<TicketsGroup group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id}>
+						{#each $PaymentsInterface.objects.profiles as profile}
+							<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id}>
+								<span>{profile.name}</span>
+								<span>{profile.toAddress}</span>
+							</Ticket>
+						{/each}
+					</TicketsGroup>
+				</div>
+			{/if}
 		{/if}
 	{:else}
 		<div class="col-12">

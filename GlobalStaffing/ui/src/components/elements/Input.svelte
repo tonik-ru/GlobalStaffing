@@ -500,14 +500,8 @@
 			acSelect = item;
 			// value = item;
 		}
-		if (acResults.length == 1 && value === acResults[0][acTextKey]) {
-			acItemMatch = true;
-			acItemNoMatch = false;
-		} else {
-			acItemMatch = false;
-			acItemNoMatch = true;
-			acSelect = undefined;
-		}
+		acItemMatch = true;
+		acItemNoMatch = false;
 		acResults = [];
 		dispatch('select', { acSelect });
 	};
@@ -606,52 +600,64 @@
 		document.removeEventListener('click', documentClick, true);
 		document.removeEventListener('mousedown', scrollBarClick, true);
 	}
+
+	const handleACStart = () => {
+		if (autoComplete.length && !acOpen && !value) {
+			acOpen = true;
+			if (!acResults.length) {
+				acResults = autoComplete;
+			}
+		}
+	};
 </script>
 
-<div class="bbInput {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0} class:p-r={icon}>
+<div class="bbInput {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0}>
 	{#if label != ''}
 		<Label text={label} />
 	{/if}
 
-	{#if icon && ref}
-		<div class="bbInput_icon d-flex p-a {iconClass} transform-y-50" bind:this={refIcon} style="bottom:calc(0px + {ref.offsetHeight / 2}px);">
-			<SvgIcon {icon} size={iconSize || undefined} />
-		</div>
-	{/if}
+	<div class="bbInput_i p-r">
+		{#if icon && ref}
+			<div class="bbInput_icon d-flex p-a {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
+				<SvgIcon {icon} size={iconSize || undefined} />
+			</div>
+		{/if}
 
-	<input
-		{id}
-		name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}
-		use:setType
-		on:focus={highlightOnFocus || undefined}
-		on:blur={errorOnBlur || undefined}
-		class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
-		class:error
-		class:t-i={placeholder && !value}
-		bind:this={ref}
-		bind:value
-		on:input={format != '' && ref != null ? formatFix : undefined}
-		on:input={(format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
-		on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
-		on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
-		on:input={onInput || undefined}
-		on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined || undefined}
-		on:keypress={handleKeyPress || undefined}
-		on:keypress={onKeyPress || undefined}
-		on:keyup={autoComplete.length > 0 ? (node) => handleKepUp(node) : undefined || undefined}
-		on:keyup={onKeyUp || undefined}
-		on:keydown={onKeyDown || undefined}
-		disabled={disabled || undefined}
-		{placeholder}
-		{pattern}
-		aria-disabled={disabled || undefined}
-		aria-current={isDate ? 'date' : undefined}
-		aria-required={required}
-		aria-valuemax={max || undefined}
-		aria-valuemin={max || undefined}
-		aria-invalid={rejectPatternMatch || undefined}
-		autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
-		{...$$restProps} />
+		<input
+			{id}
+			name={id != '' && !id.startsWith('bbInput') && name.startsWith('bbInput') ? id : name}
+			use:setType
+			on:focus={highlightOnFocus || undefined}
+			on:focus={handleACStart}
+			on:blur={errorOnBlur || undefined}
+			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}"
+			class:error
+			class:t-i={placeholder && !value}
+			bind:this={ref}
+			bind:value
+			on:input={format != '' && ref != null ? formatFix : undefined}
+			on:input={(format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
+			on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
+			on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
+			on:input={onInput || undefined}
+			on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined || undefined}
+			on:keypress={handleKeyPress || undefined}
+			on:keypress={onKeyPress || undefined}
+			on:keyup={autoComplete.length > 0 ? (node) => handleKepUp(node) : undefined || undefined}
+			on:keyup={onKeyUp || undefined}
+			on:keydown={onKeyDown || undefined}
+			disabled={disabled || undefined}
+			{placeholder}
+			{pattern}
+			aria-disabled={disabled || undefined}
+			aria-current={isDate ? 'date' : undefined}
+			aria-required={required}
+			aria-valuemax={max || undefined}
+			aria-valuemin={max || undefined}
+			aria-invalid={rejectPatternMatch || undefined}
+			autocomplete={!nativeAutocomplete || autoComplete.length > 0 ? `off` : undefined}
+			{...$$restProps} />
+	</div>
 
 	{#if errorMessage && error}
 		<span class="db w100 text-danger fs80">{errorMessage}</span>
