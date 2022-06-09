@@ -66,6 +66,8 @@
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
 
+	let shifPressed = false;
+
 	onMount(async () => {
 		await runConstructors();
 
@@ -89,12 +91,27 @@
 
 		window.addEventListener('resize', checkScroll);
 		window.addEventListener('scroll', checkScroll);
+		window.addEventListener('keydown', (e) => {
+			if (e.key == 'Shift') {
+				shifPressed = true;
+			} else {
+				shifPressed = false;
+			}
+		});
+		window.addEventListener('keyup', (e) => {
+			if (e.key == 'Shift') {
+				shifPressed = false;
+			}
+		});
+		ref.addEventListener('wheel', wheelScroll);
+
 		checkScroll();
 	});
 
 	onDestroy(() => {
 		window.removeEventListener('resize', checkScroll);
 		window.removeEventListener('scroll', checkScroll);
+		ref.removeEventListener('wheel', wheelScroll);
 	});
 
 	const runConstructors = async () => {
@@ -319,8 +336,8 @@
 
 	const passScroll = () => {
 		if (ref) {
-			let x = document.getElementById('scrollcontainer').scrollLeft,
-				gridHeader = document.getElementById('gridHeader');
+			let x = document.querySelector('#scrollcontainer').scrollLeft,
+				gridHeader = document.querySelector('#gridHeader');
 
 			ref.scrollLeft = x;
 			gridHeader.scrollLeft = x;
@@ -344,6 +361,24 @@
 			gridRowsTop = ref.getBoundingClientRect().top;
 		}
 	};
+
+	const wheelScroll = (e) => {
+		if (!shifPressed) return;
+		const race = Math.abs(e.deltaY) * 3;
+		let scrollbar = document.querySelector('#scrollcontainer'),
+			gridHeader = document.querySelector('#gridHeader');
+
+		if (e.deltaY > 0) {
+			ref.scrollLeft += race;
+			// scrollbar.scrollLeft += ref.scrollLeft;
+			// gridHeader.scrollLeft += ref.scrollLeft;
+		} else {
+			ref.scrollLeft -= race;
+			// scrollbar.scrollLeft -= ref.scrollLeft;
+			// gridHeader.scrollLeft -= ref.scrollLeft;
+		}
+		e.preventDefault();
+	};
 </script>
 
 <div
@@ -351,6 +386,7 @@
 	bind:this={ref}
 	class="bbDG overflow-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn m-b-1"
 	class:d-flex={allowHorizontalScroll}
+	class:sb-s={shifPressed}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
@@ -437,6 +473,9 @@
 <style>
 	.top-55px {
 		top: 55px;
+	}
+	.sb-s {
+		scroll-behavior: smooth;
 	}
 	.float-scroll {
 		position: fixed;
