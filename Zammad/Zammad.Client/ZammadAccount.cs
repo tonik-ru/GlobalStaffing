@@ -195,12 +195,17 @@ namespace Zammad.Client
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="UserClient"/> class.
+        /// Initializes a new instance of the <see cref="FluentClient"/> class.
         /// </summary>
-        /// <returns>A new instance of the <see cref="UserClient"/> class.</returns>
+        /// <returns>A new instance of the <see cref="FluentClient"/> class.</returns>
         public UserClient CreateUserClient()
         {
             return new UserClient(this);
+        }
+
+        public FluentClient CreateFluentClient()
+        {
+            return new FluentClient(this);
         }
     }
 }

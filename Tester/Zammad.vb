@@ -47,6 +47,15 @@ Public Class Zammad
             'specify customer
             'account.UseOnBehalfOf("someEmail@gmail.com")
 
+            Dim fluentClient = account.CreateFluentClient()
+
+            Dim fullTicketsByDate = fluentClient.GetFullTickets(Now.AddDays(-3), Now, 30)
+            Dim fullTicketsByStatus = fluentClient.GetFullTickets(TicketStatus.Closed, 30)
+            Dim fullTicketsByStatusAndDate = fluentClient.GetFullTickets(Now.AddDays(-3), Now, TicketStatus.Open, 30)
+            Dim fullTicketsByQuery = fluentClient.GetFullTickets("article_count:[3 TO 3]", 30)
+
+            Dim updateTicket = fluentClient.UpdateTicketStatus(144, TicketStatus.Open)
+
             Dim ticketClient = account.CreateTicketClient()
 
             Dim tickets = ticketClient.GetTicketList()
