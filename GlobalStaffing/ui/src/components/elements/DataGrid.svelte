@@ -60,13 +60,13 @@
 		searchIsolate,
 		prevSortingID = undefined,
 		floatScroll = true,
-		scrollDivWidth;
+		shifPressed = false,
+		scrollDivWidth,
+		gridRowsTop;
 
 	if (sortableColumnsIndex && sortableColumnsIndex.indexOf(',') > -1) {
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
-
-	let shifPressed = false;
 
 	onMount(async () => {
 		await runConstructors();
@@ -89,28 +89,11 @@
 			scrollDivWidth = gridRows.offsetWidth;
 		}
 
-		window.addEventListener('resize', checkScroll);
-		window.addEventListener('scroll', checkScroll);
-		window.addEventListener('keydown', (e) => {
-			if (e.key == 'Shift') {
-				shifPressed = true;
-			} else {
-				shifPressed = false;
-			}
-		});
-		window.addEventListener('keyup', (e) => {
-			if (e.key == 'Shift') {
-				shifPressed = false;
-			}
-		});
 		ref.addEventListener('wheel', wheelScroll);
-
 		checkScroll();
 	});
 
 	onDestroy(() => {
-		window.removeEventListener('resize', checkScroll);
-		window.removeEventListener('scroll', checkScroll);
 		ref.removeEventListener('wheel', wheelScroll);
 	});
 
@@ -336,16 +319,15 @@
 
 	const passScroll = () => {
 		if (ref) {
-			let x = document.querySelector('#scrollcontainer').scrollLeft,
+			let bottomScrollBar = document.querySelector('#scrollcontainer').scrollLeft,
 				gridHeader = document.querySelector('#gridHeader');
 
-			ref.scrollLeft = x;
-			gridHeader.scrollLeft = x;
+			ref.scrollLeft = bottomScrollBar;
+			gridHeader.scrollLeft = bottomScrollBar;
 			// its not getting the full width of gridRows on onMount
 			scrollDivWidth = gridRows && gridRows.offsetWidth;
 		}
 	};
-	let gridRowsTop;
 
 	const checkScroll = () => {
 		if (ref) {
@@ -380,6 +362,16 @@
 		e.preventDefault();
 	};
 </script>
+
+<svelte:window
+	on:resize={checkScroll}
+	on:scroll={checkScroll}
+	on:keyup={(e) => {
+		if (e.key == 'Shift') shifPressed = false;
+	}}
+	on:keydown={(e) => {
+		shifPressed = e.key == 'Shift';
+	}} />
 
 <div
 	{id}
