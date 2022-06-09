@@ -60,7 +60,7 @@
 		searchIsolate,
 		prevSortingID = undefined,
 		floatScroll = true,
-		shifPressed = false,
+		shiftPressed = false,
 		scrollDivWidth,
 		gridRowsTop;
 
@@ -318,6 +318,7 @@
 	};
 
 	const passScroll = () => {
+		shiftPressed = false;
 		if (ref) {
 			let bottomScrollBar = document.querySelector('#scrollcontainer').scrollLeft,
 				gridHeader = document.querySelector('#gridHeader');
@@ -345,11 +346,11 @@
 	};
 
 	const wheelScroll = (e) => {
-		if (!shifPressed) return;
+		if (!e.shiftKey) return;
+		shiftPressed = true;
 		const race = Math.abs(e.deltaY) * 3;
 		let scrollbar = document.querySelector('#scrollcontainer'),
 			gridHeader = document.querySelector('#gridHeader');
-
 		if (e.deltaY > 0) {
 			ref.scrollLeft += race;
 			// scrollbar.scrollLeft += ref.scrollLeft;
@@ -359,26 +360,19 @@
 			// scrollbar.scrollLeft -= ref.scrollLeft;
 			// gridHeader.scrollLeft -= ref.scrollLeft;
 		}
+
 		e.preventDefault();
 	};
 </script>
 
-<svelte:window
-	on:resize={checkScroll}
-	on:scroll={checkScroll}
-	on:keyup={(e) => {
-		if (e.key == 'Shift') shifPressed = false;
-	}}
-	on:keydown={(e) => {
-		shifPressed = e.key == 'Shift';
-	}} />
+<svelte:window on:resize={checkScroll} on:scroll={checkScroll} />
 
 <div
 	{id}
 	bind:this={ref}
 	class="bbDG overflow-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn m-b-1"
 	class:d-flex={allowHorizontalScroll}
-	class:sb-s={shifPressed}
+	class:sb-s={shiftPressed}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
