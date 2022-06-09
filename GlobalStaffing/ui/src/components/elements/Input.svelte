@@ -616,7 +616,7 @@
 		<Label text={label} />
 	{/if}
 
-	<div class="bbInput_i d-flex p-r">
+	<div class="bbInput_i d-flex w100 p-r">
 		{#if icon && ref}
 			<div class="bbInput_icon d-flex p-a {iconClass} transform-y--50" bind:this={refIcon} style="top:50%;">
 				<SvgIcon {icon} size={iconSize || undefined} />
