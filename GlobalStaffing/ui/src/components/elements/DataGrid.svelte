@@ -353,12 +353,12 @@
 			gridHeader = document.querySelector('#gridHeader');
 		if (e.deltaY > 0) {
 			ref.scrollLeft += race;
-			// scrollbar.scrollLeft += ref.scrollLeft;
-			// gridHeader.scrollLeft += ref.scrollLeft;
+			scrollbar.scrollLeft += race;
+			gridHeader.scrollLeft += race;
 		} else {
 			ref.scrollLeft -= race;
-			// scrollbar.scrollLeft -= ref.scrollLeft;
-			// gridHeader.scrollLeft -= ref.scrollLeft;
+			scrollbar.scrollLeft -= race;
+			gridHeader.scrollLeft -= race;
 		}
 
 		e.preventDefault();
