@@ -34,7 +34,7 @@
 	};
 </script>
 
-<div class="bg-white py-2 shadow-ticket msn mb-r">
+<div class="bg-white py-2 shadow-ticket msn">
 	<h4 class="p-4">Gas Account</h4>
 	<Tabs
 		sub

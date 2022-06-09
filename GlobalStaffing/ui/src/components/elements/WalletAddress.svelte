@@ -52,7 +52,7 @@
 		class:active={copied}
 		on:click|preventDefault|stopPropagation={handleCopy}
 		style="{minW ? `min-width:${minW}px;` : ''} {minH ? `min-height:${minH}px; max-height:${minH}px;` : ''}">
-		<div class="d-flex flex-row justify-content-center align-items-center msn mb-r">
+		<div class="d-flex flex-row justify-content-center align-items-center msn">
 			<div class="fs90 d-flex flex-row align-items-center gap-2">
 				{walletAddress}
 				<SvgIcon icon={!copied ? 'clipboard' : 'check-black'} size={14} />

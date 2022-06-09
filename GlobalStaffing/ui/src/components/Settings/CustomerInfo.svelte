@@ -16,7 +16,7 @@
 	});
 </script>
 
-<div class="bg-white shadow-ticket msn mb-r">
+<div class="bg-white shadow-ticket msn">
 	<h4 class="p30">Customer Information</h4>
 
 	{#if $accountInformation.isSuperUser}

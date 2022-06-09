@@ -5,7 +5,7 @@
 </script>
 
 <Device type="desktop">
-	<div class="container-fluid pageTitleBar msn mb-r bg-white d-flex w100 mb-5">
+	<div class="container-fluid pageTitleBar msn bg-white d-flex w100 mb-5">
 		<div class="container">
 			<div class="pageTB_c d-flex justify-content-between i-vc w100 mt-4 {$$slots.tabs ? 'mb-2' : 'mb-4'}">
 				<h2 class="m0 p0 t-6">{title}</h2>

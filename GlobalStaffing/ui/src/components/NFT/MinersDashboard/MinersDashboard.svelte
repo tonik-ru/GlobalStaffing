@@ -549,7 +549,7 @@
 						</div>
 					</div>
 					{#if item.ui_active}
-						<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r msn mb-r g-r-active-temp" style="">
+						<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r msn g-r-active-temp" style="">
 							<div class="" style="max-width:0px; overflow:visible;">
 								<div class="g-r-active-temp-content px-4 py-2 bg-white">
 									<div class="d-flex flex-row mb-3">

@@ -15,7 +15,7 @@
 	});
 </script>
 
-<div class="bg-white shadow-ticket msn mb-r">
+<div class="bg-white shadow-ticket msn">
 	<h4 class="p30">Gateway</h4>
 
 	<Tabs
