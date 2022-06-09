@@ -80,7 +80,13 @@
 
 <div
 	bind:this={ref}
+<<<<<<< .mine
 	class="bbTicket b-r p-3 ss w100 {className} msn m-b-1"
+||||||| .r4931
+	class="bbTicket bg-white b-r p-3 ss w100 {className} msn m-b-1"
+=======
+	class="bbTicket bg-white b-r p-3 ss w100 {className} msn"
+>>>>>>> .r4933
 	{...$$restProps}
 	on:click={selectable != undefined ? () => handleSelect() : undefined}
 	on:click|preventDefault={onClick}
