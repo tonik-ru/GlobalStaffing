@@ -11,7 +11,7 @@
 	let activeComponent = 'Access';
 </script>
 
-<div class="bg-white shadow-ticket msn m-b-1 mb-r">
+<div class="bg-white shadow-ticket msn mb-r">
 	<h4 class="p30">Security</h4>
 
 	<Tabs

@@ -121,7 +121,7 @@
 						{#each $HelpdeskInterface.objects.tickets as ticket, i}
 							{#if filterTickets == 1 || (filterTickets == 2 && ticket.statusName.toLowerCase() != 'resolved') || (filterTickets == 3 && ticket.statusName.toLowerCase() == 'resolved')}
 								<div
-									class="ticket d-flex bg-white b-r ss h-shadow-ticket msn m-b-1 p-4 flex-row align-items-center c-p w100 gap-3"
+									class="ticket d-flex bg-white b-r ss h-shadow-ticket msn p-4 flex-row align-items-center c-p w100 gap-3"
 									data-ticket={ticket.id}
 									on:click={() => handleViewTicket(i)}>
 									<div class="d-flex flex-column flex-1">

@@ -87,7 +87,7 @@
 		<div class="row mb-2">
 			{#each invoice.invoices[0].items as item, i}
 				<div class="col-12 col-6">
-					<div class="bg-white shadow_m msn m-b-1 mb-3 b-r p20">
+					<div class="bg-white shadow_m msn mb-3 b-r p20">
 						<div class="row">
 							<div class="col-12 col-md-6">
 								<span class="muted fs80">ID: {item['id']}</span>

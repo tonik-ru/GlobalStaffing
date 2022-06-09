@@ -34,7 +34,7 @@
 	};
 </script>
 
-<div class="bg-white py-2 shadow-ticket msn m-b-1 mb-r">
+<div class="bg-white py-2 shadow-ticket msn mb-r">
 	<h4 class="p-4">Gas Account</h4>
 	<Tabs
 		sub
@@ -46,7 +46,7 @@
 
 	<div class={activeComponent == 'History' ? '' : 'dn'}>
 		<div class="billing_acc_info p30 mp0 mb-4">
-			<div class="form_regular mb-0 borderRadius shadow-normal msn m-b-1 p-r pt-4 pb-4" style="max-width: 400px; z-index: 2;">
+			<div class="form_regular mb-0 borderRadius shadow-normal msn p-r pt-4 pb-4" style="max-width: 400px; z-index: 2;">
 				<span class="h2 t-6 db mb-0 text-center">
 					<span>{FormatString.Currency($escrow)}</span>
 				</span>
@@ -54,7 +54,7 @@
 			</div>
 
 			{#if !permissions || (permissions && permissions.Users)}
-				<div class="form_regular mt-0 borderRadius shadow-normal msn m-b-1 pt-3 pb-3 mb-4" style="max-width:400px; background:#F9FAFC;">
+				<div class="form_regular mt-0 borderRadius shadow-normal msn pt-3 pb-3 mb-4" style="max-width:400px; background:#F9FAFC;">
 					<div class="form-row align-items-center justify-content-center">
 						<div class="col-auto">
 							<label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
@@ -85,7 +85,7 @@
 				</div>
 			{/if}
 		</div>
-		<div class="form_regular w100 maxW100 borderRadius shadow-normal mb-0 mp0 msn m-b-1 mmb-2">
+		<div class="form_regular w100 maxW100 borderRadius shadow-normal mb-0 mp0 msn mmb-2">
 			<div class="float-end">
 				<button
 					type="button"

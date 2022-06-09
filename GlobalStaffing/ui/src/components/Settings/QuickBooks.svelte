@@ -36,7 +36,7 @@
 </script>
 
 {#if isMounted}
-	<div class="bg-white shadow-ticket msn m-b-1 mb-r">
+	<div class="bg-white shadow-ticket msn mb-r">
 		<h4 class="p30">Accounting Information</h4>
 
 		<Tabs

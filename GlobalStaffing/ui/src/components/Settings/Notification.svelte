@@ -12,7 +12,7 @@
 	});
 </script>
 
-<div class="bg-white p30 shadow-ticket msn m-b-1 mb-r">
+<div class="bg-white p30 shadow-ticket msn mb-r">
 	<h4 class="pb30">Notifications</h4>
 	<div>
 		<p>Below information will be used for security alerts and notifications regarding your account.</p>

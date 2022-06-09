@@ -370,7 +370,7 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG overflow-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn m-b-1"
+	class="bbDG overflow-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn"
 	class:d-flex={allowHorizontalScroll}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}

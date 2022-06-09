@@ -110,7 +110,7 @@
 </script>
 
 {#if $accountInformation}
-	<div class="p-a top-0 bg-blur w100 z10 shadow-menu msn m-b-1 mb-r ns p15 pb-4">
+	<div class="p-a top-0 bg-blur w100 z10 shadow-menu msn mb-r ns p15 pb-4">
 		<div class="d-flex align-items-center justify-content-center w100">
 			<div class="w100 mb-1">
 				<div class="d-flex flex-column">

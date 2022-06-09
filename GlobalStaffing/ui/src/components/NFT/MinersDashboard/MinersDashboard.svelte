@@ -290,7 +290,7 @@
 									bind:selectedValue={$MinersInterface.search.apiParameters.logicalOperator} />
 							</div>
 						</div>
-						<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket msn m-b-1">
+						<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket msn">
 							{#each $MinersInterface.search.userTags[0].Tags as tag}
 								<Checkbox
 									pill
@@ -549,7 +549,7 @@
 						</div>
 					</div>
 					{#if item.ui_active}
-						<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r msn m-b-1 mb-r g-r-active-temp" style="">
+						<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r msn mb-r g-r-active-temp" style="">
 							<div class="" style="max-width:0px; overflow:visible;">
 								<div class="g-r-active-temp-content px-4 py-2 bg-white">
 									<div class="d-flex flex-row mb-3">
@@ -575,7 +575,7 @@
 											{/if}
 										</div>
 									</div>
-									<div class="d-flex flex-row gap-4 fs90 mb-2 bg-white p-3 shadow-ticket msn m-b-1 b-r">
+									<div class="d-flex flex-row gap-4 fs90 mb-2 bg-white p-3 shadow-ticket msn b-r">
 										{#if item.lock.LockBy}
 											<div class="d-flex flex-column">
 												<Label text="Locks" className="fs70 mb-2" />
