@@ -348,7 +348,7 @@
 	const wheelScroll = (e) => {
 		if (!e.shiftKey) return;
 		shiftPressed = true;
-		const race = Math.abs(e.deltaY) * 3;
+		const race = Math.abs(e.deltaY) * 4;
 		let scrollbar = document.querySelector('#scrollcontainer'),
 			gridHeader = document.querySelector('#gridHeader');
 		if (e.deltaY > 0) {
@@ -372,7 +372,6 @@
 	bind:this={ref}
 	class="bbDG overflow-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn m-b-1"
 	class:d-flex={allowHorizontalScroll}
-	class:sb-s={shiftPressed}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
