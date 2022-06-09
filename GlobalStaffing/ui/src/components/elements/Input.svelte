@@ -577,7 +577,9 @@
 			if (
 				event.target &&
 				ref &&
-				((!scrollBarClicked && ref != event.target && !event.target.closest('#' + id)) || event.target.classList.contains('gs_cm_item') || event.target.closest('.gs_cm_item'))
+				((!scrollBarClicked && ref != event.target && !event.target.closest('#' + id) && !event.target.classList.contains('gs_cmw_inner') && !event.target.closest('.gs_cmw_inner')) ||
+					event.target.classList.contains('gs_cm_item') ||
+					event.target.closest('.gs_cm_item'))
 			) {
 				setTimeout(() => {
 					acOpen = false;

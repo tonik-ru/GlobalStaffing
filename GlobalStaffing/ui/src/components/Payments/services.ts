@@ -135,7 +135,6 @@ export class Payments {
         } else if (wizardType == 1) {
             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
             _PaymentsInterface.objects.recipients = await this.recipientsGet();
-            debugger
         }
 
         // UPDATE STORES
