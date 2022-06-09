@@ -68,7 +68,7 @@
 					iconSize={18}
 					items={$PaymentsInterface.ui.wizardStepsBar.initial}
 					bind:selectedValue={$PaymentsInterface.ui.wizardType}
-					on:select={() => payments.handleType()} />
+					on:select={() => payments.handleType($PaymentsInterface.ui.wizardType)} />
 			{:else if $PaymentsInterface.ui.wizardStep == 2}
 				<ToggleButton
 					nav

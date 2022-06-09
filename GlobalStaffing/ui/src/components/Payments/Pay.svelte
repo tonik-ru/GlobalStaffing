@@ -18,9 +18,11 @@
 					label="Who are you paying?"
 					size="xl"
 					autoComplete={$PaymentsInterface.objects.recipients || []}
-					acConstructor="text:name"
+					acConstructor="text:name,value:id"
+					autoFocus
 					bind:value={$PaymentsInterface.recipient.name}
 					bind:acItemNoMatch={$PaymentsInterface.ui.newRecipient}
+					bind:acSelect={$PaymentsInterface.recipient.id}
 					icon={$PaymentsInterface.ui.newRecipient ? 'user-add' : 'user-full'}
 					iconSize={16}>
 					<svelte:fragment slot="acTop">

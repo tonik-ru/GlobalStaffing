@@ -92,7 +92,8 @@ const PaymentsMethods = {
         authOpen : false
     },
     recipient: {
-        name: ""
+        name: "",
+        id:-1
     }
 }
 export const PaymentsInterface = writable(clone(PaymentsMethods));
@@ -100,7 +101,7 @@ export const PaymentsInterface = writable(clone(PaymentsMethods));
 export class Payments {
 
     init = async () => {
-        this.handleType();
+        await this.handleType();
     }
 
     prefillAmount = async (prefill) => {
@@ -120,17 +121,21 @@ export class Payments {
         }
     }
 
-    handleType = async () => {
+    handleType = async (type?) => {
+        if (type) {
+            await this.resetWizard(type);
+        }
         const _PaymentsInterface = get(PaymentsInterface);
-        const type = _PaymentsInterface.ui.wizardType;
+        const wizardType = _PaymentsInterface.ui.wizardType;
 
         // HANDLE TYPE REQUIREMENTS
-        if (type == 0) {
+        if (wizardType == 0) {
             await this.wizardAccounts();
             _PaymentsInterface.ui.wizardTitle = "Transfer";
-        } else if (type == 1) {
+        } else if (wizardType == 1) {
             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
-            await this.getRecipeints();
+            _PaymentsInterface.objects.recipients = await this.recipientsGet();
+            debugger
         }
 
         // UPDATE STORES
@@ -159,7 +164,7 @@ export class Payments {
             switch (wizardType) {
                 case 0:
                     if (_PaymentsInterface.ui.transactionSuccess) {
-                        await this.resetWizard();
+                        await this.resetWizard(_PaymentsInterface.ui.wizardType);
                         return;
                     } else {
                         _PaymentsInterface.ui.wizardActionText = "Continue";
@@ -265,9 +270,14 @@ export class Payments {
         return success;
     }
 
-    resetWizard = async () => {
+    resetWizard = async (type?) => {
+        let _PaymentsMethods = clone(PaymentsMethods);
+        if (type) {
+            _PaymentsMethods.ui.wizardType = type;
+        }
+
         updateStore.store = PaymentsInterface;
-        updateStore.value = clone(PaymentsMethods)
+        updateStore.value = _PaymentsMethods
         updateStore.update();
     }
 
@@ -397,15 +407,18 @@ export class Payments {
         multiUpdateStore.update();
     }
 
-    getRecipeints = async (phrase?) => {
+    recipientsGet = async () => {
         const response = await fetch.POSTJSON("recipientsGet", {});
+        let r;
         if (response.ok) {
             let res = await response.json();
             let recipients = res["recipients"];
-            updateStore.store = PaymentsInterface;
-            updateStore.object = "objects.recipients";
-            updateStore.value = recipients;
-            updateStore.update();
+            r = recipients;
+            // updateStore.store = PaymentsInterface;
+            // updateStore.object = "objects.recipients";
+            // updateStore.value = recipients;
+            // updateStore.update();
         }
+        return r;
     }
 }

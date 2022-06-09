@@ -408,6 +408,14 @@
 		node.preventDefault();
 	};
 
+	const handleKeyPress = (node) => {
+		if (node.key == 'Enter') {
+			node.stopPropagation();
+			node.preventDefault();
+			acOpen = false;
+		}
+	};
+
 	let acTmr;
 	const handleKepUp = (node) => {
 		if (!node) return;
@@ -428,9 +436,15 @@
 				if (acResults.length == 1 && value === acResults[0][acTextKey]) {
 					acItemMatch = true;
 					acItemNoMatch = false;
+					if (acResults[0][acValueKey]) {
+						acSelect = acResults[0][acValueKey];
+					} else {
+						acSelect = acResults[0][acTextKey];
+					}
 				} else {
 					acItemMatch = false;
 					acItemNoMatch = true;
+					acSelect = undefined;
 				}
 				if (acResults.length || $$slots.acTop) {
 					acOpen = true;
@@ -475,17 +489,16 @@
 
 	const handleAutoCompleteSelect = (item) => {
 		if (!item) return;
-		let acValue = undefined;
 		if (acConstructor) {
-			if (item[acValue]) {
-				acSelect = item[acValue];
+			if (item[acValueKey]) {
+				acSelect = item[acValueKey];
 			} else {
 				acSelect = item[acTextKey];
 			}
 			value = item[acTextKey];
 		} else {
 			acSelect = item;
-			value = item;
+			// value = item;
 		}
 		if (acResults.length == 1 && value === acResults[0][acTextKey]) {
 			acItemMatch = true;
@@ -493,6 +506,7 @@
 		} else {
 			acItemMatch = false;
 			acItemNoMatch = true;
+			acSelect = undefined;
 		}
 		acResults = [];
 		dispatch('select', { acSelect });
@@ -620,6 +634,7 @@
 		on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 		on:input={onInput || undefined}
 		on:keypress={isDate ? (node) => handleDateInputKeyPress(node) : undefined || undefined}
+		on:keypress={handleKeyPress || undefined}
 		on:keypress={onKeyPress || undefined}
 		on:keyup={autoComplete.length > 0 ? (node) => handleKepUp(node) : undefined || undefined}
 		on:keyup={onKeyUp || undefined}
