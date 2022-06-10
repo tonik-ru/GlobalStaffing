@@ -74,6 +74,7 @@
 			if (groupSelectedValue && groupSelectedValue === value) {
 				ref.classList.add('active');
 				ref.setAttribute('aria-selected', true);
+				sharedSelectedValue = value;
 			}
 			return () => elements.delete(ref);
 		}

@@ -10,7 +10,8 @@ export const Selectors = {
 	bbToggleButton: '.bbToggleButton',
 	bbCB: '.bbCB',
 	bbCustomValidator: '.bbCustomValidator',
-	bbTicket: '.bbTicket',
+    bbTicket: '.bbTicket',
+    bbTG: '.bbTG'
 };
 
 import { writable } from 'svelte/store';

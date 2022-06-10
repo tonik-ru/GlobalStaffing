@@ -16,6 +16,8 @@
 	export let required = false;
 	export let className = '';
 
+	let ref;
+
 	const dispatch = createEventDispatcher();
 
 	const handleTicketCommunication = async (event) => {
@@ -43,11 +45,12 @@
 			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
 			document.dispatchEvent(event);
 			dispatch('select');
+			if (ref) ref.classList.remove('error');
 		}
 		prevValue = value;
 	};
 </script>
 
-<div class="bbTG {className}" data-selected={value} data-required={required}>
+<div class="bbTG {className}" aria-selected={value} aria-required={required} bind:this={ref}>
 	<slot />
 </div>
