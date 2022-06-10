@@ -29,6 +29,15 @@
 	onDestroy(() => {
 		document.removeEventListener(`tg-${group}`, handleTicketCommunication);
 	});
+
+	let prevValue: any = 'unloaded';
+	$: if (value || !value) {
+		if (prevValue !== 'unloaded') {
+			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
+			document.dispatchEvent(event);
+		}
+		prevValue = value;
+	}
 </script>
 
 <slot />

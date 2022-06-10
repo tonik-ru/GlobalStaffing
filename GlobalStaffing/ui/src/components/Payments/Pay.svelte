@@ -42,16 +42,29 @@
 				new
 			{:else}
 				<div class="col-12">
-					<Label text="How do you want to pay?" />
-					{$PaymentsInterface.profile.id}
-					<TicketsGroup group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id}>
-						{#each $PaymentsInterface.objects.profiles as profile}
-							<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id}>
-								<span>{profile.name}</span>
-								<span>{profile.toAddress}</span>
-							</Ticket>
-						{/each}
-					</TicketsGroup>
+					{#if $PaymentsInterface.ui.newProfile}
+						new
+					{:else}
+						<Label text="How do you want to pay?" />
+						{$PaymentsInterface.profile.id}
+						<TicketsGroup group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id}>
+							{#each $PaymentsInterface.objects.profiles as profile}
+								<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id}>
+									<span>{profile.name}</span>
+									<span>{profile.toAddress}</span>
+								</Ticket>
+							{/each}
+						</TicketsGroup>
+					{/if}
+					<Button
+						text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add New Destination'}
+						kind="default"
+						className="w100"
+						size="xl"
+						onClick={() => {
+							$PaymentsInterface.profile.id = undefined;
+							$PaymentsInterface.ui.newProfile = !$PaymentsInterface.ui.newProfile;
+						}} />
 				</div>
 			{/if}
 		{/if}

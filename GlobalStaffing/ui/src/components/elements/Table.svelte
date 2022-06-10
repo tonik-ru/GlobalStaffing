@@ -265,8 +265,6 @@
 		opacity: 1;
 	}
 	:global(.tbl_row_focused tr.tempWeb) {
-		-webkit-animation: shadowbiganimate 0.4s forwards ease;
-		animation: shadowbiganimate 0.4s forwards ease;
 		position: relative;
 		z-index: 5;
 	}

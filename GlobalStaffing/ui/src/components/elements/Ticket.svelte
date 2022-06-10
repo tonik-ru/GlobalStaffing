@@ -68,14 +68,28 @@
 
 	onMount(() => {
 		if (group != '') {
+			document.addEventListener(`tg-valueChanged-${group}`, handleTicketCommunication, false);
 			elements.add(ref);
 			return () => elements.delete(ref);
 		}
 	});
 
 	onDestroy(() => {
+		document.removeEventListener(`tg-valueChanged-${group}`, handleTicketCommunication);
 		sharedSelectedValue = '';
 	});
+
+	const handleTicketCommunication = async (event) => {
+		if (event) {
+			value = event['detail'] ? event['detail'] : undefined;
+			if (!value) {
+				ref.classList.remove('active');
+				ref.setAttribute('aria-selected', '');
+				dispatch('unselect');
+				sharedSelectedValue = value;
+			}
+		}
+	};
 </script>
 
 <div

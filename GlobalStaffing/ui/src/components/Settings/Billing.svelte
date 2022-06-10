@@ -38,6 +38,7 @@
 	<h4 class="p-4">Gas Account</h4>
 	<Tabs
 		sub
+		full={false}
 		tabs={[
 			{ name: 'History', title: 'History' },
 			{ name: 'Details', title: 'Details' },

@@ -33,7 +33,8 @@ const PaymentsMethods = {
         },
         amountFormat: undefined,
         allowDust: false,
-        newRecipient : false
+        newRecipient: false,
+        newProfile : false
     },
     transactionInput: {
         authentication  : {},

@@ -978,7 +978,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .tbl_row_focused tr.gridRowToggled td { background: white !important; }
     .tbl_row_focused tr.gridRowToggled td:first-of-type { border-top-left-radius: 5px; }
     .tbl_row_focused tr.gridRowToggled td:last-of-type { border-top-right-radius: 5px; }
-    .tbl_row_focused tr.tempTR { -webkit-animation: shadowbiganimate 0.4s forwards ease; animation: shadowbiganimate 0.4s forwards ease; position: relative; z-index: 5; }
+    .tbl_row_focused tr.tempTR { position: relative; z-index: 5; }
     .grid_regular .gridRowToggled .gsContextMenu, .gridRowToggled td.action .gsContextMenu { background: var(--menu-button-bg);}
 
     /* Pull to Refresh*/
@@ -1197,16 +1197,6 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     100% { opacity: 0.4; }
 }
 
-
-@-webkit-keyframes shadowbiganimate {
-    0% { box-shadow: 0px 0px 50px 20px rgb(15 27 73 / 0%); }
-    100% { box-shadow: 0px -14px 130px 55px rgb(15 27 73 / 9%); }
-}
-
-@keyframes shadowbiganimate {
-    0% { box-shadow: 0px 0px 50px 20px rgb(15 27 73 / 0%); }
-    100% { box-shadow: 0px -14px 130px 55px rgb(15 27 73 / 9%); }
-}
 
 /* BAD ANIMATION BROWSERS OPTIMIZATIONS */
 html.ff body.altStyle .altStyle_bg { animation: none !important; -webkit-animation: none !important; }
