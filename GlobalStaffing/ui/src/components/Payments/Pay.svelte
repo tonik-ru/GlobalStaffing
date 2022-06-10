@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { SvgIcon, Toggle, ToggleSwitch, ToggleButton, Input, Dropdown, SectionReveal, Label, Step, Tip, Button, ModalHandler, Ticket, TicketsGroup } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
+	import AmountScreen from './AmountScreen.svelte';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
@@ -46,12 +47,22 @@
 						new
 					{:else}
 						<Label text="How do you want to pay?" />
-						{$PaymentsInterface.profile.id}
-						<TicketsGroup group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id}>
+						<TicketsGroup
+							group={$PaymentsInterface.recipient.id}
+							bind:value={$PaymentsInterface.profile.id}
+							on:destroy={() => payments.getProfile()}
+							className="d-flex flex-column gap-2"
+							required>
 							{#each $PaymentsInterface.objects.profiles as profile}
-								<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id}>
-									<span>{profile.name}</span>
-									<span>{profile.toAddress}</span>
+								<Ticket value={profile.id} selectable group={$PaymentsInterface.recipient.id} bind:groupSelectedValue={$PaymentsInterface.profile.id}>
+									<div class="d-flex gap-2 align-items-center">
+										<SvgIcon coinCode={profile.toCoinCode} showCoinCode={false} size={30} />
+										<div>
+											<span class="db fs70 lh-1 text-muted">{profile.toCoinCode} Wallet</span>
+											<span class="db fs110 lh-1 mb-1">{profile.name}</span>
+											<span class="db fs85 lh-1">{profile.toAddress}</span>
+										</div>
+									</div>
 								</Ticket>
 							{/each}
 						</TicketsGroup>
@@ -59,7 +70,9 @@
 					<Button
 						text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add New Destination'}
 						kind="default"
-						className="w100"
+						icon={$PaymentsInterface.ui.newProfile ? 'arrow-left' : 'add-plus'}
+						iconSize={20}
+						className="w100 mt-3"
 						size="xl"
 						onClick={() => {
 							$PaymentsInterface.profile.id = undefined;
@@ -67,6 +80,8 @@
 						}} />
 				</div>
 			{/if}
+		{:else if $PaymentsInterface.ui.wizardStep == 3}
+			<AmountScreen {PaymentsInterface} {payments} />
 		{/if}
 	{:else}
 		<div class="col-12">

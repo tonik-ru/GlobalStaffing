@@ -224,7 +224,7 @@
 			if (prevFormat == t_format) return;
 			prevFormat = t_format;
 			await import('../../services/utilities/format').then((res) => {
-				if (t_format == 'currency' || t_format.toLowerCase().startsWith('currency-')) {
+				if (t_format && (t_format == 'currency' || t_format.toLowerCase().startsWith('currency-'))) {
 					if (t_format.toLowerCase() == 'currency') {
 						if (ref.dataset.imask) {
 							const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format, decimals: decimals } });
@@ -236,7 +236,7 @@
 							// 	// value = FormatString.Currency(valueUnmasked);
 							// }
 						}
-					} else if (t_format.toLowerCase().startsWith('currency-')) {
+					} else if (t_format && t_format.toLowerCase().startsWith('currency-')) {
 						if (ref.dataset.imask) {
 							const event = new CustomEvent('IMASKUpdate', { detail: { format: t_format, decimals: decimals } });
 							ref.dispatchEvent(event);
@@ -636,7 +636,7 @@
 			bind:this={ref}
 			bind:value
 			on:input={format != '' && ref != null ? formatFix : undefined}
-			on:input={(format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
+			on:input={format && (format == 'currency' || format.startsWith('currency')) && ref ? bindUnmasked : undefined}
 			on:input={(type == 'password' || type == 'password-confirm') && required && required != 'silent' && required != 'ignorePattern' ? handlePassTyping : undefined}
 			on:input={type == 'pin' && required && required != 'silent' ? handlePinTyping : undefined}
 			on:input={onInput || undefined}

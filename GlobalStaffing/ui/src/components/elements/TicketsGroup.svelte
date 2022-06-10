@@ -13,6 +13,8 @@
 
 	export let group;
 	export let value = undefined;
+	export let required = false;
+	export let className = '';
 
 	const dispatch = createEventDispatcher();
 
@@ -26,18 +28,26 @@
 		document.addEventListener(`tg-${group}`, handleTicketCommunication, false);
 	});
 
-	onDestroy(() => {
+	onDestroy(async () => {
 		document.removeEventListener(`tg-${group}`, handleTicketCommunication);
+		dispatch('destroy');
 	});
 
 	let prevValue: any = 'unloaded';
 	$: if (value || !value) {
+		checkForValue();
+	}
+
+	const checkForValue = async () => {
 		if (prevValue !== 'unloaded') {
 			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
 			document.dispatchEvent(event);
+			dispatch('select');
 		}
 		prevValue = value;
-	}
+	};
 </script>
 
-<slot />
+<div class="bbTG {className}" data-selected={value} data-required={required}>
+	<slot />
+</div>

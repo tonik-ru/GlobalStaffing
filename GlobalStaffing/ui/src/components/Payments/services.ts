@@ -69,7 +69,7 @@ const PaymentsMethods = {
         invoiceNumber   : ""
     },
     objects: {
-        transferSettings: {
+        transactionSettings: {
             transferEstimate: undefined,
             fromAccount : undefined,
             toAccount : undefined,
@@ -159,7 +159,7 @@ export class Payments {
         let activeStep = _PaymentsInterface.ui.wizardStep;
         
         let proceed = true;
-        let estimate = _PaymentsInterface.objects.transferSettings.transferEstimate 
+        let estimate = _PaymentsInterface.objects.transactionSettings.transferEstimate 
 
         if (!next) {
             activeStep -= 1;
@@ -169,6 +169,7 @@ export class Payments {
         if (next) {
             switch (wizardType) {
                 case 0:
+                    // TRANSFER 
                     if (_PaymentsInterface.ui.transactionSuccess) {
                         await this.resetWizard(_PaymentsInterface.ui.wizardType);
                         return;
@@ -213,6 +214,7 @@ export class Payments {
                     }
                     break;
                 case 1: {
+                    // PAY SOMEONE
                     if (activeStep == 1) {
                         let passObj = {
                             id: _PaymentsInterface.recipient.id,
@@ -221,22 +223,34 @@ export class Payments {
 
                         let recipientDetails = await this.recipientsGet(passObj);
                         let profiles = await this.profilesGet();
-                        let recipientAssociatedProfiles = Array.isArray(profiles) && profiles.length ? profiles.filter(i=>i.addressID == _PaymentsInterface.recipient.id ) : [];
-
+                        let recipientAssociatedProfiles = Array.isArray(profiles) && profiles.length ? profiles.filter(i => i.addressID == _PaymentsInterface.recipient.id) : [];
+                        console.log(recipientAssociatedProfiles);
                         multiUpdateStore.store = PaymentsInterface;
                         multiUpdateStore.set = [
-                            {object: "recipient.data", value: recipientDetails},
-                            {object: "objects.profiles", value: recipientAssociatedProfiles}
+                            { object: "recipient.data", value: recipientDetails },
+                            { object: "objects.profiles", value: recipientAssociatedProfiles }
                         ];
                         multiUpdateStore.update();
 
                     } else if (activeStep == 2) {
-                        debugger
+                        _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
+                        await this.wizardPayAccountsSetup();
                     }
                 }
             }
             if (!proceed) return;
             activeStep += 1;
+        } else {
+            // BACK
+            switch (wizardType) {
+                case 1: {
+                    if (activeStep == 1) {
+                        _PaymentsInterface.profile.id = undefined;
+                        _PaymentsInterface.profile.data = undefined;
+                    }
+                    break;
+                }
+            }
         }
         
         _PaymentsInterface.ui.wizardStep = activeStep;
@@ -245,6 +259,7 @@ export class Payments {
         multiUpdateStore.set = [
             { object: "ui", value: _PaymentsInterface.ui },
             { object: "objects", value: _PaymentsInterface.objects },
+            { object: "profile", value: _PaymentsInterface.profile },
         ];
         multiUpdateStore.update();
     }
@@ -255,7 +270,7 @@ export class Payments {
         let res;
         if (response.ok) {
             res = await response.json();
-            _PaymentsInterface.objects.transferSettings.transferEstimate = res;
+            _PaymentsInterface.objects.transactionSettings.transferEstimate = res;
         }
         return res;
     }
@@ -288,7 +303,7 @@ export class Payments {
             multiUpdateStore.store = PaymentsInterface;
             multiUpdateStore.set = [
                 success ? { object: "transactionInput", value: clone(PaymentsMethods.transactionInput) } : null,
-                success ? { object: "objects", key: "transferSettings", value: clone(PaymentsMethods.objects.transferSettings) } : null,
+                success ? { object: "objects", key: "transactionSettings", value: clone(PaymentsMethods.objects.transactionSettings) } : null,
                 success ? { object: "ui", value : _ui } : null,
                 !success && res.authentication ? { object: "transactionInput", key: "authentication", value: res.authentication } : null,
                 !success && res.authentication ? { object: "objects", key: "authOpen", value: true } : null
@@ -310,6 +325,7 @@ export class Payments {
     }
 
     wizardAccounts = async (type?) => {
+        // TYPE 1 = FROM ACCOUNT, TYPE 2 = TO ACCOUNT
         const _PaymentsInterface = get(PaymentsInterface);
         let _accounts = get(accountsIncludingSub);
 
@@ -320,10 +336,10 @@ export class Payments {
 
         if (type != 1) {
             _PaymentsInterface.objects.fromAccounts = [];
-            _PaymentsInterface.objects.transferSettings.fromAccount = undefined;
+            _PaymentsInterface.objects.transactionSettings.fromAccount = undefined;
         }
         _PaymentsInterface.objects.toAccounts = [];
-        _PaymentsInterface.objects.transferSettings.toAccount = undefined;
+        _PaymentsInterface.objects.transactionSettings.toAccount = undefined;
 
         for (let a of _accounts) {
             let isPush = false;
@@ -347,7 +363,7 @@ export class Payments {
 
             // set coin currency
             if (_PaymentsInterface.transactionInput.fromAccountID == a.id) {
-                _PaymentsInterface.objects.transferSettings.fromAccount = a;
+                _PaymentsInterface.objects.transactionSettings.fromAccount = a;
                 
                 _PaymentsInterface.transactionInput.coinCurrency.coinCode = a.coins[0] ? a.coins[0].coinCode : undefined;
                 _PaymentsInterface.transactionInput.coinCurrency.network = a.coins[0] ? a.coins[0].network : undefined;
@@ -362,7 +378,7 @@ export class Payments {
             }
 
             if (type == 2 && _PaymentsInterface.transactionInput.toAccountID && _PaymentsInterface.transactionInput.toAccountID == a.id) {
-                _PaymentsInterface.objects.transferSettings.toAccount = a;
+                _PaymentsInterface.objects.transactionSettings.toAccount = a;
                 _PaymentsInterface.transactionInput.toCoin.coinCode = a.coins[0] ? a.coins[0].coinCode : "";
                 _PaymentsInterface.transactionInput.toCoin.network = a.coins[0] ? a.coins[0].network : "";
             }
@@ -378,7 +394,7 @@ export class Payments {
 
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
-            { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.transferSettings.fromAccount },
+            { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.transactionSettings.fromAccount },
             { object: "objects", key: "accounts", value: _PaymentsInterface.objects.accounts },
             type != 1 ? { object: "objects", key: "fromAccounts", value: _PaymentsInterface.objects.fromAccounts } : undefined,
             { object: "objects", key:"toAccounts", value: _PaymentsInterface.objects.toAccounts },
@@ -386,6 +402,44 @@ export class Payments {
         ];
         multiUpdateStore.update();
         return pAccounts;
+    }
+
+    wizardPayAccountsSetup = async () => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        let _accounts = get(accountsIncludingSub);
+
+        if (!_accounts || _accounts.length == 0) {
+            _accounts = await getAccounts();
+        }
+
+        let profile = _PaymentsInterface.profile
+
+        let primaryAccount: any = _accounts.filter(i => i.typeAccount == "primarywallet");
+        if (!primaryAccount.length) return;
+        primaryAccount = primaryAccount[0];
+
+        _PaymentsInterface.objects.transactionSettings.fromAccount = primaryAccount;
+        _PaymentsInterface.transactionInput.fromAccountID = primaryAccount.id;
+        _PaymentsInterface.transactionInput.coinCurrency.coinCode = primaryAccount.coins[0].coinCode; 
+        _PaymentsInterface.transactionInput.coinCurrency.network = primaryAccount.coins[0].network; 
+        _PaymentsInterface.transactionInput.fromCoin.coinCode = primaryAccount.coins[0].coinCode; 
+        _PaymentsInterface.transactionInput.fromCoin.network = primaryAccount.coins[0].network; 
+        _PaymentsInterface.transactionInput.toCoin.coinCode = 
+        _PaymentsInterface.transactionInput.toCoin.network = primaryAccount.coins[0].network; 
+        
+        let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
+        if (coin) {
+            _PaymentsInterface.ui.amountFormat = `currency-${coin}`
+        }
+
+        _PaymentsInterface.objects.availableAssets = await this.extractAssets();
+
+        multiUpdateStore.store = PaymentsInterface;
+        multiUpdateStore.set = [
+            { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.transactionSettings.fromAccount },
+            { object: "transactionInput", value: _PaymentsInterface.transactionInput }
+        ];
+        multiUpdateStore.update();
     }
 
     focusAmountInput = () => {
@@ -455,5 +509,22 @@ export class Payments {
             r = res;
         }
         return r;
+    }
+
+    getProfile = async () => {
+        const _PaymentsInterface = get(PaymentsInterface);
+        let profileID = _PaymentsInterface.profile.id;
+        if (profileID) {
+            _PaymentsInterface.profile.data = _PaymentsInterface.objects.profiles.filter(i => i.id === profileID)[0];
+        } else {
+            _PaymentsInterface.profile.data = undefined;
+        }
+
+        updateStore.store = PaymentsInterface;
+        updateStore.object = "profile.data";
+        updateStore.value = _PaymentsInterface.profile.data;
+        updateStore.update();
+
+        return _PaymentsInterface.profile.data;
     }
 }

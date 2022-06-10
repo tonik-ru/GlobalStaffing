@@ -20,6 +20,7 @@
 	export let onClick: any = [];
 	export let selectable = undefined; // will allow select by click / adds active class
 	export let group = ''; // will allow only one selected item // removes active class from instances with same group attribute
+	export let groupSelectedValue = '';
 	export let value = '';
 	export let required = false;
 
@@ -70,6 +71,10 @@
 		if (group != '') {
 			document.addEventListener(`tg-valueChanged-${group}`, handleTicketCommunication, false);
 			elements.add(ref);
+			if (groupSelectedValue && groupSelectedValue === value) {
+				ref.classList.add('active');
+				ref.setAttribute('aria-selected', true);
+			}
 			return () => elements.delete(ref);
 		}
 	});

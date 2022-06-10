@@ -69,8 +69,8 @@
 					items={$PaymentsInterface.ui.wizardStepsBar.initial}
 					bind:selectedValue={$PaymentsInterface.ui.wizardType}
 					on:select={() => payments.handleType($PaymentsInterface.ui.wizardType)} />
-			{:else if $PaymentsInterface.ui.wizardStep == 2}
-				{#if $PaymentsInterface.ui.wizardType == 0}
+			{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
+				{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && $PaymentsInterface.ui.wizardType == 1)}
 					<ToggleButton
 						nav
 						className="AlignCenter"
