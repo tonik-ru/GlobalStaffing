@@ -611,7 +611,7 @@
 	};
 </script>
 
-<div class="bbInput {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0}>
+<div class="bbInput w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length > 0}>
 	{#if label != ''}
 		<Label text={label} />
 	{/if}

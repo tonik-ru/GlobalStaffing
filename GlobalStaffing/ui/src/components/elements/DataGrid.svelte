@@ -68,6 +68,7 @@
 		sortableColumnsIndex = sortableColumnsIndex.split(',');
 	}
 
+	let pageHeaderH = 0;
 	onMount(async () => {
 		await runConstructors();
 
@@ -85,12 +86,12 @@
 			document.addEventListener('click', sort);
 			addSortIcons(THs, sortableColumnsIndex);
 		}
-		if (gridRows) {
-			scrollDivWidth = gridRows.offsetWidth;
-		}
 
-		ref.addEventListener('wheel', wheelScroll);
-		checkScroll();
+		if (allowHorizontalScroll) {
+			ref.addEventListener('wheel', wheelScroll);
+			resetWindow();
+			checkScroll();
+		}
 	});
 
 	onDestroy(() => {
@@ -317,32 +318,77 @@
 		dispatch('sorted');
 	};
 
-	const passScroll = () => {
-		shiftPressed = false;
-		if (ref) {
-			let bottomScrollBar = document.querySelector('#scrollcontainer').scrollLeft,
-				gridHeader = document.querySelector('#gridHeader');
+	let rwTmr;
+	let stuckHdr = false;
+	let cloneHdr: any;
+	let refGridHeader;
+	let refGridHeaderH = 0;
+	const resetWindow = () => {
+		clearTimeout(rwTmr);
+		rwTmr = setTimeout(() => {
+			if (ref) {
+				let bbHeader = document.getElementById('bbHeader');
+				if (bbHeader) pageHeaderH = bbHeader.offsetHeight;
+				if (gridRows) {
+					scrollDivWidth = gridRows.offsetWidth;
+				}
+				let rowsHeight = ref.getBoundingClientRect().top + ref.getBoundingClientRect().height;
+				let windowHeight = window.innerHeight;
+				if (windowHeight - 25 < rowsHeight) {
+					floatScroll = true;
+				} else {
+					floatScroll = false;
+				}
 
-			ref.scrollLeft = bottomScrollBar;
-			gridHeader.scrollLeft = bottomScrollBar;
-			// its not getting the full width of gridRows on onMount
-			scrollDivWidth = gridRows && gridRows.offsetWidth;
-		}
+				if (cloneHdr) {
+					cloneHdr.style.width = ref.offsetWidth + 'px';
+					cloneHdr.style.top = pageHeaderH + 'px';
+					cloneHdr.style.left = ref.getBoundingClientRect().left + 'px';
+				}
+
+				if (refGridHeader) {
+					refGridHeaderH = refGridHeader.offsetHeight;
+				}
+			}
+		}, 10);
 	};
 
+	let cScrTmr;
 	const checkScroll = () => {
-		if (ref) {
-			let rowsHeight = ref.getBoundingClientRect().top + ref.getBoundingClientRect().height;
-			let windowHeight = window.innerHeight;
-			// console.log(windowHeight, rowsHeight);
-
-			if (windowHeight - 25 < rowsHeight) {
-				floatScroll = true;
-			} else {
-				floatScroll = false;
+		clearTimeout(cScrTmr);
+		cScrTmr = setTimeout(() => {
+			if (ref) {
+				gridRowsTop = ref.offsetTop;
+				if (window.scrollY + pageHeaderH > gridRowsTop + refGridHeaderH) {
+					stickHead(true);
+				} else {
+					stickHead(false);
+				}
 			}
-			gridRowsTop = ref.getBoundingClientRect().top;
+		}, 10);
+	};
+
+	const stickHead = (stick) => {
+		if (stick && !stuckHdr && !cloneHdr) {
+			let hdr = document.getElementById('gridHeader');
+			if (!hdr) return;
+			stuckHdr = true;
+			cloneHdr = hdr.cloneNode(true);
+			cloneHdr.className += ' hdr_stick overflow-h';
+			document.body.appendChild(cloneHdr);
+			let o_gc: any = hdr.querySelectorAll('.g-c');
+			let clone_gc: any = cloneHdr.querySelectorAll('.g-c');
+			for (let i in o_gc) {
+				if (clone_gc[i] && typeof clone_gc[i] == 'object' && o_gc[i]) {
+					clone_gc[i].style.width = o_gc[i].offsetWidth + 'px';
+				}
+			}
+		} else if (!stick && stuckHdr && cloneHdr) {
+			stuckHdr = false;
+			document.body.removeChild(cloneHdr);
+			cloneHdr = null;
 		}
+		resetWindow();
 	};
 
 	const wheelScroll = (e) => {
@@ -350,7 +396,7 @@
 		shiftPressed = true;
 		const race = Math.abs(e.deltaY) * 4;
 		let scrollbar = document.querySelector('#scrollcontainer'),
-			gridHeader = document.querySelector('#gridHeader');
+			gridHeader = document.querySelector('#gridHeader.hdr_stick');
 		if (e.deltaY > 0) {
 			ref.scrollLeft += race;
 			scrollbar.scrollLeft += race;
@@ -363,15 +409,31 @@
 
 		e.preventDefault();
 	};
+
+	const passScroll = () => {
+		shiftPressed = false;
+		if (ref) {
+			let bottomScrollBar = document.querySelector('#scrollcontainer').scrollLeft,
+				gridHeader = document.querySelector('#gridHeader.hdr_stick');
+
+			ref.scrollLeft = bottomScrollBar;
+			if (gridHeader) {
+				gridHeader.scrollLeft = bottomScrollBar;
+			}
+			// its not getting the full width of gridRows on onMount
+			scrollDivWidth = gridRows && gridRows.offsetWidth;
+		}
+	};
 </script>
 
-<svelte:window on:resize={checkScroll} on:scroll={checkScroll} />
+<svelte:window on:resize={resetWindow} on:scroll={checkScroll} />
 
 <div
 	{id}
 	bind:this={ref}
 	class="bbDG overflow-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn"
 	class:d-flex={allowHorizontalScroll}
+	class:hScr={allowHorizontalScroll}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
@@ -398,9 +460,12 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
+	<!-- 
+        {gridRowsTop && gridRowsTop < 65 ? 'table-responsive overflow-h' : ''}" style="width: {ref && ref.getBoundingClientRect().width}px;"
+    -->
 	<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 		{#if dynamicHeaders.length}
-			<div id="gridHeader" class="g-h dynamic_h {gridRowsTop && gridRowsTop < 65 ? 'p-f top-55px table-responsive overflow-h' : ''}" style="width: {ref && ref.getBoundingClientRect().width}px;">
+			<div id="gridHeader" class="g-h dynamic_h" bind:this={refGridHeader} class:nowrap={allowHorizontalScroll}>
 				{#each dynamicHeaders as header}
 					{#if header}
 						<div
@@ -451,14 +516,11 @@
 		id="scrollcontainer"
 		on:scroll={() => passScroll()}
 		style="width: {ref && ref.offsetWidth}px;">
-		<div style="width: {scrollDivWidth}px;" />
+		<div class="dt" style="width: {scrollDivWidth}px; height:1px;" />
 	</div>
 {/if}
 
 <style>
-	.top-55px {
-		top: 55px;
-	}
 	.sb-s {
 		scroll-behavior: smooth;
 	}
@@ -497,6 +559,13 @@
 		position: absolute;
 		right: 0;
 		top: calc(50% - 6px);
+	}
+
+	:global(#gridHeader.hdr_stick) {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 10;
 	}
 
 	.dg-hs {
