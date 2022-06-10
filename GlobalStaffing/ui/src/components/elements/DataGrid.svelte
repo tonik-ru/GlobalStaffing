@@ -381,6 +381,7 @@
 			for (let i in o_gc) {
 				if (clone_gc[i] && typeof clone_gc[i] == 'object' && o_gc[i]) {
 					clone_gc[i].style.width = o_gc[i].offsetWidth + 'px';
+					clone_gc[i].style.minWidth = o_gc[i].offsetWidth + 'px';
 				}
 			}
 		} else if (!stick && stuckHdr && cloneHdr) {
