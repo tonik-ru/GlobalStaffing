@@ -377,7 +377,7 @@
 
 			stuckHdr = true;
 			cloneHdr = hdr.cloneNode(true);
-			cloneHdr.className += ' hdr_stick overflow-h';
+			cloneHdr.className += ' hdr_stick overflow-x-h';
 			document.body.appendChild(cloneHdr);
 			let o_gc: any = hdr.querySelectorAll('.g-c'),
 				clone_gc: any = cloneHdr.querySelectorAll('.g-c');
@@ -405,11 +405,15 @@
 		if (e.deltaY > 0) {
 			ref.scrollLeft += race;
 			scrollbar.scrollLeft += race;
-			gridHeader.scrollLeft += race;
+			if (gridHeader) {
+				gridHeader.scrollLeft += race;
+			}
 		} else {
 			ref.scrollLeft -= race;
 			scrollbar.scrollLeft -= race;
-			gridHeader.scrollLeft -= race;
+			if (gridHeader) {
+				gridHeader.scrollLeft -= race;
+			}
 		}
 
 		e.preventDefault();
@@ -436,7 +440,7 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG overflow-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn"
+	class="bbDG overflow-x-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn"
 	class:d-flex={allowHorizontalScroll}
 	class:hScr={allowHorizontalScroll}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
@@ -465,9 +469,7 @@
 			<slot name="additionalToolbar" />
 		</div>
 	{/if}
-	<!-- 
-        {gridRowsTop && gridRowsTop < 65 ? 'table-responsive overflow-h' : ''}" style="width: {ref && ref.getBoundingClientRect().width}px;"
-    -->
+
 	<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 		{#if dynamicHeaders.length}
 			<div id="gridHeader" class="g-h dynamic_h" bind:this={refGridHeader} class:nowrap={allowHorizontalScroll}>
