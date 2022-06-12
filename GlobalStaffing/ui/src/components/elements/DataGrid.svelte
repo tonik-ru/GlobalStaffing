@@ -318,16 +318,18 @@
 		dispatch('sorted');
 	};
 
-	let rwTmr;
-	let stuckHdr = false;
-	let cloneHdr: any;
-	let refGridHeader;
-	let refGridHeaderH = 0;
+	let rwTmr,
+		stuckHdr = false,
+		cloneHdr: any,
+		refGridHeader,
+		refGridHeaderH = 0;
 	const resetWindow = () => {
 		clearTimeout(rwTmr);
 		rwTmr = setTimeout(() => {
 			if (ref) {
-				let bbHeader = document.getElementById('bbHeader');
+				// let bbHeader = document.getElementById('bbHeader');
+				let bbHeader = document.querySelector('header'); // so it will use height without notice of the header
+
 				if (bbHeader) pageHeaderH = bbHeader.offsetHeight;
 				if (gridRows) {
 					scrollDivWidth = gridRows.offsetWidth;
@@ -372,16 +374,18 @@
 		if (stick && !stuckHdr && !cloneHdr) {
 			let hdr = document.getElementById('gridHeader');
 			if (!hdr) return;
+
 			stuckHdr = true;
 			cloneHdr = hdr.cloneNode(true);
 			cloneHdr.className += ' hdr_stick overflow-h';
 			document.body.appendChild(cloneHdr);
-			let o_gc: any = hdr.querySelectorAll('.g-c');
-			let clone_gc: any = cloneHdr.querySelectorAll('.g-c');
+			let o_gc: any = hdr.querySelectorAll('.g-c'),
+				clone_gc: any = cloneHdr.querySelectorAll('.g-c');
 			for (let i in o_gc) {
 				if (clone_gc[i] && typeof clone_gc[i] == 'object' && o_gc[i]) {
 					clone_gc[i].style.width = o_gc[i].offsetWidth + 'px';
 					clone_gc[i].style.minWidth = o_gc[i].offsetWidth + 'px';
+					clone_gc[i].className += ' pt10';
 				}
 			}
 		} else if (!stick && stuckHdr && cloneHdr) {
@@ -432,7 +436,7 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn"
+	class="bbDG overflow-h {!$device.mobile ? 'grid_regular b-r' : 'dt w100'} {className} {kind ? 'kind-' + kind : ''} {compact ? 'compact' : ''} msn"
 	class:d-flex={allowHorizontalScroll}
 	class:hScr={allowHorizontalScroll}
 	class:shadow-normal={!$device.mobile && kind != 'minimal'}>
