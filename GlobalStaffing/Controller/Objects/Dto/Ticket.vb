@@ -30,6 +30,7 @@
     End Sub
 
     Friend Sub New(ByVal R As DataRow, platform As eTicketPlatform)
+        Me.platform = platform
         Me.id = R.Item("id")
         If Common.ConvertNumeric(R.Item("closeBy")) > 0 Then
             Me.closeBy = Common.ConvertString(R.Item("closeByName"))
@@ -62,4 +63,33 @@
         attachments = R.GetChildRows("Attachments").Select(Function(x) New TicketAttachment(x)).ToList
     End Sub
 
+    Friend Sub New(T As Zammad.Client.Resources.Combined.FullTicket, platform As eTicketPlatform)
+        Dim attachments As New List(Of Zammad.Client.Resources.TicketAttachment)
+
+        Me.platform = platform
+        Me.id = T.Id
+        If T.CloseAt.HasValue Then
+            Me.closeBy = "system"
+            Me.closeDate = T.CloseAt.Value.UtcDateTime.ToLocalTime
+        End If
+        Me.createDate = T.CreatedAt.Value.UtcDateTime.ToLocalTime
+        Me.statusName = T.StateId
+        Me.summary = T.Title
+        Me.boardID = T.GroupId
+        Me.notes = T.Articles.Skip(1).Select(Function(x)
+                                                 attachments.AddRange(x.Attachments)
+
+                                                 Return New TicketNote() With {
+                                                   .createBy = x.CreatedBy,
+                                                   .createDate = x.CreatedAt.Value.UtcDateTime.ToLocalTime,
+                                                   .note = x.Body,
+                                                   .subject = x.Subject,
+                                                   .type = 3,
+                                                   .id = x.Id}
+                                             End Function).ToList
+        attachments = attachments.Select(Function(x) New TicketAttachment With {.id = x.Id,
+                                                                        .filename = x.Filename,
+                                                                        .data = x.Data,
+                                                                        .name = x.Filename})
+    End Sub
 End Class

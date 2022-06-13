@@ -1844,8 +1844,8 @@ Public Class restUsers
 
                 If Common.ConvertBoolean(d("valid")) = False OrElse Common.ConvertBoolean(d("is-disposable")) Then 'OrElse Common.ConvertBoolean(d("is-catch-all"))  RU domains reporting false positive
                     Return "Not valid Email Address"
-                ElseIf Common.ConvertBoolean(d("verified")) = False Then
-                    Return "Email Address could not be verified"
+                    'ElseIf Common.ConvertBoolean(d("verified")) = False Then
+                    '    Return "Email Address could not be verified"
                 End If
                 'Debug.Print(d("valid"))
                 'Debug.Print(d("syntax-error"))

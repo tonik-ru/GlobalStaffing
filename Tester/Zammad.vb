@@ -16,19 +16,22 @@ Public Class Zammad
             Dim page As Integer = 1
             Dim count As Integer = 200
             Dim users = userClient.GetUserList(page, count)
-
+            Dim u = users.FirstOrDefault(Function(x) x.Email = "test@wattum.io")
+            If u Is Nothing Then
+                userClient.CreateUser(New User() With {.Email = "test@wattum.io", .Active = True, .FirstName = "bba", .LastName = "bba"})
+            End If
             Dim ticket = New Ticket With
             {
-                .Title = "Some ticket",
-                .CustomerId = users(115).Id,
+                .Title = "test ticket",
+                .CustomerId = u.Id,
                 .GroupId = groups(0).Id
             }
             Dim ticketArticle = New TicketArticle With
             {
-                .Body = "Some Body",
-                .Subject = "Some Subject",
+                .Body = "BBA Test ticket",
+                .Subject = "BBA Test ticket",
                 .Type = "note",
-                .Internal = True
+                .Internal = False
             }
 
             Dim createdTicket = ticketClient.CreateTicket(ticket, ticketArticle)
@@ -45,7 +48,7 @@ Public Class Zammad
     Private Sub ButtonGetTickets_Click(sender As Object, e As EventArgs) Handles ButtonGetTickets.Click
         Try
             'specify customer
-            'account.UseOnBehalfOf("someEmail@gmail.com")
+            account.UseOnBehalfOf("test@wattum.io")
 
             Dim fluentClient = account.CreateFluentClient()
 
@@ -53,16 +56,28 @@ Public Class Zammad
             Dim fullTicketsByStatus = fluentClient.GetFullTickets(TicketStatus.Closed, 30)
             Dim fullTicketsByStatusAndDate = fluentClient.GetFullTickets(Now.AddDays(-3), Now, TicketStatus.Open, 30)
             Dim fullTicketsByQuery = fluentClient.GetFullTickets("article_count:[3 TO 3]", 30)
-
+            Dim x = fluentClient.GetFullTickets("state.name:(open OR new)", 1000)
+            Dim y = fluentClient.GetFullTickets("id:146", 1000)
             Dim updateTicket = fluentClient.UpdateTicketStatus(144, TicketStatus.Open)
 
             Dim ticketClient = account.CreateTicketClient()
 
             Dim tickets = ticketClient.GetTicketList()
 
-            Dim ticketId As Integer = 143
+            Dim ticketId As Integer = 218
+            ticketClient.CreateTicketArticle(New TicketArticle With {
+                .Body = "still issue",
+                .Subject = "still issue",
+                .Type = "note",
+                .Internal = False,
+                .TicketId = 146
+            })
             Dim ticket = ticketClient.GetTicketArticleListForTicket(ticketId)
             Debug.Print(ticket.ToString)
+
+            Dim uClient = account.CreateUserClient
+            Dim uList = uClient.GetUserList
+            uList = uClient.SearchUser("email.keyword:'xishnik19@yahoo.com'", 2000)
         Catch ex As ZammadException
             Dim excMsg = ex.GetResponseContentAsString
         Catch ex As Exception

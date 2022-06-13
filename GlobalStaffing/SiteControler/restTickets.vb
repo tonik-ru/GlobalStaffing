@@ -7,7 +7,8 @@ Imports Soss.Client
 Public Class restTickets
     Private Shared sceProjectID As Integer = 1  'support
     Private Shared sceUrl As String = "https://api.shoppingcartelite.com/master/api/sceapi/"
-    Private Shared zammadAccess = Zammad.Client.ZammadAccount.CreateBearerAccount("https://zammad-staging.wattum.pro", "zuCfVdwEkF0eArSGmunTa7Q_l0t_AUQfq58kgD85PdQ")
+    Private Shared zammadAccessURL As String = "https://zammad-staging.wattum.pro"
+    Private Shared zammadAccessKey As String = "zuCfVdwEkF0eArSGmunTa7Q_l0t_AUQfq58kgD85PdQ"
 
     Private Shared Function sceClient() As WebClient
         'shoppingcartelite - import/update customers
@@ -56,6 +57,7 @@ Public Class restTickets
             DT.Columns.Add(New DataColumn("id", GetType(Integer)))
             DT.Columns.Add(New DataColumn("name", GetType(String)))
             DT.Columns.Add(New DataColumn("note", GetType(String)))
+            Dim zammadAccess = Zammad.Client.ZammadAccount.CreateBearerAccount(zammadAccessURL, zammadAccessKey)
             Dim groupClient As Zammad.Client.GroupClient = zammadAccess.CreateGroupClient()
             For Each G In groupClient.GetGroupList()
                 If Not G.Active Then Continue For
@@ -93,7 +95,7 @@ Public Class restTickets
         Dim sceList As sceAccount()
         Dim sceA As sceAccount = Nothing
         Dim sceC As sceContact = Nothing
-        Dim list As List(Of Ticket) = Nothing
+        Dim list As New List(Of Ticket)
         Try
             Dim r = New With {
                 .EmailAddress = ActiveUser.Email,
@@ -134,8 +136,16 @@ Public Class restTickets
                 Throw New Exception(errText)
             End Try
 
-            list = DS.Tables(0).Select.Select(Function(x) New Ticket(x, eTicketPlatform.SCE)).ToList
+            list.AddRange(DS.Tables(0).Select.Select(Function(x) New Ticket(x, eTicketPlatform.SCE)))
         End If
+
+        Dim zammadAccess = Zammad.Client.ZammadAccount.CreateBearerAccount(zammadAccessURL, zammadAccessKey)
+        zammadAccess.UseOnBehalfOf(ActiveUser.Email)
+        Dim fluentClient As Zammad.Client.FluentClient = zammadAccess.CreateFluentClient()
+        Dim tlist = fluentClient.GetFullTickets(Now.AddMonths(-1), Now, 1000)
+        list.AddRange(tlist.Select(Function(x) New Ticket(x, eTicketPlatform.Zammad)))
+        'fluentClient.GetFullTickets($"created_at:[{Now.AddMonths(-6):yyyy-MM-dd} TO {Now:yyyy-MM-dd}] AND state.name:(open OR new)", 1000)
+
 
         'Dim ticketClient As Zammad.Client.TicketClient = zammadAccess.CreateTicketClient()
         'Dim sList = ticketClient.GetTicketStateList
@@ -156,27 +166,33 @@ Public Class restTickets
         If ticket.status <> eStatus.Existing AndAlso ticket.status <> eStatus.Updated AndAlso ticket.status <> eStatus.NewAdded Then
             Throw New Exception("Status is not supported")
         End If
+        If ticket.platform = eTicketPlatform.None Then
+            Throw New Exception("Platform is not supported")
+        End If
 
-        Dim sceList As sceAccount()
-        Dim sceA As sceAccount
-        Dim sceC As sceContact
-        Try
-            Dim r = New With {
+        Dim ticketId As Integer = 0
+
+        If ticket.platform = eTicketPlatform.SCE Then
+            Dim sceList As sceAccount()
+            Dim sceA As sceAccount
+            Dim sceC As sceContact
+            Try
+                Dim r = New With {
                 .EmailAddress = ActiveUser.Email,
                 .IncludeCustomFields = False
             }
-            Dim r2 = sceClient.UploadString(sceUrl & "AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
-            sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
-        Catch ex As WebException
-            Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
-            Throw New Exception(errText)
-        End Try
+                Dim r2 = sceClient.UploadString(sceUrl & "AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+                sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
+            Catch ex As WebException
+                Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+                Throw New Exception(errText)
+            End Try
 
-        If sceList.Count > 0 Then
-            sceA = sceList(0)
-            sceC = sceA.Contacts.FirstOrDefault(Function(x) x.ID = sceA.PrimaryContactID)
-        Else
-            Dim newC = New sceContact With {.ID = -1,
+            If sceList.Count > 0 Then
+                sceA = sceList(0)
+                sceC = sceA.Contacts.FirstOrDefault(Function(x) x.ID = sceA.PrimaryContactID)
+            Else
+                Dim newC = New sceContact With {.ID = -1,
                                         .Email = ActiveUser.Email,
                                         .FirstName = ActiveUser.Fname,
                                         .LastName = ActiveUser.Lname,
@@ -184,8 +200,8 @@ Public Class restTickets
                                         .IsActive = True,
                                         .Phone1 = ActiveUser.Mobile,
                                         .Phone1Country = ActiveUser.MobileCountryCode
-            }
-            Dim newA = New sceAccount With {.ID = -1,
+                }
+                Dim newA = New sceAccount With {.ID = -1,
                                         .IsActive = True,
                                         .AccountPhone1 = newC.Phone1,
                                         .AccountPhone1Country = newC.Phone1Country,
@@ -195,21 +211,21 @@ Public Class restTickets
                                         }
 
 
-            Try
-                Dim r = New With {
+                Try
+                    Dim r = New With {
                     .Account = newA
-                }
-                Dim r2 = sceClient.UploadString(sceUrl & "SaveAccount", Newtonsoft.Json.JsonConvert.SerializeObject(r))
-                sceA = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount))
-            Catch ex As WebException
-                Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
-                Throw New Exception(errText)
-            End Try
+                    }
+                    Dim r2 = sceClient.UploadString(sceUrl & "SaveAccount", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+                    sceA = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount))
+                Catch ex As WebException
+                    Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+                    Throw New Exception(errText)
+                End Try
 
-            sceC = sceA.Contacts.First
-        End If
+                sceC = sceA.Contacts.First
+            End If
 
-        Dim newT As New sceTicket With {.ID = ticket.id,
+            Dim newT As New sceTicket With {.ID = ticket.id,
                                         .status = ticket.status,
                                         .Summary = ticket.summary,
                                         .AccountID = sceA.ID,
@@ -233,20 +249,52 @@ Public Class restTickets
                                         }
 
 
-        Dim sceT As sceTicket
-        Try
-            Dim r = New With {
+            Dim sceT As sceTicket
+            Try
+                Dim r = New With {
                     .Ticket = newT
                 }
-            Dim r2 = sceClient.UploadString(sceUrl & "AddTicket", Newtonsoft.Json.JsonConvert.SerializeObject(r))
-            sceT = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceTicket))
-        Catch ex As WebException
-            Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
-            Throw New Exception(errText)
-        End Try
+                Dim r2 = sceClient.UploadString(sceUrl & "AddTicket", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+                sceT = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceTicket))
+                ticketId = sceT.ID
+            Catch ex As WebException
+                Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+                Throw New Exception(errText)
+            End Try
+        ElseIf ticket.platform = eTicketPlatform.Zammad Then
+            Dim zammadAccess = Zammad.Client.ZammadAccount.CreateBearerAccount(zammadAccessURL, zammadAccessKey)
+
+            Dim userClient = zammadAccess.CreateUserClient()
+
+            Dim page As Integer = 1
+            Dim count As Integer = 200
+            Dim users = userClient.GetUserList(page, count)
+            Dim u = users.FirstOrDefault(Function(x) x.Email = ActiveUser.Email)
+            If u Is Nothing Then
+                userClient.CreateUser(New Zammad.Client.Resources.User() With {.Email = ActiveUser.Email, .Active = True, .FirstName = ActiveUser.Fname, .LastName = ActiveUser.Lname})
+            End If
+
+            Dim T = New Zammad.Client.Resources.Ticket With
+            {
+                .Title = Left(ticket.summary, 200),
+                .CustomerId = u.Id,
+                .GroupId = ticket.taskID
+            }
+            Dim ticketArticle = New Zammad.Client.Resources.TicketArticle With
+            {
+                .Body = ticket.summary,
+                .Subject = Left(ticket.summary, 200),
+                .Type = "note",
+                .Internal = False
+            }
+
+            Dim ticketClient = zammadAccess.CreateTicketClient()
+            Dim createdTicket = ticketClient.CreateTicket(T, ticketArticle)
+            ticketId = createdTicket.Id
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(sceT.ID, Encoding.UTF8, "application/json")
+        res.Content = New StringContent(ticketId, Encoding.UTF8, "application/json")
         Return res
 
     End Function

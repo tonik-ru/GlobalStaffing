@@ -23,7 +23,7 @@ namespace PaymentGateway.Helpers
                     
                 lock (LOG_FILE_PATH)
                 {
-                    File.AppendAllText(LOG_FILE_PATH, data);
+                    File.AppendAllText(LOG_FILE_PATH, data + Environment.NewLine);
                 }
             }
             catch

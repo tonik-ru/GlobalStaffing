@@ -900,7 +900,7 @@ Public Class Visitor
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@operatorUserID", Me.User.ID))
         params.Add(New SqlParameter("@id", Me.User.ID))
-        params.Add(New SqlParameter("@username", Me.User.Username))
+        'params.Add(New SqlParameter("@username", Me.User.Username))
         params.Add(New SqlParameter("@customerID", 0))
         params.Add(New SqlParameter("@secretQuestionsID", Me.User.SecretQuestionsID))
 

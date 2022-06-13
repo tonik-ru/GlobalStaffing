@@ -310,7 +310,12 @@ Public Class restNFT
                 params.Add(New SqlParameter("@startDate", req.startDate))
                 params.Add(New SqlParameter("@locationName", req.locationName))
                 params.Add(New SqlParameter("@locationCost", req.locationCost))
-                DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
+                Try
+                    DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
+                Catch ex As Exception
+                    Throw New gsException(ex.Message)
+                End Try
+
 
                 output.nftID = DT.Rows(0)("id")
 
@@ -361,7 +366,12 @@ Public Class restNFT
                     params.Add(New SqlParameter("@locked", 1))
                     params.Add(New SqlParameter("@lockedType", eAppLockType.NftStorage))
                     params.Add(New SqlParameter("@tag", "asset"))
-                    DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                    Try
+                        DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                    Catch ex As Exception
+                        Throw New gsException(ex.Message)
+                    End Try
+
                     appID = DT.Rows(0)("id")
 
                     params.Clear()
