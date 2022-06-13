@@ -430,7 +430,7 @@
 
 		clearTimeout(acTmr);
 		acTmr = setTimeout(() => {
-			if (autoComplete.length && value) {
+			if (autoComplete.length && value != undefined) {
 				// processedACArray.filter((i) => i.indexOf(value) > -1);
 				let results = Object.keys(processedACDict).filter((key) => processedACDict[key].indexOf(value.toLowerCase()) > -1);
 				acResults = results.map((i) => autoComplete[i]);

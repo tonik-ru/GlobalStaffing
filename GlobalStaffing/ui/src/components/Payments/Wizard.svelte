@@ -89,9 +89,21 @@
 			{:else}
 				<div class="d-flex flex-column gap-1 align-items-center justify-content-center">
 					{#if $PaymentsInterface.ui.transactionSuccess}
-						<h6 class="w100 text-center m0 p0 lh-1">Transfer Completed</h6>
+						<h6 class="w100 text-center m0 p0 lh-1">
+							{#if $PaymentsInterface.ui.wizardType == 0}
+								Transfer Completed
+							{:else}
+								Payment Completed
+							{/if}
+						</h6>
 					{:else}
-						<h6 class="w100 text-center m0 p0 lh-1">Transfer Estimates</h6>
+						<h6 class="w100 text-center m0 p0 lh-1">
+							{#if $PaymentsInterface.ui.wizardType == 0}
+								Transfer Estimates
+							{:else}
+								Payment Overview
+							{/if}
+						</h6>
 					{/if}
 					<!-- <span class="t-6 text-muted lh-1">$x available</span> -->
 				</div>
@@ -123,7 +135,7 @@
 {/if}
 
 {#if $PaymentsInterface.objects.authOpen}
-	<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={() => payments.createTransfer(true)} />
+	<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={() => payments.createTransaction(true)} />
 {/if}
 
 <style>

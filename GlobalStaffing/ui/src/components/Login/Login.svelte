@@ -202,9 +202,7 @@
 									bind:value={core.user2FACode}
 									autoFocus
 									className="w50"
-									onKeyUp={(e) => {
-										e.key == 'Enter' ? () => core.submit2FA() : undefined;
-									}} />
+									on:enterKey={() => core.submit2FA()} />
 								<Button text="Login" size="xl" className="btl0 bbl0" onClick={() => core.submit2FA()} />
 							</div>
 							<div class="d-flex align-items-center justify-content-center mmt-2">
@@ -258,16 +256,7 @@
 								<Label text="Step 3" className="mb-1" />
 								<h6 class="db w100">Set up Authenticator</h6>
 								<p class="mb-4 db">Enter the six-digit token that the app generated for you.</p>
-								<Input
-									size="xl"
-									required
-									componentClass="text-center"
-									className="mb-2"
-									placeholder="Token"
-									bind:value={core.user2FACode}
-									onKeyUp={(e) => {
-										e.key == 'Enter' ? () => core.submit2FA() : undefined;
-									}} />
+								<Input size="xl" required componentClass="text-center" className="mb-2" placeholder="Token" bind:value={core.user2FACode} on:enterKey={() => core.submit2FA()} />
 								<Button text="Confirm" size="xl" className="w100" validate="_2faEnterNew" onClick={() => core.submit2FA()} />
 							</div>
 						</div>
@@ -401,9 +390,7 @@
 							placeholder="Your Email Address"
 							className="mb-4"
 							bind:value={core.resetPassEmail}
-							onKeyUp={(e) => {
-								e.key == 'Enter' ? () => core.requestPassResetCode() : undefined;
-							}} />
+							on:enterKey={() => core.requestPassResetCode()} />
 						<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={() => core.requestPassResetCode()} />
 					</div>
 				</div>
@@ -417,15 +404,7 @@
 					<hr class="w100 m0 p0" />
 					<div class="w100 p30">
 						<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.pass} />
-						<Input
-							required
-							label="Confirm Password"
-							type="password"
-							size="xl"
-							className="mb-4"
-							onKeyUp={(e) => {
-								e.key == 'Enter' ? core.submitNewPassword() : undefined;
-							}} />
+						<Input required label="Confirm Password" type="password" size="xl" className="mb-4" on:enterKey={() => core.submitNewPassword()} />
 						<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.submitNewPassword()} />
 					</div>
 				</div>
@@ -445,15 +424,7 @@
 							<hr class="w100 m0 p0" />
 							<div class="w100 p30">
 								<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.tempPass} />
-								<Input
-									required
-									label="Confirm Password"
-									type="password-confirm"
-									size="xl"
-									className="mb-4"
-									onKeyUp={(e) => {
-										e.key == 'Enter' ? core.submitNewPassword() : undefined;
-									}} />
+								<Input required label="Confirm Password" type="password-confirm" size="xl" className="mb-4" on:enterKey={() => core.submitNewPassword()} />
 								<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.tempPassSubmitNew(false)} />
 							</div>
 						</div>

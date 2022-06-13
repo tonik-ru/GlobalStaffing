@@ -34,7 +34,8 @@ const PaymentsMethods = {
         amountFormat: undefined,
         allowDust: false,
         newRecipient: false,
-        newProfile : false
+        newProfile: false,
+        warnAutomaticNetworkSelect : false
     },
     transactionInput: {
         authentication  : {},
@@ -136,8 +137,8 @@ export class Payments {
         const wizardType = _PaymentsInterface.ui.wizardType;
 
         // HANDLE TYPE REQUIREMENTS
+        await this.wizardAccounts();
         if (wizardType == 0) {
-            await this.wizardAccounts();
             _PaymentsInterface.ui.wizardTitle = "Transfer";
         } else if (wizardType == 1) {
             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
@@ -208,7 +209,7 @@ export class Payments {
                                 modal.create();
                                 return;
                             }
-                            let transfer = await this.createTransfer(false);
+                            let transfer = await this.createTransaction(false);
                             if (!transfer) return;
                         }
                     }
@@ -234,7 +235,36 @@ export class Payments {
 
                     } else if (activeStep == 2) {
                         _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
+                        await this.getProfile();
                         await this.wizardPayAccountsSetup();
+                    } else if (activeStep == 3) {
+                        estimate = await this.estimateAmount();
+                        if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "fail") {
+                            proceed = false;
+                            modal.modalType = "Error";
+                            modal.modalOpen = true
+                            modal.modalTitle = estimate.feeConfirmations.message
+                            modal.create();
+                            return;
+                        }
+                        _PaymentsInterface.ui.wizardActionText = "Pay Now"
+                    } else if (activeStep == 4) { 
+                         if (!estimate) {
+                                return;
+                            };
+                            if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "confirm") {
+                                proceed = false;
+                                modal.modalType = "Warning";
+                                modal.modalOpen = true
+                                modal.modalTitle = "Fee Charge Confirmation"
+                                modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`
+                                modal.modalOnSubmit = () => this.confirmFees()
+                                modal.modalProps = { width: 450, actionText: "Confirm & Transfer" }
+                                modal.create();
+                                return;
+                            }
+                            let transfer = await this.createTransaction(false);
+                            if (!transfer) return;
                     }
                 }
             }
@@ -279,7 +309,7 @@ export class Payments {
         alert("confirmed, pay!")
     }
 
-    createTransfer = async (authed) => {
+    createTransaction = async (authed) => {
         const _PaymentsInterface = get(PaymentsInterface);
         if (!authed) {
             _PaymentsInterface.transactionInput.authentication = {};
@@ -412,20 +442,33 @@ export class Payments {
             _accounts = await getAccounts();
         }
 
-        let profile = _PaymentsInterface.profile
+        let profile = _PaymentsInterface.profile;
+        if (profile.data && !profile.data.preferredNetwork) {
+            let toCoinCode = profile.data.toCoinCode;
+            let _publickTokens = get(publicTokens);
+            let findToken = _publickTokens.filter(i => i.coinCode == toCoinCode);
+            if (findToken.length) {
+                profile.data.preferredNetwork = findToken[0].network;
+                _PaymentsInterface.ui.warnAutomaticNetworkSelect = true;
+            }
+        }
 
-        let primaryAccount: any = _accounts.filter(i => i.typeAccount == "primarywallet");
-        if (!primaryAccount.length) return;
-        primaryAccount = primaryAccount[0];
+        let fromAccount = undefined;
+        let fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
+        fromAccount = _accounts.filter(i => i.id == fromAccountID);
+        fromAccount = fromAccount.length ? fromAccount[0] : undefined;
 
-        _PaymentsInterface.objects.transactionSettings.fromAccount = primaryAccount;
-        _PaymentsInterface.transactionInput.fromAccountID = primaryAccount.id;
-        _PaymentsInterface.transactionInput.coinCurrency.coinCode = primaryAccount.coins[0].coinCode; 
-        _PaymentsInterface.transactionInput.coinCurrency.network = primaryAccount.coins[0].network; 
-        _PaymentsInterface.transactionInput.fromCoin.coinCode = primaryAccount.coins[0].coinCode; 
-        _PaymentsInterface.transactionInput.fromCoin.network = primaryAccount.coins[0].network; 
-        _PaymentsInterface.transactionInput.toCoin.coinCode = 
-        _PaymentsInterface.transactionInput.toCoin.network = primaryAccount.coins[0].network; 
+        _PaymentsInterface.objects.transactionSettings.fromAccount = fromAccount;
+        _PaymentsInterface.transactionInput.fromAccountID = fromAccount.id;
+        _PaymentsInterface.transactionInput.coinCurrency.coinCode = fromAccount.coins[0].coinCode; 
+        _PaymentsInterface.transactionInput.coinCurrency.network = fromAccount.coins[0].network; 
+        _PaymentsInterface.transactionInput.fromCoin.coinCode = fromAccount.coins[0].coinCode; 
+        _PaymentsInterface.transactionInput.fromCoin.network = fromAccount.coins[0].network; 
+        _PaymentsInterface.transactionInput.toProfileID = profile.id;
+        _PaymentsInterface.transactionInput.toCoin.coinCode = profile.data.toCoinCode;
+        _PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork; 
+        _PaymentsInterface.transactionInput.toAddress = profile.data.toAddress;
+        _PaymentsInterface.transactionInput.toNetwork = profile.data.preferredNetwork;
         
         let coin = _PaymentsInterface.transactionInput.coinCurrency.coinCode;
         if (coin) {
@@ -437,7 +480,9 @@ export class Payments {
         multiUpdateStore.store = PaymentsInterface;
         multiUpdateStore.set = [
             { object: "objects", key: "fromAccount", value: _PaymentsInterface.objects.transactionSettings.fromAccount },
-            { object: "transactionInput", value: _PaymentsInterface.transactionInput }
+            { object: "objects.availableAssets", value: _PaymentsInterface.objects.availableAssets},
+            { object: "transactionInput", value: _PaymentsInterface.transactionInput },
+            { object: "ui", value: _PaymentsInterface.ui }
         ];
         multiUpdateStore.update();
     }
