@@ -160,9 +160,7 @@
 									componentClass="btl0 btr0"
 									bind:value={core.pass}
 									size="xl"
-									onKeyUp={(e) => {
-										e.key == 'Enter' ? () => core.userLogin() : undefined;
-									}} />
+									on:enterKey={() => core.userLogin()} />
 								<p class="loginNote msn">Never share your login credentials with anyone else.</p>
 								<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" onClick={() => core.userLogin()} />
 							</div>

@@ -410,6 +410,7 @@
 
 	const handleKeyPress = (node) => {
 		if (node.key == 'Enter') {
+			dispatch('enterKey');
 			node.stopPropagation();
 			node.preventDefault();
 			acOpen = false;
@@ -420,12 +421,12 @@
 	const handleKepUp = (node) => {
 		if (!node) return;
 
-		if (!onKeyUp && !onKeyDown && !onKeyPress) {
-			if (node.key == 'Enter') {
-				node.stopPropagation();
-				node.preventDefault();
-			}
-		}
+		// if (!onKeyUp && !onKeyDown && !onKeyPress) {
+		// 	if (node.key == 'Enter') {
+		// 		node.stopPropagation();
+		// 		node.preventDefault();
+		// 	}
+		// }
 
 		clearTimeout(acTmr);
 		acTmr = setTimeout(() => {
