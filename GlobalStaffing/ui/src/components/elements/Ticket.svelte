@@ -100,7 +100,7 @@
 
 <div
 	bind:this={ref}
-	class="bbTicket b-r p-3 ss w100 {className} msn m-b-1"
+	class="bbTicket b-r p-3 ss w100 {className} msn"
 	{...$$restProps}
 	on:click={selectable != undefined ? () => handleSelect() : undefined}
 	on:click|preventDefault={onClick}
