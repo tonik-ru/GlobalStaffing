@@ -49,8 +49,8 @@
 				</Input>
 			</div>
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
-			{$PaymentsInterface.profile.id}
-			{JSON.stringify($PaymentsInterface.profile['data'])}
+			<!-- {$PaymentsInterface.profile.id}
+			{JSON.stringify($PaymentsInterface.profile['data'])} -->
 			{#if $PaymentsInterface.ui.newRecipient}
 				new
 			{:else}
