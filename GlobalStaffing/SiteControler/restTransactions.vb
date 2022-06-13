@@ -1202,7 +1202,7 @@ Public Class restTransactions
             output.toFees = fees.FiatReceivingFee
             output.feeType = fees.Type
             output.walletFromID = WalletFrom.ID
-            output.walletToID = WalletTo?.ID
+            If WalletTo IsNot Nothing Then output.walletToID = WalletTo.ID
             output.CoinFrom = New CryptoCoinView1 With {.coinCode = CoinFrom.CoinCode, .network = CoinFrom.Network, .decimals = CoinFrom.Decimals}
             output.CoinTo = New CryptoCoinView1 With {.coinCode = CoinTo.CoinCode, .network = CoinTo.Network, .decimals = CoinTo.Decimals}
             output.CoinCurrency = New CryptoCoinView1 With {.coinCode = CoinCurrency.CoinCode, .network = CoinCurrency.Network, .decimals = CoinCurrency.Decimals}
