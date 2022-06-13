@@ -26,7 +26,7 @@
 
 <div class="container">
 	{#if isMounted}
-		<div class="col-4">
+		<div class:col-4={$device.desktop}>
 			<Dropdown
 				placeholder="Select Report"
 				items={$ReportsInterface.reports.types}
@@ -38,7 +38,7 @@
 		{#if $ReportsInterface.reports.buildUI}
 			<div id="bbReport" class="d-flex {$device.desktop ? 'flex-row gap-1' : 'flex-column gap-2'}  bg-white ss p-3 b-r mt-3">
 				<div class="flex-1">
-					<div class="row g-2">
+					<div class="g-2" class:row={$device.desktop}>
 						{#each $ReportsInterface.reports.buildUI.creterias as criteria}
 							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
 								{#if criteria.dataType == 1}

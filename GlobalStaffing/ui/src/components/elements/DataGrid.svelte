@@ -319,10 +319,12 @@
 	};
 
 	let rwTmr,
+		cScrTmr,
 		stuckHdr = false,
 		cloneHdr: any,
 		refGridHeader,
 		refGridHeaderH = 0;
+
 	const resetWindow = () => {
 		clearTimeout(rwTmr);
 		rwTmr = setTimeout(() => {
@@ -355,7 +357,6 @@
 		}, 10);
 	};
 
-	let cScrTmr;
 	const checkScroll = () => {
 		clearTimeout(cScrTmr);
 		cScrTmr = setTimeout(() => {
@@ -472,7 +473,7 @@
 
 	<div class="dataGrid {componentClass}" bind:this={gridRows} class:flex class:layout_columns={col}>
 		{#if dynamicHeaders.length}
-			<div id="gridHeader" class="g-h dynamic_h" bind:this={refGridHeader} class:nowrap={allowHorizontalScroll}>
+			<div id="gridHeader" class="g-h dynamic_h {$device.mobile ? 'd-flex flex-row' : ''}" bind:this={refGridHeader} class:nowrap={allowHorizontalScroll}>
 				{#each dynamicHeaders as header}
 					{#if header}
 						<div
@@ -480,6 +481,7 @@
 								? header[headerClassKey]
 								: ''}"
 							class:sortable={sortable && header.id}
+							class:pt5={$device.mobile}
 							on:click={!noApiSorting && sortable && header.id ? () => handleSorting(header.id) : undefined}>
 							{#if header.component}
 								{#if header.component == 'CheckboxBasic'}
@@ -583,22 +585,25 @@
 		white-space: nowrap;
 	}
 
+	.g-h {
+		width: 100%;
+		display: table-row;
+		vertical-align: middle;
+		border-top: 1px solid #dfe2ef;
+		border-bottom: 1px solid #dfe2ef;
+		background: #f7f8fa;
+		color: #6a7286;
+		font-weight: bold;
+	}
+
 	@media (min-width: 768px) {
 		.dataGrid {
 			display: table;
 			width: 100%;
 		}
 		:global(.g-h) {
-			width: 100%;
-			display: table-row;
-			vertical-align: middle;
 			height: 50px;
-			border-top: 1px solid #dfe2ef;
-			border-bottom: 1px solid #dfe2ef;
-			background: #f7f8fa;
-			color: #6a7286;
 			font-size: 14px;
-			font-weight: bold;
 		}
 		:global(.g-h .g-c:first-child) {
 			padding-left: 20px;
@@ -754,23 +759,49 @@
 	}
 
 	@media (max-width: 767px) {
+		:global(.g-h) {
+			height: 40px;
+		}
 		:global(.g-r) {
 			background: white;
 			border-radius: var(--border-radius);
-			padding: 20px;
+			padding: 2px;
 			box-shadow: var(--shadow-m);
 			position: relative;
 			display: flex;
 		}
-		:global(.g-r:not(:last-of-type)) {
+		/* :global(.g-r:not(:last-of-type)) {
 			margin-bottom: 10px;
-		}
+		} */
 		:global(.g-c.title) {
 			order: 1;
 		}
 		:global(.g-r > div:not(.title)) {
 			order: 2;
 		}
+
+		:global(.g-r .g-c:first-child) {
+			padding-left: 5px;
+		}
+		:global(.g-r .g-c:last-child) {
+			padding-right: 5px;
+		}
+
+		:global(.g-c) {
+			display: table-cell;
+			padding: 15px 7px;
+		}
+
+		:global(.g-r .g-c) {
+			border-bottom: 1px solid var(--border-color-light);
+			vertical-align: top;
+		}
+		:global(.g-h .g-c) {
+			padding: 0 9px;
+			height: auto;
+			vertical-align: middle;
+		}
+
 		:global(.g-c.action) {
 			position: absolute;
 			top: 10px;
