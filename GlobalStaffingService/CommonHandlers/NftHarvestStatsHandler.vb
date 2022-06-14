@@ -6,7 +6,7 @@ Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 Imports Newtonsoft.Json
 
-<WorkingPeriod(900)>
+<WorkingPeriod(900, 300)>
 Public Class NftHarvestStatsHandler
     Inherits CommonHandlerBase
 
