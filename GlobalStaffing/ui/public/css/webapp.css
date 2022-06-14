@@ -2276,8 +2276,6 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .w_c_br.debit .w_cline .w_c_blncSml,
     .w_c_br.exchange .w_cline .w_c_blncSml { line-height:19px; }
 
-    /* pay bill */
-    .gcBoxOptions { display: none !important; }
     .mod_toolbar.tb_payBill > .toolbar_item { width: 100%; }
     .mod_toolbar.tb_payBill > .btn { padding-left: 15px; padding-right: 15px; margin-left: 15px; }
     .divCards.tabular .gcContent { padding-left:36px;}
@@ -2865,6 +2863,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     body.contextOpen .divCards .gcBox .gsContextMenu { z-index:auto;}
     .gs_cm_ni.pb_c_lastp { margin-bottom:0; padding-bottom:0;}
     .gs_cm_ni.pb_c_paydtl table td{padding-left:0px; font-size:13px; padding-right:10px; }
+    .gcBoxOptions { display: none !important; }
 
     /* invoice mode */
     .tra_invoice_fields_left .tra_invoice_item { width:55%;}
