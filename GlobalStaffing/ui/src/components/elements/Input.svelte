@@ -169,6 +169,47 @@
 								let event_input = new Event('input');
 								ref.dispatchEvent(event_input);
 							});
+
+							picker.on('render', (ui) => {
+								let div = document.createElement('div');
+								let btnToday = document.createElement('button');
+								let btnClear = document.createElement('button');
+								let btnClose = document.createElement('button');
+
+								div.className = 'container__footer d-flex justify-content-between';
+
+								btnToday.innerText = 'Today';
+								btnToday.type = 'button';
+								btnToday.className = 'button-today';
+								btnToday.addEventListener('click', (evt) => {
+									evt.preventDefault();
+									let _today = new Date();
+									let MM = ('0' + (_today.getMonth() + 1)).slice(-2);
+									let DD = ('0' + _today.getDate()).slice(-2);
+									let YYYY = _today.getFullYear();
+									value = `${MM}/${DD}/${YYYY}`;
+									// having issue
+									picker.hide();
+								});
+
+								btnClear.innerText = 'Clear';
+								btnClear.type = 'button';
+								btnClear.className = 'button-reset';
+								btnClear.addEventListener('click', (evt) => {
+									evt.preventDefault();
+									value = '';
+									// picker.hide();
+								});
+
+								btnClose.innerText = 'Close';
+								btnClose.type = 'button';
+								btnClose.className = 'button-cancel';
+
+								div.appendChild(btnClear);
+								div.appendChild(btnToday);
+								div.appendChild(btnClose);
+								ui.appendChild(div);
+							});
 						},
 					});
 				});
@@ -690,6 +731,13 @@
 </div>
 
 <style>
+	:global(.container__footer > button.button-today) {
+		background-color: var(--color-primary) !important;
+		padding: 3px 7px 4px;
+		border-radius: 3px;
+		margin-right: 10px;
+	}
+
 	:global(.month-item-header > div > select) {
 		padding: 7px 10px !important;
 		border: 1px solid var(--border-color);
