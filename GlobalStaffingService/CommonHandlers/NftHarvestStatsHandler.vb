@@ -6,16 +6,13 @@ Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 Imports Newtonsoft.Json
 
-<WorkingPeriod(900, 300)>
+<WorkingPeriod(900, 600)>
 Public Class NftHarvestStatsHandler
     Inherits CommonHandlerBase
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim alerts As New SortedDictionary(Of Integer, List(Of List(Of String)))
-            For i = 0 To 4
-                alerts.Add(i, New List(Of List(Of String)))
-            Next
+            Dim alerts As New SortedDictionary(Of String, List(Of List(Of String)))
 
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetNFTHarvestData", Nothing).ConfigureAwait(False)
             For Each R As DataRow In DT.Rows
@@ -116,7 +113,7 @@ Public Class NftHarvestStatsHandler
                             'alert operator about unit down
                             If DTStat.Rows.Count > 0 Then
                                 For Each rr As DataRow In DTStat.Rows
-                                    Dim status = GlobalStaffing.Common.ConvertInteger(rr("activeStatus").ToString)
+                                    Dim status = rr("activeStatus").ToString & "~" & rr("location").ToString
                                     If alerts(status) Is Nothing OrElse alerts(status).Count = 0 Then
                                         alerts(status).Add(New List(Of String))
                                     ElseIf alerts(status)(alerts(status).Count - 1).Count > 100 Then '100 workers per message batch
@@ -169,6 +166,7 @@ Public Class NftHarvestStatsHandler
             Dim Msg As New Text.StringBuilder
             For Each pair In alerts
                 If pair.Value IsNot Nothing AndAlso pair.Value.Count > 0 Then
+                    Dim alert = Split(pair.Key, "~")
                     For Each batch In pair.Value
                         Dim txt = Join(batch.ToArray(), vbCrLf)
 
@@ -181,7 +179,7 @@ Public Class NftHarvestStatsHandler
                         End If
 
                         Dim status As String
-                        Select Case pair.Key
+                        Select Case CInt(alert(0))
                             Case 1 : status = "active"
                             Case 2 : status = "lowhash"
                             Case 3 : status = "interrupt"
@@ -190,7 +188,7 @@ Public Class NftHarvestStatsHandler
                         End Select
 
                         If alertHeader = False Then
-                            Msg.AppendLine("The follwoing issues detected:")
+                            Msg.AppendLine($"The follwoing issues detected in {alert(1)}:")
                             alertHeader = True
                         End If
                         Msg.AppendLine(vbCrLf & status & vbCrLf & txt)

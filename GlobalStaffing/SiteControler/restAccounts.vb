@@ -702,6 +702,9 @@ Public Class restAccounts
                     Else
                         'user never had wyre user. create new
                         Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
+                        If kyc.Dob < #1/1/1900# OrElse kyc.CountryCode = "" Then
+                            Throw New gsException("KYC is required")
+                        End If
 
                         Dim apiKey As String = ConfigurationManager.AppSettings("MasterWyreApiKey")
                         Dim apiSecret As String = ConfigurationManager.AppSettings("MasterWyreApiSecret")

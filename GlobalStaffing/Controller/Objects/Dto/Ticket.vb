@@ -87,9 +87,9 @@
                                                    .type = 3,
                                                    .id = x.Id}
                                              End Function).ToList
-        attachments = attachments.Select(Function(x) New TicketAttachment With {.id = x.Id,
+        Me.attachments = attachments.Select(Function(x) New TicketAttachment With {.id = x.Id,
                                                                         .filename = x.Filename,
                                                                         .data = x.Data,
-                                                                        .name = x.Filename})
+                                                                        .name = x.Filename}).ToList
     End Sub
 End Class

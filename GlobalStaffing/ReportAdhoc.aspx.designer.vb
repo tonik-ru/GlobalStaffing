@@ -68,6 +68,15 @@ Partial Public Class ReportAdhoc
     Protected WithEvents vNFTDistribution As Global.System.Web.UI.WebControls.View
 
     '''<summary>
+    '''vRunningTotals control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents vRunningTotals As Global.System.Web.UI.WebControls.View
+
+    '''<summary>
     '''phResult control.
     '''</summary>
     '''<remarks>
