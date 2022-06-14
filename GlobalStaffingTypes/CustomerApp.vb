@@ -53,6 +53,9 @@ Public Class CustomerApp
         bbSecretKeyID = GlobalStaffing.Common.ConvertString(R("bbSecretKeyID"))
         bbCoinCode = GlobalStaffing.Common.ConvertString(R("bbCoinCode"))
 
+        Provider = Common.ConvertInteger(R("providerId"))
+        ProviderData = Common.ConvertString(R("providerData"))
+
         For Each aR As DataRow In R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString), "archiveDate desc")
             Archives.Add(New CustomerApp() With {.ID = aR("id"),
                 .groupID = Val(aR("groupID").ToString),
@@ -124,6 +127,8 @@ Public Class CustomerApp
 
     Public Property isMultisig As Boolean
     Public Property isCredit As Boolean
+    Public Property Provider As eNetworkProvider
+    Public Property ProviderData As String
 
     Private _SecretKey As String
     Private _SignerKey As String

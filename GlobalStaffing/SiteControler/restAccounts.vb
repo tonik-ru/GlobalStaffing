@@ -445,24 +445,37 @@ Public Class restAccounts
 
             If createWallet Then
                 Dim newAccountName = app.name
-                Dim wallets As New Dictionary(Of String, WalletBasket)
+                Dim createdWallets = New Dictionary(Of String, WalletBasket)()
+
                 For Each coinView In app.coins
-                    Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(x)
-                                                                          Return String.Compare(coinView.coinCode, x.Value.CoinCode, True) = 0 AndAlso
-                                                                                String.Compare(coinView.network, x.Value.Network, True) = 0
-                                                                      End Function).Value
+                    Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) String.Compare(coinView.coinCode, x.Value.CoinCode, True) = 0 AndAlso
+                                                                              String.Compare(coinView.network, x.Value.Network, True) = 0).Value
+                    'or we should crash here?
+                    If coin Is Nothing Then Continue For
+
                     Dim newWallet As WalletBasket = Nothing
-                    If wallets.TryGetValue(coin.Network, newWallet) = False Then
-                        newWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
-                        wallets.Add(coin.Network, newWallet)
+                    createdWallets.TryGetValue(coin.Network, newWallet)
+                    If newWallet Is Nothing Then
+                        Dim newWallets = WalletPoolMgr.GetWalletsV2Async(coin, ActiveCustomer).GetAwaiter.GetResult()
+                        newWallet = newWallets.First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
+
+                        'we will get:
+                        'w.Network = WYRE, w.Wallet.Network = ETH (for wyre)
+                        'w.Network = ETH (for regualar wallet)
+                        newWallets.ForEach(Sub(x) createdWallets(x.Wallet.network) = x)
                     End If
+
+                    If newWallet Is Nothing Then Continue For
 
                     app.id = -1
                     app.name = newAccountName & If(app.coins.Count > 1, $" {coin.CoinCode}", "")
                     app.bankID = newWallet.Address
                     app.bankName = coin.CoinCode
-                    app.network = coin.Network
+                    app.network = coin.Network 'target network ("ETH" for ex)
+                    app.reserveWalletNetwork = newWallet.Network 'may be "WYRE" or target net
                     app.secretKey = newWallet.EncodedKey
+                    app.ProviderData = newWallet.Wallet.walletData
+                    app.Provider = newWallet.Provider
 
                     SaveApp(app, groupID, balanceAdjustment, clearSecretKey, req.createAccount, newAccountName)
                 Next
@@ -551,6 +564,9 @@ Public Class restAccounts
         If app.bankName.Trim <> "" Then params.Add(New SqlParameter("@BankName", app.bankName))
         If app.network <> "" Then params.Add(New SqlParameter("@network", app.network))
         If app.wyreUserID <> "" Then params.Add(New SqlParameter("@wyreUserID", app.wyreUserID))
+        If Not String.IsNullOrEmpty(app.reserveWalletNetwork) Then params.Add(New SqlParameter("@reserveWalletNetwork", app.reserveWalletNetwork))
+        If Not String.IsNullOrEmpty(app.ProviderData) Then params.Add(New SqlParameter("@ProviderData", app.ProviderData))
+        params.Add(New SqlParameter("@providerId", app.Provider))
 
         Select Case app.type
             Case eAppType.DebitCard
@@ -574,7 +590,6 @@ Public Class restAccounts
                     params.Add(New SqlParameter("@secretKeyExposedDate", Now))
                     params.Add(New SqlParameter("@secretKeyExposedBy", SessionBasket.CurrentVisitor.User.ID))
                 End If
-
             Case eAppType.Exchange
                 params.Add(New SqlParameter("@tag", app.tag))
         End Select
@@ -686,7 +701,7 @@ Public Class restAccounts
                         SessionBasket.Apps(ActiveCustomer.ID) = Nothing
                     Else
                         'user never had wyre user. create new
-                        'Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
+                        Dim kyc = SessionBasket.KYC(ActiveUser.KYCid)
 
                         Dim apiKey As String = ConfigurationManager.AppSettings("MasterWyreApiKey")
                         Dim apiSecret As String = ConfigurationManager.AppSettings("MasterWyreApiSecret")
@@ -705,7 +720,18 @@ Public Class restAccounts
                                 .Immediate = False,
                                 .Fields = New WyreApi.Model.UserFieldsList From {
                                     {"firstName", ActiveUser.Fname},
-                                    {"lastName", ActiveUser.Lname}
+                                    {"lastName", ActiveUser.Lname},
+                                    {"dateOfBirth", kyc.Dob.ToString("yyyy-MM-dd")},
+                                    {"residenceAddress", New With
+                                        {
+                                            .Street1 = kyc.Address1,
+                                            .Street2 = kyc.Address2,
+                                            .City = kyc.City,
+                                            .State = kyc.State,
+                                            .PostalCode = kyc.PostalCode,
+                                            .Country = kyc.CountryCode
+                                        }
+                                    }
                                     }
                                 }
                             '{"cellphone", ActiveUser.PhoneCountryCode & ActiveUser.Mobile},

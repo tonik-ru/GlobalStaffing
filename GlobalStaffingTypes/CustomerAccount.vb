@@ -34,6 +34,7 @@ Public Class CustomerAccount
         If App Is Nothing Then
             App = AppList.FirstOrDefault(Function(x) x.groupID = appGroupID)
         End If
+        Provider = GlobalStaffing.Common.ConvertInteger(R("providerId"))
     End Sub
 
     Public Property ID As Integer
@@ -54,6 +55,7 @@ Public Class CustomerAccount
     Public Property checkBalance As Boolean
     Public Property balanceLastCheckDt As DateTime
     Public Property balanceLastError As String
+    Public Property Provider As eNetworkProvider
 
     Public Property App As CustomerApp
     Public Property Plaid As PlaidAccount

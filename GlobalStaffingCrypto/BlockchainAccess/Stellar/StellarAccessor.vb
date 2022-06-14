@@ -431,12 +431,17 @@ Namespace BlockchainAccess.Stellar
             Return result
         End Function
 
-        Public Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet) Implements IBlockchainAccess.CreateWallet
+        Public Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet)
             Dim keypair As KeyPair = KeyPair.Random()
             Dim result = New NewWallet()
             result.address = keypair.AccountId
             result.privateKey = keypair.SecretSeed
             Return Task.FromResult(result)
+        End Function
+
+        Public Async Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet)) Implements IBlockchainAccess.CreateWallets
+            Dim w = Await CreateWallet(coin, name)
+            Return New List(Of NewWallet) From {w}
         End Function
 
         Public Async Function CreateAccountAsync(fromAddress As String, privateKey As String, newWallet As NewWallet, amount As Decimal) As Task(Of TransferEvent)

@@ -17,63 +17,72 @@ Public Class IncomingTransactionHandler
     Dim cs As CoinService = ServiceFactory.GetCoinService()
     Dim aps As AccountingPlanService = ServiceFactory.GetAccountingPlanService()
 
+    Private Shared wyreMasterAcc As String = Nothing
+
+    Private skipWallets As HashSet(Of String)
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
         Try
             If StartDate > Now Then Return
             If Not GasPriceHandler.GasPriceReady Then Return
             Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spAllowIncomingTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
-            Dim skipWallets As New HashSet(Of String)
+            skipWallets = New HashSet(Of String)
             If ds.Tables(0).Rows(0)("flag") = "0" Then
                 skipWallets.UnionWith(ds.Tables(1).Rows.Cast(Of DataRow).Select(Function(x) x("toWallet").ToString.ToLower))
             End If
 
-            '*******************************************
-            '* Get new transactions from ETH blockchain
-            '*******************************************
+            Await ProcessBlockchain(Function(x) x.isEthBlockchain(), LastBlock, 6, 0).ConfigureAwait(False)
+            Await ProcessBlockchain(Function(x) x.isBtcBlockchain(), LastBlockBTC, 0, 12).ConfigureAwait(False)
+            'maybe we should rescan last 10-20 blocks.
+            'if we have 3+ sealing nodes, we get many reorgs. and reorgs may be deep
+            Await ProcessBlockchain(Function(x) x.isbbEthBlockchain(), LastBlockBB, 0, 0).ConfigureAwait(False)
+            Await ProcessBlockchain(Function(x) x.isWyreBlockchain(), LastBlockWyre, 0, 0).ConfigureAwait(False)
 
-            Dim sameBlockchainCoins = Coins.Where(Function(x) x.isEthBlockchain).ToList()
-            Dim startBlock = LastBlock + 1
+            ''*******************************************
+            ''* Get new transactions from ETH blockchain
+            ''*******************************************
+            'Dim sameBlockchainCoins = Coins.Where(Function(x) x.isEthBlockchain).ToList()
+            'Dim startBlock = LastBlock + 1
 
-            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False)) - 6
-            'we dont need last 6 blocks. they may change! in other words: we need 6 confirmations (~1,5 minutes)
-            Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
+            'Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False)) - 6
+            ''we dont need last 6 blocks. they may change! in other words: we need 6 confirmations (~1,5 minutes)
+            'Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
 
-            '*******************************************
-            '* Get new transactions from BTC blockchain
-            '*******************************************
+            ''*******************************************
+            ''* Get new transactions from BTC blockchain
+            ''*******************************************
 
-            sameBlockchainCoins = Coins.Where(Function(x) x.isBtcBlockchain).ToList()
-            If sameBlockchainCoins.Count > 0 Then
+            'sameBlockchainCoins = Coins.Where(Function(x) x.isBtcBlockchain).ToList()
+            'If sameBlockchainCoins.Count > 0 Then
 
-                startBlock = LastBlockBTC + 1
-                lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, Math.Max(1, startBlock - 12), lastBlockRead, skipWallets).ConfigureAwait(False)
-            End If
+            '    startBlock = LastBlockBTC + 1
+            '    lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
+            '    blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, Math.Max(1, startBlock - 12), lastBlockRead, skipWallets).ConfigureAwait(False)
+            'End If
 
-            '*******************************************
-            '* Get new transactions from BB blockchain
-            '*******************************************
+            ''*******************************************
+            ''* Get new transactions from BB blockchain
+            ''*******************************************
 
-            sameBlockchainCoins = Coins.Where(Function(x) x.isbbEthBlockchain).ToList()
-            If sameBlockchainCoins.Count > 0 Then
-                startBlock = LastBlockBB + 1
+            'sameBlockchainCoins = Coins.Where(Function(x) x.isbbEthBlockchain).ToList()
+            'If sameBlockchainCoins.Count > 0 Then
+            '    startBlock = LastBlockBB + 1
 
-                lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
-            End If
+            '    lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
+            '    blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
+            'End If
 
-            '*******************************************
-            '* Get new transactions from WYRE blockchain
-            '*******************************************
+            ''*******************************************
+            ''* Get new transactions from WYRE blockchain
+            ''*******************************************
 
-            sameBlockchainCoins = Coins.Where(Function(x) x.isWyreBlockchain()).ToList()
-            If sameBlockchainCoins.Count > 0 Then
-                startBlock = LastBlockWyre + 1
+            'sameBlockchainCoins = Coins.Where(Function(x) x.isWyreBlockchain()).ToList()
+            'If sameBlockchainCoins.Count > 0 Then
+            '    startBlock = LastBlockWyre + 1
 
-                lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
-            End If
+            '    lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
+            '    blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
+            'End If
 
         Catch ex As TaskNotReadyException
             Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
@@ -83,6 +92,36 @@ Public Class IncomingTransactionHandler
             SubTask.Exit()
         End Try
     End Function
+
+    Private Async Function ProcessBlockchain(networkSelector As Func(Of CryptoCoin, Boolean), lastBlock As ULong, skipLastBlocksCount As Integer, repeatLastBlocksCount As Integer) As Task
+        Dim network As String = Nothing
+        Try
+            Dim sameBlockchainCoins = Coins.Where(Function(x) networkSelector(x)).ToList()
+            If Not sameBlockchainCoins.Any() Then Return
+
+            network = sameBlockchainCoins.First().Network
+            Dim startBlock = lastBlock + 1
+
+            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False)) - skipLastBlocksCount
+            Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, Math.Max(1, startBlock - repeatLastBlocksCount), lastBlockRead, skipWallets).ConfigureAwait(False)
+        Catch ex As TaskNotReadyException
+            Logger.Info("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, $"MintTransaction not found: {ex.TxId}")
+        Catch ex As Exception
+            Logger.Log($"IncomingTransactionHandler.RunAsync - customer ID {CustomerID}, Network: {network}", ex)
+        End Try
+    End Function
+
+    'Private Function GetWyreCoins() As List(Of CryptoCoin)
+    '    Dim lst = Coins.Where(Function(x) x.isEthBlockchain() OrElse x.isBtcBlockchain()) _
+    '        .Select(Function(x) x.Clone()) _
+    '        .ToList()
+    '    For Each c In lst
+    '        c.Network = CryptoCoin.NetworkWyre
+    '        c.bbCoinCode = Nothing
+    '        c.bbContractAddress = Nothing
+    '    Next
+    '    Return lst
+    'End Function
 
     Private Async Function LookupNewIncomingTransactions(sameBlockchainCoins As List(Of CryptoCoin), startBlock As Decimal, lastBlockRead As ULong, skipWallets As HashSet(Of String)) As Task(Of ULong)
         If startBlock > lastBlockRead Then Return 0
@@ -97,7 +136,7 @@ Public Class IncomingTransactionHandler
         End If
         Dim SelectedWallets As IEnumerable(Of CustomerAccount)
         If bbCoin Is Nothing Then
-            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso y.Network.ToLower = x.network.ToLower))
+            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso (y.Network.ToLower = x.network.ToLower OrElse (coin.isWyreBlockchain() AndAlso x.Provider = eNetworkProvider.Wyre))))
         Else
             SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = If(String.IsNullOrEmpty(x.bbCoinCode), x.CoinCode.ToLower, x.bbCoinCode.ToLower)))
         End If
@@ -121,7 +160,7 @@ Public Class IncomingTransactionHandler
 
         While endblock < lastBlockRead AndAlso Not ExitRequested AndAlso AddressList.Count > 0
 
-            If lastBlockRead - startBlock > 999 And Not coin.isBtcBlockchain() Then
+            If lastBlockRead - startBlock > 999 And Not coin.isBtcBlockchain() And Not coin.isWyreBlockchain() Then
                 endblock = startBlock + 999
             Else
                 endblock = lastBlockRead
@@ -173,7 +212,8 @@ Public Class IncomingTransactionHandler
                     If AddressList.Any(Function(x) x.ToLower() = T.From.ToLower()) OrElse T.Direction = eTransferEventDirection.Outgoing Then
                         Await ProcessOutgoingTx(T)
                         affectedWallets.Add(New WalletChangeInfo With {.Address = T.From, .Coin = T.Coin})
-                        If T.From.ToLower() <> T.To.ToLower() Then Continue For
+
+                        Continue For
                     End If
 
                     If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey)) Then
@@ -210,7 +250,6 @@ Public Class IncomingTransactionHandler
 
                     If Not isValidTE Then Continue For
 
-
                     'Dim InvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.To.ToLower)
                     'Dim SourceInvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.From.ToLower)
 
@@ -240,7 +279,7 @@ Public Class IncomingTransactionHandler
                             pList.Add(New SqlParameter("@fromWallet", T.From))
                         End If
                         pList.Add(New SqlParameter("@txID", T.TxID))
-                        Dim w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso x.network.ToLower = T.Coin.Network.ToLower)
+                        Dim w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso (x.network.ToLower = T.Coin.Network.ToLower OrElse (x.Provider = eNetworkProvider.Wyre AndAlso coin.isWyreBlockchain())))
                         If w IsNot Nothing Then
                             pList.Add(New SqlParameter("@toWallet", T.To))
                         Else
@@ -462,6 +501,8 @@ Public Class IncomingTransactionHandler
                         End If
                     End If
 
+                    Await CreateWyreConsolidation(T, newID)
+
                 Next
                 If trans.Count > 0 Then
                     refreshsubject.ToList.ForEach(Sub(x) GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, x.address, x.CoinCode))
@@ -500,6 +541,7 @@ Public Class IncomingTransactionHandler
             End If
             startBlock = endblock + 1
         End While
+
         Return endblock
     End Function
 
@@ -518,6 +560,48 @@ Public Class IncomingTransactionHandler
         }
         Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, detail).ConfigureAwait(False)
 
+    End Function
+
+    Private Async Function GetWyreMasterAcc() As Task(Of String)
+        If wyreMasterAcc IsNot Nothing Then
+            Return wyreMasterAcc
+        End If
+
+        wyreMasterAcc = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAcc()
+        Return wyreMasterAcc
+    End Function
+
+    Private Async Function CreateWyreConsolidation(t As TransferEvent, transactionId As Integer) As Task
+        Dim customerId = ReservePoolMgr.GetConsolidationCustomerId()
+
+        'if we already processed this tx, exit
+        Dim childTxs = Await FindTransactionsByParentId(transactionId, customerId)
+        If childTxs.Any(Function(x) x.type = eTransactionType.Consolidation) Then Return
+
+        Dim dstProfileId = ReservePoolMgr.GetConsolidationDestinationProfileID()
+        Dim dstAcc = Await GetWyreMasterAcc()
+
+        Dim pl1 = ParametersList.Create("id", 0) _
+           .Add("customerID", customerId) _
+           .Add("type", eTransactionType.Consolidation) _
+           .Add("destinationProfileID", dstProfileId) _
+           .Add("fromWallet", t.To) _
+           .Add("toWallet", dstAcc) _
+           .Add("fromCoinCode", t.Coin.CoinCode) _
+           .Add("toCoinCode", t.Coin.CoinCode) _
+           .Add("fromNetwork", t.Coin.Network) _
+           .Add("network", t.Coin.Network) _
+           .Add("transactionSpeeed", eTransferSpeed.Immediate) _
+           .Add("fromAmount", t.Amount / CDec(Math.Pow(10, t.Coin.Decimals))) _
+           .Add("fromAmountFixed", True) _
+           .Add("createBy", DBNull.Value) _
+           .Add("confirmStatus", eTransactionStatus.Pending) _
+           .Add("parentTransactionId", transactionId) _
+           .Add("notes", $"wallet consolidation for WYRE")
+
+        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1.ToArray()).ConfigureAwait(False)
+        Dim txId = dt.Rows(0).Field(Of Integer)("id")
+        Logger.Info($"CreateWyreConsolidations", $"Created WYRE consolidation. IncomingTx: {t.TxID}, TxId: {txId}")
     End Function
 
     Private Async Function RefreshBalances(wallets As IEnumerable(Of WalletChangeInfo), blockNumber As ULong) As Task
@@ -588,7 +672,7 @@ Public Class IncomingTransactionHandler
             Logger.Info("IncomingTransactionHandler.runAsync", $"bbCoinBook not found. TxId: {t.TxID}, customerID: { CustomerID}")
 
             'ignore old transactions. something happened with TokensExchange?
-            If (DateTime.Now - t.BlockDate).TotalMinutes > 10 Then Return False
+            If (DateTime.Now - t.BlockDate).TotalMinutes > 60 Then Return False
 
             Throw New TaskNotReadyException With {.TxId = t.TxID}
             'Return False
@@ -628,6 +712,14 @@ Public Class IncomingTransactionHandler
     Private Async Function FindTransactionById(id As Integer, customerId As Integer) As Task(Of Transaction)
         Dim ds = Await GlobalStaffing.DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("id", id).Add("customerID", customerId).Add("type", -1).ToArray()).ConfigureAwait(False)
         Dim tx = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).FirstOrDefault()
+        Return tx
+    End Function
+
+    Private Async Function FindTransactionsByParentId(parentId As Integer, customerId As Integer) As Task(Of List(Of Transaction))
+        Dim ds = Await GlobalStaffing.DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("parentTransactionID", parentId) _
+            .Add("customerID", customerId) _
+            .Add("type", -1)).ConfigureAwait(False)
+        Dim tx = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).ToList()
         Return tx
     End Function
 

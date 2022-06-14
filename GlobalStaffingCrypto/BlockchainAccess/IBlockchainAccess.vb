@@ -12,7 +12,7 @@ Namespace BlockchainAccess
         Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
         Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of TransactionStatus)
         Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger)
-        Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet)
+        Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet))
         Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail)
         Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent)
         Function PopulateCoinDecimalsAsync(coin As CryptoCoin) As Task

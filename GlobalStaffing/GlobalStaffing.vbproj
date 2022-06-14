@@ -471,6 +471,7 @@
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
+    <Compile Include="Controller\Biz\Services\CustomerService.vb" />
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />

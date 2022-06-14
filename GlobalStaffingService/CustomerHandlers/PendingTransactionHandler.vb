@@ -44,6 +44,8 @@ Public Class PendingTransactionHandler
         aps = ServiceFactory.GetAccountingPlanService()
         cs = ServiceFactory.GetCoinService()
         accountingService = New AccountingService()
+        customerService = ServiceFactory.GetCustomerService()
+        wcws = ServiceFactory.GetWyreCustomerWalletService()
     End Sub
 
     Const ReplenishmentReserve As Decimal = 0.0015
@@ -51,6 +53,8 @@ Public Class PendingTransactionHandler
     Protected aps As AccountingPlanService
     Protected ars As AccountingRegisterService
     Protected cs As CoinService
+    Protected customerService As CustomerService
+    Protected wcws As WyreCustomerWalletService
     Property accountingService As AccountingService
 
     Shared Property Rnd As Random
@@ -648,6 +652,10 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@lastError", "Credit coin may be transferred to Credit Wallet only"))
             End If
 
+            'for consolidation we use direct WYRE transaction, like ETH does
+            'but for user transactions force TokensExchange
+            Dim forceExchange = (Wfrom.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation)
+
             'Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
             'Dim rtList = Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
             'For Each rt In rtList
@@ -919,7 +927,8 @@ Public Class PendingTransactionHandler
                                 fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
                                 Anonymous = eAnonymousType.None AndAlso
                                 P.exchangeSplit <= 1 AndAlso
-                                P.Type = eDestinationProfileType.Wallet Then
+                                P.Type = eDestinationProfileType.Wallet AndAlso
+                                Not forceExchange Then
 
                             Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process().ConfigureAwait(False)
@@ -935,7 +944,8 @@ Public Class PendingTransactionHandler
                                 Anonymous = eAnonymousType.None AndAlso
                                 P.Type = eDestinationProfileType.Wallet AndAlso
                                 P.exchangeSplit <= 1 AndAlso
-                                    (Wto Is Nothing OrElse Wto.IsWalletSource)) Then
+                                    (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
+                                Not forceExchange Then
 
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
@@ -1043,11 +1053,13 @@ Public Class PendingTransactionHandler
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                             Dim toAmount As Decimal = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
-                            Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, toAmount).ConfigureAwait(False)
+                            Dim customer = Await customerService.GetCustomer(Wfrom.customerID)
+                            Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, toAmount, customer).ConfigureAwait(False)
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
                                     Anonymous <> eAnonymousType.Monero AndAlso
-                                    (enough = eReserveAvailability.AvailableInSingleWallet OrElse enough = eReserveAvailability.AvailableWithConsolidation AndAlso T.transactionSpeed < eTransferSpeed.Urgent) Then
+                                    (enough = eReserveAvailability.AvailableInSingleWallet OrElse enough = eReserveAvailability.AvailableWithConsolidation AndAlso T.transactionSpeed < eTransferSpeed.Urgent) AndAlso
+                                    Wfrom.Provider = eNetworkProvider.Blockchain Then
                                 '((Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                                 '(Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
 
@@ -2306,6 +2318,7 @@ Public Class PendingTransactionHandler
                             End If
                         End If
 
+                        Dim forceMasterWyre = NeedUseWyreForTransaction(T, wFrom)
 
                         Dim fromAmount = T.fromAmount + rsrvamnt
                         Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
@@ -2444,13 +2457,12 @@ Public Class PendingTransactionHandler
                         End If
 
 
-
                         Dim exchangeID = eExchangeType.Binance
 
                         Dim withdrawExchangeID As ExchangeService.Exchange = P.withdrawExchangeID
 
                         Dim ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
-                        If String.IsNullOrEmpty(ExchangeApiKey) Then
+                        If String.IsNullOrEmpty(ExchangeApiKey) AndAlso Not forceMasterWyre Then
                             ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                         End If
 
@@ -2556,6 +2568,10 @@ Public Class PendingTransactionHandler
                         }
                         End If
 
+                        If forceMasterWyre Then
+                            ExchangeInfo1 = ReservePoolMgr.GetMasterWyreExchangeAcc()
+                        End If
+
                         If P.Type = eDestinationProfileType.Withdraw AndAlso withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
                             ExchangeInfo1 = ExchangeInfo2
                             ExchangeInfo2 = Nothing
@@ -2644,8 +2660,16 @@ Public Class PendingTransactionHandler
                             End If
                         Else
                             Dim wa As WalletAccount = Nothing
-                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse forceMasterWyre Then
                                 wa = fromWallet
+                                If forceMasterWyre Then
+                                    wa = New WalletAccount With
+                                    {
+                                        .Tag = "exchange",
+                                        .address = Await GetWyreWalletForTransaction(T)
+                                    }
+                                    iwa = New ExchangeService.IntermediateWyreAccount With {.UserId = FindWyreUserIdForCustomer()}
+                                End If
                                 If bbFromCoin IsNot Nothing Then
                                     Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, fromAmount)
                                     bp.SendReserves = False
@@ -2660,7 +2684,9 @@ Public Class PendingTransactionHandler
                                     If status <> eTransactionStatus.Complete Then
                                         Throw New Exception("Failed to start BB transaction")
                                     End If
-                                    wa.address = bp.RT.fromWallet
+                                    If Not forceMasterWyre Then
+                                        wa.address = bp.RT.fromWallet
+                                    End If
                                     wa.amount = bp.RT.amount
                                     wa.coin = bp.rCoin
                                     wa.privateKeyID = If(bp.RT.reserveWalletID = 0, wa.privateKeyID, bp.ReservePrivateKeyID)
@@ -3949,54 +3975,55 @@ Public Class PendingTransactionHandler
         Dim td = T.Details.FirstOrDefault(Function(x) x.Status.HasValue AndAlso x.Status.Value = True AndAlso x.isGas = False)
 
         'for native coin, we already took money. so use 3 for AccountDt
-        ar = New AccountingRegisterItem With
-        {
-            .RecorderType = eDocumentType.Transaction,
-            .RecorderId = T.id,
-            .AccountIdDt = aps.GetByCode("7").Id,
-            .AccountIdCt = If(coin.IsNative, aps.GetByCode("3").Id, aps.GetByCode("1").Id),
-            .CustomerIdDt = CustomerID,
-            .CustomerIdCt = CustomerID,
-            .AmountFiat = td.GasFiat,
-            .CoinIdDt = Nothing,
-            .CoinIdCt = (Await cs.GetByCodeAsync(coin.NativeCoinCode)).Id,
-            .AmountCoinDt = 0,
-            .AmountCoinCt = td.GasUsed,
-            .WalletTypeDt = Nothing,
-            .WalletIdDt = Nothing,
-            .WalletAddressDt = Nothing,
-            .WalletTypeCt = If(coin.IsNative, Nothing, CType(eWalletType.Application, eWalletType?)),
-            .WalletIdCt = If(coin.IsNative, Nothing, CType(Wfrom.appID, Integer?)),
-            .WalletAddressCt = If(coin.IsNative, armDt3.WalletAddressDt, T.fromAddress),
-            .TransferReason = eTransferReason.Gas,
-            .RecorderStep = 4
-        }
-        docMoves.Add(ar)
+        If td.GasFiat > 0 Then
+            ar = New AccountingRegisterItem With
+            {
+                .RecorderType = eDocumentType.Transaction,
+                .RecorderId = T.id,
+                .AccountIdDt = aps.GetByCode("7").Id,
+                .AccountIdCt = If(coin.IsNative, aps.GetByCode("3").Id, aps.GetByCode("1").Id),
+                .CustomerIdDt = CustomerID,
+                .CustomerIdCt = CustomerID,
+                .AmountFiat = td.GasFiat,
+                .CoinIdDt = Nothing,
+                .CoinIdCt = (Await cs.GetByCodeAsync(coin.NativeCoinCode)).Id,
+                .AmountCoinDt = 0,
+                .AmountCoinCt = td.GasUsed,
+                .WalletTypeDt = Nothing,
+                .WalletIdDt = Nothing,
+                .WalletAddressDt = Nothing,
+                .WalletTypeCt = If(coin.IsNative, Nothing, CType(eWalletType.Application, eWalletType?)),
+                .WalletIdCt = If(coin.IsNative, Nothing, CType(Wfrom.appID, Integer?)),
+                .WalletAddressCt = If(coin.IsNative, armDt3.WalletAddressDt, T.fromAddress),
+                .TransferReason = eTransferReason.Gas,
+                .RecorderStep = 4
+            }
+            docMoves.Add(ar)
 
-
-        Dim ar4 = New AccountingRegisterItem With
-        {
-            .RecorderType = eDocumentType.Transaction,
-            .RecorderId = T.id,
-            .AccountIdDt = aps.GetByCode("8").Id,
-            .AccountIdCt = aps.GetByCode("7").Id,
-            .CustomerIdDt = T.CustomerID,
-            .CustomerIdCt = CustomerID,
-            .AmountFiat = td.GasFiat,
-            .CoinIdDt = Nothing,
-            .CoinIdCt = Nothing,
-            .AmountCoinDt = 0,
-            .AmountCoinCt = 0,
-            .WalletTypeDt = Nothing,
-            .WalletIdDt = Nothing,
-            .WalletAddressDt = Nothing,
-            .WalletTypeCt = Nothing,
-            .WalletIdCt = Nothing,
-            .WalletAddressCt = Nothing,
-            .TransferReason = eTransferReason.Gas,
-            .RecorderStep = 4
-        }
-        docMoves.Add(ar4)
+            Dim ar4 = New AccountingRegisterItem With
+            {
+                .RecorderType = eDocumentType.Transaction,
+                .RecorderId = T.id,
+                .AccountIdDt = aps.GetByCode("8").Id,
+                .AccountIdCt = aps.GetByCode("7").Id,
+                .CustomerIdDt = T.CustomerID,
+                .CustomerIdCt = CustomerID,
+                .AmountFiat = td.GasFiat,
+                .CoinIdDt = Nothing,
+                .CoinIdCt = Nothing,
+                .AmountCoinDt = 0,
+                .AmountCoinCt = 0,
+                .WalletTypeDt = Nothing,
+                .WalletIdDt = Nothing,
+                .WalletAddressDt = Nothing,
+                .WalletTypeCt = Nothing,
+                .WalletIdCt = Nothing,
+                .WalletAddressCt = Nothing,
+                .TransferReason = eTransferReason.Gas,
+                .RecorderStep = 4
+            }
+            docMoves.Add(ar4)
+        End If
 
         If feeAmount > 0 Then
             Dim ar5 = New AccountingRegisterItem With
@@ -4491,6 +4518,28 @@ Public Class PendingTransactionHandler
 
     Protected Function AccountingMintCoin(bbRow As Integer, AmountFiat As Decimal, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount) As Task
         Return accountingService.AccountingMintCoin(bbRow, AmountFiat, bbCoinCode, amount, toWallet, CustomerID)
+    End Function
+
+    Protected Function NeedUseWyreForTransaction(t As Transaction, wFrom As CustomerAccount) As Boolean
+        Dim useWyreForReserve = ReservePoolMgr.IsWyreReserveNeeded(Customer)
+        If Not useWyreForReserve Then Return False
+
+        Return useWyreForReserve AndAlso wFrom?.Provider = eNetworkProvider.Wyre
+    End Function
+
+    'with enabled consolidation, we can set MASTER as a source address. this will be resolved on TES side
+    Protected Function GetWyreWalletForTransaction(t As Transaction) As Task(Of String)
+        Return Task.FromResult("MASTER")
+        'Dim w = Await wcws.FindWalletByAddress(t.fromAddress)
+        'If w Is Nothing Then
+        '    Throw New ApplicationException($"Wyre ReserveWallet not found. address {t.fromAddress}")
+        'End If
+        'Return w.WalletData.Srn
+    End Function
+
+    Protected Function FindWyreUserIdForCustomer() As String
+        Dim a = Apps.FirstOrDefault(Function(x) Not String.IsNullOrEmpty(x.wyreUserID))
+        Return a?.wyreUserID
     End Function
 End Class
 

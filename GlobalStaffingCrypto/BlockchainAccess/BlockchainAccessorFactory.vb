@@ -26,10 +26,9 @@ Namespace BlockchainAccess
             Try
                 Dim ws = ServiceFactory.GetService(Of IWyreWalletService)()
                 Dim reader = New Configuration.AppSettingsReader()
-                Dim apiKey = CStr(reader.GetValue("WyreReserveWalletApiKey", GetType(String)))
-                Dim apiSecret = CStr(reader.GetValue("WyreReserveWalletApiSecret", GetType(String)))
-                Dim apiEnv = DirectCast([Enum].Parse(GetType(WyreApi.Model.ApiEnvironment), CStr(reader.GetValue("WyreReserveWalletApiEnv", GetType(String)))), WyreApi.Model.ApiEnvironment)
-
+                Dim apiKey = CStr(reader.GetValue("MasterWyreApiKey", GetType(String)))
+                Dim apiSecret = CStr(reader.GetValue("MasterWyreApiSecret", GetType(String)))
+                Dim apiEnv = If(CInt(reader.GetValue("MasterWyreEnv", GetType(Integer))) = 0, WyreApi.Model.ApiEnvironment.Sandbox, WyreApi.Model.ApiEnvironment.Production)
                 Return New WyreAccessor(ws, apiKey, apiSecret, apiEnv)
             Catch ex As Exception
                 Return Nothing

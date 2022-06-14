@@ -2812,8 +2812,6 @@ Public Class SessionBasket
             Throw New Exception("custoemr:" & Customer.ID & " / appID:" & FromAccount.AppID, ex)
         End Try
 
-        Dim fromAppO = New CustomerApp(fromApp, "")
-
         If CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Auto AndAlso usdAmount >= useIntermediateThreshold OrElse CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Yes Then
             transfers += 2
         End If
@@ -2837,8 +2835,14 @@ Public Class SessionBasket
             NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
             NeedWalletTransfer = True
             toAddress = Profile.toAddress
-            reserveWallet = Task.Run(Async Function() Await ReservePoolMgr.GetEstimatedReserve(Customer.ReserveID, OutputCoin.CoinCode, OutputCoin.Network, usdAmount, Speed, fromAppO)).GetAwaiter().GetResult()
+            reserveWallet = Task.Run(Async Function() Await ReservePoolMgr.GetEstimatedReserve(Customer.ReserveID, OutputCoin.CoinCode, OutputCoin.Network, usdAmount, Speed, Customer)).GetAwaiter().GetResult()
             reservePoolExists = reserveWallet IsNot Nothing
+
+            Dim fromAppO = New CustomerApp(fromApp, Nothing)
+
+            If fromAppO.Provider = eNetworkProvider.Wyre Then
+                RequestRequired = True
+            End If
 
             If NeedSameAssetExchange OrElse ((OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode) AndAlso
                 Not (FromAccount.IsBB AndAlso reservePoolExists)) Then
@@ -2940,6 +2944,11 @@ Public Class SessionBasket
                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.None
                                                         }
+            End If
+
+            If ReservePoolMgr.IsWyreReserveNeeded(fromAppO) AndAlso ExchangeInfo1 Is Nothing Then
+                ExchangeInfo1 = ReservePoolMgr.GetMasterWyreExchangeAcc()
+                NeedWalletTransfer = False
             End If
 
             If RequestRequired AndAlso (ExchangeInfo1 Is Nothing OrElse SendAnonymously) Then
@@ -3129,16 +3138,16 @@ Public Class SessionBasket
                         Dim serviceFee As Decimal = price - trueCost
 
                         If Direction = eTransferDirection.Sending Then
-                            out.ReceivingFee = trueCost - gasFee.AmountUSD
-                            out.SendingFee = serviceFee + gasFee.AmountUSD
+                            out.ReceivingFee = trueCost - If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
+                            out.SendingFee = serviceFee + If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
 
-                            out.FeeDetails.Add("Gas", gasFee.AmountUSD)
+                            out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
                             out.FeeDetails.Add("Service Fee", serviceFee)
                         ElseIf Direction = eTransferDirection.Receiving Then
                             out.SendingFee = price
                             out.ReceivingFee = 0
 
-                            out.FeeDetails.Add("Gas", gasFee.AmountUSD)
+                            out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
                             out.FeeDetails.Add("Service Fee", serviceFee)
                             out.FeeDetails.Add("Exchange Fee", trueCost)
                         End If
@@ -3146,7 +3155,7 @@ Public Class SessionBasket
                 Else
                     If Direction = eTransferDirection.Sending Then
                         out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                        out.SendingFee = gasFee.AmountUSD
+                        out.SendingFee = If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
                     Else
                         out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                         out.ReceivingFee = 0

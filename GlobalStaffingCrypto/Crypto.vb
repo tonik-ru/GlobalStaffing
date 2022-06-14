@@ -618,9 +618,15 @@ Public Class Crypto
     End Function
 
     Public Shared Async Function CreateWallet(coin As CryptoCoin, Optional name As String = Nothing) As Task(Of NewWallet)
+        Dim res = Await CreateWallets(coin, name).ConfigureAwait(False)
+        If res Is Nothing Then Return Nothing
+        Return res.FirstOrDefault()
+    End Function
+
+    Public Shared Async Function CreateWallets(coin As CryptoCoin, Optional name As String = Nothing) As Task(Of List(Of NewWallet))
         Dim accessor = ResolveChainAccessor(coin)
         If accessor IsNot Nothing Then
-            Return Await accessor.CreateWallet(coin, name).ConfigureAwait(False)
+            Return Await accessor.CreateWallets(coin, name).ConfigureAwait(False)
         Else
             Throw New ApplicationException("Accessor not found")
         End If
@@ -783,6 +789,12 @@ Public Class Crypto
             FundsSource = FundsSource.Wallet
         ElseIf fromWallet IsNot Nothing AndAlso fromWallet.Tag = "exchange" Then
             FundsSource = FundsSource.ExchangeFunds
+            If Not String.IsNullOrEmpty(fromWallet.address) Then
+                source = New ExchangeService.WalletAccount With
+                {
+                    .Address = fromWallet.address
+                }
+            End If
         Else
             FundsSource = FundsSource.AwaitDeposit
         End If
@@ -992,6 +1004,16 @@ Public Class Crypto
 
         Return accessor.NormalizeToAddress(toAddress, toCoin)
     End Function
+
+    Public Shared Async Function GetWyreMasterAcc() As Task(Of String)
+        Dim accessor = DirectCast(ResolveChainAccessor(CryptoCoin.NetworkWyre), Wyre.WyreAccessor)
+        If accessor Is Nothing Then
+            Throw New ApplicationException("WYRE accessor not resolved")
+        End If
+
+        Dim ma = Await accessor.GetMasterAcc()
+        Return ma.Srn
+    End Function
 End Class
 
 <Serializable>
@@ -1000,4 +1022,5 @@ Public Class NewWallet
     Public Property privateKey As String
     Public Property signerKey As String
     Public Property walletData As String
+    Public Property network As String
 End Class

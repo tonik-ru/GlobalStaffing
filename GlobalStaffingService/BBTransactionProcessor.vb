@@ -21,7 +21,6 @@ Public Class BBTransactionProcessor
     Protected toAddress As String
     Protected FiatCode As String
     Public SendReserves As Boolean
-    Protected targetCoin As CryptoCoin
 
     Public Sub New(T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
         'CustomerID = T.CustomerID
@@ -51,7 +50,6 @@ Public Class BBTransactionProcessor
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
 
                      Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''")
-                     Dim wApp = New CustomerApp(drows(0), "")
                      Dim tmpCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
                      bbCoin = coinList.FindCoin(tmpCoin.bbCoinCode, "BB")
 
@@ -59,11 +57,9 @@ Public Class BBTransactionProcessor
 
                      If finalDestination Then
                          drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.toAddress & "' and network <> ''")
-                         If drows.Length > 0 Then
-                             rCoin = coinList.FindCoin(T.toCoinCode, drows(0)("network").ToString)
-                         Else
-                             rCoin = coinList.FindCoin(T.toCoinCode, T.Network)
-                         End If
+                         Dim toNetwork = If(drows.Length > 0, drows(0)("network").ToString(), T.Network)
+                         rCoin = coinList.FindCoin(T.toCoinCode, toNetwork)
+
                          If Not String.IsNullOrEmpty(T.toWalletBB) Then
                              bbCoinTo = coinList.FindCoin(T.toCoinCode, T.Network)
                              If bbCoinTo IsNot Nothing AndAlso Not String.IsNullOrEmpty(bbCoinTo.bbCoinCode) Then
@@ -98,9 +94,9 @@ Public Class BBTransactionProcessor
                      'so save rCoin as targetCoin (it will keep real network, e.g. ETH)
                      'and clone it to rCoin, but update Network (it will be WYRE)
                      'we need it in GetOrCreateRT to build proper address prefix (e.g. "ethereum:", "bitcoin:")
-                     targetCoin = rCoin
-                     rCoin = targetCoin.Clone()
-                     rCoin.Network = ReservePoolMgr.GetReserveProviderNetwork(rCoin, wApp)
+                     'targetCoin = rCoin
+                     'rCoin = targetCoin.Clone()
+                     'rCoin.Network = ReservePoolMgr.GetReserveProviderNetwork(rCoin, Customer)
 
                  End Function).ConfigureAwait(False).GetAwaiter().GetResult()
     End Sub
@@ -1027,7 +1023,10 @@ Public Class BBTransactionProcessor
                 toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
             End If
         End If
-        If amount > toCoinBalance Then
+
+        Dim useWyreReserve = ReservePoolMgr.IsWyrePool(reserveID)
+
+        If amount > toCoinBalance AndAlso Not useWyreReserve Then
             Dim notEnough = False
             Dim forceConsolidation = T.transactionSpeed = eTransferSpeed.Immediate OrElse (Now - T.createDate).TotalMinutes >= 60
             Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, lockAmount, T.id, T.profileID, forceConsolidation).ConfigureAwait(False)
@@ -1042,7 +1041,7 @@ Public Class BBTransactionProcessor
                 Throw New Exception("Not enough reserve to execute reserve transaction tID: " & T.id)
             Else
                 If lockAmount Then
-                    list(0).Transaction.toWallet = GlobalStaffingCrypto.Crypto.NormalizeDestinationAddress(toAddress, targetCoin, rCoin.Network)
+                    list(0).Transaction.toWallet = toAddress
                     list(0).Transaction.confirmStatus = eTransactionStatus.Pending
                     ret = list(0).Transaction
                 Else

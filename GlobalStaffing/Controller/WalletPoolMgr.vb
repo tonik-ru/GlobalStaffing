@@ -127,6 +127,25 @@ Public Class WalletPoolMgr
         End If
     End Function
 
+    Public Shared Async Function GetWalletsV2Async(coin As CryptoCoin, customer As Customer) As Threading.Tasks.Task(Of List(Of WalletBasket))
+        Dim res = New List(Of WalletBasket)()
+        If ReservePoolMgr.IsWyreReserveNeeded(customer) Then
+            Dim swCoin = coin.Clone()
+            swCoin.Network = CryptoCoin.NetworkWyre
+
+            Dim wallets = Await GlobalStaffingCrypto.Crypto.CreateWallets(swCoin, $"Customer {customer.ID} {Guid.NewGuid()}").ConfigureAwait(False)
+            For Each w In wallets
+                res.Add(New WalletBasket With {.Network = swCoin.Network, .Provider = eNetworkProvider.Wyre, .Wallet = w, .EncodedKey = w.privateKey, .EncodedSignKey = w.signerKey})
+            Next
+        Else
+            Dim w = Await GetWalletsAsync(coin).ConfigureAwait(False)
+            w.Network = coin.Network
+            w.Wallet.network = coin.Network
+            res.Add(w)
+        End If
+        Return res
+    End Function
+
     Public Shared Async Function GetWalletsAsync(Coin As CryptoCoin, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of WalletBasket)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim retryPull As Boolean

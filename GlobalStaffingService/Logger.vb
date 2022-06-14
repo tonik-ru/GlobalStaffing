@@ -6,6 +6,7 @@
 
     Private Shared errorCache As DataTable
     Private Shared lock As New Object
+    Private Shared isDebugMode = False
 
     Shared Sub New()
         LogPath = "c:\Log\"
@@ -13,6 +14,7 @@
         errorCache = New DataTable With {.TableName = "ErrorCache"}
         errorCache.Columns.AddRange({New DataColumn("loc", GetType(String)), New DataColumn("msg", GetType(String)), New DataColumn("dt", GetType(Date))})
 
+        isDebugMode = Reflection.Assembly.GetEntryAssembly().GetName().Name.ToLower().Contains("tester")
     End Sub
 
     Public Sub New()
@@ -93,16 +95,8 @@
         Task.Run(Async Sub() Await SendEmailNotificationAsync(id, message).ConfigureAwait(False))
     End Sub
 
-    Public Async Function SendEmailNotificationAsync(id As String, message As String) As Task
-        If LastNotification.AddSeconds(30) > Now Then
-            Return
-        End If
-
-        If String.IsNullOrEmpty(id) = False Then
-            message = id & vbCrLf & message
-        End If
-
-        Dim sendEmail As String = False
+    Protected Async Function DispatchToTelegram(message As String) As Task(Of Boolean)
+        If isDebugMode Then Return True
 
         Try
             If message.Contains("SqlError") Then
@@ -117,11 +111,25 @@
 
         Catch ex As Exception
             If LastNotification.AddSeconds(60) < Now Then
-                sendEmail = True
+                Return False
             End If
         Finally
             LastNotification = Now
         End Try
+
+        Return True
+    End Function
+
+    Public Async Function SendEmailNotificationAsync(id As String, message As String) As Task
+        If LastNotification.AddSeconds(30) > Now Then
+            Return
+        End If
+
+        If String.IsNullOrEmpty(id) = False Then
+            message = id & vbCrLf & message
+        End If
+
+        Dim sendEmail = Not Await DispatchToTelegram(message)
 
         If sendEmail Then
             Dim smtp As New System.Net.Mail.SmtpClient()

@@ -17,6 +17,8 @@ Public Class ReservePoolMgr
     Const OutputReserve As Decimal = 0.04D
     Const MinOutputReserve As Decimal = 0.02D
 
+    Const wyrePoolId As Integer = 2
+
     Private Shared tokenService As EtherTokenService = ServiceFactory.GetEtherTokenService()
 
     Public Shared ReadOnly Property CN As SqlConnection
@@ -33,6 +35,11 @@ Public Class ReservePoolMgr
         Return _consolidationCustomerId
     End Function
 
+    Public Shared Function GetConsolidationDestinationProfileID() As Integer
+        Dim reader = New AppSettingsReader()
+        Dim dstProfileId = CInt(reader.GetValue("ConsolidationDestinationProfileID", GetType(Integer)))
+        Return dstProfileId
+    End Function
 
     '<Obsolete("no more reserves", False)>
     Public Shared Function LoadAsync() As Threading.Tasks.Task(Of List(Of GlobalStaffing.ReservePool))
@@ -48,9 +55,14 @@ Public Class ReservePoolMgr
         'Return output
     End Function
 
-    Public Shared Async Function GetBBMintedAmountRest(coinCode As String) As Task(Of BBRest)
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRest", ParametersList.Create("coinCode", $"BB{coinCode}").ToArray())
-        Return dt.Select().Select(Function(x) New BBRest(x)).FirstOrDefault()
+    Public Shared Async Function GetBBMintedAmountRest(coinCode As String, poolId As Integer) As Task(Of BBRest)
+        'Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRest", ParametersList.Create("coinCode", $"BB{coinCode}").ToArray())
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRestV2", ParametersList.Create("coinCode", $"{coinCode}").Add("poolId", poolId)).ConfigureAwait(False)
+        Dim r = dt.Select().Select(Function(x) New BBRest(x)).FirstOrDefault()
+        If r Is Nothing Then
+            r = New BBRest()
+        End If
+        Return r
     End Function
 
     Public Shared Async Function GetBBRestsAsync() As Task(Of List(Of BBRest))
@@ -324,27 +336,26 @@ Public Class ReservePoolMgr
     '    End Using
     'End Function
 
-    'TODO: we need to calculate available amount using funds from ALL networks
-    'if we minted 200 USDT, we may have 100 USDT in TRX and 150 USDT in ETH (250 total)
-    'and if we need 50 USDT in TRX, we should return eReserveAvailability.AvailableInSingleWallet
-    'but now this is wrong. should fix this
-    Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, Optional app As CustomerApp = Nothing) As Task(Of eReserveAvailability)
-        'use ReservePoolAsyncImp instead of ReservePoolAsync because we do not care about pool lock
-        Dim network = coin.Network
-        'BUG HERE!!!!
-        'FIX IT
-        Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, network).ConfigureAwait(False)
-        Dim mintedAmount = Await GetBBMintedAmountRest(coin.CoinCode)
-        Dim mintedAmountCoin = Math.Max(0D, mintedAmount.BalanceRest)
-        If coin.isTronBlockchain() Then mintedAmountCoin = 0
+    'TODO: we need some explicit attribute for reserve rules that are exclusions
+    'for example, we don't care how much of total USDT we minted for TRX network reserves
+    Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, Optional customer As Customer = Nothing) As Task(Of eReserveAvailability)
+        If IsWyrePool(poolId) Then Return False
 
-        Dim thisNetWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower())
-        Dim allCoinWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower())
-        Dim totalCoinAmount = allCoinWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum()
-        Dim thisNetAmount = thisNetWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum()
-        If totalCoinAmount - mintedAmountCoin < amountCoin OrElse thisNetAmount < amountCoin Then
+        Dim network = GetReserveProviderNetwork(coin, customer)
+        Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, network).ConfigureAwait(False)
+
+        Dim mintedAmountCoin = 0D
+        'here we need explicit attribute
+        If network <> CryptoCoin.NetworkTron Then
+            Dim mintedAmount = Await GetBBMintedAmountRest(coin.CoinCode, poolId).ConfigureAwait(False)
+            mintedAmountCoin = Math.Max(0D, mintedAmount.BalanceRest)
+        End If
+
+        Dim poolWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower())
+        Dim availableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmountCoin
+        If availableAmount < amountCoin Then
             Return eReserveAvailability.NotAvailable
-        ElseIf thisNetWallets.Any(Function(x) x.Balance >= amountCoin) Then
+        ElseIf poolWallets.Any(Function(x) x.Balance >= amountCoin) Then
             Return eReserveAvailability.AvailableInSingleWallet
         Else
             Return eReserveAvailability.AvailableWithConsolidation
@@ -352,9 +363,9 @@ Public Class ReservePoolMgr
     End Function
 
     'do we need this? or we should use ReserveAvailable instead?
-    Public Shared Async Function GetEstimatedReserve(poolId As Integer, coinCode As String, network As String, amountUsd As Decimal, transferSpeed As eTransferSpeed, Optional app As CustomerApp = Nothing) As Task(Of ReserveAmount)
+    Public Shared Async Function GetEstimatedReserve(poolId As Integer, coinCode As String, network As String, amountUsd As Decimal, transferSpeed As eTransferSpeed, Optional customer As Customer = Nothing) As Task(Of ReserveAmount)
         Dim coin = New CryptoCoin() With {.Network = network}
-        Dim network2 = GetReserveProviderNetwork(coin, app)
+        Dim network2 = GetReserveProviderNetwork(coin, customer)
         Dim amount = Await CoinRates.GetAmountFromFiatAsync(coinCode, "USDC", amountUsd)
         Dim r = Await GetReserveV2(0, poolId, coinCode, network2, amount, amount, False, 0, 0, transferSpeed = eTransferSpeed.Immediate)
         Return r.FirstOrDefault()
@@ -362,6 +373,7 @@ Public Class ReservePoolMgr
 
     Public Shared Async Function GetReserveV2(customerID As Integer, poolId As Integer, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, lockAmount As Boolean, parentTransactionID As Integer, destinationProfileID As Integer, Optional forceConsolidation As Boolean = False) As Task(Of List(Of ReserveAmount))
         Dim collectedAmount As Decimal = 0
+        If poolId = 2 Then Return New List(Of ReserveAmount)
 
         Dim cache = CacheFactory.GetCache(CacheName)
         Using cache.UseLock($"lockReserve-{poolId}", 10, 1000)
@@ -782,8 +794,38 @@ Public Class ReservePoolMgr
         Await DB.ExecuteNonQueryAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
     End Function
 
-    'TODO: we need some real code here instead of "-5"
-    Public Shared Function GetReserveProviderNetwork(coin As CryptoCoin, app As CustomerApp) As String
+    Public Shared Function GetReserveProviderNetwork(coin As CryptoCoin, customer As Customer) As String
+        If IsWyreReserveNeeded(customer) Then Return CryptoCoin.NetworkWyre
         Return coin.Network
+    End Function
+
+    Public Shared Function IsWyreReserveNeeded(customer As Customer) As Boolean
+        Return customer?.ReserveID = wyrePoolId
+    End Function
+
+    Public Shared Function IsWyreReserveNeeded(customerApp As CustomerApp) As Boolean
+        Return customerApp.Provider = eNetworkProvider.Wyre
+    End Function
+
+    Public Shared Function GetMasterWyreExchangeAcc() As ExchangeService.ExchangeAccountAuth
+        Dim reader = New AppSettingsReader()
+        Dim apiKey = CStr(reader.GetValue("MasterWyreApiKey", GetType(String)))
+        Dim apiSecret = CStr(reader.GetValue("MasterWyreApiSecret", GetType(String)))
+
+        Dim acc = New ExchangeService.ExchangeAccountAuth With
+        {
+            .Credentials = New ExchangeService.ExchangeApi() With
+            {
+                .ApiKey = apiKey,
+                .ApiSecret = apiSecret
+            },
+            .Exchange = ExchangeService.Exchange.SendWyre,
+            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
+        }
+        Return acc
+    End Function
+
+    Public Shared Function IsWyrePool(poolId As Integer) As Boolean
+        Return poolId = wyrePoolId
     End Function
 End Class

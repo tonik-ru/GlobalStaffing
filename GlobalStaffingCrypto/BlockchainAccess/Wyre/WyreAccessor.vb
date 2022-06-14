@@ -103,11 +103,22 @@ Namespace BlockchainAccess.Wyre
             Throw New NotImplementedException()
         End Function
 
-        Public Async Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet) Implements IBlockchainAccess.CreateWallet
+        Public Async Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet)
             Dim w = Await apiClient.CreateWallet(New WyreApi.Model.CreateWalletRequest With {.Type = "DEFAULT", .Name = name}).ConfigureAwait(False)
             Dim wi = New WalletInfo With {.Id = w.Id, .Srn = w.Srn}
-            Dim address = w.DepositAddresses.First(Function(x) String.Compare(x.Key, coin.CoinCode, True) = 0).Value
-            Dim res = New NewWallet With {.walletData = Models.ObjectMapper.Stringify(wi), .address = address}
+            Dim address = w.DepositAddresses.First(Function(x) String.Compare(x.Key, coin.CoinCode, True) = 0)
+            Dim res = New NewWallet With {.network = address.Key, .walletData = Models.ObjectMapper.Stringify(wi), .address = address.Value}
+            Return res
+        End Function
+
+        Public Async Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet)) Implements IBlockchainAccess.CreateWallets
+            Dim w = Await apiClient.CreateWallet(New WyreApi.Model.CreateWalletRequest With {.Type = "DEFAULT", .Name = name}).ConfigureAwait(False)
+            Dim wi = New WalletInfo With {.Id = w.Id, .Srn = w.Srn}
+
+            Dim res = New List(Of NewWallet)()
+            For Each a In w.DepositAddresses
+                res.Add(New NewWallet With {.network = a.Key, .address = a.Value, .walletData = Models.ObjectMapper.Stringify(wi)})
+            Next
             Return res
         End Function
 
@@ -120,11 +131,11 @@ Namespace BlockchainAccess.Wyre
             {
                 .Network = network,
                 .amount = New BigInteger(tx.SourceAmount * Math.Pow(10, coin.Decimals)),
-                .blockNum = 0,
+                .blockNum = ConvertToUnixTime(tx.CreatedAt),
                 .coinCode = coin.CoinCode,
                 .ContractAddress = coin.ContractAddress,
-                .From = tx.SourceName,
-                .To = tx.DestName,
+                .From = StripAddressPrefix(tx.Source),
+                .To = StripAddressPrefix(tx.Dest),
                 .txID = If(tx.CustomId, tx.Id),
                 .gasUsed = New BigInteger(tx.TotalFees * Math.Pow(10, coin.Decimals)),
                 .GasCoinCode = "USDC"
@@ -171,48 +182,77 @@ Namespace BlockchainAccess.Wyre
             Using Await rateLimiter.UseWaitAsync()
                 Dim allTransfers = New List(Of WyreApi.Model.TransferResponse)()
 
-                For Each address In addressList
-                    Dim w = Await walletService.FindWalletByAddress(address).ConfigureAwait(False)
-                    Dim offset = 0
-                    While True
-                        Dim response = Await apiClient.ListTransfersForWallet(w.WalletData.Id, pageSize, offset)
-                        If response.data.Count = 0 Then Exit While
+                Dim offset = 0
+                While True
+                    Dim response = Await apiClient.ListTransfers(pageSize, offset)
+                    If response.data.Count = 0 Then Exit While
 
-                        Dim validTxs = response.data.Where(Function(x) ConvertToUnixTime(If(x.ClosedAt, x.CreatedAt)) >= startBlock).ToList()
-                        validTxs = validTxs.Where(Function(x) (x.Type = "INCOMING" AndAlso getIncoming) OrElse (x.Type = "OUTGOING" AndAlso getOutgoing)).ToList()
+                    Dim validTxs = response.data.Where(Function(x) ConvertToUnixTime(If(x.ClosedAt, x.CreatedAt)) >= startBlock).ToList()
+                    'validTxs = validTxs.Where(Function(x) (x.Type = "INCOMING" AndAlso getIncoming) OrElse (x.Type = "OUTGOING" AndAlso getOutgoing)).ToList()
+                    'validTxs = validTxs.Where(Function(x) x.Type = "INCOMING" OrElse x.Type ="OUTGOING" OrElse x.Type="TRANSFER")
 
-                        Dim oldestTransfer = response.data.Last()
-                        allTransfers.AddRange(validTxs)
-                        If oldestTransfer.CreatedAt < startDate OrElse ConvertToUnixTime(If(oldestTransfer.ClosedAt, oldestTransfer.CreatedAt)) < startBlock Then
-                            Exit While
-                        End If
+                    Dim oldestTransfer = response.data.Last()
+                    allTransfers.AddRange(validTxs)
+                    If oldestTransfer.CreatedAt < startDate OrElse ConvertToUnixTime(If(oldestTransfer.ClosedAt, oldestTransfer.CreatedAt)) < startBlock Then
+                        Exit While
+                    End If
 
-                        offset = response.position + response.recordsFiltered
-                    End While
-                Next
+                    offset = response.position + response.recordsFiltered
+                    If offset >= response.recordsFiltered Then Exit While
+                End While
 
                 'remove coins that are not in coins list
-                allTransfers.RemoveAll(Function(x) Not coins.Any(Function(y) String.Compare(x.DestCurrency, y.CoinCode, True) = 0))
+                allTransfers.RemoveAll(Function(x) Not coins.Any(Function(y) String.Compare(x.DestCurrency, y.CoinCode, True) = 0) AndAlso
+                                           Not coins.Any(Function(y) String.Compare(x.SourceCurrency, y.CoinCode, True) = 0))
+                allTransfers.RemoveAll(Function(x) x.Status <> "COMPLETED")
                 Dim res = New List(Of TransferEvent)()
 
+                'now we iterate all transfers and ADDRESSES
+                'this is because internal transfers are not "INCOMING" or "OUTGOING", they are "TRANSFER"
+                'so we need to create 1 INCOMING and/or 1 OUTGOING te
                 For Each t In allTransfers
-                    Dim coin = coins.First(Function(x) String.Compare(x.CoinCode, t.DestCurrency, True) = 0)
-                    Dim te = New TransferEvent(coin, If(t.BlockchainTxId, t.Id))
-                    te.Amount = t.DestAmount * CDec(Math.Pow(10, coin.Decimals))
-                    te.To = t.Dest
-                    te.From = t.Source
-                    te.BlockNumber = ConvertToUnixTime(t.CreatedAt)
-                    te.BlockDate = If(t.ClosedAt, t.CreatedAt)
-                    te.Direction = If(t.Type = "INCOMING", eTransferEventDirection.Incoming, eTransferEventDirection.Outgoing)
-                    If te.Direction = eTransferEventDirection.Incoming Then
-                        Dim w2 = Await walletService.FindWalletByAddress(t.Dest)
-                        If w2 IsNot Nothing Then te.To = w2.Address
-                    End If
-                    res.Add(te)
-                Next
+                    'Dim coin = coins.First(Function(x) String.Compare(x.CoinCode, t.DestCurrency, True) = 0)
+                    For Each a In addressList
+                        Dim w = Await walletService.FindWalletByAddress(a).ConfigureAwait(False)
+                        If t.Source <> w.WalletData.Srn AndAlso t.Dest <> w.WalletData.Srn Then Continue For
 
+                        Dim te = New TransferEvent With {.TxID = If(t.BlockchainTxId, t.Id)}
+                        te.To = StripAddressPrefix(t.Dest)
+                        te.From = StripAddressPrefix(t.Source)
+                        te.BlockNumber = ConvertToUnixTime(If(t.ClosedAt, t.CreatedAt))
+                        te.BlockDate = If(t.ClosedAt, t.CreatedAt)
+                        If t.Source = w.WalletData.Srn Then
+                            te.Direction = eTransferEventDirection.Outgoing
+                        Else
+                            te.Direction = eTransferEventDirection.Incoming
+                        End If
+
+                        If te.Direction = eTransferEventDirection.Incoming Then
+                            te.Coin = coins.First(Function(x) String.Compare(x.CoinCode, t.DestCurrency, True) = 0)
+                            te.Amount = t.DestAmount * CDec(Math.Pow(10, te.Coin.Decimals))
+                        Else
+                            te.Coin = coins.First(Function(x) String.Compare(x.CoinCode, t.SourceCurrency, True) = 0)
+                            te.Amount = t.SourceAmount * CDec(Math.Pow(10, te.Coin.Decimals))
+                        End If
+
+                        'te.Direction = If(t.Type = "INCOMING", eTransferEventDirection.Incoming, eTransferEventDirection.Outgoing)
+                        If te.Direction = eTransferEventDirection.Incoming Then
+                            Dim w2 = Await walletService.FindWalletByAddress(t.Dest)
+                            If w2 IsNot Nothing Then te.To = w2.Address
+                        End If
+                        res.Add(te)
+                    Next
+                Next
                 Return res.OrderBy(Function(x) x.BlockNumber).ToList()
             End Using
+        End Function
+
+        Private Function StripAddressPrefix(address As String) As String
+            Dim prefixes = New String() {"ethereum:", "bitcoin:"}
+            For Each p In prefixes
+                If address.StartsWith(p) Then address = address.Substring(p.Length)
+            Next
+            Return address
         End Function
 
         Public Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
@@ -271,17 +311,15 @@ Namespace BlockchainAccess.Wyre
         Private Function GetNetworkFromAddress(address As String) As String
             If address.ToLower().StartsWith("ethereum:") Then
                 Return "ETH"
-            ElseIf address.ToLower().StartsWith("btc:") Then
-                Return "BC"
+            ElseIf address.ToLower().StartsWith("bitcoin:") Then
+                Return "BTC"
             Else
-                Dim p1 = address.IndexOf(":")
-                If p1 > -1 Then
-                    Return address.Substring(0, p1)
-                Else
-                    'Throw New ApplicationException($"Unknown network for address: {address}")
-                    Return Nothing
-                End If
+                Return "WYRE"
             End If
+        End Function
+
+        Public Function GetMasterAcc() As Task(Of WyreApi.Model.AccountInfo)
+            Return apiClient.GetMasterAccount()
         End Function
     End Class
 End Namespace

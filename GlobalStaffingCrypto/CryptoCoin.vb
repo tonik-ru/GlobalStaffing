@@ -144,9 +144,10 @@ Public Class CryptoCoin
 
     Public ReadOnly Property IsNative As Boolean
         Get
-            Return (CoinCode = "ETH" AndAlso isEthBlockchain()) OrElse
+            Return ((CoinCode = "ETH" AndAlso isEthBlockchain()) OrElse
                 (CoinCode = "BTC" AndAlso isBtcBlockchain()) OrElse
-                (CoinCode = "TRX" AndAlso isTronBlockchain())
+                (CoinCode = "TRX" AndAlso isTronBlockchain())) AndAlso
+                (Not isWyreBlockchain())
         End Get
     End Property
 

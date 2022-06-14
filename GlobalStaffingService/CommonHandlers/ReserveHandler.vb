@@ -139,7 +139,7 @@ Public Class ReserveHandler
 
         Dim collectedAmount = 0D
 
-        Dim bbRest = If((Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode))?.BalanceRest, 0)
+        Dim bbRest = (Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode, p.ID)).BalanceRest
 
         For Each w In ruleWallets
             For Each rcr In r.ConsolidationRules
@@ -263,7 +263,7 @@ Public Class ReserveHandler
 
         Dim gasFeePercent = Await GetGasFeePercent(r.Network)
 
-        Dim bbRest = If((Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode))?.BalanceRest, 0)
+        Dim bbRest = (Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode, p.ID)).BalanceRest
         bbRest = Math.Max(0, bbRest)
         If r.Network = CryptoCoin.NetworkTron Then
             bbRest = 0
@@ -315,7 +315,7 @@ Public Class ReserveHandler
         If masterWallet.coinCode = r.CoinCode AndAlso masterWallet.network = r.Network Then Return transferReq
 
 
-        Dim bbRest = If((Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode))?.BalanceRest, 0)
+        Dim bbRest = (Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode, p.ID)).BalanceRest
         Dim rules = r.ConsolidationRules.Where(Function(x) x.ConditionType = eConsolidationConditionType.SendToMain).ToList()
 
         Dim ruleWallets = GetPoolWallets(p, r).Where(Function(x) Not pendingFromWallets.Contains(x.address)) _
@@ -388,9 +388,8 @@ Public Class ReserveHandler
     Private Async Function ProcessTransferRequest(tr As WalletTransferRequest) As Task
         Logger.Info($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}")
 
-        Dim reader = New AppSettingsReader()
         Dim customerId = ReservePoolMgr.GetConsolidationCustomerId()
-        Dim dstProfileId = CInt(reader.GetValue("ConsolidationDestinationProfileID", GetType(Integer)))
+        Dim dstProfileId = ReservePoolMgr.GetConsolidationDestinationProfileID()
         Dim fromAmount = If(tr.SendFullAmount, -100, tr.AmountCoin)
         Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(tr.FromWallet.coinCode, "USD", tr.AmountCoin)
         Dim toAmountCoin = Await CoinRates.ConvertAmountAsync(tr.FromWallet.coinCode, tr.ToWallet.coinCode, tr.AmountCoin)

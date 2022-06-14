@@ -18,6 +18,7 @@ Namespace Biz.Services
             RegisterSingletonService(Of EtherTokenService)()
             RegisterSingletonService(Of Nft.NftTokenService)()
             RegisterSingletonService(Of WyreCustomerWalletService)()
+            RegisterSingletonService(Of CustomerService)()
 
             jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
             jsonCache.SetCustomSerialization(AddressOf JsonCacheSerializer.Serialize, AddressOf JsonCacheSerializer.Deserialize)
@@ -78,6 +79,10 @@ Namespace Biz.Services
 
         Public Shared Function GetWyreCustomerWalletService() As WyreCustomerWalletService
             Return GetService(Of WyreCustomerWalletService)()
+        End Function
+
+        Public Shared Function GetCustomerService() As CustomerService
+            Return GetService(Of CustomerService)()
         End Function
     End Class
 End Namespace

@@ -198,6 +198,7 @@
     <Compile Include="TransactionPath.vb" />
     <Compile Include="WalletBasket.vb" />
     <Compile Include="WalletBlockInfo.vb" />
+    <Compile Include="WyreAppData.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">

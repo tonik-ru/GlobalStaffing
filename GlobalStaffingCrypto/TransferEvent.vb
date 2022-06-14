@@ -65,6 +65,10 @@ Public Class TransferEvent
         Me.TxID = TxID
     End Sub
 
+    Public Sub New()
+
+    End Sub
+
     Public Property Coin As CryptoCoin
     Public Property From As String
     Public Property [To] As String

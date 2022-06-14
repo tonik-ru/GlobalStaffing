@@ -39,6 +39,9 @@
     Public Property secretKey As String 'write only
     Public Property bbSecretKeyID As String 'write only
     Public Property forceOriginalBlockchain As Boolean 'write only
+    Public Property reserveWalletNetwork As String
+    Public Property Provider As eNetworkProvider
+    Public Property ProviderData As String
     Public Property coins As List(Of CryptoCoinView1) 'write only
 
     Public Sub New()
@@ -73,6 +76,8 @@
         investTypeID = Common.ConvertInteger(R("investTypeID"))
 
         bbWallet = Common.ConvertString(R("bbWallet"))
+        Provider = Common.ConvertInteger(R("providerId"))
+        ProviderData = Common.ConvertString(R("providerData"))
 
         Dim displayName As String = name
 

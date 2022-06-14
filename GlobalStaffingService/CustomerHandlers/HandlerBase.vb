@@ -591,15 +591,36 @@ Public MustInherit Class HandlerBase
     Protected Async Function FindFromWalletAsync(t As Transaction) As Task(Of CustomerAccount)
         Dim reservePool = Await ReservePoolMgr.ReservePoolAsync(Customer.ReserveID, t.fromCoinCode, t.Network).ConfigureAwait(False)
         Dim w = reservePool.Wallets.Where(Function(x) x.address.ToLower() = t.fromAddress.ToLower()).FirstOrDefault()
+        If w Is Nothing AndAlso t.fromNetwork = CryptoCoin.NetworkWyre Then
+            Dim acc = Await FindWalletFromWyre(t)
+            If acc IsNot Nothing Then Return acc
+        End If
+
         If w Is Nothing Then Return Nothing
 
         Dim Wfrom = New CustomerAccount With
         {
-            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.network, .useIntermediate = eChoice.No},
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.network, .useIntermediate = eChoice.No, .ProviderData = w.WalletData},
             .CoinCode = t.fromCoinCode,
             .typeID = eAccountType.StorageWallet
         }
         Return Wfrom
+    End Function
+
+    Protected Async Function FindWalletFromWyre(t As Transaction) As Task(Of CustomerAccount)
+        Dim wcws = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
+        Dim w = Await wcws.FindWalletByAddress(t.fromAddress)
+        If w Is Nothing Then Return Nothing
+
+        'set Network='WYRE', because App has network='ETH'
+        Dim wFrom = New CustomerAccount With
+        {
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .Network = CryptoCoin.NetworkWyre, .useIntermediate = eChoice.No, .Provider = eNetworkProvider.Wyre},
+            .CoinCode = t.fromCoinCode,
+            .typeID = eAccountType.StorageWallet,
+            .Provider = eNetworkProvider.Wyre
+        }
+        Return wFrom
     End Function
 
     Protected Function FindWalletFromInvoice(t As Transaction) As CustomerAccount

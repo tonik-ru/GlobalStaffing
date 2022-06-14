@@ -175,13 +175,18 @@ Namespace BlockchainAccess
             Return Task.FromResult(New BigInteger(0))
         End Function
 
-        Public Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet) Implements IBlockchainAccess.CreateWallet
+        Public Function CreateWallet(coin As CryptoCoin, name As String) As Task(Of NewWallet)
             Dim w = New Wallet()
             Return Task.FromResult(New NewWallet With
             {
                 .address = w.Address,
                 .privateKey = w.PrivateKey
             })
+        End Function
+
+        Public Async Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet)) Implements IBlockchainAccess.CreateWallets
+            Dim w = Await CreateWallet(coin, name)
+            Return New List(Of NewWallet) From {w}
         End Function
 
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
