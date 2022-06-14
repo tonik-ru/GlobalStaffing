@@ -3313,6 +3313,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .divCards .gcBox:hover .gcBoxOptions { opacity: 1; }
     .row.switch_tab_box.active { display: flex; }
 
+    /* Bottom Bar */
+   .mBar { display: none; }
 }
 /* ==========================================================================
    END DESKTOPS ONLY
