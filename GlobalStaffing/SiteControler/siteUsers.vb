@@ -1377,7 +1377,7 @@ Public Class siteUsers
     End Function
 
     Private Shared Function GetReserveId(phone As String) As Integer
-        If Not String.IsNullOrEmpty(phone) AndAlso phone.StartsWith("+1") Then
+        If Not String.IsNullOrEmpty(phone) AndAlso phone.ToLower() = "US" Then
             Return ReservePoolMgr.GetWyrePoolId()
         Else
             Return 1

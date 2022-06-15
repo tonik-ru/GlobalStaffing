@@ -678,7 +678,7 @@ Public Class restUsers
             Throw New gsException("User wasn't saved")
         End If
 
-        Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl, PhoneNumber)
+        Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl, PhoneCountry)
 
         Dim Theme = SessionBasket.CurrentTheme(ThemeUrl)
         Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(5) & "," & ID & "," & Username & "," & Password & "," & EmailAddress.Trim))
