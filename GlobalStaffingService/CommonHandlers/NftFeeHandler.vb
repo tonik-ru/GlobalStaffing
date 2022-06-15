@@ -130,7 +130,7 @@ Public Class NftFeeHandler
                         newItem.Qty = 1
                         newItem.Description = ""
                         PrivateInvoice.items.Add(newItem)
-                        PrivateInvoice.Save(CN, 1, serviceTransactionID, customerID)
+                        Await PrivateInvoice.SaveAsync(CN, customerID, 1, serviceTransactionID).ConfigureAwait(False)
                     End If
 
 
@@ -329,7 +329,7 @@ Public Class NftFeeHandler
                                                                         .GroupName = x.groupName
                                                                     }
                                                                    End Function).ToList
-                                PrivateInvoice.Save(CN, 1, 0, customerID)
+                                Await PrivateInvoice.SaveAsync(CN, customerID, 1, 0).ConfigureAwait(False)
 
                                 Dim dt As DataTable
                                 Dim creditRows = rC.GetChildRows("credits")

@@ -110,6 +110,10 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function GetNFTLocationHeatmap(Request As HttpRequestMessage, req As GetNFTLocationHeatmapInput) As HttpResponseMessage
+
+    End Function
+
     Public Shared Function GetNFTClients(Request As HttpRequestMessage) As HttpResponseMessage
         Dim output = SessionBasket.GetNFTClients(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
@@ -1162,5 +1166,6 @@ Public Class restNFT
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
 
 End Class

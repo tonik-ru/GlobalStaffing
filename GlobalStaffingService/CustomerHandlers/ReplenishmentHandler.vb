@@ -376,7 +376,7 @@ Public Class ReplenishmentHandler
                 newItem.Description = ""
                 PrivateInvoice.items.Add(newItem)
 
-                PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
+                Await PrivateInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
 
                 Await Task.Delay(2000).ConfigureAwait(False)
                 exchangeReplenishTime = Now
@@ -542,7 +542,7 @@ Public Class ReplenishmentHandler
                 newItem.Description = ""
                 PrivateInvoice.Items.Add(newItem)
 
-                PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
+                Await PrivateInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
             Next
 
             Return True

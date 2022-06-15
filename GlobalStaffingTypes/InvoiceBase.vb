@@ -78,6 +78,10 @@ Public Class InvoiceBase
     End Function
 
     Public Function Save(CN As SqlConnection, InvoiceType As Integer, TransactionID As Integer, CustomerID As Integer) As Boolean
+        Return SaveAsync(CN, CustomerID, InvoiceType, TransactionID).GetAwaiter.GetResult
+    End Function
+
+    Public Async Function SaveAsync(CN As SqlConnection, CustomerID As Integer, InvoiceType As Integer, TransactionID As Integer) As Threading.Tasks.Task(Of Boolean)
         Dim params As List(Of SqlParameter)
         Dim DT As DataTable
 
@@ -98,44 +102,6 @@ Public Class InvoiceBase
         If items.FirstOrDefault(Function(x) x.GroupName <> "") IsNot Nothing Then
             params.Add(New SqlParameter("@groupNameExists", 1))
         End If
-
-        DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
-        Me.ID = DT.Rows(0).Item("id")
-
-        For Each item As InvoiceItem In Items
-            params = New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", item.ID))
-            params.Add(New SqlParameter("@invoiceID", Me.ID))
-            params.Add(New SqlParameter("@description", item.Item))
-            params.Add(New SqlParameter("@qty", item.Qty))
-            params.Add(New SqlParameter("@note", item.Description))
-            params.Add(New SqlParameter("@amountFiat", item.Price))
-            If item.GroupName <> "" Then params.Add(New SqlParameter("@groupName", item.GroupName))
-
-            DT = DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
-            item.ID = DT.Rows(0).Item("id")
-        Next
-
-        Return True
-    End Function
-
-    Public Async Function SaveAsync(CN As SqlConnection, CustomerID As Integer, InvoiceType As Integer, TransactionID As Integer) As Threading.Tasks.Task(Of Boolean)
-        Dim params As List(Of SqlParameter)
-        Dim DT As DataTable
-
-        params = New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", Me.ID))
-        params.Add(New SqlParameter("@customerID", CustomerID))
-        params.Add(New SqlParameter("@transactionID", TransactionID))
-        params.Add(New SqlParameter("@exchangeFee", Me.ExchangeFee))
-        params.Add(New SqlParameter("@networkFee", Me.NetworkFee))
-        params.Add(New SqlParameter("@discount", Me.Discount))
-        params.Add(New SqlParameter("@shipping", Me.Shipping))
-        params.Add(New SqlParameter("@tax", Me.Tax))
-        params.Add(New SqlParameter("@memo", Me.Memo))
-        params.Add(New SqlParameter("@InvoiceType", InvoiceType))
-        If AddressID > 0 Then params.Add(New SqlParameter("@addressID", AddressID))
-        params.Add(New SqlParameter("@deleteItems", 1))  'clear all items before saving  items again
 
         DT = Await DB.ExecuteDTAsync(CN, "spSaveInvoice", params.ToArray).ConfigureAwait(False)
         Me.ID = DT.Rows(0).Item("id")

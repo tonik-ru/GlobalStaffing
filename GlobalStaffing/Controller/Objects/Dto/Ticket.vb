@@ -24,7 +24,10 @@
     Public Property notes As New List(Of TicketNote)
     Public Property attachments As New List(Of TicketAttachment)
 
+    Public Property assetID As Integer 'write Only for NFT asset
     Public Property status As eStatus
+
+
 
     Public Sub New()
     End Sub

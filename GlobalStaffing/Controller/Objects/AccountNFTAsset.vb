@@ -85,7 +85,7 @@
                 End If
             Else 'full details
                 .history = R.GetChildRows("history").Select(Function(z) New AccountNFTAssetHistory(z)).ToList
-                .tasks = R.GetChildRows("tasks").Select(Function(z) New AccountNFTAssetTask With {.closeDate = Common.ConvertDate(z("closeDate")), .createBy = z("createBy").ToString, .createDate = z("createDate"), .title = z("title").ToString, .url = z("url").ToString}).ToList
+                .tasks = R.GetChildRows("tasks").Select(Function(z) New AccountNFTAssetTask With {.closeDate = Common.ConvertDate(z("closeDate")), .createBy = z("createBy").ToString, .createDate = z("createDate"), .title = z("title").ToString, .url = z("url").ToString, .platform = Val(z("platformID").ToString)}).ToList
             End If
             .lock = New AccountNFTAssetLock With {.status = eStatus.Existing, .VersionStamp = Common.ConvertLong(R("versionStamp"))}
             .status = eStatus.Existing

@@ -359,7 +359,7 @@ Public Class BalanceTrackingHandler
     End Function
 
 
-    Private Function FundDebitCard(W As CustomerAccount, Amount As Decimal) As Boolean
+    Private Async Function FundDebitCard(W As CustomerAccount, Amount As Decimal) As Task(Of Boolean)
         SubTask.Enter("FundDebitCard")
         Try
             Dim defaultProfile As String = "BitPay Debit " & W.name & " (" & W.App.bankID & ")"
@@ -371,8 +371,8 @@ Public Class BalanceTrackingHandler
             Dim app = SessionBasket.Apps(Customer.ID).Select("id=" & Customer.EntryWallet.AppID)(0)
             Dim walletFrom As New Account With {.Type = Customer.EntryWallet.Type, .AppID = app("id"), .Address = app("bankID").ToString, .bbWallet = app("bbWallet").ToString}
             Dim walletTo As New Account With {.Type = W.typeID, .AppID = W.appID}
-            walletFrom.Coins.Add(New AccountCoin With {.CoinCode = Customer.EntryWallet.CoinCode, .Network = app("network").ToString.ToUpper})
-            walletTo.Coins.Add(New AccountCoin With {.CoinCode = W.CoinCode, .Network = "ETH"})
+            walletFrom.Coins.Add(New AccountCoin With {.coinCode = Customer.EntryWallet.CoinCode, .network = app("network").ToString.ToUpper})
+            walletTo.Coins.Add(New AccountCoin With {.coinCode = W.CoinCode, .network = "ETH"})
 
             Dim Profile As DestinationProfile = New DestinationProfile(rows(0))
             'TODO Nick - refactor code to search coins by network
@@ -432,30 +432,30 @@ Public Class BalanceTrackingHandler
             Dim DT As DataTable
             Dim params As List(Of SqlParameter)
 
-            Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
-            Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+            Dim PublicInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
+            Dim PrivateInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
 
 
-            PrivateInvoice.AddressID = Profile.addressID
-            PrivateInvoice.ExchangeFee = 0
-            PrivateInvoice.NetworkFee = 0
+            PrivateInvoice.addressID = Profile.addressID
+            PrivateInvoice.exchangeFee = 0
+            PrivateInvoice.networkFee = 0
             Dim newItem As New InvoiceItem
             newItem.Item = Profile.Name
             newItem.Price = Amount
             newItem.Qty = 1
             newItem.Description = ""
-            PrivateInvoice.Items.Add(newItem)
+            PrivateInvoice.items.Add(newItem)
 
 
-            PublicInvoice.AddressID = Profile.publicAddressID
-            PublicInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
-            PublicInvoice.NetworkFee = 0 'Request.Params("hNetworkFee")
+            PublicInvoice.addressID = Profile.publicAddressID
+            PublicInvoice.exchangeFee = 0 'Request.Params("hExchangeFee")
+            PublicInvoice.networkFee = 0 'Request.Params("hNetworkFee")
             newItem = New InvoiceItem
             newItem.Item = Profile.Name
             newItem.Price = Amount
             newItem.Qty = 1
             newItem.Description = ""
-            PublicInvoice.Items.Add(newItem)
+            PublicInvoice.items.Add(newItem)
 
 
 
@@ -499,8 +499,8 @@ Public Class BalanceTrackingHandler
             '    ReservePoolMgr.ReserveLock(Customer.ID, 0) = Nothing
             'End If
 
-            PrivateInvoice.Save(CN, 1, transactionID, Customer.ID)
-            PublicInvoice.Save(CN, 2, transactionID, Customer.ID)
+            Await PrivateInvoice.SaveAsync(CN, Customer.ID, 1, transactionID).ConfigureAwait(False)
+            Await PublicInvoice.SaveAsync(CN, Customer.ID, 2, transactionID).ConfigureAwait(False)
 
             'Notifications.SendPaymentNotification(Profile.Name, transactionID, FormatCurrency(Amount), ThemeURL)
 

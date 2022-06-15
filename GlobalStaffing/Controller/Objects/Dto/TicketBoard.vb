@@ -17,8 +17,3 @@
 
 End Class
 
-Public Enum eTicketPlatform
-    None = 0
-    SCE = 1
-    Zammad = 2
-End Enum

@@ -5,4 +5,5 @@
     Public Property closeDate As DateTime
     Public Property title As String
     Public Property url As String
+    Public Property platform As eTicketPlatform
 End Class

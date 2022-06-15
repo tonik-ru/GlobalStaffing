@@ -171,6 +171,7 @@ Public Class restTickets
         End If
 
         Dim ticketId As Integer = 0
+        Dim projectID As String = ""
 
         If ticket.platform = eTicketPlatform.SCE Then
             Dim sceList As sceAccount()
@@ -257,6 +258,7 @@ Public Class restTickets
                 Dim r2 = sceClient.UploadString(sceUrl & "AddTicket", Newtonsoft.Json.JsonConvert.SerializeObject(r))
                 sceT = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceTicket))
                 ticketId = sceT.ID
+                projectID = sceT.ProjectID
             Catch ex As WebException
                 Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
                 Throw New Exception(errText)
@@ -291,6 +293,24 @@ Public Class restTickets
             Dim ticketClient = zammadAccess.CreateTicketClient()
             Dim createdTicket = ticketClient.CreateTicket(T, ticketArticle)
             ticketId = createdTicket.Id
+            projectID = createdTicket.Number
+        End If
+
+        If ticket.assetID > 0 Then
+            Dim params As List(Of SqlParameter)
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@assetID", ticket.assetID))
+            params.Add(New SqlParameter("@departmentID", ""))
+            params.Add(New SqlParameter("@projectID", projectID))
+            params.Add(New SqlParameter("@taskID", ticketId))
+            params.Add(New SqlParameter("@createBy", ActiveUser.ID))
+            params.Add(New SqlParameter("@url", ""))
+            params.Add(New SqlParameter("@title", Left(ticket.summary, 200)))
+            params.Add(New SqlParameter("@platformID", ticket.platform))
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetTask", params.ToArray)
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -347,6 +367,7 @@ Public Class restTickets
             params.Add(New SqlParameter("@createBy", ActiveUser.ID))
             params.Add(New SqlParameter("@url", task.Data.permalink_url))
             params.Add(New SqlParameter("@title", req.title))
+            params.Add(New SqlParameter("@platformID", eTicketPlatform.Asana))
             Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetTask", params.ToArray)
 
             output.tasks.Add(New SaveAsanaTaskResult.task With {.id = task.Data.gid, .url = task.Data.permalink_url})
@@ -357,6 +378,7 @@ Public Class restTickets
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
 
 
 

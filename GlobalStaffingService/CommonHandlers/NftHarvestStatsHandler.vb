@@ -114,6 +114,9 @@ Public Class NftHarvestStatsHandler
                             If DTStat.Rows.Count > 0 Then
                                 For Each rr As DataRow In DTStat.Rows
                                     Dim status = rr("activeStatus").ToString & "~" & rr("location").ToString
+                                    If alerts.ContainsKey(status) = False Then
+                                        alerts.Add(status, New List(Of List(Of String)))
+                                    End If
                                     If alerts(status) Is Nothing OrElse alerts(status).Count = 0 Then
                                         alerts(status).Add(New List(Of String))
                                     ElseIf alerts(status)(alerts(status).Count - 1).Count > 100 Then '100 workers per message batch

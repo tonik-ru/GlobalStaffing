@@ -859,10 +859,10 @@ Public Class ReserveHandler
         newItem.Description = ""
         SalesInvoice.items.Add(newItem)
 
-        PrivateInvoice.Save(CN, 1, tID, _MasterCustomer.ID)
+        Await PrivateInvoice.SaveAsync(CN, _MasterCustomer.ID, 1, tID).ConfigureAwait(False)
         If _MasterCustomer.HasPublicInvoice Then
-            PublicInvoice.Save(CN, 2, tID, _MasterCustomer.ID)
-            SalesInvoice.Save(CN, 3, tID, _MasterCustomer.ID)
+            Await PublicInvoice.SaveAsync(CN, _MasterCustomer.ID, 2, tID).ConfigureAwait(False)
+            Await SalesInvoice.SaveAsync(CN, _MasterCustomer.ID, 3, tID).ConfigureAwait(False)
         End If
 
         Return True
