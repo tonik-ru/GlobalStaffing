@@ -428,9 +428,35 @@
 			}
 		}
 	};
+
+	let touchstartX = 0,
+		touchendX = 0,
+		touchDirection = '';
+
+	const checkDirection = () => {
+		if (touchendX < touchstartX) touchDirection = 'left';
+		if (touchendX > touchstartX) touchDirection = 'right';
+	};
+
+	const handleTouch = (e) => {
+		let touchScroll = {
+			right: (a, b) => a - b,
+			left: (a, b) => a + b,
+		};
+
+		if (touchendX && e.changedTouches[0].screenX < touchendX) touchDirection = 'left';
+		if (touchendX && e.changedTouches[0].screenX > touchendX) touchDirection = 'right';
+		setTimeout(() => {
+			touchendX = e.changedTouches[0].screenX;
+		}, 10);
+
+		ref.scrollLeft = touchDirection && touchScroll[touchDirection](ref.scrollLeft, 5);
+
+		// checkDirection();
+	};
 </script>
 
-<svelte:window on:resize={resetWindow} on:scroll={checkScroll} />
+<svelte:window on:resize={resetWindow} on:scroll={checkScroll} on:touchend={() => (touchendX = 0)} on:touchmove={handleTouch} on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
 
 <div
 	{id}
@@ -512,7 +538,7 @@
 	</div>
 </div>
 
-{#if allowHorizontalScroll}
+{#if allowHorizontalScroll && !$device.mobile}
 	<div
 		class="scrollable-content {floatScroll ? 'float-scroll' : ''}"
 		transition:scale={{ duration: 400 }}
