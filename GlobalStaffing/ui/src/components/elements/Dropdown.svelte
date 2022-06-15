@@ -620,7 +620,7 @@
 	var scrollBar = undefined;
 	const createScrollBar = (node) => {
 		if (items.length > 5 || (sharedItems != undefined && sharedItems.length > 5)) {
-			if ($device.desktop) {
+			if ($device.desktop || $device.tablet) {
 				import('smooth-scrollbar').then((module) => {
 					module.default.attachStyle();
 					scrollBar = new module.default(node, { alwaysShowTracks: true });
