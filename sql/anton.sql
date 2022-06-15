@@ -1,5 +1,9 @@
-SET QUOTED_IDENTIFIER ON
+USE [globalStaffingOrig]
+GO
+/****** Object:  StoredProcedure [dbo].[spSaveCustomer]    Script Date: 6/15/2022 12:04:59 PM ******/
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 ALTER proc [dbo].[spSaveCustomer]
 @id int,
@@ -192,6 +196,24 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETH','BB Etherium','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBBTC','BB Bitcoin','BB'
 
+	
+	INSERT INTO dbo.customerCoinCode
+	(
+		customerID,
+		coinCode,
+		coinName,
+		network
+	)
+	SELECT @id
+		,cc.coinCode
+		,cc.coinName
+		,'WYRE'
+	FROM dbo.customerCoinCode cc
+	WHERE cc.customerID=@id AND cc.network IN ('ETH', 'BTC')
+	AND NOT EXISTS (SELECT * FROM dbo.customerCoinCode cc2 WHERE cc2.customerID=cc.customerID AND cc2.coinCode=cc.coinCode AND cc2.network='WYRE')
+	AND @entryWalletProviderId = 1
+
+
 	insert into customerProxyZone  (customerID,proxyZoneID)
 	select @id,id from proxyZone where name = 'Default'
 
@@ -365,5 +387,3 @@ end
 
 select 'id' = id, convert(bigint,versionStamp) 'timeStamp'
 from [customer] where id = @id 
-GO
-
