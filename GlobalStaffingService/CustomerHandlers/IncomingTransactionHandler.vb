@@ -501,7 +501,7 @@ Public Class IncomingTransactionHandler
                         End If
                     End If
 
-                    Await CreateWyreConsolidation(T, newID)
+                    If coin.isWyreBlockchain() Then Await CreateWyreConsolidation(T, newID)
 
                 Next
                 If trans.Count > 0 Then
