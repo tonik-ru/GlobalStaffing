@@ -400,23 +400,19 @@
 	const wheelScroll = (e) => {
 		if (!e.shiftKey) return;
 		shiftPressed = true;
-		const race = Math.abs(e.deltaY) * 4;
-		let scrollbar = document.querySelector('#scrollcontainer'),
+		const race = Math.abs(e.deltaY) * 4,
+			scrollbar = document.querySelector('#scrollcontainer'),
 			gridHeader = document.querySelector('#gridHeader.hdr_stick');
-		if (e.deltaY > 0) {
-			ref.scrollLeft += race;
-			scrollbar.scrollLeft += race;
-			if (gridHeader) {
-				gridHeader.scrollLeft += race;
-			}
-		} else {
-			ref.scrollLeft -= race;
-			scrollbar.scrollLeft -= race;
-			if (gridHeader) {
-				gridHeader.scrollLeft -= race;
-			}
+		let direction = e.deltaY > 0 ? 'right' : 'left',
+			scrollDirection = {
+				right: (a, b) => (a += b),
+				left: (a, b) => (a -= b),
+			};
+		ref.scrollLeft = scrollDirection[direction](ref.scrollLeft, race);
+		scrollbar.scrollLeft = scrollDirection[direction](scrollbar.scrollLeft, race);
+		if (gridHeader) {
+			gridHeader.scrollLeft = scrollDirection[direction](gridHeader.scrollLeft, race);
 		}
-
 		e.preventDefault();
 	};
 
@@ -430,8 +426,6 @@
 			if (gridHeader) {
 				gridHeader.scrollLeft = bottomScrollBar;
 			}
-			// its not getting the full width of gridRows on onMount
-			scrollDivWidth = gridRows && gridRows.offsetWidth;
 		}
 	};
 </script>
