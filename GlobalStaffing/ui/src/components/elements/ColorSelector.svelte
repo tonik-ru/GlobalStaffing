@@ -20,6 +20,17 @@
 	let bgColors = colors.map((i) => i.bg);
 
 	const selectColor = (index) => {
+		if (!colors[index]) {
+			open = false;
+			return;
+		} else if (index === '0') {
+			selectedColor = '';
+			selectedTextColor = '';
+			open = false;
+
+			dispatch('select');
+			return;
+		}
 		selectedColor = colors[index].bg;
 		selectedTextColor = colors[index].text;
 		open = false;
@@ -37,6 +48,8 @@
 		<div on:click={() => selectColor('')} class="color m-1 br-100 d-flex align-items-center justify-content-center" style="border:1px solid #a1a1a1; width:{size}px; height:{size}px;">
 			<SvgIcon icon="close" size={size - 10} fill="#fff" />
 		</div>
+
+		<div on:click={() => selectColor('0')} class="color m-1 br-100 d-flex align-items-center justify-content-center" style="border:1px solid #a1a1a1; width:{size}px; height:{size}px;" />
 
 		{#each bgColors as color, index}
 			<div on:click={() => selectColor(index)} class="color m-1 br-100" style="background-color:{color}; width:{size}px; height:{size}px;" />
