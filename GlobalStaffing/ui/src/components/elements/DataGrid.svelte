@@ -332,7 +332,7 @@
 				// let bbHeader = document.getElementById('bbHeader');
 				let bbHeader = document.querySelector('header'); // so it will use height without notice of the header
 
-				if (bbHeader) pageHeaderH = bbHeader.offsetHeight;
+				if (bbHeader) pageHeaderH = $device.mobile ? 2 : bbHeader.offsetHeight;
 				if (gridRows) {
 					scrollDivWidth = gridRows.offsetWidth;
 				}

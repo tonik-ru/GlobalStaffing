@@ -188,17 +188,16 @@
 									let DD = ('0' + _today.getDate()).slice(-2);
 									let YYYY = _today.getFullYear();
 									value = `${MM}/${DD}/${YYYY}`;
-									// having issue
+									picker.setDate(value);
 									picker.hide();
 								});
 
 								btnClear.innerText = 'Clear';
 								btnClear.type = 'button';
-								btnClear.className = 'button-reset';
+								btnClear.className = 'reset-button';
 								btnClear.addEventListener('click', (evt) => {
 									evt.preventDefault();
-									value = '';
-									// picker.hide();
+									picker.clearSelection();
 								});
 
 								btnClose.innerText = 'Close';
