@@ -20,18 +20,18 @@ Namespace Biz.Services
             Dim w = cache.Get(Of CustomerCryptoWalletInfo)(key)
             If w IsNot Nothing Then Return w
 
-            Using Await cache.UseLockAsync("lock-load_wallets", 50, 100)
+            Using Await cache.UseLockAsync("lock-load_wallets", 50, 100).ConfigureAwait(False)
                 w = cache.Get(Of CustomerCryptoWalletInfo)(key)
                 If w IsNot Nothing Then Return w
 
-                Await PopulateCache()
+                Await PopulateCache().ConfigureAwait(False)
                 w = cache.Get(Of CustomerCryptoWalletInfo)(key)
             End Using
             Return w
         End Function
 
         Private Async Function PopulateCache() As Task
-            Dim wallets = Await LoadItems()
+            Dim wallets = Await LoadItems().ConfigureAwait(False)
             Dim policy = New Soss.Client.CreatePolicy(TimeSpan.FromMinutes(1440), True)
 
             Dim d = wallets.GroupBy(Function(w) w.Address, StringComparer.OrdinalIgnoreCase) _

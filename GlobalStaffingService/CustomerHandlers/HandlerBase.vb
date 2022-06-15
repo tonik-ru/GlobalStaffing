@@ -592,8 +592,8 @@ Public MustInherit Class HandlerBase
         Dim reservePool = Await ReservePoolMgr.ReservePoolAsync(Customer.ReserveID, t.fromCoinCode, t.Network).ConfigureAwait(False)
         Dim w = reservePool.Wallets.Where(Function(x) x.address.ToLower() = t.fromAddress.ToLower()).FirstOrDefault()
         If w Is Nothing AndAlso t.fromNetwork = CryptoCoin.NetworkWyre Then
-            Dim acc = Await FindWalletFromWyre(t)
-            If acc IsNot Nothing Then Return acc
+            Dim acc = Await FindWalletFromWyre(t).ConfigureAwait(False)
+            Return acc
         End If
 
         If w Is Nothing Then Return Nothing

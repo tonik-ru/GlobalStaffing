@@ -23,7 +23,7 @@ Public Class NewCustomer
                 Dim serviceWallet As String = If(txtServiceWallet.Text.Trim = "", "0xDdE504d0d6111c445199aA25e044691cfB6a720e", txtServiceWallet.Text.Trim)
 
 
-                Dim output = siteUsers.CreateNewCustomer(serviceWallet, txtExchangeAPIKey.Text, txtExchangeSecret.Text, SessionBasket.CurrentVisitor.User.ID, txtName.Text, Val(txtServiceFee.Text), Val(txtTaxFee.Text), Val(txtExchangeFee.Text), txtGroup.Text.Trim, "")
+                Dim output = siteUsers.CreateNewCustomer(serviceWallet, txtExchangeAPIKey.Text, txtExchangeSecret.Text, SessionBasket.CurrentVisitor.User.ID, txtName.Text, Val(txtServiceFee.Text), Val(txtTaxFee.Text), Val(txtExchangeFee.Text), txtGroup.Text.Trim, "", "")
 
 
                 Master.ShowInfo("Customer was created successfully" &

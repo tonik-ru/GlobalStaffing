@@ -146,6 +146,22 @@ Public Class restNFT
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+    Private Shared Async Function ValidateNftOwners(req As MintNFTInput, coin As CryptoCoin) As Threading.Tasks.Task
+        Dim someOwner = req.owners.First()
+        Dim reserveProvider As String = Nothing
+        Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
+        For Each o In req.owners
+            Dim c = Await cs.GetCustomer(o.customerID)
+            Dim curReserveProvider = ReservePoolMgr.GetReserveProviderNetwork(coin, c)
+            If reserveProvider Is Nothing Then reserveProvider = curReserveProvider
+
+            If reserveProvider <> curReserveProvider Then
+                Throw New ApplicationException($"Different reserve providers for owners")
+            End If
+        Next
+    End Function
+
     Public Shared Function MintNFT(req As MintNFTInput) As MintNFTResult
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -262,7 +278,15 @@ Public Class restNFT
 
                 Dim depositWallet As WalletBasket
                 Dim coin = New CryptoCoin() With {.CoinCode = coinCode, .Network = network}
-                depositWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+                'we take some owner. and create deposit address
+                'if we have owners in different reserves, this will be solved on distribution stage
+                'its not implemented yet, so for now just throw
+                ValidateNftOwners(req, coin).GetAwaiter().GetResult()
+                Dim someOwner = req.owners.First()
+                Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
+                Dim cust = cs.GetCustomer(someOwner.customerID).GetAwaiter().GetResult()
+
+                depositWallet = WalletPoolMgr.GetWalletsV2Async(coin, cust).GetAwaiter().GetResult().First()
                 output.depositAddress = depositWallet.Address
 
                 coin = New CryptoCoin() With {.CoinCode = "ETH", .Network = "ETH"}
@@ -284,6 +308,10 @@ Public Class restNFT
                 params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
                 params.Add(New SqlParameter("@bbwallet", bbWallet.Address))
                 params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
+                If Not String.IsNullOrEmpty(depositWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", depositWallet.Network))
+                params.Add(New SqlParameter("@providerData", depositWallet.Wallet.walletData))
+                params.Add(New SqlParameter("@providerId", depositWallet.Provider))
+
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                 Dim appID As Integer = DT.Rows(0).Item("id")
 

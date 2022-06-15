@@ -828,4 +828,8 @@ Public Class ReservePoolMgr
     Public Shared Function IsWyrePool(poolId As Integer) As Boolean
         Return poolId = wyrePoolId
     End Function
+
+    Public Shared Function GetWyrePoolId() As Integer
+        Return wyrePoolId
+    End Function
 End Class

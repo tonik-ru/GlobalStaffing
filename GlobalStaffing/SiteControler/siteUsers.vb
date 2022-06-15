@@ -1371,7 +1371,20 @@ Public Class siteUsers
 
     End Function
 
-    Public Shared Function CreateNewCustomer(ServiceWallet As String, exchangeApiKey As String, exchangeSecretKey As String, UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String, ThemeUrl As String) As NewCustomerInfo
+    Private Shared Function GetFakeCustomer(reserveId As Integer) As Customer
+        Dim c = New Customer With {.ReserveID = reserveId}
+        Return c
+    End Function
+
+    Private Shared Function GetReserveId(phone As String) As Integer
+        If Not String.IsNullOrEmpty(phone) AndAlso phone.StartsWith("+1") Then
+            Return ReservePoolMgr.GetWyrePoolId()
+        Else
+            Return 1
+        End If
+    End Function
+
+    Public Shared Function CreateNewCustomer(ServiceWallet As String, exchangeApiKey As String, exchangeSecretKey As String, UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String, ThemeUrl As String, phone As String) As NewCustomerInfo
         'WASNT MOVED TO REST YET
 
         Dim vault As New DataManager(Nothing) With {
@@ -1384,12 +1397,14 @@ Public Class siteUsers
         Dim privateAddressID As Integer
         Dim publicAddressID As Integer
         Dim appID As Integer
+        Dim reserveId = GetReserveId(phone)
+        Dim tmpCustomer = GetFakeCustomer(reserveId)
 
         Dim output As New NewCustomerInfo
         Dim coin = New CryptoCoin() With {.CoinCode = "USDC", .Network = "ETH"}
-        output.entryWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
-        output.refundWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
-        output.investWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+        output.entryWallet = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
+        output.refundWallet = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
+        output.investWallet = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
 
         Dim feeServiceWallet As String = "0xe0a4c097a3c82bab66e90aad29559245f84fd36e"
 
@@ -1454,6 +1469,13 @@ Public Class siteUsers
         params.Add(New SqlParameter("@feeWithdrawSWothMax", 0))
         params.Add(New SqlParameter("@feeWithdrawSWothMin", 2))
         If Tag.Trim <> "" Then params.Add(New SqlParameter("@tag", Tag))
+
+        params.Add(New SqlParameter("@entryWalletProviderData", output.entryWallet.Wallet.walletData))
+        params.Add(New SqlParameter("@entryWalletProviderId", output.entryWallet.Provider))
+        params.Add(New SqlParameter("@refundWalletReserveWalletNetwork", output.refundWallet.Network)) 'may be "WYRE" or target net
+        params.Add(New SqlParameter("@refundWalletProviderData", output.refundWallet.Wallet.walletData))
+        'params.Add(New SqlParameter("@refundWalletProvider", output.refundWallet.Provider))
+        params.Add(New SqlParameter("@reserveId", reserveId))
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         output.CustomerID = DT.Rows(0).Item("id")
@@ -1547,6 +1569,10 @@ Public Class siteUsers
         params.Add(New SqlParameter("@investAccessKey", "AK-RZVAU8H9-JPHT3ZAB-TGWTLQLC-YBGUL6BT")) 'cochain
         params.Add(New SqlParameter("@investSecretKeyID", "rcB6Tvv8HJ3w0wOsKOVeo1llqgFLVpXnf9gCSnRcCSzDLmwZ3e0EX/9ypPgDD4R+NOyEdH/AFd3HG2CMEyxNqgaD03c5o8wrXyDfJiqege4hKPFsE5mRG7WxzeATqbWaOyNS/EIEQWfo3zPj3Z5ExQ==")) 'SK-WUYQ24ZT-6GHBAGQM-ZPFWCFDN-263F2CF8
         params.Add(New SqlParameter("@network", "ETH"))
+        If Not String.IsNullOrEmpty(output.investWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", output.investWallet.Network))
+        params.Add(New SqlParameter("@providerData", output.investWallet.Wallet.walletData))
+        params.Add(New SqlParameter("@providerId", output.investWallet.Provider))
+
         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
         appID = DT.Rows(0).Item("id")
         SessionBasket.Apps(output.CustomerID) = Nothing
