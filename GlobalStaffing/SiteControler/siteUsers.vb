@@ -1405,6 +1405,11 @@ Public Class siteUsers
         output.entryWallet = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
         output.refundWallet = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
         output.investWallet = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
+        Dim bbWallet = output.entryWallet
+
+        If output.entryWallet.Provider <> eNetworkProvider.Blockchain Then
+            bbWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter().GetResult()
+        End If
 
         Dim feeServiceWallet As String = "0xe0a4c097a3c82bab66e90aad29559245f84fd36e"
 
@@ -1476,6 +1481,9 @@ Public Class siteUsers
         params.Add(New SqlParameter("@refundWalletProviderData", output.refundWallet.Wallet.walletData))
         'params.Add(New SqlParameter("@refundWalletProvider", output.refundWallet.Provider))
         params.Add(New SqlParameter("@reserveId", reserveId))
+        params.Add(New SqlParameter("@bbWallet", bbWallet.Address))
+        params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
+
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         output.CustomerID = DT.Rows(0).Item("id")
