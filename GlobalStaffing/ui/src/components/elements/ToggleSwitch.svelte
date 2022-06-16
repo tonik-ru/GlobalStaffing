@@ -80,7 +80,7 @@
 		height: 90%;
 		left: 1px;
 		top: 1px;
-		background: #fff;
+		background: var(--bg-white);
 		border-radius: 50%;
 		transition: all 0.18s ease-in-out;
 		width: 50%;

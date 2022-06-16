@@ -23,6 +23,7 @@
 		noApiSorting: boolean = false,
 		sortableColumnsIndex = undefined,
 		allowHorizontalScroll = false,
+		stickyHead = false,
 		// dynamic tables
 		dynamicData = [],
 		headerConstructor = '',
@@ -380,13 +381,14 @@
 			cloneHdr = hdr.cloneNode(true);
 			cloneHdr.className += ' hdr_stick overflow-x-h';
 			document.body.appendChild(cloneHdr);
+			cloneHdr.className += ' d-flex align-items-center';
 			let o_gc: any = hdr.querySelectorAll('.g-c'),
 				clone_gc: any = cloneHdr.querySelectorAll('.g-c');
 			for (let i in o_gc) {
 				if (clone_gc[i] && typeof clone_gc[i] == 'object' && o_gc[i]) {
 					clone_gc[i].style.width = o_gc[i].offsetWidth + 'px';
 					clone_gc[i].style.minWidth = o_gc[i].offsetWidth + 'px';
-					clone_gc[i].className += ' pt10';
+					// clone_gc[i].className += ' pt10';
 				}
 			}
 		} else if (!stick && stuckHdr && cloneHdr) {
@@ -456,7 +458,12 @@
 	};
 </script>
 
-<svelte:window on:resize={resetWindow} on:scroll={checkScroll} on:touchend={() => (touchendX = 0)} on:touchmove={handleTouch} on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
+<svelte:window
+	on:resize={resetWindow}
+	on:scroll={stickyHead ? checkScroll : undefined}
+	on:touchend={() => (touchendX = 0)}
+	on:touchmove={handleTouch}
+	on:touchstart={(e) => (touchstartX = e.changedTouches[0].screenX)} />
 
 <div
 	{id}
@@ -575,7 +582,7 @@
 		background-color: var(--color-primary);
 	}
 	.scrollable-content::-webkit-scrollbar-track {
-		background-color: #fff;
+		background-color: var(--bg-white);
 		border-radius: 8px;
 	}
 

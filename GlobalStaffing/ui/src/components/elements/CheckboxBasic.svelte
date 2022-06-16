@@ -67,7 +67,7 @@
 		position: absolute;
 		top: 0;
 		left: 0;
-		background-color: white;
+		background-color: var(--bg-white);
 		border: 1px solid var(--border-color);
 		border-radius: var(--border-radius);
 	}

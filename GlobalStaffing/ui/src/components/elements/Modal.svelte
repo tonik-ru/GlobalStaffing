@@ -431,7 +431,7 @@
 	}
 	.OBoxWrapper:not(.full) .OBFoot {
 		padding: 25px;
-		background-color: #f8f9fb;
+		background-color: var(--bg-whitesmoke);
 	}
 	.widget .OBFoot {
 		background-color: none;

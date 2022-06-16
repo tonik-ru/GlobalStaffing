@@ -14,6 +14,8 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
     --bba-primary-hover-text: white;
 }
 
+
+
 /* basic elements */
 a, span.link {text-decoration: none; color: var(--link-color);}
 span.link {cursor: pointer;}
@@ -547,7 +549,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .b-light { border-color: #e4e4e4;}
 .b-whitesmoke { border-color: #F2F2F2; }
 .b-black { border-color: #000; }
-.b-white { border-color: #fff; }
+.b-white { border-color: var(--bg-white); }
 .b-primary { border-color: var(--bg-primary) !important; }
 
 .bt-lightgrey { border-top: 1px solid var(--border-color-light); }
@@ -617,7 +619,7 @@ body .bg-blur,body .bg-blur-light { background: rgba(250, 250, 250, 0.95) !impor
 .gs_cm_item.focus { outline: 2px solid #91b99a; background: #eff5ef; }
 
 .nofocus:focus {border-color: transparent !important; box-shadow: none !important; outline: none !important;}
-.form-control {background-color: var(--bg-white);}
+.form-control, .form-control:focus {background-color: var(--input-bg);}
 .form-control.nofocus:focus {
     border-color: var(--border-color) !important;
     box-shadow: none !important;
@@ -734,7 +736,7 @@ html.no-touch .btn.white.wire:hover { background: var(--bg-white); border-color:
 
 .btn-primary { color: var(--bg-primary-text); background-color: var(--bg-primary); border-color: var(--bg-primary); }
 /* .btn-primary:not(:disabled):not(.disabled):active, .btn-primary:not(:disabled):not(.disabled).active, .show > .btn-primary.dropdown-toggle { color: var(--bg-primary-text); background-color: var(--bg-primary); border-color: var(--bg-primary); } */
-.btn-primary:hover, .btn-primary.active { color: #fff; background-color: var(--bg-primary-hover); border-color: var(--bg-primary-hover); }
+.btn-primary:hover, .btn-primary.active { color: var(--bg-primary-hover-text); background-color: var(--bg-primary-hover); border-color: var(--bg-primary-hover); }
 /* .btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(38, 143, 255, 0.5); } */
 
 .muted { color: var(--text-muted); }
@@ -832,6 +834,7 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
   outline-width: 2px; outline-color: var(--color-danger); outline-offset: -2px; outline-style: solid; border-radius: var(--border-radius);
 }
 .form-control.xxl.error {outline: none !important; border-bottom-color: var(--color-danger) !important;}
+.dropzone {background-color: var(--bg-whitesmoke) !important;}
 .dropzone.error {outline-width: 2px !important; outline-color: var(--color-danger) !important; outline-offset: -2px !important; outline-style: solid !important; border-radius: var(--border-radius) !important;}
 .form-control.small-text, .form-select.small-text { font-size:13px;}
 
@@ -955,13 +958,13 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 }
 div:not([id^=bbaSvelte]) .gsContextMenu:not(.active):before {background: url("/ui/public/content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px;}
 .mBarContextMenuBtn .gsContextMenu:before { content: none;  }
-.mBarContextMenuBtn .gsContextMenu {background-color: #FFF; box-shadow: 0 0 10px rgba(18, 61, 136, 0.09) }
+.mBarContextMenuBtn .gsContextMenu {background-color: var(--bg-white); box-shadow: 0 0 10px rgba(18, 61, 136, 0.09) }
 .gsContextMenu[data-customicon]:before {background:none;}
 .gsContextMenu[data-customicon] > svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: calc(50% - 10px); }
 .gsContextMenu[data-customicon]:after {display:none !important;}
 .gsContextMenu:after { content: ""; width: 40px; height: 40px;  background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
 .gsContextMenu.active {background-color:var(--menu-button-bg-hover); z-index:11;}
-.gs_cmw, .gs_sub_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:100%; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
+.gs_cmw, .gs_sub_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:100%; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:var(--bg-white); overflow:visible !important; }
 .gs_cmw[data-scrollbar] { position:absolute; display:none;}
 .gs_cmw.wScroll { padding: 0; }
 .gs_cmw.wScroll .scroll-content { padding:15px 0; background-color: #fbfbfb;}
@@ -988,7 +991,7 @@ div:not([id^=bbaSvelte]) .gsContextMenu:not(.active):before {background: url("/u
 .gsContextMenu .gs_cmw > hr { margin: 6px 0; }
 /* context custom dropdown mode */
 .gsContextMenu[data-dropdown] { width: 100%; position: relative; height: auto; }
-.gsContextMenu[data-dropdown] > span { display: block; padding: 10px 30px 10px 15px; border: 1px solid #DCE1E8; width: 100%; background: var(--bg-white); border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; user-select: none; }
+.gsContextMenu[data-dropdown] > span { display: block; padding: 10px 30px 10px 15px; border: 1px solid var(--border-color); width: 100%; background: var(--bg-white); border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; user-select: none; }
 .gsContextMenu[data-dropdown].xl > span {height:50px;}
 .ghost .gsContextMenu[data-dropdown] > span {border-color:transparent;}
 html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }

@@ -11,7 +11,7 @@
 	onDestroy(async () => {});
 </script>
 
-{#if $PaymentsInterface.objects.transactionSettings}
+{#if $PaymentsInterface.objects.transactionSettings && $PaymentsInterface.objects.transactionSettings.transferEstimate}
 	<div class="wiz_transfer_estimate_ft p0 mx-auto">
 		<div class="d-flex flex-column gap-2 p-4">
 			<span class="lh-1 fs90 t-6">Sending</span>

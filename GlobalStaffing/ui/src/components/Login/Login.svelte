@@ -574,7 +574,7 @@
 		margin: 0;
 	}
 	.companyList ul li > div {
-		background: #ffffff94;
+		background: var(--bg-white);
 		border-radius: 5px;
 		box-shadow: 0 5px 13px -10px rgb(23 50 109 / 19%);
 		cursor: pointer;
@@ -583,9 +583,10 @@
 		padding: 6px 12px;
 		text-align: center;
 		width: 100%;
+		opacity: 0.8;
 	}
 	.companyList ul li > div:hover {
-		background: #fff;
+		background: var(--bg-white);
 	}
 	.company_btn_i {
 		height: 34px;

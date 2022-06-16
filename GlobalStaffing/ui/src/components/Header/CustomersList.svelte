@@ -101,8 +101,9 @@
 
 	const toggleDarkMode = () => {
 		let html = document.getElementsByTagName('html')[0];
+		darkActive = storage.getCookie('dark') === 'true' ? true : false;
 		darkActive = !darkActive;
-		storage.set('dark', darkActive);
+		storage.setCookie('dark', darkActive);
 		if (html) {
 			html.setAttribute('data-theme', darkActive ? 'dark' : 'light');
 		}

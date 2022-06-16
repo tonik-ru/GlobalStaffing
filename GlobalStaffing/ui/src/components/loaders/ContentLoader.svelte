@@ -4,14 +4,14 @@
 	}
 
 	export let preserveAspectRatio = 'xMidYMid meet',
-		secondaryColor = '#ecebeb',
-		primaryColor = '#f9f9f9',
+		secondaryColor = 'var(--loader-primary)',
+		primaryColor = 'var(--loader-secondary)',
 		secondaryOpacity = 1,
 		primaryOpacity = 1,
 		animate = true,
 		baseUrl = '',
-		height = "150",
-		width = "100%",
+		height = '150',
+		width = '100%',
 		speed = 2,
 		uniqueKey;
 
@@ -19,53 +19,31 @@
 	$: idGradient = uniqueKey ? `${uniqueKey}-idGradient` : uid();
 </script>
 
-
 <svg {width} {height} version="1.1" ria-labelledby="loading-aria" {preserveAspectRatio}>
 	<title id="loading-aria">Loading...</title>
-	<rect
-		style="fill: url({baseUrl}#{idGradient})"
-		clip-path="url({baseUrl}#{idClip})"
-		{width} {height}
-		x="0" y="0"
-	/>
+	<rect style="fill: url({baseUrl}#{idGradient})" clip-path="url({baseUrl}#{idClip})" {width} {height} x="0" y="0" />
 	<defs>
 		<clipPath id={idClip}>
 			<slot>
-				<rect {width} {height} x="0" y="0" rx="5" ry="5"/>
+				<rect {width} {height} x="0" y="0" rx="5" ry="5" />
 			</slot>
 		</clipPath>
 		<linearGradient id={idGradient}>
 			<stop stop-color={primaryColor} stop-opacity={primaryOpacity} offset="0%">
 				{#if animate}
-				<animate
-					dur="{speed}s"
-					values="-2; 1"
-					attributeName="offset"
-					repeatCount="indefinite"
-				/>
+					<animate dur="{speed}s" values="-2; 1" attributeName="offset" repeatCount="indefinite" />
 				{/if}
 			</stop>
 			<stop stop-color={secondaryColor} stop-opacity={secondaryOpacity} offset="50%">
 				{#if animate}
-				<animate
-					dur="{speed}s"
-					values="-1.5; 1.5"
-					attributeName="offset"
-					repeatCount="indefinite"
-				/>
+					<animate dur="{speed}s" values="-1.5; 1.5" attributeName="offset" repeatCount="indefinite" />
 				{/if}
 			</stop>
 			<stop stop-color={primaryColor} stop-opacity={primaryOpacity} offset="100%">
 				{#if animate}
-				<animate
-					dur="{speed}s"
-					values="-1; 2"
-					attributeName="offset"
-					repeatCount="indefinite"
-				/>
+					<animate dur="{speed}s" values="-1; 2" attributeName="offset" repeatCount="indefinite" />
 				{/if}
 			</stop>
 		</linearGradient>
 	</defs>
 </svg>
-

@@ -749,7 +749,7 @@
 
 		.account_i:hover,
 		.mw_i:hover {
-			background: #f9f9fb !important;
+			background: var(--bg-whitesmoke) !important;
 		}
 		/* :global(.account_w:hover .bbChartsMin:before) {    background: linear-gradient(0deg, #F9F9FB 10%, rgba(255,255,255,0)) !important;} */
 	}

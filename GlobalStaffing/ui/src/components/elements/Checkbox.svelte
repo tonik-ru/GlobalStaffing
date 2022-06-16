@@ -149,7 +149,7 @@
 		height: 100%;
 		pointer-events: none;
 		content: '';
-		background-color: #fff;
+		background-color: var(--bg-white);
 		border: 1px solid var(--border-color-dark);
 	}
 	.bbCB .cb::after {

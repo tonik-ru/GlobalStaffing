@@ -23,6 +23,12 @@
 		LoadComponent = res.load;
 		componentName = res.name;
 
+		let dark = storage.getCookie('dark');
+		let html = document.getElementsByTagName('html')[0];
+		if (html) {
+			html.setAttribute('data-theme', dark === 'true' ? 'dark' : 'light');
+		}
+
 		if (isProduction) {
 			Sentry.init({
 				dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
