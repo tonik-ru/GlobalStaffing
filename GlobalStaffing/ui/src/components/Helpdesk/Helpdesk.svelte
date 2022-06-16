@@ -89,7 +89,7 @@
 </script>
 
 {#if !isModal}
-	<PageTitle title={newTicket ? 'New Ticket' : 'Help desk'}>
+	<PageTitle type="all" title={newTicket ? 'New Ticket' : 'Help desk'}>
 		<svelte:fragment slot="button">
 			{#if !newTicket}
 				<Button text="Open New Tickets" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={switchNewTicket} />
