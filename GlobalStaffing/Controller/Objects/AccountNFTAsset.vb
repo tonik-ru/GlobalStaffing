@@ -39,6 +39,8 @@
     Public Property forceSaveTags As Boolean 'write only
     Public Property status As eStatus
 
+    Public Property coinCode As String
+
     Public Sub New()
     End Sub
 
@@ -51,6 +53,11 @@
             .id = R("assetID")
             .nftID = R("id")
             .name = R("name").ToString
+            If .name.ToLower = "l7" Then
+                coinCode = "LTC"
+            Else
+                coinCode = "BTC"
+            End If
             .brand = R("brand").ToString
             .serialNumber = R("serialnumber").ToString
             .minerName = R("minerName").ToString
@@ -68,7 +75,8 @@
             .manufWarrantyDate = Common.ConvertDate(R("manufWarrantyDate"))
             .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
             .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x)).ToList
-            .currentHashrate = CDec(Math.Round(Common.ConvertLong(R("currentHashrate")) / Math.Pow(10, 12), 1))
+
+            .currentHashrate = CDec(Math.Round(Common.ConvertLong(R("currentHashrate")) / Math.Pow(10, 12), If(coinCode = "BTC", 1, 3)))
             .avgHashrate = CDec(Math.Round(Common.ConvertLong(R("avgHashrate")) / Math.Pow(10, 12), 1))
             .upTimeMinutes = upTimeMinutes
             .upTime = upTime

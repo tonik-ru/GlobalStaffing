@@ -88,7 +88,6 @@ Public Class NftHarvestStatsHandler
                                 Next
 
                                 Await Task.Delay(1000).ConfigureAwait(False)
-
                             Next
 
 

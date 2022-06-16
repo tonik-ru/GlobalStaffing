@@ -186,7 +186,7 @@ Public Class SiteMaster
                 '    showMobileBar = True
                 'End If
 
-                If Request.Cookies("dark") IsNot Nothing And Request.Cookies("dark").Value = "true" Then
+                If Request.Cookies("dark") IsNot Nothing AndAlso Request.Cookies("dark").Value = "true" Then
                     HTML.Attributes("data-theme") = "dark"
                 Else
                     HTML.Attributes("data-theme") = "light"
