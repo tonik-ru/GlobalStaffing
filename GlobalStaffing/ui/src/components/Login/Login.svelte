@@ -111,7 +111,7 @@
 						<span class="db text-center mb-4"
 							>You have been invited to access a customer account. Accept the invitation by either logging in with your existing account or register a new user account.</span>
 						<hr class="mt-2 dt w100 fl cb" />
-						<div class="row my-3">
+						<div class="row my-3 w100">
 							<div class="col-12 col-md-6">
 								<span class="AlignCenter fs110 t-6 mt-3">Existing Users</span>
 								<span class="AlignCenter fs80 t-4 mb-3 mt-1 text-center">You will be able to select a customer account during login.</span>
