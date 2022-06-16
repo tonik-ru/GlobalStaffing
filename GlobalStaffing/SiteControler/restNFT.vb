@@ -200,7 +200,7 @@ Public Class restNFT
         Dim reserveProvider As String = Nothing
         Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
         For Each o In req.owners
-            Dim c = Await cs.GetCustomer(o.customerID)
+            Dim c = Await cs.GetById(o.customerID)
             Dim curReserveProvider = ReservePoolMgr.GetReserveProviderNetwork(coin, c)
             If reserveProvider Is Nothing Then reserveProvider = curReserveProvider
 
@@ -332,7 +332,7 @@ Public Class restNFT
                 ValidateNftOwners(req, coin).GetAwaiter().GetResult()
                 Dim someOwner = req.owners.First()
                 Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
-                Dim cust = cs.GetCustomer(someOwner.customerID).GetAwaiter().GetResult()
+                Dim cust = cs.GetById(someOwner.customerID).GetAwaiter().GetResult()
 
                 depositWallet = WalletPoolMgr.GetWalletsV2Async(coin, cust).GetAwaiter().GetResult().First()
                 output.depositAddress = depositWallet.Address
@@ -914,8 +914,8 @@ Public Class restNFT
         Dim colSellerWarrantyDate As Integer = -1
         Dim colManufWarrantyDate As Integer = -1
 
-        For i = 0 To req.Columns.Count - 1
-            Select Case req.Columns(i).ToLower.Replace(" ", "")
+        For i = 0 To req.columns.Count - 1
+            Select Case req.columns(i).ToLower.Replace(" ", "")
                 Case "serial", "serialnumber"
                     colSerial = i
                 Case "internal", "internalname"
@@ -939,7 +939,7 @@ Public Class restNFT
                 Case "id"
                     Continue For
                 Case Else
-                    output.errors.Add(New DataItem With {.ID = "critical", .Value = "Unexpected Column: " & req.Columns(i)})
+                    output.errors.Add(New DataItem With {.ID = "critical", .Value = "Unexpected Column: " & req.columns(i)})
             End Select
         Next
         If colSerial < 0 Then output.errors.Add(New DataItem With {.ID = "critical", .Value = "Serial Number column is required"})
@@ -974,7 +974,7 @@ Public Class restNFT
                     asset = New AccountNFTAsset(row)
                     subjects.Add(asset)
 
-                    Dim data = req.Rows.FirstOrDefault(Function(x) String.Compare(x(colSerial), asset.serialNumber, True) = 0)
+                    Dim data = req.rows.FirstOrDefault(Function(x) String.Compare(x(colSerial), asset.serialNumber, True) = 0)
                     If colAddress >= 0 Then asset.address = data(colAddress)
                     If colDescription >= 0 Then asset.description = data(colDescription)
                     If colInternal >= 0 Then asset.internalName = data(colInternal)

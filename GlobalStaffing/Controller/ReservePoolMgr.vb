@@ -800,7 +800,7 @@ Public Class ReservePoolMgr
     End Function
 
     Public Shared Function IsWyreReserveNeeded(customer As Customer) As Boolean
-        Return customer?.ReserveID = wyrePoolId
+        Return customer?.ReserveID = GetWyrePoolId()
     End Function
 
     Public Shared Function IsWyreReserveNeeded(customerApp As CustomerApp) As Boolean
@@ -826,7 +826,7 @@ Public Class ReservePoolMgr
     End Function
 
     Public Shared Function IsWyrePool(poolId As Integer) As Boolean
-        Return poolId = wyrePoolId
+        Return poolId = GetWyrePoolId()
     End Function
 
     Public Shared Function GetWyrePoolId() As Integer

@@ -647,6 +647,9 @@ Public MustInherit Class HandlerBase
                                              Optional Anonymous As eAnonymousType = eAnonymousType.None
                                              ) As Task(Of TransactionPath)
         Dim ret As New TransactionPath
+
+        Dim customerService = Biz.Services.ServiceFactory.GetCustomerService()
+
         Try
             If P Is Nothing Then
                 P = handler.Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
@@ -683,6 +686,9 @@ Public MustInherit Class HandlerBase
                 End If
             End If
             ret.fromCoin = fromCoin
+
+            Dim sameReservePool = True
+
             If toCoin Is Nothing Then
                 Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
                 If wal IsNot Nothing Then
@@ -693,6 +699,9 @@ Public MustInherit Class HandlerBase
                             toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
                         End If
                     End If
+
+                    Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
+                    sameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer))
                 Else
                     toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                     If toCoin Is Nothing Then
@@ -700,6 +709,7 @@ Public MustInherit Class HandlerBase
                     End If
                 End If
             End If
+
             ret.toCoin = toCoin
             If Anonymous = eAnonymousType.None Then
                 Anonymous = P.Anonymous
@@ -719,7 +729,7 @@ Public MustInherit Class HandlerBase
                 ret.Path = eTransactionPath.InvestingDeposit
             ElseIf Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
                 toCoin.Network.ToLower <> "sol" AndAlso
-                fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
+                ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not sameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
                 Anonymous = eAnonymousType.None AndAlso
                 P.exchangeSplit <= 1 AndAlso
                 P.Type = eDestinationProfileType.Wallet Then

@@ -61,13 +61,24 @@ Public Class BBTransactionProcessor
                          rCoin = coinList.FindCoin(T.toCoinCode, toNetwork)
 
                          If Not String.IsNullOrEmpty(T.toWalletBB) Then
-                             bbCoinTo = coinList.FindCoin(T.toCoinCode, T.Network)
-                             If bbCoinTo IsNot Nothing AndAlso Not String.IsNullOrEmpty(bbCoinTo.bbCoinCode) Then
-                                 bbCoinTo = coinList.FindCoin(bbCoinTo.bbCoinCode, "BB")
-                                 toAddress = T.toWalletBB
+                             Dim ignoreToWallBb = False
+                             Dim toWallBb = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
+                             If toWallBb IsNot Nothing Then
+                                 Dim customerService = Biz.Services.ServiceFactory.GetCustomerService()
+                                 Dim fromCust = Await customerService.GetById(T.CustomerID).ConfigureAwait(False)
+                                 Dim toCust = Await customerService.GetById(toWallBb.CustomerID).ConfigureAwait(False)
+                                 ignoreToWallBb = (fromCust.ReserveID <> toCust.ReserveID)
+                             End If
+
+                             If Not ignoreToWallBb Then
+                                 bbCoinTo = coinList.FindCoin(T.toCoinCode, T.Network)
+                                 If bbCoinTo IsNot Nothing AndAlso Not String.IsNullOrEmpty(bbCoinTo.bbCoinCode) Then
+                                     bbCoinTo = coinList.FindCoin(bbCoinTo.bbCoinCode, "BB")
+                                     toAddress = T.toWalletBB
+                                 End If
                              End If
                          End If
-                     Else
+                         Else
                          rCoin = tmpCoin
                      End If
                      If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.toCoinCode")

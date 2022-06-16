@@ -185,11 +185,12 @@ Public Class ReserveHandler
             .ToList()
 
         Dim networksToProcess = New List(Of String)()
-        Dim rulesToProcess = New List(Of ReserveRule)()
         walletBlocks = Await GetWalletsBlocks()
 
 
         For Each tmpP In pools
+            Dim rulesToProcess = New List(Of ReserveRule)()
+
             allNewTxs = New List(Of TransferEvent)()
             Dim activeRules = tmpP.ReserveRules.Where(Function(x) x.TargetBalanceCoin <> -1).ToList()
             Dim allNetworks = activeRules.Select(Function(x) x.Network).Distinct().ToList()

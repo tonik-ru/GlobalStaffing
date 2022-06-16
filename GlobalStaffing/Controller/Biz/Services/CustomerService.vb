@@ -9,13 +9,14 @@ Namespace Biz.Services
     Public Class CustomerService
         Inherits BaseService
 
-        Public Async Function GetCustomer(id As Integer) As Task(Of Customer)
+        Public Async Function GetById(id As Integer) As Task(Of Customer)
+            If id <= 0 Then Return Nothing
             Dim key = $"Cust_{id}"
             Return Await cache.GetOrAddWithPollingAsync(key, Function() GetCustomerImp(id), 60).ConfigureAwait(False)
         End Function
 
         Private Async Function GetCustomerImp(id As Integer) As Task(Of Customer)
-            Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetCustomers", ParametersList.Create("getAll", 0).Add("id", id)).ConfigureAwait(False)
+            Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetCustomers", ParametersList.Create("getAll", 1).Add("id", id)).ConfigureAwait(False)
             ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
             ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
 

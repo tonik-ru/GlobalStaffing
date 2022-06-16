@@ -623,7 +623,13 @@ Public Class PendingTransactionHandler
                 Throw New Exception("Customer: " & CustomerID & ". From Coin was not found")
             End If
 
-            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
+            'for consolidation we use direct WYRE transaction, like ETH does. network will be WYRE
+            'but for user transactions force TokensExchange
+            Dim forceExchange = (Wfrom.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation)
+            Dim sameReservePool = True
+
+            Dim wal As BBwallet = Nothing
+            wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
             If wal IsNot Nothing Then
                 toCoin = Coins.FindCoin(wal.BBcoinCode, "BB")
                 If toCoin Is Nothing Then ' if no BB support on this account then execute on regular blockchain
@@ -632,6 +638,9 @@ Public Class PendingTransactionHandler
                         toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
                     End If
                 End If
+
+                Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
+                sameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer))
             Else
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                 If toCoin Is Nothing Then
@@ -651,10 +660,6 @@ Public Class PendingTransactionHandler
                 newConfirmStatus = eTransactionStatus.Cancelled
                 pList.Add(New SqlParameter("@lastError", "Credit coin may be transferred to Credit Wallet only"))
             End If
-
-            'for consolidation we use direct WYRE transaction, like ETH does
-            'but for user transactions force TokensExchange
-            Dim forceExchange = (Wfrom.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation)
 
             'Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
             'Dim rtList = Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
@@ -924,7 +929,7 @@ Public Class PendingTransactionHandler
                         If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
                                 Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
                                 toCoin.Network.ToLower <> "sol" AndAlso
-                                fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
+                                ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not sameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
                                 Anonymous = eAnonymousType.None AndAlso
                                 P.exchangeSplit <= 1 AndAlso
                                 P.Type = eDestinationProfileType.Wallet AndAlso
@@ -1053,7 +1058,7 @@ Public Class PendingTransactionHandler
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                             Dim toAmount As Decimal = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
-                            Dim customer = Await customerService.GetCustomer(Wfrom.customerID)
+                            Dim customer = Await customerService.GetById(Wfrom.customerID)
                             Dim enough = Await ReservePoolMgr.ReserveAvailable(reserveID, rCoin, toAmount, customer).ConfigureAwait(False)
 
                             If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
