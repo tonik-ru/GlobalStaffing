@@ -867,7 +867,7 @@ Public Class IncomingTransactionHandler
 
     Protected Async Function AccountingImp(tID As Integer, AmountFiat As Decimal, CoinCode As String, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount, bbRow As Integer) As Task
         'ignore read-only wallets
-        If String.IsNullOrEmpty(toWallet.PrivateKeyID) Then Return
+        If String.IsNullOrEmpty(toWallet.PrivateKeyID) AndAlso toWallet.Provider <> eNetworkProvider.Wyre Then Return
 
         Dim arMoves = Await ars.GetAccountingRegisterMovements(eDocumentType.Transaction, tID)
         If arMoves.Any(Function(x) x.AccountIdDt = aps.GetByCode("1").Id) Then Return
