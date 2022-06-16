@@ -953,6 +953,13 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getNFTLocationHeatmap(<FromBody> req As GetNFTLocationHeatmapInput) As HttpResponseMessage
+        Return restNFT.GetNFTLocationHeatmap(Request, req)
+    End Function
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveNFTPaymentAccount(<FromBody> req As SaveNFTPaymentAccountInput) As HttpResponseMessage
         Return restNFT.SaveNFTPaymentAccount(Request, req)
     End Function

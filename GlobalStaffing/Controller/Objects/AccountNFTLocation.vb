@@ -50,4 +50,53 @@
         Public Property id As Integer
         Public Property name As String
     End Class
+
+    Public Class HeatMapItem
+        Implements IComparable(Of HeatMapItem)
+
+        Public Sub New()
+        End Sub
+        Public Sub New(address As String, value As Decimal)
+            Dim parts = Split(address.Replace("x", "-"), "-")
+            Pod = Regex.Replace(parts(0), "[^0-9]", "")
+            Aisle = Regex.Replace(parts(1), "[^0-9]", "")
+            Shelf = Regex.Replace(parts(2), "[^0-9]", "")
+            Bin = Regex.Replace(parts(3), "[^0-9]", "")
+            Me.Value = value
+        End Sub
+
+        Public Property Pod As Integer
+        Public Property Aisle As Integer
+        Public Property Shelf As Integer
+        Public Property Bin As Integer
+        Public Property Value As Decimal
+
+        Public Function CompareTo(other As HeatMapItem) As Integer Implements IComparable(Of HeatMapItem).CompareTo
+            If Me.Pod < other.Pod Then
+                Return -1
+            ElseIf Me.Pod > other.Pod Then
+                Return 1
+            ElseIf Me.Aisle < other.Aisle Then
+                Return -1
+            ElseIf Me.Aisle > other.Aisle Then
+                Return 1
+            ElseIf Me.Shelf < other.Shelf Then
+                Return -1
+            ElseIf Me.Shelf > other.Shelf Then
+                Return 1
+            ElseIf Me.Bin < other.Bin Then
+                Return -1
+            ElseIf Me.Bin > other.Bin Then
+                Return 1
+            Else
+                Return 0
+            End If
+        End Function
+    End Class
+
+    Public Class heatmapPart
+        Public Property name As String
+        Public Property value As Decimal
+        Public Property data As List(Of heatmapPart)
+    End Class
 End Class

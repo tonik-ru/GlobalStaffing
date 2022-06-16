@@ -111,7 +111,51 @@ Public Class restNFT
     End Function
 
     Public Shared Function GetNFTLocationHeatmap(Request As HttpRequestMessage, req As GetNFTLocationHeatmapInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@locationID", req.locationID))
+        Dim DT = DB.ExecuteDT(CN, "spGetNFTLocationHeatmap", params.ToArray)
+        Dim data = DT.Select.Select(Function(x) New AccountNFTLocation.HeatMapItem(x("address").ToString, Common.ConvertDecimal(x("value")))).ToList
+        data.Sort()
+
+        Dim output As New List(Of AccountNFTLocation.heatmapPart)
+        For Each podName In data.Select(Function(x) x.Pod).Distinct
+            Dim pod = New AccountNFTLocation.heatmapPart With {.name = podName.ToString, .data = New List(Of AccountNFTLocation.heatmapPart)}
+            output.Add(pod)
+
+            For Each aisleName In data.Where(Function(x) x.Pod = podName).Select(Function(x) x.Aisle).Distinct
+                Dim aisle = New AccountNFTLocation.heatmapPart With {.name = aisleName.ToString, .data = New List(Of AccountNFTLocation.heatmapPart)}
+                pod.data.Add(aisle)
+
+                Dim subsetS = data.Where(Function(x) x.Pod = podName AndAlso x.Aisle = aisleName).ToList
+                Dim minShelf = subsetS.Min(Function(x) x.Shelf)
+                Dim maxShelf = subsetS.Max(Function(x) x.Shelf)
+                Dim minBin = subsetS.Min(Function(x) x.Bin)
+                Dim maxBin = subsetS.Max(Function(x) x.Bin)
+
+                For shelfCount = minShelf To maxShelf
+                    Dim shelf = New AccountNFTLocation.heatmapPart With {.name = shelfCount.ToString, .data = New List(Of AccountNFTLocation.heatmapPart)}
+                    aisle.data.Add(shelf)
+
+                    For binCount = minBin To maxBin
+                        Dim bin = New AccountNFTLocation.heatmapPart With {.name = binCount.ToString}
+                        aisle.data.Add(bin)
+
+                        Dim s = shelfCount
+                        Dim b = binCount
+                        Dim part = subsetS.Where(Function(x) x.Shelf = s AndAlso x.Bin = b).FirstOrDefault
+                        If part IsNot Nothing Then
+                            bin.value = part.Value
+                        End If
+                    Next
+                Next
+            Next
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
     End Function
 
     Public Shared Function GetNFTClients(Request As HttpRequestMessage) As HttpResponseMessage
@@ -345,7 +389,11 @@ Public Class restNFT
                 Try
                     DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
                 Catch ex As Exception
-                    Throw New gsException(ex.Message)
+                    If ex.InnerException IsNot Nothing Then
+                        Throw New gsException(ex.InnerException.Message)
+                    Else
+                        Throw New gsException(ex.Message)
+                    End If
                 End Try
 
 
@@ -401,7 +449,11 @@ Public Class restNFT
                     Try
                         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
                     Catch ex As Exception
-                        Throw New gsException(ex.Message)
+                        If ex.InnerException IsNot Nothing Then
+                            Throw New gsException(ex.InnerException.Message)
+                        Else
+                            Throw New gsException(ex.Message)
+                        End If
                     End Try
 
                     appID = DT.Rows(0)("id")
