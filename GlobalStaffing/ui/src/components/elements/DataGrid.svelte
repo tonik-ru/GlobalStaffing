@@ -61,7 +61,6 @@
 		searchIsolate,
 		prevSortingID = undefined,
 		floatScroll = true,
-		shiftPressed = false,
 		scrollDivWidth,
 		gridRowsTop;
 
@@ -331,19 +330,14 @@
 		rwTmr = setTimeout(() => {
 			if (ref) {
 				// let bbHeader = document.getElementById('bbHeader');
-				let bbHeader = document.querySelector('header'); // so it will use height without notice of the header
+				let bbHeader = document.querySelector('header'), // so it will use height without notice of the header
+					rowsHeight = ref.getBoundingClientRect().top + ref.getBoundingClientRect().height,
+					windowHeight = window.innerHeight;
 
 				if (bbHeader) pageHeaderH = $device.mobile ? 2 : bbHeader.offsetHeight;
-				if (gridRows) {
-					scrollDivWidth = gridRows.offsetWidth;
-				}
-				let rowsHeight = ref.getBoundingClientRect().top + ref.getBoundingClientRect().height;
-				let windowHeight = window.innerHeight;
-				if (windowHeight - 25 < rowsHeight) {
-					floatScroll = true;
-				} else {
-					floatScroll = false;
-				}
+				if (gridRows) scrollDivWidth = gridRows.offsetWidth;
+
+				floatScroll = windowHeight - 25 < rowsHeight;
 
 				if (cloneHdr) {
 					cloneHdr.style.width = ref.offsetWidth + 'px';
@@ -351,9 +345,7 @@
 					cloneHdr.style.left = ref.getBoundingClientRect().left + 'px';
 				}
 
-				if (refGridHeader) {
-					refGridHeaderH = refGridHeader.offsetHeight;
-				}
+				if (refGridHeader) refGridHeaderH = refGridHeader.offsetHeight;
 			}
 		}, 10);
 	};
@@ -401,7 +393,6 @@
 
 	const wheelScroll = (e) => {
 		if (!e.shiftKey) return;
-		shiftPressed = true;
 		const race = Math.abs(e.deltaY) * 4,
 			scrollbar = document.querySelector('#scrollcontainer'),
 			gridHeader = document.querySelector('#gridHeader.hdr_stick');
@@ -411,23 +402,19 @@
 				left: (a, b) => (a -= b),
 			};
 		ref.scrollLeft = scrollDirection[direction](ref.scrollLeft, race);
-		scrollbar.scrollLeft = scrollDirection[direction](scrollbar.scrollLeft, race);
-		if (gridHeader) {
-			gridHeader.scrollLeft = scrollDirection[direction](gridHeader.scrollLeft, race);
-		}
+		if (scrollbar) scrollbar.scrollLeft = scrollDirection[direction](scrollbar.scrollLeft, race);
+		if (gridHeader) gridHeader.scrollLeft = scrollDirection[direction](gridHeader.scrollLeft, race);
+
 		e.preventDefault();
 	};
 
 	const passScroll = () => {
-		shiftPressed = false;
 		if (ref) {
 			let bottomScrollBar = document.querySelector('#scrollcontainer').scrollLeft,
 				gridHeader = document.querySelector('#gridHeader.hdr_stick');
 
 			ref.scrollLeft = bottomScrollBar;
-			if (gridHeader) {
-				gridHeader.scrollLeft = bottomScrollBar;
-			}
+			if (gridHeader) gridHeader.scrollLeft = bottomScrollBar;
 		}
 	};
 
@@ -546,12 +533,7 @@
 </div>
 
 {#if allowHorizontalScroll && !$device.mobile}
-	<div
-		class="scrollable-content {floatScroll ? 'float-scroll' : ''}"
-		transition:scale={{ duration: 400 }}
-		id="scrollcontainer"
-		on:scroll={() => passScroll()}
-		style="width: {ref && ref.offsetWidth}px;">
+	<div class="scrollable-content" class:floatScroll transition:scale={{ duration: 400 }} id="scrollcontainer" on:scroll={() => passScroll()} style="width: {ref && ref.offsetWidth}px;">
 		<div class="dt" style="width: {scrollDivWidth}px; height:1px;" />
 	</div>
 {/if}
@@ -560,7 +542,7 @@
 	.sb-s {
 		scroll-behavior: smooth;
 	}
-	.float-scroll {
+	.floatScroll {
 		position: fixed;
 		bottom: 3px;
 	}
