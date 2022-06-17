@@ -10,29 +10,48 @@
 	import MissingData from '../MissingData.svelte';
 	import { accountInformation, themeID } from '../../services/utilities/stores';
 	import { isProduction } from '../../services/utilities/general';
+	import Ticket from '../elements/Ticket.svelte';
 
 	export let isModal = false;
 	//export let data = undefined;
 	export let taskID = 0;
 	export let addonData = undefined;
 	export let zammadGroup = false;
+	export let zammadPopup = false;
 
 	const dispatch = createEventDispatcher();
 	const core = new Helpdesk();
 	let loadingTickets = false;
 
 	onMount(async () => {
+		// zammadGroup = false;
 		loadingTickets = true;
-		await core.loadTickets();
+		console.log(isModal);
+		if (!isModal) {
+			await core.loadTickets();
+		}
 		// if ($themeID == 5 && !isProduction) {
-		await core.zammadGroups();
+		// await core.zammadGroups();
 		// }
+
 		loadingTickets = false;
 	});
 
 	if (isModal && taskID) {
 		$HelpdeskInterface.ticket.TaskID = taskID;
 		$HelpdeskInterface.ticket.addonData = addonData;
+
+		if ($HelpdeskInterface.ticket.addonData.zammad !== undefined) {
+			zammadGroup = true;
+			zammadPopup = true;
+			$HelpdeskInterface.ticket.TaskID = 4;
+			$HelpdeskInterface.ticket.assetID = $HelpdeskInterface.ticket.addonData.zammad.id;
+			if ($HelpdeskInterface.ticket.addonData.zammad.type == 'Repairs') {
+				$HelpdeskInterface.ticket.zammadSubCategory = 4;
+			}
+			$HelpdeskInterface.ticket.platform = 'Zammad';
+			$HelpdeskInterface.ticket.minerInformation = $HelpdeskInterface.ticket.addonData.zammad.name + ', S/N: ' + $HelpdeskInterface.ticket.addonData.zammad.serial;
+		}
 	}
 
 	let newTicket = false;
@@ -46,6 +65,7 @@
 	// ];
 
 	const switchNewTicket = () => {
+		// zammadGroup = false;
 		newTicket = !newTicket;
 		viewTicket = undefined;
 		// core.setURL({ option: 'ticket', value: 'New' });
@@ -54,7 +74,11 @@
 	const handleClose = () => {
 		core.exitTicket();
 		newTicket = false;
+		zammadGroup = false;
+		zammadPopup = false;
 		viewTicket = false;
+		$HelpdeskInterface.ticket.TaskID = 1;
+		$HelpdeskInterface.ticket.platform = 'SCE';
 		if (isModal) {
 			dispatch('close');
 		}
@@ -70,13 +94,15 @@
 		if ($themeID != 5 && isProduction) return;
 
 		if (e == 4) {
-			if ($HelpdeskInterface.objects.groups.length > 0) {
+			$HelpdeskInterface.ticket.platform = 'Zammad';
+			if ($HelpdeskInterface.objects.boards.length > 0) {
 				return (zammadGroup = true);
 			}
-			$HelpdeskInterface.ticket.zammadSubCategory = 'General';
+			$HelpdeskInterface.ticket.zammadSubCategory = 1;
 			return (zammadGroup = false);
 		}
-		$HelpdeskInterface.ticket.zammadSubCategory = 'General';
+		$HelpdeskInterface.ticket.platform = 'SCE';
+		$HelpdeskInterface.ticket.zammadSubCategory = 1;
 		return (zammadGroup = false);
 	};
 
@@ -130,9 +156,15 @@
 										</div>
 										<div class="d-flex w100 flex-row align-items-center fs90 gap-3 mt-2">
 											<span class="category text-muted">
-												{$HelpdeskInterface.objects.boards[0].tasks.length
-													? $HelpdeskInterface.objects.boards[0].tasks.filter((i) => i.ID == ticket.taskID)[0]['Value']
-													: 'Customer Support'}
+												{#if ticket.platform == 3}
+													{$HelpdeskInterface.objects.boards[1].tasks.length
+														? $HelpdeskInterface.objects.boards[1].tasks.filter((i) => i.ID == ticket.boardID)[0]['Value']
+														: 'Customer Support'}
+												{:else}
+													{$HelpdeskInterface.objects.boards[0].tasks.length
+														? $HelpdeskInterface.objects.boards[0].tasks.filter((i) => i.ID == ticket.taskID)[0]['Value']
+														: 'Customer Support'}
+												{/if}
 											</span>
 											<span class="date text-muted">Ticket Date: {FormatString.Date(ticket.createDate)}</span>
 											<span class="date text-muted">Last Updated: {FormatString.Date(ticket.lastUpdateDate)} - {ticket.lastUpdateDate}</span>
@@ -143,6 +175,7 @@
 									<SvgIcon icon="arrow-right" />
 								</div>
 							{/if}
+
 							<!-- <TextArea label="Write a response" />
 							<Button text="Submit" onClick={()=>core.submitTicket(ticket.id)} /> -->
 						{/each}
@@ -229,28 +262,35 @@
 				</div>
 			{:else}
 				<!-- new ticket -->
-				<Dropdown
-					bind:selectedValue={$HelpdeskInterface.ticket.TaskID}
-					on:select={() => handleZammadFeildClick($HelpdeskInterface.ticket.TaskID)}
-					label={'Issue category'}
-					items={$HelpdeskInterface.objects.boards[0].tasks}
-					itemsConstructor="text:Value,value:ID"
-					className={'mb-3'} />
-				{#if zammadGroup}
+				{#if !zammadPopup}
 					<Dropdown
-						bind:selectedValue={$HelpdeskInterface.ticket.zammadSubCategory}
-						label={'Issue type'}
-						items={$HelpdeskInterface.objects.groups}
-						itemsConstructor="text:name,value:name"
+						bind:selectedValue={$HelpdeskInterface.ticket.TaskID}
+						on:select={() => handleZammadFeildClick($HelpdeskInterface.ticket.TaskID)}
+						label={'Issue category'}
+						items={$HelpdeskInterface.objects.boards[0].tasks}
+						itemsConstructor="text:Value,value:ID"
 						className={'mb-3'} />
+					{#if zammadGroup}
+						<Dropdown
+							bind:selectedValue={$HelpdeskInterface.ticket.zammadSubCategory}
+							label={'Issue type'}
+							items={$HelpdeskInterface.objects.boards[1].tasks}
+							itemsConstructor="text:Value,value:ID"
+							className={'mb-3'} />
+					{/if}
+				{/if}
+				{#if zammadPopup}
+					<Input label="Miner Information" bind:value={$HelpdeskInterface.ticket.minerInformation} disabled={true} />
 				{/if}
 				<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={'mb-3'} />
-				<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
-					<div class="p-2 d-flex gap-2 align-items-center ns ni">
-						<SvgIcon icon="upload" className="text-default" size="sm" />
-						<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
-					</div>
-				</Dropzone>
+				{#if !zammadPopup}
+					<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
+						<div class="p-2 d-flex gap-2 align-items-center ns ni">
+							<SvgIcon icon="upload" className="text-default" size="sm" />
+							<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
+						</div>
+					</Dropzone>
+				{/if}
 
 				{#if $HelpdeskInterface.objects.ticketAttachment}
 					<ol>

@@ -63,9 +63,9 @@
 			case 'helpdesk':
 				component = HelpdeskModal;
 				break;
-			default:
+			default: // send kind to modal component in case of no specific component case is called
 				component = Modal;
-				propKind = type; // send kind to modal component in case of no specific component case is called
+				propKind = type;
 				break;
 		}
 	};

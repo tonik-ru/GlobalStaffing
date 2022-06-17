@@ -65,6 +65,19 @@
 		showingMore = false;
 	};
 
+	let zammadTicketInfo = undefined;
+	const helpCLick = async (a, reason, type) => {
+		zammadTicketInfo = {
+			name: a.name,
+			serial: a.serialNumber,
+			minerName: a.minerName,
+			reason: reason,
+			type: type,
+			id: a.id,
+		};
+		modalOpen = true;
+	};
+
 	activity(walletAddress, activityDays);
 </script>
 
@@ -372,13 +385,16 @@
 																			<SvgIcon size={24} icon="check-circle-green" data-tip="Machine is running" />
 																		{:else if $MachinesData[i].workers[assetIndex].active == 2}
 																			<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
-																			<Link text="Support" className="fs70" />
+																			<Link text="Support" className="fs70" onClick={() => helpCLick(asset, 'Machine is running partially', 'Repairs')} />
 																		{:else if $MachinesData[i].workers[assetIndex].active == 3}
 																			<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
-																			<Link text="Support" className="fs70" />
+																			<Link
+																				text="Support"
+																				className="fs70"
+																				onClick={() => helpCLick(asset, 'Machine is running - interruption detected', 'Repairs')} />
 																		{:else}
 																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
-																			<Link text="Help" kind="default" className="fs90" onClick={() => (modalOpen = true)} />
+																			<Link text="Help" kind="default" className="fs90" onClick={() => helpCLick(asset, 'Machine is down', 'Repairs')} />
 																		{/if}
 																	</div>
 																	<!-- <div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
@@ -492,7 +508,11 @@
 {/if}
 
 {#if modalOpen && data}
-	<ModalHandler type="helpdesk" taskID={1} bind:open={modalOpen} addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError }} />
+	<ModalHandler
+		type="helpdesk"
+		taskID={1}
+		bind:open={modalOpen}
+		addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError, zammad: zammadTicketInfo }} />
 {/if}
 
 {#if $AccountsInterface.modals.NFTModal.modalOpen}

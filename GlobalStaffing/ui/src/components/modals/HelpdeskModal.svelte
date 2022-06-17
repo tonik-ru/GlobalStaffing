@@ -16,11 +16,22 @@
 	const dispatch = createEventDispatcher();
 	const core = new HD();
 	let loaded = false;
+	let type = 'sce';
+	let subtype = undefined;
 
 	onMount(async () => {
-		let data = await core.loadTickets();
-		let tasks = data && data.boards[0] ? data.boards[0].tasks : [];
+		// let data = await core.loadTickets();
+		// let tasks = data && data.boards[0] ? data.boards[0].tasks : [];
+		// for (let task of tasks) {
+		// 	let taskName = task.Value.toLowerCase().trim();
+		// 	if ((taskID == 1 && taskName == 'account issue') || (taskID == 2 && taskName == 'transaction issue') || (taskID == 3 && taskName == 'general issue')) {
+		// 		taskID = task.ID;
+		// 		break;
+		// 	}
+		// }
 
+		let data = await core.getBoards();
+		let tasks = data && data.boards[0] ? data.boards[0].tasks : [];
 		for (let task of tasks) {
 			let taskName = task.Value.toLowerCase().trim();
 			if ((taskID == 1 && taskName == 'account issue') || (taskID == 2 && taskName == 'transaction issue') || (taskID == 3 && taskName == 'general issue')) {
@@ -28,7 +39,6 @@
 				break;
 			}
 		}
-
 		loaded = true;
 		// * handle TASK ID
 		// 1 = Account Issue
@@ -37,7 +47,7 @@
 	});
 
 	const handleClose = () => {
-		core.exitTicket();
+		core.exitTicket('modal');
 		open = false;
 	};
 </script>
