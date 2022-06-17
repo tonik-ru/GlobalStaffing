@@ -649,7 +649,7 @@ Public Class PendingTransactionHandler
             End If
 
             Dim rtList = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
-            If rtList.Where(Function(x) x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Processing).Count = 0 AndAlso T.cancelBy > 0 Then
+            If rtList.Where(Function(x) x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Processing).Count = 0 AndAlso T.cancelBy > 0 And T.type <> eTransactionType.VendorAutoPay Then
                 newConfirmStatus = eTransactionStatus.Cancelled
             End If
 
