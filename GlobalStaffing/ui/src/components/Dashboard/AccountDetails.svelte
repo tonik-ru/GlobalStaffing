@@ -66,7 +66,9 @@
 	};
 
 	let zammadTicketInfo = undefined;
+
 	const helpCLick = async (a, reason, type) => {
+		console.log(a);
 		zammadTicketInfo = {
 			name: a.name,
 			serial: a.serialNumber,
@@ -76,6 +78,11 @@
 			id: a.id,
 		};
 		modalOpen = true;
+	};
+
+	const openTicket = async (a) => {
+		// console.log(a);
+		location.replace('/helpdesk?aID=' + a.id);
 	};
 
 	activity(walletAddress, activityDays);
@@ -384,14 +391,31 @@
 																		{:else if $MachinesData[i].workers[assetIndex].active == 1}
 																			<SvgIcon size={24} icon="check-circle-green" data-tip="Machine is running" />
 																		{:else if $MachinesData[i].workers[assetIndex].active == 2}
-																			<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
-																			<Link text="Support" className="fs70" onClick={() => helpCLick(asset, 'Machine is running partially', 'Repairs')} />
+																			{#if asset.tasksCount > 0}
+																				<SvgIcon size={24} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
+																				<Link text="Status" className="fs70" onClick={() => openTicket(asset)} />
+																			{:else}
+																				<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+																				<Link text="Support" className="fs70" onClick={() => helpCLick(asset, 'Machine is running partially', 'Repairs')} />
+																			{/if}
 																		{:else if $MachinesData[i].workers[assetIndex].active == 3}
-																			<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
-																			<Link
-																				text="Support"
-																				className="fs70"
-																				onClick={() => helpCLick(asset, 'Machine is running - interruption detected', 'Repairs')} />
+																			{#if asset.tasksCount > 0}
+																				<SvgIcon size={24} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
+																				<Link text="Status" className="fs70" onClick={() => openTicket(asset)} />
+																			{:else}
+																				<SvgIcon
+																					size={24}
+																					icon="warning-black"
+																					className="text-warning"
+																					data-tip="Machine is running - interruption detected" />
+																				<Link
+																					text="Support"
+																					className="fs70"
+																					onClick={() => helpCLick(asset, 'Machine is running - interruption detected', 'Repairs')} />
+																			{/if}
+																		{:else if asset.tasksCount > 0}
+																			<SvgIcon size={24} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
+																			<Link text="Status" className="fs70" onClick={() => openTicket(asset)} />
 																		{:else}
 																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
 																			<Link text="Help" kind="default" className="fs90" onClick={() => helpCLick(asset, 'Machine is down', 'Repairs')} />

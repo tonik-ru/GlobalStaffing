@@ -26,14 +26,24 @@
 	onMount(async () => {
 		// zammadGroup = false;
 		loadingTickets = true;
-		console.log(isModal);
 		if (!isModal) {
 			await core.loadTickets();
 		}
 		// if ($themeID == 5 && !isProduction) {
 		// await core.zammadGroups();
 		// }
-
+		let query = new URLSearchParams(window.location.search);
+		let params = Object.fromEntries(query.entries());
+		if (Object.keys(params).length > 0) {
+			if (params['aID'] !== undefined) {
+				let i = $HelpdeskInterface.objects.tickets.findIndex((e) => {
+					return e.assetID === Number(params['aID']);
+				});
+				if (i >= 0) {
+					handleViewTicket(i);
+				}
+			}
+		}
 		loadingTickets = false;
 	});
 
@@ -286,8 +296,14 @@
 					{/if}
 				{/if}
 				{#if zammadPopup}
-					<Input label="Miner Information" bind:value={$HelpdeskInterface.ticket.minerInformation} disabled={true} />
-					<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Comment (not required)" className={'mb-3'} />
+					{#if $HelpdeskInterface.ticket.addonData.zammad.reason != undefined}
+						<p class="mSleek_title text-center wrap mb-3">
+							<SvgIcon size={24} icon="warning-red" className={'me-2'} />
+							{$HelpdeskInterface.ticket.addonData.zammad.reason}
+						</p>
+					{/if}
+					<Input label="Miner Information" bind:value={$HelpdeskInterface.ticket.minerInformation} disabled={true} className={'mb-3'} />
+					<Input bind:value={$HelpdeskInterface.ticket.summary} placeholder="Comment (not required)" className={'mb-3'} />
 				{/if}
 
 				{#if !zammadPopup}
