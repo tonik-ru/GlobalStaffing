@@ -297,7 +297,8 @@ export class Helpdesk {
 	};
 
 	exitTicket = async (e = 'default') => {
-		const _HelpdeskMethods = clone(HelpdeskMethods);
+        const _HelpdeskMethods = clone(HelpdeskMethods);
+        console.log(_HelpdeskMethods);
 
         if(e !== 'modal'){
             await this.loadTickets(false);

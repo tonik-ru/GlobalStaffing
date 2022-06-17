@@ -77,8 +77,14 @@
 		zammadGroup = false;
 		zammadPopup = false;
 		viewTicket = false;
+
 		$HelpdeskInterface.ticket.TaskID = 1;
 		$HelpdeskInterface.ticket.platform = 'SCE';
+		$HelpdeskInterface.ticket.summary = '';
+		$HelpdeskInterface.ticket.minerInformation = '';
+		$HelpdeskInterface.ticket.zammadSubCategory = 1;
+		$HelpdeskInterface.ticket.assetID = 0;
+
 		if (isModal) {
 			dispatch('close');
 		}
@@ -115,7 +121,7 @@
 </script>
 
 {#if !isModal}
-	<PageTitle type="all" title={newTicket ? 'New Ticket' : 'Help desk'}>
+	<PageTitle type={'all'} title={newTicket ? 'New Ticket' : 'Help desk'}>
 		<svelte:fragment slot="button">
 			{#if !newTicket}
 				<Button text="Open New Tickets" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={switchNewTicket} />
@@ -281,9 +287,11 @@
 				{/if}
 				{#if zammadPopup}
 					<Input label="Miner Information" bind:value={$HelpdeskInterface.ticket.minerInformation} disabled={true} />
+					<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Comment (not required)" className={'mb-3'} />
 				{/if}
-				<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={'mb-3'} />
+
 				{#if !zammadPopup}
+					<TextArea bind:value={$HelpdeskInterface.ticket.summary} label="Describe your problem in detail" required className={'mb-3'} />
 					<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4 mb-3" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
 						<div class="p-2 d-flex gap-2 align-items-center ns ni">
 							<SvgIcon icon="upload" className="text-default" size="sm" />
