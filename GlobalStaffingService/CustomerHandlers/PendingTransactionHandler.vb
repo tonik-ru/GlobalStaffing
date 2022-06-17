@@ -2381,7 +2381,10 @@ Public Class PendingTransactionHandler
                             If wTo IsNot Nothing AndAlso wTo.IsWalletSource Then
                                 Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, toCoin.CoinCode, toCoin.Network).ConfigureAwait(False)
                                 If pool IsNot Nothing Then
-                                    toAddress = pool.Wallets.Where(Function(w) w.coinCode.ToLower = toCoin.CoinCode.ToLower).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault.address
+                                    Dim wp = pool.Wallets.Where(Function(w) w.coinCode.ToLower = toCoin.CoinCode.ToLower).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
+                                    If wp IsNot Nothing Then
+                                        toAddress = wp.address
+                                    End If
                                 End If
                             Else
                                 Dim dtApp = Await DB.ExecuteTextDTAsync(CN, "select top 1 customerID from customerApp where bankID = @a and deleteDate is null", New SqlParameter() {New SqlParameter("@a", T.toAddress)}).ConfigureAwait(False)
