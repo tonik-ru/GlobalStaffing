@@ -1071,7 +1071,7 @@ Public Class BBTransactionProcessor
                 End If
             End If
         Else
-            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankname='" & rCoin.CoinCode & "' and network  '" & rCoin.Network & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankname='" & rCoin.CoinCode & "' and network = '" & rCoin.Network & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
                 ret = New ReserveTransaction With {
                                         .amount = amount,
