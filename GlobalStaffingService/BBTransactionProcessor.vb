@@ -1030,7 +1030,7 @@ Public Class BBTransactionProcessor
         Dim toCoinBalance As Decimal = 0
         Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''")
         If drows.Any() Then
-            If rCoin.CoinCode.ToLower() = drows(0)("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = drows(0)("network").ToString().ToLower() Then
+            If drows.FirstOrDefault(Function(x) rCoin.CoinCode.ToLower() = x("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = x("network").ToString().ToLower()) IsNot Nothing Then
                 toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
             End If
         End If
@@ -1071,7 +1071,7 @@ Public Class BBTransactionProcessor
                 End If
             End If
         Else
-            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
+            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankname='" & rCoin.CoinCode & "' and network  '" & rCoin.Network & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
                 ret = New ReserveTransaction With {
                                         .amount = amount,
