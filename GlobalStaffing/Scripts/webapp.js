@@ -7935,12 +7935,12 @@ function handleVisibilityChange() {
     }
 }
 
-
+/**
 head.load("/Scripts/fastclick.js", function () {
     if ('addEventListener' in document) {
         FastClick.attach(document.body);
     }
-});
+}); */
 
 
 var event = new CustomEvent("WebappReady");

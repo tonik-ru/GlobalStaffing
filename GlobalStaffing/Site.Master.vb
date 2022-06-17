@@ -193,36 +193,36 @@ Public Class SiteMaster
                 End If
 
                 If Page.Title.ToLower = "dashboard" Then
-                        Body.Attributes("class") &= " dashboard"
-                    End If
-
-                    'If isMobile Then
-                    '    showMobileBar = True
-                    '    If Page.Title.ToLower = "dashboard" OrElse Page.Title.ToLower = "settings" OrElse Page.Title.ToLower = "billing" Then
-                    '        pnlExtra.Visible = True
-                    '        contentFrame.Attributes("data-pages") = "3"
-                    '    End If
-
-                    '    Dim pnlExtraTitle As String = ""
-                    '    If Page.Title.ToLower = "dashboard" Then
-                    '        pnlExtraTitle = "Recent Transactions"
-                    '    End If
-
-                    '    If pnlExtra.Visible = True Then
-                    '        pnlExtra.InnerHtml = "<header class='main_hdr light dynamic' onclick='goToSlide(1)'>
-                    '                                    <div class='hdr_dynamic'>
-                    '                                        <svg class='icon-angle-down hdr_dynamic_back r90'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg>
-                    '                                        <span>" & pnlExtraTitle & "</span>
-                    '                                    </div>
-                    '                                </header>
-                    '                                <div id='pnlExtraC'></div>"
-                    '    End If
-                    'End If
-
-                    hLoggedIn.Value = SessionBasket.CurrentVisitor?.User?.Fname
+                    Body.Attributes("class") &= " dashboard"
                 End If
 
-                If SessionBasket.CurrentVisitor?.User?.Fname = "" AndAlso Page.Title = "Home Page" Then
+                'If isMobile Then
+                '    showMobileBar = True
+                '    If Page.Title.ToLower = "dashboard" OrElse Page.Title.ToLower = "settings" OrElse Page.Title.ToLower = "billing" Then
+                '        pnlExtra.Visible = True
+                '        contentFrame.Attributes("data-pages") = "3"
+                '    End If
+
+                '    Dim pnlExtraTitle As String = ""
+                '    If Page.Title.ToLower = "dashboard" Then
+                '        pnlExtraTitle = "Recent Transactions"
+                '    End If
+
+                '    If pnlExtra.Visible = True Then
+                '        pnlExtra.InnerHtml = "<header class='main_hdr light dynamic' onclick='goToSlide(1)'>
+                '                                    <div class='hdr_dynamic'>
+                '                                        <svg class='icon-angle-down hdr_dynamic_back r90'><use xlink:href='/ui/public/content/icons/icons.svg#icon-angle-down'></use></svg>
+                '                                        <span>" & pnlExtraTitle & "</span>
+                '                                    </div>
+                '                                </header>
+                '                                <div id='pnlExtraC'></div>"
+                '    End If
+                'End If
+
+                hLoggedIn.Value = SessionBasket.CurrentVisitor?.User?.Fname
+            End If
+
+            If SessionBasket.CurrentVisitor?.User?.Fname = "" AndAlso Page.Title = "Home Page" Then
                 hpLogin.Visible = True
             End If
 
