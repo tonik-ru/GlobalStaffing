@@ -731,7 +731,8 @@
 
 <style>
 	:global(.container__footer > button.button-today) {
-		background-color: var(--color-primary) !important;
+		background-color: var(--bg-primary) !important;
+		color: var(--bg-primary-text) !important;
 		padding: 3px 7px 4px;
 		border-radius: 3px;
 		margin-right: 10px;
