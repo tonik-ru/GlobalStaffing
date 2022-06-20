@@ -39,6 +39,7 @@ Public Class Account
     Public Property multiCoin As Boolean
     Public Property subAccounts As List(Of Account)
     Public Property isCreditAccount As Boolean
+    Public Property Provider As eNetworkProvider
 
     Public Function CoinCode() As String
         If Type = eAccountType.Exchange Then
@@ -215,7 +216,7 @@ Public Class Account
                 Case eAccountType.IncomeWallet
                     Return True
                 Case eAccountType.StorageWallet
-                    Return (PrivateKeyID <> "" AndAlso parentAccountID = 0 AndAlso nftStorage = False)
+                    Return ((PrivateKeyID <> "" OrElse Provider = eNetworkProvider.Wyre) AndAlso parentAccountID = 0 AndAlso nftStorage = False)
                 Case Else
                     Return False
             End Select
