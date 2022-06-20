@@ -93,7 +93,12 @@ Namespace BlockchainAccess.Wyre
         End Function
 
         Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
-            Dim tx = Await apiClient.GetTransferByCustomId(TE.TxID).ConfigureAwait(False)
+            Dim tx As WyreApi.Model.TransferResponse
+            If TE.TxID.StartsWith("TF_") Then
+                tx = Await apiClient.GetTransfer(TE.TxID).ConfigureAwait(False)
+            Else
+                tx = Await apiClient.GetTransferByCustomId(TE.TxID).ConfigureAwait(False)
+            End If
             If tx Is Nothing Then Return TransactionStatus.Unknown
 
             Return ParseTransferStatus(tx.Status)
