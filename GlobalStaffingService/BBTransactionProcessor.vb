@@ -67,7 +67,7 @@ Public Class BBTransactionProcessor
                                  Dim customerService = Biz.Services.ServiceFactory.GetCustomerService()
                                  Dim fromCust = Await customerService.GetById(T.CustomerID).ConfigureAwait(False)
                                  Dim toCust = Await customerService.GetById(toWallBb.CustomerID).ConfigureAwait(False)
-                                 ignoreToWallBb = (fromCust.ReserveID <> toCust.ReserveID)
+                                 ignoreToWallBb = ReservePoolMgr.IsWyrePool(fromCust.ReserveID) OrElse ReservePoolMgr.IsWyreReserveNeeded(toCust)
                              End If
 
                              If Not ignoreToWallBb Then
@@ -78,7 +78,7 @@ Public Class BBTransactionProcessor
                                  End If
                              End If
                          End If
-                         Else
+                     Else
                          rCoin = tmpCoin
                      End If
                      If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.toCoinCode")
