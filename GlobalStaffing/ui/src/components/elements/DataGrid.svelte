@@ -168,8 +168,11 @@
 
 	const changeSort = (event) => {
 		if (event && event.target) {
-			let th = event.target.closest('div.g-c');
-			if (!th) return;
+			let th = event.target.closest('div.g-c'),
+				_THs = Array.prototype.slice.call(ref.querySelectorAll('div.g-h > div.g-c'));
+			/* converting to Array for getting the div index from th reference */
+
+			if (!th || !_THs.length) return;
 			let thImg = th.querySelector('img');
 			if (!thImg) return;
 
@@ -178,15 +181,13 @@
 				thImg.classList.remove('sort-asc');
 				thImg.classList.add('sort-desc');
 				// sort that column ascending
-				//TODO: need to pass div index
-				sortRows(3, true);
+				sortRows(_THs.indexOf(th), true);
 			} else {
 				thImg.setAttribute('src', '/ui/public/content/icons/sort-amount-asc.svg');
 				thImg.classList.add('sort-asc');
 				thImg.classList.remove('sort-desc');
 				// sort that column descending
-				//TODO: need to pass div index
-				sortRows(3);
+				sortRows(_THs.indexOf(th));
 			}
 			return;
 		}
@@ -202,12 +203,13 @@
 
 	const sortRows = (column, desc = false) => {
 		// get all the rows in this grid:
-		let rows = Array.from(ref.querySelectorAll('div.g-r'));
+		let rows = Array.from(ref.querySelectorAll('div.g-r')),
+			qs = `div:nth-child(${column + 1})`; //nth child start from 1, nothing on 0 index
 
-		let qs = `div:nth-child(${column})`;
 		rows.sort((r1: any, r2: any) => {
-			let t1 = r1.querySelector(qs);
-			let t2 = r2.querySelector(qs);
+			let t1 = r1.querySelector(qs),
+				t2 = r2.querySelector(qs);
+
 			if (!t1 || !t2) return;
 			if (desc) {
 				return compareValuesDesc(t1.firstChild.textContent, t2.firstChild.textContent);
