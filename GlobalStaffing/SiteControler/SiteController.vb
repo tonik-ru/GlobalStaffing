@@ -1614,8 +1614,8 @@ Public Class SiteController
 #Region "Tickets"
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getTickets() As HttpResponseMessage
-        Return restTickets.GetTickets(Request)
+    Public Function getTickets(<FromBody> req As GetTicketsInput) As HttpResponseMessage
+        Return restTickets.GetTickets(Request, req)
     End Function
 
     <HttpPost>

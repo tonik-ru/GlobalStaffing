@@ -480,6 +480,7 @@
     <Compile Include="Controller\Objects\Dto\GetNFTLocationHeatmapInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetTicketsInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTAssetResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTClientInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />

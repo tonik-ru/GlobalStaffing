@@ -14,6 +14,7 @@
     Public Property offline As Integer
     Public Property online As Integer
     Public Property repair As Integer
+    Public Property totalUnits As Integer
     Public Property versionStamp As Int64
 
     Public Property attachments As List(Of AccountNFTAttachment)
@@ -39,6 +40,7 @@
         offline = Common.ConvertInteger(R("offline"))
         online = Common.ConvertInteger(R("online"))
         repair = Common.ConvertInteger(R("repair"))
+        totalUnits = Common.ConvertInteger(R("totalUnits"))
 
         versionStamp = Common.ConvertLong(R("versionStamp"))
 
@@ -57,12 +59,18 @@
         Public Sub New()
         End Sub
         Public Sub New(address As String, value As Decimal)
-            Dim parts = Split(address.Replace("x", "-"), "-")
-            Pod = Regex.Replace(parts(0), "[^0-9]", "")
-            Aisle = Regex.Replace(parts(1), "[^0-9]", "")
-            Shelf = Regex.Replace(parts(2), "[^0-9]", "")
-            Bin = Regex.Replace(parts(3), "[^0-9]", "")
             Me.Value = value
+            Me.address = address.Replace("x", "-")
+
+            Dim parts = Split(Me.address, "-")
+            If parts.Count < 4 Then
+                Exit Sub
+            End If
+            Pod = Val(Regex.Replace(parts(0), "[^0-9]", ""))
+            Aisle = Val(Regex.Replace(parts(1), "[^0-9]", ""))
+            Shelf = Val(Regex.Replace(parts(2), "[^0-9]", ""))
+            Bin = Val(Regex.Replace(parts(3), "[^0-9]", ""))
+
         End Sub
 
         Public Property Pod As Integer
@@ -70,6 +78,7 @@
         Public Property Shelf As Integer
         Public Property Bin As Integer
         Public Property Value As Decimal
+        Public Property address As String
 
         Public Function CompareTo(other As HeatMapItem) As Integer Implements IComparable(Of HeatMapItem).CompareTo
             If Me.Pod < other.Pod Then
@@ -92,11 +101,34 @@
                 Return 0
             End If
         End Function
+
+        Public Overrides Function ToString() As String
+            Return $"{address} / {Value}"
+        End Function
     End Class
 
-    Public Class heatmapPart
+    Public Class heatmapPod
+        Public Property name As String
+        Public Property data As List(Of heatmapAisle)
+    End Class
+
+    Public Class heatmapAisle
+        Public Property name As String
+        Public Property data As List(Of heatmapShelf)
+
+        Public Property shelfCount As Integer
+        Public Property binPerShelfCount As Integer
+        Public Property binMinValue As Decimal
+        Public Property binMaxValue As Decimal
+    End Class
+    Public Class heatmapShelf
+        Public Property name As String
+        Public Property data As List(Of heatmapBin)
+    End Class
+    Public Class heatmapBin
         Public Property name As String
         Public Property value As Decimal
-        Public Property data As List(Of heatmapPart)
+        Public Property address As String
+        Public Property empty As Boolean
     End Class
 End Class

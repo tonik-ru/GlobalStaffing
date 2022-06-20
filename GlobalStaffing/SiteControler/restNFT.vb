@@ -115,41 +115,47 @@ Public Class restNFT
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@locationID", req.locationID))
+        params.Add(New SqlParameter("@reportID", req.reportID))
+        params.Add(New SqlParameter("@fromDt", req.fromDt))
+        params.Add(New SqlParameter("@toDt", req.toDt))
         Dim DT = DB.ExecuteDT(CN, "spGetNFTLocationHeatmap", params.ToArray)
         Dim data = DT.Select.Select(Function(x) New AccountNFTLocation.HeatMapItem(x("address").ToString, Common.ConvertDecimal(x("value")))).ToList
         data.Sort()
 
-        Dim output As New List(Of AccountNFTLocation.heatmapPart)
-        For Each podName In data.Select(Function(x) x.Pod).Distinct
-            Dim pod = New AccountNFTLocation.heatmapPart With {.name = podName.ToString, .data = New List(Of AccountNFTLocation.heatmapPart)}
+        Dim output As New List(Of AccountNFTLocation.heatmapPod)
+        For Each podName In data.Where(Function(x) x.Bin > 0).Select(Function(x) x.Pod).Distinct
+            Dim pod = New AccountNFTLocation.heatmapPod With {.name = podName.ToString, .data = New List(Of AccountNFTLocation.heatmapAisle)}
             output.Add(pod)
 
-            For Each aisleName In data.Where(Function(x) x.Pod = podName).Select(Function(x) x.Aisle).Distinct
-                Dim aisle = New AccountNFTLocation.heatmapPart With {.name = aisleName.ToString, .data = New List(Of AccountNFTLocation.heatmapPart)}
+            For Each aisleName In data.Where(Function(x) x.Pod = podName AndAlso x.Bin > 0).Select(Function(x) x.Aisle).Distinct
+                Dim aisle = New AccountNFTLocation.heatmapAisle With {.name = aisleName.ToString, .data = New List(Of AccountNFTLocation.heatmapShelf)}
                 pod.data.Add(aisle)
 
-                Dim subsetS = data.Where(Function(x) x.Pod = podName AndAlso x.Aisle = aisleName).ToList
-                Dim minShelf = subsetS.Min(Function(x) x.Shelf)
-                Dim maxShelf = subsetS.Max(Function(x) x.Shelf)
-                Dim minBin = subsetS.Min(Function(x) x.Bin)
-                Dim maxBin = subsetS.Max(Function(x) x.Bin)
-
-                For shelfCount = minShelf To maxShelf
-                    Dim shelf = New AccountNFTLocation.heatmapPart With {.name = shelfCount.ToString, .data = New List(Of AccountNFTLocation.heatmapPart)}
+                Dim allUnits = data.Where(Function(x) x.Pod = podName AndAlso x.Aisle = aisleName AndAlso x.Bin > 0).ToList
+                Dim shelves = allUnits.Select(Function(x) x.Shelf).Distinct.OrderBy(Function(x) x).ToList
+                For shelfCount = 1 To shelves.Count
+                    Dim shelf = New AccountNFTLocation.heatmapShelf With {.name = shelves(shelfCount - 1).ToString, .data = New List(Of AccountNFTLocation.heatmapBin)}
                     aisle.data.Add(shelf)
 
-                    For binCount = minBin To maxBin
-                        Dim bin = New AccountNFTLocation.heatmapPart With {.name = binCount.ToString}
-                        aisle.data.Add(bin)
+                    Dim bins = allUnits.Select(Function(x) x.Bin).Distinct.OrderBy(Function(x) x).ToList
+                    For binCount = 1 To bins.Count
+                        Dim bin = New AccountNFTLocation.heatmapBin With {.name = bins(binCount - 1).ToString, .address = $"{podName}-{aisleName}-{shelf.name}-{bins(binCount - 1).ToString}"}
+                        shelf.data.Add(bin)
 
-                        Dim s = shelfCount
-                        Dim b = binCount
-                        Dim part = subsetS.Where(Function(x) x.Shelf = s AndAlso x.Bin = b).FirstOrDefault
+                        Dim s = shelfCount - 1
+                        Dim b = binCount - 1
+                        Dim part = allUnits.Where(Function(x) x.Shelf = shelves(s) AndAlso x.Bin = bins(b)).FirstOrDefault
                         If part IsNot Nothing Then
                             bin.value = part.Value
+                        Else
+                            bin.empty = True
                         End If
                     Next
                 Next
+                aisle.binMinValue = allUnits.Where(Function(x) x.Value > 0).Min(Function(x) x.Value)
+                aisle.binMaxValue = allUnits.Max(Function(x) x.Value)
+                aisle.shelfCount = aisle.data.Count
+                aisle.binPerShelfCount = aisle.data.Max(Function(x) x.data.Count)
             Next
         Next
 

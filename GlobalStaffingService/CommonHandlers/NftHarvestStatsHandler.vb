@@ -82,8 +82,17 @@ Public Class NftHarvestStatsHandler
                                 Dim chartStart = Epoch.AddMilliseconds(CLng(viaBTCChartRes.data.start)).ToLocalTime
                                 Dim presentationUnit = viaBTCChartRes.data.unit
                                 For count = 0 To viaBTCChartRes.data.hashrate.Count - 1
+                                    Dim multiplier As Decimal
+                                    Select Case presentationUnit
+                                        Case "T"
+                                            multiplier = 0.001D
+                                        Case "G"
+                                            multiplier = 0.000001D
+                                        Case Else
+                                            multiplier = 1
+                                    End Select
                                     datapoints.Add(New dataPoint With {.dt = chartStart.AddHours(count),
-                                                                .hashrate = viaBTCChartRes.data.hashrate(count) * If(presentationUnit = "T", 0.001D, 1D),
+                                                                .hashrate = viaBTCChartRes.data.hashrate(count) * multiplier,
                                                                 .rejectrate = viaBTCChartRes.data.reject_rate(count)})
                                 Next
 

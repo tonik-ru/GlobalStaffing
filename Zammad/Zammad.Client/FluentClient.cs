@@ -23,6 +23,13 @@ namespace Zammad.Client
             return fullTickets;
         }
 
+        public IList<FullTicket> GetFullTickets(int ticketNumber)
+        {
+            var tickets = _ticketClient.SearchTicket($"number:{ticketNumber}", 1);
+            var fullTickets = ConvertTicketsToFullTickets(tickets);
+            AddArticlesForTickets(fullTickets);
+            return fullTickets;
+        }
         public IList<FullTicket> GetFullTickets(DateTime from, DateTime to, int limit)
         {
             var tickets = _ticketClient.SearchTicket($"created_at:[{from:yyyy-MM-dd} TO {to:yyyy-MM-dd}]", limit);

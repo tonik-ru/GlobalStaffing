@@ -89,61 +89,84 @@ Public Class restTickets
         Return res
     End Function
 
-    Public Shared Function GetTickets(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function GetTickets(Request As HttpRequestMessage, req As GetTicketsInput) As HttpResponseMessage
         Dim ActiveUser = SessionBasket.CurrentVisitor.User
 
-        Dim sceList As sceAccount()
-        Dim sceA As sceAccount = Nothing
-        Dim sceC As sceContact = Nothing
         Dim list As New List(Of Ticket)
-        Try
-            Dim r = New With {
-                .EmailAddress = ActiveUser.Email,
-                .IncludeCustomFields = False
-            }
-            Dim r2 = sceClient.UploadString(sceUrl & "AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
-            sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
-            If sceList.Count > 0 Then
-                sceA = sceList.First
-                sceC = sceA.Contacts.First
+
+        If req.liveSearch Then
+
+            If req.platformId = eTicketPlatform.None OrElse req.platformId = eTicketPlatform.SCE Then
+                Dim sceList As sceAccount()
+                Dim sceA As sceAccount = Nothing
+                Dim sceC As sceContact = Nothing
+                Try
+                    Dim r = New With {
+                    .EmailAddress = ActiveUser.Email,
+                    .IncludeCustomFields = False
+                }
+                    Dim r2 = sceClient.UploadString(sceUrl & "AccountSearch", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+                    sceList = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceAccount()))
+                    If sceList.Count > 0 Then
+                        sceA = sceList.First
+                        sceC = sceA.Contacts.First
+                    End If
+                Catch ex As WebException
+                    Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+                    Throw New Exception(errText)
+                End Try
+
+                If sceC IsNot Nothing Then
+                    Dim r = New With {
+                        .ProjectID = sceProjectID,
+                        .ReportedFrom = Today.AddMonths(-1),
+                        .AccountIDs = New Integer() {sceA.ID},
+                        .ContactIDs = New Integer() {sceC.ID},
+                        .TicketID = req.Id
+                    }
+
+                    Dim DS As DataSet
+                    Try
+                        Dim r2 = sceClient.UploadString(sceUrl & "GetTickets", Newtonsoft.Json.JsonConvert.SerializeObject(r))
+                        DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
+                        If DS.Tables("Notes").Columns.Count > 0 Then
+                            DS.Relations.Add(New DataRelation("Notes", DS.Tables("Ticket").Columns("id"), DS.Tables("Notes").Columns("ticketID")))
+                        End If
+                        If DS.Tables("Attachments").Columns.Count > 0 Then
+                            DS.Relations.Add(New DataRelation("Attachments", DS.Tables("Ticket").Columns("id"), DS.Tables("Attachments").Columns("ticketID")))
+                        End If
+
+                    Catch ex As WebException
+                        Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
+                        Throw New Exception(errText)
+                    End Try
+
+                    list.AddRange(DS.Tables(0).Select.Select(Function(x) New Ticket(x, eTicketPlatform.SCE)))
+                End If
             End If
-        Catch ex As WebException
-            Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
-            Throw New Exception(errText)
-        End Try
 
-        If sceC IsNot Nothing Then
-            Dim req = New With {
-                .ProjectID = sceProjectID,
-                .ReportedFrom = Today.AddMonths(-1),
-                .AccountIDs = New Integer() {sceA.ID},
-                .ContactIDs = New Integer() {sceC.ID}
-            }
-
-            Dim DS As DataSet
-            Try
-                Dim r2 = sceClient.UploadString(sceUrl & "GetTickets", Newtonsoft.Json.JsonConvert.SerializeObject(req))
-                DS = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(DataSet))
-                If DS.Tables("Notes").Columns.Count > 0 Then
-                    DS.Relations.Add(New DataRelation("Notes", DS.Tables("Ticket").Columns("id"), DS.Tables("Notes").Columns("ticketID")))
+            If req.platformId = eTicketPlatform.None OrElse req.platformId = eTicketPlatform.Zammad Then
+                Dim zammadAccess = Zammad.Client.ZammadAccount.CreateBearerAccount(zammadAccessURL, zammadAccessKey)
+                zammadAccess.UseOnBehalfOf(ActiveUser.Email)
+                Dim fluentClient As Zammad.Client.FluentClient = zammadAccess.CreateFluentClient()
+                Dim tlist As List(Of Zammad.Client.Resources.Combined.FullTicket) = Nothing
+                If req.Id > 0 Then
+                    tlist = fluentClient.GetFullTickets(req.Id)
+                Else
+                    tlist = fluentClient.GetFullTickets(Now.AddMonths(-1), Now, 1000)
                 End If
-                If DS.Tables("Attachments").Columns.Count > 0 Then
-                    DS.Relations.Add(New DataRelation("Attachments", DS.Tables("Ticket").Columns("id"), DS.Tables("Attachments").Columns("ticketID")))
-                End If
+                list.AddRange(tlist.Select(Function(x) New Ticket(x, eTicketPlatform.Zammad)))
+            End If
+        Else
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            Dim DT = DB.ExecuteDT(CN, "spGetCustomerNftAssetTask", params.ToArray)
 
-            Catch ex As WebException
-                Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
-                Throw New Exception(errText)
-            End Try
-
-            list.AddRange(DS.Tables(0).Select.Select(Function(x) New Ticket(x, eTicketPlatform.SCE)))
+            list = DT.Select("platformID in (2,3)").Select(Function(x) New Ticket(x)).ToList
         End If
+        list.Sort()
 
-        Dim zammadAccess = Zammad.Client.ZammadAccount.CreateBearerAccount(zammadAccessURL, zammadAccessKey)
-        zammadAccess.UseOnBehalfOf(ActiveUser.Email)
-        Dim fluentClient As Zammad.Client.FluentClient = zammadAccess.CreateFluentClient()
-        Dim tlist = fluentClient.GetFullTickets(Now.AddMonths(-1), Now, 1000)
-        list.AddRange(tlist.Select(Function(x) New Ticket(x, eTicketPlatform.Zammad)))
         'fluentClient.GetFullTickets($"created_at:[{Now.AddMonths(-6):yyyy-MM-dd} TO {Now:yyyy-MM-dd}] AND state.name:(open OR new)", 1000)
 
 
@@ -171,7 +194,11 @@ Public Class restTickets
         End If
 
         Dim ticketId As Integer = 0
+        Dim id As Integer = -1
         Dim projectID As String = ""
+        Dim deptID As Integer = 0
+
+        If ticket.id > 0 Then id = ticket.id
 
         If ticket.platform = eTicketPlatform.SCE Then
             Dim sceList As sceAccount()
@@ -259,6 +286,7 @@ Public Class restTickets
                 sceT = Newtonsoft.Json.JsonConvert.DeserializeObject(r2, GetType(sceTicket))
                 ticketId = sceT.ID
                 projectID = sceT.ProjectID
+                deptID = sceT.BoardID
             Catch ex As WebException
                 Dim errText = New IO.StreamReader(ex.Response.GetResponseStream()).ReadToEnd()
                 Throw New Exception(errText)
@@ -266,51 +294,95 @@ Public Class restTickets
         ElseIf ticket.platform = eTicketPlatform.Zammad Then
             Dim zammadAccess = Zammad.Client.ZammadAccount.CreateBearerAccount(zammadAccessURL, zammadAccessKey)
 
-            Dim userClient = zammadAccess.CreateUserClient()
-
-            Dim page As Integer = 1
-            Dim count As Integer = 200
-            Dim users = userClient.GetUserList(page, count)
-            Dim u = users.FirstOrDefault(Function(x) x.Email = ActiveUser.Email)
-            If u Is Nothing Then
-                userClient.CreateUser(New Zammad.Client.Resources.User() With {.Email = ActiveUser.Email, .Active = True, .FirstName = ActiveUser.Fname, .LastName = ActiveUser.Lname})
-            End If
-
-            Dim T = New Zammad.Client.Resources.Ticket With
-            {
-                .Title = Left(ticket.summary, 200),
-                .CustomerId = u.Id,
-                .GroupId = ticket.taskID
-            }
-            Dim ticketArticle = New Zammad.Client.Resources.TicketArticle With
-            {
-                .Body = ticket.summary,
-                .Subject = Left(ticket.summary, 200),
-                .Type = "note",
-                .Internal = False
-            }
-
             Dim ticketClient = zammadAccess.CreateTicketClient()
-            Dim createdTicket = ticketClient.CreateTicket(T, ticketArticle)
-            ticketId = createdTicket.Id
-            projectID = createdTicket.Number
+            If ticket.id > 0 Then
+                For Each n In ticket.notes.Where(Function(x) x.id <= 0)
+                    Dim ticketArticle = New Zammad.Client.Resources.TicketArticle With
+                    {
+                        .Body = n.note,
+                        .Subject = Left(n.note, 200),
+                        .Type = "note",
+                        .Internal = False,
+                        .TicketId = ticket.taskID
+                    }
+
+                    If ticket.attachments IsNot Nothing AndAlso ticket.attachments.Count > 0 Then
+                        ticketArticle.Attachments = ticket.attachments.Select(Function(x) New Zammad.Client.Resources.TicketAttachment With {
+                                                                                                    .Filename = x.filename,
+                                                                                                    .Data = x.data,
+                                                                                                    .MimeType = "image/jpeg"}).ToList
+                        ticket.attachments.Clear() 'only add attachment to first article
+                    End If
+
+                    Dim createdArticle = ticketClient.CreateTicketArticle(ticketArticle)
+                Next
+
+                If ticket.isClosed Then
+                    Dim fluentClient As Zammad.Client.FluentClient = zammadAccess.CreateFluentClient()
+                    fluentClient.UpdateTicketStatus(ticket.taskID, 4)
+                    ticketId = ticket.id
+                End If
+            Else
+                Dim userClient = zammadAccess.CreateUserClient()
+
+                Dim page As Integer = 1
+                Dim count As Integer = 200
+                Dim users = userClient.GetUserList(page, count)
+                Dim u = users.FirstOrDefault(Function(x) x.Email = ActiveUser.Email)
+                If u Is Nothing Then
+                    userClient.CreateUser(New Zammad.Client.Resources.User() With {.Email = ActiveUser.Email, .Active = True, .FirstName = ActiveUser.Fname, .LastName = ActiveUser.Lname})
+                End If
+
+                Dim T = New Zammad.Client.Resources.Ticket With
+                {
+                    .Title = Left(ticket.summary, 200),
+                    .CustomerId = u.Id,
+                    .GroupId = ticket.taskID
+                }
+                Dim ticketArticle = New Zammad.Client.Resources.TicketArticle With
+                {
+                    .Body = ticket.summary,
+                    .Subject = Left(ticket.summary, 200),
+                    .Type = "note",
+                    .Internal = False
+                }
+
+                If ticket.attachments IsNot Nothing AndAlso ticket.attachments.Count > 0 Then
+                    ticketArticle.Attachments = ticket.attachments.Select(Function(x) New Zammad.Client.Resources.TicketAttachment With {
+                                                                                                    .Filename = x.filename,
+                                                                                                    .Data = x.data,
+                                                                                                    .MimeType = "image/jpeg"}).ToList
+                End If
+
+                Dim createdTicket = ticketClient.CreateTicket(T, ticketArticle)
+
+                ticketId = createdTicket.Id
+                projectID = createdTicket.Number
+                deptID = ticket.taskID
+            End If
         End If
 
-        If ticket.assetID > 0 Then
+        If ticketId > 0 Then
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", -1))
-            params.Add(New SqlParameter("@assetID", ticket.assetID))
-            params.Add(New SqlParameter("@departmentID", ""))
+            params.Add(New SqlParameter("@id", id))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            If ticket.assetID > 0 Then params.Add(New SqlParameter("@assetID", ticket.assetID))
+            params.Add(New SqlParameter("@departmentID", deptID))
             params.Add(New SqlParameter("@projectID", projectID))
             params.Add(New SqlParameter("@taskID", ticketId))
             params.Add(New SqlParameter("@createBy", ActiveUser.ID))
             params.Add(New SqlParameter("@url", ""))
-            params.Add(New SqlParameter("@title", Left(ticket.summary, 200)))
+            params.Add(New SqlParameter("@title", Left(ticket.summary, 500)))
             params.Add(New SqlParameter("@platformID", ticket.platform))
+            If ticket.isClosed Then
+                params.Add(New SqlParameter("@closeBy", 1))
+            Else
+                params.Add(New SqlParameter("@statusId", 1))
+            End If
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetTask", params.ToArray)
+            Dim DT = DB.ExecuteDT(CN, "spSaveHelpDeskTasks", params.ToArray)
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -360,6 +432,7 @@ Public Class restTickets
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             params.Add(New SqlParameter("@assetID", A.id))
             params.Add(New SqlParameter("@departmentID", req.departmentID))
             params.Add(New SqlParameter("@projectID", req.projectID))
@@ -368,6 +441,7 @@ Public Class restTickets
             params.Add(New SqlParameter("@url", task.Data.permalink_url))
             params.Add(New SqlParameter("@title", req.title))
             params.Add(New SqlParameter("@platformID", eTicketPlatform.Asana))
+            params.Add(New SqlParameter("@statusId", 1))
             Dim DT = DB.ExecuteDT(CN, "spSaveNftAssetTask", params.ToArray)
 
             output.tasks.Add(New SaveAsanaTaskResult.task With {.id = task.Data.gid, .url = task.Data.permalink_url})

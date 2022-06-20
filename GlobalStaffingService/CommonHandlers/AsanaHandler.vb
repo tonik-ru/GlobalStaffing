@@ -18,7 +18,7 @@ Public Class AsanaHandler
                 Return
             End If
 
-            For Each R As DataRow In DS.Tables(0).Rows
+            For Each R As DataRow In DS.Tables(0).Select("platformID = " & eTicketPlatform.Asana)
                 Dim asana = New Asana.Api.AsanaApiClient("1/1202280228011780:cbfd734f9ba5d2e5a8ec8429b992328f")
                 Dim asanaTask = Await asana.GetTaskAsync(R("taskID").ToString).ConfigureAwait(False)
                 If asanaTask.Data.completed Then

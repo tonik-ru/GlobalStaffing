@@ -18,6 +18,8 @@ namespace Zammad.Client.Resources
 
         [JsonProperty("state_id")]
         public int? StateId { get; set; }
+        [JsonProperty("state")]
+        public string State { get; set; }
 
         [JsonProperty("organization_id")]
         public int? OrganizationId { get; set; }
