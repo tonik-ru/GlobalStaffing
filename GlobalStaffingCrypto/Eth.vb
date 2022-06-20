@@ -512,7 +512,7 @@ Public Class EthBase
         '    web3 = New Web3(Url, Nothing, AuthenticationHeader)
         'End If
         web3 = If(web3, Me.web3)
-
+        If blockNumber < 1 Then blockNumber = 1
         Dim dt As Date
         Await blockDatesLock.WaitAsync().ConfigureAwait(False)
         Try
@@ -520,10 +520,13 @@ Public Class EthBase
                 blockRemoveDates(blockNumber) = Now.AddDays(3)
             Else
                 Dim blk = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByNumber.SendRequestAsync(New Nethereum.RPC.Eth.DTOs.BlockParameter(New Nethereum.Hex.HexTypes.HexBigInteger(blockNumber))).ConfigureAwait(False)
+                If blk Is Nothing OrElse blk.Timestamp Is Nothing Then
+                    Throw New Exception("ETH GetBlockDate: block " & blockNumber.ToString & " doesn't found or timestamp is not set")
+                End If
                 dt = TimeZoneInfo.ConvertTime(ReferenceDate.AddSeconds(blk.Timestamp.Value), TimeZoneInfo.Utc, TimeZoneInfo.Local)
-                blockDates(blockNumber) = dt
-                blockRemoveDates(blockNumber) = Now.AddDays(3)
-            End If
+                    blockDates(blockNumber) = dt
+                    blockRemoveDates(blockNumber) = Now.AddDays(3)
+                End If
         Finally
             blockDatesLock.Release()
         End Try
