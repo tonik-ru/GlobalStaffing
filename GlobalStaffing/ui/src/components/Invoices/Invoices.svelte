@@ -49,6 +49,7 @@
 <!-- ##################### -->
 
 <PageTitle
+	type={'all'}
 	title={!$InvoicesInterface.states.editInvoice
 		? 'Invoices'
 		: !$InvoicesInterface.states.invoiceID || $InvoicesInterface.states.invoiceID == -1
