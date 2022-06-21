@@ -8,8 +8,9 @@
     Public Property amount As Decimal
     Public Property toCustomerID As Integer
     Public Property toCustomerName As String
+    Public Property toUser As String
 
-	Public Sub New()
+    Public Sub New()
 	End Sub
     Public Sub New(R As DataRow)
         id = R("id")
@@ -21,6 +22,7 @@
         amount = R("amount")
         toCustomerID = Val(R("toCustomerID"))
         toCustomerName = R("toCustomerName").ToString
+        toUser = R("toUser").ToString
     End Sub
 
 End Class
