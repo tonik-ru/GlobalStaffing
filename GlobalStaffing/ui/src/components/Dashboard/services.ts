@@ -65,6 +65,11 @@ const AccountsMethods = {
 			selectedID: 0,
 			owners: [],
 		},
+        HelpDeskModal:{
+            open: false,
+            action: undefined,
+            assetId: undefined,
+        }
 	},
 };
 export const AccountsInterface = writable(clone(AccountsMethods));
@@ -114,7 +119,7 @@ export const getAccounts = async (forceRerender?) => {
 			}
 		}
 	}
-console.log(d);
+    // console.log(d);
 	updateStore.store = accounts;
 	updateStore.value = d;
 	updateStore.update();
@@ -678,6 +683,54 @@ export class Transactions {
 			generatePDFfromBlob(contract, `Contract ${id}`);
 		}
 	};
+
+    helpClick = async (a, reason, type) => {
+        if (type == 'view'){
+            let ticket = {
+                id: a.id,
+                type: 'viewTicket',
+                hideReply: true,
+            }
+            multiUpdateStore.store = AccountsInterface;
+            multiUpdateStore.set = [
+                { object: 'modals.HelpDeskModal.open', value: true },
+                { object: 'modals.HelpDeskModal.action', value: type },
+                { object: 'modals.HelpDeskModal.assetId', value: ticket },
+            ];
+            multiUpdateStore.update();
+        }else{
+            let zammadTicketInfo = {
+                name: a.name,
+                serial: a.serialNumber,
+                minerName: a.minerName,
+                reason: reason,
+                type: type,
+                id: a.id,
+            };
+
+            multiUpdateStore.store = AccountsInterface;
+            multiUpdateStore.set = [
+                { object: 'modals.HelpDeskModal.open', value: true },
+                { object: 'modals.HelpDeskModal.action', value: type },
+                { object: 'modals.HelpDeskModal.assetId', value: zammadTicketInfo },
+            ];
+            multiUpdateStore.update();
+             
+        }
+        
+    };
+
+    helpClickExit = async() => {
+        multiUpdateStore.store = AccountsInterface;
+        multiUpdateStore.set = [
+            { object: 'modals.HelpDeskModal.open', value: false },
+            { object: 'modals.HelpDeskModal.action', value: undefined },
+            { object: 'modals.HelpDeskModal.assetId', value: undefined },
+        ];
+
+        console.log(AccountsInterface);
+     
+    }
 }
 
 let gasObject = {

@@ -34,6 +34,8 @@ const HelpdeskMethods = {
 	},    
 	states: {
 		loadingTickets: false,
+        viewTicket: false,
+        viewTicketLoaded: false,
 	},
 	objects: {
 		tickets: [],
@@ -42,6 +44,26 @@ const HelpdeskMethods = {
 		modal: undefined,
 		ticketAttachment: undefined,
         groups: [],
+        ticket: {
+            index: -1,
+            id: -1,
+            summary: '',
+            statusName: 0,
+            notes: [
+                {
+                    note: '',
+                    subject: '',
+                    createBy: '',
+                    type: 3, // message type
+                    createDate: '',
+                },
+            ],
+            createDate: '',
+            closeDate: '',
+            lastUpdateDate: '',
+            isClosed: false, 
+
+        },
 	},
 };
 
@@ -124,6 +146,62 @@ export class Helpdesk {
         return { boards: _boards, tickets: tickets, zammadTickets: zammadTickets };
 	};
 
+    viewTicket = async(e) => {
+        const _HelpdeskInterface = get(HelpdeskInterface);
+
+        updateStore.store = HelpdeskInterface;
+        updateStore.object = 'states';
+        updateStore.key = 'viewTicket';
+        updateStore.value = true;
+        updateStore.update();
+
+        
+
+        
+        const response = await fetch.POSTJSONSILENT('gettickets', {liveSearch: true, platformId: _HelpdeskInterface.objects.tickets[e].platform, Id: _HelpdeskInterface.objects.tickets[e].taskID});
+        if (response.ok) {
+			let tickets = await response.json();
+            if(tickets.length > 0){
+                tickets[0].index = e;
+
+    
+                updateStore.store = HelpdeskInterface;
+                updateStore.object = 'objects';
+                updateStore.key = 'ticket';
+                updateStore.value = tickets[0];
+                updateStore.update();
+            }else{
+                _HelpdeskInterface.objects.tickets[e].index = e;
+                updateStore.store = HelpdeskInterface;
+                updateStore.object = 'objects';
+                updateStore.key = 'ticket';
+                updateStore.value = _HelpdeskInterface.objects.tickets[e];
+                updateStore.update();
+            }
+           
+        }else{
+            _HelpdeskInterface.objects.tickets[e].push({'index': e});
+            updateStore.store = HelpdeskInterface;
+            updateStore.object = 'objects';
+            updateStore.key = 'ticket';
+            updateStore.value = _HelpdeskInterface.objects.tickets[e];
+            updateStore.update();
+        }
+        
+        updateStore.store = HelpdeskInterface;
+        updateStore.object = 'states';
+        updateStore.key = 'viewTicketLoaded';
+        updateStore.value = true;
+        updateStore.update();
+        
+
+        
+
+        return _HelpdeskInterface.objects.tickets[e];
+        
+
+    }
+
     submitTicket = async (ticketObj?) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
 		let passObj;
@@ -156,7 +234,7 @@ export class Helpdesk {
                         "\n"+"\n"+_HelpdeskInterface.ticket.minerInformation+
                         "\n"+"\n"+'Reason: '+_HelpdeskInterface.ticket.addonData.zammad.reason;
     
-                    delete _HelpdeskInterface.ticket.addonData.zammad;
+                   // delete _HelpdeskInterface.ticket.addonData.zammad;
                 }
             }            
 
@@ -208,14 +286,6 @@ export class Helpdesk {
             updateStore.value = modalData;
             updateStore.update();
         }
-        
-        
-
-        
-        
-       
-
-		
 		//returns ticketID
 	};
 
@@ -298,8 +368,6 @@ export class Helpdesk {
 
 	exitTicket = async (e = 'default') => {
         const _HelpdeskMethods = clone(HelpdeskMethods);
-        console.log(_HelpdeskMethods);
-
         if(e !== 'modal'){
             await this.loadTickets(false);
         }
@@ -359,7 +427,6 @@ export class Helpdesk {
 	};
     */
     getZammadStatusName = (data) => {
-        console.log(data)
         switch (data) {
             case 1:
             case 2: // "open";

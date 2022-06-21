@@ -65,26 +65,6 @@
 		showingMore = false;
 	};
 
-	let zammadTicketInfo = undefined;
-
-	const helpCLick = async (a, reason, type) => {
-		console.log(a);
-		zammadTicketInfo = {
-			name: a.name,
-			serial: a.serialNumber,
-			minerName: a.minerName,
-			reason: reason,
-			type: type,
-			id: a.id,
-		};
-		modalOpen = true;
-	};
-
-	const openTicket = async (a) => {
-		// console.log(a);
-		location.replace('/helpdesk?aID=' + a.id);
-	};
-
 	activity(walletAddress, activityDays);
 </script>
 
@@ -393,15 +373,18 @@
 																		{:else if $MachinesData[i].workers[assetIndex].active == 2}
 																			{#if asset.tasksCount > 0}
 																				<SvgIcon size={24} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
-																				<Link text="Status" className="fs70" onClick={() => openTicket(asset)} />
+																				<!-- <Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} /> -->
 																			{:else}
 																				<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
-																				<Link text="Support" className="fs70" onClick={() => helpCLick(asset, 'Machine is running partially', 'Repairs')} />
+																				<Link
+																					text="Support"
+																					className="fs70"
+																					onClick={() => core.helpClick(asset, 'Machine is running partially', 'Repairs')} />
 																			{/if}
 																		{:else if $MachinesData[i].workers[assetIndex].active == 3}
 																			{#if asset.tasksCount > 0}
 																				<SvgIcon size={24} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
-																				<Link text="Status" className="fs70" onClick={() => openTicket(asset)} />
+																				<!-- <Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} /> -->
 																			{:else}
 																				<SvgIcon
 																					size={24}
@@ -411,14 +394,14 @@
 																				<Link
 																					text="Support"
 																					className="fs70"
-																					onClick={() => helpCLick(asset, 'Machine is running - interruption detected', 'Repairs')} />
+																					onClick={() => core.helpClick(asset, 'Machine is running - interruption detected', 'Repairs')} />
 																			{/if}
 																		{:else if asset.tasksCount > 0}
 																			<SvgIcon size={24} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
-																			<Link text="Status" className="fs70" onClick={() => openTicket(asset)} />
+																			<!-- <Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} /> -->
 																		{:else}
 																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
-																			<Link text="Help" kind="default" className="fs90" onClick={() => helpCLick(asset, 'Machine is down', 'Repairs')} />
+																			<Link text="Help" kind="default" className="fs90" onClick={() => core.helpClick(asset, 'Machine is down', 'Repairs')} />
 																		{/if}
 																	</div>
 																	<!-- <div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
@@ -531,12 +514,13 @@
 	</svelte:component>
 {/if}
 
-{#if modalOpen && data}
+{#if $AccountsInterface.modals.HelpDeskModal.open}
 	<ModalHandler
-		type="helpdesk"
+		type={$AccountsInterface.modals.HelpDeskModal.action == 'view' ? 'helpdeskview' : 'helpdesk'}
 		taskID={1}
-		bind:open={modalOpen}
-		addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError, zammad: zammadTicketInfo }} />
+		on:close={() => core.helpClickExit()}
+		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
+		addonData={{ transactionID: data.ID, lastError: data.lastError, balanceLastError: data.balanceLastError, zammad: $AccountsInterface.modals.HelpDeskModal.assetId }} />
 {/if}
 
 {#if $AccountsInterface.modals.NFTModal.modalOpen}
