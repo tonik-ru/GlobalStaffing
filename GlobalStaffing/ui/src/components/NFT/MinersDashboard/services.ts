@@ -79,7 +79,7 @@ const MinersMethods = {
             taskState: 0,
 			sortColumn: 0,
 			sortDecending: true,
-			itemPerPage: 300,
+			itemPerPage: 10000,
 			pageNumber: undefined,
 			lockState: 0, // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
 		},

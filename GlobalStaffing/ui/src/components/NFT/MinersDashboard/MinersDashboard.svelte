@@ -264,6 +264,7 @@
 						{ text: 100, value: 100 },
 						{ text: 300, value: 300 },
 						{ text: 1000, value: 1000 },
+						{ text: 10000, value: 10000 },
 					]}
 					bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
 					on:select={() => core.loadAssets()} />
