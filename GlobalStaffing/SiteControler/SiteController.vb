@@ -942,8 +942,8 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getNFTLocations() As HttpResponseMessage
-        Return restNFT.GetNFTLocations(Request)
+    Public Function getNFTLocations(<FromBody> req As GetNFTLocationsInput) As HttpResponseMessage
+        Return restNFT.GetNFTLocations(Request, req)
     End Function
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

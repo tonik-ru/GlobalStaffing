@@ -39,7 +39,10 @@
         Me.platform = R("platformID")
         Me.id = R.Item("id")
         Me.closeDate = Common.ConvertDate(R.Item("closeDate"))
-        If closeDate > #1/1/2000# Then closeBy = "system"
+        If closeDate > #1/1/2000# Then
+            closeBy = "system"
+            isClosed = True
+        End If
         Me.summary = R.Item("summary").ToString()
         Me.assetID = Val(R("assetID").ToString)
         Me.boardID = Val(R("departmentID").ToString)
@@ -59,6 +62,7 @@
         If Common.ConvertNumeric(R.Item("closeBy")) > 0 Then
             Me.closeBy = Common.ConvertString(R.Item("closeByName"))
             Me.closeDate = Common.ConvertDate(R.Item("closeDate")) 'dataset automatically adjust to local time ConvertToLocal(ConvertToUtcFromServer(ConvertDate(R.Item("closeDate"))))
+            Me.isClosed = True
         End If
         Me.createDate = Common.ConvertDate(R.Item("createDate"))
         Me.statusName = R.Item("statusName").ToString
@@ -112,6 +116,7 @@
                 Me.statusName = 1 'new
             Case 4
                 Me.statusName = 4 'closed
+                Me.isClosed = True
             Case 5, 7
                 Me.statusName = 2 'in progress
         End Select

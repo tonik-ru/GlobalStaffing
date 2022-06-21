@@ -464,11 +464,11 @@ Public Class restTransactions
             Return GetTransactionCredits(Request, req, Nothing)
         ElseIf req.accountID > 0 Then
             Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(req.accountID)
-            If account.Type = eAccountType.DebitCard Then
+            If account?.Type = eAccountType.DebitCard Then
                 Return GetTransactionDebitCard(Request, req, account)
-            ElseIf account.Type = eAccountType.Bank Then
+            ElseIf account?.Type = eAccountType.Bank Then
                 Return GetTransactionBank(Request, req, account)
-            ElseIf account.isCreditAccount Then
+            ElseIf account?.isCreditAccount Then
                 Return GetTransactionCredits(Request, req, account)
             Else
                 Throw New Exception("invalid account")
@@ -1756,7 +1756,9 @@ Public Class restTransactions
 
         ElseIf req.walletAddress <> "" Then
             params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))
-            If req.walletAddress.ToLower <> "all" Then params.Add(New SqlParameter("@walletAddress", req.walletAddress))
+            If req.walletAddress.ToLower <> "all" Then
+                params.Add(New SqlParameter("@walletAddress", req.walletAddress))
+            End If
             If req.multiCoin Then params.Add(New SqlParameter("@multiCoin", 1))
             If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
             If req.toDate > DateTime.MinValue Then params.Add(New SqlParameter("@toDt", req.toDate))

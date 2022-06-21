@@ -11,10 +11,12 @@
     Public Property state As String
     Public Property zip As String
     Public Property country As String
+    Public Property powerType As epowerType
     Public Property offline As Integer
     Public Property online As Integer
     Public Property repair As Integer
     Public Property totalUnits As Integer
+    Public Property avgCost As Decimal
     Public Property versionStamp As Int64
 
     Public Property attachments As List(Of AccountNFTAttachment)
@@ -37,10 +39,12 @@
         state = R("state").ToString
         zip = R("zip").ToString
         country = R("country").ToString
+        powerType = Common.ConvertInteger(R("powerTypeID"))
         offline = Common.ConvertInteger(R("offline"))
         online = Common.ConvertInteger(R("online"))
         repair = Common.ConvertInteger(R("repair"))
         totalUnits = Common.ConvertInteger(R("totalUnits"))
+        avgCost = Common.ConvertDecimal(R("avgCost"))
 
         versionStamp = Common.ConvertLong(R("versionStamp"))
 
@@ -106,6 +110,15 @@
             Return $"{address} / {Value}"
         End Function
     End Class
+
+    Public Enum ePowerType
+        None = 0
+        Grid = 1
+        Coal = 2
+        Gas = 3
+        Hydro = 4
+        Solar = 5
+    End Enum
 
     Public Class heatmapPod
         Public Property name As String

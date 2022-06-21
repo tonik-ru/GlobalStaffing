@@ -52,8 +52,20 @@ Public Class restNFT
         End If
     End Function
 
-    Public Shared Function GetNFTLocations(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim output = GetNFTLocations(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+    Public Shared Function GetNFTLocations(Request As HttpRequestMessage, req As GetNFTLocationsInput) As HttpResponseMessage
+        Dim output As List(Of AccountNFTLocation)
+
+        Dim list = GetNFTLocations(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        output = list.Where(Function(x)
+                                If req.Country = "" OrElse req.Country = x.country Then
+                                    If req.State = "" OrElse req.State = x.state Then
+                                        If req.powerType = AccountNFTLocation.ePowerType.None OrElse req.powerType = x.powerType Then
+                                            Return True
+                                        End If
+                                    End If
+                                End If
+                                Return False
+                            End Function).OrderBy(Function(x) x.name).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

@@ -226,7 +226,7 @@
     <Compile Include="AccountingService.vb" />
     <Compile Include="BBTransactionProcessor.vb" />
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
-    <Compile Include="CommonHandlers\AsanaHandler.vb" />
+    <Compile Include="CommonHandlers\HelpDeskHandler.vb" />
     <Compile Include="CommonHandlers\BatchHandler.vb" />
     <Compile Include="CommonHandlers\CreditHandler.vb" />
     <Compile Include="CommonHandlers\FiatAmountHandler.vb" />
@@ -372,6 +372,10 @@
     <ProjectReference Include="..\WyreApi\WyreApi.csproj">
       <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>
       <Name>WyreApi</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Zammad\Zammad.Client\Zammad.Client.csproj">
+      <Project>{35b9610a-9878-44d2-8233-4ab9daba243c}</Project>
+      <Name>Zammad.Client</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
