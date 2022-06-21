@@ -215,11 +215,15 @@ Namespace BlockchainAccess.Wyre
                 'now we iterate all transfers and ADDRESSES
                 'this is because internal transfers are not "INCOMING" or "OUTGOING", they are "TRANSFER"
                 'so we need to create 1 INCOMING and/or 1 OUTGOING te
+                Dim tmpAddrList = addressList.Select(Function(x) x.ToLower()).Distinct().ToList()
                 For Each t In allTransfers
                     'Dim coin = coins.First(Function(x) String.Compare(x.CoinCode, t.DestCurrency, True) = 0)
-                    For Each a In addressList
+                    Dim usedWallet = New HashSet(Of String)()
+                    For Each a In tmpAddrList
                         Dim w = Await walletService.FindWalletByAddress(a).ConfigureAwait(False)
                         If t.Source <> w.WalletData.Srn AndAlso t.Dest <> w.WalletData.Srn Then Continue For
+
+                        If usedWallet.Contains(w.WalletData.Srn) Then Continue For
 
                         Dim te = New TransferEvent With {.TxID = If(t.BlockchainTxId, t.Id)}
                         te.To = StripAddressPrefix(t.Dest)
@@ -240,12 +244,15 @@ Namespace BlockchainAccess.Wyre
                             te.Amount = t.SourceAmount * CDec(Math.Pow(10, te.Coin.Decimals))
                         End If
 
+                        If te.Direction = eTransferEventDirection.Incoming AndAlso t.DestCurrency.ToLower() <> w.CoinCode.ToLower() Then Continue For
+
                         'te.Direction = If(t.Type = "INCOMING", eTransferEventDirection.Incoming, eTransferEventDirection.Outgoing)
                         If te.Direction = eTransferEventDirection.Incoming Then
-                            Dim w2 = Await walletService.FindWalletByAddress(t.Dest)
-                            If w2 IsNot Nothing Then te.To = w2.Address
+                            te.To = w.Address
                         End If
+
                         res.Add(te)
+                        usedWallet.Add(w.WalletData.Srn)
                     Next
                 Next
                 Return res.OrderBy(Function(x) x.BlockNumber).ToList()
