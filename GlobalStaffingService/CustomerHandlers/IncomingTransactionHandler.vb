@@ -336,7 +336,7 @@ Public Class IncomingTransactionHandler
                             dt = Nothing
                         End If
 
-                        If dt Is Nothing Then
+                        If dt Is Nothing OrElse dt.Select("opCode=1").Length = 0 Then
                             Dim cc As CryptoCoin = Coins.FindCoin(T.Coin.CoinCode, T.Coin.Network)
                             Dim bbC As CryptoCoin = Coins.FindCoin(cc.bbCoinCode, "BB")
                             bbCoinCode = bbC.CoinCode
@@ -1010,7 +1010,7 @@ Public Class IncomingTransactionHandler
         pl.Clear()
         pl.Add(New SqlParameter("@id", -1))
         pl.Add(New SqlParameter("@customerID", CustomerID))
-        pl.Add(New SqlParameter("@typeID", W.typeID))
+        pl.Add(New SqlParameter("@typeID", If(W.typeID = eAccountType.IncomeWallet, eAccountType.StorageWallet, W.typeID)))
         pl.Add(New SqlParameter("@name", W.name))
         pl.Add(New SqlParameter("@appID", A.ID))
         If W.investAPR > 0 Then pl.Add(New SqlParameter("@investAPR", W.investAPR))
