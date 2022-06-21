@@ -72,7 +72,7 @@
 							<Dropdown
 								search
 								forceDefault={[{ displayNameShort: 'All Wallets', address: 'all' }]}
-								items={$accountsIncludingSub.filter((a) => !a.isCreditAccount || a.subAccount)}
+								items={$accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed || a.type == 4 || a.type == 6) && !a.isCreditAccount) || a.subAccount)}
 								itemsConstructor="text:displayNameShort,value:address,value2:id,value3:type"
 								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
 								bind:selectedValue2={$TransactionsInterface.ui.accountID}

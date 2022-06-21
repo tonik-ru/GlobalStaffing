@@ -101,7 +101,12 @@ export const getAccounts = async (forceRerender?) => {
 
 	// preprocess accounts list with subaccounts
 	let as = [];
-	for (let account of d) {
+    for (let account of d) {
+        if (account.nftStore) {
+            account.isPaymentAllowed = false;
+            account.isTransferAllowed = false;
+            account.isDepositAllowed = false;
+        }
 		as.push(account);
 		if (account.subAccounts) {
 			for (let sub of account.subAccounts) {

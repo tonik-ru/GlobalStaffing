@@ -83,7 +83,7 @@ export class Accounts {
 
         let wallets = [];
         for (let account of _accounts) {
-            if (account.type == 1 || account.type == 2) wallets.push(account);
+            if (account.isDepositAllowed) wallets.push(account);
         }
 
         _AccountsInterface.objects.forwardToWallets = wallets;
