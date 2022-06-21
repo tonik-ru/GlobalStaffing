@@ -459,8 +459,17 @@ Public Class Common
                                 .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                                 .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                                 .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-                            ret = Encrypt(Await vault.GetStringAsync(New StorageKey(keyID)).ConfigureAwait(False))
+                            Dim sKey = New StorageKey(keyID)
+                            Dim data As String
+                            Try
+                                data = Await vault.GetStringAsync(sKey).ConfigureAwait(False)
+                            Catch ex As Exception
+                                data = Nothing
+                            End Try
+                            If data Is Nothing Then
+                                data = Await vault.GetStringAsync(sKey).ConfigureAwait(False)
+                            End If
+                            ret = Encrypt(data)
 
                             cache.Insert(key, ret, New CreatePolicy(10, True), True, False)
 
