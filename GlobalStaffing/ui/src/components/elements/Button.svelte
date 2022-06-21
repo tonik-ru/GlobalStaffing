@@ -162,7 +162,7 @@
 					valid = await validateFunction(validate);
 					if (!valid) return;
 				}
-
+				debugger;
 				if (valid) {
 					dispatch('submit');
 				}

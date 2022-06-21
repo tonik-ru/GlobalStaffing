@@ -137,7 +137,7 @@
 							<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
 							<span class="db w100 fs120 t-6 text-center mb-2">Session expired</span>
 							<span class="db text-center mb-3">Your session has expired due to inactivity.</span>
-							<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" onClick={expirationLogin} />
+							<Button text={_.GetLabel('login')} kind="primary" size="xl" className="w100" onClick={expirationLogin} />
 						</div>
 					{:else}
 						<!-- NORMAL LOGIN SCREEN -->
@@ -160,9 +160,9 @@
 									componentClass="btl0 btr0"
 									bind:value={core.pass}
 									size="xl"
-									on:enterKey={() => core.userLogin()} />
+									on:enterKey={() => (core.pass ? core.userLogin() : undefined)} />
 								<p class="loginNote msn">Never share your login credentials with anyone else.</p>
-								<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" onClick={() => core.userLogin()} />
+								<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
 							</div>
 
 							<Link

@@ -53,7 +53,8 @@ class TranslationService {
 		return getDictResp;
 	}
 
-	GetLabel(key) {
+    GetLabel(key) {
+        if (!key) return;
 		let dictLabel = window['dictLabel'] ? window['dictLabel'] : '';
 		let k = key.toLowerCase();
 		if (typeof dictLabel == 'object' && typeof dictLabel[k] != 'undefined') {
@@ -64,7 +65,8 @@ class TranslationService {
 		}
 	}
 
-	GetHelp(key) {
+    GetHelp(key) {
+        if (!key) return;
 		let dictHelp = window['dictHelp'] ? window['dictHelp'] : '';
 		let k = key.toLowerCase();
 		if (typeof dictHelp == 'object' && typeof dictHelp[k] != 'undefined') {
@@ -75,7 +77,8 @@ class TranslationService {
 		}
 	}
 
-	GetError(key) {
+    GetError(key) {
+        if (!key) return;
 		let dictError = window['dictError'] ? window['dictError'] : '';
 		let k = key.toLowerCase();
 		if (typeof dictError == 'object' && typeof dictError[k] != 'undefined') {

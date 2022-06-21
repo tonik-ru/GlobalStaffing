@@ -58,6 +58,7 @@
 	/* End element options */
 	export let selectedValue: string | number = undefined;
 	export let selectedValue2: string | number = undefined; // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
+	export let selectedValue3: string | number = undefined;
 	export let createSelectedValueArray = false;
 	export let selectedValueArray: Array<string | number> = undefined;
 	export let prevValueArray: Array<string | number> = undefined;
@@ -95,6 +96,7 @@
 	let itemTextKey = 'text';
 	let itemValueKey = 'value';
 	let itemValue2Key = 'value2';
+	let itemValue3Key = 'value3';
 
 	let prevItems = [];
 
@@ -303,20 +305,26 @@
 					switch (c) {
 						case 'text':
 							itemTextKey = cRepl;
-							if (items.length > 0 && items[0][itemTextKey] == undefined) {
+							if (items.length > 0 && items[items.length - 1][itemTextKey] == undefined) {
 								itemTextKey = 'text';
 							}
 							break;
 						case 'value':
 							itemValueKey = cRepl;
-							if (items.length > 0 && items[0][itemValueKey] == undefined) {
+							if (items.length > 0 && items[items.length - 1][itemValueKey] == undefined) {
 								itemValueKey = 'value';
 							}
 							break;
 						case 'value2':
 							itemValue2Key = cRepl;
-							if (items.length > 0 && items[0][itemValue2Key] == undefined) {
+							if (items.length > 0 && items[items.length - 1][itemValue2Key] == undefined) {
 								itemValue2Key = 'value2';
+							}
+							break;
+						case 'value3':
+							itemValue3Key = cRepl;
+							if (items.length > 0 && items[items.length - 1][itemValue3Key] == undefined) {
+								itemValue3Key = 'value3';
 							}
 							break;
 					}
@@ -450,10 +458,16 @@
 			// selectedValue2 Alternative Value
 			if (flags && selectedItem && selectedItem['phoneCode']) {
 				selectedValue2 = '+' + selectedItem['phoneCode'];
-			} else if (selectedItem && selectedItem[itemValue2Key]) {
+			}
+			if (selectedItem && selectedItem[itemValue2Key]) {
 				selectedValue2 = selectedItem[itemValue2Key];
 			} else {
 				selectedValue2 = undefined;
+			}
+			if (selectedItem && selectedItem[itemValue3Key]) {
+				selectedValue3 = selectedItem[itemValue3Key];
+			} else {
+				selectedValue3 = undefined;
 			}
 
 			if (allowProgrammaticUpdate) {

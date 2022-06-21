@@ -11,7 +11,7 @@ export function Validate(parent: string | object) {
 		if (!parentWrap) parentWrap = document.getElementsByClassName(parent)[0];
 	} else {
 		parentWrap = parent;
-	}
+    }
 	if (parentWrap) {
 		let s = Selectors;
 		let sObj = Object.values(s);
@@ -27,7 +27,7 @@ export function Validate(parent: string | object) {
                     if (el.classList.contains('error')) {
                         valid = false;
                         continue;
-                    } else if (elParentClass.contains('bbInput') && !el.getAttribute('aria-disabled')) {
+                    } else if (elParentClass.contains('bbInput_i') && !el.getAttribute('aria-disabled')) {
                         // INPUT
                         if (el['value'] == '') {
                             el.classList.add('error');

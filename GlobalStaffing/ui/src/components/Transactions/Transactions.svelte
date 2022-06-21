@@ -13,6 +13,7 @@
 	import Tabs from '../elements/Tabs.svelte';
 	import { itemsTotal } from '../Invoices/services';
 	import fullPageLoader from '../loaders/FullpageLoader';
+	import UiTester from '../UITester.svelte';
 	import { Transactions, TransactionsInterface } from './services';
 
 	const core = new Transactions();
@@ -66,15 +67,17 @@
 					<div class="d-flex align-items-center">
 						<h2>{_.GetLabel('Transactions')}</h2>
 						<div class="ms-3">
+							{$TransactionsInterface.ui.gridByAccountType}
 							<!-- for multicoin accounts take the parent name and pass first subaccount's wallet address as value, server will merge transactions for a whole multicoin account and show all transactions for all the coins -->
 							<Dropdown
 								search
 								forceDefault={[{ displayNameShort: 'All Wallets', address: 'all' }]}
 								items={$accountsIncludingSub.filter((a) => !a.isCreditAccount || a.subAccount)}
-								itemsConstructor="text:displayNameShort,value:address,value2:id"
+								itemsConstructor="text:displayNameShort,value:address,value2:id,value3:type"
 								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
 								bind:selectedValue2={$TransactionsInterface.ui.accountID}
-								on:select={() => core.switchAccount($TransactionsInterface.ui.walletAddress)} />
+								bind:selectedValue3={$TransactionsInterface.ui.accountType}
+								on:select={() => core.switchAccount()} />
 						</div>
 					</div>
 				</div>
@@ -352,88 +355,80 @@
 									{/if}
 								</div>
 
-								<DataGrid
-									search
-									dynamicHeaders={[
-										{ text: _.GetLabel('Date') },
-										{ text: _.GetLabel('Type') },
-										{ text: _.GetLabel('Invoice') },
-										{ text: _.GetLabel('PO') },
-										{ text: _.GetLabel('Recipient') },
-										{ text: _.GetLabel('Status') },
-										{ text: _.GetLabel('Sent') },
-										{ text: _.GetLabel('Received') },
-										{ text: _.GetLabel('Coin') },
-										{ text: _.GetLabel('Balance') },
-										{ text: _.GetLabel('Note') },
-										{ text: '', class: 'action' },
-									]}>
+								<DataGrid search dynamicHeaders={$TransactionsInterface.ui.gridHeaders}>
 									{#each $TransactionsInterface.data.debit.transactions as item}
 										<div class="g-r">
-											<div class="g-c">
-												{FormatString.Date(item.createDate)}
-											</div>
+											{#if !$TransactionsInterface.ui.gridByAccountType || $TransactionsInterface.ui.gridByAccountType == 1 || $TransactionsInterface.ui.gridByAccountType == 2 || $TransactionsInterface.ui.gridByAccountType == 3}
+												<div class="g-c">
+													{FormatString.Date(item.createDate)}
+												</div>
 
-											<div class="g-c">
-												{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
-													{eTransactionType[item.type]}<br />
-													( {item.toWalletBB.slice(-4)} )
-												{:else}
-													{eTransactionType[item.type]}
-												{/if}
-											</div>
-											<div class="g-c">{item.invoice}</div>
-											<div class="g-c">{item.po}</div>
-											<div class="g-c">
-												{#if item.description !== ''}
-													{#if item.agreement !== ''}
-														{item.name}<br />
-														<span class="muted smaller">{item.description}</span><br />
-														<span class="muted smaller">{item.agreement}</span>
+												<div class="g-c">
+													{#if item.type !== 9 && item.toWalletBB !== '' && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
+														{eTransactionType[item.type]}<br />
+														( {item.toWalletBB.slice(-4)} )
 													{:else}
-														{item.name}<br />
-														<span class="muted smaller">{item.description}</span>
-													{/if}
-												{:else if item.agreement !== ''}
-													{item.name}<br />
-													<span class="muted smaller">{item.agreement}</span>
-												{:else}
-													{item.name}
-												{/if}
-											</div>
-											<div class="g-c">
-												<div class="tStatus">
-													<span class="mt-1 mb-1 dib t_status_label">
-														{_.GetLabel(item.processStateText)}
-													</span>
-													{#if item.processState != 2 && item.processState != 3}
-														<Progress className="trans_p_prog" progress={item.processState} />
-													{/if}
-													{#if item.allowCancel}
-														<Button
-															text={_.GetLabel('Cancel Payment')}
-															kind="default"
-															size="xxxs"
-															className="trans_statusLnk mb-1 round"
-															icon="close"
-															iconSize="xxxxxs"
-															onClick={() => core.cancelTransaction(item.ID)} />
+														{eTransactionType[item.type]}
 													{/if}
 												</div>
-											</div>
-											<div class="g-c">{FormatString.Currency(item.fromAmountFiat)}</div>
-											<div class="g-c">{FormatString.Currency(item.subTotal)}</div>
-											<div class="g-c">{`${item.toAmount} ${item.toCoinCode}`}</div>
-											<div class="g-c">{FormatString.Currency(item.runningBalance)}</div>
-											<div class="g-c">{item.notes}</div>
-											<div class="g-c action">
-												<Context
-													items={[
-														{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
-														{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.network) },
-														{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.network) },
-													]} />
-											</div>
+												<div class="g-c">{item.invoice}</div>
+												<div class="g-c">{item.po}</div>
+												<div class="g-c">
+													{#if item.description !== ''}
+														{#if item.agreement !== ''}
+															{item.name}<br />
+															<span class="muted smaller">{item.description}</span><br />
+															<span class="muted smaller">{item.agreement}</span>
+														{:else}
+															{item.name}<br />
+															<span class="muted smaller">{item.description}</span>
+														{/if}
+													{:else if item.agreement !== ''}
+														{item.name}<br />
+														<span class="muted smaller">{item.agreement}</span>
+													{:else}
+														{item.name}
+													{/if}
+												</div>
+												<div class="g-c">
+													<div class="tStatus">
+														<span class="mt-1 mb-1 dib t_status_label">
+															{_.GetLabel(item.processStateText)}
+														</span>
+														{#if item.processState != 2 && item.processState != 3}
+															<Progress className="trans_p_prog" progress={item.processState} />
+														{/if}
+														{#if item.allowCancel}
+															<Button
+																text={_.GetLabel('Cancel Payment')}
+																kind="default"
+																size="xxxs"
+																className="trans_statusLnk mb-1 round"
+																icon="close"
+																iconSize="xxxxxs"
+																onClick={() => core.cancelTransaction(item.ID)} />
+														{/if}
+													</div>
+												</div>
+												<div class="g-c">{FormatString.Currency(item.fromAmountFiat)}</div>
+												<div class="g-c">{FormatString.Currency(item.subTotal)}</div>
+												<div class="g-c">{`${item.toAmount} ${item.toCoinCode}`}</div>
+												<div class="g-c">{FormatString.Currency(item.runningBalance)}</div>
+												<div class="g-c">{item.notes}</div>
+												<div class="g-c action">
+													<Context
+														items={[
+															{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
+															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.network) },
+															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.network) },
+														]} />
+												</div>
+											{:else if $TransactionsInterface.ui.gridByAccountType == 6}
+												<div class="g-c">{FormatString.Date(item.dt)}</div>
+												<div class="g-c">{item.type}</div>
+												<div class="g-c">{item.merchantName}</div>
+												<div class="g-c">{item.desciption}</div>
+											{/if}
 										</div>
 									{/each}
 								</DataGrid>

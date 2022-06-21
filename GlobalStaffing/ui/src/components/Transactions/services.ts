@@ -5,6 +5,7 @@ import { MultiUpdateStore, UpdateStore } from '../../services/utilities/stores';
 import { round } from '../../services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
+import _ from '../../services/utilities/languages';
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -26,9 +27,12 @@ const TransactionsMethods = {
         txtIDMobile: '',
         walletAddress: '',
         accountID: '',
+        accountType: 1,
         resultWalletAddress: '',
         activeComponent: 'Debit',
-        searched : false,
+        searched: false,
+        gridHeaders: [],
+        gridByAccountType : 1,
     },
     data: {
         hasAid: false,
@@ -108,6 +112,17 @@ export const exchangeTaskState = {
     FinalSendingFromImmediate: 95,
     Cancelled: 100,
 };
+
+/* Public Enum eAccountType
+None = 0
+IncomeWallet = 1
+StorageWallet = 2
+InterestWalet = 3
+Bank = 4
+Exchange = 5
+DebitCard = 6
+InternalUse = 7
+*/
 
 const formatDate = date => {
     return date.getMonth() + 1 + '/' + date.getDate() + '/' + date.getFullYear();
@@ -220,6 +235,9 @@ export class Transactions {
                 if (_TransactionsInterface.ui.walletAddress.length > 20) {
                     sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
                     sendObj['id'] = _TransactionsInterface.ui.txtID;
+                } else if (_TransactionsInterface.ui.walletAddress === "all") {
+                    sendObj['walletAddress'] = "";
+                    sendObj['id'] = _TransactionsInterface.ui.txtID;
                 } else {
                     sendObj['accountID'] = _TransactionsInterface.ui.accountID;
                 }
@@ -234,7 +252,12 @@ export class Transactions {
         if (response.ok) {
             const data = await response.json();
             const pendingRefund = data && data.pendingRefund || 0;
-            let transactions = data && data.transactions || [];
+            let transactions = [];
+            if (Array.isArray(data)) {
+                transactions = data;
+            } else if (data.transactions && data.transactions.length) {
+                transactions = data.transactions;
+            }
             if (type == 1) {
                 let totalTransactions = 0, totalMoney = 0;
                 if (transactions && transactions.length > 0) {
@@ -287,8 +310,55 @@ export class Transactions {
         );
     };
 
-    switchAccount = address => {
-        window.history.pushState(null, null, `${address ? `?w=${address}` : ``}`);
+    switchAccount = () => {
+        const _TransactionsInterface = get(TransactionsInterface);
+        let address = _TransactionsInterface.ui.walletAddress;
+        let id = _TransactionsInterface.ui.accountID;
+        let type = _TransactionsInterface.ui.accountType;
+
+        _TransactionsInterface.ui.gridByAccountType = type;
+        /* primary, wallet or interest wallet */
+        if (_TransactionsInterface.ui.accountType == 1 || _TransactionsInterface.ui.accountType == 2 || _TransactionsInterface.ui.accountType == 3) {
+            _TransactionsInterface.ui.gridHeaders = [
+                { text: _.GetLabel('Date') },
+                { text: _.GetLabel('Type') },
+                { text: _.GetLabel('Invoice') },
+                { text: _.GetLabel('PO') },
+                { text: _.GetLabel('Recipient') },
+                { text: _.GetLabel('Status') },
+                { text: _.GetLabel('Sent') },
+                { text: _.GetLabel('Received') },
+                { text: _.GetLabel('Coin') },
+                { text: _.GetLabel('Balance') },
+                { text: _.GetLabel('Note') },
+                { text: '', class: 'action' }
+            ]
+        } else if (_TransactionsInterface.ui.accountType == 4) {
+            // bank
+             _TransactionsInterface.ui.gridHeaders = [
+                { text: _.GetLabel('Date') },
+                 { text: _.GetLabel('Type') },
+                 { text: "Name" },
+                { text: "Description" },
+            ]
+        } else if (_TransactionsInterface.ui.accountType == 6) {
+            // DebitCard
+             _TransactionsInterface.ui.gridHeaders = [
+                { text: _.GetLabel('Date') },
+                 { text: _.GetLabel('Type') },
+                 { text: "Name" },
+                { text: "Description" },
+                { text: '', class: 'action' }
+            ]
+        }
+
+        let param = "";
+        if (address && address.length > 20) {
+            param = address;
+        } else {
+            param = id;
+        }
+        window.history.pushState(null, null, `${address && address != "all" ? `?w=${address}` : ``}`);
     };
 
     editNote = async (id, notes) => {

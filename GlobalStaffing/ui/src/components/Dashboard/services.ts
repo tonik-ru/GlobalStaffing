@@ -109,7 +109,7 @@ export const getAccounts = async (forceRerender?) => {
 			}
 		}
 	}
-
+console.log(d);
 	updateStore.store = accounts;
 	updateStore.value = d;
 	updateStore.update();

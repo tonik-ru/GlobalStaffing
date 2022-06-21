@@ -74,9 +74,9 @@
 	$: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {
 		importModule($modalHandler.modalType);
 
-		if (!beforeMount && $modalHandler.modalOpen) {
-			$modalHandler.modalOpen = false;
-		}
+		// if (!beforeMount && $modalHandler.modalOpen) {
+		// 	$modalHandler.modalOpen = false;
+		// }
 	}
 
 	// $: if ((open) || ($modalHandler && $modalHandler.modalOpen)) {
