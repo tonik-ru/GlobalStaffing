@@ -400,7 +400,10 @@ Public Class BBTransactionProcessor
                             Throw New Exception("Cannot find reserve wallet tID:" & T.id)
                         End If
                     ElseIf RT?.confirmStatus = eTransactionStatus.Processing OrElse RT?.confirmStatus = eTransactionStatus.Complete Then
-
+                        rCoin = rCoin.Clone()
+                        If ReservePoolMgr.IsWyrePool(reserveID) Then
+                            rCoin.Network = GlobalStaffingCrypto.CryptoCoin.NetworkWyre
+                        End If
                         Dim details = T.Details.LastOrDefault(Function(x) x.txID.ToLower = RT.txID.ToLower OrElse (x.fromAmount = RT.amount * CDec(Math.Pow(10, rCoin.Decimals)) AndAlso x.fromCoinCode.ToLower = RT.coinCode.ToLower))
                         Dim TE As New TransferEvent(rCoin, If(details IsNot Nothing, details.txID, RT.txID)) With {.RawTx = details?.rawTx}
                         Dim pk As String = Nothing
@@ -445,7 +448,7 @@ Public Class BBTransactionProcessor
                                     pList.Add(New SqlParameter("@address", HandlerBase.bbWalletAddress))
                                     pList.Add(New SqlParameter("@amount", amountBB))
                                     pList.Add(New SqlParameter("@taskID", taskID))
-                                    pList.Add(New SqlParameter("@txID", T.txID))
+                                    pList.Add(New SqlParameter("@txID", TE.TxID))
                                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                                     pList.Add(New SqlParameter("@parentTransactionID", T.id))
 
