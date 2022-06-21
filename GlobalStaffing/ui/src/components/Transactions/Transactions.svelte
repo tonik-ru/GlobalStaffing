@@ -20,15 +20,10 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		if (!isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167) {
-			fullPageLoader();
-			await getAccounts();
-			await core.getUserProfiles();
-			core.initData();
-			fullPageLoader(false);
-
-			isMounted = true;
-		}
+		await getAccounts();
+		await core.getUserProfiles();
+		await core.initData();
+		isMounted = true;
 	});
 
 	const eTransactionType = {
@@ -59,7 +54,6 @@
 </script>
 
 {#if isMounted}
-	<span class="t-6">Testing component. Only selected users can see this component!</span>
 	<div class="w100">
 		<div class="page_top_wTabs">
 			<div class="container">
@@ -67,17 +61,15 @@
 					<div class="d-flex align-items-center">
 						<h2>{_.GetLabel('Transactions')}</h2>
 						<div class="ms-3">
-							{$TransactionsInterface.ui.gridByAccountType}
 							<!-- for multicoin accounts take the parent name and pass first subaccount's wallet address as value, server will merge transactions for a whole multicoin account and show all transactions for all the coins -->
 							<Dropdown
 								search
-								forceDefault={[{ displayNameShort: 'All Wallets', address: 'all' }]}
-								items={$accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed || a.type == 4 || a.type == 6) && !a.isCreditAccount) || a.subAccount)}
-								itemsConstructor="text:displayNameShort,value:address,value2:id,value3:type"
-								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
-								bind:selectedValue2={$TransactionsInterface.ui.accountID}
-								bind:selectedValue3={$TransactionsInterface.ui.accountType}
-								on:select={() => core.switchAccount()} />
+								forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
+								items={$accountsIncludingSub.filter((a) => (a.type != 4 && (a.isTransferAllowed || a.isPaymentAllowed || a.type == 6) && !a.isCreditAccount) || a.subAccount)}
+								itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type"
+								bind:selectedValue={$TransactionsInterface.ui.accountID}
+								bind:selectedValue2={$TransactionsInterface.ui.walletAddress}
+								bind:selectedValue3={$TransactionsInterface.ui.accountType} />
 						</div>
 					</div>
 				</div>
@@ -329,7 +321,7 @@
 										</span>
 									</div>
 
-									{#if $TransactionsInterface.ui.walletAddress != 'all'}
+									{#if $TransactionsInterface.ui.searchSource != 'all'}
 										<div class="trans_resLine left">
 											<span>
 												<span class="muted">{_.GetLabel('Credits')}</span>
@@ -342,12 +334,14 @@
 												<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.totalDebits)}</span>
 											</span>
 										</div>
-										<div class="trans_resLine left">
-											<span>
-												<span class="muted">{_.GetLabel('Pending Refund')}</span>
-												<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.pendingRefund)}</span>
-											</span>
-										</div>
+										{#if $TransactionsInterface.data.debit.pendingRefund}
+											<div class="trans_resLine left">
+												<span>
+													<span class="muted">{_.GetLabel('Pending Refund')}</span>
+													<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.debit.pendingRefund)}</span>
+												</span>
+											</div>
+										{/if}
 
 										<div class="trans_resLine right">
 											<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(2)} />
@@ -417,17 +411,21 @@
 												<div class="g-c">{item.notes}</div>
 												<div class="g-c action">
 													<Context
+														className="hasTitle"
 														items={[
 															{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
 															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.network) },
 															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.network) },
-														]} />
+														]}>
+														<span class="gs_cm_title d-flex align-items-center w100">ID: {item.ID}</span>
+													</Context>
 												</div>
 											{:else if $TransactionsInterface.ui.gridByAccountType == 6}
 												<div class="g-c">{FormatString.Date(item.dt)}</div>
 												<div class="g-c">{item.type}</div>
 												<div class="g-c">{item.merchantName}</div>
 												<div class="g-c">{item.desciption}</div>
+												<div class="g-c">{FormatString.Currency(item.amount)}</div>
 											{/if}
 										</div>
 									{/each}

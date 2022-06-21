@@ -483,7 +483,7 @@
 											size="md"
 											icon="graph"
 											kind="default round btn-w1 mt-2 dAlignCenter"
-											onClick={() => location.replace(`Transactions?w=${data.address}`)} />
+											onClick={() => location.replace(`Transactions?id=${data.address}`)} />
 									{/if}
 								</div>
 							{:else}
@@ -496,7 +496,7 @@
 										className="btn-md-sm"
 										icon="graph"
 										kind="white round btn-w1"
-										onClick={() => location.replace(`Transactions?w=${data.address}`)} />
+										onClick={() => location.replace(`Transactions?id=${data.address}`)} />
 								</div>
 							{/if}
 						</div>

@@ -759,10 +759,10 @@ export const accountActivity = (object) => {
 	// banks and cards = aid
 	// wallets = w
 	// connector/exchange activity not allowed
-	let t = 'w';
+	let t = 'id';
 	let id = '';
 	if (object.typeAccount == 'debitcard' || object.typeAccount == 'bankconnector') {
-		t = 'aid';
+		// t = 'aid';
 		id = object.id;
 	} else {
 		id = object.address;

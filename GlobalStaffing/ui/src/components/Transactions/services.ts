@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch from '../../services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore } from '../../services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountsIncludingSub } from '../../services/utilities/stores';
 import { round } from '../../services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
@@ -31,6 +31,7 @@ const TransactionsMethods = {
         resultWalletAddress: '',
         activeComponent: 'Debit',
         searched: false,
+        searchSource: undefined,
         gridHeaders: [],
         gridByAccountType : 1,
     },
@@ -129,7 +130,7 @@ const formatDate = date => {
 }
 
 export class Transactions {
-    initData = () => {
+    initData = async () => {
         const _TransactionsInterface = get(TransactionsInterface);
     
         const query = window ? window.location.search : undefined;
@@ -139,15 +140,32 @@ export class Transactions {
                 _TransactionsInterface.data.hasAid = true;
             }
     
-            let walletAddress = '';
-            if (query.indexOf('w') !== -1) {
-                walletAddress = params.get('w');
-            } else if (query.indexOf('hWallet') !== -1) {
-                walletAddress = params.get('hWallet');
+            let id = '';
+            if (query.indexOf('id') !== -1) {
+                id = params.get('id');
             }
     
-            if (walletAddress) {
-                _TransactionsInterface.ui.walletAddress = walletAddress;
+            if (id) {
+                let _accountsIncludingSub = get(accountsIncludingSub);
+                if (id.length > 20) {
+                    let findAccount = _accountsIncludingSub.filter(i => i.address == id);
+                    if (findAccount.length) {
+                        _TransactionsInterface.ui.accountID = findAccount[0].id;
+                        _TransactionsInterface.ui.walletAddress = findAccount[0].address;
+                        _TransactionsInterface.ui.accountType = findAccount[0].type;
+                    }            
+                } else if (id === "all") {
+                    _TransactionsInterface.ui.accountID = undefined;
+                    _TransactionsInterface.ui.walletAddress = id;
+                    _TransactionsInterface.ui.accountType = undefined
+                } else {
+                    let findAccount = _accountsIncludingSub.filter(i => i.id == id);
+                    if (findAccount.length) {
+                        _TransactionsInterface.ui.accountID = findAccount[0].id;
+                        _TransactionsInterface.ui.walletAddress = findAccount[0].address;
+                        _TransactionsInterface.ui.accountType = findAccount[0].type;
+                    }
+                }
             }
         }
         
@@ -221,6 +239,8 @@ export class Transactions {
         const _TransactionsInterface = get(TransactionsInterface);
         const sendObj = {};
         _TransactionsInterface.ui.searched = true;
+
+        let source = undefined;
         sendObj['qboSyncStatus'] = -1;
         if (type === 1) {
             sendObj['scheduleOnly'] = true;
@@ -228,26 +248,30 @@ export class Transactions {
             sendObj['toDate'] = _TransactionsInterface.ui.txtScheduleToDate;
             sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
         } else if (type === 2) {
-            if (_TransactionsInterface.ui.walletAddress) {
-                sendObj['fromDate'] = _TransactionsInterface.ui.txtFromDate;
-                sendObj['toDate'] = _TransactionsInterface.ui.txtToDate;
-                sendObj['type'] = _TransactionsInterface.ui.cboType;
-                if (_TransactionsInterface.ui.walletAddress.length > 20) {
-                    sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
-                    sendObj['id'] = _TransactionsInterface.ui.txtID;
-                } else if (_TransactionsInterface.ui.walletAddress === "all") {
-                    sendObj['walletAddress'] = "";
-                    sendObj['id'] = _TransactionsInterface.ui.txtID;
-                } else {
-                    sendObj['accountID'] = _TransactionsInterface.ui.accountID;
-                }
-                sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
-                // sendObj['status'] = _TransactionsInterface.ui.cboStatus;
-                sendObj['invoice'] = _TransactionsInterface.ui.cboInvoice;
+            sendObj['fromDate'] = _TransactionsInterface.ui.txtFromDate;
+            sendObj['toDate'] = _TransactionsInterface.ui.txtToDate;
+            sendObj['type'] = _TransactionsInterface.ui.cboType;
+            sendObj['id'] = _TransactionsInterface.ui.txtID;
+            sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
+            // sendObj['status'] = _TransactionsInterface.ui.cboStatus;
+            sendObj['invoice'] = _TransactionsInterface.ui.cboInvoice;
+
+            if (_TransactionsInterface.ui.walletAddress && _TransactionsInterface.ui.walletAddress.length > 20) {
+                sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
+                source = _TransactionsInterface.ui.walletAddress
+            } else if (_TransactionsInterface.ui.accountID === "all") {
+                    sendObj['recentOnly'] = true;
+                    sendObj['walletAddress'] = "all";
+                    source = "all"
             } else {
-                sendObj['recentOnly'] = true;
+                sendObj['accountID'] = _TransactionsInterface.ui.accountID;
+                source = _TransactionsInterface.ui.accountID
             }
+            _TransactionsInterface.ui.searchSource = source;
         }
+
+        await this.switchAccount();
+
         const response = await fetch.POSTJSON('GetTransactions', sendObj);
         if (response.ok) {
             const data = await response.json();
@@ -277,10 +301,16 @@ export class Transactions {
                 if (transactions && transactions.length > 0) {
                     transactions = transactions.filter(item => item.type !== 9 || _TransactionsInterface.ui.txtID !== '' || item.fromAmountFiat !== 0);
                     transactions.forEach(item => {
-                        if (item.confirmStatus === 2) {
-                            totalTransactions ++;
-                            totalCredits += Number(item.toAmountFiat || 0);
-                            totalDebits += Number(item.fromAmountFiat || 0);
+                        if (Array.isArray(data)) {
+                            totalTransactions++;
+                            totalCredits += Number(item.type == "Credit" ? item.amount : 0);
+                            totalDebits += Number(item.type == "Debit" ? item.amount : 0);
+                        } else {
+                            if (item.confirmStatus === 2) {
+                                totalTransactions++;
+                                totalCredits += Number(item.toAmountFiat || 0);
+                                totalDebits += Number(item.fromAmountFiat || 0);
+                            }
                         }
                     });
                 }
@@ -310,15 +340,15 @@ export class Transactions {
         );
     };
 
-    switchAccount = () => {
+    switchAccount = async() => {
         const _TransactionsInterface = get(TransactionsInterface);
-        let address = _TransactionsInterface.ui.walletAddress;
         let id = _TransactionsInterface.ui.accountID;
+        let address = _TransactionsInterface.ui.walletAddress;
         let type = _TransactionsInterface.ui.accountType;
 
         _TransactionsInterface.ui.gridByAccountType = type;
         /* primary, wallet or interest wallet */
-        if (_TransactionsInterface.ui.accountType == 1 || _TransactionsInterface.ui.accountType == 2 || _TransactionsInterface.ui.accountType == 3) {
+        if (!_TransactionsInterface.ui.accountType || _TransactionsInterface.ui.accountType == 1 || _TransactionsInterface.ui.accountType == 2 || _TransactionsInterface.ui.accountType == 3) {
             _TransactionsInterface.ui.gridHeaders = [
                 { text: _.GetLabel('Date') },
                 { text: _.GetLabel('Type') },
@@ -348,7 +378,7 @@ export class Transactions {
                  { text: _.GetLabel('Type') },
                  { text: "Name" },
                 { text: "Description" },
-                { text: '', class: 'action' }
+                { text: "Amount" },
             ]
         }
 
@@ -358,7 +388,7 @@ export class Transactions {
         } else {
             param = id;
         }
-        window.history.pushState(null, null, `${address && address != "all" ? `?w=${address}` : ``}`);
+        return window.history.pushState(null, null, `${param ? `?id=${param}` : ``}`);
     };
 
     editNote = async (id, notes) => {

@@ -141,6 +141,7 @@
 	<SvgIcon icon={open ? 'close' : icon} size={open ? 'xxxxxs' : iconSize} className="ns ni" />
 	{#if open}
 		<div class="gs_cmw animated animated-fast {contextClass}" in:ddAnimate>
+			<slot />
 			{#if items.length > 0}
 				{#each items as item}
 					{#if item}
@@ -155,7 +156,6 @@
 					{/if}
 				{/each}
 			{/if}
-			<slot />
 		</div>
 	{/if}
 </div>
