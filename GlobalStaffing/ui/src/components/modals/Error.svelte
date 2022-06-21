@@ -15,6 +15,7 @@
 	let bigError = false;
 	let securityError = false;
 	let replaceTitleWithText = false;
+
 	//let multiSEData = undefined;
 	if (data && data.length > 0 && data[0].ID) {
 		if (data[0].ID == 'info') {
@@ -30,17 +31,19 @@
 				replaceTitleWithText = true;
 			}
 		}
-	} else if (data && data['errors'] && data['errors'].length > 0 && data['errors'][0] && data['errors'][0].ID && data['errors'][0].ID == 'info') {
+	} else if (data && data['errors'] && data['errors'].length > 0 && data['errors'][0].ID && data['errors'][0].ID == 'info') {
 		systemError = false;
 		open = false;
 	}
 
 	if (!systemError && data['errors'] && data['errors'].length == 1) {
-		if (data['errors'][0].Value.length < 80) {
+		if (data['errors'][0].Value && data['errors'][0].Value.length < 80) {
 			title = data['errors'][0].Value;
 		} else {
 			title = 'Error Occurred';
-			text = data['errors'][0].Value;
+			if (data['errors'][0].Value) {
+				text = data['errors'][0].Value;
+			}
 		}
 	}
 
@@ -49,6 +52,11 @@
 		title = 'Error Occurred';
 		text = data['Message'];
 	}
+
+	if (open && !title && !text && !data.length) {
+		open = false;
+	}
+
 	const dispatch = createEventDispatcher();
 </script>
 

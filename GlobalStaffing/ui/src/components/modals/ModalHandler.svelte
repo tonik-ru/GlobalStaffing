@@ -63,7 +63,8 @@
 			case 'helpdesk':
 				component = HelpdeskModal;
 				break;
-			default: // send kind to modal component in case of no specific component case is called
+			default:
+				// send kind to modal component in case of no specific component case is called
 				component = Modal;
 				propKind = type;
 				break;
@@ -72,6 +73,10 @@
 
 	$: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {
 		importModule($modalHandler.modalType);
+
+		if (!beforeMount && $modalHandler.modalOpen) {
+			$modalHandler.modalOpen = false;
+		}
 	}
 
 	// $: if ((open) || ($modalHandler && $modalHandler.modalOpen)) {
@@ -113,6 +118,7 @@
 
 <!-- MODAL CREATE VERSION -->
 {#if component && $modalHandler.modalOpen && uniqueID && uniqueIDMount == uniqueID}
+	{console.log($modalHandler)}
 	<svelte:component
 		this={component}
 		bind:open={$modalHandler.modalOpen}

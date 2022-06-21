@@ -288,7 +288,7 @@
 						<SvgIcon {icon} className="AlignCenter" size={iconSize} />
 					</div>
 				{/if}
-				{#if title != ''}
+				{#if title}
 					<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:flex-jc={widget} class:justify-content-center={fullSize}>
 						{#if widget}
 							<h3 class="mSleek_title text-center wrap">
@@ -303,7 +303,7 @@
 					<slot name="subtitle" />
 				{/if}
 				<!-- OB CONTENT -->
-				{#if text != '' || html != '' || (hasSlots && !hideContent)}
+				{#if text || html || (hasSlots && !hideContent)}
 					<div
 						class="OBContent df w100 {contentClass}"
 						class:flex-jc={widget}
@@ -311,7 +311,7 @@
 						class:pt0={(title || icon) && !fullSize}
 						class:bg-white={look == 'crystal'}>
 						<form class="w100" autocomplete="off">
-							{#if text != '' || html != ''}
+							{#if text || html}
 								<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
 									{text}
 									{#if html}

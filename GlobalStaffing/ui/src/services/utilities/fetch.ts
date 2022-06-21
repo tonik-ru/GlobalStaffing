@@ -264,7 +264,7 @@ const runFetch = async (actionName, config, silent: boolean = false) => {
 };
 
 const sessionErrorsHandler = (error) => {
-	if (!error) return;
+    if (!error) return;
 	if (error.Message) {
 		if (error.Message.toLowerCase() == 'session expired') {
 			redirectToLogin();
@@ -284,19 +284,19 @@ const sessionErrorsHandler = (error) => {
 		if (error.errors && error.errors.length > 0) {
 			modal.modalType = 'Error';
 			modal.modalOpen = true;
-			modal.modalData = error;
+            modal.modalData = error.errors;
 			modal.create();
-		} else if (error && error[0] && error[0].ID == 'abort') {
+		} else if (error[0] && error[0].ID && error[0].ID == 'abort') {
 			modal.modalType = 'Error';
 			modal.modalOpen = true;
 			modal.modalData = error;
 			modal.create();
-		} else if (error && error[0] && error[0].ID == 'critical') {
+		} else if (error[0] && error[0].ID && error[0].ID == 'critical') {
 			modal.modalType = 'Error';
 			modal.modalOpen = true;
-			modal.modalData = error;
+            modal.modalData = error;
 			modal.create();
-		} else if (error && error.ID && error.ID == 'critical') {
+		} else if (error.ID && error[0].ID && error.ID == 'critical') {
 			modal.modalType = 'Error';
 			modal.modalOpen = true;
 			modal.modalText = error.Value;
