@@ -63,7 +63,7 @@
 	{#if mounted}
 		<h6 class="mb-3">Issued Credits</h6>
 		{#if $CreditsInterface.ui.transactionGrid.length}
-			<DataGrid dynamicHeaders={[{ text: 'ID', class: 'w2' }, { text: 'Created' }, { text: 'Customer' }, { text: 'Reason' }, { text: 'Status' }]} search>
+			<DataGrid dynamicHeaders={[{ text: 'ID', class: 'w2' }, { text: 'Created' }, { text: 'Customer' }, { text: 'Amount' }, { text: 'Reason' }, { text: 'Status' }]} search>
 				<VirtualList items={$CreditsInterface.ui.transactionGrid} itemClass="ffff" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" extraLoadOffset={700} let:item let:index>
 					<div class="ffff g-r c-p">
 						<div class="g-c">
@@ -74,7 +74,11 @@
 							<span class="db fs80 lh-1">{item.createBy}</span>
 						</div>
 						<div class="g-c">
-							{item.toCustomerName}
+							<span class="db lh-1">{item.toCustomerName}</span>
+							<span class="db fs80 lh-1">{item.toUser}</span>
+						</div>
+						<div class="g-c">
+							{FormatString.Currency(item.amount)}
 						</div>
 						<div class="g-c">
 							{item.reason}

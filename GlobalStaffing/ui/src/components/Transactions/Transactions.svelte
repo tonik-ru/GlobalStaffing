@@ -69,10 +69,11 @@
 							<!-- for multicoin accounts take the parent name and pass first subaccount's wallet address as value, server will merge transactions for a whole multicoin account and show all transactions for all the coins -->
 							<Dropdown
 								search
-								forceDefault={[{ displayNameShort: 'All', address: 'all' }]}
-								items={$accountsIncludingSub.filter((a) => (a.type === 1 || a.type === 2) && (!a.isCreditAccount || a.subAccount))}
-								itemsConstructor="text:displayNameShort,value:address"
+								forceDefault={[{ displayNameShort: 'All Wallets', address: 'all' }]}
+								items={$accountsIncludingSub.filter((a) => !a.isCreditAccount || a.subAccount)}
+								itemsConstructor="text:displayNameShort,value:address,value2:id"
 								bind:selectedValue={$TransactionsInterface.ui.walletAddress}
+								bind:selectedValue2={$TransactionsInterface.ui.accountID}
 								on:select={() => core.switchAccount($TransactionsInterface.ui.walletAddress)} />
 						</div>
 					</div>

@@ -54,6 +54,7 @@
     <Content Include="public\content\icons\log.svg" />
     <Content Include="public\content\icons\menu-dots-straight.svg" />
     <Content Include="public\content\icons\screwdriver.svg" />
+    <Content Include="public\content\icons\support.svg" />
     <Content Include="public\content\icons\tag.svg" />
     <Content Include="public\content\icons\user-add.svg" />
     <Content Include="rollup.config.iconsViewer.js" />

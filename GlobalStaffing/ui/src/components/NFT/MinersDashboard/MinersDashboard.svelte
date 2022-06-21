@@ -543,7 +543,7 @@
 						<div class="g-c align-vm text-center">
 							<div class="d-flex flex-row align-items-center justify-content-center">
 								{#if item.tasksCount != undefined && item.tasksCount > 0}
-									<SvgIcon icon="screwdriver" size={14} data-tip="Asana Task Assigned" />
+									<SvgIcon icon="support" size={14} data-tip="Tasks Assigned" />
 								{/if}
 							</div>
 						</div>

@@ -25,6 +25,7 @@ const TransactionsMethods = {
         cboQBStatus: '',
         txtIDMobile: '',
         walletAddress: '',
+        accountID: '',
         resultWalletAddress: '',
         activeComponent: 'Debit',
         searched : false,
@@ -205,6 +206,7 @@ export class Transactions {
         const _TransactionsInterface = get(TransactionsInterface);
         const sendObj = {};
         _TransactionsInterface.ui.searched = true;
+        sendObj['qboSyncStatus'] = -1;
         if (type === 1) {
             sendObj['scheduleOnly'] = true;
             sendObj['fromDate'] = _TransactionsInterface.ui.txtScheduleFromDate;
@@ -215,11 +217,15 @@ export class Transactions {
                 sendObj['fromDate'] = _TransactionsInterface.ui.txtFromDate;
                 sendObj['toDate'] = _TransactionsInterface.ui.txtToDate;
                 sendObj['type'] = _TransactionsInterface.ui.cboType;
-                sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
+                if (_TransactionsInterface.ui.walletAddress.length > 20) {
+                    sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
+                    sendObj['id'] = _TransactionsInterface.ui.txtID;
+                } else {
+                    sendObj['accountID'] = _TransactionsInterface.ui.accountID;
+                }
                 sendObj['profileID'] = _TransactionsInterface.ui.cboProfile;
-                sendObj['status'] = _TransactionsInterface.ui.cboStatus;
+                // sendObj['status'] = _TransactionsInterface.ui.cboStatus;
                 sendObj['invoice'] = _TransactionsInterface.ui.cboInvoice;
-                sendObj['id'] = _TransactionsInterface.ui.txtID;
             } else {
                 sendObj['recentOnly'] = true;
             }
