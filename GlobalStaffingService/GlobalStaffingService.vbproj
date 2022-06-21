@@ -235,6 +235,10 @@
     <Compile Include="CommonHandlers\NftFeeHandler.vb" />
     <Compile Include="CommonHandlers\NftHarvestStatsHandler.vb" />
     <Compile Include="CommonHandlers\NftIncomeHandler.vb" />
+    <Compile Include="CommonHandlers\PriceTickerHandler.vb" />
+    <Compile Include="CommonHandlers\PriceTickerProviders\ITickerProvider.vb" />
+    <Compile Include="CommonHandlers\PriceTickerProviders\NasdaqDto.vb" />
+    <Compile Include="CommonHandlers\PriceTickerProviders\NasdaqProvider.vb" />
     <Compile Include="CommonHandlers\StorageWalletBalanceHandler.vb" />
     <Compile Include="CommonHandlers\CommissionHandler.vb" />
     <Compile Include="AddressChangeAttackException.vb" />
