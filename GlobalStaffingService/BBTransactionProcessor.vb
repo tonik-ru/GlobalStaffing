@@ -308,7 +308,7 @@ Public Class BBTransactionProcessor
 
                         ' send reserve sequence step(5)
                         If RT.reserveWalletID = 0 Then
-                            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''").Select(Function(x) New CustomerApp(x, "")).ToList
+                            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankname='" & rCoin.CoinCode & "' and network='" & rCoin.Network & "'").Select(Function(x) New CustomerApp(x, "")).ToList
                             If wList.Count = 1 Then
                                 Dim app = wList(0)
 
