@@ -119,7 +119,9 @@
 									<!-- MENUS-->
 									<a href="/wallets">Dashboard</a>
 
-									<a href="/transactions">Activity</a>
+									{#if $menus['Transaction']}
+										<a href="/transactions">Activity</a>
+									{/if}
 
 									{#if !isProduction || $accountInformation.uid == 14 || $accountInformation.uid == 15 || $accountInformation.uid == 37 || $accountInformation.uid == 167}
 										<span class="link" on:click={() => (openWizard = true)}>Wizard</span>
