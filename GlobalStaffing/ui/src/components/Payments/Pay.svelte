@@ -1,14 +1,29 @@
 <script type="ts">
+	import _ from '../../services/utilities/languages';
 	import { onMount } from 'svelte';
-	import { SvgIcon, Toggle, ToggleSwitch, ToggleButton, Input, Dropdown, SectionReveal, Label, Step, Tip, Button, ModalHandler, Ticket, TicketsGroup } from '../../services/elements';
+	import { SvgIcon, Toggle, ToggleSwitch, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
+	import { NewRecipient } from './services';
+	import { Regex } from '../../services/utilities/regex';
+	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
 
 	let revealAdvanced = false;
+
+	let countries;
+	let states;
+
+	onMount(async () => {
+		countries = await getCountries();
+	});
+
+	const requestStates = async (country) => {
+		states = await getStates(country);
+	};
 </script>
 
 <div id="wiz_transfer" class="row g-3">
@@ -31,7 +46,7 @@
 					size="xl"
 					autoComplete={$PaymentsInterface.objects.recipients || []}
 					acConstructor="text:name,value:id"
-					required
+					required="silent"
 					placeholder="Recipient's name"
 					bind:value={$PaymentsInterface.recipient.name}
 					bind:acItemNoMatch={$PaymentsInterface.ui.newRecipient}
@@ -52,7 +67,73 @@
 			<!-- {$PaymentsInterface.profile.id}
 			{JSON.stringify($PaymentsInterface.profile['data'])} -->
 			{#if $PaymentsInterface.ui.newRecipient}
-				new
+				<div class="row g-1">
+					<div class="col-12">
+						<Input placeholder="Name" required bind:value={$NewRecipient.name} />
+					</div>
+					<div class="col-12">
+						<Input placeholder="Company" bind:value={$NewRecipient.company} />
+					</div>
+					<div class="col-12">
+						<Input placeholder="Email Address" pattern={Regex.Email()} required bind:value={$NewRecipient.emailAddress} />
+					</div>
+					<div class="col-12">
+						<Phone required bind:selectedValue={$NewRecipient.phone} />
+					</div>
+					<div class="col-12">
+						<Input placeholder="EIN" bind:value={$NewRecipient.ein} />
+					</div>
+
+					<div class="col-12 mt-2">
+						<Dropdown
+							allowInitialRun
+							id="kyc_country"
+							addressAutocomplete={{
+								addressInputID: 'kyc_address1',
+								postcodeInputID: 'kyc_zip',
+								stateSelectID: 'kyc_state',
+								cityInputID: 'kyc_city',
+							}}
+							required
+							items={countries}
+							search
+							flags
+							placeholder="Choose Country"
+							itemsConstructor="text:name,value:code"
+							bind:selectedValue={$NewRecipient.country}
+							on:select={() => requestStates($NewRecipient.country)} />
+					</div>
+					<div class="col-12">
+						<Input id="kyc_address1" required placeholder={_.GetLabel('Address')} size="lg" bind:value={$NewRecipient.address1} />
+					</div>
+
+					<div class="col-12">
+						<Input id="kyc_address2" placeholder={_.GetLabel('Address 2')} size="lg" bind:value={$NewRecipient.address2} />
+					</div>
+					<div class="col-12">
+						<Input id="kyc_city" required size="lg" placeholder={_.GetLabel('City')} bind:value={$NewRecipient.city} />
+					</div>
+					<!-- states && states[0] && states[0].Value != 'XX' -->
+
+					<div class="row g-1">
+						<div class="col-3">
+							<Input id="kyc_zip" required placeholder={_.GetLabel('Zip')} bind:value={$NewRecipient.zip} />
+						</div>
+						<div class="col-9">
+							<Dropdown
+								id="kyc_state"
+								required
+								allowProgrammaticUpdate
+								preselectItem={states && states[0] && states[0].Value == 'XX' ? 0 : false}
+								placeholder={_.GetLabel('State')}
+								search
+								items={states}
+								className={states && states[0] && states[0].Value == 'XX' ? 'dn-i' : ''}
+								bind:selectedValue={$NewRecipient.state}
+								itemsConstructor="text:Value,value:ID" />
+						</div>
+					</div>
+				</div>
 			{:else}
 				<div class="col-12">
 					{#if $PaymentsInterface.ui.newProfile}

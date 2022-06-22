@@ -104,7 +104,41 @@ const PaymentsMethods = {
         id: undefined
     }
 }
+
 export const PaymentsInterface = writable(clone(PaymentsMethods));
+
+const newRecipientMethod = {
+    name: "",
+    company: "",
+    address1: "",
+    address2: "",
+    city: "",
+    state: "",
+    zip: "",
+    country: "",
+    phone: "",
+    accountingVendor: "",
+    accountingCategory: "",
+    emailAddress: "",
+    ein: "",
+    bankCompanyType: 0,
+    bankAccountType: 0,
+    bankCurrency: "",
+    bankFirstName: "",
+    bankLastName: "",
+    bankAccountNum: "",
+    bankRoutingNum: "",
+    bankSwiftBic: "",
+    bankCountry: "",
+    categoryID: 0,
+    typeID: 0,
+    triggerID: 0,
+    linkedCustomerID: 0,
+    status: 2,
+    accountingVendorNewName: "",
+    accountingCategoryNewName: ""
+}
+export const NewRecipient = writable(clone(newRecipientMethod));
 
 export class Payments {
 
@@ -277,6 +311,7 @@ export class Payments {
                     if (activeStep == 1) {
                         _PaymentsInterface.profile.id = undefined;
                         _PaymentsInterface.profile.data = undefined;
+                        _PaymentsInterface.ui.newProfile = false;
                     }
                     break;
                 }

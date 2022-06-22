@@ -97,7 +97,7 @@
 		<Notifications />
 	{/if}
 
-	{#if $menus}
+	{#if $menus && $accountInformation.isLoggedIn}
 		{#if scrollY > 90}
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
