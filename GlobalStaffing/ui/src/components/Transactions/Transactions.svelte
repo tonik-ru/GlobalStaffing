@@ -66,11 +66,10 @@
 								search
 								forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
 								items={$accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed || a.type == 6 || a.type == 4) && !a.isCreditAccount) || a.subAccount)}
-								itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type,value4:GroupID"
+								itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type"
 								bind:selectedValue={$TransactionsInterface.ui.accountID}
 								bind:selectedValue2={$TransactionsInterface.ui.walletAddress}
-								bind:selectedValue3={$TransactionsInterface.ui.accountType}
-								bind:selectedValue4={$TransactionsInterface.ui.accountGroupID} />
+								bind:selectedValue3={$TransactionsInterface.ui.accountType} />
 						</div>
 					</div>
 				</div>

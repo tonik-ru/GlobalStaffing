@@ -28,7 +28,6 @@ const TransactionsMethods = {
         walletAddress: '',
         accountID: '',
         accountType: 1,
-        accountGroupID: undefined,
         resultWalletAddress: '',
         activeComponent: 'Debit',
         searched: false,
@@ -309,7 +308,7 @@ export class Transactions {
                         } else {
                             if (item.confirmStatus === 2) {
                                 totalTransactions++;
-                                if (item.toGroupID === _TransactionsInterface.ui.accountGroupID) {
+                                if (!item.debit) {
                                     totalCredits += item.toAmountFiat
                                 } else {
                                     totalDebits += item.fromAmountFiat
