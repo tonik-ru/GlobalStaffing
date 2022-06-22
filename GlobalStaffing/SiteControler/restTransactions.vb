@@ -488,7 +488,7 @@ Public Class restTransactions
         params.Add(New SqlParameter("@id", req.ID))
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
         DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
-        Dim Tr = New TransactionView1(ActiveCustomer, DS.Tables(0)(0))
+        Dim Tr = New TransactionView1(ActiveCustomer, DS.Tables(0)(0), Nothing)
 
         If req.Cancel Then
             If Tr.allowCancel = False Then
@@ -1778,13 +1778,13 @@ Public Class restTransactions
                                                                                   Else
                                                                                       Return True
                                                                                   End If
-                                                                              End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r, req.walletAddress)).Where(Function(x)
-                                                                                                                                                                                     If req.recentOnly AndAlso x.Account Is Nothing Then
-                                                                                                                                                                                         Return False
-                                                                                                                                                                                     Else
-                                                                                                                                                                                         Return True
-                                                                                                                                                                                     End If
-                                                                                                                                                                                 End Function).ToList
+                                                                              End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r, req)).Where(Function(x)
+                                                                                                                                                                       If req.recentOnly AndAlso x.Account Is Nothing Then
+                                                                                                                                                                           Return False
+                                                                                                                                                                       Else
+                                                                                                                                                                           Return True
+                                                                                                                                                                       End If
+                                                                                                                                                                   End Function).ToList
         Try
             output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = SessionBasket.CurrentVisitor.ActiveCustomer.RefundWallet).Value
         Catch

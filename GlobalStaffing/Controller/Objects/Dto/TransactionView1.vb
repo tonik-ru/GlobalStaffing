@@ -149,12 +149,16 @@
             Account = New Account.AccountView1(W)
         End If
 
-        If req.walletAddress.ToLower = R("fromWallet").ToString.ToLower OrElse req.walletAddress.ToLower = R("fromWalletBB").ToString.ToLower Then
-            debit = True
-        ElseIf req.walletAddress.ToLower <> R("toWallet").ToString.ToLower AndAlso req.walletAddress.ToLower <> R("toWalletBB").ToString.ToLower Then
-            debit = True
+        If req IsNot Nothing AndAlso req.walletAddress <> "" Then
+            If req.walletAddress.ToLower = R("fromWallet").ToString.ToLower OrElse req.walletAddress.ToLower = R("fromWalletBB").ToString.ToLower Then
+                debit = True
+            ElseIf req.walletAddress.ToLower <> R("toWallet").ToString.ToLower AndAlso req.walletAddress.ToLower <> R("toWalletBB").ToString.ToLower Then
+                debit = True
+            Else
+                debit = False
+            End If
         Else
-            debit = False
+            debit = True
         End If
 
         Dim State As GlobalStaffingCrypto.ExchangeTaskState = Val(R("exchangeState").ToString)
