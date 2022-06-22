@@ -51,8 +51,10 @@
     <Content Include="public\content\icons\crypto\wcp.svg" />
     <Content Include="public\content\icons\crypto\wcr.svg" />
     <Content Include="public\content\icons\edit-full.svg" />
+    <Content Include="public\content\icons\history.svg" />
     <Content Include="public\content\icons\log.svg" />
     <Content Include="public\content\icons\menu-dots-straight.svg" />
+    <Content Include="public\content\icons\mining.svg" />
     <Content Include="public\content\icons\screwdriver.svg" />
     <Content Include="public\content\icons\support.svg" />
     <Content Include="public\content\icons\tag.svg" />

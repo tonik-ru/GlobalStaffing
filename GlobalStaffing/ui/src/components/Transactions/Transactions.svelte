@@ -21,7 +21,7 @@
 	let isMounted = false;
 	onMount(async () => {
 		await getAccounts();
-		await core.getUserProfiles();
+		await core.getProfiles();
 		await core.initData();
 		isMounted = true;
 	});
@@ -65,7 +65,7 @@
 							<Dropdown
 								search
 								forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
-								items={$accountsIncludingSub.filter((a) => (a.type != 4 && (a.isTransferAllowed || a.isPaymentAllowed || a.type == 6) && !a.isCreditAccount) || a.subAccount)}
+								items={$accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed || a.type == 6 || a.type == 4) && !a.isCreditAccount) || a.subAccount)}
 								itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type"
 								bind:selectedValue={$TransactionsInterface.ui.accountID}
 								bind:selectedValue2={$TransactionsInterface.ui.walletAddress}

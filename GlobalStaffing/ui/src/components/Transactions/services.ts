@@ -182,8 +182,8 @@ export class Transactions {
         updateStore.update();
     };
 
-    getUserProfiles = async () => {
-        const response = await fetch.POSTJSON('getUserProfiles');
+    getProfiles = async () => {
+        const response = await fetch.POSTJSON('getProfiles', {});
         if (response.ok) {
             const data = await response.json();
     

@@ -74,8 +74,8 @@
 							<span class="db fs80 lh-1">{item.createBy}</span>
 						</div>
 						<div class="g-c">
-							<span class="db lh-1">{item.toCustomerName}</span>
-							<span class="db fs80 lh-1">{item.toUser}</span>
+							<span class="db lh-1 mb-1">{item.toUser}</span>
+							<span class="db fs80 lh-1">{item.toCustomerName}</span>
 						</div>
 						<div class="g-c">
 							{FormatString.Currency(item.amount)}

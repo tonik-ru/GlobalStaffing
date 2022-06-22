@@ -257,7 +257,7 @@
 							enableSortable();
 						}} />
 				{/if}
-				<Dropdown
+				<!-- <Dropdown
 					className="wfc ms-2"
 					items={[
 						{ text: 50, value: 50 },
@@ -267,7 +267,7 @@
 						{ text: 10000, value: 10000 },
 					]}
 					bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
-					on:select={() => core.loadAssets()} />
+					on:select={() => core.loadAssets()} /> -->
 				<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
 			</div>
 		</div>
@@ -394,6 +394,8 @@
 								{ text: 'No Tasks', value: 1 },
 								{ text: 'Open Tasks', value: 2 },
 								{ text: 'Closed Tasks', value: 3 },
+								{ text: 'Open Tickets', value: 4 },
+								{ text: 'Closed Tickets', value: 5 },
 							]}
 							on:select={() => core.loadAssets()} />
 					</div>
@@ -570,9 +572,11 @@
 
 										<div class="d-flex ms-auto">
 											<Button icon="equalizer" size="sm" kind="white" data-tip="Stats" onClick={() => core.showStats(item)} />
-											<Button icon="log" size="sm" kind="white" data-tip="History" onClick={() => core.showHistory(item)} />
+											{#if item.historyCount || item.tasksCount}
+												<Button icon="history" size="sm" kind="white" data-tip="History" onClick={() => core.showHistory(item)} />
+											{/if}
 											{#if item.poolURL}
-												<Button text="Pool" size="sm" kind="default" className="px-2 round" data-tip="Pool" onClick={() => window.open(item.poolURL, '_blank')} />
+												<Button icon="mining" size="sm" kind="white" data-tip="Pool" onClick={() => window.open(item.poolURL, '_blank')} />
 											{/if}
 										</div>
 									</div>
