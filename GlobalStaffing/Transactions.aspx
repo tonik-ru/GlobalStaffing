@@ -17,7 +17,7 @@
         <asp:HiddenField ID="hTransactionID" runat="server" EnableViewState="False" />
         <asp:HiddenField ID="hInvoiceType" runat="server" EnableViewState="False" />
         
-        <div class="page_top_wTabs dn-i">
+        <div class="page_top_wTabs">
             <div class="container">
                 <div class="content_title wMod">
                     <div class="fl cl">
@@ -44,7 +44,7 @@
             </div>
         </div>
 
-        <div class="container page_main clearfix dn-i">
+        <div class="container page_main clearfix">
             <div class="switch_tabs_component">
 
                 <div class="switch_tabs_content">

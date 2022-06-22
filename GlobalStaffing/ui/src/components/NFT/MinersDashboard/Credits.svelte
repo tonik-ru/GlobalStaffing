@@ -63,7 +63,7 @@
 	{#if mounted}
 		<h6 class="mb-3">Issued Credits</h6>
 		{#if $CreditsInterface.ui.transactionGrid.length}
-			<DataGrid dynamicHeaders={[{ text: 'ID', class: 'w2' }, { text: 'Created' }, { text: 'Customer' }, { text: 'Amount' }, { text: 'Reason' }, { text: 'Status' }]} search>
+			<DataGrid dynamicHeaders={[{ text: 'ID', class: 'w2' }, { text: 'Created' }, { text: 'Client' }, { text: 'Amount' }, { text: 'Reason' }, { text: 'Status' }]} search>
 				<VirtualList items={$CreditsInterface.ui.transactionGrid} itemClass="ffff" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" extraLoadOffset={700} let:item let:index>
 					<div class="ffff g-r c-p">
 						<div class="g-c">
@@ -100,11 +100,12 @@
 		<div class="row g-3">
 			<div class="col-12">
 				<Dropdown
-					placeholder="Select a customer"
-					label="Customer"
+					placeholder="Select a client"
+					label="Client"
 					required
 					items={$CreditsInterface.ui.listOfCustomers}
 					itemsConstructor="text:tag,value:id"
+					itemAddonSubText="tag2"
 					search
 					bind:selectedValue={$CreditsInterface.credit.toCustomerID} />
 			</div>

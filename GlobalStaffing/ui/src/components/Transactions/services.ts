@@ -28,6 +28,7 @@ const TransactionsMethods = {
         walletAddress: '',
         accountID: '',
         accountType: 1,
+        accountGroupID: undefined,
         resultWalletAddress: '',
         activeComponent: 'Debit',
         searched: false,
@@ -308,8 +309,11 @@ export class Transactions {
                         } else {
                             if (item.confirmStatus === 2) {
                                 totalTransactions++;
-                                totalCredits += Number(item.toAmountFiat || 0);
-                                totalDebits += Number(item.fromAmountFiat || 0);
+                                if (item.toGroupID === _TransactionsInterface.ui.accountGroupID) {
+                                    totalCredits += item.toAmountFiat
+                                } else {
+                                    totalDebits += item.fromAmountFiat
+                                }
                             }
                         }
                     });
@@ -471,6 +475,9 @@ export class Transactions {
                 window.open('https://etherscan.io/address/' + fromAddress, '_blank');
             }
             case "TRX": {
+                window.open('https://tronscan.org/#/address/' + fromAddress, '_blank');
+            }
+            case fromCoinCode.toLowerCase().startsWith('bb'): {
                 window.open('https://tronscan.org/#/address/' + fromAddress, '_blank');
             }
         }

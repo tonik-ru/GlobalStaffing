@@ -59,6 +59,7 @@
 	export let selectedValue: string | number = undefined;
 	export let selectedValue2: string | number = undefined; // as value2 (itemValue2Key) or alternative value, example phone area code in countries/flags case
 	export let selectedValue3: string | number = undefined;
+	export let selectedValue4: string | number = undefined;
 	export let createSelectedValueArray = false;
 	export let selectedValueArray: Array<string | number> = undefined;
 	export let prevValueArray: Array<string | number> = undefined;
@@ -97,6 +98,7 @@
 	let itemValueKey = 'value';
 	let itemValue2Key = 'value2';
 	let itemValue3Key = 'value3';
+	let itemValue4Key = 'value4';
 
 	let prevItems = [];
 
@@ -327,6 +329,12 @@
 								itemValue3Key = 'value3';
 							}
 							break;
+						case 'value4':
+							itemValue4Key = cRepl;
+							if (items.length > 0 && items[items.length - 1][itemValue4Key] == undefined) {
+								itemValue4Key = 'value4';
+							}
+							break;
 					}
 				}
 			}
@@ -468,6 +476,11 @@
 				selectedValue3 = selectedItem[itemValue3Key];
 			} else {
 				selectedValue3 = undefined;
+			}
+			if (selectedItem && selectedItem[itemValue4Key]) {
+				selectedValue4 = selectedItem[itemValue4Key];
+			} else {
+				selectedValue4 = undefined;
 			}
 
 			if (allowProgrammaticUpdate) {

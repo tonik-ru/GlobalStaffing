@@ -421,7 +421,7 @@
 				{ text: '', class: 'w10 text-center' },
 				{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
 				{ text: 'Address', class: '', id: '3' },
-				!$MinersInterface.ui.techMode ? { text: 'Owner', class: '' } : null,
+				!$MinersInterface.ui.techMode ? { text: 'Client', class: '' } : null,
 				$MinersInterface.ui.techMode ? { text: 'Internal', class: 'w15', id: '5' } : { text: 'Location', class: 'w15' },
 				{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
 				{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },

@@ -66,10 +66,11 @@
 								search
 								forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
 								items={$accountsIncludingSub.filter((a) => ((a.isTransferAllowed || a.isPaymentAllowed || a.type == 6 || a.type == 4) && !a.isCreditAccount) || a.subAccount)}
-								itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type"
+								itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type,value4:GroupID"
 								bind:selectedValue={$TransactionsInterface.ui.accountID}
 								bind:selectedValue2={$TransactionsInterface.ui.walletAddress}
-								bind:selectedValue3={$TransactionsInterface.ui.accountType} />
+								bind:selectedValue3={$TransactionsInterface.ui.accountType}
+								bind:selectedValue4={$TransactionsInterface.ui.accountGroupID} />
 						</div>
 					</div>
 				</div>
@@ -416,6 +417,8 @@
 															{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
 															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.network) },
 															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.network) },
+															item.externalPrivateInvoiceID ? { text: _.GetLabel('Receipt'), onClick: () => core.sourceWallet(item.fromAddress, item.network) } : null,
+															item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.sourceWallet(item.fromAddress, item.network) } : null,
 														]}>
 														<span class="gs_cm_title d-flex align-items-center w100">ID: {item.ID}</span>
 													</Context>
