@@ -96,7 +96,6 @@
 				? 'success round'
 				: 'primary round'
 			: 'primary round'}
-		kind={addonData.zammad !== undefined && addonData.zammad !== undefined && addonData.zammad.type == 'viewTicket' ? 'crystal' : ''}
 		{hidePrimaryButton}
 		validate="sup_ticket"
 		{text}
