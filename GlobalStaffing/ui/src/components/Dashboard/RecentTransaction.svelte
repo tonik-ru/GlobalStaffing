@@ -19,7 +19,13 @@
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
 					<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
-					<span class="text-muted fs80 lh-1"> | {data.outgoing ? (data.type == 9 ? 'Transfer from:' : 'From:') + ' ' : 'To: '} <span class="t-4 text-color">{data.Account.name}</span></span>
+					<span class="text-muted fs80 lh-1">
+						| {data.outgoing ? (data.type == 9 ? 'Transfer from:' : data.Account ? 'From:' : 'Outgoing') + ' ' : data.Account ? 'To: ' : 'Incoming'}
+						<span class="t-4 text-color">
+							{#if data.Account}
+								{data.Account.name}
+							{/if}
+						</span></span>
 					{#if data.confirmStatus == 3}
 						<span class="text-muted fs80 lh-1"> | Cancelled</span>
 					{/if}

@@ -148,7 +148,16 @@
 			return;
 		}
 
-		core.details(account);
+		if (account.multiCoin) {
+			if (account.showSubAccounts) {
+				account.showSubAccounts = false;
+			} else {
+				account.showSubAccounts = true;
+			}
+			$accounts = $accounts;
+		} else {
+			core.details(account);
+		}
 	};
 
 	let openWizard = false;
@@ -333,7 +342,7 @@
 													{a.coins[0].coinCodeDisplay}
 												{/if}
 												{a.typeName}
-												{!a.isTransferAllowed && a.typeAccount != 'debitcard' && a.typeAccount != 'bankconnector' ? ' | View Only' : ''}
+												{!a.isTransferAllowed && a.typeAccount != 'debitcard' && a.typeAccount != 'bankconnector' && !a.multiCoin && !a.nftStore ? ' | View Only' : ''}
 												{#if a.isBB}
 													<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px"
 														><SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB</span>
@@ -347,12 +356,6 @@
 
 								<!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
 								<div class="d-flex acc_tr flex-row {!$AccountsInterface.ui.dashSettings ? 'gap-2 gap-md-3' : 'gap-2'} align-self-stretch align-items-center">
-									<!-- {#if a.nftStore && $AccountsInterface.objects.miners.machineDailyStats && !dashSettings && $device.desktop}
-                                        <div class="me-2" in:fly="{{duration:250, y: 20}}">
-                                            <ChartsMinimal categories={$AccountsInterface.objects.miners.machineDailyStats.categories} series={$AccountsInterface.objects.miners.machineDailyStats.activeMinerData} height={40} />
-                                        </div>
-                                    {/if} -->
-
 									<div class="acc_balance d-flex flex-column align-items-end flex-wrap gap-1 ms-auto nowrap text-end">
 										<span
 											class="fs125 mfs100 t-6 p0 m0 lh-1"
@@ -363,7 +366,7 @@
 											{/if}
 											{FormatString.Currency(a.balanceFiat)}
 										</span>
-										{#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != 'USDC' && a.coins[0].coinCode != 'USDT' && !a.isCreditAccount}
+										{#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != 'USDC' && a.coins[0].coinCode != 'USDT' && !a.isCreditAccount && !a.multiCoin}
 											<span class="lh-1">{a.coins[0].balanceCoin + ' ' + a.coins[0].coinCodeDisplay}</span>
 										{/if}
 										{#if (a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard' || a.typeAccount == 'apiconnector') && a.balanceLastCheckDt && !a.balanceLastCheckDt.startsWith('00')}
@@ -384,7 +387,7 @@
 											<SvgIcon icon="braille" className="text-muted" size="xxxxs" />
 										</div>
 
-										{#if !$AccountsInterface.ui.dashSettings && !a.nftStore}
+										{#if !$AccountsInterface.ui.dashSettings && !a.nftStore && !a.multiCoin}
 											<Context
 												className="ms-auto"
 												items={[
@@ -417,6 +420,11 @@
 										{/if}
 										{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
 											<Button kind="default" className="nftStatsBtn gsContextMenu" icon="invest" iconSize={45} onClick={() => core.details(a)} />
+										{/if}
+										{#if a.multiCoin}
+											<div class="d-flex align-items-center justify-content-center" style="width:40px;">
+												<SvgIcon icon={a.showSubAccounts ? 'arrow-up' : 'arrow-down'} size={16} />
+											</div>
 										{/if}
 									</div>
 								</div>
