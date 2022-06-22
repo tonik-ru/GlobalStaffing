@@ -1778,13 +1778,13 @@ Public Class restTransactions
                                                                                   Else
                                                                                       Return True
                                                                                   End If
-                                                                              End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r)).Where(Function(x)
-                                                                                                                                                                  If req.recentOnly AndAlso x.Account Is Nothing Then
-                                                                                                                                                                      Return False
-                                                                                                                                                                  Else
-                                                                                                                                                                      Return True
-                                                                                                                                                                  End If
-                                                                                                                                                              End Function).ToList
+                                                                              End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r, req.walletAddress)).Where(Function(x)
+                                                                                                                                                                                     If req.recentOnly AndAlso x.Account Is Nothing Then
+                                                                                                                                                                                         Return False
+                                                                                                                                                                                     Else
+                                                                                                                                                                                         Return True
+                                                                                                                                                                                     End If
+                                                                                                                                                                                 End Function).ToList
         Try
             output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = SessionBasket.CurrentVisitor.ActiveCustomer.RefundWallet).Value
         Catch

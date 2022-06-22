@@ -110,7 +110,7 @@ Public Class CreditHandler
 
                 Await GetProfileAsync(T.toCustomerID, "Credits " & T.fromCustomerName, T.coinCode, "BB", T.mintWallet, T.mintWallet).ConfigureAwait(False)
 
-                Dim Profile = Await GetProfileAsync(T.customerID, "Credits " & T.toCustomerName, T.coinCode, "BB", T.toWallet, "").ConfigureAwait(False)
+                Dim Profile = Await GetProfileAsync(T.customerID, "Credits " & T.toCustomerName, T.coinCode, "BB", T.toWallet, T.toWallet).ConfigureAwait(False)
 
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))

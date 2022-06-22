@@ -73,7 +73,7 @@
         addressName = R("addressName").ToString
         publicAddressName = R("publicAddressName").ToString
         incomingWallet = R("incomingWallet").ToString
-        acitve = Common.ConvertBoolean(R("acitve"))
+        acitve = Common.ConvertBoolean(R.Item("active"))
 
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then

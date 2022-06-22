@@ -141,6 +141,7 @@ Public Class restCommon
 
             output.publicTokens = SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins.Select(Function(x) New CryptoCoinView1(x)).ToList
             output.startDate = ActiveCustomer.StartDate
+            output.accountingToken = (ActiveCustomer.AccountingTokenPrivate <> "")
         End If
 
         Try
@@ -209,6 +210,8 @@ Public Class restCommon
         output.theme = SessionBasket.CurrentTheme("").ID
         output.dictDt = LabelMgr.DictionaryDate
         output.systemState = SessionBasket.SystemState
+
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

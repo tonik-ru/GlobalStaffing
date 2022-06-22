@@ -63,11 +63,12 @@
     Public Property inputNeeded As Boolean
     Public Property inputResetNeeded As Boolean
     Public Property outgoing As Boolean
+    Public Property debit As Boolean
 
     Public Sub New()
     End Sub
 
-    Public Sub New(ActiveCustomer As Customer, R As DataRow)
+    Public Sub New(ActiveCustomer As Customer, R As DataRow, req As GetTransactionsInput)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         scheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
         profileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
@@ -148,6 +149,13 @@
             Account = New Account.AccountView1(W)
         End If
 
+        If req.walletAddress.ToLower = R("fromWallet").ToString.ToLower OrElse req.walletAddress.ToLower = R("fromWalletBB").ToString.ToLower Then
+            debit = True
+        ElseIf req.walletAddress.ToLower <> R("toWallet").ToString.ToLower AndAlso req.walletAddress.ToLower <> R("toWalletBB").ToString.ToLower Then
+            debit = True
+        Else
+            debit = False
+        End If
 
         Dim State As GlobalStaffingCrypto.ExchangeTaskState = Val(R("exchangeState").ToString)
         Dim finished As Boolean = False
@@ -158,10 +166,10 @@
                 finished = True
                 allowCancel = False
             Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn, eTransactionStatus.Processing
-                AllowCancel = False
+                allowCancel = False
             Case eTransactionStatus.Step6, eTransactionStatus.Step7
                 If R("toCoinCode").ToString.ToUpper <> "USDC" Then 'only USDC refunds accepted
-                    AllowCancel = False
+                    allowCancel = False
                 End If
             Case Else
                 allowCancel = cancelBy = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(type) AndAlso reserveCount = 0 And type <> eTransactionType.VendorAutoPay
