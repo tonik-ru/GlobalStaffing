@@ -403,6 +403,7 @@
 																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
 																			<Link text="Help" kind="default" className="fs90" onClick={() => core.helpClick(asset, 'Machine is down', 'Repairs')} />
 																		{/if}
+																		<!-- <Link text="Help" kind="default" className="fs90" onClick={() => core.helpClick(asset, 'Machine is down', 'Repairs')} /> -->
 																	</div>
 																	<!-- <div class="d-flex flex-column justify-content-center align-items-center" style="min-width:42px">
 																			<SvgIcon icon="warning-red" data-tip="Machine is down" />

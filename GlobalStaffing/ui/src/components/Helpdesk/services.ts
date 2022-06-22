@@ -4,9 +4,12 @@ import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore, themeID } from '../../services/utilities/stores';
 import { accountInformation } from '../../services/utilities/stores';
 import { URLParams, isProduction } from '../../services/utilities/general';
+import { ModalCreate } from '../modals/modalHandler';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
+
+const modal = new ModalCreate();
 
 const HelpdeskMethods = {
 	ticket: {
@@ -269,17 +272,30 @@ export class Helpdesk {
         
         const response = await fetch.POSTJSON('addTicket', passObj);
         if (response.ok) {
-            let modalData = {
-                id: 1,
-                open: true,
-                type: 'success',
-                title: 'Ticket Submitted Successfully',
-            };
-            updateStore.store = HelpdeskInterface;
-            updateStore.object = 'objects';
-            updateStore.key = 'modal';
-            updateStore.value = modalData;
-            updateStore.update();
+            // let modalData = {
+            //     id: 1,
+            //     open: true,
+            //     type: 'success',
+            //     title: 'Ticket Submitted Successfully',
+            // };
+            // updateStore.store = HelpdeskInterface;
+            // updateStore.object = 'objects';
+            // updateStore.key = 'modal';
+            // updateStore.value = modalData;
+            // updateStore.update();
+            modal.modalType = 'Success';
+			modal.modalOpen = true;
+            modal.modalTitle = 'Ticket Submitted Successfully';
+            modal.modalOnClose = () => {
+                multiUpdateStore.store = HelpdeskInterface;
+                // UPDATE helpdesk modal store open value here and it will close the popup after sucess modal is closed
+                multiUpdateStore.set = [
+                    { object: "states.viewTicket", value: false},
+                    { object: "states.viewTicketLoaded", value: false}
+                ];
+                multiUpdateStore.update();
+            }
+			modal.create();
         }
 		//returns ticketID
 	};

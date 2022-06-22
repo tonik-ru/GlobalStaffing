@@ -200,6 +200,7 @@
 				{/if}
 			{/if}
 			{#if $HelpdeskInterface.states.viewTicket && isModal}
+				asdasdas
 				<div id="viewTicket">
 					<div class="d-flex flex-row justify-content-center nav-tabs pb-3 align-items-center w100 mb-4">
 						<div class="d-flex flex-column gap-1">
