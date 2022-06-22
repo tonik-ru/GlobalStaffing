@@ -6,5 +6,6 @@
 
     Public Property currentPage As Integer
     Public Property totalPages As Integer
+    Public Property totalItems As Integer
 
 End Class

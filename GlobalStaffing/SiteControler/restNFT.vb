@@ -1115,7 +1115,8 @@ Public Class restNFT
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
                                                                                                                                    .parent = x("parent").ToString}).ToList})
-        output.totalPages = Math.Ceiling(CDec(assets.Count) / CDec(req.itemPerPage))
+        output.totalItems = assets.Count
+        output.totalPages = Math.Ceiling(CDec(output.totalItems) / CDec(req.itemPerPage))
         output.currentPage = req.pageNumber
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
