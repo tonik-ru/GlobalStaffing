@@ -372,7 +372,7 @@
 																			<SvgIcon size={24} icon="check-circle-green" data-tip="Machine is running" />
 																		{:else if $MachinesData[i].workers[assetIndex].active == 2}
 																			{#if asset.tasksCount > 0}
-																				<SvgIcon size={24} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
+																				<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
 																				<!-- <Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} /> -->
 																			{:else}
 																				<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
@@ -383,7 +383,7 @@
 																			{/if}
 																		{:else if $MachinesData[i].workers[assetIndex].active == 3}
 																			{#if asset.tasksCount > 0}
-																				<SvgIcon size={24} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
+																				<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
 																				<!-- <Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} /> -->
 																			{:else}
 																				<SvgIcon
@@ -397,7 +397,7 @@
 																					onClick={() => core.helpClick(asset, 'Machine is running - interruption detected', 'Repairs')} />
 																			{/if}
 																		{:else if asset.tasksCount > 0}
-																			<SvgIcon size={24} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
+																			<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
 																			<!-- <Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} /> -->
 																		{:else}
 																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
