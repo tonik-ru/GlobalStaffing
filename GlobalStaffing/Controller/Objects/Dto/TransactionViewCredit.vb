@@ -13,12 +13,13 @@
     Public Sub New()
 	End Sub
     Public Sub New(R As DataRow)
+
         id = R("id")
         createBy = R("createByName").ToString
         createDate = R("createDate")
         reason = R("reason").ToString
         status = R("confirmStatus")
-        coinCode = R("coinCode")
+        coinCode = R("coinCode").ToString.Replace("BB", "")
         amount = R("amount")
         toCustomerID = Val(R("toCustomerID"))
         toCustomerName = R("toCustomerName").ToString

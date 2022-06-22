@@ -41,6 +41,13 @@ Public Class Account
     Public Property isCreditAccount As Boolean
     Public Property Provider As eNetworkProvider
 
+    Public Function CoinCodeDisplayname() As String
+        If Type = eAccountType.Exchange Then
+            Return ""
+        Else
+            Return Coins(0).displayName
+        End If
+    End Function
     Public Function CoinCode() As String
         If Type = eAccountType.Exchange Then
             Return ""
@@ -89,13 +96,13 @@ Public Class Account
             Else
                 If Name <> "" Then
                     If subAccount Then
-                        Return Name & " " & CoinCode() & " (" & Right(Address, 4) & ")"
+                        Return Name & " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
                     Else
                         Return Name & " (" & Right(Address, 4) & ")"
                     End If
                 Else
                     If subAccount Then
-                        Return TypeName & " " & CoinCode() & " (" & Right(Address, 4) & ")"
+                        Return TypeName & " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
                     Else
                         Return TypeName & " (" & Right(Address, 4) & ")"
                     End If

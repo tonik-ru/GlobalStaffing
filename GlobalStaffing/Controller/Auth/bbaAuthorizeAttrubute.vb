@@ -137,7 +137,7 @@ Namespace Controller.Auth
                             Return True
                         End If
                     Case "transactionssearch", "transactionsrenderinvoice", "transactionssavenote", "transactionssaveinvoice", "transactionsinvoiceid", "transactionsresetinvoiceid", "transactionscancelinvoiceid",
-                         "transactionsmissingtransactions", "transactionsmapmissingtransactions", "transactionstransferstatus", "transactionstransactionstate", "transactionssaveqbstatus"
+                         "transactionsmissingtransactions", "transactionsmapmissingtransactions", "transactionstransferstatus", "transactionstransactionstate", "transactionssaveqbstatus", "getuserprofiles"
                         'transactions old
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
                             Return True
@@ -167,7 +167,7 @@ Namespace Controller.Auth
                     Case "changepassword", "resetpin", "reset2fa", "resetquestions", "saveemailsecuritycode", "verifyphoneemail"
                         'users new - check inside logic
                         Return True
-                    Case "getusers", "saveuser", "savecustomermaster", "sendinvite", "getuserprofiles", "saveuserprofiles"
+                    Case "getusers", "saveuser", "savecustomermaster", "sendinvite", "saveuserprofiles"
                         'users new
                         If p.IsInRole("AllowUsers") Then
                             Return True
