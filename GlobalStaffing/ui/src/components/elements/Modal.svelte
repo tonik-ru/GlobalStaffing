@@ -192,14 +192,6 @@
 		} else {
 			actionKind = 'primary round';
 		}
-	} else if (kind == 'crystalHelpDesk') {
-		fullSize = true;
-		look = 'crystal';
-		if (message) {
-			hidePrimaryButton = true;
-		} else {
-			actionKind = 'success round ';
-		}
 	}
 
 	if (message) {
@@ -250,6 +242,7 @@
 		bodyScroll = false;
 	}
 	const setSize = () => {
+		if (!modalBox) return;
 		clearTimeout(mTmr);
 		mTmr = setTimeout(() => {
 			modalWidth = modalBox.offsetWidth;

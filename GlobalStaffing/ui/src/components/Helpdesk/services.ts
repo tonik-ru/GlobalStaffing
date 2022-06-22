@@ -149,22 +149,12 @@ export class Helpdesk {
     viewTicket = async(e) => {
         const _HelpdeskInterface = get(HelpdeskInterface);
 
-        updateStore.store = HelpdeskInterface;
-        updateStore.object = 'states';
-        updateStore.key = 'viewTicket';
-        updateStore.value = true;
-        updateStore.update();
-
-        
-
-        
-        const response = await fetch.POSTJSONSILENT('gettickets', {liveSearch: true, platformId: _HelpdeskInterface.objects.tickets[e].platform, Id: _HelpdeskInterface.objects.tickets[e].taskID});
+        const response = await fetch.POSTJSON('gettickets', {liveSearch: true, platformId: _HelpdeskInterface.objects.tickets[e].platform, Id: _HelpdeskInterface.objects.tickets[e].taskID});
         if (response.ok) {
 			let tickets = await response.json();
             if(tickets.length > 0){
                 tickets[0].index = e;
 
-    
                 updateStore.store = HelpdeskInterface;
                 updateStore.object = 'objects';
                 updateStore.key = 'ticket';
@@ -188,18 +178,14 @@ export class Helpdesk {
             updateStore.update();
         }
         
-        updateStore.store = HelpdeskInterface;
-        updateStore.object = 'states';
-        updateStore.key = 'viewTicketLoaded';
-        updateStore.value = true;
-        updateStore.update();
-        
-
-        
+        multiUpdateStore.store = HelpdeskInterface;
+        multiUpdateStore.set = [
+            {object: "states.viewTicket", value: true},
+            {object: "states.viewTicketLoaded", value: true}
+        ];
+        multiUpdateStore.update();
 
         return _HelpdeskInterface.objects.tickets[e];
-        
-
     }
 
     submitTicket = async (ticketObj?) => {

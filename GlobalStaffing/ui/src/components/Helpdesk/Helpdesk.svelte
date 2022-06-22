@@ -327,105 +327,103 @@
 					</div>
 				</div>
 			{/if}
-			{#if $HelpdeskInterface.states.viewTicket && !isModal}
+			{#if $HelpdeskInterface.states.viewTicket && !isModal && $HelpdeskInterface.states.viewTicketLoaded}
+				{console.log($HelpdeskInterface.objects.ticket)}
 				<Modal
 					bind:open={$HelpdeskInterface.states.viewTicket}
 					actionText={$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved' ? 'Mark Resolved' : 'Close'}
+					actionKind={$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved' ? 'success round' : 'primary round'}
 					title={'Ticket ID: ' + $HelpdeskInterface.objects.ticket.id}
-					kind="crystalHelpDesk"
+					kind="crystal"
 					message={$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved' ? false : true}
 					on:submit={() => core.resolveTicket($HelpdeskInterface.objects.ticket)}
 					on:close={() => handleClose('fromView')}>
-					{#if $HelpdeskInterface.states.viewTicketLoaded}
-						<div id="viewTicket">
-							<div class="d-flex flex-row justify-content-center nav-tabs pb-3 align-items-center w100 mb-4">
-								<div class="d-flex flex-column gap-1">
-									<!-- <h5 class="mb-1">Ticket ID: {viewTicket.id}</h5> -->
-									<div class="d-flex flex-row gap-2">
-										<span class="date text-muted">Ticket Date: <span class="t-6">{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}</span></span>
-										<span class="text-muted">|</span>
-										<span class="date text-muted"
-											>{$HelpdeskInterface.objects.ticket.isClosed ? 'Closed: ' : 'Last Updated: '}<span class="t-6"
-												>{$HelpdeskInterface.objects.ticket.isClosed
-													? FormatString.Date($HelpdeskInterface.objects.ticket.closeDate)
-													: FormatString.Date($HelpdeskInterface.objects.ticket.lastUpdateDate)}</span
-											></span>
-										<span class="text-muted">|</span>
-										<span class="text-muted"
-											>Status: <span class="status t-6 fs110 {$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase()}"
-												>{$HelpdeskInterface.objects.ticket.statusName}</span
-											></span>
-									</div>
+					<div id="viewTicket">
+						<div class="d-flex flex-row justify-content-center nav-tabs pb-3 align-items-center w100 mb-4">
+							<div class="d-flex flex-column gap-1">
+								<!-- <h5 class="mb-1">Ticket ID: {viewTicket.id}</h5> -->
+								<div class="d-flex flex-row gap-2">
+									<span class="date text-muted">Ticket Date: <span class="t-6">{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}</span></span>
+									<span class="text-muted">|</span>
+									<span class="date text-muted"
+										>{$HelpdeskInterface.objects.ticket.isClosed ? 'Closed: ' : 'Last Updated: '}<span class="t-6"
+											>{$HelpdeskInterface.objects.ticket.isClosed
+												? FormatString.Date($HelpdeskInterface.objects.ticket.closeDate)
+												: FormatString.Date($HelpdeskInterface.objects.ticket.lastUpdateDate)}</span
+										></span>
+									<span class="text-muted">|</span>
+									<span class="text-muted"
+										>Status: <span class="status t-6 fs110 {$HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase()}"
+											>{$HelpdeskInterface.objects.ticket.statusName}</span
+										></span>
 								</div>
 							</div>
+						</div>
 
-							<div class="d-flex flex-column gap-4">
-								<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
-									<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
-										<div class="d-flex flex-row gap-2 align-items-center">
-											<ColorCircle text={$accountInformation.customerName} size={40} />
-											<span class="t-6 fs110">{$accountInformation.customerName}</span>
-										</div>
-										<div class="text-muted d-flex flex-column justify-content-end align-items-end">
-											<span class="fs70">Post date</span>
-											{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}
-										</div>
+						<div class="d-flex flex-column gap-4">
+							<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
+								<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
+									<div class="d-flex flex-row gap-2 align-items-center">
+										<ColorCircle text={$accountInformation.customerName} size={40} />
+										<span class="t-6 fs110">{$accountInformation.customerName}</span>
 									</div>
-									{$HelpdeskInterface.objects.ticket.summary}
+									<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+										<span class="fs70">Post date</span>
+										{FormatString.Date($HelpdeskInterface.objects.ticket.createDate)}
+									</div>
 								</div>
+								{$HelpdeskInterface.objects.ticket.summary}
+							</div>
 
-								{#each $HelpdeskInterface.objects.ticket.notes as note}
-									{#if note.subject != 'Customer Information'}
-										<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
-											<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
-												<div class="d-flex flex-row gap-2 align-items-center">
-													<ColorCircle text={note.createBy ? note.createBy : note.subject ? note.subject : 'User'} size={40} />
-													<span class="t-6 fs110">{note.createBy ? note.createBy : note.subject ? note.subject : 'User'}</span>
-												</div>
-												<div class="text-muted d-flex flex-column justify-content-end align-items-end">
-													<span class="fs70">Post date</span>
-													{FormatString.Date(note.createDate)}
-												</div>
+							{#each $HelpdeskInterface.objects.ticket.notes as note}
+								{#if note.subject != 'Customer Information'}
+									<div class="ticket d-flex bg-white b-r ss p-4 flex-column align-items-start w100 gap-2">
+										<div class="d-flex flex-row justify-content-between align-items-center w100 mb-3">
+											<div class="d-flex flex-row gap-2 align-items-center">
+												<ColorCircle text={note.createBy ? note.createBy : note.subject ? note.subject : 'User'} size={40} />
+												<span class="t-6 fs110">{note.createBy ? note.createBy : note.subject ? note.subject : 'User'}</span>
 											</div>
-											{@html note.note}
+											<div class="text-muted d-flex flex-column justify-content-end align-items-end">
+												<span class="fs70">Post date</span>
+												{FormatString.Date(note.createDate)}
+											</div>
 										</div>
-									{/if}
-								{/each}
-								{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
-									<SectionReveal bind:reveal={showReplyForm} text="Add Reply">
-										<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade>
-											{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
-												<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="w100" />
-												<span class="flex-break" />
-												<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
-													<div class="p-2 d-flex gap-2 align-items-center ns ni">
-														<SvgIcon icon="upload" className="text-default" size="sm" />
-														<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
-													</div>
-												</Dropzone>
-												<span class="flex-break" />
-												<Button
-													size="lg"
-													kind="primary"
-													className="btn-w2"
-													text={_.GetLabel('Send')}
-													validate="viewTicket"
-													onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket)} />
-											{/if}
-											<!-- <Button size="lg" kind="default" text={_.GetLabel('close')} onClick={handleClose} /> -->
-											<!-- <div class="ms-auto">
+										{@html note.note}
+									</div>
+								{/if}
+							{/each}
+							{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
+								<SectionReveal bind:reveal={showReplyForm} text="Add Reply">
+									<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade>
+										{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
+											<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="w100" />
+											<span class="flex-break" />
+											<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100" accept={['image/png', 'image/jpeg']} on:drop={(e) => core.handleFilesSelect(e)}>
+												<div class="p-2 d-flex gap-2 align-items-center ns ni">
+													<SvgIcon icon="upload" className="text-default" size="sm" />
+													<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
+												</div>
+											</Dropzone>
+											<span class="flex-break" />
+											<Button
+												size="lg"
+												kind="primary"
+												className="btn-w2"
+												text={_.GetLabel('Send')}
+												validate="viewTicket"
+												onClick={() => core.submitTicket($HelpdeskInterface.objects.ticket)} />
+										{/if}
+										<!-- <Button size="lg" kind="default" text={_.GetLabel('close')} onClick={handleClose} /> -->
+										<!-- <div class="ms-auto">
                                             {#if viewTicket.statusName.toString().toLowerCase() != 'resolved'}
                                                 <Button kind="success" size="xs" className="" text="Mark Resolved" onClick={() => core.resolveTicket(viewTicket)} />
                                             {/if}
                                         </div> -->
-										</div>
-									</SectionReveal>
-								{/if}
-							</div>
+									</div>
+								</SectionReveal>
+							{/if}
 						</div>
-					{:else}
-						<ActivityLoader />
-					{/if}
+					</div>
 				</Modal>
 			{/if}
 			{#if !zammadPopup && !isModal}
