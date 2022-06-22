@@ -225,6 +225,9 @@ Public Class ReservePoolMgr
                 CacheWallet(W)
             Next
         End If
+
+        'filter only required coin and network
+        output.Wallets = output.Wallets.Where(Function(x) x.coinCode.ToLower() = CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()).ToList()
         Return output
     End Function
 

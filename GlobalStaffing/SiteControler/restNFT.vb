@@ -374,7 +374,7 @@ Public Class restNFT
                 params.Add(New SqlParameter("@tag", "nft-" & Join(ids, ",")))
                 params.Add(New SqlParameter("@bbwallet", bbWallet.Address))
                 params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
-                If Not String.IsNullOrEmpty(depositWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", depositWallet.Network))
+                'If Not String.IsNullOrEmpty(depositWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", depositWallet.Network))
                 params.Add(New SqlParameter("@providerData", depositWallet.Wallet.walletData))
                 params.Add(New SqlParameter("@providerId", depositWallet.Provider))
 

@@ -564,7 +564,7 @@ Public Class restAccounts
         If app.bankName.Trim <> "" Then params.Add(New SqlParameter("@BankName", app.bankName))
         If app.network <> "" Then params.Add(New SqlParameter("@network", app.network))
         If app.wyreUserID <> "" Then params.Add(New SqlParameter("@wyreUserID", app.wyreUserID))
-        If Not String.IsNullOrEmpty(app.reserveWalletNetwork) Then params.Add(New SqlParameter("@reserveWalletNetwork", app.reserveWalletNetwork))
+        'If Not String.IsNullOrEmpty(app.reserveWalletNetwork) Then params.Add(New SqlParameter("@reserveWalletNetwork", app.reserveWalletNetwork))
         If Not String.IsNullOrEmpty(app.ProviderData) Then params.Add(New SqlParameter("@ProviderData", app.ProviderData))
         params.Add(New SqlParameter("@providerId", app.Provider))
 

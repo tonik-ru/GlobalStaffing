@@ -2381,7 +2381,7 @@ Public Class PendingTransactionHandler
                             If wTo IsNot Nothing AndAlso wTo.IsWalletSource Then
                                 Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, toCoin.CoinCode, toCoin.Network).ConfigureAwait(False)
                                 If pool IsNot Nothing Then
-                                    Dim wp = pool.Wallets.Where(Function(w) w.coinCode.ToLower = toCoin.CoinCode.ToLower).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
+                                    Dim wp = pool.Wallets.Where(Function(w) w.Preferred > 0 AndAlso w.coinCode.ToLower = toCoin.CoinCode.ToLower AndAlso w.network.ToLower() = toCoin.Network.ToLower()).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
                                     If wp IsNot Nothing Then
                                         toAddress = wp.address
                                     End If
@@ -2395,7 +2395,10 @@ Public Class PendingTransactionHandler
                                         Dim rID = dtCust.Rows(0)("reserveID")
                                         Dim pool = Await ReservePoolMgr.ReservePoolAsync(rID, toCoin.CoinCode, toCoin.Network).ConfigureAwait(False)
                                         If pool IsNot Nothing Then
-                                            toAddress = pool.Wallets.Where(Function(w) w.Preferred > 0 AndAlso w.coinCode.ToLower = toCoin.CoinCode.ToLower).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault.address
+                                            Dim wp = pool.Wallets.Where(Function(w) w.Preferred > 0 AndAlso w.coinCode.ToLower = toCoin.CoinCode.ToLower AndAlso w.network.ToLower() = toCoin.Network.ToLower()).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
+                                            If wp IsNot Nothing Then
+                                                toAddress = wp.address
+                                            End If
                                         End If
                                     End If
                                 End If

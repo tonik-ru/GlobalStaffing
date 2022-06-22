@@ -1477,9 +1477,9 @@ Public Class siteUsers
 
         params.Add(New SqlParameter("@entryWalletProviderData", output.entryWallet.Wallet.walletData))
         params.Add(New SqlParameter("@entryWalletProviderId", output.entryWallet.Provider))
-        params.Add(New SqlParameter("@refundWalletReserveWalletNetwork", output.refundWallet.Network)) 'may be "WYRE" or target net
+        'params.Add(New SqlParameter("@refundWalletReserveWalletNetwork", output.refundWallet.Network)) 'may be "WYRE" or target net
         params.Add(New SqlParameter("@refundWalletProviderData", output.refundWallet.Wallet.walletData))
-        'params.Add(New SqlParameter("@refundWalletProvider", output.refundWallet.Provider))
+        params.Add(New SqlParameter("@refundWalletProviderId", output.refundWallet.Provider))
         params.Add(New SqlParameter("@reserveId", reserveId))
         params.Add(New SqlParameter("@bbWallet", bbWallet.Address))
         params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
@@ -1577,7 +1577,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@investAccessKey", "AK-RZVAU8H9-JPHT3ZAB-TGWTLQLC-YBGUL6BT")) 'cochain
         params.Add(New SqlParameter("@investSecretKeyID", "rcB6Tvv8HJ3w0wOsKOVeo1llqgFLVpXnf9gCSnRcCSzDLmwZ3e0EX/9ypPgDD4R+NOyEdH/AFd3HG2CMEyxNqgaD03c5o8wrXyDfJiqege4hKPFsE5mRG7WxzeATqbWaOyNS/EIEQWfo3zPj3Z5ExQ==")) 'SK-WUYQ24ZT-6GHBAGQM-ZPFWCFDN-263F2CF8
         params.Add(New SqlParameter("@network", "ETH"))
-        If Not String.IsNullOrEmpty(output.investWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", output.investWallet.Network))
+        'If Not String.IsNullOrEmpty(output.investWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", output.investWallet.Network))
         params.Add(New SqlParameter("@providerData", output.investWallet.Wallet.walletData))
         params.Add(New SqlParameter("@providerId", output.investWallet.Provider))
 
