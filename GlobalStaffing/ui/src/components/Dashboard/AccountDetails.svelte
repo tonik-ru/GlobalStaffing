@@ -373,7 +373,7 @@
 																		{:else if $MachinesData[i].workers[assetIndex].active == 2}
 																			{#if asset.tasksCount > 0}
 																				<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
-																				<!-- <Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} /> -->
+																				<Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} />
 																			{:else}
 																				<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
 																				<Link
@@ -384,7 +384,7 @@
 																		{:else if $MachinesData[i].workers[assetIndex].active == 3}
 																			{#if asset.tasksCount > 0}
 																				<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
-																				<!-- <Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} /> -->
+																				<Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} />
 																			{:else}
 																				<SvgIcon
 																					size={24}
@@ -398,7 +398,7 @@
 																			{/if}
 																		{:else if asset.tasksCount > 0}
 																			<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
-																			<!-- <Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} /> -->
+																			<Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} />
 																		{:else}
 																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
 																			<Link text="Help" kind="default" className="fs90" onClick={() => core.helpClick(asset, 'Machine is down', 'Repairs')} />
@@ -516,7 +516,7 @@
 
 {#if $AccountsInterface.modals.HelpDeskModal.open}
 	<ModalHandler
-		type={$AccountsInterface.modals.HelpDeskModal.action == 'view' ? 'helpdeskview' : 'helpdesk'}
+		type="helpdesk"
 		taskID={1}
 		on:close={() => core.helpClickExit()}
 		bind:open={$AccountsInterface.modals.HelpDeskModal.open}

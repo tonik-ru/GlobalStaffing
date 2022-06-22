@@ -8,7 +8,7 @@ import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiU
 import { generatePDFfromBlob, scrollTo } from '../../services/utilities/general';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '../../main-shared';
-
+import fullPageLoader from '../loaders/FullpageLoader';
 let data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
@@ -685,7 +685,9 @@ export class Transactions {
 	};
 
     helpClick = async (a, reason, type) => {
+        
         if (type == 'view'){
+            fullPageLoader();
             let ticket = {
                 id: a.id,
                 type: 'viewTicket',
@@ -718,17 +720,18 @@ export class Transactions {
              
         }
         
+        
     };
 
     helpClickExit = async() => {
+
+        let AccountsInterface_ = clone(AccountsInterface);
+
         multiUpdateStore.store = AccountsInterface;
         multiUpdateStore.set = [
-            { object: 'modals.HelpDeskModal.open', value: false },
-            { object: 'modals.HelpDeskModal.action', value: undefined },
-            { object: 'modals.HelpDeskModal.assetId', value: undefined },
-        ];
+            { object: 'modals.HelpDeskModal', value: AccountsInterface_ },            
+        ];     
 
-        console.log(AccountsInterface);
      
     }
 }

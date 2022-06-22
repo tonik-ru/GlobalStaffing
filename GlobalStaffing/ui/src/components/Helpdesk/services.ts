@@ -149,6 +149,15 @@ export class Helpdesk {
     viewTicket = async(e) => {
         const _HelpdeskInterface = get(HelpdeskInterface);
 
+        const _HelpdeskMethods = clone(HelpdeskMethods);
+        multiUpdateStore.store = HelpdeskInterface;
+		multiUpdateStore.set = [
+            { object: 'objects', key: 'ticket', value: _HelpdeskMethods.objects.ticket },
+            { object: 'ticket', value: _HelpdeskMethods.ticket }
+		];
+		multiUpdateStore.update();
+        
+
         const response = await fetch.POSTJSON('gettickets', {liveSearch: true, platformId: _HelpdeskInterface.objects.tickets[e].platform, Id: _HelpdeskInterface.objects.tickets[e].taskID});
         if (response.ok) {
 			let tickets = await response.json();
@@ -354,17 +363,25 @@ export class Helpdesk {
 
 	exitTicket = async (e = 'default') => {
         const _HelpdeskMethods = clone(HelpdeskMethods);
+       
         if(e !== 'modal'){
             await this.loadTickets(false);
         }
+        
+
 
 		multiUpdateStore.store = HelpdeskInterface;
 		multiUpdateStore.set = [
-			{ object: 'ticket', value: _HelpdeskMethods.ticket },
+            { object: 'ticket', value: _HelpdeskMethods.ticket },
 			{ object: 'objects', key: 'ticketAttachment', value: _HelpdeskMethods.objects.ticketAttachment },
+			{ object: 'objects', key: 'ticket', value: _HelpdeskMethods.objects.ticket },
+			{ object: 'states', value: _HelpdeskMethods.states },
 			{ object: 'objects', key: 'modal', value: _HelpdeskMethods.objects.modal },
 		];
 		multiUpdateStore.update();
+
+        
+    
 	};
 
 	readFileAsync = async (file) => {

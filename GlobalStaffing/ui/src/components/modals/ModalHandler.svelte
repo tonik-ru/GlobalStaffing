@@ -12,7 +12,6 @@
 	import Empty from './Empty.svelte';
 	import Error from './Error.svelte';
 	import HelpdeskModal from './HelpdeskModal.svelte';
-	import HelpDeskViewTicket from './HelpDeskViewTicket.svelte';
 	import Modal from '../elements/Modal.svelte';
 	import PageEmpty from './PageEmpty.svelte';
 	import Success from './Success.svelte';
@@ -63,10 +62,6 @@
 				break;
 			case 'helpdesk':
 				component = HelpdeskModal;
-				break;
-			case 'helpdeskview':
-				component = HelpDeskViewTicket;
-				propKind = 'crystalHelpDesk';
 				break;
 			default: // send kind to modal component in case of no specific component case is called
 				component = Modal;

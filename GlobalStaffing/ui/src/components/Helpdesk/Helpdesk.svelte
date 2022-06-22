@@ -38,13 +38,12 @@
 	});
 
 	let newTicket = false;
-	let viewTicket = undefined;
 	let filterTickets = 2;
 
 	if (isModal && taskID) {
 		$HelpdeskInterface.ticket.TaskID = taskID;
 		$HelpdeskInterface.ticket.addonData = addonData;
-		console.log($HelpdeskInterface.ticket.addonData);
+
 		if ($HelpdeskInterface.ticket.addonData.zammad !== undefined) {
 			// console.log($HelpdeskInterface.ticket.addonData.zammad);
 			if ($HelpdeskInterface.ticket.addonData.zammad.type == 'viewTicket') {
@@ -53,7 +52,7 @@
 					return e.assetID === $HelpdeskInterface.ticket.addonData.zammad.id;
 				});
 				if (i >= 0) {
-					viewTicket = $HelpdeskInterface.objects.tickets[i];
+					$HelpdeskInterface.objects.ticket = $HelpdeskInterface.objects.tickets[i];
 				}
 			} else {
 				newTicket = true;
@@ -81,57 +80,19 @@
 	const switchNewTicket = () => {
 		// zammadGroup = false;
 		newTicket = !newTicket;
-		viewTicket = undefined;
+
 		// core.setURL({ option: 'ticket', value: 'New' });
 	};
 
 	const handleClose = (e = 'default') => {
 		if (e == 'updateTicket') {
 			core.viewTicket($HelpdeskInterface.objects.ticket.index);
-			$HelpdeskInterface.ticket.TaskID = 1;
-			$HelpdeskInterface.ticket.platform = 'SCE';
-			$HelpdeskInterface.ticket.summary = '';
-			$HelpdeskInterface.ticket.minerInformation = '';
-			$HelpdeskInterface.ticket.zammadSubCategory = 1;
-			$HelpdeskInterface.ticket.assetID = 0;
-			$HelpdeskInterface.ticket.notes[0].note = '';
-			// $HelpdeskInterface.states.viewTicketLoaded = false;
 		} else {
 			core.exitTicket();
 			newTicket = false;
 			zammadGroup = false;
 			zammadPopup = false;
-			viewTicket = false;
 			showReplyForm = false;
-
-			$HelpdeskInterface.ticket.TaskID = 1;
-			$HelpdeskInterface.ticket.platform = 'SCE';
-			$HelpdeskInterface.ticket.summary = '';
-			$HelpdeskInterface.ticket.minerInformation = '';
-			$HelpdeskInterface.ticket.zammadSubCategory = 1;
-			$HelpdeskInterface.ticket.assetID = 0;
-			$HelpdeskInterface.ticket.notes[0].note = '';
-			$HelpdeskInterface.states.viewTicketLoaded = false;
-			$HelpdeskInterface.objects.ticket = {
-				index: -1,
-				id: -1,
-				summary: '',
-				statusName: 0,
-				notes: [
-					{
-						note: '',
-						subject: '',
-						createBy: '',
-						type: 3, // message type
-						createDate: '',
-					},
-				],
-				createDate: '',
-				closeDate: '',
-				lastUpdateDate: '',
-				isClosed: false,
-			};
-
 			if (isModal) {
 				dispatch('close');
 			}
