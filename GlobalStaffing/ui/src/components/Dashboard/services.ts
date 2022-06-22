@@ -17,7 +17,7 @@ const modal = new ModalCreate();
 
 let accInfo = get(accountInformation);
 if (accInfo == undefined) {
-	await getSessionSettings();
+	getSessionSettings();
 	accInfo = get(accountInformation);
 }
 const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '_filters');
