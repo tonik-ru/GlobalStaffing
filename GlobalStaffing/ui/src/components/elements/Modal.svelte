@@ -130,7 +130,9 @@
 
 	if (!kind) {
 		if (widget) {
-			actionKind = 'primary round';
+			if (actionKind == 'primary') {
+				actionKind = 'primary round';
+			}
 		}
 		if (message) {
 			if (singleAction == undefined) {
@@ -138,7 +140,9 @@
 				//actionText = "Close";
 			}
 			message = true;
-			actionKind = 'primary round';
+			if (actionKind == 'primary') {
+				actionKind = 'primary round';
+			}
 		}
 	} else if (kind == 'success' || kind == 'message') {
 		if (singleAction == undefined) {
@@ -146,7 +150,9 @@
 			//actionText = "Close";
 		}
 		message = true;
-		actionKind = 'primary round'; // resets kind into primary so action button is primary color
+		if (actionKind == 'primary') {
+			actionKind = 'primary round'; // resets kind into primary so action button is primary color
+		}
 		widget = true;
 		icon = icon != undefined ? icon : 'animated-success';
 	} else if (kind == 'error') {
@@ -160,17 +166,23 @@
 		widget = true;
 		singleAction = false;
 		icon = icon != undefined ? icon : 'animated-warning';
-		actionKind = 'primary round';
+		if (actionKind == 'primary') {
+			actionKind = 'primary round';
+		}
 		//actionText = "Close";
 	} else if (kind == 'form') {
-		actionKind = 'primary'; // resets kind into primary so action button is primary color
+		if (actionKind == 'primary') {
+			actionKind = 'primary'; // resets kind into primary so action button is primary color
+		}
 	} else if (kind == 'noaction') {
 		if (singleAction != false) {
 			// default prop is underfined, false means it was specifically passed as false
 			singleAction = true;
 		}
 		message = true;
-		actionKind = 'primary round'; // resets kind into primary so action button is primary color
+		if (actionKind == 'primary') {
+			actionKind = 'primary round'; // resets kind into primary so action button is primary color
+		}
 		//actionText = "Close";
 	} else if (kind == 'full') {
 		fullSize = true;
@@ -181,7 +193,9 @@
 			if (message) {
 				hidePrimaryButton = true;
 			} else {
-				actionKind = 'primary round';
+				if (actionKind == 'primary') {
+					actionKind = 'primary round';
+				}
 			}
 		}
 	} else if (kind == 'crystal') {
@@ -190,7 +204,9 @@
 		if (message) {
 			hidePrimaryButton = true;
 		} else {
-			actionKind = 'primary round';
+			if (actionKind == 'primary') {
+				actionKind = 'primary round';
+			}
 		}
 	}
 
