@@ -80,7 +80,11 @@
 			await handleConstructor();
 		}
 		await processImagesObj();
-		gallery = lightGallery(document.getElementById(id), {
+	});
+
+	const initGallery = (startPosition = 0) => {
+		const lg = document.getElementById(id);
+		gallery = lightGallery(lg, {
 			dynamic: dynamicGallery,
 			dynamicEl: dynamicGallery ? dynamicArray : [],
 			plugins: [lgZoom, lgThumbnail],
@@ -88,7 +92,11 @@
 			scale: 3,
 			licenseKey: 'B42DF53C-B4564257-80A81D2F-2A74F9DA',
 		});
-	});
+		gallery.openGallery(startPosition);
+		lg.addEventListener('lgAfterClose', () => {
+			gallery.destroy();
+		});
+	};
 
 	onDestroy(() => {
 		gallery.destroy();
@@ -112,7 +120,7 @@
 
 <div {id} class="bbIG d-flex flex-row flex-wrap gap-1 {className}">
 	{#if dynamicGallery}
-		<Button text={buttonText} className={buttonClass} icon={buttonIcon || undefined} iconSize={buttonIconSize || undefined} onClick={() => gallery.openGallery(0)} />
+		<Button text={buttonText} className={buttonClass} icon={buttonIcon || undefined} iconSize={buttonIconSize || undefined} onClick={() => initGallery()} />
 	{:else if imgArray.length > 0 && imgArray[0].src}
 		{#each imgArray as image}
 			{#if !removedImages.includes(image.name)}

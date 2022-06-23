@@ -272,9 +272,14 @@ export class Payments {
                         multiUpdateStore.update();
 
                     } else if (activeStep == 2) {
+                        if (_PaymentsInterface.ui.newRecipient) {
+                            await this.recipientSave();
+                        }
+
                         _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
                         await this.getProfile();
                         await this.wizardPayAccountsSetup();
+                        
                     } else if (activeStep == 3) {
                         estimate = await this.estimateAmount();
                         if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == "fail") {
@@ -316,6 +321,8 @@ export class Payments {
                         _PaymentsInterface.profile.id = undefined;
                         _PaymentsInterface.profile.data = undefined;
                         _PaymentsInterface.ui.newProfile = false;
+                        _PaymentsInterface.ui.newRecipientBank = false;
+                        _PaymentsInterface.ui.newRecipientAccounting = false;
                     }
                     break;
                 }
@@ -584,6 +591,18 @@ export class Payments {
         }
         return r;
     }
+
+    recipientSave = async () => {
+        let _NewRecipient = get(NewRecipient);
+        let response = await fetch.POSTJSON("recipientSave", _NewRecipient);
+        if (response.ok) {
+            let res = await response.json();
+            console.log(res);
+            await this.navigate();
+            
+        }
+    }
+
     profilesGet = async (passObj?) => {
         let pass = passObj ? passObj : {}
         const response = await fetch.POSTJSON("getProfiles", pass);
