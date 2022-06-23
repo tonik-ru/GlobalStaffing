@@ -1372,7 +1372,7 @@ Public Class restTransactions
     Public Shared Function SaveQBOStatus(Request As HttpRequestMessage, req As SaveQBOStatusInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
-        For Each id As Integer In req.IDs
+        For Each id As Integer In Split(req.IDs, ",")
             params.Clear()
             params.Add(New SqlParameter("@id", id))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))

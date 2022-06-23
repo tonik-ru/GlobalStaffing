@@ -1,20 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Input, Button, Context, Table, ModalHandler, DataGrid } from '../../services/elements';
-	import { Dates } from '../../services/utilities/Dates';
 	import { FormatString } from '../../services/utilities/format';
-	import { isProduction } from '../../services/utilities/general';
 	import _ from '../../services/utilities/languages';
-	import { accounts, accountsIncludingSub, accountInformation } from '../../services/utilities/stores';
+	import { accountInformation, accountsIncludingSub } from '../../services/utilities/stores';
 	import { getAccounts } from '../Dashboard/services';
+	import CheckboxBasic from '../elements/CheckboxBasic.svelte';
 	import Dropdown from '../elements/Dropdown.svelte';
 	import Progress from '../elements/Progress.svelte';
-	import SvgIcon from '../elements/SvgIcon.svelte';
 	import Tabs from '../elements/Tabs.svelte';
-	import { itemsTotal } from '../Invoices/services';
-	import fullPageLoader from '../loaders/FullpageLoader';
-	import UiTester from '../UITester.svelte';
-	import { Transactions, TransactionsInterface } from './services';
+	import VirtualList from '../elements/VirtualList.svelte';
+	import { Transactions, TransactionsInterface, eApproveStatus } from './services';
 
 	const core = new Transactions();
 
@@ -81,6 +77,7 @@
 							tabs={[
 								{ name: 'Debit', title: _.GetLabel('Credit/Debits'), icon: 'shield' },
 								{ name: 'Schedule', title: _.GetLabel('Scheduled'), icon: 'payees' },
+								{ name: 'Quickbooks', title: _.GetLabel('Quickbooks'), icon: 'payees', visibility: $accountInformation.accountingToken },
 							]}
 							bind:activeComponent={$TransactionsInterface.ui.activeComponent} />
 					{:else}
@@ -132,64 +129,65 @@
 							</div>
 						</div>
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(1)} />
-						<div id="divResultScheduled" class="trans_results">
-							<div class="trans_resultsHead">
-								<div class="trans_resLine left">
-									<span>
-										<span class="muted">{_.GetLabel('Transactions')}</span>
-										<span class="trans_res_value">{$TransactionsInterface.data.scheduled.totalTransactions}</span>
-									</span>
+						{#if $TransactionsInterface.data.scheduled.transactions.length === 0}
+							{#if $TransactionsInterface.data.scheduled.searched}
+								<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
+							{/if}
+						{:else}
+							<div id="divResultScheduled" class="trans_results">
+								<div class="trans_resultsHead">
+									<div class="trans_resLine left">
+										<span>
+											<span class="muted">{_.GetLabel('Transactions')}</span>
+											<span class="trans_res_value">{$TransactionsInterface.data.scheduled.totalTransactions}</span>
+										</span>
+									</div>
+									<div class="trans_resLine left">
+										<span>
+											<span class="muted">{_.GetLabel('Total')}</span>
+											<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.scheduled.totalMoney)}</span>
+										</span>
+									</div>
+									<div class="trans_resLine right">
+										<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(1)} />
+									</div>
 								</div>
-								<div class="trans_resLine left">
-									<span>
-										<span class="muted">{_.GetLabel('Total')}</span>
-										<span class="trans_res_value">{FormatString.Currency($TransactionsInterface.data.scheduled.totalMoney)}</span>
-									</span>
-								</div>
-								<div class="trans_resLine right">
-									<Button text={_.GetLabel('Download')} size="lg" kind="default" onClick={() => core.download(1)} />
-								</div>
+								<DataGrid
+									search
+									dynamicHeaders={[
+										{ text: _.GetLabel('Receipient') },
+										{ text: _.GetLabel('Type') },
+										{ text: _.GetLabel('Next Payment') },
+										{ text: _.GetLabel('Amount') },
+										{ text: _.GetLabel('Coin') },
+										{ text: _.GetLabel('Last Payment') },
+										{ text: '', class: 'action' },
+									]}>
+									{#each $TransactionsInterface.data.scheduled.transactions as item}
+										<div class="g-r">
+											<div class="g-c">
+												{#if item.profile.description !== ''}
+													{item.profile.name}<br />
+													<span class="muted smaller">{item.profile.description.substring(0, 20)}</span>
+												{:else}
+													{item.profile.name}
+												{/if}
+											</div>
+											<div class="g-c">{profileTypes[item.Type] || item.Type}</div>
+											<div class="g-c">{item.nextTransaction}</div>
+											<div class="g-c">{item.amount}</div>
+											<div class="g-c">{item.coinCode}</div>
+											<div class="g-c">{item.lastTransaction}</div>
+											<div class="g-c action">
+												<Context className="hasTitle" items={[{ text: _.GetLabel('Remove'), onClick: () => {} }]}>
+													<span class="gs_cm_title d-flex align-items-center w100">ID: {item.ID}</span>
+												</Context>
+											</div>
+										</div>
+									{/each}
+								</DataGrid>
 							</div>
-							<Table tiny mobileColumnsIndex="0,1,2,3">
-								<thead>
-									<tr>
-										<th>{_.GetLabel('Receipient')}</th>
-										<th>{_.GetLabel('Type')}</th>
-										<th>{_.GetLabel('Next Payment')}</th>
-										<th>{_.GetLabel('Amount')}</th>
-										<th>{_.GetLabel('Coin')}</th>
-										<th>{_.GetLabel('Last Payment')}</th>
-										<th class="action" />
-									</tr>
-								</thead>
-								<tbody>
-									{#if $TransactionsInterface.data.scheduled.transactions.length === 0}
-										<tr class="tbl_row_no_records"><td colspan="12">{_.GetLabel('No records were found')}</td></tr>
-									{:else}
-										{#each $TransactionsInterface.data.scheduled.transactions as item}
-											<tr class="gridRow">
-												<td>
-													{#if item.profile.description !== ''}
-														{item.profile.name}<br />
-														<span class="muted smaller">{item.profile.description.substring(0, 20)}</span>
-													{:else}
-														{item.profile.name}
-													{/if}
-												</td>
-												<td>{profileTypes[item.Type] || item.Type}</td>
-												<td>{item.nextTransaction}</td>
-												<td>{item.amount}</td>
-												<td>{item.coinCode}</td>
-												<td>{item.lastTransaction}</td>
-												<td class="action">
-													<Context items={[{ text: _.GetLabel('Remove'), onClick: () => {} }]} />
-												</td>
-											</tr>
-										{/each}
-									{/if}
-								</tbody>
-							</Table>
-						</div>
+						{/if}
 					</div>
 					<div id="sw_debit" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Debit' ? 'active' : ''}">
 						<div class="row tight scheduleBoxWrp">
@@ -308,7 +306,7 @@
 						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(2)} />
 
 						{#if $TransactionsInterface.data.debit.transactions.length === 0}
-							{#if $TransactionsInterface.ui.searched}
+							{#if $TransactionsInterface.data.debit.searched}
 								<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
 							{/if}
 						{:else}
@@ -321,7 +319,7 @@
 										</span>
 									</div>
 
-									{#if $TransactionsInterface.ui.searchSource != 'all'}
+									{#if $TransactionsInterface.data.debit.searchSource != 'all'}
 										<div class="trans_resLine left">
 											<span>
 												<span class="muted">{_.GetLabel('Credits')}</span>
@@ -349,10 +347,10 @@
 									{/if}
 								</div>
 
-								<DataGrid search dynamicHeaders={$TransactionsInterface.ui.gridHeaders}>
+								<DataGrid search dynamicHeaders={$TransactionsInterface.data.debit.gridHeaders}>
 									{#each $TransactionsInterface.data.debit.transactions as item}
 										<div class="g-r">
-											{#if !$TransactionsInterface.ui.gridByAccountType || $TransactionsInterface.ui.gridByAccountType == 1 || $TransactionsInterface.ui.gridByAccountType == 2 || $TransactionsInterface.ui.gridByAccountType == 3}
+											{#if !$TransactionsInterface.data.debit.gridByAccountType || $TransactionsInterface.data.debit.gridByAccountType == 1 || $TransactionsInterface.data.debit.gridByAccountType == 2 || $TransactionsInterface.data.debit.gridByAccountType == 3}
 												<div class="g-c">
 													{FormatString.Date(item.createDate)}
 												</div>
@@ -422,7 +420,7 @@
 														<span class="gs_cm_title d-flex align-items-center w100">ID: {item.ID}</span>
 													</Context>
 												</div>
-											{:else if $TransactionsInterface.ui.gridByAccountType == 6}
+											{:else if $TransactionsInterface.data.debit.gridByAccountType == 6}
 												<div class="g-c">{FormatString.Date(item.dt)}</div>
 												<div class="g-c">{item.type}</div>
 												<div class="g-c">{item.merchantName}</div>
@@ -432,19 +430,135 @@
 										</div>
 									{/each}
 								</DataGrid>
-
-								<!-- <Table tiny mobileColumnsIndex="0,1,2,3" search>
-								
-								<tbody>
-									{#if $TransactionsInterface.data.debit.transactions.length === 0}
-										<tr class="tbl_row_no_records"><td colspan="12">{_.GetLabel('No records were found')}</td></tr>
-									{:else}
-										
-									{/if}
-								</tbody>
-							</Table> -->
 							</div>
 						{/if}
+					</div>
+					<div id="sw_quickbooks" class="switch_tab_box {$TransactionsInterface.ui.activeComponent === 'Quickbooks' ? 'active' : ''}">
+						<div class="row tight scheduleBoxWrp">
+							<div class="col col-sm-4">
+								<div class="fg mb-3">
+									<Dropdown
+										label={_.GetLabel('Status')}
+										id="cboQBStatus"
+										items={[
+											{ text: 'Pending', value: '0' },
+											{ text: 'Approved', value: '1' },
+											{ text: 'Synced', value: '2' },
+										]}
+										bind:selectedValue={$TransactionsInterface.ui.cboQBStatus} />
+								</div>
+							</div>
+						</div>
+						<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100" onClick={() => core.search(3)} />
+						<div id="divResultQuickBooks" class="trans_results">
+							{#if $TransactionsInterface.data.quickBooks.transactions.length === 0}
+								{#if $TransactionsInterface.data.quickBooks.searched}
+									<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
+								{/if}
+							{:else}
+								<div id="divResultDebit" class="trans_results mb-5">
+									{#if $TransactionsInterface.data.quickBooks.checkedRows.filter((item) => item.checked == true).length > 0}
+										<div class="trans_db_floatHdr d-flex justify-content-between borderRadius">
+											<div class="fs120 mt-2 ">
+												{$TransactionsInterface.data.quickBooks.checkedRows.filter((item) => item.checked == true).length} items selected
+											</div>
+											<div>
+												<Button
+													text={_.GetLabel('Approve selected')}
+													kind="primary"
+													size="md"
+													className="dbApproveList wire round white t-6"
+													onClick={() => core.saveQBOStatus(1)} />
+												<Button
+													text={_.GetLabel('Skip selected')}
+													kind="primary"
+													size="md"
+													className="dbApproveList wire round white t-6 "
+													onClick={() => core.saveQBOStatus(2)} />
+											</div>
+										</div>
+									{/if}
+									<DataGrid
+										search
+										sortable
+										kind="minimal"
+										dynamicHeaders={[
+											$TransactionsInterface.data.quickBooks.requestQboStatus == eApproveStatus.Pending ? { text: '', component: 'CheckboxBasic', class: 'w2' } : null,
+											{ text: _.GetLabel('Date') },
+											{ text: _.GetLabel('Type') },
+											{ text: _.GetLabel('Description') },
+											{ text: _.GetLabel('Recipient') },
+											{ text: _.GetLabel('Vendor') },
+											{ text: _.GetLabel('Category') },
+											{ text: _.GetLabel('Synced') },
+											{ text: _.GetLabel('Amount') },
+											$TransactionsInterface.data.quickBooks.requestQboStatus == eApproveStatus.Pending ? { text: '', class: 'action' } : null,
+										]}
+										bind:sortingID={$TransactionsInterface.data.quickBooks.sortColumn}
+										bind:sortDecending={$TransactionsInterface.data.quickBooks.sortDecending}
+										on:sorted={() => core.search(3)}
+										on:check={() => {
+											core.checkAllRows(true);
+										}}
+										on:uncheck={() => {
+											core.checkAllRows(false);
+										}}>
+										<VirtualList
+											itemClass="ffff"
+											activeItemClass="ffff2"
+											className="g-r c-p"
+											topElementClass="g-r"
+											bottomElementClass="g-r"
+											items={$TransactionsInterface.data.quickBooks.transactions}
+											extraLoadOffset={700}
+											let:item
+											let:index>
+											<div class="ffff g-r c-p">
+												{#if $TransactionsInterface.data.quickBooks.requestQboStatus == eApproveStatus.Pending}
+													<div class="g-c align-vm text-center">
+														<CheckboxBasic bind:checked={$TransactionsInterface.data.quickBooks.checkedRows[index]['checked']} size={18} />
+													</div>
+												{/if}
+												<div class="g-c align-vm text-center">
+													{FormatString.Date(item.dt)}
+												</div>
+												<div class="g-c align-vm text-center">
+													{item.type}
+												</div>
+												<div class="g-c align-vm text-center">
+													{item.description}
+												</div>
+												<div class="g-c align-vm text-center">
+													{item.recipient}
+												</div>
+												<div class="g-c align-vm text-center">
+													{item.vendor}
+												</div>
+												<div class="g-c align-vm text-center">
+													{item.category}
+												</div>
+												<div class="g-c align-vm text-center">
+													{FormatString.Date(item.synced)}
+												</div>
+												<div class="g-c align-vm text-center">
+													{item.amount}
+												</div>
+												{#if $TransactionsInterface.data.quickBooks.requestQboStatus == eApproveStatus.Pending}
+													<div class="g-c align-vm text-center action">
+														<Button
+															text={_.GetLabel('Approve')}
+															kind="primary"
+															size="sm"
+															className="btn-w2 btn-glow trans_acBtn mw100"
+															onClick={() => core.saveQBOStatus(1, item.id)} />
+													</div>
+												{/if}
+											</div>
+										</VirtualList>
+									</DataGrid>
+								</div>
+							{/if}
+						</div>
 					</div>
 				</div>
 			</div>
@@ -456,12 +570,3 @@
 		</div>
 	</ModalHandler>
 {/if}
-
-<style>
-	.tbl_row_no_records > td {
-		padding: 20px;
-		font-size: 20px;
-		font-weight: bold;
-		text-align: center;
-	}
-</style>

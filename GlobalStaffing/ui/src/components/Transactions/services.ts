@@ -6,7 +6,6 @@ import { round } from '../../services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
 import _ from '../../services/utilities/languages';
-import { Transactions as DashboardTransactions } from '../Dashboard/services'
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -24,32 +23,40 @@ const TransactionsMethods = {
         txtScheduleFromDate: '',
         txtScheduleToDate: '',
         choScheduleProfile: '',
-        cboQBStatus: '',
+        cboQBStatus: 0,
         txtIDMobile: '',
         walletAddress: '',
         accountID: '',
         accountType: 1,
-        resultWalletAddress: '',
         activeComponent: 'Debit',
-        searched: false,
-        searchSource: undefined,
-        gridHeaders: [],
-        gridByAccountType : 1,
     },
     data: {
         hasAid: false,
         profiles: [],
         scheduled: {
+            searched: false,
             transactions: [],
             totalTransactions: 0,
             totalMoney: 0,
         },
         debit: {
+            searched: false,
+            searchSource: undefined,
+            gridHeaders: [],
+            gridByAccountType : 1,
             transactions: [],
             pendingRefund: 0,
             totalTransactions: 0,
             totalCredits: 0,
             totalDebits: 0,
+        },
+        quickBooks: {
+            searched: false,
+            requestQboStatus: 0,
+            sortColumn: 0,
+            sortDecending: true,
+            transactions: [],
+            checkedRows: []
         }
     },
     modal: {
@@ -113,6 +120,13 @@ export const exchangeTaskState = {
     Complete: 90,
     FinalSendingFromImmediate: 95,
     Cancelled: 100,
+};
+
+export const eApproveStatus = {
+    None: -1,
+    Pending: 0,
+    Approved: 1,
+    Synced: 2
 };
 
 /* Public Enum eAccountType
@@ -188,10 +202,9 @@ export class Transactions {
         if (response.ok) {
             const data = await response.json();
     
-            const _TransactionsInterface = get(TransactionsInterface);
-            _TransactionsInterface.data.profiles = data;
             updateStore.store = TransactionsInterface;
-            updateStore.value = _TransactionsInterface;
+            updateStore.object = 'data.profiles';
+            updateStore.value = data;
             updateStore.update();
         }
     };
@@ -239,16 +252,17 @@ export class Transactions {
     search = async type => {
         const _TransactionsInterface = get(TransactionsInterface);
         const sendObj = {};
-        _TransactionsInterface.ui.searched = true;
 
         let source = undefined;
-        sendObj['qboSyncStatus'] = -1;
+        
         if (type === 1) {
+            _TransactionsInterface.data.scheduled.searched = true;
             sendObj['scheduleOnly'] = true;
             sendObj['fromDate'] = _TransactionsInterface.ui.txtScheduleFromDate;
             sendObj['toDate'] = _TransactionsInterface.ui.txtScheduleToDate;
             sendObj['profileID'] = _TransactionsInterface.ui.choScheduleProfile;
         } else if (type === 2) {
+            _TransactionsInterface.data.debit.searched = true;
             sendObj['fromDate'] = _TransactionsInterface.ui.txtFromDate;
             sendObj['toDate'] = _TransactionsInterface.ui.txtToDate;
             sendObj['type'] = _TransactionsInterface.ui.cboType;
@@ -261,17 +275,21 @@ export class Transactions {
                 sendObj['walletAddress'] = _TransactionsInterface.ui.walletAddress;
                 source = _TransactionsInterface.ui.walletAddress
             } else if (_TransactionsInterface.ui.accountID === "all") {
-                    sendObj['recentOnly'] = true;
-                    sendObj['walletAddress'] = "all";
-                    source = "all"
+                sendObj['recentOnly'] = true;
+                sendObj['walletAddress'] = "all";
+                source = "all"
             } else {
                 sendObj['accountID'] = _TransactionsInterface.ui.accountID;
                 source = _TransactionsInterface.ui.accountID
             }
-            _TransactionsInterface.ui.searchSource = source;
-        }
+            _TransactionsInterface.data.debit.searchSource = source;
 
-        await this.switchAccount();
+            await this.switchAccount();
+        } else if (type === 3) {
+            _TransactionsInterface.data.quickBooks.searched = true;
+            _TransactionsInterface.data.quickBooks.requestQboStatus = _TransactionsInterface.ui.cboQBStatus;
+            sendObj['qboSyncStatus'] = _TransactionsInterface.ui.cboQBStatus;
+        }
 
         const response = await fetch.POSTJSON('GetTransactions', sendObj);
         if (response.ok) {
@@ -323,11 +341,14 @@ export class Transactions {
                 _TransactionsInterface.data.debit.totalTransactions = totalTransactions;
                 _TransactionsInterface.data.debit.totalCredits = round(totalCredits, 2);
                 _TransactionsInterface.data.debit.totalDebits = round(totalDebits, 2);
+            } else if (type == 3) {
+                _TransactionsInterface.data.quickBooks.transactions = transactions;
+                _TransactionsInterface.data.quickBooks.checkedRows = transactions.map((item) => Object.assign({ id: item['id'], checked: false, lock: item["lock"] }));
             }
-            updateStore.store = TransactionsInterface;
-            updateStore.value = _TransactionsInterface;
-            updateStore.update();
         }
+        updateStore.store = TransactionsInterface;
+        updateStore.value = _TransactionsInterface;
+        updateStore.update();
     };
 
     download = type => {
@@ -350,10 +371,10 @@ export class Transactions {
         let address = _TransactionsInterface.ui.walletAddress;
         let type = _TransactionsInterface.ui.accountType;
 
-        _TransactionsInterface.ui.gridByAccountType = type;
+        _TransactionsInterface.data.debit.gridByAccountType = type;
         /* primary, wallet or interest wallet */
         if (!_TransactionsInterface.ui.accountType || _TransactionsInterface.ui.accountType == 1 || _TransactionsInterface.ui.accountType == 2 || _TransactionsInterface.ui.accountType == 3) {
-            _TransactionsInterface.ui.gridHeaders = [
+            _TransactionsInterface.data.debit.gridHeaders = [
                 { text: _.GetLabel('Date') },
                 { text: _.GetLabel('Type') },
                 { text: _.GetLabel('Invoice') },
@@ -369,7 +390,7 @@ export class Transactions {
             ]
         } else if (_TransactionsInterface.ui.accountType == 4) {
             // bank
-             _TransactionsInterface.ui.gridHeaders = [
+             _TransactionsInterface.data.debit.gridHeaders = [
                 { text: _.GetLabel('Date') },
                  { text: _.GetLabel('Type') },
                  { text: "Name" },
@@ -377,7 +398,7 @@ export class Transactions {
             ]
         } else if (_TransactionsInterface.ui.accountType == 6) {
             // DebitCard
-             _TransactionsInterface.ui.gridHeaders = [
+             _TransactionsInterface.data.debit.gridHeaders = [
                 { text: _.GetLabel('Date') },
                  { text: _.GetLabel('Type') },
                  { text: "Name" },
@@ -396,13 +417,13 @@ export class Transactions {
     };
 
     editNote = async (id, notes) => {
-        const _TransactionsInterface = get(TransactionsInterface);
-        _TransactionsInterface.modal.transactionID = id;
-        _TransactionsInterface.modal.notes = notes;
-        _TransactionsInterface.modal.open = true;
-        updateStore.store = TransactionsInterface;
-        updateStore.value = _TransactionsInterface;
-        updateStore.update();
+        multiUpdateStore.store = TransactionsInterface;
+        multiUpdateStore.set = [
+            { object: "modal.transactionID", value: id },
+            { object: "modal.notes", value: notes },
+            { object: "modal.open", value: true }
+        ];
+        multiUpdateStore.update();
     };
 
     saveTransaction = async () => {
@@ -437,66 +458,85 @@ export class Transactions {
         fullPageLoader(false);
     };
 
-    closeModal = () => {
+    saveQBOStatus = async (status, id = '') => {
+        fullPageLoader();
         const _TransactionsInterface = get(TransactionsInterface);
-        _TransactionsInterface.modal.open = false;
+        let selectedIDs;
+        if (id != '') {
+            selectedIDs = [id];
+        } else {
+            selectedIDs = Array.from(_TransactionsInterface.data.quickBooks.checkedRows.filter(item => item.checked == true), i => i.id);
+        }
+        const response = await fetch.POSTJSONSILENT('SaveQBOStatus', 
+            { 
+                IDs: selectedIDs.join(","),
+                accountingStatus: status
+            }
+        );
+        if (response.ok) {
+            selectedIDs.forEach(id => {
+                const index = _TransactionsInterface.data.quickBooks.transactions.findIndex(e => e.id == id);
+                if (index > -1) {
+                    _TransactionsInterface.data.quickBooks.transactions.splice(index, 1);
+                    _TransactionsInterface.data.quickBooks.checkedRows.splice(index, 1);
+                }
+            });
+            updateStore.store = TransactionsInterface;
+            updateStore.value = _TransactionsInterface;
+            updateStore.update();
+            modal.modalType = 'Success';
+            modal.modalTitle = 'Successfully approved!';
+        } else {
+            modal.modalType = 'Error';
+            modal.modalTitle = 'Error occurred';
+        }
+        modal.modalOpen = true;
+        modal.create();
+        fullPageLoader(false);
+    };
+
+    closeModal = () => {
         updateStore.store = TransactionsInterface;
-        updateStore.value = _TransactionsInterface;
+        updateStore.object = 'modal.open';
+        updateStore.value = false;
         updateStore.update();
     };
 
-    transactionDetails = (item) => {
-        if (!item) return;
-
-        let txID = item.txID;
-        let network = item.network;
-
+    transactionDetails = (txID, toCoinCode) => {
         if (txID.startsWith('Internal transfer')) {
             modal.modalType = 'Error';
             modal.modalTitle = 'Internal Reserve Transaction. No details available';
             modal.modalOpen = true;
             modal.create();
         } else {
-            switch (network) {
+            switch (toCoinCode) {
                 case "BTC": {
                     window.open('https://www.blockchain.com/btc/tx/' + txID, '_blank');
-                    break;
                 }
                 case "ETH": {
                     window.open('https://etherscan.io/tx/' + txID, '_blank');
-                    break;
                 }
                 case "TRX": {
                     window.open('https://tronscan.org/#/transaction/' + txID, '_blank');
-                    break;
                 }
             }
         }
     };
 
-    sourceWallet = (item) => {
-        if (!item) return;
-        let fromAddress = item.fromAddress;
-        let network = item.network;
-
-        switch (network) {
+    sourceWallet = (fromAddress, fromCoinCode) => {
+        switch (fromCoinCode) {
             case "BTC": {
                 window.open('https://www.blockchain.com/btc/address/' + fromAddress, '_blank');
-                break;
             }
             case "ETH": {
                 window.open('https://etherscan.io/address/' + fromAddress, '_blank');
-                break;
             }
             case "TRX": {
                 window.open('https://tronscan.org/#/address/' + fromAddress, '_blank');
-                break;
             }
-            case item.fromWalletBB: {
-                window.open(`http://144.168.49.239:4000/address/${fromAddress}/token-transfers`, '_blank');
-                break;
+            case fromCoinCode.toLowerCase().startsWith('bb'): {
+                window.open('https://tronscan.org/#/address/' + fromAddress, '_blank');
             }
-            
         }
     };
 
@@ -531,8 +571,18 @@ export class Transactions {
         fullPageLoader(false);
     };
 
-    getReceipt = async (id, groupItems = true) => {
-        let dashboardTransactions = new DashboardTransactions;
-        await dashboardTransactions.getReceipt(id, groupItems);
-    }
+    checkAllRows = (checked) => {
+		const _TransactionsInterface = get(TransactionsInterface);
+        _TransactionsInterface.data.quickBooks.checkedRows.forEach(item => {
+            item.checked = checked;
+        })
+        updateStore.store = TransactionsInterface;
+        updateStore.value = _TransactionsInterface;
+        updateStore.update();
+	};
+
+    // getReceipt = async (id, groupItems = true) => {
+    //     let dashboardTransactions = new DashboardTransactions;
+    //     await dashboardTransactions.getReceipt(id, groupItems);
+    // };
 }
