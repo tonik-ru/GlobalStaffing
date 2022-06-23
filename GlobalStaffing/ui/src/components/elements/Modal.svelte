@@ -119,12 +119,15 @@
 	});
 
 	onDestroy(() => {
+		document.removeEventListener('click', documentClick, true);
+
+		if (!body) body = window ? window['body'] : undefined;
+		if (body) {
+			body.classList.remove('hideScrollBar');
+		}
+
 		if (!closeRan) {
 			close();
-		}
-		document.removeEventListener('click', documentClick, true);
-		if (body && !bodyScroll) {
-			body.classList.remove('hideScrollBar');
 		}
 	});
 

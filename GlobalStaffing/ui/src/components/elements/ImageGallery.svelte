@@ -95,11 +95,14 @@
 		gallery.openGallery(startPosition);
 		lg.addEventListener('lgAfterClose', () => {
 			gallery.destroy();
+			gallery = undefined;
 		});
 	};
 
 	onDestroy(() => {
-		gallery.destroy();
+		if (gallery) {
+			gallery.destroy();
+		}
 	});
 
 	const handleDelete = (name, e) => {
