@@ -528,7 +528,8 @@ Public Class Crypto
                     .Data = W.Data,
                     .[Date] = W.Date,
                     .Status = W.WithdrawStatus,
-                    .TxId = W.TxId
+                    .TxId = W.TxId,
+                    .ToAddress = W.ToAddress
                     }
                 ret.Withdrawals.Add(ww)
             Next

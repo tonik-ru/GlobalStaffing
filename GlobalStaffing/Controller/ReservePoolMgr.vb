@@ -11,7 +11,7 @@ Public Class ReservePoolMgr
     Public Const CacheName As String = "globalStaffing"
 
     Private Shared cache As NamedCache = CacheFactory.GetCache(CacheName)
-
+    Private Shared preferredWallets As List(Of ReserveWallet)
 
     Const AnonymousReserve As Decimal = 0.005D
     Const OutputReserve As Decimal = 0.04D
@@ -835,5 +835,31 @@ Public Class ReservePoolMgr
 
     Public Shared Function GetWyrePoolId() As Integer
         Return wyrePoolId
+    End Function
+
+    Public Shared Async Function IsPreferredReserveWalletAddress(address As String) As Task(Of Boolean)
+        Dim wallets = Await GetPreferredWallets().ConfigureAwait(False)
+        Return wallets.Any(Function(x) String.Compare(x.address, address, True) = 0)
+    End Function
+
+    Private Shared Async Function GetPreferredWallets() As Task(Of List(Of ReserveWallet))
+        Dim key = "PreferredReserveWallets-lock"
+        If preferredWallets IsNot Nothing Then Return preferredWallets
+
+        Using Await cache.UseLockAsync(key, 10).ConfigureAwait(False)
+            If preferredWallets IsNot Nothing Then Return preferredWallets
+
+            preferredWallets = Await GetPreferredWalletsImp().ConfigureAwait(False)
+        End Using
+        Return preferredWallets
+    End Function
+
+    Private Shared Async Function GetPreferredWalletsImp() As Task(Of List(Of ReserveWallet))
+        Dim res = New List(Of ReserveWallet)
+        Dim pools = Await LoadReservePoolAsync(0).ConfigureAwait(False)
+        For Each p In pools
+            res.AddRange(p.Wallets.Where(Function(x) x.Preferred > 0).ToList())
+        Next
+        Return res
     End Function
 End Class

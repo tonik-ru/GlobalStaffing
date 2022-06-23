@@ -3352,7 +3352,8 @@ Public Class PendingTransactionHandler
                         End If
 
                     ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso (Wto?.typeID = eAccountType.Exchange OrElse Not String.IsNullOrEmpty(result.txID)) Then
-                        If Not String.IsNullOrEmpty(T.toWalletBB) AndAlso Wto IsNot Nothing AndAlso Wto.customerID = CustomerID Then
+                        Dim reserveDest = Await ReservePoolMgr.IsPreferredReserveWalletAddress(result.Withdrawals?.LastOrDefault()?.ToAddress)
+                        If Not String.IsNullOrEmpty(T.toWalletBB) AndAlso ((Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) OrElse reserveDest) Then
                             Dim taskID As Integer = 0
                             Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
                             Dim bbAmount As Decimal = 0
@@ -4561,6 +4562,21 @@ Public Class PendingTransactionHandler
         Dim a = Apps.FirstOrDefault(Function(x) Not String.IsNullOrEmpty(x.wyreUserID))
         Return a?.wyreUserID
     End Function
+
+    'Protected Function GetDefaultExchange(t As Transaction, wTo As CustomerAccount) As eExchangeType
+    '    Dim wyreCoins = New List(Of CryptoCoin)()
+    '    wyreCoins.Add(New CryptoCoin With {.CoinCode = "ETH", .Network = "ETH"})
+    '    wyreCoins.Add(New CryptoCoin With {.CoinCode = "USDC", .Network = "ETH"})
+    '    wyreCoins.Add(New CryptoCoin With {.CoinCode = "USDT", .Network = "ETH"})
+    '    wyreCoins.Add(New CryptoCoin With {.CoinCode = "BTC", .Network = "BTC"})
+    '    Dim res = eExchangeType.Binance
+    '    If wTo IsNot Nothing AndAlso
+    '            ReservePoolMgr.IsWyreReserveNeeded(wTo.App) AndAlso
+
+    '        Then
+
+    '    End If
+    'End Function
 End Class
 
 Public Class EthReplenishment

@@ -62,6 +62,7 @@
         Public Property [Date] As Date
         Public Property TxId As String
         Public Property Status As WithdrawStatus
+        Public Property ToAddress As String
 
         Public Enum WithdrawStatus As Integer
             EmailSent = 0
