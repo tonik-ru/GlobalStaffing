@@ -332,7 +332,7 @@ Public Class restTickets
                 Dim users = userClient.GetUserList(page, count)
                 Dim u = users.FirstOrDefault(Function(x) x.Email = ActiveUser.Email)
                 If u Is Nothing Then
-                    userClient.CreateUser(New Zammad.Client.Resources.User() With {.Email = ActiveUser.Email, .Active = True, .FirstName = ActiveUser.Fname, .LastName = ActiveUser.Lname})
+                    u = userClient.CreateUser(New Zammad.Client.Resources.User() With {.Email = ActiveUser.Email, .Active = True, .FirstName = ActiveUser.Fname, .LastName = ActiveUser.Lname})
                 End If
 
                 Dim T = New Zammad.Client.Resources.Ticket With

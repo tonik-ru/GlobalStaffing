@@ -65,15 +65,12 @@ Public Class restRecipients
 
                 lookup = New List(Of LookupItem)
                 Try
-                    If list(0).accountingVendor = "" Then
-                        lookup.Add(New LookupItem With {.ID = "", .Value = "-none-"})
-                    Else
+                    If list(0).accountingVendor <> "" Then
                         lookup = SessionBasket.QBvendors(list(0).typeID).Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = x.ID = list(0).accountingVendor}).ToList
                         If lookup.Count = 0 Then
                             Throw New Exception("error retrieving")
                         End If
-                        lookup.Insert(0, New LookupItem With {.ID = "", .Value = "-none-"})
-                        lookup.Insert(1, New LookupItem With {.ID = "-1", .Value = "-- " & LabelMgr.GetText(LabelMgr.eType.Label, "new record") & " --"})
+                        'lookup.Insert(1, New LookupItem With {.ID = "-1", .Value = "-- " & LabelMgr.GetText(LabelMgr.eType.Label, "new record") & " --"})
                     End If
                 Catch ex As Exception
                     lookup.Add(New LookupItem With {.ID = list(0).accountingVendor, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "ERROR RETRIEVING")})
@@ -82,15 +79,12 @@ Public Class restRecipients
 
                 lookup = New List(Of LookupItem)
                 Try
-                    If list(0).accountingCategory = "" Then
-                        lookup.Add(New LookupItem With {.ID = "", .Value = "-none-"})
-                    Else
+                    If list(0).accountingCategory <> "" Then
                         lookup = SessionBasket.QBcategories(list(0).typeID).Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = x.ID = list(0).accountingCategory}).ToList
                         If lookup.Count = 0 Then
                             Throw New Exception("error retrieving")
                         End If
-                        lookup.Insert(0, New LookupItem With {.ID = "", .Value = "-none-"})
-                        lookup.Insert(1, New LookupItem With {.ID = "-1", .Value = "-- " & LabelMgr.GetText(LabelMgr.eType.Label, "new record") & " --"})
+                        'lookup.Insert(1, New LookupItem With {.ID = "-1", .Value = "-- " & LabelMgr.GetText(LabelMgr.eType.Label, "new record") & " --"})
                     End If
                 Catch ex As Exception
                     lookup.Add(New LookupItem With {.ID = list(0).accountingVendor, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "ERROR RETRIEVING")})
@@ -104,11 +98,9 @@ Public Class restRecipients
                 lookup.Add(New LookupItem With {.ID = "3", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Internal"), .Selected = If(list(0).typeID = 3, True, False)})
 
                 lookup = SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString}).ToList
-                lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
                 output.aggreementTrigger = lookup
 
                 lookup = SessionBasket.AddressCategories.Select("typeID=1", "name").Select(Function(x) New LookupItem() With {.ID = x("id"), .Value = x("name").ToString, .Selected = If(x("id").ToString = list(0).categoryID, 1, 0)}).ToList
-                lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
                 output.addressCategories = lookup
 
 

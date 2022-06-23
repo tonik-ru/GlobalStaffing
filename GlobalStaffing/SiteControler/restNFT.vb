@@ -1096,22 +1096,22 @@ Public Class restNFT
 
         output.searchTags = New List(Of AccountNFTAssetTagCategory)
         output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Brands",
-                                              .Tags = dtFitlers.Select("type=1").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                              .Tags = dtFitlers.Select("type=1", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
                                                                                                                                    .parent = x("parent").ToString}).ToList})
         output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Models",
-                                              .Tags = dtFitlers.Select("type=2").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                              .Tags = dtFitlers.Select("type=2", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
                                                                                                                                    .parent = x("parent").ToString}).ToList})
         output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Locations",
-                                              .Tags = dtFitlers.Select("type=3").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                              .Tags = dtFitlers.Select("type=3", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
                                                                                                                                    .parent = x("parent").ToString}).ToList})
         output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Clients",
-                                              .Tags = dtFitlers.Select("type=4").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                              .Tags = dtFitlers.Select("type=4", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
                                                                                                                                    .parent = x("parent").ToString}).ToList})
