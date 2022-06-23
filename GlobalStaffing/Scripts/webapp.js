@@ -7532,7 +7532,7 @@ var show2faPopup = {
 
         $('.s2fa_box').css({ "width": contentWidth, "height": "auto" });
         if (WH > (contentHeight + (extraTop * 2))) {
-            $('body, html').addClass('hideScrollBar');
+            //$('body, html').addClass('hideScrollBar');
             $('.s2fa_box').width(setWidth);
             $('.s2fa_box').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2), "left": (WW / 2) - (setWidth / 2), "height": "auto" });
         } else {
