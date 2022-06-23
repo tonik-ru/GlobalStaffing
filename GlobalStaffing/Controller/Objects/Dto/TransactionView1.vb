@@ -64,6 +64,9 @@
     Public Property inputResetNeeded As Boolean
     Public Property outgoing As Boolean
     Public Property debit As Boolean
+    Public Property blockchainURL As String
+    Public Property souceBlockchainURL As String
+    Public Property destinationBlockchainURL As String
 
     Public Sub New()
     End Sub
@@ -293,6 +296,39 @@
         If fromCoinCode <> ActiveCustomer.coinCode AndAlso fromCoinCode <> ActiveCustomer.fiatCode Then
             fromAmountCoinPrice = Math.Round(fromAmountFiat / fromAmount, 2)
         End If
+
+        If fromCoinCode.ToUpper.StartsWith("BB") AndAlso toCoinCode.ToUpper.StartsWith("BB") Then
+            souceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, "BB", fromCoinCode, "", fromAddress, fromAddress)
+            destinationBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, "BB", toCoinCode, "", toAddress, toAddress)
+            blockchainURL = $"http://144.168.49.239:4000/tx/{txID}/token-transfers"
+        ElseIf fromWalletBB <> "" AndAlso toWalletBB <> "" Then
+            souceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, network, fromCoinCode, "bb", fromWalletBB, fromWalletBB)
+            destinationBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, network, fromCoinCode, "bb", toWalletBB, toWalletBB)
+            blockchainURL = $"http://144.168.49.239:4000/tx/{txID}/token-transfers"
+        Else
+            If fromWalletBB <> "" Then
+                souceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, Common.ConvertString(R("fromNetwork")), fromCoinCode, "bb", fromWalletBB, fromWalletBB)
+            Else
+                souceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.External, 0, Common.ConvertString(R("fromNetwork")), fromCoinCode, "", fromAddress, "")
+            End If
+            If toWalletBB <> "" Then
+                destinationBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, network, toCoinCode, "bb", toWalletBB, toWalletBB)
+            Else
+                destinationBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.External, 0, network, toCoinCode, "", toAddress, "")
+            End If
+
+            Select Case network
+                Case "BTC"
+                    blockchainURL = $"https://www.blockchain.com/btc/tx/{txID}"
+                Case "ETH"
+                    blockchainURL = $"https://etherscan.io/tx/{txID}"
+                Case "TRX"
+                    blockchainURL = $"https://tronscan.org/#/transaction/{txID}"
+            End Select
+        End If
+
+
+
 
         'externalPublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPublicInvoiceID"))
         'externalSalesInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalSalesInvoiceID"))

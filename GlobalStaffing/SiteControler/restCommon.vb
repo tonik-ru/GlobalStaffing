@@ -240,7 +240,53 @@ Public Class restCommon
     End Function
 
     '--------------------
+    Friend Shared Function BlockchainURL(Acc As Account, Type As Account.eBlockChain, Balance As Decimal) As String
+        If Acc.Type <> eAccountType.Exchange AndAlso Acc.Type <> eAccountType.InterestWalet AndAlso Acc.InvestType <> eInvestAccountType.SendWyre Then
+            Return BlockchainURL(Type, Balance, Acc.Network, Acc.CoinCode, Acc.bbCoinCode, Acc.Address, Acc.bbWallet)
+        Else
+            Return ""
+        End If
+    End Function
+    Friend Shared Function BlockchainURL(Type As Account.eBlockChain, Balance As Decimal, Network As String, CoinCode As String, bbCoinCode As String, address As String, bbAddress As String) As String
 
+        If CoinCode.StartsWith("BB") Then
+            If Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                Return "http://144.168.49.239:4000/address/" & address & If(Balance > 0, "/token-transfers", "/transactions")
+            End If
+        ElseIf CoinCode = "BTC" Then
+            If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
+                    Return ""
+                Else
+                    Return "https://www.blockchain.com/btc/address/" & address
+                End If
+            ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                Return "http://144.168.49.239:4000/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+            End If
+        ElseIf Network = "TRX" Then
+            If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
+                    Return ""
+                Else
+                    Return "https://tronscan.org/#/address/" & address
+                End If
+            ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                Return "http://144.168.49.239:4000/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+            End If
+        Else
+            If Type = Account.eBlockChain.External OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
+                    Return ""
+                Else
+                    Return "https://etherscan.io/address/" & address
+                End If
+            ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                Return "http://144.168.49.239:4000/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+            End If
+        End If
+
+        Return ""
+    End Function
     Friend Shared Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, appID As String, profileID As String, SelectedValue As String) As List(Of LookupItem)
         Dim output As New List(Of LookupItem)
         Dim secretKey As String = ""
@@ -269,7 +315,7 @@ Public Class restCommon
                 If ex.InnerException IsNot Nothing Then
                     If ex.ToString.Contains("Invalid API key") Then
                         Throw New gsException("Bank can't be retrieved. Please re-enter the API key to your bank account.")
-                        Else
+                    Else
                         Throw New Exception("Bank can't be retrieved", ex)
                     End If
                 Else

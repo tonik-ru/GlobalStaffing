@@ -136,27 +136,37 @@ Public Class Account
         End Get
     End Property
 
-    Public ReadOnly Property BlockchainURL(Type As eBlockChain, Balance As Decimal) As String
-        Get
-            If Me.Type <> eAccountType.InterestWalet AndAlso Me.InvestType <> eInvestAccountType.SendWyre Then
-                If Me.CoinCode = "BTC" Then
-                    If (Type = eBlockChain.External AndAlso Me.Address <> Me.bbWallet) OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() = "") Then
-                        Return "https://www.blockchain.com/btc/address/" & Me.Address
-                    ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() <> "") Then
-                        Return "http://144.168.49.239:4000/address/" & Me.bbWallet & If(Balance > 0, "/token-transfers", "/transactions")
-                    End If
-                Else
-                    If Type = eBlockChain.External OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() = "") Then
-                        Return "https://etherscan.io/address/" & Me.Address
-                    ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() <> "") Then
-                        Return "http://144.168.49.239:4000/address/" & Me.bbWallet & If(Balance > 0, "/token-transfers", "/transactions")
-                    End If
-                End If
-            End If
+    'Public ReadOnly Property BlockchainURL(Type As eBlockChain, Balance As Decimal) As String
+    '    Get
+    '        If Me.Type <> eAccountType.InterestWalet AndAlso Me.InvestType <> eInvestAccountType.SendWyre Then
+    '            If Me.CoinCode.StartsWith("BB") Then
+    '                If Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() <> "") Then
+    '                    Return "http://144.168.49.239:4000/address/" & Me.Address & If(Balance > 0, "/token-transfers", "/transactions")
+    '                End If
+    '            ElseIf Me.CoinCode = "BTC" Then
+    '                If (Type = eBlockChain.External AndAlso Me.Address <> Me.bbWallet) OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() = "") Then
+    '                    Return "https://www.blockchain.com/btc/address/" & Me.Address
+    '                ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() <> "") Then
+    '                    Return "http://144.168.49.239:4000/address/" & Me.bbWallet & If(Balance > 0, "/token-transfers", "/transactions")
+    '                End If
+    '            ElseIf Me.Network = "TRX" Then
+    '                If (Type = eBlockChain.External AndAlso Me.Address <> Me.bbWallet) OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() = "") Then
+    '                    Return "https://tronscan.org/#/address/" & Me.Address
+    '                ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() <> "") Then
+    '                    Return "http://144.168.49.239:4000/address/" & Me.bbWallet & If(Balance > 0, "/token-transfers", "/transactions")
+    '                End If
+    '            Else
+    '                If Type = eBlockChain.External OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() = "") Then
+    '                    Return "https://etherscan.io/address/" & Me.Address
+    '                ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode() <> "") Then
+    '                    Return "http://144.168.49.239:4000/address/" & Me.bbWallet & If(Balance > 0, "/token-transfers", "/transactions")
+    '                End If
+    '            End If
+    '        End If
 
-            Return ""
-        End Get
-    End Property
+    '        Return ""
+    '    End Get
+    'End Property
 
     Public Overrides Function ToString() As String
         Return Address
@@ -336,9 +346,9 @@ Public Class Account
             displayOrder = Source.DisplayOrder
 
             If ActiveCustomer IsNot Nothing Then
-                For Each C In Coins
+                For Each C In coins
                     Dim coin As CryptoCoin
-                    If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, C.CoinCode & "-" & C.Network, True) = 0) Then
+                    If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, C.coinCode & "-" & C.network, True) = 0) Then
                         coin = ActiveCustomer.AllCoins.Select(Function(x) x.Value).ToList.FindCoin(C.coinCode, C.network)
                     Else
                         coin = ActiveCustomer.AllCoins.Select(Function(x) x.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
@@ -422,9 +432,9 @@ Public Class Account
             typeName = Source.TypeName
             displayName = Source.DisplayName
             displayNameShort = Source.DisplayNameShort
-            DisplayNameDashboard = Source.DisplayNameDashboard
-            blockchainExternalURL = Source.BlockchainURL(eBlockChain.External, Me.balanceFiat)
-            blockchainInternalURL = Source.BlockchainURL(eBlockChain.Internal, Me.balanceFiat)
+            displayNameDashboard = Source.DisplayNameDashboard
+            blockchainExternalURL = restCommon.BlockchainURL(Source, eBlockChain.External, Me.balanceFiat)
+            blockchainInternalURL = restCommon.BlockchainURL(Source, eBlockChain.Internal, Me.balanceFiat)
             isTransferAllowed = Source.IsTransferAllowed
             isPaymentAllowed = Source.IsPaymentAllowed
             isDepositAllowed = Source.IsDepositAllowed
