@@ -54,7 +54,10 @@
 		<Progress className="trans_p_prog" progress={data.processStateText.toLowerCase() == 'cancelling' ? 75 : 25 || data.processStateText.toLowerCase() == 'Waiting Admin Confirmation' ? 50 : 25} />
 
 		<div class="d-flex justify-content-between align-items-center transactionExtras">
-			<span class="fs90 text-muted">Status: <span class="t-6">{data.processStateText}</span></span>
+			<div>
+				<span class="fs90 text-muted db lh-1">Status: <span class="t-6">{data.processStateText}</span></span>
+				<span class="fs80 text-muted db lh-1 mt-1">ID: {data.ID}</span>
+			</div>
 			<div class="d-flex flex-row gap-1">
 				{#if data.allowCancel}
 					<Button text="Cancel" kind="danger round" size="xs" onClick={() => core.cancelTransaction(data.ID)} />

@@ -62,17 +62,26 @@
 			{#if expand}
 				<Context
 					size="xs"
-					className="ms-1"
+					className="ms-1 hasTitle"
 					kind="white"
 					items={[
 						{ text: 'Details', onClick: () => core.getReceipt(data.externalPrivateInvoiceID, false) },
 						{ text: 'Receipt', onClick: () => core.getReceipt(data.externalPrivateInvoiceID) },
-					]} />
+					]}>
+					<span class="gs_cm_title d-flex align-items-center w100">
+						ID: {data.ID}
+					</span>
+				</Context>
 			{/if}
 		</div>
 
 		{#if !expand && (data.externalPrivateInvoiceID || (data.lastError && data.confirmStatus != 2))}
-			<div class="transactionExtras d-flex justify-content-end align-items-center">
+			<div class="transactionExtras d-flex justify-content-between align-items-center">
+				<div class="d-flex align-items-center">
+					<span class="fs80 text-muted lh-1">
+						ID: {data.ID}
+					</span>
+				</div>
 				<div class="d-flex flex-row gap-1">
 					{#if data.externalPrivateInvoiceID && !data.lastError}
 						{#if data.externalPrivateInvoiceDetails}

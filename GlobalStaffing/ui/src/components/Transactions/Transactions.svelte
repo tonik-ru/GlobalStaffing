@@ -414,10 +414,10 @@
 														className="hasTitle"
 														items={[
 															{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
-															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item.txID, item.network) },
-															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item.fromAddress, item.network) },
-															item.externalPrivateInvoiceID ? { text: _.GetLabel('Receipt'), onClick: () => core.sourceWallet(item.fromAddress, item.network) } : null,
-															item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.sourceWallet(item.fromAddress, item.network) } : null,
+															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item) },
+															item.externalPrivateInvoiceID ? { text: _.GetLabel('Receipt'), onClick: () => core.getReceipt(item.externalPrivateInvoiceID) } : null,
+															item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.getReceipt(item.externalPrivateInvoiceID, false) } : null,
+															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item) },
 														]}>
 														<span class="gs_cm_title d-flex align-items-center w100">ID: {item.ID}</span>
 													</Context>
