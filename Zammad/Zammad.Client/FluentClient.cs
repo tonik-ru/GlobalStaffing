@@ -25,7 +25,7 @@ namespace Zammad.Client
 
         public IList<FullTicket> GetFullTickets(int ticketNumber)
         {
-            var tickets = _ticketClient.SearchTicket($"number:{ticketNumber}", 1);
+            var tickets = _ticketClient.SearchTicket($"id:{ticketNumber}", 1);
             var fullTickets = ConvertTicketsToFullTickets(tickets);
             AddArticlesForTickets(fullTickets);
             return fullTickets;
