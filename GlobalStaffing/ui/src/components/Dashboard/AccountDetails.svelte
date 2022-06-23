@@ -570,7 +570,6 @@
 		title="NFT Payments Account"
 		actionText="Confirm"
 		singleAction={false}
-		type="full"
 		widget
 		width={450}
 		on:submit={() => coreAccounts.saveNFTPaymentsAccount()}>
