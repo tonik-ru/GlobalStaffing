@@ -122,7 +122,8 @@
 		document.removeEventListener('click', documentClick, true);
 
 		if (!body) body = window ? window['body'] : undefined;
-		if (body) {
+		if (body && !modals) {
+			console.log('remove hideScrollBar');
 			body.classList.remove('hideScrollBar');
 		}
 
@@ -512,6 +513,10 @@
 		top: 0px;
 		z-index: 20;
 		padding: 25px;
+	}
+
+	.full .OBClose {
+		position: fixed;
 	}
 
 	/* DESKTOP */
