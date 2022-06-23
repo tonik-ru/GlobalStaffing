@@ -196,7 +196,7 @@ Public Class RefundWalletHandler
         SubTask.Enter("RefundStep1")
         Try
 
-            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.Network)
+            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.fromNetwork)
             If Not Coin.isBtcBlockchain AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(tx, 0, 0, 0, PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0, Coin, "").ConfigureAwait(False)
                 If String.IsNullOrEmpty(id) Then
@@ -224,7 +224,7 @@ Public Class RefundWalletHandler
     Private Async Function RefundStep2(tx As Transaction) As Task
         SubTask.Enter("RefundStep2")
         Try
-            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.Network)
+            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.fromNetwork)
             Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, tx.refundTxID), Nothing, Coin, 2).ConfigureAwait(False)
             If status <> eTransactionStatus.Processing Then
                 If status = eTransactionStatus.Complete Then
@@ -275,7 +275,7 @@ Public Class RefundWalletHandler
     Private Async Function RefundStep2BB(tx As Transaction) As Task
         SubTask.Enter("RefundStep2")
         Try
-            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.Network)
+            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.fromNetwork)
             Coin = Coins.FindCoin(Coin.bbCoinCode, "BB")
             Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, tx.txIDBB), Nothing, Coin, 2).ConfigureAwait(False)
             If status <> eTransactionStatus.Processing Then
