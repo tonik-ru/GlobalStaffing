@@ -1898,7 +1898,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    ========================================================================== */
 @media (max-width: 767px) {
    html { overflow: auto; overflow-x: hidden !important; min-height: 100vh; min-height: -webkit-fill-available; }
-   body.rd-d { min-width:768px !important;}
+   /* body.rd-d { min-width:768px !important;} */
    
    body { min-height: 100vh; overflow-y:scroll; min-height: -webkit-fill-available; }
    body.iphone { -webkit-overflow-scrolling: touch;}
@@ -2824,8 +2824,6 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
     /* content*/
     .pageWrap { padding-top: 0; max-width:100%; padding-bottom:80px;}
-    body.rd-d.desktop .pageWrap { padding-top:30px;}
-    body.altStyle .pageWrap { padding-top:0;}
     .altStylePage_wrp { width: 100%; padding:20px 15px 20px 15px;}
 
     body.altStyle footer { color: white; font-weight: 600; margin: 0; padding: 0; }
@@ -2933,6 +2931,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    ========================================================================== */
 @media (min-width: 768px) and (max-width: 991px) {
     body.contextOpen, html.contextOpen { overflow: hidden !important; }
+    body.rd-d.desktop .pageWrap { padding-top:30px;}
+    body.altStyle .pageWrap { padding-top:0;}
 
     .tAlignLeft { text-align: left; }
     .tAlignCenter, .btn.tAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
