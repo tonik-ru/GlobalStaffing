@@ -385,8 +385,8 @@
 													{/if}
 												</div>
 												<div class="g-c">
-													<div class="tStatus">
-														<span class="mt-1 mb-1 dib t_status_label">
+													<div class="d-flex flex-column gap-1">
+														<span class="db lh-1">
 															{_.GetLabel(item.processStateText)}
 														</span>
 														{#if item.processState != 2 && item.processState != 3}
@@ -396,10 +396,10 @@
 															<Button
 																text={_.GetLabel('Cancel Payment')}
 																kind="default"
-																size="xxxs"
-																className="trans_statusLnk mb-1 round"
+																size="xxs"
+																className="round p-1"
 																icon="close"
-																iconSize="xxxxxs"
+																iconSize={8}
 																onClick={() => core.cancelTransaction(item.ID)} />
 														{/if}
 													</div>

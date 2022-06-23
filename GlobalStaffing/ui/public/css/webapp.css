@@ -1350,9 +1350,6 @@ html.no-touch .payeeTogSrch:hover { background: #dedede; }
 
 td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center; font-size: 12px; height: 28px; }
 
-.tStatus .progress { max-width:80px; margin:0px auto 5px auto; }
-.t_status_eta { font-size:12px; margin-top:3px; display:block; }
-.trans_statusLnk { margin-top:3px; }
 
 /* recipients */
 .recSearchWrp { padding: 0 20px 20px 20px; position: relative; }
