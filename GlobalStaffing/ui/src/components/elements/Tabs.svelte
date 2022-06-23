@@ -119,7 +119,7 @@
 </Device>
 
 <!-- For Tablet and Mobile -->
-<Device type="mobile">
+<Device type="tablet,mobile">
 	{#if mobileTabStyle == 'accordion'}
 		<div class="bbTabComponent ns w100 sub {className}" class:full>
 			{#if tabs.length}
