@@ -8,6 +8,7 @@
 	import { NewRecipient } from './services';
 	import { Regex } from '../../services/utilities/regex';
 	import { getCountries, getStates } from '../../services/misc/getCountriesStates';
+	import ToggleSwitch from '../elements/ToggleSwitch.svelte';
 
 	export let PaymentsInterface: any = [];
 	export let payments: any = [];
@@ -29,7 +30,6 @@
 <div id="wiz_transfer" class="row g-3">
 	{#if !$PaymentsInterface.ui.transactionSuccess}
 		{#if $PaymentsInterface.ui.wizardStep == 1}
-			IN DEVELOPMENT
 			<div class="col-12">
 				<Dropdown
 					size="xl"
@@ -48,6 +48,7 @@
 					acConstructor="text:name,value:id"
 					required="silent"
 					placeholder="Recipient's name"
+					disabled={$PaymentsInterface.ui.ignoreRecipient}
 					bind:value={$PaymentsInterface.recipient.name}
 					bind:acItemNoMatch={$PaymentsInterface.ui.newRecipient}
 					bind:acSelect={$PaymentsInterface.recipient.id}
@@ -64,6 +65,9 @@
 						{/if}
 					</svelte:fragment>
 				</Input>
+			</div>
+			<div class="col-12">
+				<ToggleSwitch label="One-time Payment" bind:checked={$PaymentsInterface.ui.ignoreRecipient} />
 			</div>
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
 			<!-- {$PaymentsInterface.profile.id}
@@ -200,6 +204,7 @@
 							<div class="col-12">
 								<Dropdown
 									placeholder="Category"
+									forceDefault={[{ Value: 'None', ID: '' }]}
 									items={$PaymentsInterface.recipient.data.addressCategories}
 									itemsConstructor="text:Value,value:ID"
 									bind:selectedValue={$NewRecipient.categoryID} />
@@ -207,6 +212,7 @@
 							<div class="col-12">
 								<Dropdown
 									placeholder="Agreement"
+									forceDefault={[{ Value: 'None', ID: '' }]}
 									items={$PaymentsInterface.recipient.data.aggreementTrigger}
 									itemsConstructor="text:Value,value:ID"
 									bind:selectedValue={$NewRecipient.triggerID} />
@@ -214,6 +220,10 @@
 							<div class="col-12">
 								<Dropdown
 									placeholder="QBO Category"
+									forceDefault={[
+										{ Value: 'None', ID: '' },
+										{ Value: 'New', ID: '-1' },
+									]}
 									items={$PaymentsInterface.recipient.data.accountingCategory}
 									itemsConstructor="text:Value,value:ID"
 									bind:selectedValue={$NewRecipient.accountingCategory} />
@@ -221,6 +231,7 @@
 							<div class="col-12">
 								<Dropdown
 									placeholder="QBO Vendor"
+									forceDefault={[{ Value: 'None', ID: '' }]}
 									items={$PaymentsInterface.recipient.data.accountingVendor}
 									itemsConstructor="text:Value,value:ID"
 									bind:selectedValue={$NewRecipient.accountingVendor} />
@@ -233,7 +244,7 @@
 					{#if $PaymentsInterface.ui.newProfile}
 						new
 					{:else}
-						<Label text="How do you want to pay?" />
+						<Label text="Destination address" />
 						<!-- on:destroy={() => payments.getProfile()} -->
 						<TicketsGroup group={$PaymentsInterface.recipient.id} bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2">
 							{#each $PaymentsInterface.objects.profiles as profile}

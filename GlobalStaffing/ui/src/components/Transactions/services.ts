@@ -536,7 +536,13 @@ export class Transactions {
         if (!item) return;
         let fromAddress = item.fromAddress;
         let network = item.network;
+        let coinCode = item.fromCoinCode
 
+        if (coinCode.startsWith("BB")) {
+            window.open(`http://144.168.49.239:4000/address/${fromAddress}/token-transfers`, '_blank');
+        } else {
+
+        }
         switch (network) {
             case "BTC": {
                 window.open('https://www.blockchain.com/btc/address/' + fromAddress, '_blank');

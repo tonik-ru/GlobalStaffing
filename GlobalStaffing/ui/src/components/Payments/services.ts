@@ -36,6 +36,7 @@ const PaymentsMethods = {
         newRecipient: false,
         newRecipientBank: false,
         newRecipientAccounting: false,
+        ignoreRecipient:false, // one-time payment
         newProfile: false,
         warnAutomaticNetworkSelect : false
     },
@@ -272,13 +273,14 @@ export class Payments {
                         multiUpdateStore.update();
 
                     } else if (activeStep == 2) {
+                        _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
                         if (_PaymentsInterface.ui.newRecipient) {
                             await this.recipientSave();
+                            proceed = true;
+                        } else {
+                            await this.getProfile();
+                            await this.wizardPayAccountsSetup();
                         }
-
-                        _PaymentsInterface.transactionInput.direction = 2; // force default to "receiving amount" in Pay someone case
-                        await this.getProfile();
-                        await this.wizardPayAccountsSetup();
                         
                     } else if (activeStep == 3) {
                         estimate = await this.estimateAmount();
@@ -594,12 +596,13 @@ export class Payments {
 
     recipientSave = async () => {
         let _NewRecipient = get(NewRecipient);
+        if (!_NewRecipient.company) {
+            _NewRecipient.company = _NewRecipient.name;
+        }
         let response = await fetch.POSTJSON("recipientSave", _NewRecipient);
         if (response.ok) {
             let res = await response.json();
-            console.log(res);
-            await this.navigate();
-            
+            console.log(res); 
         }
     }
 

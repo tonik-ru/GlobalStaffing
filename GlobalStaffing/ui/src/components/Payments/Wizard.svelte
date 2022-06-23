@@ -115,7 +115,9 @@
 				</div>
 			{/if}
 		</div>
-		type:{$PaymentsInterface.ui.wizardType} step:{$PaymentsInterface.ui.wizardStep}
+		<span class="db p-f" style="top:50%; left:10px;">
+			type:{$PaymentsInterface.ui.wizardType} step:{$PaymentsInterface.ui.wizardStep}
+		</span>
 	</div>
 
 	{#if $PaymentsInterface.ui.wizardType == 0}
