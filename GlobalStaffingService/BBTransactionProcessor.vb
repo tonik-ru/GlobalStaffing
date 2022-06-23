@@ -329,7 +329,7 @@ Public Class BBTransactionProcessor
                                         pList.Add(New SqlParameter("@id", T.id))
                                         pList.Add(New SqlParameter("@customerID", T.CustomerID))
                                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                        pList.Add(New SqlParameter("@lastError", te.LastError))
+                                        pList.Add(New SqlParameter("@lastError", te.LastError.ToString()))
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                     End If
                                     Return eTransactionStatus.Cancelled
