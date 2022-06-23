@@ -6,6 +6,7 @@ import { round } from '../../services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import fullPageLoader from '../loaders/FullpageLoader';
 import _ from '../../services/utilities/languages';
+import { Transactions as DashboardTransactions } from '../Dashboard/services'
 
 const updateStore = new UpdateStore;
 const multiUpdateStore = new MultiUpdateStore;
@@ -502,41 +503,58 @@ export class Transactions {
         updateStore.update();
     };
 
-    transactionDetails = (txID, toCoinCode) => {
+    transactionDetails = (item) => {
+        if (!item) return;
+
+        let txID = item.txID;
+        let network = item.network;
+
         if (txID.startsWith('Internal transfer')) {
             modal.modalType = 'Error';
             modal.modalTitle = 'Internal Reserve Transaction. No details available';
             modal.modalOpen = true;
             modal.create();
         } else {
-            switch (toCoinCode) {
+            switch (network) {
                 case "BTC": {
                     window.open('https://www.blockchain.com/btc/tx/' + txID, '_blank');
+                    break;
                 }
                 case "ETH": {
                     window.open('https://etherscan.io/tx/' + txID, '_blank');
+                    break;
                 }
                 case "TRX": {
                     window.open('https://tronscan.org/#/transaction/' + txID, '_blank');
+                    break;
                 }
             }
         }
     };
 
-    sourceWallet = (fromAddress, fromCoinCode) => {
-        switch (fromCoinCode) {
+    sourceWallet = (item) => {
+        if (!item) return;
+        let fromAddress = item.fromAddress;
+        let network = item.network;
+
+        switch (network) {
             case "BTC": {
                 window.open('https://www.blockchain.com/btc/address/' + fromAddress, '_blank');
+                break;
             }
             case "ETH": {
                 window.open('https://etherscan.io/address/' + fromAddress, '_blank');
+                break;
             }
             case "TRX": {
                 window.open('https://tronscan.org/#/address/' + fromAddress, '_blank');
+                break;
             }
-            case fromCoinCode.toLowerCase().startsWith('bb'): {
-                window.open('https://tronscan.org/#/address/' + fromAddress, '_blank');
+            case item.fromWalletBB: {
+                window.open(`http://144.168.49.239:4000/address/${fromAddress}/token-transfers`, '_blank');
+                break;
             }
+            
         }
     };
 
@@ -581,8 +599,8 @@ export class Transactions {
         updateStore.update();
 	};
 
-    // getReceipt = async (id, groupItems = true) => {
-    //     let dashboardTransactions = new DashboardTransactions;
-    //     await dashboardTransactions.getReceipt(id, groupItems);
-    // };
+    getReceipt = async (id, groupItems = true) => {
+        let dashboardTransactions = new DashboardTransactions;
+        await dashboardTransactions.getReceipt(id, groupItems);
+    }
 }
