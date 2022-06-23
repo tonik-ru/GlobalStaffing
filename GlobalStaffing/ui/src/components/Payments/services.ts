@@ -120,7 +120,7 @@ const newRecipientMethod = {
     country: "",
     phone: "",
     accountingVendor: "",
-    accountingCategory: "",
+    accountingCategory: "", // -1 new record
     emailAddress: "",
     ein: "",
     bankCompanyType: 0,
@@ -133,7 +133,7 @@ const newRecipientMethod = {
     bankSwiftBic: "",
     bankCountry: "",
     categoryID: 0,
-    typeID: 0,
+    typeID: 1,
     triggerID: 0,
     linkedCustomerID: 0,
     status: 2,

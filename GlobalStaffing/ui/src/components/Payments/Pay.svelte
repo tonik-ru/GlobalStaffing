@@ -77,7 +77,11 @@
 						<Input placeholder="Company" bind:value={$NewRecipient.company} />
 					</div>
 					<div class="col-12">
-						<Input placeholder="Email Address" pattern={Regex.Email()} required bind:value={$NewRecipient.emailAddress} />
+						<Input
+							placeholder="Email Address"
+							pattern={Regex.Email()}
+							required={$PaymentsInterface.recipient.data.aggreementTrigger.length ? true : false}
+							bind:value={$NewRecipient.emailAddress} />
 					</div>
 					<div class="col-12">
 						<Phone required bind:selectedValue={$NewRecipient.phone} />
@@ -198,28 +202,28 @@
 									placeholder="Category"
 									items={$PaymentsInterface.recipient.data.addressCategories}
 									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.accountingCategory} />
+									bind:selectedValue={$NewRecipient.categoryID} />
 							</div>
 							<div class="col-12">
 								<Dropdown
 									placeholder="Agreement"
 									items={$PaymentsInterface.recipient.data.aggreementTrigger}
 									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.accountingCategoryNewName} />
+									bind:selectedValue={$NewRecipient.triggerID} />
 							</div>
 							<div class="col-12">
 								<Dropdown
 									placeholder="QBO Category"
-									items={$PaymentsInterface.recipient.data.addressCategories}
+									items={$PaymentsInterface.recipient.data.accountingCategory}
 									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.accountingVendor} />
+									bind:selectedValue={$NewRecipient.accountingCategory} />
 							</div>
 							<div class="col-12">
 								<Dropdown
 									placeholder="QBO Vendor"
-									items={$PaymentsInterface.recipient.data.addressCategories}
+									items={$PaymentsInterface.recipient.data.accountingVendor}
 									itemsConstructor="text:Value,value:ID"
-									bind:selectedValue={$NewRecipient.accountingVendorNewName} />
+									bind:selectedValue={$NewRecipient.accountingVendor} />
 							</div>
 						</div>
 					</SectionReveal>
