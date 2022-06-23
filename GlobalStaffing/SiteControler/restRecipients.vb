@@ -120,7 +120,7 @@ Public Class restRecipients
 
                 lookup = New List(Of LookupItem)
                 lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Checking"), .Selected = If(list(0).bankAccountType = 0, True, False)})
-                lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Saving"), .Selected = If(list(0).bankAccountType = 1, True, False)})
+                lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "SavingAccount"), .Selected = If(list(0).bankAccountType = 1, True, False)})
                 output.bankAccountType = lookup
 
 
@@ -136,9 +136,9 @@ Public Class restRecipients
 
 
                 lookup = SessionBasket.SendWyreCountries.Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = If(list(0).bankCountry = x.ID, True, False)}).ToList
-                If list(0).bankCountry = "" Then
-                    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
-                End If
+                'If list(0).bankCountry = "" Then
+                '    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
+                'End If
                 output.sendWyreCountries = lookup
             End If
         End If

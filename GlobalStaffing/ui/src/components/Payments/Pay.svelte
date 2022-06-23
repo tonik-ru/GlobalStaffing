@@ -54,16 +54,17 @@
 					icon={$PaymentsInterface.ui.newRecipient ? 'user-add' : 'user-full'}
 					iconSize={16}>
 					<svelte:fragment slot="acTop">
-						<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p">
-							<SvgIcon icon="user-add" size={20} />
-							<span class="fs110">
-								Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
-							</span>
-						</div>
+						{#if $PaymentsInterface.recipient.name}
+							<div class="d-flex flex-row gap-1 p-3 bg-default h-primary c-p">
+								<SvgIcon icon="user-add" size={20} />
+								<span class="fs110">
+									Pay someone new: <b>{$PaymentsInterface.recipient.name}</b>
+								</span>
+							</div>
+						{/if}
 					</svelte:fragment>
 				</Input>
 			</div>
-			<TextArea required />
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
 			<!-- {$PaymentsInterface.profile.id}
 			{JSON.stringify($PaymentsInterface.profile['data'])} -->
@@ -134,6 +135,94 @@
 								itemsConstructor="text:Value,value:ID" />
 						</div>
 					</div>
+
+					<SectionReveal text="Bank Information" size="lg" className="mt-4" bind:reveal={$PaymentsInterface.ui.newRecipientBank}>
+						<div class="d-flex flex-row justify-content-between align-items-center gap-1">
+							<span class="db fs100 t-6">Banking Information</span>
+							<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => ($PaymentsInterface.ui.newRecipientBank = false)} />
+						</div>
+						<div class="row g-1 mt-2 mb-1">
+							<div class="col-12">
+								<Input placeholder="Account Number" required bind:value={$NewRecipient.bankAccountNum} />
+							</div>
+							<div class="col-12">
+								<Input placeholder="Routing Number" bind:value={$NewRecipient.bankRoutingNum} />
+							</div>
+							<div class="col-12">
+								<Input placeholder="Swift Number" required bind:value={$NewRecipient.bankSwiftBic} />
+							</div>
+							<div class="col-12">
+								<Dropdown
+									required
+									placeholder="Wire Type"
+									items={$PaymentsInterface.recipient.data.bankCompanyType}
+									itemsConstructor="text:Value,value:ID"
+									bind:selectedValue={$NewRecipient.bankCompanyType} />
+							</div>
+							<div class="col-12">
+								<Dropdown
+									required
+									placeholder="Account Type"
+									items={$PaymentsInterface.recipient.data.bankAccountType}
+									itemsConstructor="text:Value,value:ID"
+									bind:selectedValue={$NewRecipient.bankAccountType} />
+							</div>
+							<div class="col-12">
+								<Dropdown
+									allowInitialRun
+									required
+									items={$PaymentsInterface.recipient.data.sendWyreCountries}
+									search
+									flags
+									placeholder="Bank Country"
+									itemsConstructor="text:Value,value:ID"
+									bind:selectedValue={$NewRecipient.bankCountry} />
+							</div>
+							<div class="col-12">
+								<Input placeholder="First Name" required bind:value={$NewRecipient.bankFirstName} />
+							</div>
+							<div class="col-12">
+								<Input placeholder="Last Name" required bind:value={$NewRecipient.bankLastName} />
+							</div>
+						</div>
+					</SectionReveal>
+
+					<SectionReveal text="Accounting Information" size="lg" className="mt-2" bind:reveal={$PaymentsInterface.ui.newRecipientAccounting}>
+						<div class="d-flex flex-row justify-content-between align-items-center gap-1 mt-1">
+							<span class="db fs100 t-6">Accounting Information</span>
+							<Button text="Remove Accounting Information" kind="danger round" size="xs" icon="trash-o" onClick={() => ($PaymentsInterface.ui.newRecipientAccounting = false)} />
+						</div>
+						<div class="row g-1 mt-2">
+							<div class="col-12">
+								<Dropdown
+									placeholder="Category"
+									items={$PaymentsInterface.recipient.data.addressCategories}
+									itemsConstructor="text:Value,value:ID"
+									bind:selectedValue={$NewRecipient.accountingCategory} />
+							</div>
+							<div class="col-12">
+								<Dropdown
+									placeholder="Agreement"
+									items={$PaymentsInterface.recipient.data.aggreementTrigger}
+									itemsConstructor="text:Value,value:ID"
+									bind:selectedValue={$NewRecipient.accountingCategoryNewName} />
+							</div>
+							<div class="col-12">
+								<Dropdown
+									placeholder="QBO Category"
+									items={$PaymentsInterface.recipient.data.addressCategories}
+									itemsConstructor="text:Value,value:ID"
+									bind:selectedValue={$NewRecipient.accountingVendor} />
+							</div>
+							<div class="col-12">
+								<Dropdown
+									placeholder="QBO Vendor"
+									items={$PaymentsInterface.recipient.data.addressCategories}
+									itemsConstructor="text:Value,value:ID"
+									bind:selectedValue={$NewRecipient.accountingVendorNewName} />
+							</div>
+						</div>
+					</SectionReveal>
 				</div>
 			{:else}
 				<div class="col-12">

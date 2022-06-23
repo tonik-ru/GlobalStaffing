@@ -34,6 +34,8 @@ const PaymentsMethods = {
         amountFormat: undefined,
         allowDust: false,
         newRecipient: false,
+        newRecipientBank: false,
+        newRecipientAccounting: false,
         newProfile: false,
         warnAutomaticNetworkSelect : false
     },
@@ -176,7 +178,8 @@ export class Payments {
             _PaymentsInterface.ui.wizardTitle = "Transfer";
         } else if (wizardType == 1) {
             _PaymentsInterface.ui.wizardTitle = "Pay Someone";
-            _PaymentsInterface.objects.recipients = await this.recipientsGet();
+            let recipients = await this.recipientsGet();
+            _PaymentsInterface.objects.recipients = recipients.recipients ? recipients.recipients : recipients;
         }
 
         // UPDATE STORES
@@ -252,14 +255,15 @@ export class Payments {
                     // PAY SOMEONE
                     if (activeStep == 1) {
                         let passObj = {
-                            id: _PaymentsInterface.recipient.id,
+                            id: _PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id,
                             details: true
                         };
 
                         let recipientDetails = await this.recipientsGet(passObj);
+                        console.log(recipientDetails);
+                        recipientDetails.recipients = [];
                         let profiles = await this.profilesGet();
                         let recipientAssociatedProfiles = Array.isArray(profiles) && profiles.length ? profiles.filter(i => i.addressID == _PaymentsInterface.recipient.id) : [];
-                        console.log(recipientAssociatedProfiles);
                         multiUpdateStore.store = PaymentsInterface;
                         multiUpdateStore.set = [
                             { object: "recipient.data", value: recipientDetails },
@@ -575,8 +579,8 @@ export class Payments {
         let r;
         if (response.ok) {
             let res = await response.json();
-            let recipients = res["recipients"];
-            r = recipients;
+            // let recipients = res["recipients"];
+            r = res;
         }
         return r;
     }

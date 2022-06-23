@@ -84,7 +84,13 @@
                     <span class="t-6 text-muted lh-1">$x available</span>
                 </div> -->
 				{:else}
-					<h6 class="w100 text-center m0 p0 lh-1">Destination</h6>
+					<h6 class="w100 text-center m0 p0 lh-1">
+						{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
+							Recipient's Information
+						{:else}
+							Destination
+						{/if}
+					</h6>
 				{/if}
 			{:else}
 				<div class="d-flex flex-column gap-1 align-items-center justify-content-center">
@@ -109,6 +115,7 @@
 				</div>
 			{/if}
 		</div>
+		type:{$PaymentsInterface.ui.wizardType} step:{$PaymentsInterface.ui.wizardStep}
 	</div>
 
 	{#if $PaymentsInterface.ui.wizardType == 0}

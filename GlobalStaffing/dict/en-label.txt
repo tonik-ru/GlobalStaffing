@@ -43,7 +43,7 @@ Clear All	Clear All
 Balance Updated	Balance Updated
 Your new account balance	Your new account balance
 Your old account balance	Your old account balance
-Saving	Saving...
+Saving	Saving
 Initiate	Initiate
 Create	Create
 URL	URL
@@ -257,6 +257,7 @@ Routing #	Routing #
 Swift #	Swift #
 Account Type	Account Type
 Checking	Checking
+SavingAccount	Saving
 Connector	Connector
 Secret Key	Secret Key
 Private Key	Private Key

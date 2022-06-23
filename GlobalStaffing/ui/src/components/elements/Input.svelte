@@ -356,7 +356,9 @@
 			error = true;
 		} else if (typeof value === 'string' && value.includes('  ')) {
 			// preventing multiple spaces in input
-			ref.setAttribute('maxlength', ref.value.length - 1);
+			if (ref) {
+				ref.setAttribute('maxlength', ref.value.length - 1);
+			}
 			error = true;
 			errorMessage = 'Multiple spaces are not allowed';
 		} else if (pattern && !value.match(pattern)) {
@@ -417,7 +419,9 @@
 			} else {
 				error = false;
 				errorMessage = '';
-				ref.setAttribute('maxlength', null);
+				if (ref) {
+					ref.setAttribute('maxlength', null);
+				}
 			}
 		}
 
