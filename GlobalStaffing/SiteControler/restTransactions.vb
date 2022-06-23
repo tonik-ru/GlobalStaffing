@@ -914,7 +914,7 @@ Public Class restTransactions
                                 convertedAmount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
                             ElseIf Coin.isEthBlockchain Then
                                 Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
-                                convertedAmount -= gas * gasPrice / Math.Pow(10, Coin.Decimals)
+                                convertedAmount -= gas * gasPrice / CDec(Math.Pow(10, Coin.Decimals))
                             End If
                         End If
                     End If
@@ -1218,11 +1218,11 @@ Public Class restTransactions
                     If WalletFrom.IsBB Then
                         Dim pool = Task.Run(Async Function() Await ReservePoolMgr.ReservePoolAsync(ActiveCustomer.ReserveID, "BTC", "BTC")).GetAwaiter.GetResult()
                         Dim w = ReservePoolMgr.GetPoolConsolidationWallet(pool, "BTC", "BTC")
-                        networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(w.PrivateKey, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
+                        networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(w.PrivateKey, Nothing, item.availableCoin * CDec(Math.Pow(10, CoinFrom.Decimals)), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
                     Else
-                        networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(WalletFrom.PrivateKey, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
+                        networkFee = Task.Run(Async Function() Await Bitcoin.EstimateFeeAsync(WalletFrom.PrivateKey, Nothing, item.availableCoin * CDec(Math.Pow(10, CoinFrom.Decimals)), "fastest")).GetAwaiter.GetResult  'got random address from explorer just for calculation
                     End If
-                    networkFee = Task.Run(Async Function() Await CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / Math.Pow(10, CoinFrom.Decimals))).GetAwaiter.GetResult
+                    networkFee = Task.Run(Async Function() Await CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / CDec(Math.Pow(10, CoinFrom.Decimals)))).GetAwaiter.GetResult
                 Else
                     networkFee = GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)
                 End If
@@ -1231,7 +1231,7 @@ Public Class restTransactions
                 balanceReserved = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdcBalanceReserved)).GetAwaiter.GetResult())
             End If
             If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then
-                Dim multiplier = Math.Pow(10, CoinCurrency.RoundingDigits)
+                Dim multiplier = CDec(Math.Pow(10, CoinCurrency.RoundingDigits))
                 output.maxCoinCurrency = Math.Floor((balance - balanceReserved) * multiplier) / multiplier
                 output.totalCoinCurrency = Math.Floor(balance * multiplier) / multiplier
             Else

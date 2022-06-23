@@ -56,7 +56,7 @@ Namespace BlockchainAccess.Wyre
             Dim w = Await walletService.FindWalletByAddress(fromAddress).ConfigureAwait(False)
 
             Dim clientTxId = If(Not String.IsNullOrEmpty(possibleTxID), possibleTxID, Guid.NewGuid().ToString())
-            Dim amountNormalized = amount / Math.Pow(10, coin.Decimals)
+            Dim amountNormalized = amount / CDec(Math.Pow(10, coin.Decimals))
 
             Dim req = New WyreApi.Model.TransferRequest With
             {
@@ -89,7 +89,7 @@ Namespace BlockchainAccess.Wyre
             Dim balance = 0D
             r.TotalBalances.TryGetValue(coin.CoinCode, balance)
 
-            Return New BigInteger(balance * Math.Pow(10, coin.Decimals))
+            Return New BigInteger(balance * CDec(Math.Pow(10, coin.Decimals)))
         End Function
 
         Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
@@ -135,14 +135,14 @@ Namespace BlockchainAccess.Wyre
             Dim res = New BlockchainDetail With
             {
                 .Network = network,
-                .amount = New BigInteger(tx.SourceAmount * Math.Pow(10, coin.Decimals)),
+                .amount = New BigInteger(tx.SourceAmount * CDec(Math.Pow(10, coin.Decimals))),
                 .blockNum = ConvertToUnixTime(tx.CreatedAt),
                 .coinCode = coin.CoinCode,
                 .ContractAddress = coin.ContractAddress,
                 .From = StripAddressPrefix(tx.Source),
                 .To = StripAddressPrefix(tx.Dest),
                 .txID = If(tx.CustomId, tx.Id),
-                .gasUsed = New BigInteger(tx.TotalFees * Math.Pow(10, coin.Decimals)),
+                .gasUsed = New BigInteger(tx.TotalFees * CDec(Math.Pow(10, coin.Decimals))),
                 .GasCoinCode = "USDC"
             }
 

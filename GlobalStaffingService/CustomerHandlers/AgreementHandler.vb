@@ -78,14 +78,14 @@ Public Class AgreementHandler
                         If source = 3 AndAlso waitForSignAgrrement Then
                             Dim reserve As Numerics.BigInteger = 0
                             If toCoin.CoinCode.ToLower <> "btc" Then
-                                If toCoin.CoinCode.ToLower = "eth" Then reserve = amount * Math.Pow(10, toCoin.Decimals)
+                                If toCoin.CoinCode.ToLower = "eth" Then reserve = amount * CDec(Math.Pow(10, toCoin.Decimals))
                                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, toCoin, "", True).ConfigureAwait(False)
                                 If String.IsNullOrEmpty(id) Then
                                     Return
                                 End If
                             End If
 
-                            Dim T = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, TempWallet, TempWalletPrivateKey, Nothing, tempWalletPrivateKeyID, Nothing, IncomingAddress, toCoin, amount * Math.Pow(10, toCoin.Decimals), Nothing, Nothing, False, False, "agrement" & R("id")).ConfigureAwait(False)
+                            Dim T = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, TempWallet, TempWalletPrivateKey, Nothing, tempWalletPrivateKeyID, Nothing, IncomingAddress, toCoin, amount * CDec(Math.Pow(10, toCoin.Decimals)), Nothing, Nothing, False, False, "agrement" & R("id")).ConfigureAwait(False)
                             If T Is Nothing OrElse T.LastError IsNot Nothing OrElse String.IsNullOrEmpty(T.TxID) Then
                                 Logger.Log("AgreementHandler.RunAsync", "Failed to transfer from TempWallet: " & amount & " - " & TempWallet & " " & T?.LastError?.ToString())
                                 lastError = "Failed to transfer from entry wallet"

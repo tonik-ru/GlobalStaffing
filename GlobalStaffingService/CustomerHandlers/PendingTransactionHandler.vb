@@ -720,8 +720,8 @@ Public Class PendingTransactionHandler
                     End Select
                     Dim networkFee As Decimal
                     If fromCoin.isBtcBlockchain Then
-                        networkFee = Await Bitcoin.EstimateFeeAsync(Wfrom.PrivateKey, Nothing, amount * Math.Pow(10, fromCoin.Decimals), speed).ConfigureAwait(False) 'got random address from explorer just for calculation
-                        networkFee = Await CoinRates.GetAmountFromCoinAsync("btc", FiatCode, networkFee / Math.Pow(10, fromCoin.Decimals)).ConfigureAwait(False)
+                        networkFee = Await Bitcoin.EstimateFeeAsync(Wfrom.PrivateKey, Nothing, amount * CDec(Math.Pow(10, fromCoin.Decimals)), speed).ConfigureAwait(False) 'got random address from explorer just for calculation
+                        networkFee = Await CoinRates.GetAmountFromCoinAsync("btc", FiatCode, networkFee / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
                     Else
                         networkFee = GasMgr.NetworkFeeV2(fromCoin, T.transactionSpeed)
                     End If
@@ -817,7 +817,7 @@ Public Class PendingTransactionHandler
                                         gasAmount = gas
                                     Else
                                         Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
-                                        balance -= 2 * gas * gasPrice / Math.Pow(10, fromCoin.Decimals)
+                                        balance -= 2 * gas * gasPrice / CDec(Math.Pow(10, fromCoin.Decimals))
                                         gasSpeed = "Special" & T.id.ToString()
                                         GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
                                         gasAmount = gas
@@ -2292,7 +2292,7 @@ Public Class PendingTransactionHandler
                                 gasAmount = gas
                             ElseIf fromCoin.isEthBlockchain OrElse fromCoin.isbbEthBlockchain Then 'bbbtc excluded and all other are from eth blockchain on reserves
                                 gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)
-                                balance -= 2 * gas * CDec(gasPrice) / Math.Pow(10, fromCoin.Decimals)
+                                balance -= 2 * gas * CDec(gasPrice) / CDec(Math.Pow(10, fromCoin.Decimals))
                                 gasSpeed = "Special" & T.id.ToString()
                                 GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
                                 gasAmount = gas
@@ -3612,7 +3612,7 @@ Public Class PendingTransactionHandler
                 If txID = "" Then
                     Dim rT As New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
                     Await ReplenishmentHandler.ReplenishBBGasIfNeeded(rT, 0, 0, 0, EthReplenishment, bbWalletAddress, FiatCode, 0, T.fromCoinCode, T.toAddress, True).ConfigureAwait(False)
-                    Dim te = Await SendAsync(CN, rT, 0, 0, 0, bbWalletAddress, bbWalletPrivateKey, Nothing, Nothing, Nothing, T.fromWalletBB, bbCoin, amount * Math.Pow(10, bbCoin.Decimals), Nothing, Nothing, False, False, "refundBB" & T.id)
+                    Dim te = Await SendAsync(CN, rT, 0, 0, 0, bbWalletAddress, bbWalletPrivateKey, Nothing, Nothing, Nothing, T.fromWalletBB, bbCoin, amount * CDec(Math.Pow(10, bbCoin.Decimals)), Nothing, Nothing, False, False, "refundBB" & T.id)
                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on RefundBB in SendAsync", te?.LastError)
                     If Not String.IsNullOrEmpty(te.TxID) Then
                         pList.Clear()

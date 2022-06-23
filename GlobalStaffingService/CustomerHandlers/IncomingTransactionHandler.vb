@@ -1003,6 +1003,8 @@ Public Class IncomingTransactionHandler
         If A.bbWallet <> "" Then pl.Add(New SqlParameter("@BBwallet", A.bbWallet))
         If A.bbSecretKeyID <> "" Then pl.Add(New SqlParameter("@bbSecretKeyID", A.bbSecretKeyID))
         If A.forwardToGroupID > 0 Then pl.Add(New SqlParameter("@forwardToGroupID", A.forwardToGroupID))
+        pl.Add(New SqlParameter("@providerId", A.Provider))
+        pl.Add(New SqlParameter("@providerData", A.ProviderData))
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pl.ToArray).ConfigureAwait(False)
         A.groupID = CInt(DT.Rows(0)("groupID"))
         A.ID = CInt(DT.Rows(0)("ID"))

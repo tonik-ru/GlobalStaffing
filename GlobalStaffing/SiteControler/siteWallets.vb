@@ -709,7 +709,7 @@ Public Class siteWallets
                     '                amount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
                     '            ElseIf Coin.isEthBlockchain Then
                     '                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
-                    '                amount -= gas * gasPrice / Math.Pow(10, Coin.Decimals)
+                    '                amount -= gas * gasPrice / CDec(Math.Pow(10, Coin.Decimals))
                     '            End If
                     '        End If
                     '    End If
@@ -764,8 +764,8 @@ Public Class siteWallets
                 Dim networkFee As Decimal
                 If CoinFrom.isBtcBlockchain Then
                     Dim key = WalletFrom.PrivateKey
-                    networkFee = Bitcoin.EstimateFeeAsync(key, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest").GetAwaiter.GetResult()
-                    networkFee = CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / Math.Pow(10, CoinFrom.Decimals)).GetAwaiter.GetResult
+                    networkFee = Bitcoin.EstimateFeeAsync(key, Nothing, item.availableCoin * CDec(Math.Pow(10, CoinFrom.Decimals)), "fastest").GetAwaiter.GetResult()
+                    networkFee = CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / CDec(Math.Pow(10, CoinFrom.Decimals))).GetAwaiter.GetResult
                 Else
                     networkFee = GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)
                 End If
@@ -774,7 +774,7 @@ Public Class siteWallets
                 balanceReserved = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdcBalanceReserved).GetAwaiter.GetResult())
             End If
             If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then
-                Dim multiplier = Math.Pow(10, CoinCurrency.RoundingDigits)
+                Dim multiplier = CDec(Math.Pow(10, CoinCurrency.RoundingDigits))
                 output.Add("maxCoinCurrency", Math.Floor((balance - balanceReserved) * multiplier) / multiplier)
                 output.Add("totalCoinCurrency", Math.Floor(balance * multiplier) / multiplier)
             Else
@@ -1389,7 +1389,7 @@ Public Class siteWallets
                                 convertedAmount -= gas / CDec(Math.Pow(10, Coin.Decimals))
                             ElseIf Coin.isEthBlockchain Then
                                 Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
-                                convertedAmount -= gas * gasPrice / Math.Pow(10, Coin.Decimals)
+                                convertedAmount -= gas * gasPrice / CDec(Math.Pow(10, Coin.Decimals))
                             End If
                         End If
                     End If

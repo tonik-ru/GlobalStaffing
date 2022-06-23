@@ -125,7 +125,7 @@ Public Class GasMgr
         Dim nativeCoin = CryptoCoinService.Instance.GetNativeCoin(coin)
 
         Dim cents As Decimal = gasFee * GetGasMultiplier(coin)
-        cents = cents / Math.Pow(10, nativeCoin.Decimals)
+        cents = cents / CDec(Math.Pow(10, nativeCoin.Decimals))
         Return Math.Ceiling(cents * 100) / 100
     End Function
 
