@@ -63,6 +63,7 @@ Public Class NftFeeHandler
                     Dim coin = Coins.FindCoin(origCoinCode, origNetwork)
                     Dim serviceTransactionID As Integer
                     Dim vendorTransactionID As Integer
+                    Dim lastDistributionID As Integer = rNFT.GetChildRows("dists").Max(Function(x) CInt(x("id")))
 
                     Dim serviceFee As Decimal = Val(rNFT("serviceFee"))
                     If serviceFee > 0 AndAlso createDate > GlobalStaffing.Common.ConvertDate(rNFT("lastServiceBillDate")) AndAlso GlobalStaffing.Common.ConvertInteger(rNFT("extServiceFeeID")) = 0 Then
@@ -116,6 +117,9 @@ Public Class NftFeeHandler
                         pList.Add(New SqlParameter("@fromNetwork", network))
                         pList.Add(New SqlParameter("@network", rNFT("serviceNetwork")))
                         pList.Add(New SqlParameter("@fromWalletBB", fromAddressBB))
+                        pList.Add(New SqlParameter("@nftIncomeDistributionIdForFee", lastDistributionID))
+                        pList.Add(New SqlParameter("@nftIncomeDistributionFeeTypeID", 1))
+
                         If Not String.IsNullOrEmpty(rNFT("serviceWalletBB").ToString) Then
                             pList.Add(New SqlParameter("@toWalletBB", rNFT("serviceWalletBB")))
                         End If
@@ -363,6 +367,8 @@ Public Class NftFeeHandler
                                     pList.Add(New SqlParameter("@fromWalletBB", DBNull.Value))
                                     pList.Add(New SqlParameter("@toWalletBB", DBNull.Value))
                                     pList.Add(New SqlParameter("@externalPrivateInvoiceID", PrivateInvoice.id))
+                                    pList.Add(New SqlParameter("@nftIncomeDistributionIdForFee", lastDistributionID))
+                                    pList.Add(New SqlParameter("@nftIncomeDistributionFeeTypeID", 2))
                                     dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                                     vendorTransactionID = dt.Rows(0)("id")
 
@@ -399,6 +405,8 @@ Public Class NftFeeHandler
                                     pList.Add(New SqlParameter("@fromWalletBB", DBNull.Value))
                                     pList.Add(New SqlParameter("@toWalletBB", DBNull.Value))
                                     pList.Add(New SqlParameter("@externalPrivateInvoiceID", PrivateInvoice.id))
+                                    pList.Add(New SqlParameter("@nftIncomeDistributionIdForFee", lastDistributionID))
+                                    pList.Add(New SqlParameter("@nftIncomeDistributionFeeTypeID", 2))
                                     dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                                     vendorTransactionID = dt.Rows(0)("id")
 
@@ -461,6 +469,8 @@ Public Class NftFeeHandler
                                         pList.Add(New SqlParameter("@toWalletBB", rNFT("vendorWalletBB")))
                                     End If
                                     pList.Add(New SqlParameter("@externalPrivateInvoiceID", PrivateInvoice.id))
+                                    pList.Add(New SqlParameter("@nftIncomeDistributionIdForFee", lastDistributionID))
+                                    pList.Add(New SqlParameter("@nftIncomeDistributionFeeTypeID", 2))
                                     dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                                     vendorTransactionID = dt.Rows(0)("id")
                                 End If
