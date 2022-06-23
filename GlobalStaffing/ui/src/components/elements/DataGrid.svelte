@@ -333,18 +333,20 @@
 			if (ref) {
 				// let bbHeader = document.getElementById('bbHeader');
 				let bbHeader = document.querySelector('header'), // so it will use height without notice of the header
-					rowsHeight = ref.getBoundingClientRect().top + ref.getBoundingClientRect().height,
+					rowsBottom = ref.getBoundingClientRect().bottom + 20,
 					windowHeight = window.innerHeight;
 
 				if (bbHeader) pageHeaderH = $device.mobile ? 2 : bbHeader.offsetHeight;
 				if (gridRows) scrollDivWidth = gridRows.offsetWidth;
 
 				/*
+				 * windowHeight < rowsBottom
+				 * checks if rows height within the viewport, so it doesn't need float scroll
+				 *
 				 * ref.getBoundingClientRect().top + 50 < windowHeight
 				 * this ensure bottom scrollbar only visible when DataGrid into the viewport
 				 */
-
-				floatScroll = windowHeight < rowsHeight && ref.getBoundingClientRect().top + 50 < windowHeight;
+				floatScroll = windowHeight < rowsBottom && ref.getBoundingClientRect().top + 50 < windowHeight;
 
 				if (cloneHdr) {
 					cloneHdr.style.width = ref.offsetWidth + 'px';
