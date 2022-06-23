@@ -38,6 +38,13 @@
 			ref.select();
 		};
 	}
+
+	const textAreaInput = () => {
+		if (!ref) return;
+		if (ref.value && ref.classList.contains('error')) {
+			ref.classList.remove('error');
+		}
+	};
 </script>
 
 <div class="bbTextArea {className}">
@@ -52,6 +59,7 @@
 		class="form-control{componentClass != '' ? ' ' + componentClass : ''}"
 		bind:this={ref}
 		bind:value
+		on:input={textAreaInput}
 		on:input={onInput || undefined}
 		{placeholder}
 		aria-required={required}

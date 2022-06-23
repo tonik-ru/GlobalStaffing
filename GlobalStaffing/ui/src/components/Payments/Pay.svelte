@@ -1,7 +1,7 @@
 <script type="ts">
 	import _ from '../../services/utilities/languages';
 	import { onMount } from 'svelte';
-	import { SvgIcon, Toggle, ToggleSwitch, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup } from '../../services/elements';
+	import { SvgIcon, Toggle, TextArea, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup } from '../../services/elements';
 	import { FormatString } from '../../services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
@@ -63,6 +63,7 @@
 					</svelte:fragment>
 				</Input>
 			</div>
+			<TextArea required />
 		{:else if $PaymentsInterface.ui.wizardStep == 2}
 			<!-- {$PaymentsInterface.profile.id}
 			{JSON.stringify($PaymentsInterface.profile['data'])} -->
