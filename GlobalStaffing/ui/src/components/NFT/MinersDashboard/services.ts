@@ -38,7 +38,8 @@ const MinersMethods = {
 		history: {
 			open: false,
 			data: [],
-            tasks: []
+            tasks: [],
+            tickets: [],
         },
         owner: {
             edit:false,
@@ -639,11 +640,20 @@ export class Miners {
         const response = await fetch.POSTJSON('GetNFTAssetDetails', { assetID: asset.id });
         if (response.ok) {
             let res = await response.json();
+
+            let tasks = [];
+            let tickets = [];
+            if (res.tasks && res.tasks.length) {
+                tasks = res.tasks.filter(i => i.platform == 1);
+                tickets = res.tasks.filter(i => i.platform != 1);
+            }
+
             multiUpdateStore.store = MinersInterface;
             multiUpdateStore.set = [
                 { object: 'miners.history.open', value: true },
                 { object: 'miners.history.data', value: res.history },
-                { object: 'miners.history.tasks', value: res.tasks },
+                { object: 'miners.history.tasks', value: tasks },
+                { object: 'miners.history.tickets', value: tickets },
             ];
             multiUpdateStore.update();
         }

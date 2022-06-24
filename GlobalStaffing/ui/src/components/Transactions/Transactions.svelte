@@ -412,10 +412,11 @@
 														className="hasTitle"
 														items={[
 															{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
-															{ text: _.GetLabel('Transaction Details'), onClick: () => core.transactionDetails(item) },
+															item.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(item.blockchainURL, '_blank') } : null,
 															item.externalPrivateInvoiceID ? { text: _.GetLabel('Receipt'), onClick: () => core.getReceipt(item.externalPrivateInvoiceID) } : null,
 															item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.getReceipt(item.externalPrivateInvoiceID, false) } : null,
-															{ text: _.GetLabel('Source Wallet'), onClick: () => core.sourceWallet(item) },
+															item.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(item.sourceBlockchainURL, '_blank') } : null,
+															item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null,
 														]}>
 														<span class="gs_cm_title d-flex align-items-center w100">ID: {item.ID}</span>
 													</Context>

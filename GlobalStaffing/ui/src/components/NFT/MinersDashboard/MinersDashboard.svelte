@@ -827,6 +827,9 @@
 	<Modal bind:open={$MinersInterface.miners.history.open} title="Asset History" kind="crystal" message width={1000}>
 		<div class="d-flex flex-row gap-1">
 			<div class="d-flex flex-column gap-2 flex-wrap flex-1">
+				{#if !$MinersInterface.miners.history.data.length}
+					<h6>No history for this asset</h6>
+				{/if}
 				{#each $MinersInterface.miners.history.data as history, i}
 					<div class="d-flex flex-column gap-1 flex-wrap mb-2">
 						<div class="d-flex flex-row gap-2 lh-1">
@@ -874,24 +877,49 @@
 				{/each}
 			</div>
 
-			{#if $MinersInterface.miners.history.tasks && $MinersInterface.miners.history.tasks.length}
-				<div class="bg-default ms-auto b-r p-3 minW30 maxW30 align-self-start">
-					<Label text="Asana Tasks" />
-					<div class="d-flex flex-column gap-2">
-						{#each $MinersInterface.miners.history.tasks as task}
-							<div class="w100">
-								<span class="fs70 dt w100 text-muted">
-									{#if task.closeDate && !task.closeDate.startsWith('000')}
-										<SvgIcon icon="check-circle-green" className="me-1" size={12} data-tip={`Task closed on ${FormatString.Date(task.closeDate)}`} />
-									{/if}
-									{FormatString.Date(task.createDate)} by {task.createBy}</span>
-								<div class="d-flex flex-row gap-1">
-									<span class="fs90 flex-1">{task.title}</span>
-									<Button icon="network" size="sm" kind="default" className="align-self-center" onClick={() => window.open(task.url, '_blank')} iconSize={14} />
-								</div>
+			{#if $MinersInterface.miners.history.tasks.length || $MinersInterface.miners.history.tickets.length}
+				<div class="d-flex flex-column gap-2  minW30 maxW30 align-self-start">
+					{#if $MinersInterface.miners.history.tasks.length}
+						<div class="bg-default ms-auto b-r p-3 align-self-start">
+							<Label text="Tasks" />
+							<div class="d-flex flex-column gap-2">
+								{#each $MinersInterface.miners.history.tasks as task}
+									<div class="w100">
+										<span class="fs70 dt w100 text-muted">
+											{#if task.closeDate && !task.closeDate.startsWith('000')}
+												<SvgIcon icon="check-circle-green" className="me-1" size={12} data-tip={`Task closed on ${FormatString.Date(task.closeDate)}`} />
+											{/if}
+											{FormatString.Date(task.createDate)} by {task.createBy}</span>
+										<div class="d-flex flex-row gap-1">
+											<span class="fs90 flex-1">{task.title}</span>
+											<Button icon="network" size="sm" kind="default" className="align-self-center" onClick={() => window.open(task.url, '_blank')} iconSize={14} />
+										</div>
+									</div>
+								{/each}
 							</div>
-						{/each}
-					</div>
+						</div>
+					{/if}
+
+					{#if $MinersInterface.miners.history.tickets.length}
+						<div class="bg-default ms-auto b-r p-3 align-self-start">
+							<Label text="Tickets" />
+							<div class="d-flex flex-column gap-2">
+								{#each $MinersInterface.miners.history.tickets as ticket}
+									<div class="w100">
+										<span class="fs70 dt w100 text-muted">
+											{#if ticket.closeDate && !ticket.closeDate.startsWith('000')}
+												<SvgIcon icon="check-circle-green" className="me-1" size={12} data-tip={`Ticket closed on ${FormatString.Date(ticket.closeDate)}`} />
+											{/if}
+											{FormatString.Date(ticket.createDate)} by {ticket.createBy}</span>
+										<div class="d-flex flex-row gap-1">
+											<span class="fs90 flex-1">{ticket.title}</span>
+											<Button icon="network" size="sm" kind="default" className="align-self-center" onClick={() => window.open(ticket.url, '_blank')} iconSize={14} />
+										</div>
+									</div>
+								{/each}
+							</div>
+						</div>
+					{/if}
 				</div>
 			{/if}
 		</div>
@@ -899,7 +927,7 @@
 {/if}
 
 {#if $MinersInterface.asana.open && $MinersInterface.asana.data && $MinersInterface.asana.data.length}
-	<Modal bind:open={$MinersInterface.asana.open} title="Asana Tasks" kind="crystal" actionText="Assign Task" width={600} icon="asana" validate on:submit={() => core.assignAsana()} iconSize={30}>
+	<Modal bind:open={$MinersInterface.asana.open} title="Tasks" kind="crystal" actionText="Assign Task" width={600} icon="asana" validate on:submit={() => core.assignAsana()} iconSize={30}>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			{#each $MinersInterface.asana.data as asana}
 				{#if asana.projects.length}
