@@ -27,7 +27,7 @@ export function Validate(parent: string | object) {
                     if (el.classList.contains('error')) {
                         valid = false;
                         continue;
-                    } else if (elParentClass.contains('bbInput_i') && !el.getAttribute('aria-disabled')) {
+                    } else if (elParentClass.contains('bbInput_i') && !el.getAttribute('aria-disabled') && el.getAttribute('aria-required') == "true") {
                         // INPUT
                         if (el['value'] == '') {
                             el.classList.add('error');
