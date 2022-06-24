@@ -227,7 +227,6 @@
 	}
 
 	const initSelect = (mount = false) => {
-		debugger;
 		if (!multiple && !valueToArray) {
 			if (selectedValue && prevValue == selectedValue) {
 				checked = true;

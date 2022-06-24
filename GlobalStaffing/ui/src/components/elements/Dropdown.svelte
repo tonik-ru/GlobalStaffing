@@ -418,6 +418,8 @@
 				if (forceDefault.length > 0) {
 					let hasValueof0 = (forceDefault[0][itemValueKey] === '0' && selectedValue === '0') || (forceDefault[0][itemValueKey] === 0 && selectedValue === 0) ? true : false;
 					pass = hasValueof0;
+				} else if (items && items[0] && (items[0][itemValueKey] === 0 || items[0][itemValueKey] === '0')) {
+					pass = true;
 				} else {
 					pass = false;
 				}
